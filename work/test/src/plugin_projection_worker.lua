@@ -172,10 +172,16 @@ function M.delete(): ({ success: boolean }?, error?)
     return { success = true }, nil
 end
 function M.match(request: types.ScopeRequest): (types.ScopeResult?, error?)
+    local marker = request.params.marker and request.params.marker.eq
+    if marker == "reset_during_match" then
+        local actor = assert(security.actor())
+        local err = require("admission").block(request.board_id, actor:id(), 0)
+        if err then return nil, err end
+        marker = nil
+    end
     local db = assert(sql.get("app:db"))
     local err = ensure(db)
     if err then db:release(); return nil, err end
-    local marker = request.params.marker and request.params.marker.eq
     local seq = request.params.seq and request.params.seq.eq
     local synthetic = marker == "verification_budget"
     local rows, err = db:query([[SELECT DISTINCT item_id FROM work_test_plugin_fold

@@ -12,6 +12,8 @@ local scoped = require("scoped")
 local registry = require("registry")
 local revision = require("revision")
 local operations = require("operations")
+local admission = require("admission")
+local actors = require("actors")
 local jobs = require("jobs")
 type Map = { [string]: unknown }
 local PLUGIN = "app:folding_plugin"
@@ -998,6 +1000,45 @@ local function define()
             local matched = assert(member.call("query", { where = { match = item }, min_seq = seq }, h.id))
             test.eq(#matched.items, 1)
             test.eq(matched.items[1].id, item)
+        end)
+        extension_case("rejects candidates when the addressed projection resets during the query", function()
+            local admin, member = scoped.admin(), scoped.member()
+            local h = scoped.board(admin)
+            assert(h.call("grant", { subject_id = member.id, mask = 1 }))
+            assert(h.call("apply_schema", { declaration = { plugins = { { use = PLUGIN } }, scopes = { "app:fold_scope" } } }))
+            local item = steps.create(h, "task", { title = "Projection fence" })
+            local seq = assert(steps.get(h, item)).as_of
+            ready(h, false)
+            covered(h, PLUGIN, "app:item_fold", seq)
+            local address = { thread_id = h.id, kind = "app:item_fold", projection_key = "kickside.work.plugin:" .. PLUGIN }
+            local function position(): Map
+                return assert(member.call("contract_request", {
+                    contract = "kickside.core:threads", method = "get_projection_position", value = address,
+                })) :: Map
+            end
+            local original = position()
+            local _, config = projection(h, address.kind)
+            admission.arm(h.id, member.id, 0)
+            local executor = assert(actors.executor(member.actor, member.scope):with_options({ retry = { max_attempts = 1 } }))
+            local pending = assert(executor:async("app:work_call", { op = "query", board_id = h.id, request = {
+                min_seq = seq, scopes = { { id = "app:fold_scope", where = { marker = { eq = "reset_during_match" } } } },
+            } }))
+            steps.wait_for("scope candidate resolution", function(): boolean return admission.arrived(h.id) end)
+            assert(h.call("contract_request", {
+                contract = "kickside.core:threads", method = "register_projection",
+                value = { thread_id = h.id, kind = address.kind, projection_key = address.projection_key,
+                    worker_ref = "func://app:plugin_projection_worker", worker_input_mode = "cursor_only",
+                    worker_config = config.worker_config, reset = true, start_seq = seq },
+            }))
+            local current = position()
+            test.is_true(current.id ~= original.id or current.generation ~= original.generation)
+            test.is_true(current.last_seq >= seq)
+            local result, err = admission.finish(h.id, pending)
+            test.is_nil(result, result and json.encode(result:data()) or steps.detail(err))
+            test.eq(assert(err):kind(), errors.UNAVAILABLE)
+            test.eq(err:details().code, "projection_pending")
+            test.eq(err:details().min_seq, seq)
+            test.is_nil(err:details().applied_seq)
         end)
         extension_case("records Threads registration failures for missing and wrong-kind workers", function()
             for id, kind in pairs({ ["app:missing_worker_plugin"] = errors.NOT_FOUND, ["app:wrong_worker_plugin"] = errors.INVALID }) do
