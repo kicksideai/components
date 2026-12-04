@@ -12,7 +12,7 @@ local WAIT = "kickside.work.blocks:wait_for_item"
 local function define()
     test.describe("Work Blocks", function()
         local execution = assert(assert(blocks.plan({ block_id = WAIT, config = {} })).config.func_id)
-        test.it("registers the Work execution principal for board reads and publication", function()
+        test.it("creates a board without a Work execution service grant", function()
             local owner = scoped.admin()
             local h = scoped.board(owner)
             local grants = assert(owner.call("contract_request", {
@@ -26,7 +26,7 @@ local function define()
                     mask = grant.access_mask
                 end
             end
-            test.eq(mask, 1 | 2 | 8)
+            test.is_nil(mask)
         end)
 
         test.it("offers public tools as virtual Blocks", function()
@@ -67,6 +67,10 @@ local function define()
             local point = assert(reader.call("get", { item = { id = item }, min_seq = seq }, h.id))
             test.is_true(point.as_of >= seq)
             test.eq(point.item.id, item)
+            local behind, pending = reader.call("get", { item = { id = item }, min_seq = seq + 100000 }, h.id)
+            test.is_nil(behind)
+            test.eq(pending:details().code, "projection_pending")
+            test.is_true(pending:retryable())
 
             local client = funcs.new():with_actor(reader.actor):with_scope(reader.scope)
             local waited, wait_err = client:call(execution, {
@@ -134,7 +138,7 @@ local function define()
             declaration.visibility = { field = "level", levels = { { id = "hidden", holders = {} } } }
             local h = scoped.board(scoped.admin(), declaration)
             local item = steps.create(h, "task")
-            test.eq(steps.one(h, { op = "set", item = item, values = { level = "hidden" } }).status, "applied")
+            test.eq(steps.one(h, { op = "set", item = item, values = { level = "hidden", title = "Hidden position probe" } }).status, "applied")
             local reader = scoped.member()
             assert(h.call("grant", { subject_id = reader.id, mask = 1 }))
             local result, err = funcs.new():with_actor(reader.actor):with_scope(reader.scope):call(
@@ -142,6 +146,25 @@ local function define()
             test.is_nil(result)
             test.eq(err:kind(), errors.NOT_FOUND)
             test.eq(err:details().code, "item_not_found")
+            local hidden, read_err = reader.call("get", { item = { id = item } }, h.id)
+            test.is_nil(hidden)
+            test.eq(read_err:details().code, "item_not_found")
+            local address = { thread_id = h.id, kind = "kickside.work:board_model" }
+            local position = assert(reader.call("contract_request", {
+                contract = "kickside.core:threads", method = "get_projection_position", value = address,
+            }))
+            test.is_nil(position.body)
+            test.is_nil(position.state)
+            test.is_nil(position.last_error)
+            local raw, events_err = reader.call("events", {}, h.id)
+            test.is_nil(raw)
+            test.eq(events_err:kind(), errors.PERMISSION_DENIED)
+            address.pending_event_types = { "kickside.work.events:item.updated" }
+            local full, cursor_err = reader.call("contract_request", {
+                contract = "kickside.core:threads", method = "get_projection_cursor", value = address,
+            })
+            test.is_nil(full)
+            test.eq(cursor_err:kind(), errors.PERMISSION_DENIED)
         end)
 
         test.it("returns a head cursor while an idle target shares a busy board", function()

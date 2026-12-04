@@ -4,13 +4,12 @@ local time = require("time")
 local job_repo = require("job_repo")
 local database = require("database")
 local clock = require("clock")
-local funcs = require("funcs")
+local board_meta = require("board_meta")
 local error_envelope = require("error_envelope")
 
 local M = {}
 function M.publish(board_id: string): error?
-    local _, err = funcs.call("kickside.work.command:publish_meta", { thread_id = board_id })
-    return err
+    return board_meta.publish(board_id)
 end
 
 function M.rebuild_pending(board_id: string, kind: string): (boolean?, error?)

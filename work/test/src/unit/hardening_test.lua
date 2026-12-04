@@ -21,11 +21,16 @@ local function define()
             else test.eq(err:details().code,"access_group_missing") end
         end)
 
-        test.it("denies member calls to private board metadata publication", function()
+        test.it("denies a member's trusted runtime metadata update", function()
             local h = scoped.board(scoped.admin())
             local member = scoped.member()
-            local out, err = member.call("direct", { target = "kickside.work.command:publish_meta", input = { thread_id = h.id } })
-            test.is_nil(out); test.not_nil(err)
+            assert(h.call("grant", { subject_id = member.id, mask = 1 }))
+            local result = assert(member.call("contract_request", {
+                contract = "kickside.component:component_service", method = "set_meta",
+                value = { component_id = h.id, trusted_runtime = true, fields = { title = "Refused" } },
+            }))
+            test.is_false(result.success)
+            test.eq(result.kind, errors.PERMISSION_DENIED)
         end)
 
         test.it("rechecks frozen source visibility before any deferred import", function()

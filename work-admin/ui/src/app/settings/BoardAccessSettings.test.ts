@@ -22,7 +22,7 @@ it('requests names and lists direct access for people and groups only', async ()
     { type: 'group', id: 'team', label: 'Dispatch team' },
   ] } } })
   const panel = mountAccess([
-    { subject_type: 'service', subject_id: 'kickside.work.execution', access_mask: 15 },
+    { subject_type: 'service', subject_id: 'example.service', access_mask: 15 },
     { subject_type: 'user', subject_id: 'person', access_mask: 15, owner: true },
     { subject_type: 'group', subject_id: 'team', access_mask: 1 },
   ])

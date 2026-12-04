@@ -121,7 +121,7 @@ local function search_reader(board: domain.Board, grants: { [string]: boolean }?
 end
 
 local function projection_fence(board_id: string, projection: domain.ScopeProjection, wanted: integer): (types.ProjectionPosition?, error?)
-    local cursor, err = threads.projection_cursor(board_id, projection.kind, consts.PLUGIN_PROJECTION_KEY_PREFIX .. projection.plugin)
+    local cursor, err = threads.projection_position(board_id, projection.kind, consts.PLUGIN_PROJECTION_KEY_PREFIX .. projection.plugin)
     if err and not errors.is(err, errors.NOT_FOUND) then return nil, err end
     local applied = cursor and cursor.last_seq or 0
     if applied < wanted then

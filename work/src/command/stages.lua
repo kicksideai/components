@@ -2,7 +2,7 @@
 local board_repo = require("board_repo")
 local hash = require("hash")
 local security = require("security")
-local funcs = require("funcs")
+local stage_binding = require("stage_binding")
 local values = require("values")
 local identifiers = require("identifiers")
 local identity = require("identity")
@@ -43,24 +43,17 @@ function M.token(value: unknown): (types.Token?, error?)
     return token, nil
 end
 
-function M.completion_principal(input: { board_id: string, actor_id: string }): (boolean?, error?)
-    local context, cerr = component.get_context(input.board_id, component.ACCESS.ADMIN)
-    if cerr then return nil, cerr :: error end
-    local stored = context and context[identity.CONTEXT_KEY]
-    local valid, ierr = identity.validate(stored)
-    if not valid then return nil, ierr :: error? end
-    if input.actor_id ~= identity.actor_key(stored.principal) then
-        return nil, errors.new({ kind = errors.PERMISSION_DENIED, message = "completion requires the stored board principal", details = { code = "stage_launch_principal_denied" } })
-    end
-    return true, nil
-end
-
 function M.finish(token: types.Token, outcome: string, run_id: string?, rejection: boolean?): (types.WorkflowResult?, error?)
     local denied = writer.require_access(token.board_id, writer.write_access())
     if denied then return nil, denied end
-    local admitted, principal_err = funcs.call("kickside.work.command:stage_completion_principal",
-        { board_id = token.board_id, actor_id = writer.actor_id() })
-    if principal_err or admitted ~= true then return nil, principal_err end
+    local receipt, principal_err = component.get_identity_receipt(token.board_id)
+    if principal_err then return nil, principal_err end
+    local valid, identity_err = identity.validate(receipt and receipt.execution_identity)
+    if not valid then return nil, identity_err end
+    if writer.actor_id() ~= identity.actor_key(receipt.principal) then
+        return nil, errors.new({ kind = errors.PERMISSION_DENIED, message = "completion requires the stored board principal",
+            details = { code = "stage_launch_principal_denied" } })
+    end
     local result, err = apply_ops.apply({ board_id = token.board_id, source = rejection and "flow_launch_rejected" or "flow_completion",
         trace_context = run_id and { trace_id = "workflow:" .. run_id, run_id = run_id } or nil,
         ops = { { op = "report", completion = true, item = token.item, visit = token.visit, attempt = token.attempt,
@@ -105,8 +98,7 @@ function M.launch(req: types.LaunchRequest): types.WorkflowResult
     if req.sink_op ~= "upsert" then return data_error.failure(failure.invalid("stage launcher supports upsert")) :: types.WorkflowResult end
     local aerr = writer.require_access(board_id, writer.write_access())
     if aerr then return data_error.failure(aerr) :: types.WorkflowResult end
-    local owned, ownership_err = funcs.call("kickside.work.command:stage_launcher",
-        { board_id = board_id, id = launcher, execution = execution })
+    local owned, ownership_err = stage_binding.launcher(board_id, launcher, execution)
     if ownership_err and not errors.is(ownership_err, errors.CONFLICT) then return data_error.failure(ownership_err) :: types.WorkflowResult end
     if owned ~= true then return launcher_denied() end
     local deadline, deadline_err = limits.deadline("command_deadline_ms")

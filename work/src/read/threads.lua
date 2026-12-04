@@ -2,8 +2,6 @@
 local contract = require("contract")
 local security = require("security")
 local types = require("types")
-local read_types = require("read_types")
-local funcs = require("funcs")
 
 local THREADS = "kickside.core:threads"
 
@@ -28,10 +26,10 @@ function M.prune_boundary(board_id: string): (integer?, error?)
     return boundary and boundary.max_pruned_seq, read_err
 end
 
-function M.projection_cursor(board_id: string, kind: string, projection_key: string?): (read_types.ProjectionPosition?, error?)
-    local result, err = funcs.call("kickside.work.read:projection_cursor",
-        { board_id = board_id, kind = kind, projection_key = projection_key })
-    return result :: read_types.ProjectionPosition?, err
+function M.projection_position(board_id: string, kind: string, projection_key: string?): (types.ProjectionPosition?, error?)
+    local client, err = M.open()
+    if err or not client then return nil, err end
+    return client:get_projection_position({ thread_id = board_id, kind = kind, projection_key = projection_key })
 end
 
 return M

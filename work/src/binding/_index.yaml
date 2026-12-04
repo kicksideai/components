@@ -312,9 +312,9 @@ entries:
   source: file://board_meta.lua
   method: after_commit
   security:
-    policies: [kickside.work.security:board_meta_call]
-  modules: [funcs]
+    policies: [kickside.work.security:board_meta_write, kickside.work.security:board_kind_update, kickside.work.security:runtime_meta_call, kickside.work.security:database_config]
   imports:
+    board_meta: kickside.work.command:board_meta
     component: kickside.component:component
     storage: kickside.work.persist:types
     consts: kickside.work.domain:consts
@@ -329,7 +329,7 @@ entries:
     types: kickside.work.binding:types
     wait: kickside.work.read:wait
   security:
-    policies: [kickside.work.security:projection_cursor_call, kickside.work.security:prune_boundary_read, kickside.work.security:database_config]
+    policies: [kickside.work.security:prune_boundary_read, kickside.work.security:database_config]
 - name: stage_launch
   kind: function.lua
   source: file://stage.lua
@@ -346,11 +346,10 @@ entries:
     - kickside.work.security:plugin_job_declaration
     - kickside.work.security:database_config
     - kickside.work.security:plugin_dispatch
-    - kickside.work.security:sync_call
+    - kickside.work.security:command_position_wake
+    - kickside.work.security:command_position_call
     - kickside.work.security:prune_boundary_read
     - kickside.work.security:apply_output_publish
-    - kickside.work.security:stage_launcher_call
-    - kickside.work.security:stage_completion_principal_call
 - name: complete_stage
   kind: function.lua
   source: file://stage.lua
@@ -363,10 +362,10 @@ entries:
     - kickside.work.security:plugin_job_declaration
     - kickside.work.security:database_config
     - kickside.work.security:plugin_dispatch
-    - kickside.work.security:sync_call
+    - kickside.work.security:command_position_wake
+    - kickside.work.security:command_position_call
     - kickside.work.security:prune_boundary_read
     - kickside.work.security:apply_output_publish
-    - kickside.work.security:stage_completion_principal_call
 - name: delete
   kind: function.lua
   source: file://delete.lua
@@ -394,7 +393,7 @@ entries:
   imports: *view_imports
   security:
     groups: [kickside.work.security:plugins]
-    policies: [kickside.work.security:plugin_dispatch, kickside.work.security:database_config, kickside.work.security:view_anchor_call]
+    policies: [kickside.work.security:plugin_dispatch, kickside.work.security:database_config]
 
 - name: rename_view
   kind: function.lua
@@ -402,13 +401,11 @@ entries:
   method: rename
   imports: *view_imports
   security:
-    policies: &view_mutation_policies [kickside.work.security:view_anchor_call, kickside.work.security:view_mutation_call]
+    policies: [kickside.work.security:view_meta_write, kickside.work.security:runtime_meta_call]
 - name: delete_view
   kind: function.lua
   source: file://views.lua
   method: delete
-  security:
-    policies: *view_mutation_policies
   imports: *view_imports
 - name: run_view
   kind: function.lua
@@ -417,7 +414,7 @@ entries:
   imports: *view_imports
   security:
     groups: [kickside.work.security:plugins]
-    policies: [kickside.work.security:plugin_dispatch, kickside.work.security:projection_cursor_call, kickside.work.security:database_config, kickside.work.security:secret_key_access]
+    policies: [kickside.work.security:plugin_dispatch, kickside.work.security:database_config, kickside.work.security:secret_key_access]
 
 
 - name: get_view
@@ -483,7 +480,8 @@ entries:
     - kickside.work.security:plugin_dispatch
     - kickside.work.security:board_kind_create
     - kickside.work.security:board_kind_update
-    - kickside.work.security:sync_call
+    - kickside.work.security:command_position_wake
+    - kickside.work.security:command_position_call
     - kickside.work.security:prune_boundary_read
     - kickside.work.security:schema_output_publish
     - kickside.work.security:pack_batch_call
@@ -500,7 +498,8 @@ entries:
     - kickside.work.security:plugin_job_declaration
     - kickside.work.security:database_config
     - kickside.work.security:plugin_dispatch
-    - kickside.work.security:sync_call
+    - kickside.work.security:command_position_wake
+    - kickside.work.security:command_position_call
     - kickside.work.security:board_output_publish
 - name: list
   kind: function.lua
@@ -537,7 +536,8 @@ entries:
     - kickside.work.security:stage_binding_call
     - kickside.work.security:database_config
     - kickside.work.security:plugin_dispatch
-    - kickside.work.security:sync_call
+    - kickside.work.security:command_position_wake
+    - kickside.work.security:command_position_call
     - kickside.work.security:prune_boundary_read
     - kickside.work.security:schema_output_publish
     - kickside.work.security:schema_drop_output_publish
@@ -563,7 +563,8 @@ entries:
     - kickside.work.security:plugin_job_declaration
     - kickside.work.security:database_config
     - kickside.work.security:plugin_dispatch
-    - kickside.work.security:sync_call
+    - kickside.work.security:command_position_wake
+    - kickside.work.security:command_position_call
     - kickside.work.security:prune_boundary_read
     - kickside.work.security:apply_output_publish
 - name: get
@@ -611,7 +612,7 @@ entries:
   imports: *board_imports
   security:
     groups: [kickside.work.security:plugins]
-    policies: &cursor_search_policies [kickside.work.security:plugin_dispatch, kickside.work.security:projection_cursor_call, kickside.work.security:database_config, kickside.work.security:secret_key_access]
+    policies: &cursor_search_policies [kickside.work.security:plugin_dispatch, kickside.work.security:database_config, kickside.work.security:secret_key_access]
 - name: count
   kind: function.lua
   source: file://board.lua
@@ -619,7 +620,7 @@ entries:
   imports: *board_imports
   security:
     groups: [kickside.work.security:plugins]
-    policies: [kickside.work.security:plugin_dispatch, kickside.work.security:projection_cursor_call, kickside.work.security:database_config]
+    policies: [kickside.work.security:plugin_dispatch, kickside.work.security:database_config]
 - name: board_service
   kind: contract.binding
   meta:
@@ -699,7 +700,8 @@ entries:
     - kickside.work.security:stage_binding_call
     - kickside.work.security:database_config
     - kickside.work.security:plugin_dispatch
-    - kickside.work.security:sync_call
+    - kickside.work.security:command_position_wake
+    - kickside.work.security:command_position_call
     - kickside.work.security:schema_output_publish
     - kickside.work.security:plugin_output_publish
     - kickside.work.security:plugin_rebuild_call
@@ -791,8 +793,8 @@ entries:
     - kickside.work.security:operation_job_declarations
     - kickside.work.security:database_config
     - kickside.work.security:plugin_dispatch
-    - kickside.work.security:sync_call
-    - kickside.work.security:projection_cursor_call
+    - kickside.work.security:command_position_wake
+    - kickside.work.security:command_position_call
 - name: bulk_status
   kind: function.lua
   source: file://board.lua
@@ -821,7 +823,8 @@ entries:
     policies:
     - kickside.work.security:database_config
     - kickside.work.security:plugin_dispatch
-    - kickside.work.security:sync_call
+    - kickside.work.security:command_position_wake
+    - kickside.work.security:command_position_call
 - name: move
   kind: function.lua
   source: file://board.lua
@@ -834,7 +837,8 @@ entries:
     - kickside.work.security:operation_job_declarations
     - kickside.work.security:database_config
     - kickside.work.security:plugin_dispatch
-    - kickside.work.security:sync_call
+    - kickside.work.security:command_position_wake
+    - kickside.work.security:command_position_call
     - kickside.work.security:prune_boundary_read
     - kickside.work.security:operations_output_publish
 - name: move_status
@@ -855,7 +859,8 @@ entries:
     - kickside.work.security:plugin_job_declaration
     - kickside.work.security:database_config
     - kickside.work.security:plugin_dispatch
-    - kickside.work.security:sync_call
+    - kickside.work.security:command_position_wake
+    - kickside.work.security:command_position_call
     - kickside.work.security:prune_boundary_read
     - kickside.work.security:apply_output_publish
 - name: report
@@ -869,6 +874,7 @@ entries:
     - kickside.work.security:plugin_job_declaration
     - kickside.work.security:database_config
     - kickside.work.security:plugin_dispatch
-    - kickside.work.security:sync_call
+    - kickside.work.security:command_position_wake
+    - kickside.work.security:command_position_call
     - kickside.work.security:prune_boundary_read
     - kickside.work.security:apply_output_publish

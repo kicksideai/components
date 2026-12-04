@@ -228,6 +228,8 @@ entries:
     includes:
     - kickside.work.security:module_runtime
     - kickside.work.security:admin_endpoints
+    - kickside.work.security:projection_position_read
+    - kickside.work.security:projection_position_call
     - kickside.work.security:board_creation
   groups: []
   policy:
@@ -278,6 +280,10 @@ entries:
   - entry: kickside.work.security:module_runtime
     path: .groups +=
   - entry: kickside.work.security:member_endpoints
+    path: .groups +=
+  - entry: kickside.work.security:projection_position_read
+    path: .groups +=
+  - entry: kickside.work.security:projection_position_call
     path: .groups +=
   - entry: kickside.work.security:stage_sink_runtime
     path: .groups +=
@@ -354,25 +360,6 @@ entries:
     resources: '*'
     actions: security.policy_group.get
     effect: allow
-- name: execution_threads_open
-  kind: security.policy
-  meta: {private: true, service_only: true}
-  policy:
-    resources: [kickside.core:threads, kickside.core:threads_binding]
-    actions: [contract.get, contract.open]
-    effect: allow
-- name: execution_contract_frame
-  kind: security.policy
-  meta: {private: true, service_only: true}
-  policy: {resources: [security], actions: [contract.security], effect: allow}
-- name: sync_position_read
-  kind: security.policy
-  meta: {private: true, service_only: true}
-  policy: {resources: [find, catch_up_projection], actions: [contract.call], effect: allow}
-- name: sync_position_call
-  kind: security.policy
-  meta: {private: true, service_only: true}
-  policy: {resources: ['kickside.work.command:sync_position'], actions: [funcs.call], effect: allow}
 - name: process_defer
   kind: security.policy
   meta:
@@ -442,30 +429,6 @@ entries:
   kind: security.policy
   meta: {private: true, service_only: true, producers: [kickside.work.jobs:plugins_batch]}
   policy: {resources: ['kickside.contract:component'], actions: [contract.implementations], effect: allow}
-- name: execution_component_open
-  kind: security.policy
-  meta: {private: true, service_only: true}
-  policy:
-    resources: [kickside.component:component_service, kickside.component.binding:component_service_impl]
-    actions: [contract.get, contract.open]
-    effect: allow
-- name: execution_component_read
-  kind: security.policy
-  meta: {private: true, service_only: true}
-  policy: {resources: [query, get_access_context], actions: [contract.call], effect: allow}
-- name: view_anchor_call
-  kind: security.policy
-  meta: {private: true, service_only: true}
-  policy: {resources: ['kickside.work.command:view_anchor'], actions: [funcs.call], effect: allow}
-- name: view_mutation_call
-  kind: security.policy
-  meta: {private: true, service_only: true}
-  policy: {resources: ['kickside.work.command:view_mutation'], actions: [funcs.call], effect: allow}
-- name: view_mutation_write
-  kind: security.policy
-  meta: {private: true, service_only: true}
-  policy: {resources: [set_meta, delete], actions: [contract.call], effect: allow}
-
 - name: pack_batch_call
   kind: security.policy
   meta:
@@ -488,7 +451,7 @@ entries:
     actions: [funcs.call, funcs.security]
     effect: allow
 
-- name: sync_call
+- name: command_position_wake
   kind: security.policy
   meta:
     private: true
@@ -514,22 +477,44 @@ entries:
     - kickside.work.jobs:advance_batch
     - kickside.work.jobs:operation_batch
   policy:
-    resources: [kickside.work.command:sync]
-    actions: funcs.call
+    resources: [work.board]
+    actions: [threads.projection_position.wake, threads.subject_version.read]
     effect: allow
+- name: command_position_call
+  kind: security.policy
+  meta: {private: true, service_only: true}
+  policy: {resources: [catch_up_projection_position, get_subject_version], actions: [contract.call], effect: allow}
+- name: projection_position_read
+  kind: security.policy
+  meta: {private: true}
+  groups: []
+  policy: {resources: [work.board], actions: [threads.projection_position.read], effect: allow}
+- name: projection_position_call
+  kind: security.policy
+  meta: {private: true}
+  groups: []
+  policy: {resources: [get_projection_position], actions: [contract.call], effect: allow}
 
-- name: board_meta_write
+- name: runtime_meta_call
   kind: security.policy
   meta: {private: true, service_only: true}
   policy: {resources: [set_meta], actions: [contract.call], effect: allow}
-- name: board_meta_call
+- name: board_meta_write
   kind: security.policy
   meta: {private: true, service_only: true}
   policy:
-    resources: kickside.work.command:publish_meta
-    actions: funcs.call
+    resources: '*'
+    actions: component.runtime_meta.write
     effect: allow
-
+    conditions: [{field: meta.impl_id, operator: eq, value: 'kickside.work.binding:board'}]
+- name: view_meta_write
+  kind: security.policy
+  meta: {private: true, service_only: true, producers: [kickside.work.binding:rename_view]}
+  policy:
+    resources: '*'
+    actions: component.runtime_meta.write
+    effect: allow
+    conditions: [{field: meta.impl_id, operator: eq, value: 'kickside.work.binding:view'}]
 - name: board_kind_create
   kind: security.policy
   meta:
@@ -548,8 +533,8 @@ entries:
     service_only: true
     producers:
     - kickside.work.binding:create
+    - kickside.work.binding:projection_committed
     - kickside.work.jobs:operation_batch
-    - kickside.work.command:publish_meta
   policy:
     resources: [kickside.work.binding:board]
     actions: component.kind.update
@@ -562,24 +547,6 @@ entries:
     resources: [work.board]
     actions: threads.subjects.retire
     effect: allow
-- name: projection_cursor_call
-  kind: security.policy
-  meta:
-    private: true
-    service_only: true
-    producers: [kickside.work.binding:wait, kickside.work.binding:bulk, kickside.work.binding:count, kickside.work.binding:explain, kickside.work.binding:query, kickside.work.binding:run_view]
-  policy:
-    resources: [kickside.work.read:projection_cursor]
-    actions: [registry.get, funcs.call, work.projection_cursor.read]
-    effect: allow
-- name: projection_position_call
-  kind: security.policy
-  meta: {private: true, service_only: true}
-  policy: {resources: ['kickside.work.read:projection_position'], actions: [funcs.call], effect: allow}
-- name: projection_position_read
-  kind: security.policy
-  meta: {private: true, service_only: true}
-  policy: {resources: [get_projection_cursor], actions: [contract.call], effect: allow}
 - name: prune_boundary_read
   kind: security.policy
   meta:
@@ -1003,14 +970,6 @@ entries:
     resources: kickside.work.command:stage_binding_selected
     actions: funcs.call
     effect: allow
-- name: stage_launcher_call
-  kind: security.policy
-  meta: {private: true, service_only: true}
-  policy: {resources: ['kickside.work.command:stage_launcher'], actions: [funcs.call], effect: allow}
-- name: stage_completion_principal_call
-  kind: security.policy
-  meta: {private: true, service_only: true}
-  policy: {resources: ['kickside.work.command:stage_completion_principal'], actions: [funcs.call], effect: allow}
 - name: work_tools
   kind: security.policy
   meta:
