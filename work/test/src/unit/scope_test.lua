@@ -16,7 +16,6 @@ local function define()
                 :without(assert(security.policy("wippy.security:general")))
             local executor = assert(funcs.new():with_actor(actor):with_scope(scope))
             for _, id in ipairs({
-                "kickside.work.command:publish_meta",
                 "kickside.work.jobs:plugins", "kickside.work.jobs:plugins_batch",
                 "kickside.work.jobs:owner", "kickside.work.persist:projection",
                 "kickside.work.binding:projection_committed", "kickside.work.binding:delete_func",
@@ -28,7 +27,7 @@ local function define()
                 denied(err, id)
                 test.neq("allow", scope:evaluate(actor, "funcs.call", id), id)
             end
-            test.neq("allow", scope:evaluate(actor, "work.meta.publish", "kickside.work.command:publish_meta"))
+            test.neq("allow", scope:evaluate(actor, "component.runtime_meta.write", "00000000-0000-4000-8000-000000000000", { impl_id = "kickside.work.binding:board" }))
         end)
     end)
 end

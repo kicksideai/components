@@ -3,8 +3,6 @@
 local component = require("component")
 local child_registration = require("child_registration")
 local security = require("security")
-local funcs = require("funcs")
-local consts = require("consts")
 local identity = require("identity")
 local component_envelope = require("component_envelope")
 local component_types = require("component_types")
@@ -22,15 +20,14 @@ local function denied(): error
     return errors.new({ kind = errors.PERMISSION_DENIED, message = "view owner or board ADMIN required", details = { code = "access_denied" } })
 end
 
-function M.anchor(request: { view_id: string }): (types.ViewAnchor?, error?)
-    local rows, err = component.query({ component_ids = { request.view_id }, impl_ids = { KIND },
-        access_mask = component.ACCESS.WRITE, include = { placement = true, meta = false }, limit = 1 })
-    if err then return nil, err :: error end
+local function anchor(view_id: string): (types.ViewAnchor?, error?)
+    local rows, err = component.list_system({ component_ids = { view_id }, impl_ids = { KIND },
+        include = { placement = true, meta = false, private_context = true }, limit = 1 })
+    if err then return nil, err end
     local row = rows and rows[1]
     if not row then return nil, denied() end
     if row.parent_id then return { board_id = row.parent_id, personal = false }, nil end
-    local context, cerr = component.get_context(request.view_id, component.ACCESS.WRITE)
-    if cerr then return nil, cerr :: error end
+    local context = row.private_context
     if not context or type(context.board_id) ~= "string" then
         return nil, errors.new({ kind = errors.INTERNAL, message = "view board reference is missing", details = { code = "row_corrupt" } })
     end
@@ -38,51 +35,48 @@ function M.anchor(request: { view_id: string }): (types.ViewAnchor?, error?)
 end
 
 local function managed(view_id: string, mask: integer): error?
-    local result, err = funcs.call("kickside.work.command:view_anchor", { view_id = view_id })
-    if err then return err end
-    local anchor = result :: types.ViewAnchor
-    if anchor.personal then
-        local _, aerr = component.validate_access(view_id, mask)
-        if not aerr then
+    local target, err = anchor(view_id)
+    if err or not target then return err end
+    local owner_allowed = false
+    if target.personal then
+        local _, access_err = component.validate_access(view_id, mask)
+        if not access_err then
             local _, owner, owner_err = component.list_access(view_id)
             local actor = security.actor()
-            if not owner_err and actor and owner == actor:id() then return nil end
-            aerr = owner_err
+            owner_allowed = not owner_err and actor ~= nil and owner == actor:id()
+            access_err = owner_err
         end
-        if aerr and not errors.is(aerr, errors.PERMISSION_DENIED) then return aerr :: error end
+        if access_err and not errors.is(access_err, errors.PERMISSION_DENIED) then return access_err :: error end
     end
-    local _, aerr = component.validate_access(anchor.board_id, component.ACCESS.ADMIN)
-    if aerr and errors.is(aerr, errors.PERMISSION_DENIED) then return denied() end
-    return aerr :: error?
+    if not owner_allowed then
+        local _, access_err = component.validate_access(target.board_id, component.ACCESS.ADMIN)
+        if access_err then
+            if errors.is(access_err, errors.PERMISSION_DENIED) then return denied() end
+            return access_err :: error
+        end
+    end
+    local current, read_err = anchor(view_id)
+    if read_err then return read_err end
+    if not current or current.board_id ~= target.board_id or current.personal ~= target.personal then return denied() end
+    return nil
 end
 
 function M.rename(request: domain.RenameViewRequest): (domain.ViewResult?, error?)
     local err = managed(request.view_id, component.ACCESS.WRITE)
     if err then return nil, err end
-    local result, write_err = funcs.call("kickside.work.command:view_mutation", request)
-    return result :: domain.ViewResult?, write_err
+    local updated, write_err = component.set_runtime_meta(request.view_id, { title = request.title })
+    if not updated or write_err then return nil, write_err end
+    return { view_id = request.view_id }, nil
 end
 
 function M.delete(request: { view_id: string }): (domain.DeleteViewResult?, error?)
     local err = managed(request.view_id, component.ACCESS.DELETE)
     if err then return nil, err end
-    local result, delete_err = funcs.call("kickside.work.command:view_mutation", request)
-    return result :: domain.DeleteViewResult?, delete_err
-end
-
-function M.mutate(request: { view_id: string, title: string? }): (types.ViewMutationResult?, error?)
-    if request.title then
-        local updated, err = component.set_meta(request.view_id, { title = request.title })
-        if not updated or err then return nil, err :: error? end
-        return { view_id = request.view_id }, nil
+    local deleted, delete_err = component.system_delete(request.view_id)
+    if delete_err and (not errors.is(delete_err, errors.CONFLICT) or (delete_err:details() or {}).cleanup_pending ~= true) then
+        return nil, delete_err
     end
-    local service, err = component.get_service()
-    if err or not service then return nil, err :: error? end
-    local result, call_err = service:delete({ component_id = request.view_id })
-    if call_err then return nil, call_err :: error end
-    local derr = component_envelope.error_of(result :: component_types.ServiceEnvelope, "delete")
-    if derr then return nil, derr end
-    return { view_id = request.view_id, deleted = result.deleted == true, in_progress = result.in_progress == true }, nil
+    return { view_id = request.view_id, deleted = deleted, in_progress = not deleted }, nil
 end
 
 function M.create(request: domain.CreateViewRequest, component_id: string?): (domain.ViewResult?, error?)
@@ -90,14 +84,13 @@ function M.create(request: domain.CreateViewRequest, component_id: string?): (do
     if aerr then return nil, aerr end
     local verr = views.validate(request.board_id, request.view)
     if verr then return nil, verr end
-    local grants = { { subject_id = consts.EXECUTION_SERVICE, subject_type = "service",
-        access_mask = component.ACCESS.WRITE | component.ACCESS.DELETE } }
+    local grants: { component_types.AccessGrant } = {}
     if request.personal then
         local actor, err = security.actor()
         if err or not actor then return nil, err or denied() end
         local owner, owner_err = identity.principal_of_key(actor:id())
         if owner_err or not owner then return nil, owner_err :: error? end
-        grants[2] = { subject_id = owner.id, subject_type = owner.kind, access_mask = component.ACCESS.FULL }
+        grants[1] = { subject_id = owner.id, subject_type = owner.kind, access_mask = component.ACCESS.FULL }
     end
     local registration = { component_id = component_id, impl_id = KIND, parent_id = not request.personal and request.board_id or nil,
         additional_access = grants, private_context = { board_id = request.board_id, view = request.view },

@@ -3,12 +3,12 @@
 -- board child. The selected installer owns interruption recovery and collisions.
 local component = require("component")
 local component_types = require("component_types")
-local funcs = require("funcs")
 local values = require("values")
 local execution_identity = require("execution_identity")
 local identifiers = require("identifiers")
 local automations = require("automations")
 local failure = require("failure")
+local error_envelope = require("error_envelope")
 local writer = require("writer")
 local types = require("types")
 local command_types = require("command_types")
@@ -17,33 +17,36 @@ local SYNC = "kickside.sync:sync"
 local SOURCE = "kickside.work.events:stage_entered_port"
 local SINK = "kickside.work.sink:stage_launch_port"
 
+local function matches(state: component_types.JsonMap, board_id: string): boolean
+    local sink, source = state.sink, state.source
+    return type(sink) == "table" and sink.port == SINK
+        and type(sink.config) == "table" and sink.config.board_id == board_id
+        and type(source) == "table" and source.port == SOURCE and source.thread_id == board_id
+end
+
 function M.matches(child: component_types.ComponentRow, board_id: string, access: integer): (boolean?, error?)
     if child.parent_id ~= board_id or child.impl_id ~= SYNC then return false, nil end
     local state, err = automations.read_state(child.component_id, access)
     if not state then return nil, err :: error? end
-    local sink, source = state.sink, state.source
-    return type(sink) == "table" and sink.port == SINK
-        and type(sink.config) == "table" and sink.config.board_id == board_id
-        and type(source) == "table" and source.port == SOURCE and source.thread_id == board_id, nil
+    return matches(state :: component_types.JsonMap, board_id), nil
 end
 
 local function occupied(): error
     return errors.new({ kind = errors.CONFLICT, message = "owned launcher ID is occupied", details = { code = "stage_launcher_occupied" } })
 end
 
-function M.launcher(request: { board_id: string, id: string, execution: unknown? }): (boolean?, error?)
-    local rows, err = component.query({ component_ids = { request.id }, access_mask = component.ACCESS.ADMIN,
-        include = { placement = true, meta = false }, limit = 1 })
-    if err then return nil, err :: error end
+function M.launcher(board_id: string, id: string, execution: unknown?): (boolean?, error?)
+    local rows, err = component.list_system({ component_ids = { id },
+        include = { placement = true, meta = false, private_context = true }, limit = 1 })
+    if err then return nil, err end
     local child = rows and rows[1]
     if not child then return false, nil end
-    local matches, match_err = M.matches(child, request.board_id, component.ACCESS.ADMIN)
-    if match_err then return nil, match_err end
-    if not matches then return nil, occupied() end
-    if request.execution == nil then return true, nil end
-    local context, cerr = component.get_context(request.id, component.ACCESS.ADMIN)
-    if cerr then return nil, cerr :: error end
-    return values.equal(request.execution, context and context[execution_identity.CONTEXT_KEY]), nil
+    if child.parent_id ~= board_id or child.impl_id ~= SYNC
+        or not child.private_context or not matches(child.private_context, board_id) then return nil, occupied() end
+    if execution == nil then return true, nil end
+    local receipt, receipt_err = component.get_identity_receipt(id)
+    if receipt_err then return nil, receipt_err end
+    return receipt ~= nil and values.equal(execution, receipt.execution_identity), nil
 end
 
 local function bound(compiled: types.Compiled): boolean
@@ -77,9 +80,9 @@ end
 function M.selected(request: command_types.StageBindingRequest): (boolean?, error?)
     local aerr = writer.require_access(request.board_id, writer.admin_access())
     if aerr then return nil, aerr end
-    local context, cerr = component.get_context(request.board_id, component.ACCESS.ADMIN)
-    if cerr then return nil, cerr :: error end
-    local identity = context and context[execution_identity.CONTEXT_KEY]
+    local receipt, identity_err = component.get_identity_receipt(request.board_id)
+    if identity_err then return nil, identity_err end
+    local identity = receipt and receipt.execution_identity
     local valid, ierr = execution_identity.validate(identity)
     if not valid then return nil, ierr :: error? end
     local principal = (identity :: { principal: types.PrincipalDecl }).principal
@@ -91,9 +94,8 @@ function M.selected(request: command_types.StageBindingRequest): (boolean?, erro
     if not request.install then return true, nil end
     local id, id_err = identifiers.uuid("kickside.work.launcher.v1\0" .. request.board_id)
     if id_err or not id then return nil, id_err end
-    local lookup = { board_id = request.board_id, id = id }
-    local _, eerr = funcs.call("kickside.work.command:stage_launcher", lookup)
-    if eerr then return nil, eerr :: error end
+    local _, eerr = M.launcher(request.board_id, id)
+    if eerr then return nil, eerr end
     local installed, install_err = automations.install_type_selected(SYNC, {
         title = "Work stage launcher", enabled = true,
         trigger = { v = 2, source = SOURCE, config = { thread_id = request.board_id }, backfill = "none" },
@@ -103,7 +105,7 @@ function M.selected(request: command_types.StageBindingRequest): (boolean?, erro
     if not installed then return nil, errors.new({ kind = errors.INTERNAL, message = "launcher installation returned no acknowledgement",
         details = { code = "stage_launcher_unacknowledged" } }) end
     -- A success receipt can outlive the original placement.
-    local owned, ownership_err = funcs.call("kickside.work.command:stage_launcher", lookup)
+    local owned, ownership_err = M.launcher(request.board_id, id)
     if ownership_err then return nil, ownership_err end
     if owned ~= true then return nil, occupied() end
     return true, nil
@@ -115,9 +117,12 @@ function M.admit(request: command_types.StageBindingRequest): (boolean?, error?)
     if not bound(request.compiled) then return true, nil end
     local err = validate(request)
     if err then return nil, err end
-    local context, cerr = component.get_context(request.board_id, component.ACCESS.ADMIN)
-    if cerr then return nil, cerr :: error end
-    local identity = context and context[execution_identity.CONTEXT_KEY]
+    local receipt, identity_err = component.get_identity_receipt(request.board_id)
+    if identity_err then
+        if not errors.is(identity_err, errors.INVALID) then return nil, identity_err end
+        return nil, error_envelope.wrap(identity_err, "board holds no valid execution identity", { code = "board_identity_absent" })
+    end
+    local identity = receipt and receipt.execution_identity
     if not identity then return nil, failure.invalid("board holds no execution identity", { code = "board_identity_absent" }) end
     local valid, ierr = execution_identity.validate(identity)
     if not valid then return nil, ierr :: error? end

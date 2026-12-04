@@ -41,7 +41,6 @@ type Executor = Database | Transaction
 -- Column names an inserted column; expr wraps its placeholder (the "%s").
 type Column = { name: string, expr: string? }
 type ProjectionOutput = { body: unknown, last_seq: integer }
-type MetaInput = { thread_id: string? }
 type Published = { published: boolean }
 type OwnedTable = { name: string, keys: string, order: string? }
 type Cleanup = { success: boolean, needs_continue: boolean, deleted: integer }
@@ -88,7 +87,7 @@ return { Position = Position, Checkpoint = Checkpoint, Collection = Collection, 
     FoldBatch = FoldBatch, ProjectionRange = ProjectionRange, ProjectionBody = ProjectionBody,
     ProjectionInput = ProjectionInput, PathMove = PathMove, SubtreeStats = SubtreeStats,
     Executor = Executor, Column = Column,
-    ProjectionOutput = ProjectionOutput, MetaInput = MetaInput, Published = Published, OwnedTable = OwnedTable,
+    ProjectionOutput = ProjectionOutput, Published = Published, OwnedTable = OwnedTable,
     Cleanup = Cleanup, ReindexBatch = ReindexBatch, StageRun = StageRun, SubtreeMember = SubtreeMember, Seed = Seed,
     Count = Count, TotalResult = TotalResult, RowResult = RowResult, BoundedPlan = BoundedPlan,
     GroupSeek = GroupSeek, Plan = Plan, GroupKey = GroupKey, Database = Database, Transaction = Transaction,

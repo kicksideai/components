@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Board access: the component ACL decides each call, and callers outside the member group never reach the contract.
 local test = require("test")
+local scoped = require("scoped")
 local contract = require("contract")
 local fixture = require("fixture")
 local steps = require("steps")
@@ -131,12 +132,35 @@ local function define()
             test.eq(result.outcomes[1].status, "applied")
             test.is_nil(result.outcomes[1].values)
             local id = result.outcomes[1].item
-            test.eq(assert(writer("apply", request)).outcomes[1].item, id)
+            local replayed = assert(writer("apply", request))
+            test.eq(replayed.outcomes[1].item, id)
+            test.eq(replayed.as_of, result.as_of)
+            test.eq(assert(h.call("count", {})).total, 1)
             denied(select(2, writer("get", { item = { id = id } })), "write-only get")
             denied(select(2, writer("list_changes", {})), "write-only changes")
             denied(select(2, writer("get_schema", {})), "write-only schema")
             test.eq(#assert(writer("list", {})).boards, 0)
             test.eq(assert(h.call("get", { item = { id = id } })).item.values.title, "A")
+        end)
+
+        test.it("records one item when WRITE-only requests race on the same key", function()
+            local h = scoped.board(scoped.admin())
+            local writer = scoped.member()
+            assert(h.call("grant", { subject_id = writer.id, mask = WRITE }))
+            local request = { key = "racing-write-only", mode = "atomic", ops = {
+                { op = "create", type = "task", values = { title = "One result" } },
+            } }
+            local first = assert(writer.async_call("apply", request, h.id))
+            local second = assert(writer.async_call("apply", request, h.id))
+            assert(first:response():receive())
+            assert(second:response():receive())
+            local a, b = assert(first:result()):data(), assert(second:result()):data()
+            test.eq(a.outcomes[1].status, "applied")
+            test.eq(b.outcomes[1].status, "applied")
+            test.eq(b.outcomes[1].item, a.outcomes[1].item)
+            test.eq(b.as_of, a.as_of)
+            test.eq(assert(h.call("count", {})).total, 1)
+            denied(select(2, writer.call("get", { item = { id = a.outcomes[1].item } }, h.id)), "WRITE-only get")
         end)
 
         test.it("keeps callers outside the module policies away from the contract", function()

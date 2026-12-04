@@ -62,8 +62,11 @@ override:
       register_projection: kickside.core.threads:register_projection_method
       list_projections: kickside.core.threads:list_projections_method
       get_projection_cursor: kickside.core.threads:get_projection_cursor_method
+      get_projection_position: kickside.core.threads:get_projection_position_method
+      get_subject_version: kickside.core.threads:get_subject_version_method
       find: kickside.core.threads:find_method
       catch_up_projection: app:fixture_catch_up_projection
+      catch_up_projection_position: app:fixture_catch_up_projection_position
       pause_projection: kickside.core.threads:pause_projection_method
       resume_projection: kickside.core.threads:resume_projection_method
       remove_projection: kickside.core.threads:remove_projection_method
@@ -182,9 +185,11 @@ profiles:
       - app:example_shelf_test
       - app:model_seams_test
       - app:model_seams_unit_test
+      - app:plugin_attachment_test
       - app:plugin_discovery_test
       - app:plugin_lifecycle_test
       - app:plugin_lifecycle_unit_test
+      - app:plugin_query_fence_test
       - app:plugin_schema_test
       - app:plugin_schema_unit_test
       - app:third_plugin_test

@@ -6,17 +6,13 @@ local storage = require("storage")
 
 local M = {}
 
-function M.publish(input: storage.MetaInput): (storage.Published?, error?)
-    local board_id = input.thread_id
-    if type(board_id) ~= "string" or board_id == "" then return { published = false }, nil end
+function M.publish(board_id: string): error?
     local fields, err = database.with_db(function(db: storage.Database): ({ [string]: unknown }?, error?)
         return board_meta.public_fields(db, board_id)
     end)
-    if err then return nil, err end
-    if not fields then return { published = false }, nil end
-    local ok, write_err = component.set_meta(board_id, fields)
-    if not ok then return nil, write_err end
-    return { published = true }, nil
+    if err or not fields then return err end
+    local _, write_err = component.set_runtime_meta(board_id, fields)
+    return write_err
 end
 
 return M

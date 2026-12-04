@@ -30,6 +30,14 @@ entries:
   security:
     policies: [app:fixture_threads_open, app:realtime_capture_events, app:fixture_gate_registry]
   imports: *threads_fixture_imports
+- name: fixture_catch_up_projection_position
+  kind: function.lua
+  source: file://keyed_append.lua
+  method: catch_up_projection_position
+  modules: [sql, contract]
+  security:
+    policies: [app:fixture_threads_open, app:realtime_capture_events, app:fixture_gate_registry]
+  imports: *threads_fixture_imports
 - name: fixture_retire_subjects
   kind: function.lua
   source: file://keyed_append.lua
@@ -64,7 +72,10 @@ entries:
       register_projection: kickside.core.threads:register_projection_method
       list_projections: kickside.core.threads:list_projections_method
       get_projection_cursor: kickside.core.threads:get_projection_cursor_method
+      get_projection_position: kickside.core.threads:get_projection_position_method
+      get_subject_version: kickside.core.threads:get_subject_version_method
       catch_up_projection: kickside.core.threads:catch_up_projection_method
+      catch_up_projection_position: kickside.core.threads:catch_up_projection_position_method
       pause_projection: kickside.core.threads:pause_projection_method
       resume_projection: kickside.core.threads:resume_projection_method
       remove_projection: kickside.core.threads:remove_projection_method
@@ -73,7 +84,7 @@ entries:
   meta:
     private: true
     service_only: true
-    producers: [app:fixture_append_events, app:fixture_catch_up_projection, app:fixture_retire_subjects]
+    producers: [app:fixture_append_events, app:fixture_catch_up_projection, app:fixture_catch_up_projection_position, app:fixture_retire_subjects]
   policy:
     resources: [app:real_threads]
     actions: [contract.open, registry.get]

@@ -207,6 +207,11 @@ local function define()
             local writer_access = component_request(writer, "get_access_context", { component_id = id, access_mask = 8 })
             test.is_true(writer_access.success)
             test.eq(writer_access.access_level, 15)
+            local grants = component_request(writer, "list_access", { component_id = id })
+            test.is_true(grants.success)
+            for _, grant in ipairs(grants.access) do
+                test.neq(grant.subject_id, "kickside.work.execution")
+            end
             local admin_access = component_request(admin, "get_access_context", { component_id = id, access_mask = 8 })
             test.is_true(admin_access.success)
             test.eq(admin_access.access_level, 9)
@@ -253,6 +258,14 @@ local function define()
             end
             for _, actor in ipairs({ reader, admin }) do
                 local id = assert(reader.call("create_view", { board_id = h.id, personal = true, view = { type = "list" } })).view_id
+                local grants = component_request(reader, "list_access", { component_id = id })
+                test.is_true(grants.success)
+                local owner_mask
+                for _, grant in ipairs(grants.access) do
+                    test.neq(grant.subject_id, "kickside.work.execution")
+                    if grant.subject_id == reader.id then owner_mask = grant.access_mask end
+                end
+                test.eq(owner_mask, 15)
                 test.eq(admin.http("GET", "/api/work/views/" .. id).status, 403)
                 local manage = component_request(admin, "get_access_context", { component_id = id, access_mask = 8 })
                 test.is_false(manage.success)

@@ -104,12 +104,14 @@ function M.append_events(input: domain.ThreadRequest): (unknown, error?)
     return out, append_err
 end
 
-function M.catch_up_projection(input: domain.ThreadRequest): (unknown, error?)
+local function catch_up(input: domain.ThreadRequest, position_only: boolean): (unknown, error?)
     local client, err = real()
     if err or not client then return nil, err end
     local receipt_err = receipt.cover(client :: receipt.ProjectionControl, input.thread_id :: string, input.target_seq)
     if receipt_err then return nil, receipt_err end
-    local out, catch_err = client:catch_up_projection(input)
+    local out, catch_err
+    if position_only then out, catch_err = client:catch_up_projection_position(input)
+    else out, catch_err = client:catch_up_projection(input) end
     if catch_err or not out then return out, catch_err end
     if input.target_seq ~= nil then
         local bulk_err = bulk.after_cover(input.thread_id :: string, input.target_seq :: integer)
@@ -119,6 +121,14 @@ function M.catch_up_projection(input: domain.ThreadRequest): (unknown, error?)
     local wait_err = reindex.wait(input.thread_id :: string)
     if wait_err then return nil, wait_err end
     return out, nil
+end
+
+function M.catch_up_projection(input: domain.ThreadRequest): (unknown, error?)
+    return catch_up(input, false)
+end
+
+function M.catch_up_projection_position(input: domain.ThreadRequest): (unknown, error?)
+    return catch_up(input, true)
 end
 
 return M

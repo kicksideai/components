@@ -68,6 +68,7 @@ entries:
       - broadcast
       - cancel_bulk
       - catch_up_projection
+      - catch_up_projection_position
       - complete
       - configure_plugin
       - count

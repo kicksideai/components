@@ -58,12 +58,10 @@ type Input = { job: Job, payload: domain.OperationLocator }
 type ProcessTarget = { model: domain.Model, item: domain.StateItem, definition: domain.Process, state: domain.State }
 type PackExecution = { plan: domain.PackPlan, prepared: SchemaPlan?, plugin_configs: { [string]: domain.JsonObject }? }
 type StoredPackPlan = domain.PackPlan & { prepared: SchemaPlan?, plugin_configs: { [string]: domain.JsonObject }? }
-type SyncRequest = { board_id: string, deadline: domain.Deadline, command_key: string?, target_seq: integer? }
 
 type ComponentMeta = { [string]: unknown }
 type ComponentRow = { component_id: string?, impl_id: string?, parent_id: string?, meta: ComponentMeta?, access_level: integer? }
 type ViewAnchor = { board_id: string, personal: boolean }
-type ViewMutationResult = domain.ViewResult | domain.DeleteViewResult
 
 type StageBindingRequest = { board_id: string, compiled: domain.Compiled, install: boolean? }
 
@@ -85,7 +83,7 @@ return {
     Token = Token, StageEntry = StageEntry, Completion = Completion, LaunchRequest = LaunchRequest, WorkflowResult = WorkflowResult,
     StageBindingRequest = StageBindingRequest,
     ComponentMeta = ComponentMeta, ComponentRow = ComponentRow,
-    ViewAnchor = ViewAnchor, ViewMutationResult = ViewMutationResult,
+    ViewAnchor = ViewAnchor,
     Preparation = Preparation, SchemaSnapshot = SchemaSnapshot, ReferenceNarrowing = ReferenceNarrowing,
     FieldDrop = FieldDrop, FieldRemovalScan = FieldRemovalScan, SchemaPlan = SchemaPlan,
     ReviewedSchema = ReviewedSchema, Planned = Planned,
@@ -95,5 +93,5 @@ return {
     ConfigureSelection = ConfigureSelection, Job = Job, Input = Input, ProcessTarget = ProcessTarget,
     PluginProjectionConfig = PluginProjectionConfig, PluginProjectionRegistration = PluginProjectionRegistration,
     PluginProjectionBody = PluginProjectionBody, PluginProjectionPage = PluginProjectionPage, PluginRebuild = PluginRebuild,
-    PackExecution = PackExecution, StoredPackPlan = StoredPackPlan, SyncRequest = SyncRequest,
+    PackExecution = PackExecution, StoredPackPlan = StoredPackPlan,
 }

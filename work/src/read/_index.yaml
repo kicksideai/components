@@ -479,35 +479,9 @@ entries:
 - name: threads
   kind: library.lua
   source: file://threads.lua
-  modules: [contract, funcs, security]
+  modules: [contract, security]
   imports:
     types: kickside.work:types
-    read_types: kickside.work.read:types
-- name: projection_cursor
-  kind: function.lua
-  meta: {private: true}
-  source: file://projection_cursor.lua
-  method: read
-  modules: [funcs, security]
-  imports: &projection_imports
-    access: kickside.work.read:access
-    threads: kickside.work.read:threads
-    types: kickside.work.read:types
-  security:
-    policies: [kickside.work.security:projection_position_call]
-- name: projection_position
-  kind: function.lua
-  meta: {private: true}
-  source: file://projection_cursor.lua
-  method: position
-  modules: [funcs, security]
-  imports: *projection_imports
-  security:
-    actor: {id: 'principal:service:kickside.work.execution'}
-    policies:
-    - kickside.work.security:execution_threads_open
-    - kickside.work.security:execution_contract_frame
-    - kickside.work.security:projection_position_read
 - name: wait
   kind: library.lua
   source: file://wait.lua

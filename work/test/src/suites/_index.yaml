@@ -197,6 +197,7 @@ entries:
   modules: [contract]
   imports:
     probe: app:authorization_probe
+    scoped: app:scoped
     test: wippy.test:test
     fixture: app:fixture
     steps: app:steps

@@ -4,7 +4,7 @@
 local storage_types = require("storage_types")
 local hash = require("hash")
 local consts = require("consts")
-local funcs = require("funcs")
+local limits = require("limits")
 local values = require("values")
 local domain = require("domain")
 local types = require("types")
@@ -51,17 +51,22 @@ function M.request_hash(value: unknown): string
 end
 
 -- version reads the claim-shard append guard.
-function M.version(board_id: string, key: string, deadline: domain.Deadline): (integer?, error?)
-    local result, err = funcs.call("kickside.work.command:sync", { board_id = board_id, deadline = deadline, command_key = key })
-    if err then return nil, err end
-    return result :: integer, nil
+function M.version(board_id: string, key: string): (integer?, error?)
+    local client, err = read_threads.open()
+    if err or not client then return nil, err end
+    return client:get_subject_version({ thread_id = board_id, subject = M.subject(key) })
 end
 
 -- covered waits for a committed sequence, or for the sampled head if omitted.
 function M.covered(board_id: string, deadline: domain.Deadline, target_seq: integer?): (integer?, error?)
-    local result, err = funcs.call("kickside.work.command:sync", { board_id = board_id, deadline = deadline, target_seq = target_seq })
-    if err then return nil, err end
-    return result :: integer, nil
+    local client, err = read_threads.open()
+    if err or not client then return nil, err end
+    local settings, settings_err = limits.read()
+    if settings_err or not settings then return nil, settings_err end
+    local position, catch_err = client:catch_up_projection_position({ thread_id = board_id, kind = consts.PROJECTION_KIND,
+        target_seq = target_seq, deadline = deadline.at, max_ticks = settings.projection_catchup_ticks })
+    if catch_err then return nil, errors.wrap(catch_err, "projection catch-up failed") end
+    return position and position.last_seq, nil
 end
 
 function M.conflict_of(): error
@@ -110,7 +115,7 @@ end
 function M.atomic_apply(ctx: types.ApplyContext): (types.Durable?, error?)
     local key = ctx.base
     if not key then return nil, nil end
-    local version, version_err = M.version(ctx.board_id, key, ctx.until_at)
+    local version, version_err = M.version(ctx.board_id, key)
     if version_err or not version then return nil, version_err end
     ctx.claim_version = version
     local command, err = read_claim(ctx, key)
@@ -140,7 +145,7 @@ end
 function M.group_receipts(ctx: types.ApplyContext, groups: { string }): ({ [string]: types.Durable }?, error?)
     local key = ctx.base
     if not key then return {}, nil end
-    local version, version_err = M.version(ctx.board_id, key, ctx.until_at)
+    local version, version_err = M.version(ctx.board_id, key)
     if version_err or not version then return nil, version_err end
     ctx.claim_version = version
     local found, complete, err = read_groups(ctx, key, groups)

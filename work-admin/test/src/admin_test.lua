@@ -138,7 +138,7 @@ local function cases()
             assert(owner.call("grant", { subject_id = reader.id, mask = 9 }, id))
             test.eq(reader.post(path(id, "principal_labels"), request).status, 200)
         end)
-        test.it("resolves people and groups on a board that also grants access to its execution service", function()
+        test.it("resolves people and groups on a board without a Work service grant", function()
             local owner = session.admin()
             local id = board(owner)
             local group_id = "kickside.security.groups:members"
@@ -156,12 +156,12 @@ local function cases()
             end
             test.eq(grants.user, owner.id)
             test.eq(grants.group, group_id)
-            test.eq(grants.service, "kickside.work.execution")
+            test.is_nil(grants.service)
 
             local endpoint = path(id, "principal_labels")
             local refs = { { type = "user", id = grants.user }, { type = "group", id = grants.group } }
             local labels = owner.post(endpoint, { refs = refs })
-            refs[#refs + 1] = { type = "service", id = grants.service }
+            refs[#refs + 1] = { type = "service", id = "example.service" }
             local mixed = owner.post(endpoint, { refs = refs })
             local revoked = owner.post(share_path, { subject_type = "group", subject_id = group_id, action = "revoke" })
             test.eq(revoked.status, 200, json.encode(revoked.body))

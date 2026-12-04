@@ -68,36 +68,6 @@ entries:
     rules: kickside.work.domain:access_rules
     plan_rules: kickside.work.domain:plans
     plugin_lifecycle: kickside.work.command:plugin_lifecycle
-- name: sync
-  kind: function.lua
-  meta: {private: true}
-  source: file://sync.lua
-  method: cover
-  modules: [funcs]
-  security:
-    policies: [kickside.work.security:sync_position_call]
-  imports: &sync_imports
-    limits: kickside.work.settings:limits
-    read_threads: kickside.work.read:threads
-    threads: kickside.work.command:threads
-    types: kickside.work.command:types
-    component: kickside.component:component
-    writer: kickside.work.command:writer
-    consts: kickside.work.domain:consts
-    receipts: kickside.work.command:receipts
-- name: sync_position
-  kind: function.lua
-  meta: {private: true}
-  source: file://sync.lua
-  method: position
-  modules: [funcs]
-  imports: *sync_imports
-  security:
-    actor: &execution_actor {id: 'principal:service:kickside.work.execution'}
-    policies:
-    - kickside.work.security:execution_threads_open
-    - kickside.work.security:execution_contract_frame
-    - kickside.work.security:sync_position_read
 - name: receipts
   kind: library.lua
   meta:
@@ -106,9 +76,9 @@ entries:
   modules:
   - hash
   - uuid
-  - funcs
   - security
   imports:
+    limits: kickside.work.settings:limits
     storage_types: kickside.work.persist:types
     repository: kickside.work.persist:receipt_repo
     read_threads: kickside.work.read:threads
@@ -519,21 +489,9 @@ entries:
     autoinit: kickside.component:autoinit
     consts: kickside.work.domain:consts
     domain: kickside.work:types
-- name: publish_meta
-  kind: function.lua
-  meta:
-    private: true
-    comment: Writes caller-independent board metadata.
+- name: board_meta
+  kind: library.lua
   source: file://board_meta.lua
-  method: publish
-  security:
-    actor: *execution_actor
-    policies:
-    - kickside.work.security:database_config
-    - kickside.work.security:board_kind_update
-    - kickside.work.security:execution_component_open
-    - kickside.work.security:execution_contract_frame
-    - kickside.work.security:board_meta_write
   imports:
     component: kickside.component:component
     database: kickside.work.persist:db
@@ -558,8 +516,9 @@ entries:
 - name: stages
   kind: library.lua
   source: file://stages.lua
-  modules: &stage_modules [contract, funcs, hash, security, uuid]
-  imports: &stage_command_imports
+  modules: [contract, hash, security, uuid]
+  imports:
+    stage_binding: kickside.work.command:launcher_ownership
     job_types: kickside.core.jobs:types
     threads: kickside.work.command:threads
     board_repo: kickside.work.persist:board_repo
@@ -581,26 +540,13 @@ entries:
     apply_ops: kickside.work.command:apply_ops
     component: kickside.component:component
     domain: kickside.work:types
-- name: stage_completion_principal
-  kind: function.lua
-  meta: {private: true}
-  source: file://stages.lua
-  method: completion_principal
-  modules: *stage_modules
-  imports: *stage_command_imports
-  security: &stage_component_security
-    actor: *execution_actor
-    policies:
-    - kickside.work.security:execution_component_open
-    - kickside.work.security:execution_contract_frame
-    - kickside.work.security:execution_component_read
 - name: stage_binding
   kind: function.lua
   source: file://stage_binding.lua
   method: admit
-  modules: &stage_binding_modules [funcs]
   meta: { private: true }
   imports: &stage_binding_imports
+    error_envelope: kickside.contract:error_envelope
     component: kickside.component:component
     component_types: kickside.component:types
     execution_identity: kickside.execution:execution_identity
@@ -621,31 +567,18 @@ entries:
   kind: function.lua
   source: file://stage_binding.lua
   method: preflight
-  modules: *stage_binding_modules
   meta: { private: true }
   imports: *stage_binding_imports
 - name: stage_binding_selected
   kind: function.lua
   source: file://stage_binding.lua
   method: selected
-  modules: *stage_binding_modules
   meta: { private: true }
   imports: *stage_binding_imports
-  security:
-    policies: [kickside.work.security:stage_launcher_call]
-- name: stage_launcher
-  kind: function.lua
-  meta: {private: true}
-  source: file://stage_binding.lua
-  method: launcher
-  modules: *stage_binding_modules
-  imports: *stage_binding_imports
-  security: *stage_component_security
 - name: launcher_ownership
   kind: library.lua
   source: file://stage_binding.lua
   meta: { private: true }
-  modules: *stage_binding_modules
   imports: *stage_binding_imports
 - name: board_delete
   kind: library.lua
@@ -700,11 +633,10 @@ entries:
 - name: views
   kind: library.lua
   source: file://views.lua
-  modules: &view_modules [funcs, security]
+  modules: [security]
   imports: &view_command_imports
     child_registration: kickside.component.binding:child_registration
     values: kickside.work.domain:values
-    consts: kickside.work.domain:consts
     component: kickside.component:component
     component_envelope: kickside.component:envelope
     views: kickside.work.read:views
@@ -713,32 +645,6 @@ entries:
     component_types: kickside.component:types
     identity: kickside.execution:execution_identity
     types: kickside.work.command:types
-- name: view_anchor
-  kind: function.lua
-  meta: {private: true}
-  source: file://views.lua
-  method: anchor
-  modules: *view_modules
-  imports: *view_command_imports
-  security:
-    actor: *execution_actor
-    policies:
-    - kickside.work.security:execution_component_open
-    - kickside.work.security:execution_contract_frame
-    - kickside.work.security:execution_component_read
-- name: view_mutation
-  kind: function.lua
-  meta: {private: true}
-  source: file://views.lua
-  method: mutate
-  modules: *view_modules
-  imports: *view_command_imports
-  security:
-    actor: *execution_actor
-    policies:
-    - kickside.work.security:execution_component_open
-    - kickside.work.security:execution_contract_frame
-    - kickside.work.security:view_mutation_write
 - name: process_commands
   kind: library.lua
   source: file://process_commands.lua

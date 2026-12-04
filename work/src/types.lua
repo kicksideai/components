@@ -30,11 +30,15 @@ type Deadline = { at: string, ns: integer }
 
 -- The Core threads contract as boards use it.
 type ThreadRequest = { [string]: unknown }
+type ProjectionPosition = { id: string, generation: integer, last_seq: integer, status: string }
 type ThreadClient = {
     prune_boundary: (self: ThreadClient, request: {thread_id: string}) -> ({thread_id: string, max_pruned_seq: integer}?, error?),
     retire_subjects: (self: ThreadClient, request: {thread_id: string, subjects: {string}}) -> ({thread_id: string, retired: integer}?, error?),
     find: (self: ThreadClient, request: ThreadRequest) -> (unknown, error?),
     ensure_thread: (self: ThreadClient, request: ThreadRequest) -> (unknown, error?),
+    get_subject_version: (self: ThreadClient, request: { thread_id: string, subject: string }) -> (integer?, error?),
+    get_projection_position: (self: ThreadClient, request: ThreadRequest) -> (ProjectionPosition?, error?),
+    catch_up_projection_position: (self: ThreadClient, request: ThreadRequest) -> (ProjectionPosition?, error?),
     catch_up_projection: (self: ThreadClient, request: ThreadRequest) -> (unknown, error?),
     list_projections: (self: ThreadClient, request: ThreadRequest) -> (unknown, error?),
     register_projection: (self: ThreadClient, request: ThreadRequest) -> (unknown, error?),
@@ -569,7 +573,7 @@ return {
     Json = Json, JsonObject = JsonObject, CommandError = CommandError, Row = Row, Dec = Dec, Quantity = Quantity,
     Ref = Ref, Record = Record, Scalar = Scalar, Value = Value, FieldConfig = FieldConfig, MemberSpec = MemberSpec,
     ValueShape = ValueShape, Deadline = Deadline, ThreadRequest = ThreadRequest, ThreadClient = ThreadClient,
-    CatchUp = CatchUp, ThreadExpect = ThreadExpect, ColumnValue = ColumnValue, LayoutColumn = LayoutColumn,
+    CatchUp = CatchUp, ProjectionPosition = ProjectionPosition, ThreadExpect = ThreadExpect, ColumnValue = ColumnValue, LayoutColumn = LayoutColumn,
     Layout = Layout, SystemColumn = SystemColumn, GeneratedNames = GeneratedNames, GeneratedTable = GeneratedTable,
     IndexRow = IndexRow, SearchMatch = SearchMatch, SearchResults = SearchResults, PredicateHooks = PredicateHooks, Reader = Reader, Where = Where,
     Sort = Sort, Cursor = Cursor, Measure = Measure, Memberships = Memberships,

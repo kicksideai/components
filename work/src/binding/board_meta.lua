@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local component = require("component")
-local funcs = require("funcs")
+local board_meta = require("board_meta")
 local storage = require("storage")
 local consts = require("consts")
 local board_fold = require("board_fold")
@@ -9,7 +9,8 @@ local M = {}
 
 function M.after_commit(input: storage.ProjectionInput): (storage.Published?, error?)
     local board_id = input.thread_id
-    local _, err = funcs.call("kickside.work.command:publish_meta", { thread_id = board_id })
+    if not board_id or board_id == "" then return { published = true }, nil end
+    local err = board_meta.publish(board_id)
     if err then return nil, err end
     local committed = input.range and input.range.to_seq
     if committed and board_id then

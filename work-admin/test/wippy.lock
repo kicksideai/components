@@ -15,14 +15,14 @@ modules:
       version: 0.3.13
       hash: a13d0a4d5f949d6d75aeaaf2fa9d14b25fb95acdaca31d03df56ff193ed4ac57
     - name: kickside/core
-      version: 0.3.49
-      hash: a27aab26ff1e3a1711cc9f24e1d363aebc8b2db857c196214108297bad4de8c0
+      version: 0.3.57
+      hash: 2f5ea757a93b41eb1598ee1e0b2b40fd1fadf7f32f7145da5408ec6eb72d50bc
     - name: kickside/execution
       version: 0.2.8
       hash: 7ffa847541cce7d03424bad43828fb08e9b077b6a08b3fe857cd0a22fa589e97
     - name: kickside/jobs
-      version: 0.1.96
-      hash: a14fea84761c474fb6127cf08f79958419437b20122028339e5629cdd387dde7
+      version: 0.1.104
+      hash: a9ee53cbad7f5d80ad19730054a7f000878b1bf0bd30b2a61c6e17509af7cc84
     - name: kickside/mcp
       version: 0.2.13
       hash: e9dde28121bdb263ea51c18eb3f361dc365dfcfc067795b10a322f82a4435375

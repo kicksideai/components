@@ -6,7 +6,7 @@ local steps = require("steps")
 local registry = require("registry")
 local security = require("security")
 
-local FRAMEWORK_CALLBACKS = { "kickside.work.persist:projection", "kickside.work.binding:projection_committed", "kickside.work.command:sync", "kickside.work.command:sync_position",
+local FRAMEWORK_CALLBACKS = { "kickside.work.persist:projection", "kickside.work.binding:projection_committed",
                 "kickside.work.jobs:owner", "kickside.work.binding:delete_func",
                 "kickside.work.jobs:migrate", "kickside.work.jobs:migrate_batch", "kickside.work.jobs:bulk",
                 "kickside.work.jobs:move", "kickside.work.jobs:pack", "kickside.work.jobs:operation_batch",
@@ -85,11 +85,15 @@ local function define()
             end
         end)
 
-        test.it("reserves board metadata, stage setup and plugin reconciliation calls for their service frames", function()
+        test.it("reserves board metadata, stage setup and plugin reconciliation for their service frames", function()
             local policy = assert(security.policy("kickside.work.security:module_runtime"))
             local actor = security.new_actor("work-member", {})
+            test.eq(policy:evaluate(actor, "component.runtime_meta.write", "00000000-0000-4000-8000-000000000000",
+                { impl_id = "kickside.work.binding:board" }), "undefined")
+            test.eq(policy:evaluate(actor, "threads.projection_position.wake", "work.board"), "undefined")
+            test.eq(policy:evaluate(actor, "threads.subject_version.read", "work.board"), "undefined")
             for _, id in ipairs({
-                "kickside.work.command:publish_meta", "kickside.work.command:stage_binding",
+                "kickside.work.command:stage_binding",
                 "kickside.work.command:stage_binding_preflight", "kickside.work.command:stage_binding_selected",
                 "kickside.work.jobs:plugin_projections",
             }) do

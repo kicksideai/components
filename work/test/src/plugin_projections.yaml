@@ -42,8 +42,8 @@ entries:
   meta: { type: test, suite: kickside_work, timeout: 120s }
   source: file://plugin_projection_test.lua
   method: run
-  modules: [sql, registry, json, process, channel, time, funcs]
-  imports:
+  modules: &projection_test_modules [sql, registry, json, process, channel, time, funcs]
+  imports: &projection_test_imports
     revision: app:plugin_revision
     component: kickside.component:component
     test: wippy.test:test
@@ -51,7 +51,23 @@ entries:
     steps: app:steps
     scoped: app:scoped
     operations: app:operation_steps
+    admission: app:admission_gate
+    actors: app:actors
     jobs: kickside.core.jobs:jobs
+- name: plugin_attachment_test
+  kind: function.lua
+  meta: { type: test, suite: kickside_work, timeout: 120s }
+  source: file://plugin_projection_test.lua
+  method: attachments
+  modules: *projection_test_modules
+  imports: *projection_test_imports
+- name: plugin_query_fence_test
+  kind: function.lua
+  meta: { type: test, suite: kickside_work, timeout: 120s }
+  source: file://plugin_projection_test.lua
+  method: query_fence
+  modules: *projection_test_modules
+  imports: *projection_test_imports
 - name: plugin_projection_worker
   kind: function.lua
   meta: {type: projection.worker}
@@ -122,7 +138,11 @@ entries:
   source: file://plugin_projection_worker.lua
   method: match
   modules: *fold_worker_modules
-  imports: *fold_worker_imports
+  imports:
+    <<: *fold_worker_imports
+    admission: app:admission_gate
+  security:
+    policies: [app:realtime_capture_events, app:fixture_gate_registry]
 - name: resolve_fold_ids
   kind: function.lua
   source: file://plugin_projection_worker.lua
