@@ -9,6 +9,22 @@ local BINDING = SETTINGS .. ":transport"
 
 local function register(support)
     local test, actors = support.test, support.actors
+    test.it("grants descriptor discovery to delivery administrators and Mail transports", function()
+        local id = SETTINGS .. ":driver"
+        local admin_policy = assert(security.policy(SETTINGS .. ".security:driver_admin"))
+        local runtime_id = SETTINGS .. ".security:module_runtime"
+        local runtime_policy = assert(security.policy(runtime_id))
+        local actor = assert(security.actor())
+        for _, policy in ipairs({admin_policy, runtime_policy}) do
+            local scope = assert(security.new_scope({policy}))
+            test.eq("allow", scope:evaluate(actor, "registry.get", id))
+            test.eq("allow", scope:evaluate(actor, "registry.find", id))
+        end
+        local groups = {}
+        for _, group in ipairs(assert(registry.get(runtime_id)).data.groups) do groups[group] = true end
+        test.is_true(groups["kickside.mail.security:transports"])
+    end)
+
     test.it("admits only the configured example relay URL in its HTTP policy", function()
         local policy = assert(security.policy(SETTINGS .. ".security:http_access"))
         local scope = assert(security.new_scope({policy}))
