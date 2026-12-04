@@ -49,7 +49,7 @@ function M.finish(token: types.Token, outcome: string, run_id: string?, rejectio
     local receipt, principal_err = component.get_identity_receipt(token.board_id)
     if principal_err then return nil, principal_err end
     local valid, identity_err = identity.validate(receipt and receipt.execution_identity)
-    if not valid then return nil, identity_err end
+    if not valid then return nil, identity_err :: error? end
     if writer.actor_id() ~= identity.actor_key(receipt.principal) then
         return nil, errors.new({ kind = errors.PERMISSION_DENIED, message = "completion requires the stored board principal",
             details = { code = "stage_launch_principal_denied" } })
