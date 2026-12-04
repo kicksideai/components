@@ -12,11 +12,11 @@ local function grant(source: fixture.Handle, target: fixture.Handle)
 end
 local function gate(h: fixture.Handle, release: boolean?, principal_id: string?, mode: string?)
     local db = assert(sql.get("app:db"))
-    assert(db:execute([[INSERT INTO work_deferred_gate (board_id,principal_id,released,arrived,mode) VALUES ($1,$2,$3,0,$5)
+    assert(db:execute([[INSERT INTO work_deferred_gate (board_id,principal_id,released,arrived,mode) VALUES ($1,$2,$3,0,$4)
         ON CONFLICT (board_id) DO UPDATE SET released = excluded.released,
-        principal_id = CASE WHEN $4 = 1 THEN excluded.principal_id ELSE work_deferred_gate.principal_id END,
+        principal_id = CASE WHEN $5 = 1 THEN excluded.principal_id ELSE work_deferred_gate.principal_id END,
         stop_after = CASE WHEN excluded.released = 1 THEN 0 ELSE work_deferred_gate.stop_after END]],
-        { h.id, principal_id or h.actor:id(), release and 1 or 0, principal_id and 1 or 0, mode or "execution" }))
+        { h.id, principal_id or h.actor:id(), release and 1 or 0, mode or "execution", principal_id and 1 or 0 }))
     db:release()
     if release then assert(gates.released(h.id, "work_deferred_gate")) end
 end
