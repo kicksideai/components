@@ -64,9 +64,9 @@ local function apply_descriptors(namespace: string, admitted: {types.AdmittedTra
         local id = descriptor.id :: string
         local data = descriptor.data
         local settings_ns = type(data) == "table" and data.settings_ns or nil
-        if registry.parse_id(id).ns == namespace and type(settings_ns) == "string" and settings_ns ~= "" then
-            local drivers = by_settings[settings_ns]
-            if not drivers or (settings_ns ~= namespace and settings_ns:sub(1, #namespace + 1) ~= namespace .. ".") then
+        local drivers = type(settings_ns) == "string" and by_settings[settings_ns] or nil
+        if drivers and registry.parse_id(id).ns == namespace then
+            if settings_ns ~= namespace and settings_ns:sub(1, #namespace + 1) ~= namespace .. "." then
                 return errors.new({kind = errors.INVALID, retryable = false,
                     message = "Mail driver descriptor must name the package-owned settings namespace reported by its transport",
                     details = {code = "driver_settings_mismatch", descriptor = id, settings_ns = settings_ns}})

@@ -52,7 +52,7 @@ Pass the configuration error, including any error from `config.endpoint`, to `co
 
 ## Configure Settings and HTTP access
 
-Return the driver-owned Settings namespace as `settings_ns` in transport status. To fold that namespace into the Mail section, publish a driver descriptor in the binding's registry namespace with the same `settings_ns`. Mail discovers descriptors only in admitted binding namespaces and reports a declaration error for mismatched or competing claims. An admitted driver without a descriptor still has a settings card in Mail and keeps its existing standalone Settings section.
+Return the driver-owned Settings namespace as `settings_ns` in transport status. To fold that namespace into the Mail section, publish a driver descriptor in the binding's registry namespace with the same `settings_ns`. Mail applies descriptors only when an admitted binding in the same registry namespace reports that `settings_ns`. Mail reports a declaration error if a matching descriptor claims settings outside its own package or if several matching descriptors claim the same settings namespace. An admitted driver without a descriptor still has a settings card in Mail and keeps its existing standalone Settings section.
 
 ```yaml
 - name: driver

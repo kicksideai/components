@@ -39,7 +39,7 @@ entries:
     kind: contract.binding
     contracts:
       - contract: kickside.mail:transport
-        methods: {send: app.mail_harness:send_first, status: app.mail_harness:status_first}
+        methods: {send: app.mail_harness:send_first, status: app.mail_harness:status_refused}
   - name: send_first
     kind: function.lua
     source: file://transport.lua
@@ -71,6 +71,12 @@ entries:
     kind: function.lua
     source: file://transport.lua
     method: status_second
+    modules: *transport_modules
+    imports: *transport_imports
+  - name: status_refused
+    kind: function.lua
+    source: file://transport.lua
+    method: status_refused
     modules: *transport_modules
     imports: *transport_imports
   - name: status_capture

@@ -158,7 +158,8 @@ local function define_tests()
         test.it("diagnoses duplicate and mismatched descriptors in the admitted package", function()
             local first = "app.mail_harness:second_descriptor"
             local duplicate = "app.mail_harness:duplicate_descriptor"
-            local mismatch = "app.mail_harness:mismatched_descriptor"
+            local mismatch = "app.mail_mismatch:descriptor"
+            local binding = "app.mail_mismatch:binding"
             local policy = "app.mail_harness:descriptor_probe"
             local namespace = "app.mail_harness.second"
             local function descriptor(id, settings_ns)
@@ -174,9 +175,12 @@ local function define_tests()
             local result, conflict = invoke("delivery_status", nil, nil, policy)
             apply(nil, {duplicate})
             local valid, valid_err = invoke("delivery_status", nil, nil, policy)
-            apply({descriptor(mismatch, "app.mail_harness.unreported")})
+            apply({descriptor(mismatch, namespace), admission(binding),
+                {id = binding, kind = "contract.binding", meta = {}, data = {contracts = {{contract = CONTRACT,
+                    methods = {send = "app.mail_harness:send_second", status = "app.mail_harness:status_second"},
+                }}}}})
             local invalid, invalid_err = invoke("delivery_status", nil, nil, policy)
-            apply(nil, {first, mismatch, policy})
+            apply(nil, {first, mismatch, binding, LATE_POLICY, policy})
 
             test.is_nil(result)
             test.eq(errors.CONFLICT, assert(conflict):kind())
@@ -215,6 +219,38 @@ local function define_tests()
             local found = catalog()
             test.not_nil(found[ADMITTED])
             test.is_nil(found[REFUSED])
+        end)
+
+        test.it("ignores a refused sibling's descriptor until its binding is admitted", function()
+            local id = "app.mail_harness:refused_descriptor"
+            local policy = "app.mail_harness:refused_discovery"
+            local namespace = "app.mail_harness.refused"
+            apply({
+                {id = id, kind = "registry.entry", meta = {type = "kickside.mail.driver"},
+                    data = {settings_ns = namespace, ui_component = "refused-editor"}},
+                {id = policy, kind = "security.policy", meta = {private = true}, data = {
+                    policy = {resources = {id}, actions = {"registry.get", "registry.find"}, effect = "allow"},
+                }},
+            })
+            local before, before_err = invoke("delivery_status", nil, nil, policy)
+            apply({admission(REFUSED)})
+            local after, after_err = invoke("delivery_status", nil, nil, policy)
+            apply(nil, {id, policy, LATE_POLICY})
+
+            test.is_nil(before_err)
+            test.is_nil(after_err)
+            local function by_id(result)
+                local found = {}
+                for _, status in ipairs(result.transports) do found[status.id] = status end
+                return found
+            end
+            local refused = by_id(before)
+            test.eq("app.mail_harness.first", refused[ADMITTED].settings_ns)
+            test.is_nil(refused[ADMITTED].ui_component)
+            test.is_nil(refused[REFUSED])
+            local admitted = by_id(after)
+            test.eq(namespace, admitted[REFUSED].settings_ns)
+            test.eq("refused-editor", admitted[REFUSED].ui_component)
         end)
 
         test.it("does not grant admission to a frame without the transports group", function()
