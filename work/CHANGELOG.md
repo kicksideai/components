@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.61](https://github.com/kicksideai/components/compare/work-v0.1.60...work-v0.1.61) (2026-12-04)
+
+
+### Bug Fixes
+
+* **work:** use caller authority for projection positions ([#541](https://github.com/kicksideai/components/issues/541)) ([987e2c0](https://github.com/kicksideai/components/commit/987e2c08dcda1d233c9527cdb9fe0f42fea16a45))
+
 ## [0.1.60](https://github.com/kicksideai/components/compare/work-v0.1.59...work-v0.1.60) (2026-12-03)
 
 

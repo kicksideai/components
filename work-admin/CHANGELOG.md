@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.33](https://github.com/kicksideai/components/compare/work-admin-v0.1.32...work-admin-v0.1.33) (2026-12-04)
+
+
+### Bug Fixes
+
+* **work:** use caller authority for projection positions ([#541](https://github.com/kicksideai/components/issues/541)) ([987e2c0](https://github.com/kicksideai/components/commit/987e2c08dcda1d233c9527cdb9fe0f42fea16a45))
+
 ## [0.1.32](https://github.com/kicksideai/components/compare/work-admin-v0.1.31...work-admin-v0.1.32) (2026-12-03)
 
 
