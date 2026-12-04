@@ -240,6 +240,7 @@ driver_not_admitted               The transport binding cannot open in Mail's tr
 driver_not_configured             Configure the selected driver's Settings namespace.
 driver_not_installed              Install the selected transport binding.
 driver_required                   Select an admitted transport in Mail delivery settings.
+driver_settings_conflict          Multiple visible driver descriptors declare the same Settings namespace.
 duplicate_mail_resource           A request names the same resource more than once.
 duplicate_template_name           Installed declarations name the same Mail template.
 from_address_invalid              Set a valid sender address in Mail settings.
