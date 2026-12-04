@@ -85,6 +85,33 @@ PLATFORM = [fixture("platform")]
 
 
 class StructureCheckTest(unittest.TestCase):
+    def test_mail_transport_binding_declares_the_driver_layout(self):
+        with tempfile.TemporaryDirectory(prefix="mail-structure-", dir=HERE) as directory:
+            root = Path(directory)
+            transport = root / "src" / "transport"
+            transport.mkdir(parents=True)
+            (transport.parent / "_index.yaml").write_text(
+                """namespace: example.relay
+entries:
+  - name: transport
+    kind: contract.binding
+    contracts:
+      - contract: kickside.mail:transport
+        methods: { send: "example.relay.transport:send" }
+""", encoding="utf-8",
+            )
+            (transport / "_index.yaml").write_text(
+                """namespace: example.relay.transport
+entries:
+  - name: send
+    kind: function.lua
+    source: "return {}"
+""", encoding="utf-8",
+            )
+            module = check_structure.run(root)
+            self.assertEqual([str(f) for f in module.findings], [])
+            self.assertEqual(module.level("transport"), "transport")
+
     def test_work_plugins_are_below_reads_and_above_domain(self):
         module = check_structure.run(fixture("good-work"))
         self.assertEqual([str(f) for f in module.findings], [])
@@ -353,7 +380,7 @@ class StructureCheckTest(unittest.TestCase):
     def test_mail_owns_its_overlay_namespaces_without_index_files(self):
         m = check_structure.run(fixture("mail"), peer_dirs=[fixture("good")])
         got = [f.message.split()[1].removesuffix(":") for f in m.findings if f.rule == "S6"]
-        self.assertCountEqual(got, ["kickside.mail.other:*", "kickside.mail.mailgun.draft:*"])
+        self.assertCountEqual(got, ["kickside.mail.other:*", "kickside.mail.driver_example.draft:*"])
         peer = check_structure.Module(fixture("good"))
         reason = check_structure.foreign_private(peer, "kickside.mail.projection:marker", [m])
         self.assertEqual(reason, "private namespace kickside.mail.projection of mail")

@@ -21,7 +21,13 @@ async function exists(path) {
 async function checkStructure() {
   const checker = resolve(root, '../scripts/check_structure.py')
   const args = ['-B', checker, root, '--greenfield', basename(root)]
-  const peers = ['../mail-admin', '../../providers/mail-resend', '../../providers/mail-sendgrid', '../../providers/mail-mailgun']
+  const providers = resolve(root, '../../providers')
+  const peers = ['../mail-admin']
+  if (await exists(providers)) {
+    for (const entry of await readdir(providers, { withFileTypes: true })) {
+      if (entry.isDirectory() && entry.name.startsWith('mail-')) peers.push(resolve(providers, entry.name))
+    }
+  }
   for (const path of peers) {
     const peer = resolve(root, path)
     if (await exists(resolve(peer, 'wippy.yaml'))) args.push('--peer', peer)

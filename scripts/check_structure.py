@@ -7,7 +7,7 @@ Usage:
 
 Rules:
     S1  SQL only in src/persist and src/migrations
-    S2  layer order (LAYER_ORDER, LAYER_OVERRIDES) and namespace import cycles
+    S2  layer order and namespace import cycles
     S3  no Lua directly in src/ except client.lua and types.lua
     S4  one _index.yaml per folder, no other entry files, namespace = root + folder path
     S5  strict YAML, source files exist and stay in their folder, Lua registered exactly once
@@ -91,16 +91,12 @@ MODULE_RULES = {
         # MAP-mail decisions 2 and 6 allow typed Mail overlay operations.
         "overlays": {"kickside.mail.projection": set(), "kickside.mail.draft": {"template.get"}},
     },
-    "kickside.mail.resend": {"layers": {"transport": "transport"}},
-    "kickside.mail.sendgrid": {"layers": {"transport": "transport"}},
-    "kickside.mail.mailgun": {"layers": {"transport": "transport"}},
     "kickside.work": {"layers": {"plugins": "persist"}},
     # Built-in field type declarations; their ids are stored in catalog declarations.
     "kickside.pim": {"layers": {"plugins": "persist"}, "folders": {"types"}},
 }
-# Folders every module may have; a module adds its own through MODULE_RULES layers and folders.
-LAYOUT_FOLDERS = {name for _, names in LAYER_ORDER for name in names if name} | {"events", "security", "ui"}
-LAYER_OVERRIDES = {namespace: rules["layers"] for namespace, rules in MODULE_RULES.items()}
+# Layout folders without a layer rank.
+LAYOUT_FOLDERS = {"events", "security", "ui"}
 OVERLAY_NAMESPACES = {namespace: rules["overlays"] for namespace, rules in MODULE_RULES.items() if "overlays" in rules}
 LEVEL_RANK = {name: len(LAYER_ORDER) - i for i, (name, _) in enumerate(LAYER_ORDER)}
 TRANSPORT_LEVEL = "transport"
@@ -566,9 +562,14 @@ class Module:
                     self.public_groups.update(g for g in groups if ":" in g and self.own(g.split(":", 1)[0]))
         self.has_command = (os.path.isdir(os.path.join(self.src, "command"))
                             or any(self.layer_of_ns(ns) == "command" for ns in self.namespaces))
-        overrides = LAYER_OVERRIDES.get(self.root_ns, {})
         self.levels = {folder: level for level, folders in LAYER_ORDER for folder in folders}
-        self.levels.update(overrides)
+        self.levels.update(MODULE_RULES.get(self.root_ns, {}).get("layers", {}))
+        if any(entry.kind == "contract.binding" and entry.ns == self.root_ns
+               and isinstance(entry.data.get("contracts"), list)
+               and any(isinstance(binding, dict) and binding.get("contract") == "kickside.mail:transport"
+                       for binding in entry.data["contracts"])
+               for entry in self.entries):
+            self.levels["transport"] = TRANSPORT_LEVEL
 
     def lua(self, rel):
         if rel not in self.lua_cache:
@@ -872,7 +873,7 @@ def check_s4(m):
         )
         folder = src_folder(rel_dir + "/_index.yaml").split("/")[0]
         rules = MODULE_RULES.get(m.root_ns, {})
-        if folder and filenames and folder not in LAYOUT_FOLDERS | set(rules.get("layers", {})) | rules.get("folders", set()):
+        if folder and filenames and folder not in LAYOUT_FOLDERS | m.levels.keys() | rules.get("folders", set()):
             if folder not in seen_folders:
                 seen_folders.add(folder)
                 m.add("S4", f"{rel_dir}/{sorted(filenames)[0]}", 1, f"folder src/{folder}/ is not part of the module layout")
