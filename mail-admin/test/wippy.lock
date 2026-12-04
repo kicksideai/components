@@ -27,7 +27,7 @@ modules:
       version: 0.1.103
       hash: ea5828aada396515e026b9ef5a4555449154adecfb58d6b53af534f922e02e66
     - name: kickside/mail
-      version: 0.0.0
+      version: 0.1.4
     - name: kickside/mail-admin
       version: 0.0.0
     - name: kickside/realtime-dispatch
