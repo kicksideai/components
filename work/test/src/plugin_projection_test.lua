@@ -907,7 +907,6 @@ local function define()
 end
 
 local function define_attachments()
-    local extension_case = fixture.bare_profile() and test.it_skip or test.it
     test.describe("plugin projection attachments", function()
         local original: registry.Entry?
         test.after_each(function()
@@ -918,7 +917,7 @@ local function define_attachments()
             end
         end)
 
-        extension_case("retries detach after the attachment component kind returns", function()
+        test.it("retries detach after the attachment component kind returns", function()
             local h = fixture.board()
             steps.create(h, "task")
             activate(h, true, { marker = "lifecycle-proof" })
@@ -955,7 +954,7 @@ local function define_attachments()
             test.eq(view(h).lifecycle.state, "ready")
         end)
 
-        extension_case("bootstraps state, follows, removes cursor and attachment, and rebuilds on reactivation", function()
+        test.it("bootstraps state, follows, removes cursor and attachment, and rebuilds on reactivation", function()
             local h = fixture.board()
             local item = steps.create(h, "task", { title = "before activation" })
             local admin, id = fixture.user(h)
@@ -992,7 +991,7 @@ local function define_attachments()
             test.eq(#attachments(h), 1)
         end)
 
-        extension_case("reactivates a plugin once Component deletes the previous attachment", function()
+        test.it("reactivates a plugin once Component deletes the previous attachment", function()
             local h = fixture.board()
             activate(h, true)
             ready(h, false)
@@ -1008,7 +1007,7 @@ local function define_attachments()
             test.is_true(view(h).attachment_id ~= previous)
         end)
 
-        extension_case("converges a credential-bearing root attachment under board custody", function()
+        test.it("converges a credential-bearing root attachment under board custody", function()
             local admin, member = scoped.admin("app:credential_fixture_read"), scoped.member()
             local board = scoped.board(admin)
             local plugin = "app:credential_plugin"
@@ -1069,10 +1068,9 @@ local function define_attachments()
 end
 
 local function define_query_fence()
-    local extension_case = fixture.bare_profile() and test.it_skip or test.it
     test.describe("plugin projection query fence", function()
         test.after_each(operations.cleanup)
-        extension_case("rejects candidates when the addressed projection resets during the query", function()
+        test.it("rejects candidates when the addressed projection resets during the query", function()
             local admin, member = scoped.admin(), scoped.member()
             local h = scoped.board(admin)
             assert(h.call("grant", { subject_id = member.id, mask = 1 }))

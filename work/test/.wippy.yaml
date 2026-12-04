@@ -185,9 +185,11 @@ profiles:
       - app:example_shelf_test
       - app:model_seams_test
       - app:model_seams_unit_test
+      - app:plugin_attachment_test
       - app:plugin_discovery_test
       - app:plugin_lifecycle_test
       - app:plugin_lifecycle_unit_test
+      - app:plugin_query_fence_test
       - app:plugin_schema_test
       - app:plugin_schema_unit_test
       - app:third_plugin_test
