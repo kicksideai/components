@@ -73,7 +73,7 @@ entries:
       consts: kickside.pim.domain:consts
       evaluate: kickside.pim.domain:evaluate
       types: kickside.pim:types
-      threads: kickside.pim.command:threads
+      failure: kickside.pim.domain:failure
       clock: kickside.pim.persist:clock
 
   - name: item_state

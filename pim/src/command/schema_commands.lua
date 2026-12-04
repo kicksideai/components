@@ -73,7 +73,8 @@ function M.rebuild_plugin(catalog_id: string, plugin: string, expected_seq: inte
     check_revisions: { [string]: integer }?): (types.CommandResult?, error?)
     local aerr = writer.require_access(catalog_id, component.ACCESS.WRITE)
     if aerr then return nil, aerr end
-    return writer.run(catalog_id, nil, { plugin = plugin }, nil, function(_db: persist_types.Executor, catalog: types.CatalogState, _head: integer): (types.Plan?, error?)
+    local run = expected_seq and writer.run_batch or writer.run
+    return run(catalog_id, nil, { plugin = plugin }, nil, function(_db: persist_types.Executor, catalog: types.CatalogState, _head: integer): (types.Plan?, error?)
         local intent = catalog.plugin_state[plugin]
         if expected_seq and (not intent or not intent.active or intent.seq ~= expected_seq) then return { result = {}, events = {} }, nil end
         if not intent or not intent.active then return nil, failure.plugin_inactive(plugin) end

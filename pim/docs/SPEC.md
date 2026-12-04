@@ -456,6 +456,11 @@ A committed command waits for projection coverage through its last event. A
 replay of a stored receipt waits through the receipt's last event, or through
 its saved thread position for a no-op, and returns the original outcome. A
 different request under the same scoped key returns `CONFLICT / idempotency_conflict`.
+
+On commit-time head or version contention, bounded workers return a retryable
+error to Jobs. The products sink marks these commit conflicts as retriable so
+Dataflow can redeliver the item.
+
 Receipts expire after the catalog event-retention window (currently the catalog
 binding's 90 days); retention removes at most the shared bounded page budget. No-op responses retain an absent domain `seq` and report the
 covering `as_of`. Failed atomic commands create no receipt. Concurrent deliveries

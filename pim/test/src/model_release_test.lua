@@ -82,6 +82,20 @@ local function define()
             test.eq(job_wait.settled(later.job_id, 10).status, "done")
         end)
 
+        test.it("lets Jobs retry a contested release page", function()
+            local h = fixture.catalog()
+            fixture.boot(h)
+            local model = assert(h.call("get", { product = { sku = "RDG-moss" } })).product
+            faults.arm(h.id, "release_contention")
+            local queued = assert(h.call("release", { items = {
+                { product = { id = model.product_id }, expect_version = model.version, channels = { "web" } },
+            } })).outcomes[1]
+            local job = job_wait.settled(queued.job_id, 20)
+            test.eq(job.status, "done")
+            test.eq(job.execution_seq, 2)
+            test.eq(#assert(h.call("list_publications", { channel = "web" })).items, 3)
+        end)
+
         test.it("refuses the queued model release when its requester loses WRITE", function()
             local h = fixture.catalog()
             fixture.boot(h)

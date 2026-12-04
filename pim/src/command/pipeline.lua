@@ -29,7 +29,7 @@ local function covered(c: command_types.Command, deadline: types.Deadline, targe
     return last_seq, nil
 end
 
-function M.run(c: command_types.Command): (types.JsonObject?, error?)
+function M.run(c: command_types.Command, on_contention: ((error) -> error)?): (types.JsonObject?, error?)
     local until_at = clock.deadline(c.deadline_ms)
     if c.deadline and c.deadline.ns < until_at.ns then until_at = c.deadline end
     local key, kerr = receipts.key(c.idempotency, c.actor, c.fingerprint)
@@ -103,9 +103,8 @@ function M.run(c: command_types.Command): (types.JsonObject?, error?)
                     local winner, werr = receipts.replay(key, c.receipt, as_of, cover)
                     if werr or winner then return winner, werr end
                 end
-                if not threads.mismatch(aerr, "head_mismatch") and not threads.mismatch(aerr, "version_mismatch") then
-                    return nil, errors.wrap(aerr, "append failed")
-                end
+                if not failure.commit_contention(aerr) then return nil, errors.wrap(aerr, "append failed") end
+                if on_contention then return nil, on_contention(aerr) end
             else
                 local as_of, derr = covered(c, until_at, max_seq :: integer)
                 if derr or not as_of then return nil, derr end

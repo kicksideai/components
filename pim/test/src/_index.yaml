@@ -1245,6 +1245,7 @@ entries:
     source: file://sink_test.lua
     method: run
     imports:
+      faults: app:thread_faults_lib
       scoped: app:scoped
       test: wippy.test:test
       fixture: app:fixture

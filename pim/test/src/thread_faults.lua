@@ -70,6 +70,7 @@ function M.append(input)
         revoke_on_append = true, contention = true,
         purge_refused = first and first.type == "kickside.pim.events:product.purged",
         release_failed = first and first.type == "kickside.pim.events:product.released",
+        release_contention = first and first.type == "kickside.pim.events:product.released",
     })
     if fault then
         if fault.mode == "purge_refused" or fault.mode == "release_failed" then
@@ -81,6 +82,10 @@ function M.append(input)
         if fault.mode == "contention" then
             require("time").after(assert(fault.request).duration):receive()
             return nil, errors.new({ kind = errors.CONFLICT, message = "fixture head moved through the command deadline",
+                details = { reason = "head_mismatch" } })
+        end
+        if fault.mode == "release_contention" then
+            return nil, errors.new({ kind = errors.CONFLICT, retryable = false, message = "fixture head mismatch",
                 details = { reason = "head_mismatch" } })
         end
         if fault.mode == "conflict" or fault.mode == "revoke_on_append" then
@@ -124,6 +129,11 @@ function M.ensure(input)
 end
 
 function M.find(input)
+    local conflict = M.take(input.thread_id, { sink_conflict = true })
+    if conflict then
+        return nil, errors.new({ kind = errors.CONFLICT, retryable = false, message = "fixture write conflict",
+            details = { code = "append_failed", reason = assert(conflict.request).reason } })
+    end
     local fault = M.take(input.thread_id, { revoke_before_read = true, guarded_winner = true, feed_head = true })
     if fault then
         if fault.mode == "feed_head" then return fault.request, nil end
