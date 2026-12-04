@@ -39,7 +39,7 @@ print(json.dumps([sys.argv[i + 1] for i, arg in enumerate(sys.argv) if arg == "-
       const peer = join(root, 'providers', name)
       await mkdir(join(peer, 'src'), { recursive: true })
       await writeFile(join(peer, 'wippy.yaml'), `module: ${name}\n`)
-      await writeFile(join(peer, 'src/_index.yaml'), `entries:\n${entries}`)
+      await writeFile(join(peer, 'src/_index.yaml'), `created: 2026-12-04\nentries:\n${entries}`)
     }
 
     const output = await run('node', [join(mailScripts, 'check-module.mjs'), '--structure-only'])
