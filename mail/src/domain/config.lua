@@ -44,7 +44,7 @@ function M.transport_status_error(status: unknown, id: string): error?
     return nil
 end
 
-function M.transport_ready_error(status: types.TransportStatus): error?
+function M.transport_ready_error(status: types.TransportDetails): error?
     if status.ready then return nil end
     return M.setup_error(status.reason or ("Complete the " .. status.title .. " settings to send mail."),
         status.code or "driver_not_configured")

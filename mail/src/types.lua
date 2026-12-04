@@ -327,7 +327,7 @@ return {
     Settings = Settings, ApiSettings = ApiSettings,
     SettingsResult = SettingsResult, SettingResult = SettingResult, SettingsContract = SettingsContract, SettingInput = SettingInput, SettingValidation = SettingValidation,
     DriverSelection = DriverSelection,
-    Mailer = Mailer, Transport = Transport, TransportStatus = TransportStatus, TransportReadiness = TransportReadiness, AdmittedTransport = AdmittedTransport, Users = Users, ContentInfo = ContentInfo, Content = Content, AttachmentInput = AttachmentInput,
+    Mailer = Mailer, Transport = Transport, TransportStatus = TransportStatus, TransportDetails = TransportDetails, TransportReadiness = TransportReadiness, AdmittedTransport = AdmittedTransport, Users = Users, ContentInfo = ContentInfo, Content = Content, AttachmentInput = AttachmentInput,
     ContentFailure = ContentFailure, ContentProvider = ContentProvider, SinkRequest = SinkRequest,
     RefusedBroadcast = RefusedBroadcast,
     SinkResult = SinkResult, SinkFailure = SinkFailure, WritableSink = WritableSink, Realtime = Realtime, DeliveryStatus = DeliveryStatus, TestSend = TestSend, HttpAuth = HttpAuth, HttpResponse = HttpResponse,
