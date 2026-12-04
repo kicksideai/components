@@ -85,11 +85,15 @@ async function choose(id: string | undefined) {
   }
 }
 
-const settingsOf = (item: TransportStatus): ProviderConfig =>
+type ConfigurableTransport = TransportStatus & { settings_ns: string }
+const settingsOf = (item: ConfigurableTransport): ProviderConfig =>
   ({ namespace: item.settings_ns, title: item.title, icon: item.icon, help: item.description })
 const claimed = computed(() => new Set(props.value.config?.namespaces))
-const serviceSettings = computed(() => selected.value && claimed.value.has(selected.value.settings_ns) ? selected.value : undefined)
-const others = computed(() => transports.value.filter(item => item.id !== selected.value?.id && claimed.value.has(item.settings_ns)))
+function hasSettings(item: TransportStatus): item is ConfigurableTransport {
+  return !!item.settings_ns && claimed.value.has(item.settings_ns)
+}
+const serviceSettings = computed(() => selected.value && hasSettings(selected.value) ? selected.value : undefined)
+const others = computed(() => transports.value.filter(hasSettings).filter(item => item.id !== selected.value?.id))
 const expanded = reactive<Record<string, boolean>>({})
 const senderSettings: ProviderConfig = {
   namespace: 'kickside.mail', title: 'Sender', icon: 'tabler:at',

@@ -9,6 +9,17 @@ entries:
       resources: [app.mail_harness:admitted, app.mail_harness:second, app.mail_harness:capture]
       actions: [contract.open]
       effect: allow
+  - name: first_descriptor
+    kind: registry.entry
+    meta: {type: kickside.mail.driver}
+    settings_ns: app.mail_harness.first
+  - name: driver_discovery
+    kind: security.policy
+    groups: [app:user]
+    policy:
+      resources: [app.mail_harness:first_descriptor]
+      actions: [registry.get, registry.find]
+      effect: allow
   - name: admitted
     kind: contract.binding
     contracts:

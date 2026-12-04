@@ -1,18 +1,18 @@
-import { a as ce, u as ue, P as de } from "./wc-runtime-BpDdIfjm.js";
-import { defineComponent as U, useId as se, openBlock as t, createElementBlock as i, unref as l, createElementVNode as d, toDisplayString as c, createCommentVNode as u, renderSlot as N, useModel as ve, useSlots as me, ref as f, watch as pe, normalizeClass as he, createVNode as o, createBlock as S, Transition as ge, withCtx as y, withDirectives as ye, vShow as fe, mergeModels as ke, onMounted as _e, resolveDynamicComponent as be, createTextVNode as b, shallowRef as Q, computed as $, reactive as xe, Fragment as X, createSlots as $e, renderList as we } from "vue";
-import { api as Se, loadByTagName as Ce, host as Te } from "@wippy-fe/proxy";
+import { a as ue, u as de, P as ve } from "./wc-runtime-BpDdIfjm.js";
+import { defineComponent as U, useId as se, openBlock as t, createElementBlock as i, unref as l, createElementVNode as d, toDisplayString as c, createCommentVNode as u, renderSlot as N, useModel as me, useSlots as pe, ref as y, watch as he, normalizeClass as ge, createVNode as o, createBlock as S, Transition as fe, withCtx as f, withDirectives as ye, vShow as ke, mergeModels as _e, onMounted as be, resolveDynamicComponent as xe, createTextVNode as b, shallowRef as Q, computed as $, reactive as $e, Fragment as X, createSlots as we, renderList as Se } from "vue";
+import { api as Ce, loadByTagName as Te, host as Me } from "@wippy-fe/proxy";
 import { Icon as h } from "@iconify/vue";
 import q from "primevue/button";
-import Me from "primevue/select";
+import De from "primevue/select";
 import Y from "primevue/tag";
-import { I as De, J as Ee, A as Ie, u as Ne, z as Re, _ as Be, h as Le, H as Z, i as Ve, d as P, t as qe, D as Pe, g as ee } from "./navigation-DC1TuBvs.js";
-const Ue = ["aria-labelledby"], ze = {
+import { I as Ee, J as Ie, A as Ne, u as Re, z as Be, _ as Le, h as Ve, H as Z, i as qe, d as P, t as Pe, D as Ue, g as ee } from "./navigation-DC1TuBvs.js";
+const ze = ["aria-labelledby"], Ae = {
   key: 0,
   class: "kx-settings-group-head"
-}, Ae = ["id"], Oe = {
+}, Oe = ["id"], Fe = {
   key: 0,
   class: "kx-settings-group-count"
-}, Fe = { class: "kx-settings-group-list" }, F = /* @__PURE__ */ U({
+}, He = { class: "kx-settings-group-list" }, F = /* @__PURE__ */ U({
   __name: "SettingsGroup",
   props: {
     title: {},
@@ -24,27 +24,27 @@ const Ue = ["aria-labelledby"], ze = {
       class: "kx-settings-group",
       "aria-labelledby": n.title ? l(k) : void 0
     }, [
-      n.title ? (t(), i("div", ze, [
+      n.title ? (t(), i("div", Ae, [
         d("h2", {
           id: l(k),
           class: "kx-settings-group-title"
-        }, c(n.title), 9, Ae),
-        n.count !== void 0 ? (t(), i("span", Oe, c(n.count), 1)) : u("", !0)
+        }, c(n.title), 9, Oe),
+        n.count !== void 0 ? (t(), i("span", Fe, c(n.count), 1)) : u("", !0)
       ])) : u("", !0),
-      d("div", Fe, [
+      d("div", He, [
         N(r.$slots, "default")
       ])
-    ], 8, Ue));
+    ], 8, ze));
   }
-}), He = { class: "kx-settings-item-head" }, Je = { class: "kx-settings-item-main" }, je = { class: "kx-settings-item-line" }, Ge = { class: "kx-settings-item-title" }, We = {
+}), Je = { class: "kx-settings-item-head" }, je = { class: "kx-settings-item-main" }, Ge = { class: "kx-settings-item-line" }, We = { class: "kx-settings-item-title" }, Ke = {
   key: 0,
   class: "kx-settings-item-desc"
-}, Ke = {
+}, Qe = {
   key: 1,
   class: "kx-settings-item-meta"
-}, Qe = { class: "kx-settings-item-actions" }, Xe = ["aria-expanded", "aria-controls", "aria-label"], Ye = ["id", "inert"], Ze = { class: "kx-settings-item-clip" }, et = { class: "kx-settings-item-body" }, te = /* @__PURE__ */ U({
+}, Xe = { class: "kx-settings-item-actions" }, Ye = ["aria-expanded", "aria-controls", "aria-label"], Ze = ["id", "inert"], et = { class: "kx-settings-item-clip" }, tt = { class: "kx-settings-item-body" }, te = /* @__PURE__ */ U({
   __name: "SettingsItem",
-  props: /* @__PURE__ */ ke({
+  props: /* @__PURE__ */ _e({
     title: {},
     description: {},
     expandLabel: {},
@@ -55,24 +55,24 @@ const Ue = ["aria-labelledby"], ze = {
   }),
   emits: ["update:open"],
   setup(n) {
-    const k = n, r = ve(n, "open"), v = me(), _ = se(), g = f(r.value);
-    return pe(r, (x) => {
+    const k = n, r = me(n, "open"), v = pe(), _ = se(), g = y(r.value);
+    return he(r, (x) => {
       x && (g.value = !0);
     }), (x, R) => (t(), i("article", {
-      class: he(["kx-settings-item", { "kx-settings-item-open": r.value && l(v).default }])
+      class: ge(["kx-settings-item", { "kx-settings-item-open": r.value && l(v).default }])
     }, [
-      d("div", He, [
-        d("div", Je, [
-          d("div", je, [
-            d("h3", Ge, c(n.title), 1),
+      d("div", Je, [
+        d("div", je, [
+          d("div", Ge, [
+            d("h3", We, c(n.title), 1),
             N(x.$slots, "status")
           ]),
-          n.description ? (t(), i("p", We, c(n.description), 1)) : u("", !0),
-          l(v).meta ? (t(), i("p", Ke, [
+          n.description ? (t(), i("p", Ke, c(n.description), 1)) : u("", !0),
+          l(v).meta ? (t(), i("p", Qe, [
             N(x.$slots, "meta")
           ])) : u("", !0)
         ]),
-        d("div", Qe, [
+        d("div", Xe, [
           l(v).default ? (t(), i("button", {
             key: 0,
             type: "button",
@@ -87,28 +87,28 @@ const Ue = ["aria-labelledby"], ze = {
               icon: "tabler:chevron-down",
               "aria-hidden": "true"
             })
-          ], 8, Xe)) : u("", !0),
+          ], 8, Ye)) : u("", !0),
           N(x.$slots, "actions")
         ])
       ]),
-      l(v).default ? (t(), S(ge, {
+      l(v).default ? (t(), S(fe, {
         key: 0,
         name: "kx-settings-item-motion"
       }, {
-        default: y(() => [
+        default: f(() => [
           g.value || k.keepMounted ? ye((t(), i("div", {
             key: 0,
             id: l(_),
             inert: !r.value,
             class: "kx-settings-item-panel"
           }, [
-            d("div", Ze, [
-              d("div", et, [
+            d("div", et, [
+              d("div", tt, [
                 N(x.$slots, "default")
               ])
             ])
-          ], 8, Ye)), [
-            [fe, r.value]
+          ], 8, Ze)), [
+            [ke, r.value]
           ]) : u("", !0)
         ]),
         _: 3
@@ -116,23 +116,23 @@ const Ue = ["aria-labelledby"], ze = {
     ], 2));
   }
 });
-async function tt(n, k) {
+async function st(n, k) {
   try {
-    const { data: r } = await Se.put("/api/v1/settings", { namespace: "kickside.mail", key: "driver", value: n, expected_revision: k });
+    const { data: r } = await Ce.put("/api/v1/settings", { namespace: "kickside.mail", key: "driver", value: n, expected_revision: k });
     if (r?.success) return;
-    throw De(r, "Delivery service");
-  } catch (r) {
     throw Ee(r, "Delivery service");
+  } catch (r) {
+    throw Ie(r, "Delivery service");
   }
 }
-const st = (n) => n instanceof Ie && n.status === 409, at = {
+const at = (n) => n instanceof Ne && n.status === 409, it = {
   key: 0,
   class: "mail-provider-frame"
-}, it = {
+}, lt = {
   key: 1,
   class: "kx-err inline",
   role: "alert"
-}, lt = {
+}, nt = {
   key: 2,
   class: "kx-loading",
   role: "status"
@@ -143,20 +143,20 @@ const st = (n) => n instanceof Ie && n.status === 409, at = {
     editor: { default: "kickside-settings-provider" }
   },
   setup(n) {
-    const k = f(!!customElements.get(n.editor)), r = f("");
-    return _e(async () => {
+    const k = y(!!customElements.get(n.editor)), r = y("");
+    return be(async () => {
       if (!k.value)
         try {
-          await Ce(n.editor, { timeoutMs: 8e3 }), k.value = !0;
+          await Te(n.editor, { timeoutMs: 8e3 }), k.value = !0;
         } catch (v) {
           r.value = v instanceof Error ? v.message : String(v);
         }
-    }), (v, _) => k.value ? (t(), i("div", at, [
-      (t(), S(be(n.editor), {
+    }), (v, _) => k.value ? (t(), i("div", it, [
+      (t(), S(xe(n.editor), {
         class: "mail-provider",
         "^config": JSON.stringify(n.config)
       }, null, 8, ["^config"]))
-    ])) : r.value ? (t(), i("p", it, "The " + c(n.config.title) + " settings could not be loaded. " + c(r.value), 1)) : (t(), i("p", lt, [
+    ])) : r.value ? (t(), i("p", lt, "The " + c(n.config.title) + " settings could not be loaded. " + c(r.value), 1)) : (t(), i("p", nt, [
       o(l(h), {
         icon: "tabler:loader-2",
         class: "spin",
@@ -165,64 +165,64 @@ const st = (n) => n instanceof Ie && n.status === 409, at = {
       b("Loading " + c(n.config.title) + " settings…", 1)
     ]));
   }
-}), nt = {
+}), ot = {
   key: 0,
   class: "kx-loading",
   role: "status"
-}, ot = {
+}, rt = {
   key: 1,
   class: "kx-notice warn mail-block",
   role: "alert"
-}, rt = {
+}, ct = {
   key: 2,
   class: "kx-err mail-error",
   role: "alert"
-}, ct = {
+}, ut = {
   key: 0,
   class: "kx-notice warn mail-block",
   role: "alert"
-}, ut = {
+}, dt = {
   key: 1,
   class: "kx-notice warn mail-block",
   role: "status"
-}, dt = {
+}, vt = {
   key: 2,
   class: "kx-notice info mail-block",
   role: "status"
-}, vt = { class: "mail-setting-control" }, mt = {
+}, mt = { class: "mail-setting-control" }, pt = {
   key: 0,
   class: "mail-kind"
-}, pt = { key: 1 }, ht = { class: "mail-service-option" }, gt = { class: "mail-kind" }, yt = {
+}, ht = { key: 1 }, gt = { class: "mail-service-option" }, ft = { class: "mail-kind" }, yt = {
   key: 0,
   class: "mail-sub"
-}, ft = {
+}, kt = {
   key: 0,
   class: "mail-field-error",
   role: "alert"
-}, kt = {
+}, _t = {
   key: 0,
   class: "mail-test-result",
   role: "status"
-}, _t = {
+}, bt = {
   key: 0,
   class: "kx-notice error mail-block"
-}, bt = {
+}, xt = {
   key: 1,
   class: "kx-notice mail-block"
-}, xt = {
+}, $t = {
   key: 2,
   class: "kx-notice info mail-block"
-}, $t = {
+}, wt = {
   key: 3,
   class: "kx-notice error mail-block"
-}, wt = { class: "mail-failure-body" }, St = {
+}, St = { class: "mail-failure-body" }, Ct = {
   key: 4,
   class: "kx-notice warn mail-block",
   role: "alert"
-}, Ct = /* @__PURE__ */ U({
+}, Tt = /* @__PURE__ */ U({
   __name: "DeliverySettings",
   setup(n) {
-    const k = ce(), r = f(!0), v = f(!1), _ = f(""), g = Q(), x = f(), R = ee();
+    const k = ue(), r = y(!0), v = y(!1), _ = y(""), g = Q(), x = y(), R = ee();
     async function C() {
       const e = R();
       try {
@@ -231,13 +231,13 @@ const st = (n) => n instanceof Ie && n.status === 409, at = {
         g.value = a, v.value = !1, _.value = "";
       } catch (a) {
         if (!e()) return;
-        v.value = Ve(a), _.value = v.value ? "" : P(a, "Delivery settings could not be loaded.");
+        v.value = qe(a), _.value = v.value ? "" : P(a, "Delivery settings could not be loaded.");
       } finally {
         e() && (r.value = !1);
       }
     }
     function J(e = "") {
-      qe(x.value, "/system/mail" + e);
+      Pe(x.value, "/system/mail" + e);
     }
     const B = $(() => g.value?.transports ?? []), m = $(() => B.value.find((e) => e.id === g.value?.driver?.id)), ae = $(() => B.value.map((e) => ({
       value: e.id,
@@ -248,12 +248,12 @@ const st = (n) => n instanceof Ie && n.status === 409, at = {
     }))), ie = $(() => {
       const e = m.value;
       return e ? e.ready ? e.description : e.reason ?? e.description : "Choose the service that delivers your email.";
-    }), T = f(!1), L = f(""), M = f("");
+    }), T = y(!1), L = y(""), M = y("");
     async function le(e) {
       const a = g.value;
       if (!e || !a || e === a.driver?.id || T.value) return;
       const s = B.value.find((w) => w.id === e);
-      if (s && !(a.driver && !await Te.confirm({
+      if (s && !(a.driver && !await Me.confirm({
         header: `Send email through ${s.title}?`,
         message: `Email sent after this goes through ${s.title} instead of ${a.driver.label}.`,
         acceptLabel: `Use ${s.title}`,
@@ -261,37 +261,41 @@ const st = (n) => n instanceof Ie && n.status === 409, at = {
       }))) {
         T.value = !0, L.value = M.value = "";
         try {
-          await tt(e, a.driver_revision), M.value = `Mail now sends through ${s.title}.`;
+          await st(e, a.driver_revision), M.value = `Mail now sends through ${s.title}.`;
         } catch (w) {
-          st(w) ? M.value = "Someone changed the delivery service while you were here. It shows the current choice now." : L.value = P(w, "The delivery service could not be changed.");
+          at(w) ? M.value = "Someone changed the delivery service while you were here. It shows the current choice now." : L.value = P(w, "The delivery service could not be changed.");
         } finally {
           await C(), T.value = !1;
         }
       }
     }
-    const j = (e) => ({ namespace: e.settings_ns, title: e.title, icon: e.icon, help: e.description }), G = $(() => new Set(k.value.config?.namespaces)), D = $(() => m.value && G.value.has(m.value.settings_ns) ? m.value : void 0), W = $(() => B.value.filter((e) => e.id !== m.value?.id && G.value.has(e.settings_ns))), z = xe({}), ne = {
+    const j = (e) => ({ namespace: e.settings_ns, title: e.title, icon: e.icon, help: e.description }), ne = $(() => new Set(k.value.config?.namespaces));
+    function G(e) {
+      return !!e.settings_ns && ne.value.has(e.settings_ns);
+    }
+    const D = $(() => m.value && G(m.value) ? m.value : void 0), W = $(() => B.value.filter(G).filter((e) => e.id !== m.value?.id)), z = $e({}), oe = {
       namespace: "kickside.mail",
       title: "Sender",
       icon: "tabler:at",
       help: "Who recipients see the email from, where replies go, and how long Mail keeps the delivery log."
-    }, p = Q(), V = f(!1), E = f(""), I = f(""), oe = ee();
+    }, p = Q(), V = y(!1), E = y(""), I = y(""), re = ee();
     async function A() {
       const e = p.value?.message_id;
       if (!e) return;
-      const a = oe();
+      const a = re();
       try {
-        const s = await Pe.get(e);
+        const s = await Ue.get(e);
         a() && p.value?.message_id === e && (p.value = s, I.value = "");
       } catch (s) {
         a() && p.value?.message_id === e && (I.value = P(s, "The test email status could not be loaded."));
       }
     }
-    ue(async () => {
+    de(async () => {
       await C(), p.value?.status === "queued" && await A();
-    }), Ne("mail.activity", () => {
+    }), Re("mail.activity", () => {
       p.value?.status === "queued" && A();
     });
-    async function re() {
+    async function ce() {
       V.value = !0, E.value = I.value = "", p.value = void 0;
       try {
         const e = await Z.sendTest();
@@ -305,7 +309,7 @@ const st = (n) => n instanceof Ie && n.status === 409, at = {
     const O = $(() => {
       const e = p.value?.last_error;
       if (e)
-        return Re(e.code, g.value?.driver?.label ?? "The service", "above") ?? { lead: "The service did not accept the test.", next: e.message };
+        return Be(e.code, g.value?.driver?.label ?? "The service", "above") ?? { lead: "The service did not accept the test.", next: e.message };
     }), K = $(() => m.value ? "" : "Choose a service to send a test.");
     return (e, a) => (t(), i("section", {
       ref_key: "root",
@@ -313,18 +317,18 @@ const st = (n) => n instanceof Ie && n.status === 409, at = {
       class: "mail-delivery",
       "aria-label": "Mail delivery settings"
     }, [
-      o(Be, {
+      o(Le, {
         title: "Mail",
         description: "How email leaves this workspace. Templates and their look are in System → Mail."
       }, {
-        actions: y(() => [
+        actions: f(() => [
           o(l(q), {
             label: "Templates",
             severity: "secondary",
             outlined: "",
             onClick: a[0] || (a[0] = (s) => J())
           }, {
-            icon: y(() => [
+            icon: f(() => [
               o(l(h), {
                 icon: "tabler:template",
                 "aria-hidden": "true"
@@ -335,20 +339,20 @@ const st = (n) => n instanceof Ie && n.status === 409, at = {
         ]),
         _: 1
       }),
-      r.value ? (t(), i("p", nt, [
+      r.value ? (t(), i("p", ot, [
         o(l(h), {
           icon: "tabler:loader-2",
           class: "spin",
           "aria-hidden": "true"
         }),
         a[3] || (a[3] = b("Loading delivery settings…", -1))
-      ])) : v.value ? (t(), i("p", ot, [
+      ])) : v.value ? (t(), i("p", rt, [
         o(l(h), {
           icon: "tabler:lock",
           "aria-hidden": "true"
         }),
         a[4] || (a[4] = b("Ask an administrator to grant you access to mail delivery.", -1))
-      ])) : _.value && !g.value ? (t(), i("div", rt, [
+      ])) : _.value && !g.value ? (t(), i("div", ct, [
         d("span", null, c(_.value), 1),
         o(l(q), {
           label: "Retry",
@@ -358,8 +362,8 @@ const st = (n) => n instanceof Ie && n.status === 409, at = {
           onClick: a[1] || (a[1] = (s) => C())
         })
       ])) : g.value ? (t(), i(X, { key: 3 }, [
-        _.value ? (t(), i("p", ct, c(_.value), 1)) : u("", !0),
-        !g.value.configured && g.value.reason ? (t(), i("p", ut, [
+        _.value ? (t(), i("p", ut, c(_.value), 1)) : u("", !0),
+        !g.value.configured && g.value.reason ? (t(), i("p", dt, [
           o(l(h), {
             icon: "tabler:alert-triangle",
             "aria-hidden": "true"
@@ -369,7 +373,7 @@ const st = (n) => n instanceof Ie && n.status === 409, at = {
             b(" " + c(g.value.reason), 1)
           ])
         ])) : u("", !0),
-        M.value ? (t(), i("p", dt, [
+        M.value ? (t(), i("p", vt, [
           o(l(h), {
             icon: "tabler:circle-check",
             "aria-hidden": "true"
@@ -380,14 +384,14 @@ const st = (n) => n instanceof Ie && n.status === 409, at = {
           title: "Delivery service",
           class: "mail-service-group"
         }, {
-          default: y(() => [
+          default: f(() => [
             o(te, {
               title: "Service",
               description: ie.value
-            }, $e({
-              actions: y(() => [
-                d("span", vt, [
-                  o(l(Me), {
+            }, we({
+              actions: f(() => [
+                d("span", mt, [
+                  o(l(De), {
                     "model-value": m.value?.id,
                     options: ae.value,
                     "option-label": "label",
@@ -401,18 +405,18 @@ const st = (n) => n instanceof Ie && n.status === 409, at = {
                     "empty-message": "No delivery service is installed",
                     "onUpdate:modelValue": le
                   }, {
-                    value: y(({ value: s, placeholder: w }) => [
-                      s && m.value ? (t(), i("span", mt, [
+                    value: f(({ value: s, placeholder: w }) => [
+                      s && m.value ? (t(), i("span", pt, [
                         o(l(h), {
                           icon: m.value.icon,
                           "aria-hidden": "true"
                         }, null, 8, ["icon"]),
                         b(c(m.value.title), 1)
-                      ])) : (t(), i("span", pt, c(w), 1))
+                      ])) : (t(), i("span", ht, c(w), 1))
                     ]),
-                    option: y(({ option: s }) => [
-                      d("span", ht, [
-                        d("span", gt, [
+                    option: f(({ option: s }) => [
+                      d("span", gt, [
+                        d("span", ft, [
                           o(l(h), {
                             icon: s.icon,
                             "aria-hidden": "true"
@@ -429,14 +433,14 @@ const st = (n) => n instanceof Ie && n.status === 409, at = {
                     ]),
                     _: 1
                   }, 8, ["model-value", "options", "loading", "disabled"]),
-                  L.value ? (t(), i("small", ft, c(L.value), 1)) : u("", !0)
+                  L.value ? (t(), i("small", kt, c(L.value), 1)) : u("", !0)
                 ])
               ]),
               _: 2
             }, [
               m.value ? {
                 name: "status",
-                fn: y(() => [
+                fn: f(() => [
                   o(l(Y), {
                     severity: m.value.ready ? "success" : "warn",
                     value: m.value.ready ? "Ready" : "Needs setup",
@@ -459,14 +463,14 @@ const st = (n) => n instanceof Ie && n.status === 409, at = {
           title: m.value ? "Other services" : "Services",
           class: "mail-other-services"
         }, {
-          default: y(() => [
-            (t(!0), i(X, null, we(W.value, (s) => (t(), S(Le, {
+          default: f(() => [
+            (t(!0), i(X, null, Se(W.value, (s) => (t(), S(Ve, {
               key: s.id,
               open: z[s.id],
               "onUpdate:open": (w) => z[s.id] = w,
               label: s.title
             }, {
-              default: y(() => [
+              default: f(() => [
                 z[s.id] ? (t(), S(H, {
                   key: s.ui_component,
                   editor: s.ui_component,
@@ -478,23 +482,23 @@ const st = (n) => n instanceof Ie && n.status === 409, at = {
           ]),
           _: 1
         }, 8, ["title"])) : u("", !0),
-        o(H, { config: ne }),
+        o(H, { config: oe }),
         o(F, { title: "Test" }, {
-          default: y(() => [
+          default: f(() => [
             o(te, {
               title: "Send a test email",
               description: K.value || "Sends a short message to you with the saved settings."
             }, {
-              actions: y(() => [
+              actions: f(() => [
                 o(l(q), {
                   label: "Send test email",
                   severity: "secondary",
                   outlined: "",
                   loading: V.value,
                   disabled: !!K.value || V.value,
-                  onClick: re
+                  onClick: ce
                 }, {
-                  icon: y(() => [
+                  icon: f(() => [
                     o(l(h), {
                       icon: "tabler:send",
                       "aria-hidden": "true"
@@ -505,32 +509,32 @@ const st = (n) => n instanceof Ie && n.status === 409, at = {
               ]),
               _: 1
             }, 8, ["description"]),
-            p.value || E.value ? (t(), i("div", kt, [
-              E.value ? (t(), i("p", _t, [
+            p.value || E.value ? (t(), i("div", _t, [
+              E.value ? (t(), i("p", bt, [
                 o(l(h), {
                   icon: "tabler:alert-triangle",
                   "aria-hidden": "true"
                 }),
                 b(c(E.value), 1)
-              ])) : p.value?.status === "queued" ? (t(), i("p", bt, [
+              ])) : p.value?.status === "queued" ? (t(), i("p", xt, [
                 o(l(h), {
                   icon: "tabler:loader-2",
                   class: "spin",
                   "aria-hidden": "true"
                 }),
                 a[6] || (a[6] = b("Sending the test…", -1))
-              ])) : p.value?.status === "sent" ? (t(), i("p", xt, [
+              ])) : p.value?.status === "sent" ? (t(), i("p", $t, [
                 o(l(h), {
                   icon: "tabler:circle-check",
                   "aria-hidden": "true"
                 }),
                 a[7] || (a[7] = b("The test was accepted for delivery. Check your inbox.", -1))
-              ])) : p.value?.status === "failed" && O.value ? (t(), i("div", $t, [
+              ])) : p.value?.status === "failed" && O.value ? (t(), i("div", wt, [
                 o(l(h), {
                   icon: "tabler:alert-triangle",
                   "aria-hidden": "true"
                 }),
-                d("div", wt, [
+                d("div", St, [
                   d("strong", null, c(O.value.lead), 1),
                   d("span", null, c(O.value.next), 1),
                   o(l(q), {
@@ -542,7 +546,7 @@ const st = (n) => n instanceof Ie && n.status === 409, at = {
                   })
                 ])
               ])) : u("", !0),
-              I.value ? (t(), i("p", St, c(I.value), 1)) : u("", !0)
+              I.value ? (t(), i("p", Ct, c(I.value), 1)) : u("", !0)
             ])) : u("", !0)
           ]),
           _: 1
@@ -550,7 +554,7 @@ const st = (n) => n instanceof Ie && n.status === 409, at = {
       ], 64)) : u("", !0)
     ], 512));
   }
-}), Lt = { rootComponent: Ct, plugins: [de] };
+}), Vt = { rootComponent: Tt, plugins: [ve] };
 export {
-  Lt as config
+  Vt as config
 };

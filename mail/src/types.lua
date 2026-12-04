@@ -220,9 +220,10 @@ type SettingsContract = {
 type SettingInput = {value: unknown}
 type SettingValidation = {valid: boolean, error: string?}
 type TransportReadiness = {ready: boolean, code: string?, reason: string?}
-type TransportStatus = TransportReadiness & {title: string, icon: string, description: string, settings_ns: string,
+type TransportDetails = TransportReadiness & {title: string, icon: string, description: string,
     max_recipients: integer?, max_message_bytes: integer?, idempotent: boolean}
-type AdmittedTransport = TransportStatus & {id: string, ui_component: string?}
+type TransportStatus = TransportDetails & {settings_ns: string}
+type AdmittedTransport = TransportDetails & {id: string, settings_ns: string?, ui_component: string?}
 type DeliveryStatus = {driver: {id: string, label: string}?, configured: boolean, ready: boolean,
     transports: {AdmittedTransport}, from: Mailbox?, reply_to: string?, code: string?, reason: string?, driver_revision: integer}
 type DeliveryTestRequest = {}

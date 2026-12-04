@@ -29,10 +29,11 @@ local function probe(id: string)
     return true, nil
 end
 
-local function invoke(operation, message, group)
+local function invoke(operation, message, group, additional_policy)
     local groups = {"app:user", group or "app.mail_api:driver_only"}
     local actor = assert(security.new_actor("mail-harness-transport-caller", {security_groups = groups}))
     local scope = api_fixtures.role_scope(groups):with(assert(security.policy("app.mail_harness:caller")))
+    if additional_policy then scope = scope:with(assert(security.policy(additional_policy))) end
     local executor = assert(funcs.new():with_actor(actor):with_scope(scope))
     return executor:call("app.mail_harness:probe", {operation = operation, message = message})
 end
@@ -116,6 +117,47 @@ local function define_tests()
             test.eq("app.mail_harness.first", status.settings_ns)
             test.is_true(status.ready)
             test.is_false(status.idempotent)
+        end)
+
+        test.it("ignores a foreign editor and reports duplicate namespace claims", function()
+            local own_id = "app.mail_harness:second_descriptor"
+            local foreign_id = "app:foreign_descriptor"
+            local binding = "app.mail_harness:second"
+            local namespace = "app.mail_harness.second"
+            local function descriptor(id, editor)
+                return {id = id, kind = "registry.entry", meta = {type = "kickside.mail.driver"},
+                    data = {settings_ns = namespace, ui_component = editor}}
+            end
+            local function second(result)
+                for _, status in ipairs(result.transports) do
+                    if status.id == binding then return status end
+                end
+            end
+            local read_policy = "app.mail_harness:descriptor_probe"
+            apply({
+                descriptor(foreign_id, "foreign-editor"),
+                {id = read_policy, kind = "security.policy", meta = {private = true}, data = {
+                    policy = {resources = {own_id, foreign_id}, actions = {"registry.get", "registry.find"}, effect = "allow"},
+                }},
+            })
+            local foreign, foreign_err = invoke("delivery_status", nil, nil, read_policy)
+            apply({descriptor(own_id, "own-editor")})
+            local duplicate, conflict = invoke("delivery_status", nil, nil, read_policy)
+            apply(nil, {foreign_id})
+            local owned, owned_err = invoke("delivery_status", nil, nil, read_policy)
+            apply(nil, {own_id, read_policy})
+
+            test.is_nil(foreign_err)
+            local foreign_status = assert(second(foreign))
+            test.is_nil(foreign_status.settings_ns)
+            test.is_nil(foreign_status.ui_component)
+            test.is_nil(duplicate)
+            test.eq(errors.CONFLICT, assert(conflict):kind())
+            test.eq(namespace, conflict:details().settings_ns)
+            test.is_nil(owned_err)
+            local owned_status = assert(second(owned))
+            test.eq(namespace, owned_status.settings_ns)
+            test.eq("own-editor", owned_status.ui_component)
         end)
 
         test.it("discovers refused bindings but excludes them from Mail status", function()

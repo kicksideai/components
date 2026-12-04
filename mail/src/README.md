@@ -70,7 +70,8 @@ The administration contract and HTTP status endpoint require Mail delivery
 administration. The active driver key is writable through Settings by callers
 with **Administer mail delivery**. Mail Admin's composite Settings block
 discovers `kickside.mail.driver` registry descriptors and claims their
-`settings_ns` namespaces. Mail's delivery status carries the descriptor's
+`settings_ns` namespaces. Mail's delivery catalog exposes settings only when a descriptor in the
+admitted binding's root namespace declares them. It carries the descriptor's
 optional `ui_component` tag for the editor. The driver owns its settings
 definitions and grants permission to administer them.
 

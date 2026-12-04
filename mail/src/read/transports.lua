@@ -51,11 +51,19 @@ function M.list(): ({types.AdmittedTransport}?, error?)
     if err then return nil, err end
     local descriptors, discovery_err = registry.find({[".kind"] = "registry.entry", ["meta.type"] = "kickside.mail.driver"})
     if discovery_err then return nil, discovery_err end
-    local components: {[string]: string} = {}
+    local by_namespace: {[string]: registry.Entry} = {}
     for _, descriptor in ipairs(descriptors) do
-        local data = descriptor.data
-        if type(data.settings_ns) == "string" and type(data.ui_component) == "string" and data.ui_component ~= "" then
-            components[data.settings_ns] = data.ui_component
+        local namespace = descriptor.data.settings_ns
+        if type(namespace) == "string" and namespace ~= "" then
+            local previous = by_namespace[namespace]
+            if previous then
+                local first, second = previous.id, descriptor.id
+                if first > second then first, second = second, first end
+                return nil, errors.new({kind = errors.CONFLICT, retryable = false,
+                    message = "Mail driver descriptors claim the same settings namespace: " .. namespace,
+                    details = {code = "driver_settings_conflict", settings_ns = namespace, descriptors = {first, second}}})
+            end
+            by_namespace[namespace] = descriptor
         end
     end
     local result: {types.AdmittedTransport} = {}
@@ -68,7 +76,14 @@ function M.list(): ({types.AdmittedTransport}?, error?)
             local status, status_err = read_status(id, instance :: types.Transport)
             if status_err then return nil, status_err end
             local admitted = status :: types.AdmittedTransport
-            admitted.ui_component = components[admitted.settings_ns]
+            local namespace = admitted.settings_ns
+            local descriptor = namespace and by_namespace[namespace] or nil
+            if descriptor and registry.parse_id(descriptor.id).ns == registry.parse_id(id).ns then
+                local component = descriptor.data.ui_component
+                if type(component) == "string" and component ~= "" then admitted.ui_component = component end
+            else
+                admitted.settings_ns = nil
+            end
             result[#result + 1] = admitted
         end
     end

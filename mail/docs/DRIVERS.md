@@ -52,7 +52,7 @@ Pass the configuration error, including any error from `config.endpoint`, to `co
 
 ## Configure Settings and HTTP access
 
-Declare one Settings namespace owned by the driver and return it as `settings_ns`. Publish the same namespace in a driver descriptor.
+Declare one Settings namespace owned by the driver and return it as `settings_ns`. Publish the same namespace in a required driver descriptor in the binding's root namespace. Mail only exposes settings from the binding's own descriptor. Two visible descriptors for the same settings namespace produce a delivery catalog conflict.
 
 ```yaml
 - name: driver

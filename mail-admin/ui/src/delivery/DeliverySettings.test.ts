@@ -9,7 +9,7 @@ import type { DeliveryStatus, TransportStatus } from '../types'
 
 const courier = 'example.courier:transport'
 const resend = 'example.dispatch:transport'
-const transports: TransportStatus[] = [
+const transports: (TransportStatus & { settings_ns: string })[] = [
   { id: courier, title: 'Courier', icon: 'tabler:mail', description: 'Sends through Courier.', settings_ns: 'example.courier', ready: true, idempotent: false },
   { id: resend, title: 'Dispatch', icon: 'tabler:send', description: 'Sends through Dispatch.', settings_ns: 'example.dispatch', ready: false,
     idempotent: true, code: 'api_key_required', reason: 'Add a Dispatch API key.' },
@@ -83,8 +83,8 @@ describe('Mail delivery settings block', () => {
   })
 
   it('keeps every other installed service in a collapsed section that opens its settings from the namespace it reports', async () => {
-    const relay: TransportStatus = { id: 'acme.relay:transport', title: 'Acme Relay', icon: 'tabler:plug', description: 'Sends through Acme.',
-      settings_ns: 'acme.relay', ready: false, idempotent: false, code: 'api_key_required', reason: 'Add an Acme API key.' }
+    const relay = { id: 'acme.relay:transport', title: 'Acme Relay', icon: 'tabler:plug', description: 'Sends through Acme.',
+      settings_ns: 'acme.relay', ready: false, idempotent: false, code: 'api_key_required', reason: 'Add an Acme API key.' } satisfies TransportStatus
     const { routes } = server({ driver: courier })
     serve([get('/api/v1/mail/delivery', () => ok({ transports: [...transports, relay], driver_revision: 4,
       driver: { id: courier, label: 'Courier' }, configured: true, ready: true })), ...routes])
