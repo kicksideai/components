@@ -268,7 +268,7 @@ type ReleaseBody = {
 }
 type WithdrawBody = { product_id: string, channels: { string }?, actor: string?, at: string?, receipt: Receipt? }
 type ModelReleaseBody = { request_id: string, product_id: string, version: integer, root: boolean, identity: JsonObject,
-    channels: { string }?, actor: string?, at: string?, receipt: Receipt? }
+    lineage: { [string]: integer }, channels: { string }?, actor: string?, at: string?, receipt: Receipt? }
 type PluginConfiguredBody = { plugin: string, config: JsonObject, actor: string?, at: string?, receipt: Receipt? }
 type PluginRebuildBody = { plugin: string, checks: boolean?, checks_only: boolean?, check_revisions: { [string]: integer }?,
     actor: string?, at: string?, receipt: Receipt? }
@@ -474,7 +474,7 @@ type ReleaseRecord = {
 type GetReleaseRequest = { release_id: string }
 type GetReleaseResult = ReadStamp & { release: ReleaseRecord }
 type ModelReleaseRequest = { request_id: string }
-type ModelReleaseStatus = "queued" | "running" | "done" | "failed" | "cancelled"
+type ModelReleaseStatus = "queued" | "running" | "done" | "stale" | "failed" | "cancelled"
 type ModelReleaseResult = ReadStamp & {
     request_id: string, model_id: string, job_id: string, status: ModelReleaseStatus, after_product: string?,
 }

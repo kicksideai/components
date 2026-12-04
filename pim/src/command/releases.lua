@@ -143,10 +143,12 @@ function M.release(db: persist_types.Executor, catalog: types.CatalogState, requ
                 if not job then
                     local identity, ierr = execution_identity.capture()
                     if ierr or not identity then return nil, ierr :: error? end
+                    local lineage, lineage_err = product_repo.lineage_versions(db, catalog.catalog_id, p)
+                    if lineage_err or not lineage then return nil, lineage_err end
                     local request_id = uuid.v7() :: string
                     events[#events + 1] = { type = EV.MODEL_RELEASE_REQUESTED, subject = "model-release:" .. p.product_id,
                         body = { request_id = request_id, product_id = p.product_id, version = p.version, root = p.level == 0,
-                            identity = identity :: types.JsonObject, channels = item.channels } }
+                            identity = identity :: types.JsonObject, lineage = lineage, channels = item.channels } }
                     job = { request_id = request_id }
                     receipt_after_fold = true
                 end

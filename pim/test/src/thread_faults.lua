@@ -99,6 +99,10 @@ function M.append(input)
         assert(threads:pause_projection({ thread_id = input.thread_id, kind = "kickside.pim:catalog_model" }))
     end
     local out, err = threads:append_events(input)
+    if not err and first and first.type == "kickside.pim.events:product.released" then
+        local pause = M.take(input.thread_id, { model_page_appended = true })
+        if pause then M.rendezvous(assert(pause.request)) end
+    end
     if not err and fault and fault.mode == "acknowledgement" then
         M.arm(input.thread_id, "catch_up")
     end

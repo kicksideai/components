@@ -105,6 +105,16 @@ function M.lineage(db: persist_types.Executor, catalog_id: string, product: type
     return out, nil
 end
 
+function M.lineage_versions(db: persist_types.Executor, catalog_id: string, product: types.Product): ({ [string]: integer }?, error?)
+    local lineage, err = M.lineage(db, catalog_id, product)
+    if err or not lineage then return nil, err end
+    local versions: { [string]: integer } = {}
+    for level, ancestor in pairs(lineage) do
+        if level ~= product.level then versions[ancestor.product_id] = ancestor.version end
+    end
+    return versions, nil
+end
+
 local function product_fields(p: types.Product): persist_types.SqlParams
     local document = next(p.document) == nil and "{}" or json.encode(p.document)
     local source_seq = next(p.source_seq) == nil and "{}" or json.encode(p.source_seq)

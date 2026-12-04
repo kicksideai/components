@@ -1135,15 +1135,17 @@ backfill commits.
   job, including its original actor and channel selection. Reuse adds no release
   request fact and returns `applied: false` when the batch appends no other facts.
   A terminal job leaves that model version free for another release request.
-  The worker releases
-  ready active item descendants as the captured requesting actor. Each batch
-  reads current item versions from the stored product cursor and advances that
-  cursor to the final product ID after the release command completes. The batch
+  The worker releases ready active item descendants as the captured requesting
+  actor. The request pins the model version and its ancestor versions. Each page
+  checks those versions, including the final empty page. A change ends the request
+  as `stale` and leaves published pages intact. Each batch reads current item
+  versions and advances the cursor from its prior position after the page is
+  covered by the projection. The batch
   entry point requires catalog WRITE, including direct calls by module members.
   `released`, `unchanged` and `not_ready` all advance the cursor. A fresh
   request over already-published items reaches `done`. A refused item surfaces a
   native error on the Jobs row. Completed tasks expire 180 days after completion.
-  Failed and cancelled requests expire 180 days after request creation.
+  Failed, cancelled and stale requests expire 180 days after request creation.
   With catalog READ, `get_model_release` takes the queued outcome's `request_id`.
   It returns the request, model and job ids, plus `after_product` once a page
   completes. Its status is `queued`, `running`, `done`, `failed`, or `cancelled`.

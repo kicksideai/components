@@ -1518,10 +1518,11 @@
               "queued",
               "running",
               "done",
+              "stale",
               "failed",
               "cancelled"
             ],
-            "description": "Current model release state. Expired means the job record was removed before PIM recorded completion."
+            "description": "Current model release state. Stale means the model or an ancestor changed during the release."
           },
           "after_product": {
             "type": "string",
@@ -1948,7 +1949,7 @@
     },
     "get_model_release": {
       "alias": "PIMModelReleaseGet",
-      "description": "Read a catalog model release using request_id from a queued PIMRelease outcome. Check status and after_product before advancing: done means the scan finished, while failed and cancelled are terminal.",
+      "description": "Read a catalog model release using request_id from a queued PIMRelease outcome. Use status for the terminal states done, stale, failed and cancelled and after_product for the last product covered.",
       "scope": "state.read"
     },
     "wait_for_product": {

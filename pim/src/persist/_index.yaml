@@ -416,6 +416,7 @@ entries:
     source: file://release_job_repo.lua
     modules: [sql]
     imports:
+      narrow: kickside.pim.domain:narrow
       jobs: kickside.core.jobs:jobs
       clock: kickside.pim.persist:clock
       codec: kickside.pim.persist:codec
