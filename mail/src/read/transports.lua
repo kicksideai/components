@@ -46,28 +46,55 @@ function M.status(id: string?): (types.AdmittedTransport?, error?, types.Transpo
     return status :: types.AdmittedTransport?, nil, transport
 end
 
+local function apply_descriptors(namespace: string, admitted: {types.AdmittedTransport}): error?
+    local descriptors, err = registry.find({
+        [".kind"] = "registry.entry", [".ns"] = namespace, ["meta.type"] = "kickside.mail.driver",
+    })
+    if err then return err end
+
+    local by_settings: {[string]: {types.AdmittedTransport}} = {}
+    for _, driver in ipairs(admitted) do
+        local matches = by_settings[driver.settings_ns] or {}
+        matches[#matches + 1] = driver
+        by_settings[driver.settings_ns] = matches
+    end
+
+    local seen: {[string]: string} = {}
+    for _, descriptor in ipairs(descriptors) do
+        local id = descriptor.id :: string
+        local data = descriptor.data
+        local settings_ns = type(data) == "table" and data.settings_ns or nil
+        if registry.parse_id(id).ns == namespace and type(settings_ns) == "string" and settings_ns ~= "" then
+            local drivers = by_settings[settings_ns]
+            if not drivers or (settings_ns ~= namespace and settings_ns:sub(1, #namespace + 1) ~= namespace .. ".") then
+                return errors.new({kind = errors.INVALID, retryable = false,
+                    message = "Mail driver descriptor must name the package-owned settings namespace reported by its transport",
+                    details = {code = "driver_settings_mismatch", descriptor = id, settings_ns = settings_ns}})
+            end
+            local previous = seen[settings_ns]
+            if previous then
+                local ids = {previous, id}
+                table.sort(ids)
+                return errors.new({kind = errors.CONFLICT, retryable = false,
+                    message = "Mail driver descriptors claim the same settings namespace: " .. settings_ns,
+                    details = {code = "driver_settings_conflict", settings_ns = settings_ns, descriptors = ids}})
+            end
+            seen[settings_ns] = id
+            local tag = type(data.ui_component) == "string" and data.ui_component:match("^%s*(.-)%s*$") or nil
+            if tag and tag ~= "" then
+                for _, driver in ipairs(drivers) do driver.ui_component = tag end
+            end
+        end
+    end
+    return nil
+end
+
 function M.list(): ({types.AdmittedTransport}?, error?)
     local ids, err = contract.find_implementations(CONTRACT)
     if err then return nil, err end
-    local descriptors, discovery_err = registry.find({[".kind"] = "registry.entry", ["meta.type"] = "kickside.mail.driver"})
-    if discovery_err then return nil, discovery_err end
-    local by_namespace: {[string]: registry.Entry} = {}
-    for _, descriptor in ipairs(descriptors) do
-        local data = descriptor.data
-        local namespace = type(data) == "table" and data.settings_ns or nil
-        if type(namespace) == "string" and namespace ~= "" then
-            local previous = by_namespace[namespace]
-            if previous then
-                local first, second = previous.id, descriptor.id
-                if first > second then first, second = second, first end
-                return nil, errors.new({kind = errors.CONFLICT, retryable = false,
-                    message = "Mail driver descriptors claim the same settings namespace: " .. namespace,
-                    details = {code = "driver_settings_conflict", settings_ns = namespace, descriptors = {first, second}}})
-            end
-            by_namespace[namespace] = descriptor
-        end
-    end
     local result: {types.AdmittedTransport} = {}
+    local packages: {[string]: {types.AdmittedTransport}} = {}
+    local namespaces: {string} = {}
     for _, id in ipairs(ids) do
         local instance, open_err = contract.open(id)
         if open_err then
@@ -77,16 +104,20 @@ function M.list(): ({types.AdmittedTransport}?, error?)
             local status, status_err = read_status(id, instance :: types.Transport)
             if status_err then return nil, status_err end
             local admitted = status :: types.AdmittedTransport
-            local namespace = admitted.settings_ns
-            local descriptor = namespace and by_namespace[namespace] or nil
-            if descriptor and registry.parse_id(descriptor.id).ns == registry.parse_id(id).ns then
-                local component = descriptor.data.ui_component
-                if type(component) == "string" and component ~= "" then admitted.ui_component = component end
-            else
-                admitted.settings_ns = nil
+            local namespace = registry.parse_id(id).ns
+            local drivers = packages[namespace]
+            if not drivers then
+                drivers = {}
+                packages[namespace] = drivers
+                namespaces[#namespaces + 1] = namespace
             end
+            drivers[#drivers + 1] = admitted
             result[#result + 1] = admitted
         end
+    end
+    for _, namespace in ipairs(namespaces) do
+        local descriptor_err = apply_descriptors(namespace, packages[namespace] :: {types.AdmittedTransport})
+        if descriptor_err then return nil, descriptor_err end
     end
     table.sort(result, function(a: types.AdmittedTransport, b: types.AdmittedTransport): boolean
         if a.title ~= b.title then return a.title < b.title end

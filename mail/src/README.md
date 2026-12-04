@@ -70,11 +70,10 @@ The administration contract and HTTP status endpoint require Mail delivery
 administration. The active driver key is writable through Settings by callers
 with **Administer mail delivery**. Mail Admin's composite Settings block
 discovers `kickside.mail.driver` registry descriptors and claims their
-`settings_ns` namespaces. Mail's delivery catalog exposes settings only when a descriptor in the
-admitted binding's root namespace declares them. It carries the descriptor's
-optional `ui_component` tag for the editor. The driver owns its settings
-definitions and grants permission to administer them. A descriptor without a
-data table contributes no settings and appears in the Settings catalog diagnostics.
+`settings_ns` namespaces. The delivery catalog always exposes the settings
+namespace reported by each admitted transport. A matching descriptor in the
+binding's registry namespace can also supply a custom editor tag. Drivers own
+their settings definitions and grant delivery administrators access to them.
 
 Attach Settings read access to the driver functions. Grant
 `contract.get`, `contract.open` and `contract.call` for the Settings contract,
@@ -241,7 +240,8 @@ driver_not_admitted               The transport binding cannot open in Mail's tr
 driver_not_configured             Configure the selected driver's Settings namespace.
 driver_not_installed              Install the selected transport binding.
 driver_required                   Select an admitted transport in Mail delivery settings.
-driver_settings_conflict          Multiple visible driver descriptors declare the same Settings namespace.
+driver_settings_conflict          Multiple descriptors in one admitted package claim the same Settings namespace.
+driver_settings_mismatch          A driver descriptor names a namespace that its package does not own or report in transport status.
 duplicate_mail_resource           A request names the same resource more than once.
 duplicate_template_name           Installed declarations name the same Mail template.
 from_address_invalid              Set a valid sender address in Mail settings.

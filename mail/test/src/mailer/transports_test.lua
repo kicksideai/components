@@ -119,7 +119,7 @@ local function define_tests()
             test.is_false(status.idempotent)
         end)
 
-        test.it("ignores a foreign editor and reports duplicate namespace claims", function()
+        test.it("keeps admitted status and ignores foreign descriptor claims", function()
             local own_id = "app.mail_harness:second_descriptor"
             local foreign_id = "app:foreign_descriptor"
             local binding = "app.mail_harness:second"
@@ -142,22 +142,53 @@ local function define_tests()
             })
             local foreign, foreign_err = invoke("delivery_status", nil, nil, read_policy)
             apply({descriptor(own_id, "own-editor")})
-            local duplicate, conflict = invoke("delivery_status", nil, nil, read_policy)
-            apply(nil, {foreign_id})
             local owned, owned_err = invoke("delivery_status", nil, nil, read_policy)
-            apply(nil, {own_id, read_policy})
+            apply(nil, {foreign_id, own_id, read_policy})
 
             test.is_nil(foreign_err)
             local foreign_status = assert(second(foreign))
-            test.is_nil(foreign_status.settings_ns)
+            test.eq(namespace, foreign_status.settings_ns)
             test.is_nil(foreign_status.ui_component)
-            test.is_nil(duplicate)
-            test.eq(errors.CONFLICT, assert(conflict):kind())
-            test.eq(namespace, conflict:details().settings_ns)
             test.is_nil(owned_err)
             local owned_status = assert(second(owned))
             test.eq(namespace, owned_status.settings_ns)
             test.eq("own-editor", owned_status.ui_component)
+        end)
+
+        test.it("diagnoses duplicate and mismatched descriptors in the admitted package", function()
+            local first = "app.mail_harness:second_descriptor"
+            local duplicate = "app.mail_harness:duplicate_descriptor"
+            local mismatch = "app.mail_harness:mismatched_descriptor"
+            local policy = "app.mail_harness:descriptor_probe"
+            local namespace = "app.mail_harness.second"
+            local function descriptor(id, settings_ns)
+                return {id = id, kind = "registry.entry", meta = {type = "kickside.mail.driver"},
+                    data = {settings_ns = settings_ns, ui_component = " "}}
+            end
+            apply({
+                descriptor(first, namespace), descriptor(duplicate, namespace),
+                {id = policy, kind = "security.policy", meta = {private = true}, data = {
+                    policy = {resources = {first, duplicate, mismatch}, actions = {"registry.get", "registry.find"}, effect = "allow"},
+                }},
+            })
+            local result, conflict = invoke("delivery_status", nil, nil, policy)
+            apply(nil, {duplicate})
+            local valid, valid_err = invoke("delivery_status", nil, nil, policy)
+            apply({descriptor(mismatch, "app.mail_harness.unreported")})
+            local invalid, invalid_err = invoke("delivery_status", nil, nil, policy)
+            apply(nil, {first, mismatch, policy})
+
+            test.is_nil(result)
+            test.eq(errors.CONFLICT, assert(conflict):kind())
+            test.eq(namespace, conflict:details().settings_ns)
+            test.is_nil(valid_err)
+            for _, status in ipairs(valid.transports) do
+                if status.settings_ns == namespace then test.is_nil(status.ui_component) end
+            end
+            test.is_nil(invalid)
+            test.eq(errors.INVALID, assert(invalid_err):kind())
+            test.eq("driver_settings_mismatch", invalid_err:details().code)
+            test.eq(mismatch, invalid_err:details().descriptor)
         end)
 
         test.it("ignores a metadata-only driver descriptor", function()
@@ -176,7 +207,7 @@ local function define_tests()
             local settings_by_id = {}
             for _, status in ipairs(result.transports) do settings_by_id[status.id] = status.settings_ns end
             test.eq("app.mail_harness.first", settings_by_id[ADMITTED])
-            test.is_nil(settings_by_id["app.mail_harness:second"])
+            test.eq("app.mail_harness.second", settings_by_id["app.mail_harness:second"])
         end)
 
         test.it("discovers refused bindings but excludes them from Mail status", function()
