@@ -26,7 +26,7 @@ for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'build-inputs/**', 'u
 assert.equal(entries.filter(entry => entry.kind === 'ns.definition').length, 1)
 assert(source.every(doc => /^kickside\.mail\.admin(?:\.|$)/.test(doc.namespace)))
 const dependencies = entries.filter(entry => entry.kind === 'ns.dependency')
-assert.deepEqual(dependencies.map(dep => `${dep.component}@${dep.version}`).sort(), ['kickside/mail@*', 'kickside/settings@>=0.4.0'])
+assert.deepEqual(dependencies.map(dep => `${dep.component}@${dep.version}`).sort(), ['kickside/mail@*', 'kickside/settings@>=0.3.19'])
 
 assert.equal(entries.filter(entry => entry.kind === 'http.endpoint').length, 0)
 assert.equal(entries.filter(entry => entry.meta?.type === 'ui.nav_item').length, 0)
