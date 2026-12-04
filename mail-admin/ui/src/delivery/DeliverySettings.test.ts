@@ -8,10 +8,10 @@ import { calls, get, message, ok, post, put, refuse, serve } from '../test/fixtu
 import type { DeliveryStatus, TransportStatus } from '../types'
 
 const courier = 'example.courier:transport'
-const resend = 'example.dispatch:transport'
+const dispatch = 'example.dispatch:transport'
 const transports: (TransportStatus & { settings_ns: string })[] = [
   { id: courier, title: 'Courier', icon: 'tabler:mail', description: 'Sends through Courier.', settings_ns: 'example.courier', ready: true, idempotent: false },
-  { id: resend, title: 'Dispatch', icon: 'tabler:send', description: 'Sends through Dispatch.', settings_ns: 'example.dispatch', ready: false,
+  { id: dispatch, title: 'Dispatch', icon: 'tabler:send', description: 'Sends through Dispatch.', settings_ns: 'example.dispatch', ready: false,
     idempotent: true, code: 'api_key_required', reason: 'Add a Dispatch API key.' },
 ]
 
@@ -60,14 +60,14 @@ async function choose(wrapper: Awaited<ReturnType<typeof open>>, id: string) {
 
 describe('Mail delivery settings block', () => {
   it('lists the admitted services with their readiness and setup issue, and has no field for a typed ID', async () => {
-    serve(server({ driver: resend }).routes)
+    serve(server({ driver: dispatch }).routes)
     const wrapper = await open()
     const select = wrapper.findComponent({ name: 'Select' })
     expect(select.props('options')).toEqual([
       expect.objectContaining({ value: courier, label: 'Courier', ready: true }),
-      expect.objectContaining({ value: resend, label: 'Dispatch', ready: false, reason: 'Add a Dispatch API key.' }),
+      expect.objectContaining({ value: dispatch, label: 'Dispatch', ready: false, reason: 'Add a Dispatch API key.' }),
     ])
-    expect(select.props('modelValue')).toBe(resend)
+    expect(select.props('modelValue')).toBe(dispatch)
     expect(wrapper.text()).toContain('Add a Dispatch API key.')
     expect(wrapper.findAll('input[type="text"], input:not([type])').length).toBe(0)
     wrapper.unmount()
@@ -122,13 +122,13 @@ describe('Mail delivery settings block', () => {
     const wrapper = await open()
     hostVisible.value = false
     await flushPromises()
-    state.driver = resend
+    state.driver = dispatch
     state.revision++
     hostVisible.value = true
     await flushPromises()
     await flushPromises()
     expect(calls('get').filter(([path]) => path === '/api/v1/mail/delivery')).toHaveLength(2)
-    expect(wrapper.findComponent({ name: 'Select' }).props('modelValue')).toBe(resend)
+    expect(wrapper.findComponent({ name: 'Select' }).props('modelValue')).toBe(dispatch)
     expect(providers(wrapper)[0].namespace).toBe('example.dispatch')
     wrapper.unmount()
   })
@@ -168,10 +168,10 @@ describe('Mail delivery settings block', () => {
     const { state, routes } = server({ driver: courier, revision: 7 })
     serve(routes)
     const wrapper = await open()
-    await choose(wrapper, resend)
+    await choose(wrapper, dispatch)
     expect(host.confirm).toHaveBeenCalledOnce()
-    expect(calls('put')).toEqual([['/api/v1/settings', { namespace: 'kickside.mail', key: 'driver', value: resend, expected_revision: 7 }]])
-    expect(state.driver).toBe(resend)
+    expect(calls('put')).toEqual([['/api/v1/settings', { namespace: 'kickside.mail', key: 'driver', value: dispatch, expected_revision: 7 }]])
+    expect(state.driver).toBe(dispatch)
     expect(providers(wrapper).map(item => item.namespace)).toEqual(['example.dispatch', 'kickside.mail'])
     expect(wrapper.text()).toContain('Mail now sends through Dispatch.')
     wrapper.unmount()
@@ -181,7 +181,7 @@ describe('Mail delivery settings block', () => {
     vi.mocked(host.confirm).mockResolvedValueOnce(false)
     serve(server({ driver: courier }).routes)
     const wrapper = await open()
-    await choose(wrapper, resend)
+    await choose(wrapper, dispatch)
     expect(calls('put')).toEqual([])
     expect(wrapper.findComponent({ name: 'Select' }).props('modelValue')).toBe(courier)
     wrapper.unmount()
@@ -193,8 +193,8 @@ describe('Mail delivery settings block', () => {
     const wrapper = await open()
     state.driver = courier
     state.revision = 1
-    await choose(wrapper, resend)
-    expect(calls('put')).toEqual([['/api/v1/settings', { namespace: 'kickside.mail', key: 'driver', value: resend, expected_revision: 0 }]])
+    await choose(wrapper, dispatch)
+    expect(calls('put')).toEqual([['/api/v1/settings', { namespace: 'kickside.mail', key: 'driver', value: dispatch, expected_revision: 0 }]])
     expect(state.driver).toBe(courier)
     expect(wrapper.findComponent({ name: 'Select' }).props('modelValue')).toBe(courier)
     expect(wrapper.text()).toContain('Someone changed the delivery service while you were here.')
