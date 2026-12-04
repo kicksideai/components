@@ -121,11 +121,27 @@ local function cases()
             test.not_nil((body.data :: {[string]: unknown}).items)
         end)
 
+        test.it("folds the unfamiliar driver's settings into Mail for a delegated Settings admin", function()
+            local status, catalog = get(signed_in({"app:settings_admin"}), "/settings/blocks")
+            test.eq(200, status, json.encode(catalog))
+            local mail
+            for _, block in ipairs(catalog.blocks) do
+                if block.key == "mail" then mail = block end
+                test.neq("app.fixture", block.namespace)
+                test.neq("app.fixture", block.key)
+            end
+            test.not_nil(mail)
+            local claims = {}
+            for _, namespace in ipairs(mail.config.namespaces) do claims[namespace] = true end
+            test.is_true(claims["kickside.mail"])
+            test.is_true(claims["app.fixture"])
+        end)
+
         test.it("lists admitted transport status and reads masked settings separately", function()
             local settings_contract = assert(assert(contract.get("kickside.settings:settings")):open())
             local written = assert(settings_contract:set({namespace = "app.fixture", key = "api_key", value = "fixture-key-private"}))
             assert(written.success, tostring(written.error))
-            local status, body = get(signed_in({"app:delivery", "app:user"}), "/mail/delivery")
+            local status, body = get(signed_in({"app:delivery"}), "/mail/delivery")
             local settings_status, listing = get(signed_in({"app:settings_admin", "app:user"}), "/settings?namespace=app.fixture")
             local cleared = assert(settings_contract:unset({namespace = "app.fixture", key = "api_key"}))
             assert(cleared.success, tostring(cleared.error))

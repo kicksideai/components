@@ -82,6 +82,18 @@ describe('Mail delivery settings block', () => {
     wrapper.unmount()
   })
 
+  it('renders settings for a driver whose namespace Settings has not claimed', async () => {
+    serve(server({ driver: courier }).routes)
+    const wrapper = await open([])
+    expect(providers(wrapper).map(item => item.namespace)).toEqual(['example.courier', 'kickside.mail'])
+    const toggle = wrapper.get('.mail-other-services .kx-disclosure-toggle')
+    expect(toggle.text()).toBe('Dispatch')
+    await toggle.trigger('click')
+    await flushPromises()
+    expect(providers(wrapper).map(item => item.namespace)).toEqual(['example.courier', 'example.dispatch', 'kickside.mail'])
+    wrapper.unmount()
+  })
+
   it('keeps every other installed service in a collapsed section that opens its settings from the namespace it reports', async () => {
     const relay = { id: 'acme.relay:transport', title: 'Acme Relay', icon: 'tabler:plug', description: 'Sends through Acme.',
       settings_ns: 'acme.relay', ready: false, idempotent: false, code: 'api_key_required', reason: 'Add an Acme API key.' } satisfies TransportStatus

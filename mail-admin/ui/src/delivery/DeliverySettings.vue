@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
 import { host } from '@wippy-fe/proxy'
-import { useHostVisibilityRefresh, useProps } from '@wippy-fe/webcomponent-vue'
+import { useHostVisibilityRefresh } from '@wippy-fe/webcomponent-vue'
 import { computed, reactive, ref, shallowRef } from 'vue'
 import { Icon } from '@iconify/vue'
 import Button from 'primevue/button'
@@ -20,7 +20,6 @@ import type { DeliveryStatus, LogMessage, TransportStatus } from '../types'
 import { chooseService, isConflict } from './api'
 import SettingsProvider, { type ProviderConfig } from './SettingsProvider.vue'
 
-const props = useProps<{ config?: { namespaces?: string[] } }>()
 const loading = ref(true), denied = ref(false)
 const error = ref('')
 const status = shallowRef<DeliveryStatus>()
@@ -85,15 +84,9 @@ async function choose(id: string | undefined) {
   }
 }
 
-type ConfigurableTransport = TransportStatus & { settings_ns: string }
-const settingsOf = (item: ConfigurableTransport): ProviderConfig =>
+const settingsOf = (item: TransportStatus): ProviderConfig =>
   ({ namespace: item.settings_ns, title: item.title, icon: item.icon, help: item.description })
-const claimed = computed(() => new Set(props.value.config?.namespaces))
-function hasSettings(item: TransportStatus): item is ConfigurableTransport {
-  return !!item.settings_ns && claimed.value.has(item.settings_ns)
-}
-const serviceSettings = computed(() => selected.value && hasSettings(selected.value) ? selected.value : undefined)
-const others = computed(() => transports.value.filter(hasSettings).filter(item => item.id !== selected.value?.id))
+const others = computed(() => transports.value.filter(item => item.id !== selected.value?.id))
 const expanded = reactive<Record<string, boolean>>({})
 const senderSettings: ProviderConfig = {
   namespace: 'kickside.mail', title: 'Sender', icon: 'tabler:at',
@@ -199,12 +192,12 @@ const testBlocked = computed(() => selected.value ? '' : 'Choose a service to se
         </SettingsItem>
       </SettingsGroup>
 
-      <SettingsProvider v-if="serviceSettings" :key="serviceSettings.id + (serviceSettings.ui_component ?? '')"
-        :editor="serviceSettings.ui_component" :config="settingsOf(serviceSettings)" />
+      <SettingsProvider v-if="selected" :key="selected.id + (selected.ui_component ?? '')"
+        :editor="selected.ui_component" :config="settingsOf(selected)" />
 
       <SettingsGroup v-if="others.length" :title="selected ? 'Other services' : 'Services'" class="mail-other-services">
         <Disclosure v-for="item in others" :key="item.id" v-model:open="expanded[item.id]" :label="item.title">
-          <SettingsProvider v-if="expanded[item.id]" :key="item.ui_component" :editor="item.ui_component" :config="settingsOf(item)" />
+          <SettingsProvider v-if="expanded[item.id]" :key="item.id + (item.ui_component ?? '')" :editor="item.ui_component" :config="settingsOf(item)" />
         </Disclosure>
       </SettingsGroup>
 

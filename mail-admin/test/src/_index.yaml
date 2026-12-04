@@ -106,7 +106,7 @@ entries:
       auto_register: false
   - name: fixture_driver_discovery
     kind: security.policy
-    groups: [app:user]
+    groups: [app:delivery, kickside.mail.security:transports]
     policy:
       resources: [app:fixture_driver, app:fixture_driver_view]
       actions: [registry.get, registry.find]
