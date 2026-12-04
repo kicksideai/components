@@ -68,6 +68,8 @@ Integrations, rendered by `kickside-mail-delivery`. Settings claims
 `kickside.mail` and each namespace published by a `kickside.mail.driver`
 descriptor, then passes the resolved namespaces in `config.namespaces`.
 Each driver uses the shared settings card or publishes its own editor tag.
+Mail Admin requires Mail 0.1.4 or later for package-owned driver settings and
+Settings 0.3.19 or later for descriptor-based namespace claims.
 
 The block lists the transports Mail admits from `GET /api/v1/mail/delivery`,
 each with its readiness and setup issue, and switches the service from a

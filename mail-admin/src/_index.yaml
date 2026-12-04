@@ -8,10 +8,10 @@ entries:
     title: KickSide Mail administration
     description: The mail template library and delivery activity on the platform System surface.
 - name: dep.kickside.mail
-  version: '*'
+  version: '>=0.1.4'
   kind: ns.dependency
   meta:
-    description: The mail library, activity and delivery endpoints this administration reads and changes.
+    description: Provides the mail library, activity and delivery endpoints, including package-owned driver settings.
   component: kickside/mail
 - name: dep.kickside.settings
   kind: ns.dependency
