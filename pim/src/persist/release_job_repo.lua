@@ -66,7 +66,7 @@ function M.insert(tx: persist_types.Executor, catalog_id: string, body: types.Mo
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, '', 'queued', $9, $10, $11)]],
         { catalog_id, body.request_id, body.product_id, body.version, body.root and 1 or 0, values.canonical(body.identity),
             body.channels and values.canonical(body.channels) or sql.NULL, job_id,
-            trace and values.canonical(trace) or sql.NULL, clock.now(), values.canonical(body.lineage) })
+            trace and values.canonical(trace) or sql.NULL, clock.now(), body.lineage and values.canonical(body.lineage) or "{}" })
     if err then return nil, failure.coded(err, "internal") end
     return true, nil
 end

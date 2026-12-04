@@ -2193,6 +2193,8 @@ entries:
       database_shape: app:database_shape
       test: wippy.test:test
       database: app:database
+      maintenance_repo: kickside.pim.persist:maintenance_repo
+      release_job_repo: kickside.pim.persist:release_job_repo
 
   - name: job_wait
     kind: library.lua

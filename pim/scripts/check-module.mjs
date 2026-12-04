@@ -11,7 +11,7 @@ let failed = false
 function checkStructure() {
   const checker = resolve(root, '../scripts/check_structure.py')
   const peer = resolve(root, '../pim-admin')
-  const args = ['-B', checker, root, '--greenfield', 'pim', '--peer', peer]
+  const args = ['-B', checker, root, '--peer', peer]
   if (process.env.STRUCTURE_PLATFORM) args.push('--platform', process.env.STRUCTURE_PLATFORM)
   console.log('PIM structure check')
   const { error, status, signal } = spawnSync('python3', args, { stdio: 'inherit' })
@@ -96,10 +96,11 @@ const adminSources = await walk(resolve(root, '../pim-admin/src'))
 for (const file of [...sourceFiles, ...adminSources].filter(path => path.endsWith('.lua'))) {
   shippedLua.set(await readFile(file, 'utf8'), relative(root, file))
 }
-const retentionTestImports = new Map(Object.entries({
+const storageTestImports = new Map(Object.entries({
   'test/src/_index.yaml:collection_sources_test': ['release_repo'],
   'test/src/_index.yaml:durability_test': ['history_repo'],
   'test/src/_index.yaml:idempotency_test': ['receipt_repo'],
+  'test/src/_index.yaml:migration_shape_test': ['maintenance_repo', 'release_job_repo'],
   'test/src/_index.yaml:model_release_test': ['maintenance_repo'],
   'test/src/_index.yaml:trash_retention_test': ['history_repo', 'maintenance_repo', 'product_repo'],
   'test/src/full_schema.yaml:full_schema_media_cases': ['asset_repo'],
@@ -122,7 +123,7 @@ for (const harness of ['test', '../pim-admin/test']) {
       for (const id of Object.values(entry.imports || {})) {
         if (!/^kickside\.pim[.:]/.test(id) || /^kickside\.pim(?::(?:client|types)$|\.domain:)/.test(id)) continue
         if (registration === 'test/src/retention_cases.yaml:retention_pass' && id === 'kickside.pim.jobs:retention') continue
-        const allowed = retentionTestImports.get(registration) || []
+        const allowed = storageTestImports.get(registration) || []
         if (!allowed.some(name => id === `kickside.pim.persist:${name}`)) {
           report(`${registration} imports private PIM entry ${id}`)
         }

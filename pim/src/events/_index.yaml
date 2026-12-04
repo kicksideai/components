@@ -279,7 +279,7 @@ entries:
     schema:
       type: object
       additionalProperties: false
-      required: [request_id, product_id, version, root, identity, lineage]
+      required: [request_id, product_id, version, root, identity]
       properties:
         request_id: { type: string }
         product_id: { type: string }

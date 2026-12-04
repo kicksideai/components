@@ -268,7 +268,7 @@ type ReleaseBody = {
 }
 type WithdrawBody = { product_id: string, channels: { string }?, actor: string?, at: string?, receipt: Receipt? }
 type ModelReleaseBody = { request_id: string, product_id: string, version: integer, root: boolean, identity: JsonObject,
-    lineage: { [string]: integer }, channels: { string }?, actor: string?, at: string?, receipt: Receipt? }
+    lineage: { [string]: integer }?, channels: { string }?, actor: string?, at: string?, receipt: Receipt? }
 type PluginConfiguredBody = { plugin: string, config: JsonObject, actor: string?, at: string?, receipt: Receipt? }
 type PluginRebuildBody = { plugin: string, checks: boolean?, checks_only: boolean?, check_revisions: { [string]: integer }?,
     actor: string?, at: string?, receipt: Receipt? }
