@@ -52,9 +52,16 @@ Pass the configuration error, including any error from `config.endpoint`, to `co
 
 ## Configure Settings and HTTP access
 
-Declare one Settings namespace owned by the driver and return it as `settings_ns`. Give each `kickside.settings:definition` a `key`, `title`, `description`, `scope`, `value_type`, default, and validator where appropriate. Store an API key as `value_type: secret` with `read_access: admin`; use `kickside.mail.driver:config.validate_api_key` in a `validate_func` wrapper. Declare definitions only: a driver declares no `kickside.settings:block`, view component or settings UI of its own. Mail's one Settings block, **Settings → Integrations → Mail**, renders each admitted driver's `settings_ns` with the platform settings card: the chosen driver directly under the service choice, every other driver in a collapsed section. Administrators save settings through the platform-owned `PUT /api/v1/settings` endpoint.
+Declare one Settings namespace owned by the driver and return it as `settings_ns`. Publish the same namespace in a driver descriptor.
 
-Mail's block claims the first-party driver namespaces in its `namespaces:` list. The settings of any other driver still appear inside Mail's block, from its `status`. Settings also gives that driver's unclaimed namespace a generated entry of its own.
+```yaml
+- name: driver
+  kind: registry.entry
+  meta: { type: kickside.mail.driver }
+  settings_ns: example.mail.relay
+```
+
+Give each `kickside.settings:definition` a `key`, `title`, `description`, `scope`, `value_type`, default, and validator where appropriate. Store an API key as `value_type: secret` with `read_access: admin` and use `kickside.mail.driver:config.validate_api_key` in a `validate_func` wrapper. Include the descriptor in the driver's `module_access` resources. **Settings → Integrations → Mail** claims the published namespace and uses the shared provider card for its settings. A driver that needs a custom editor ships a registered `view.component` and names its tag in the descriptor's `ui_component` field. The editor receives a JSON `config` attribute with `namespace`, `title`, `icon`, and `help`. The chosen driver's editor appears under the service choice. Other admitted drivers appear in collapsible sections. Administrators save settings through the platform-owned `PUT /api/v1/settings` endpoint.
 
 Give `send` and `status` a private `settings_read` policy with `contract.get`, `contract.open`, and `contract.call` on the Settings contract, its binding, and `get_namespace`. Reading an admin-only secret also requires the separate private `settings_admin_read` policy with `access` on `kickside.settings.api:list_settings.endpoint` at the pinned Settings ABI. Apply those two grants only to the functions that read the driver's own namespace. Declare a public `module_access` discovery policy with `intent: module_access` and include the private `module_runtime` policy that reads the binding and its method entries. Bind both groups through `user_security_scope` with `meta.value_kind: security.scope`. Declare `driver_admin` with `intent: module_management` and exact resources for the driver’s settings and validators.
 
@@ -76,7 +83,7 @@ Keep the destination and egress permission linked to a single scalar requirement
     - { entry: example.mail.relay.security:http_access, path: ".policy.resources +=" }
 ```
 
-The `provider_reads` policy grants `registry.get` on your `endpoints` entry. Start `http_access.policy.resources` as `[]`, restrict its action to `http_client.request`, and attach it only to `send`. Validate the linked endpoint in Lua. When a provider requires a runtime segment in the URL, use a narrowly scoped HTTPS prefix and validate the segment before assembling the exact path. Mailgun's two regional URL prefixes illustrate this case. Keep the permissions off Mail's own entries.
+The `provider_reads` policy grants `registry.get` on your `endpoints` entry. Start `http_access.policy.resources` as `[]`, restrict its action to `http_client.request`, and attach it only to `send`. Validate the linked endpoint in Lua. When a provider requires a runtime segment in the URL, use a narrowly scoped HTTPS prefix and validate the segment before assembling the exact path. Keep the permissions off Mail's own entries.
 
 ## Use the public driver libraries
 

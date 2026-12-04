@@ -12,7 +12,7 @@ entries:
         - example.mail.relay.security:module_runtime
     groups: []
     policy:
-      resources: [example.mail.relay:definition]
+      resources: [example.mail.relay:definition, example.mail.relay:driver]
       actions: [registry.get, registry.find]
       effect: allow
   - name: module_runtime

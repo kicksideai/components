@@ -155,6 +155,7 @@ export interface TransportStatus {
   icon: string
   description: string
   settings_ns: string
+  ui_component?: string
   ready: boolean
   idempotent: boolean
   code?: string

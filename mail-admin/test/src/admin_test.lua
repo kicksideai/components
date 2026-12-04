@@ -138,6 +138,7 @@ local function cases()
             test.is_false(fixture.ready)
             test.eq("fixture_key_required", fixture.code)
             test.eq("Add a key for the fixture service.", fixture.reason)
+            test.eq("example-delivery-settings", fixture.ui_component)
             test.is_nil(fixture.settings)
 
             test.eq(200, settings_status)
@@ -192,19 +193,15 @@ local function cases()
             test.is_true(stale.conflict)
         end)
 
-        test.it("declares the Mail settings block on the delivery component", function()
+        test.it("claims a test app driver's settings inside the Mail block", function()
+            local function check_namespaces(value: unknown)
+                local namespaces = value :: {string}
+                test.eq(2, #namespaces)
+                test.eq("kickside.mail", namespaces[1])
+                test.eq("app.fixture", namespaces[2])
+            end
             local block = assert(registry.get("kickside.mail.admin:delivery_block"))
             test.eq(block.meta.type, "kickside.settings:block")
-            local namespaces = {"kickside.mail", "kickside.mail.resend", "kickside.mail.sendgrid", "kickside.mail.mailgun"}
-            local function claims_all(actual: unknown)
-                local declared = actual :: {string}
-                test.eq(#namespaces, #declared)
-                for index, namespace in ipairs(namespaces) do
-                    test.eq(namespace, declared[index])
-                end
-            end
-            claims_all(block.data.namespaces)
-            claims_all((block.data.config :: {[string]: unknown}).namespaces)
             test.eq(block.data.component_tag, "kickside-mail-delivery")
             local view = assert(registry.get("kickside.mail.admin:delivery"))
             test.eq(view.meta.tag_name, "kickside-mail-delivery")
@@ -214,23 +211,18 @@ local function cases()
             local status, body = get(signed_in({"app:settings_admin", "app:user"}), "/settings/blocks")
             test.eq(status, 200, json.encode(body))
             local count = 0
-            local provider = 0
             for _, item in ipairs(body.blocks :: {{[string]: unknown}}) do
-                if item.namespace == "app.fixture" then
-                    provider = provider + 1
-                    test.eq("app.fixture", item.key)
-                    test.is_nil(item.component_tag)
-                elseif item.key == "mail" then
+                test.neq("app.fixture", item.namespace)
+                test.neq("kickside.mail", item.namespace)
+                if item.key == "mail" then
                     count = count + 1
                     test.eq("Integrations", item.group)
                     test.eq("kickside-mail-delivery", item.component_tag)
-                    claims_all(item.namespaces)
-                else
-                    for _, namespace in ipairs(namespaces) do test.neq(namespace, item.namespace) end
+                    check_namespaces(item.namespaces)
+                    check_namespaces((item.config :: {[string]: unknown}).namespaces)
                 end
             end
             test.eq(1, count)
-            test.eq(1, provider)
         end)
     end)
 end

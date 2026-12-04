@@ -68,9 +68,11 @@ Mail discovers contract implementations and tries to open them under that
 group. An open refusal excludes the binding from the available transports.
 The administration contract and HTTP status endpoint require Mail delivery
 administration. The active driver key is writable through Settings by callers
-with **Administer mail delivery**. The selected descriptor's `settings_ns`
-feeds the generic Settings editor. The driver owns its settings definitions
-and separately grants permission to administer them.
+with **Administer mail delivery**. Mail Admin's composite Settings block
+discovers `kickside.mail.driver` registry descriptors and claims their
+`settings_ns` namespaces. Mail's delivery status carries the descriptor's
+optional `ui_component` tag for the editor. The driver owns its settings
+definitions and grants permission to administer them.
 
 Attach Settings read access to the driver functions. Grant
 `contract.get`, `contract.open` and `contract.call` for the Settings contract,

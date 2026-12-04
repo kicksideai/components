@@ -26,7 +26,7 @@ for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'build-inputs/**', 'u
 assert.equal(entries.filter(entry => entry.kind === 'ns.definition').length, 1)
 assert(source.every(doc => /^kickside\.mail\.admin(?:\.|$)/.test(doc.namespace)))
 const dependencies = entries.filter(entry => entry.kind === 'ns.dependency')
-assert.deepEqual(dependencies.map(dep => `${dep.component}@${dep.version}`).sort(), ['kickside/mail@*'])
+assert.deepEqual(dependencies.map(dep => `${dep.component}@${dep.version}`).sort(), ['kickside/mail@*', 'kickside/settings@>=0.4.0'])
 
 assert.equal(entries.filter(entry => entry.kind === 'http.endpoint').length, 0)
 assert.equal(entries.filter(entry => entry.meta?.type === 'ui.nav_item').length, 0)
@@ -34,8 +34,9 @@ assert.deepEqual(entries.filter(entry => entry.meta?.type === 'view.component').
 const block = owned.get('kickside.mail.admin:delivery_block')
 assert.equal(block.meta.type, 'kickside.settings:block')
 assert.equal(block.namespace, undefined)
-assert.equal(block.namespaces[0], 'kickside.mail')
-assert.deepEqual(block.config.namespaces, block.namespaces)
+assert.deepEqual(block.namespaces, ['kickside.mail'])
+assert.deepEqual(block.select, { 'meta.type': 'kickside.mail.driver' })
+assert.equal(block.select_field, 'settings_ns')
 assert.equal(block.component_tag, owned.get('kickside.mail.admin:delivery').meta.tag_name)
 
 const tab = owned.get('kickside.mail.admin:settings_tab')

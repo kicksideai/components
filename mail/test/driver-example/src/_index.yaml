@@ -14,6 +14,10 @@ entries:
     kind: ns.dependency
     component: kickside/settings
     version: "*"
+  - name: driver
+    kind: registry.entry
+    meta: { type: kickside.mail.driver }
+    settings_ns: example.mail.relay
   - name: endpoints
     kind: registry.entry
     endpoints: {}

@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local contract = require("contract")
+local registry = require("registry")
 local config = require("config")
 local types = require("types")
 
@@ -48,6 +49,15 @@ end
 function M.list(): ({types.AdmittedTransport}?, error?)
     local ids, err = contract.find_implementations(CONTRACT)
     if err then return nil, err end
+    local descriptors, discovery_err = registry.find({[".kind"] = "registry.entry", ["meta.type"] = "kickside.mail.driver"})
+    if discovery_err then return nil, discovery_err end
+    local components: {[string]: string} = {}
+    for _, descriptor in ipairs(descriptors) do
+        local data = descriptor.data
+        if type(data.settings_ns) == "string" and type(data.ui_component) == "string" and data.ui_component ~= "" then
+            components[data.settings_ns] = data.ui_component
+        end
+    end
     local result: {types.AdmittedTransport} = {}
     for _, id in ipairs(ids) do
         local instance, open_err = contract.open(id)
@@ -57,7 +67,9 @@ function M.list(): ({types.AdmittedTransport}?, error?)
         else
             local status, status_err = read_status(id, instance :: types.Transport)
             if status_err then return nil, status_err end
-            result[#result + 1] = status :: types.AdmittedTransport
+            local admitted = status :: types.AdmittedTransport
+            admitted.ui_component = components[admitted.settings_ns]
+            result[#result + 1] = admitted
         end
     end
     table.sort(result, function(a: types.AdmittedTransport, b: types.AdmittedTransport): boolean

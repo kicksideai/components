@@ -93,6 +93,24 @@ entries:
       resources: [kickside.settings.api:list_blocks.endpoint, kickside.settings.api:list_settings.endpoint, kickside.settings.api:put_settings.endpoint]
       actions: [access]
       effect: allow
+  - name: fixture_driver
+    kind: registry.entry
+    meta: { type: kickside.mail.driver }
+    settings_ns: app.fixture
+    ui_component: example-delivery-settings
+  - name: fixture_driver_view
+    kind: registry.entry
+    meta:
+      type: view.component
+      tag_name: example-delivery-settings
+      auto_register: false
+  - name: fixture_driver_discovery
+    kind: security.policy
+    groups: [app:user]
+    policy:
+      resources: [app:fixture_driver, app:fixture_driver_view]
+      actions: [registry.get, registry.find]
+      effect: allow
   - name: fixture_key
     kind: registry.entry
     meta: { type: "kickside.settings:definition" }
