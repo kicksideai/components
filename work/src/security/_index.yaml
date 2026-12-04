@@ -6,6 +6,9 @@ entries:
   kind: security.policy
   meta:
     private: true
+    includes:
+    - kickside.work.security:projection_position_read
+    - kickside.work.security:projection_position_call
   groups: []
   policy:
     resources:
@@ -228,8 +231,6 @@ entries:
     includes:
     - kickside.work.security:module_runtime
     - kickside.work.security:admin_endpoints
-    - kickside.work.security:projection_position_read
-    - kickside.work.security:projection_position_call
     - kickside.work.security:board_creation
   groups: []
   policy:
