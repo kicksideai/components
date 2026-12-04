@@ -160,6 +160,25 @@ local function define_tests()
             test.eq("own-editor", owned_status.ui_component)
         end)
 
+        test.it("ignores a metadata-only driver descriptor", function()
+            local id = "app.mail_harness:metadata_only_descriptor"
+            local policy = "app.mail_harness:metadata_only_probe"
+            apply({
+                {id = id, kind = "registry.entry", meta = {type = "kickside.mail.driver"}},
+                {id = policy, kind = "security.policy", meta = {private = true}, data = {
+                    policy = {resources = {id}, actions = {"registry.get", "registry.find"}, effect = "allow"},
+                }},
+            })
+            local result, err = invoke("delivery_status", nil, nil, policy)
+            apply(nil, {id, policy})
+
+            test.is_nil(err)
+            local settings_by_id = {}
+            for _, status in ipairs(result.transports) do settings_by_id[status.id] = status.settings_ns end
+            test.eq("app.mail_harness.first", settings_by_id[ADMITTED])
+            test.is_nil(settings_by_id["app.mail_harness:second"])
+        end)
+
         test.it("discovers refused bindings but excludes them from Mail status", function()
             test.is_true(implementations()[REFUSED])
             local found = catalog()

@@ -73,7 +73,8 @@ discovers `kickside.mail.driver` registry descriptors and claims their
 `settings_ns` namespaces. Mail's delivery catalog exposes settings only when a descriptor in the
 admitted binding's root namespace declares them. It carries the descriptor's
 optional `ui_component` tag for the editor. The driver owns its settings
-definitions and grants permission to administer them.
+definitions and grants permission to administer them. A descriptor without a
+data table contributes no settings and appears in the Settings catalog diagnostics.
 
 Attach Settings read access to the driver functions. Grant
 `contract.get`, `contract.open` and `contract.call` for the Settings contract,

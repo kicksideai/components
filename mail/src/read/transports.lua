@@ -53,6 +53,7 @@ function M.list(): ({types.AdmittedTransport}?, error?)
     if discovery_err then return nil, discovery_err end
     local by_namespace: {[string]: registry.Entry} = {}
     for _, descriptor in ipairs(descriptors) do
+        if type(descriptor.data) ~= "table" then continue end
         local namespace = descriptor.data.settings_ns
         if type(namespace) == "string" and namespace ~= "" then
             local previous = by_namespace[namespace]
