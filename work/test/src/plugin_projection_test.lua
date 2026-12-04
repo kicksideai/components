@@ -134,6 +134,13 @@ local function ready(h: fixture.Handle, parked: boolean): Map
     return state :: Map
 end
 
+local function restore_registry(original: registry.Entry, custody: registry.Entry?)
+    local changes = assert(registry.snapshot()):changes()
+    if registry.get(original.id) then changes:update(original) else changes:create(original) end
+    if custody then changes:update(custody) end
+    assert(changes:apply())
+end
+
 local function define()
     local extension_case = fixture.bare_profile() and test.it_skip or test.it
     test.describe("declared plugin projections", function()
@@ -142,10 +149,7 @@ local function define()
         test.after_each(function()
             operations.cleanup()
             if original then
-                local changes = assert(registry.snapshot()):changes()
-                if registry.get(original.id) then changes:update(original) else changes:create(original) end
-                if custody then changes:update(custody) end
-                assert(changes:apply())
+                restore_registry(original, custody)
                 original = nil
                 custody = nil
             end
@@ -397,43 +401,6 @@ local function define()
             drained(h, state.attachment_id :: string)
         end)
 
-        extension_case("retries detach after the attachment component kind returns", function()
-            local h = fixture.board()
-            steps.create(h, "task")
-            activate(h, true, { marker = "lifecycle-proof" })
-            ready(h, false)
-            local attachment = view(h).attachment_id :: string
-            original = assert(registry.get("app:fold_attachment"))
-            local changes = assert(registry.snapshot()):changes()
-            changes:delete(original.id)
-            assert(changes:apply())
-
-            activate(h, false)
-            local job_id = steps.board_job(h.id, "kickside.work.jobs:plugins")
-            steps.wait_for_job(job_id, function(job): boolean
-                return job.status == "pending" and job.scheduled_at ~= nil and job.last_error ~= nil
-            end, "8s")
-            local pending = view(h)
-            test.eq(pending.active, false)
-            test.eq(pending.lifecycle.state, "pending")
-            test.eq(pending.lifecycle.error.code, "plugin_cleanup_unavailable")
-            local found = assert(component.list_system({ component_ids = { attachment }, limit = 1 }))
-            test.eq(#found, 1)
-            test.is_nil(found[1].deleting_at)
-            for _, entry in ipairs(assert(h.call("plugin_projections", {})).projections) do
-                test.is_true(entry.projection_key ~= "kickside.work.plugin:" .. PLUGIN)
-            end
-            local restored = assert(registry.snapshot()):changes()
-            restored:create(original)
-            assert(restored:apply())
-            original = nil
-            steps.wait_for_job(job_id, function(job): boolean
-                return job.status == "pending" and job.scheduled_at == nil and job.last_error == nil
-            end)
-            steps.deleted(attachment)
-            test.eq(view(h).lifecycle.state, "ready")
-        end)
-
         extension_case("detaches an active plugin after a valid manifest revision requires new config", function()
             local h = fixture.board()
             activate(h, true)
@@ -632,117 +599,6 @@ local function define()
             test.is_true(owner.access.delete)
             test.is_true(owner.access.admin)
         end)
-        extension_case("bootstraps state, follows, removes cursor and attachment, and rebuilds on reactivation", function()
-            local h = fixture.board()
-            local item = steps.create(h, "task", { title = "before activation" })
-            local admin, id = fixture.user(h)
-            assert(h.call("grant", { subject_id = id, mask = 15 }))
-            assert(admin("apply_schema", { declaration = { plugins = { { use = PLUGIN } } } }))
-            ready(h, false)
-            test.eq(#attachments(h), 1)
-            test.eq(attachments(h)[1].private_context.board_id, h.id)
-            test.eq(#rows(h), 1)
-            test.eq(rows(h)[1].event_type, "upsert")
-            test.eq(rows(h)[1].actor_id, h.actor:id())
-            test.eq(view(h).lifecycle.state, "ready")
-            steps.one(h, { op = "set", item = item, values = { title = "after activation" } })
-            covered(h, PLUGIN, "app:item_fold")
-            test.eq(#rows(h), 2)
-            test.eq(rows(h)[2].event_type, "upsert")
-            local attachment = view(h).attachment_id :: string
-            activate(h, false)
-            steps.plugins_settled(h)
-            steps.deleted(attachment, "attachment teardown")
-            test.eq(#attachments(h), 0)
-            test.eq(view(h).active, false)
-            test.is_nil(view(h).projections["app:item_fold"])
-            local listing = assert(h.call("plugin_projections", {}))
-            for _, p in ipairs(listing.projections) do test.is_true(p.kind ~= "app:item_fold") end
-            local historical = assert(h.call("get_schema", { generation = 2 }))
-            test.eq(historical.plugins[1].plugin, PLUGIN)
-            test.is_nil(historical.plugins[1].projections["app:item_fold"])
-            steps.create(h, "task", { title = "while inactive" })
-            test.eq(#rows(h), 0)
-            activate(h, true)
-            ready(h, false)
-            test.eq(#rows(h), 2)
-            test.eq(#attachments(h), 1)
-        end)
-
-        extension_case("reactivates a plugin once Component deletes the previous attachment", function()
-            local h = fixture.board()
-            activate(h, true)
-            ready(h, false)
-            local previous = view(h).attachment_id :: string
-
-            activate(h, false)
-            steps.wait_for_job(steps.board_job(h.id, "kickside.work.jobs:plugins"), function(job): boolean
-                return type(job.last_error) == "string" and job.last_error:find("component deletion is in progress", 1, true) ~= nil
-            end)
-            steps.deleted(previous)
-            activate(h, true)
-            ready(h, false)
-            test.is_true(view(h).attachment_id ~= previous)
-        end)
-
-        extension_case("converges a credential-bearing root attachment under board custody", function()
-            local admin, member = scoped.admin("app:credential_fixture_read"), scoped.member()
-            local board = scoped.board(admin)
-            local plugin = "app:credential_plugin"
-            local activation = { declaration = { plugins = { { use = plugin } } },
-                plugin_configs = { [plugin] = { marker = "first" } } }
-            assert(board.call("grant", { subject_id = member.id, mask = 3 }))
-            local denied, deny_err = member.call("apply_schema", activation, board.id)
-            test.is_nil(denied)
-            test.eq(assert(deny_err):kind(), errors.PERMISSION_DENIED)
-            assert(board.call("grant", { subject_id = member.id, mask = 15 }))
-            local applied, apply_err = member.call("apply_schema", activation, board.id)
-            assert(applied, steps.detail(apply_err))
-
-            local function ready_attachment(marker: string): string
-                steps.plugins_settled(board)
-                local status = plugin_view(board, plugin, "get_schema")
-                test.eq(status.lifecycle.state, "ready", json.encode(status.lifecycle))
-                test.eq(status.config.marker, marker)
-                return assert(status.attachment_id) :: string
-            end
-            local attachment_id = ready_attachment("first")
-            local initial = assert(admin.call("get_meta", {}, attachment_id))
-            test.is_true(initial.success)
-            test.eq(initial.meta.owner, board.id)
-            test.is_nil(initial.parent_id)
-
-            local secret = "work-synthetic-credential"
-            local updated, update_err = admin.call("component_update",
-                { { type = "PATCH_CONTEXT", payload = { patch = { api_key = secret } } } }, attachment_id)
-            assert(updated, steps.detail(update_err))
-            local read = {
-                contract = "kickside.component:component_service", method = "get_secrets",
-                value = { component_id = attachment_id, access_mask = 8 },
-            }
-            local stored = assert(admin.call("contract_request", read))
-            test.is_true(stored.success)
-            test.eq(stored.secrets.api_key, secret)
-            local public = assert(admin.call("attachment_context", { id = attachment_id }))
-            test.is_nil((string.find(assert(json.encode(public)), secret, 1, true)))
-            assert(board.call("configure_plugin", { plugin = plugin, config = { marker = "second" } }))
-            test.eq(ready_attachment("second"), attachment_id)
-            local reconfigured = assert(admin.call("get_meta", {}, attachment_id))
-            test.eq(reconfigured.meta.owner, board.id)
-            test.eq(assert(admin.call("contract_request", read)).secrets.api_key, secret)
-
-            assert(board.call("apply_schema", { declaration = { plugins = {} } }))
-            steps.plugins_settled(board)
-            local inactive = plugin_view(board, plugin, "get_schema")
-            test.is_false(inactive.active)
-            test.eq(inactive.lifecycle.state, "ready", json.encode(inactive.lifecycle))
-            steps.deleted(attachment_id, "deactivated credential attachment deletion")
-            assert(board.call("apply_schema", activation))
-            local reactivated = ready_attachment("first")
-            test.is_true(reactivated ~= attachment_id)
-            steps.delete_with_attachment(board, reactivated)
-        end)
-
         extension_case("bootstraps live items past a collected tombstone", function()
             local declaration = fixture.declaration(fixture.fresh_prefix())
             declaration.policy = { trash_days = 0, tombstone_days = 0 }
@@ -1001,45 +857,6 @@ local function define()
             test.eq(#matched.items, 1)
             test.eq(matched.items[1].id, item)
         end)
-        extension_case("rejects candidates when the addressed projection resets during the query", function()
-            local admin, member = scoped.admin(), scoped.member()
-            local h = scoped.board(admin)
-            assert(h.call("grant", { subject_id = member.id, mask = 1 }))
-            assert(h.call("apply_schema", { declaration = { plugins = { { use = PLUGIN } }, scopes = { "app:fold_scope" } } }))
-            local item = steps.create(h, "task", { title = "Projection fence" })
-            local seq = assert(steps.get(h, item)).as_of
-            ready(h, false)
-            covered(h, PLUGIN, "app:item_fold", seq)
-            local address = { thread_id = h.id, kind = "app:item_fold", projection_key = "kickside.work.plugin:" .. PLUGIN }
-            local function position(): Map
-                return assert(member.call("contract_request", {
-                    contract = "kickside.core:threads", method = "get_projection_position", value = address,
-                })) :: Map
-            end
-            local original = position()
-            local _, config = projection(h, address.kind)
-            admission.arm(h.id, member.id, 0)
-            local executor = assert(actors.executor(member.actor, member.scope):with_options({ retry = { max_attempts = 1 } }))
-            local pending = assert(executor:async("app:work_call", { op = "query", board_id = h.id, request = {
-                min_seq = seq, scopes = { { id = "app:fold_scope", where = { marker = { eq = "reset_during_match" } } } },
-            } }))
-            steps.wait_for("scope candidate resolution", function(): boolean return admission.arrived(h.id) end)
-            assert(h.call("contract_request", {
-                contract = "kickside.core:threads", method = "register_projection",
-                value = { thread_id = h.id, kind = address.kind, projection_key = address.projection_key,
-                    worker_ref = "func://app:plugin_projection_worker", worker_input_mode = "cursor_only",
-                    worker_config = config.worker_config, reset = true, start_seq = seq },
-            }))
-            local current = position()
-            test.is_true(current.id ~= original.id or current.generation ~= original.generation)
-            test.is_true(current.last_seq >= seq)
-            local result, err = admission.finish(h.id, pending)
-            test.is_nil(result, result and json.encode(result:data()) or steps.detail(err))
-            test.eq(assert(err):kind(), errors.UNAVAILABLE)
-            test.eq(err:details().code, "projection_pending")
-            test.eq(err:details().min_seq, seq)
-            test.is_nil(err:details().applied_seq)
-        end)
         extension_case("records Threads registration failures for missing and wrong-kind workers", function()
             for id, kind in pairs({ ["app:missing_worker_plugin"] = errors.NOT_FOUND, ["app:wrong_worker_plugin"] = errors.INVALID }) do
                 local h = fixture.board()
@@ -1088,4 +905,217 @@ local function define()
         end)
     end)
 end
-return { run = test.run_cases(define) }
+
+local function define_attachments()
+    local extension_case = fixture.bare_profile() and test.it_skip or test.it
+    test.describe("plugin projection attachments", function()
+        local original: registry.Entry?
+        test.after_each(function()
+            operations.cleanup()
+            if original then
+                restore_registry(original)
+                original = nil
+            end
+        end)
+
+        extension_case("retries detach after the attachment component kind returns", function()
+            local h = fixture.board()
+            steps.create(h, "task")
+            activate(h, true, { marker = "lifecycle-proof" })
+            ready(h, false)
+            local attachment = view(h).attachment_id :: string
+            original = assert(registry.get("app:fold_attachment"))
+            local changes = assert(registry.snapshot()):changes()
+            changes:delete(original.id)
+            assert(changes:apply())
+
+            activate(h, false)
+            local job_id = steps.board_job(h.id, "kickside.work.jobs:plugins")
+            steps.wait_for_job(job_id, function(job): boolean
+                return job.status == "pending" and job.scheduled_at ~= nil and job.last_error ~= nil
+            end, "8s")
+            local pending = view(h)
+            test.eq(pending.active, false)
+            test.eq(pending.lifecycle.state, "pending")
+            test.eq(pending.lifecycle.error.code, "plugin_cleanup_unavailable")
+            local found = assert(component.list_system({ component_ids = { attachment }, limit = 1 }))
+            test.eq(#found, 1)
+            test.is_nil(found[1].deleting_at)
+            for _, entry in ipairs(assert(h.call("plugin_projections", {})).projections) do
+                test.is_true(entry.projection_key ~= "kickside.work.plugin:" .. PLUGIN)
+            end
+            local restored = assert(registry.snapshot()):changes()
+            restored:create(original)
+            assert(restored:apply())
+            original = nil
+            steps.wait_for_job(job_id, function(job): boolean
+                return job.status == "pending" and job.scheduled_at == nil and job.last_error == nil
+            end)
+            steps.deleted(attachment)
+            test.eq(view(h).lifecycle.state, "ready")
+        end)
+
+        extension_case("bootstraps state, follows, removes cursor and attachment, and rebuilds on reactivation", function()
+            local h = fixture.board()
+            local item = steps.create(h, "task", { title = "before activation" })
+            local admin, id = fixture.user(h)
+            assert(h.call("grant", { subject_id = id, mask = 15 }))
+            assert(admin("apply_schema", { declaration = { plugins = { { use = PLUGIN } } } }))
+            ready(h, false)
+            test.eq(#attachments(h), 1)
+            test.eq(attachments(h)[1].private_context.board_id, h.id)
+            test.eq(#rows(h), 1)
+            test.eq(rows(h)[1].event_type, "upsert")
+            test.eq(rows(h)[1].actor_id, h.actor:id())
+            test.eq(view(h).lifecycle.state, "ready")
+            steps.one(h, { op = "set", item = item, values = { title = "after activation" } })
+            covered(h, PLUGIN, "app:item_fold")
+            test.eq(#rows(h), 2)
+            test.eq(rows(h)[2].event_type, "upsert")
+            local attachment = view(h).attachment_id :: string
+            activate(h, false)
+            steps.plugins_settled(h)
+            steps.deleted(attachment, "attachment teardown")
+            test.eq(#attachments(h), 0)
+            test.eq(view(h).active, false)
+            test.is_nil(view(h).projections["app:item_fold"])
+            local listing = assert(h.call("plugin_projections", {}))
+            for _, p in ipairs(listing.projections) do test.is_true(p.kind ~= "app:item_fold") end
+            local historical = assert(h.call("get_schema", { generation = 2 }))
+            test.eq(historical.plugins[1].plugin, PLUGIN)
+            test.is_nil(historical.plugins[1].projections["app:item_fold"])
+            steps.create(h, "task", { title = "while inactive" })
+            test.eq(#rows(h), 0)
+            activate(h, true)
+            ready(h, false)
+            test.eq(#rows(h), 2)
+            test.eq(#attachments(h), 1)
+        end)
+
+        extension_case("reactivates a plugin once Component deletes the previous attachment", function()
+            local h = fixture.board()
+            activate(h, true)
+            ready(h, false)
+            local previous = view(h).attachment_id :: string
+
+            activate(h, false)
+            steps.wait_for_job(steps.board_job(h.id, "kickside.work.jobs:plugins"), function(job): boolean
+                return type(job.last_error) == "string" and job.last_error:find("component deletion is in progress", 1, true) ~= nil
+            end)
+            steps.deleted(previous)
+            activate(h, true)
+            ready(h, false)
+            test.is_true(view(h).attachment_id ~= previous)
+        end)
+
+        extension_case("converges a credential-bearing root attachment under board custody", function()
+            local admin, member = scoped.admin("app:credential_fixture_read"), scoped.member()
+            local board = scoped.board(admin)
+            local plugin = "app:credential_plugin"
+            local activation = { declaration = { plugins = { { use = plugin } } },
+                plugin_configs = { [plugin] = { marker = "first" } } }
+            assert(board.call("grant", { subject_id = member.id, mask = 3 }))
+            local denied, deny_err = member.call("apply_schema", activation, board.id)
+            test.is_nil(denied)
+            test.eq(assert(deny_err):kind(), errors.PERMISSION_DENIED)
+            assert(board.call("grant", { subject_id = member.id, mask = 15 }))
+            local applied, apply_err = member.call("apply_schema", activation, board.id)
+            assert(applied, steps.detail(apply_err))
+
+            local function ready_attachment(marker: string): string
+                steps.plugins_settled(board)
+                local status = plugin_view(board, plugin, "get_schema")
+                test.eq(status.lifecycle.state, "ready", json.encode(status.lifecycle))
+                test.eq(status.config.marker, marker)
+                return assert(status.attachment_id) :: string
+            end
+            local attachment_id = ready_attachment("first")
+            local initial = assert(admin.call("get_meta", {}, attachment_id))
+            test.is_true(initial.success)
+            test.eq(initial.meta.owner, board.id)
+            test.is_nil(initial.parent_id)
+
+            local secret = "work-synthetic-credential"
+            local updated, update_err = admin.call("component_update",
+                { { type = "PATCH_CONTEXT", payload = { patch = { api_key = secret } } } }, attachment_id)
+            assert(updated, steps.detail(update_err))
+            local read = {
+                contract = "kickside.component:component_service", method = "get_secrets",
+                value = { component_id = attachment_id, access_mask = 8 },
+            }
+            local stored = assert(admin.call("contract_request", read))
+            test.is_true(stored.success)
+            test.eq(stored.secrets.api_key, secret)
+            local public = assert(admin.call("attachment_context", { id = attachment_id }))
+            test.is_nil((string.find(assert(json.encode(public)), secret, 1, true)))
+            assert(board.call("configure_plugin", { plugin = plugin, config = { marker = "second" } }))
+            test.eq(ready_attachment("second"), attachment_id)
+            local reconfigured = assert(admin.call("get_meta", {}, attachment_id))
+            test.eq(reconfigured.meta.owner, board.id)
+            test.eq(assert(admin.call("contract_request", read)).secrets.api_key, secret)
+
+            assert(board.call("apply_schema", { declaration = { plugins = {} } }))
+            steps.plugins_settled(board)
+            local inactive = plugin_view(board, plugin, "get_schema")
+            test.is_false(inactive.active)
+            test.eq(inactive.lifecycle.state, "ready", json.encode(inactive.lifecycle))
+            steps.deleted(attachment_id, "deactivated credential attachment deletion")
+            assert(board.call("apply_schema", activation))
+            local reactivated = ready_attachment("first")
+            test.is_true(reactivated ~= attachment_id)
+            steps.delete_with_attachment(board, reactivated)
+        end)
+    end)
+end
+
+local function define_query_fence()
+    local extension_case = fixture.bare_profile() and test.it_skip or test.it
+    test.describe("plugin projection query fence", function()
+        test.after_each(operations.cleanup)
+        extension_case("rejects candidates when the addressed projection resets during the query", function()
+            local admin, member = scoped.admin(), scoped.member()
+            local h = scoped.board(admin)
+            assert(h.call("grant", { subject_id = member.id, mask = 1 }))
+            assert(h.call("apply_schema", { declaration = { plugins = { { use = PLUGIN } }, scopes = { "app:fold_scope" } } }))
+            local item = steps.create(h, "task", { title = "Projection fence" })
+            local seq = assert(steps.get(h, item)).as_of
+            ready(h, false)
+            covered(h, PLUGIN, "app:item_fold", seq)
+            local address = { thread_id = h.id, kind = "app:item_fold", projection_key = "kickside.work.plugin:" .. PLUGIN }
+            local function position(): Map
+                return assert(member.call("contract_request", {
+                    contract = "kickside.core:threads", method = "get_projection_position", value = address,
+                })) :: Map
+            end
+            local original = position()
+            local _, config = projection(h, address.kind)
+            admission.arm(h.id, member.id, 0)
+            local executor = assert(actors.executor(member.actor, member.scope):with_options({ retry = { max_attempts = 1 } }))
+            local pending = assert(executor:async("app:work_call", { op = "query", board_id = h.id, request = {
+                min_seq = seq, scopes = { { id = "app:fold_scope", where = { marker = { eq = "reset_during_match" } } } },
+            } }))
+            steps.wait_for("scope candidate resolution", function(): boolean return admission.arrived(h.id) end)
+            assert(h.call("contract_request", {
+                contract = "kickside.core:threads", method = "register_projection",
+                value = { thread_id = h.id, kind = address.kind, projection_key = address.projection_key,
+                    worker_ref = "func://app:plugin_projection_worker", worker_input_mode = "cursor_only",
+                    worker_config = config.worker_config, reset = true, start_seq = seq },
+            }))
+            local current = position()
+            test.is_true(current.id ~= original.id or current.generation ~= original.generation)
+            test.is_true(current.last_seq >= seq)
+            local result, err = admission.finish(h.id, pending)
+            test.is_nil(result, result and json.encode(result:data()) or steps.detail(err))
+            test.eq(assert(err):kind(), errors.UNAVAILABLE)
+            test.eq(err:details().code, "projection_pending")
+            test.eq(err:details().min_seq, seq)
+            test.is_nil(err:details().applied_seq)
+        end)
+    end)
+end
+
+return {
+    run = test.run_cases(define),
+    attachments = test.run_cases(define_attachments),
+    query_fence = test.run_cases(define_query_fence),
+}
