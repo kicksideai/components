@@ -286,6 +286,10 @@ entries:
         version: { type: integer, minimum: 1 }
         root: { type: boolean }
         identity: { type: object }
+        lineage:
+          anyOf:
+            - { type: object, additionalProperties: { type: integer, minimum: 1 } }
+            - { type: array, maxItems: 0 }
         channels: { type: array, items: { type: string } }
         actor: { type: string }
         at: { type: string }

@@ -70,6 +70,7 @@ function M.append(input)
         revoke_on_append = true, contention = true,
         purge_refused = first and first.type == "kickside.pim.events:product.purged",
         release_failed = first and first.type == "kickside.pim.events:product.released",
+        release_contention = first and first.type == "kickside.pim.events:product.released",
     })
     if fault then
         if fault.mode == "purge_refused" or fault.mode == "release_failed" then
@@ -83,17 +84,42 @@ function M.append(input)
             return nil, errors.new({ kind = errors.CONFLICT, message = "fixture head moved through the command deadline",
                 details = { reason = "head_mismatch" } })
         end
+        if fault.mode == "release_contention" then
+            return nil, errors.new({ kind = errors.CONFLICT, retryable = false, message = "fixture head mismatch",
+                details = { reason = "head_mismatch" } })
+        end
         if fault.mode == "conflict" or fault.mode == "revoke_on_append" then
             if fault.declaration then change(input.thread_id, fault.declaration) end
             return nil, errors.new({ kind = errors.CONFLICT, message = "fixture head mismatch", details = { reason = "head_mismatch" } })
         end
     end
+    local peer = M.take(input.thread_id, { receipt_peer = true })
+    if peer then
+        local request = assert(peer.request)
+        local catalog = assert(client.open())
+        local command = assert(request.command)
+        command.catalog_id = input.thread_id
+        local result, err = catalog:apply(command)
+        if request.conflict then
+            assert(not result and err and err:details().code == "idempotency_conflict", tostring(err))
+        else
+            assert(not err and result.outcomes[1].outcome == "created", tostring(err))
+        end
+    end
     local threads = native()
-    if first and first.type == "kickside.pim.events:model.release_requested"
-        and M.take(input.thread_id, { pause_projection_on_release = true }) then
+    local lost_reply = M.take(input.thread_id, { receipt_append_reply = true })
+    if lost_reply or (first and first.type == "kickside.pim.events:model.release_requested"
+        and M.take(input.thread_id, { pause_projection_on_release = true })) then
         assert(threads:pause_projection({ thread_id = input.thread_id, kind = "kickside.pim:catalog_model" }))
     end
     local out, err = threads:append_events(input)
+    if not err and lost_reply then
+        return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "fixture lost the committed append response" })
+    end
+    if not err and first and first.type == "kickside.pim.events:product.released" then
+        local pause = M.take(input.thread_id, { model_page_appended = true })
+        if pause then M.rendezvous(assert(pause.request)) end
+    end
     if not err and fault and fault.mode == "acknowledgement" then
         M.arm(input.thread_id, "catch_up")
     end
@@ -124,6 +150,11 @@ function M.ensure(input)
 end
 
 function M.find(input)
+    local conflict = M.take(input.thread_id, { sink_conflict = true })
+    if conflict then
+        return nil, errors.new({ kind = errors.CONFLICT, retryable = false, message = "fixture write conflict",
+            details = { code = "append_failed", reason = assert(conflict.request).reason } })
+    end
     local fault = M.take(input.thread_id, { revoke_before_read = true, guarded_winner = true, feed_head = true })
     if fault then
         if fault.mode == "feed_head" then return fault.request, nil end

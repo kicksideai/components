@@ -35,6 +35,32 @@ local function stored_status(h, request_id)
     return assert(assert(rows, tostring(err))[1]).status
 end
 
+local function stale_after_page(h, changed_sku)
+    local model = assert(h.call("get", { product = { sku = "RDG-moss" } })).product
+    local changed = assert(h.call("get", { product = { sku = changed_sku } })).product
+    local topic = "model_release_page:" .. h.id
+    local published = assert(process.listen(topic))
+    faults.arm(h.id, "model_page_appended", nil, { topic = topic, pid = tostring(process.pid()) })
+    local queued = assert(h.call("release", { items = {
+        { product = { id = model.product_id }, expect_version = model.version, channels = { "web" } },
+    } })).outcomes[1]
+    local selected = channel.select({ published:case_receive(), time.after("10s"):case_receive() })
+    process.unlisten(published)
+    assert(selected.channel == published, "release page did not append")
+    local patch = changed_sku == "RDG" and { attr = "core.care", value = "Changed during release" }
+        or { attr = "core.materials", value = { "leather" } }
+    local edit, err = h.call("apply", { items = { { product = { id = changed.product_id },
+        expect_version = changed.version, set = { patch } } } })
+    assert(process.send(selected.value, topic, true))
+    test.is_nil(err, tostring(err))
+    test.eq(edit.outcomes[1].outcome, "updated")
+    test.eq(job_wait.settled(queued.job_id, 20).status, "done")
+    local status = assert(h.call("get_model_release", { request_id = queued.request_id }))
+    test.eq(status.status, "stale")
+    test.not_nil(status.after_product)
+    return assert(h.call("list_publications", { channel = "web", limit = 200 })).items
+end
+
 local function define()
     test.describe("model release jobs", function()
         test.it("returns one job for the same model version within a batch and across active requests", function()
@@ -80,6 +106,41 @@ local function define()
             test.eq(later.outcome, "queued")
             test.is_true(later.job_id ~= next_version.job_id, "a terminal job leaves the version free to release again")
             test.eq(job_wait.settled(later.job_id, 10).status, "done")
+        end)
+
+        test.it("lets Jobs retry a contested release page", function()
+            local h = fixture.catalog()
+            fixture.boot(h)
+            local model = assert(h.call("get", { product = { sku = "RDG-moss" } })).product
+            faults.arm(h.id, "release_contention")
+            local queued = assert(h.call("release", { items = {
+                { product = { id = model.product_id }, expect_version = model.version, channels = { "web" } },
+            } })).outcomes[1]
+            local job = job_wait.settled(queued.job_id, 20)
+            test.eq(job.status, "done")
+            test.eq(job.execution_seq, 2)
+            test.eq(#assert(h.call("list_publications", { channel = "web" })).items, 3)
+        end)
+
+        test.it("leaves later pages unpublished after the requested model changes", function()
+            local h = fixture.catalog()
+            fixture.boot(h)
+            local extra = {}
+            for size = 100, 197 do
+                extra[#extra + 1] = { product = { sku = "RDG-moss-" .. size },
+                    create = { parent = { sku = "RDG-moss" } },
+                    set = { { attr = "core.size", value = size }, { attr = "core.gtin", value = "extra-" .. size } } }
+            end
+            local result = assert(h.call("apply", { items = extra }))
+            test.eq(#result.outcomes, 98)
+            for _, outcome in ipairs(result.outcomes) do test.eq(outcome.outcome, "created") end
+            test.eq(#stale_after_page(h, "RDG-moss"), 100)
+        end)
+
+        test.it("checks inherited versions at completion after the last page", function()
+            local h = fixture.catalog()
+            fixture.boot(h)
+            test.eq(#stale_after_page(h, "RDG"), 3)
         end)
 
         test.it("refuses the queued model release when its requester loses WRITE", function()

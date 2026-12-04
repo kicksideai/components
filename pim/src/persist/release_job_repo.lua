@@ -2,6 +2,7 @@
 -- Model release intent and scan position survive worker interruptions.
 local codec = require("codec")
 local types = require("types")
+local narrow = require("narrow")
 local persist_types = require("persist_types")
 local values = require("values")
 local sql = require("sql")
@@ -48,10 +49,12 @@ function M.get(tx: persist_types.Executor, catalog_id: string, request_id: strin
     local rows, err = tx:query("SELECT * FROM kickside_pim_release_job WHERE catalog_id = $1 AND request_id = $2", { catalog_id, request_id })
     if err then return nil, failure.coded(err, "internal") end
     if not rows or not rows[1] then return nil, errors.new({ kind = errors.NOT_FOUND, message = "model release request is missing", details = { code = "model_release_absent" } }) end
-    local r, derr = codec.decode_row(rows[1], { request_id = "text", model_id = "text", root = "int", identity = "json", channels = "json?",
+    local r, derr = codec.decode_row(rows[1], { request_id = "text", model_id = "text", root = "int", version = "int",
+        lineage = "json", identity = "json", channels = "json?",
         job_id = "text", after_product = "text", status = "text", trace_context = "json?" })
     if derr or not r then return nil, derr end
     return { trace_context=r.trace_context :: types.TraceContext?,request_id = r.request_id :: string, model_id = r.model_id :: string, root = r.root :: integer,
+        version = r.version :: integer, lineage = r.lineage :: { [string]: integer },
         identity = r.identity :: types.JsonObject, channels = r.channels :: { string }?, job_id = r.job_id :: string,
         after_product = r.after_product :: string, status = r.status :: types.ModelReleaseStatus }, nil
 end
@@ -59,27 +62,35 @@ end
 function M.insert(tx: persist_types.Executor, catalog_id: string, body: types.ModelReleaseBody, job_id: string,
     trace: types.TraceContext?): (boolean?, error?)
     local _, err = tx:execute([[INSERT INTO kickside_pim_release_job
-        (catalog_id, request_id, model_id, version, root, identity, channels, job_id, after_product, status, trace_context, created_at)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, '', 'queued', $9, $10)]],
+        (catalog_id, request_id, model_id, version, root, identity, channels, job_id, after_product, status, trace_context, created_at, lineage)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, '', 'queued', $9, $10, $11)]],
         { catalog_id, body.request_id, body.product_id, body.version, body.root and 1 or 0, values.canonical(body.identity),
             body.channels and values.canonical(body.channels) or sql.NULL, job_id,
-            trace and values.canonical(trace) or sql.NULL, clock.now() })
+            trace and values.canonical(trace) or sql.NULL, clock.now(), body.lineage and values.canonical(body.lineage) or "{}" })
     if err then return nil, failure.coded(err, "internal") end
     return true, nil
 end
 
-function M.finish(tx: persist_types.Executor, catalog_id: string, request_id: string): (boolean?, error?)
-    local _, err = tx:execute("UPDATE kickside_pim_release_job SET status = 'done', completed_at = $1 WHERE catalog_id = $2 AND request_id = $3 AND status = 'queued'",
-        { clock.now(), catalog_id, request_id })
+local function updated(affected: unknown, err: error?): (boolean?, error?)
     if err then return nil, failure.coded(err, "internal") end
-    return true, nil
+    local count = narrow.int(affected)
+    if count == 0 or count == 1 then return count == 1, nil end
+    return nil, failure.corrupt("model release position update returned an invalid row count")
 end
 
-function M.advance(ex: persist_types.Executor, catalog_id: string, request_id: string, after: string): (boolean?, error?)
-    local _, err = ex:execute([[UPDATE kickside_pim_release_job SET after_product = $1
-        WHERE catalog_id = $2 AND request_id = $3]], { after, catalog_id, request_id })
-    if err then return nil, failure.coded(err, "internal") end
-    return true, nil
+function M.finish(tx: persist_types.Executor, catalog_id: string, request_id: string, prior: string,
+    status: "done" | "stale"): (boolean?, error?)
+    local result, err = tx:execute([[UPDATE kickside_pim_release_job SET completed_at = $1, status = $2
+        WHERE catalog_id = $3 AND request_id = $4 AND after_product = $5 AND status = 'queued']],
+        { clock.now(), status, catalog_id, request_id, prior })
+    return updated(result and result.rows_affected, err)
+end
+
+function M.advance(ex: persist_types.Executor, catalog_id: string, request_id: string, prior: string, after: string): (boolean?, error?)
+    local result, err = ex:execute([[UPDATE kickside_pim_release_job SET after_product = $1
+        WHERE catalog_id = $2 AND request_id = $3 AND after_product = $4 AND status = 'queued']],
+        { after, catalog_id, request_id, prior })
+    return updated(result and result.rows_affected, err)
 end
 
 -- A finished worker records success itself. A terminal Jobs row without that

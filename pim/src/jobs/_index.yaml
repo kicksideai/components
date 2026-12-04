@@ -190,7 +190,9 @@ entries:
       release_job_repo: kickside.pim.persist:release_job_repo
       product_repo: kickside.pim.persist:product_repo
       database: kickside.pim.persist:db
-      product_commands: kickside.pim.command:product_commands
+      releases: kickside.pim.command:releases
+      values: kickside.pim.domain:values
+      writer: kickside.pim.command:writer
       consts: kickside.pim.domain:consts
       budget: kickside.pim.jobs:budget
       types: kickside.pim:types

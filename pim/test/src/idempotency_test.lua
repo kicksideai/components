@@ -248,6 +248,76 @@ local function define()
             test.eq(original.product.version, 1)
         end)
 
+        test.it("rejects different edit and no-op requests under the same key in either order", function()
+            for _, edit_first in ipairs({ true, false }) do
+                local h = fixture.catalog({ bare = true })
+                assert(h.call("apply", { items = { create("ORDER") } }))
+                local key = { namespace = "test", key = "edit-or-noop" }
+                local edit = { items = { { product = { sku = "ORDER" }, expect_version = 1, status = "draft" } }, idempotency = key }
+                local noop = { items = { { product = { sku = "ORDER" }, expect_version = 1, status = "active" } }, idempotency = key }
+                if edit_first then
+                    faults.arm(h.id, "receipt_peer", nil, { command = noop, conflict = true })
+                    test.eq(assert(h.call("apply", edit)).outcomes[1].outcome, "updated")
+                else
+                    test.eq(assert(h.call("apply", noop)).outcomes[1].outcome, "unchanged")
+                    local result, err = h.call("apply", edit)
+                    test.is_nil(result)
+                    test.eq(assert(err):details().code, "idempotency_conflict")
+                end
+            end
+        end)
+
+        test.it("replays the winner when a same-key creation reaches append first", function()
+            local h = fixture.catalog({ bare = true })
+            local request = { items = { create("TWIN") }, idempotency = { namespace = "test", key = "twin" } }
+            faults.arm(h.id, "receipt_peer", nil, { command = request })
+            local result = assert(h.call("apply", request))
+            test.is_true(result.replayed)
+            test.eq(result.outcomes[1].outcome, "created")
+            test.eq(assert(h.call("get", { product = { sku = "TWIN" } })).product.product_id, result.outcomes[1].product_id)
+            local events = fixture.events(h)
+            test.eq(#events, 2)
+            test.eq(result.seq, events[2].seq)
+        end)
+
+        test.it("recovers the committed receipt after losing the append reply before the fold", function()
+            local h = fixture.catalog({ bare = true })
+            local items = { create("COMMITTED-FIRST"), create("COMMITTED-LAST") }
+            faults.arm(h.id, "receipt_append_reply")
+            local failed, err = apply(h, items, "test", "lost-append")
+            test.is_nil(failed)
+            test.eq(assert(err):kind(), errors.UNAVAILABLE)
+            local events = fixture.events(h)
+            test.eq(#events, 3)
+            test.eq(assert(h.call("resume_plugin_projection", { kind = "kickside.pim:catalog_model" })).status, "active")
+            test.is_true(assert(h.call("settle", {})).done)
+            local replay = assert(apply(h, items, "test", "lost-append"))
+            test.is_true(replay.replayed)
+            test.eq(replay.seq, events[3].seq)
+            test.eq(replay.outcomes[1].product_id, events[2].body.product_id)
+            test.eq(replay.outcomes[2].product_id, events[3].body.product_id)
+            test.eq(#fixture.events(h), 3)
+        end)
+
+        test.it("replays a receipt for five hundred unchanged items without appending", function()
+            local h = fixture.catalog({ bare = true })
+            local created = assert(h.call("apply", { items = { create("NOOP") } }))
+            local items = {}
+            for i = 1, 500 do
+                items[i] = { product = { sku = "NOOP" }, expect_version = 1, status = "active" }
+            end
+            local first = assert(apply(h, items, "test", "large-noop"))
+            local replay = assert(apply(h, items, "test", "large-noop"))
+            test.is_nil(first.seq)
+            test.is_nil(replay.seq)
+            test.is_true(replay.replayed)
+            test.eq(#replay.outcomes, 500)
+            for _, outcome in ipairs(replay.outcomes) do test.eq(outcome.outcome, "unchanged") end
+            local events = fixture.events(h)
+            test.eq(#events, 2)
+            test.eq(events[2].seq, created.seq)
+        end)
+
         test.it("replays independent failures and marks every event of the command", function()
             local h = fixture.catalog()
             local first = assert(apply(h, { create("A"), create("A"), create("B") }, "ui", "multi", { mode = "independent" }))

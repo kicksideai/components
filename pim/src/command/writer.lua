@@ -44,8 +44,9 @@ end
 
 -- run executes one command through the command pipeline under the
 -- head guard, giving the planner the catalog, thread head and deployment policy.
-function M.run(catalog_id: string, idempotency: types.Idempotency?, fingerprint: unknown, trace_context: types.TraceContext?,
-    build: command_types.WriterBuild, deadline: types.Deadline?, source: string?, lifecycle_batch: boolean?): (types.CommandResult?, error?)
+local function run(catalog_id: string, idempotency: types.Idempotency?, fingerprint: unknown, trace_context: types.TraceContext?,
+    build: command_types.WriterBuild, deadline: types.Deadline?, source: string?, lifecycle_batch: boolean?,
+    on_contention: ((error) -> error)?): (types.CommandResult?, error?)
     local base, oerr = defaults.read()
     if oerr or not base then return nil, oerr end
     local current, rerr = database.with_db(function(db)
@@ -106,9 +107,19 @@ function M.run(catalog_id: string, idempotency: types.Idempotency?, fingerprint:
                     as_of = head, catalog_seq = catalog.applied_seq, receipt_after_fold = plan.receipt_after_fold }, nil
             end)
         end,
-    })
+    }, on_contention)
     if err or not out then return nil, err end
     return out :: types.CommandResult, nil
+end
+
+function M.run(catalog_id: string, idempotency: types.Idempotency?, fingerprint: unknown, trace_context: types.TraceContext?,
+    build: command_types.WriterBuild, deadline: types.Deadline?, source: string?): (types.CommandResult?, error?)
+    return run(catalog_id, idempotency, fingerprint, trace_context, build, deadline, source)
+end
+
+function M.run_batch(catalog_id: string, idempotency: types.Idempotency?, fingerprint: unknown, trace_context: types.TraceContext?,
+    build: command_types.WriterBuild, deadline: types.Deadline?, source: string?, lifecycle_batch: boolean?): (types.CommandResult?, error?)
+    return run(catalog_id, idempotency, fingerprint, trace_context, build, deadline, source, lifecycle_batch, failure.retryable)
 end
 
 function M.system(catalog_id: string, events: { types.Event }, expect: types.ThreadExpect,

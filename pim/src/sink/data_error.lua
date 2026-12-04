@@ -38,8 +38,12 @@ function M.write(err: error): sink_types.Failure
     if details and (details.code == "unknown_source" or details.code == "catalog_not_initialized") then
         return M.failure(err, "flow")
     end
-    if kind == errors.CONFLICT and details and details.code == "idempotency_conflict" then
-        return M.failure(err, "item", "idempotency_conflict")
+    if kind == errors.CONFLICT and details then
+        if details.code == "idempotency_conflict" then return M.failure(err, "item", "idempotency_conflict") end
+        if details.reason == "head_mismatch" or details.reason == "version_mismatch" then
+            return M.failure(errors.new({ kind = kind, message = err:message(), retryable = true,
+                details = details, cause = err }), "item")
+        end
     end
     return M.failure(err, "item")
 end

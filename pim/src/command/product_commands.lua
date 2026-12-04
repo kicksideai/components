@@ -27,7 +27,8 @@ local function execute(catalog_id: string, request: types.ApplyRequest, import: 
     if access_err then return nil, access_err end
     if import then request.import = true end
     local prepared: command_types.Prepared = { refined = {}, links = {} }
-    local out, err = writer.run(catalog_id, request.idempotency,
+    local run = not import and deadline and writer.run_batch or writer.run
+    local out, err = run(catalog_id, request.idempotency,
         receipts.apply_fingerprint(request), request.trace_context,
         function(db: persist_types.Executor, catalog: types.CatalogState, _head: integer, settings: types.Policy, deadline_ns: integer): (types.Plan?, error?)
             local conflict = schema_plan.require_generation(request.expected_generation, catalog.generation)
@@ -60,7 +61,8 @@ local function run_plan(catalog_id: string, request: types.ReleaseRequest, op: s
     if #request.items > types.LIMITS.release_items then return nil, invalid("too many items") end
     local access_err = writer.require_access(catalog_id, component.ACCESS.WRITE)
     if access_err then return nil, access_err end
-    local out, err = writer.run(catalog_id, request.idempotency, { op = op, items = request.items }, request.trace_context,
+    local run = deadline and writer.run_batch or writer.run
+    local out, err = run(catalog_id, request.idempotency, { op = op, items = request.items }, request.trace_context,
         function(db: persist_types.Executor, catalog: types.CatalogState, _head: integer, _settings: types.Policy, deadline_ns: integer): (types.Plan?, error?)
             local planned, perr = plan(db, catalog, request, deadline_ns)
             if perr or not planned then return nil, perr end

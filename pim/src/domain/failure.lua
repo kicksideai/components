@@ -16,6 +16,17 @@ function M.coded(err: error, code: string): error
     return error_envelope.wrap(err, "PIM boundary", { code = code })
 end
 
+function M.commit_contention(err: error): boolean
+    if err:kind() ~= errors.CONFLICT then return false end
+    local reason = (err:details() or {}).reason
+    return reason == "head_mismatch" or reason == "version_mismatch"
+end
+
+function M.retryable(err: error): error
+    return errors.new({ kind = err:kind(), message = err:message(), retryable = true,
+        details = err:details(), cause = err })
+end
+
 function M.corrupt(message: string, field: string?): error
     return errors.new({kind=errors.INTERNAL,retryable=false,message=message,details={code="row_corrupt",field=field}})
 end

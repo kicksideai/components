@@ -8,6 +8,7 @@ local steps = require("steps")
 local types = require("types")
 local json = require("json")
 local registry = require("registry")
+local faults = require("faults")
 
 type Map = { [string]: unknown }
 
@@ -29,6 +30,19 @@ end
 
 local function define()
     test.describe("sink requests", function()
+        test.it("marks only transient commit conflicts as retriable", function()
+            local h = fixture.catalog()
+            for _, reason in ipairs({ "head_mismatch", "version_mismatch", "external_identity_mismatch" }) do
+                faults.arm(h.id, "sink_conflict", nil, { reason = reason })
+                local failure = write(h.call, reason, { sku = "CONTESTED" })
+                test.is_false(failure.success)
+                local retriable = reason ~= "external_identity_mismatch"
+                test.eq(failure.error.retriable, retriable, reason)
+                test.eq(failure.error.details.retryable, retriable, reason)
+                test.eq(failure.error.details.reason, reason)
+                test.eq(failure.error.code, "conflict")
+            end
+        end)
         test.it("declares both encodings of empty value lists and contexts in the port schema", function()
             local port = assert(registry.get("kickside.pim.sink:products_port"))
             local schema = assert(json.decode(port.data.input_schema))

@@ -109,7 +109,7 @@ What Kickside supplies and PIM does not rebuild:
 | Configuration | `kickside.settings:definition` (admin-editable deployment defaults) |
 | UI | `view.component` tags loaded by `loadByTagName`, `ui.nav_item`; Inbox review Block for optional proposal routing |
 
-One initial migration creates the catalog, asset ledger, merge, retention, release-job and schema-work tables in both SQL dialects. The first retention sweep writes the position.
+Migration 01 creates the catalog, asset ledger, merge, retention, release-job and schema-work tables in both SQL dialects. Migration 02 adds release-job lineage pins and includes stale jobs in the abandoned-job index. The first retention sweep writes the position.
 
 Native error codes identify conditions across entrypoints. Local infrastructure errors use `contract_unavailable`, `database_unavailable`, `row_corrupt` or `internal`; malformed stored JSON and required SQL columns share `row_corrupt`. Domain request conditions such as `unknown_source`, `proposal_not_found`, and `removal_target_not_found` retain distinct codes. Context wrapping preserves the received kind, retryability and details.
 
@@ -456,6 +456,11 @@ A committed command waits for projection coverage through its last event. A
 replay of a stored receipt waits through the receipt's last event, or through
 its saved thread position for a no-op, and returns the original outcome. A
 different request under the same scoped key returns `CONFLICT / idempotency_conflict`.
+
+On commit-time head or version contention, bounded workers return a retryable
+error to Jobs. The products sink marks these commit conflicts as retriable so
+Dataflow can redeliver the item.
+
 Receipts expire after the catalog event-retention window (currently the catalog
 binding's 90 days); retention removes at most the shared bounded page budget. No-op responses retain an absent domain `seq` and report the
 covering `as_of`. Failed atomic commands create no receipt. Concurrent deliveries
@@ -1130,15 +1135,18 @@ backfill commits.
   job, including its original actor and channel selection. Reuse adds no release
   request fact and returns `applied: false` when the batch appends no other facts.
   A terminal job leaves that model version free for another release request.
-  The worker releases
-  ready active item descendants as the captured requesting actor. Each batch
-  reads current item versions from the stored product cursor and advances that
-  cursor to the final product ID after the release command completes. The batch
+  The worker releases ready active item descendants as the captured requesting
+  actor. The request pins the model version and its ancestor versions. Each page
+  checks those versions, including the final empty page. A change ends the request
+  as `stale` and leaves published pages intact. Requests without recorded ancestor
+  pins can continue if the model has no ancestors. Each batch reads current item
+  versions and advances the cursor from its prior position after the page is
+  covered by the projection. The batch
   entry point requires catalog WRITE, including direct calls by module members.
   `released`, `unchanged` and `not_ready` all advance the cursor. A fresh
   request over already-published items reaches `done`. A refused item surfaces a
   native error on the Jobs row. Completed tasks expire 180 days after completion.
-  Failed and cancelled requests expire 180 days after request creation.
+  Failed, cancelled and stale requests expire 180 days after request creation.
   With catalog READ, `get_model_release` takes the queued outcome's `request_id`.
   It returns the request, model and job ids, plus `after_product` once a page
   completes. Its status is `queued`, `running`, `done`, `failed`, or `cancelled`.
