@@ -118,8 +118,8 @@ function M.batch(input: types.JobCatalogInput): (types.JobBatchResult?, error?)
             cover_err = threads.cover(client, input.catalog_id, token, deadline)
         else
             -- A duplicate already has a sequence but no new write token.
-            local _, catch_err = threads.catch_up(client, input.catalog_id, consts.PROJECTION_KIND, deadline, seq)
-            cover_err = catch_err
+            local covered, catch_err = threads.catch_up(client, input.catalog_id, consts.PROJECTION_KIND, deadline, seq)
+            cover_err = catch_err or (not covered and failure.projection_behind("the projection has not reached the required position") or nil)
         end
         if cover_err then return nil, cover_err end
     end

@@ -188,7 +188,7 @@ local function define()
     end)
 
     test.describe("rebuild completion", function()
-        test.it("stops retrying the last page when the completion event is already stored", function()
+        local function retry_completion(incomplete: boolean, expected_error: string)
             local h = fixture.catalog()
             fixture.boot(h)
             local completion = "kickside.pim.events:rebuild.completed"
@@ -198,7 +198,7 @@ local function define()
                 { code = "care", type = "kickside.pim.types:text", default = "Wipe clean.", index = "key" },
             } } } } }))
             local append = waiting()
-            faults.arm(h.id, "receipt_append_reply")
+            faults.arm(h.id, "receipt_append_reply", nil, { incomplete_catch_up = incomplete })
             append()
 
             local queued = assert(jobs.list_owner_jobs({ kind = "component", id = h.id },
@@ -219,7 +219,7 @@ local function define()
             test.eq(attempts, 2, "completion append attempts before the projection resumes")
             test.eq(job.status, "pending")
             test.not_nil(job.scheduled_at)
-            test.not_nil(tostring(job.last_error):find("projection cursor is not active", 1, true))
+            test.not_nil(tostring(job.last_error):find(expected_error, 1, true), tostring(job.last_error))
             test.is_true(rebuilding)
             local completed = 0
             for _, event in ipairs(fixture.events(h)) do
@@ -230,6 +230,14 @@ local function define()
             end
             test.eq(completed, 1)
             test.eq(#h.call("query", { where = { field = "core.care", op = "eq", value = "Wipe clean." } }).items, 6)
+        end
+
+        test.it("stops retrying the last page when the completion event is already stored", function()
+            retry_completion(false, "projection cursor is not active")
+        end)
+
+        test.it("backs off when the completion position is still uncovered", function()
+            retry_completion(true, "the projection has not reached the required position")
         end)
 
         test.it("folds one completion fact and publishes ready metadata from the projection hook", function()
