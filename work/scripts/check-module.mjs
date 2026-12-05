@@ -154,6 +154,8 @@ for (const { module, files, sources } of registrySources) {
     const lua = file.endsWith('.lua')
     if (lua && productionLua.has(source)) report(`${path}: copied production Lua`)
     if (path.startsWith('work/test/plugins/')) continue
+    // These suites validate synthetic registry entries and disposable database schemas.
+    if (path === 'work/test/module-layout.test.mjs' || path === 'work/test/storage-migrations.test.mjs') continue
     if (/\/(?:round\d+|fire-)[^/]*\.(?:lua|ya?ml)$/.test(path)) report(`${path}: lane label in harness filename`)
     const polls = lua && /\btime\.ticker\s*\(|\btime\.after\(\s*["']\d+ms["']\s*\)\s*:receive\(/g
     const pollCount = polls ? [...source.matchAll(polls)].length : 0
