@@ -70,6 +70,12 @@ local function projection_unavailable(): error
         details = { code = "pim_wait_projection_unavailable" }, retryable = true })
 end
 
+local function projection_lookup_error(err: error?, admitted: boolean): error
+    -- Losing a selected cursor has the same meaning as an inactive one.
+    if not err or (admitted and errors.is(err, errors.NOT_FOUND)) then return projection_unavailable() end
+    return err
+end
+
 local function projection_cursor(client: types.ThreadsClient, address: types.ProjectionAddress): (types.ProjectionCursorState?, error?)
     local pair, err = client:get_projection_cursor(address)
     if err then return nil, err end
@@ -112,7 +118,7 @@ local function follow(ctx: read_types.Context): (types.WaitProductMatch?, error?
         local position, token_err = client:observe_projection(address)
         if token_err or not position then
             if clock.passed(ctx.deadline) then return nil, nil end
-            return nil, token_err or projection_unavailable()
+            return nil, projection_lookup_error(token_err, selected ~= nil)
         end
         local first = not selected
         if first then
@@ -130,7 +136,7 @@ local function follow(ctx: read_types.Context): (types.WaitProductMatch?, error?
             -- pinned across waits even when a fold did not match the predicate.
             if not first then
                 local current, cursor_err = projection_cursor(client, address)
-                if cursor_err or not current then return nil, cursor_err end
+                if cursor_err or not current then return nil, projection_lookup_error(cursor_err, true) end
                 if current.id ~= selected.id or current.generation ~= selected.generation then
                     return nil, projection_unavailable()
                 end

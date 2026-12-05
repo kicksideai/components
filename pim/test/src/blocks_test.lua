@@ -42,6 +42,38 @@ local function must(h: fixture.Handle, block: string, input: Map): Map
     return out :: Map
 end
 
+local function hold_renewal(h: fixture.Handle, mode: string)
+    local client = h.executor :: funcs.Executor
+    local arrival = faults.hold(h.id, "pause_await")
+    local pending = assert(client:async(target("wait_for_product"), {
+        input = { product = { sku = "RDG-moss-40" }, predicate = { status = "draft" } },
+        config = { catalog_id = h.id, timeout_ms = 5000 },
+    }))
+    local continue_wait = arrival()
+    local renewal = faults.hold(h.id, "pause_observe")
+    assert(h.call("apply", { items = {
+        { product = { sku = "RDG-moss-41" }, expect_version = "any", status = "draft" },
+    } }))
+    continue_wait()
+    local observe_again = renewal()
+    if mode == "pause_observe" then return pending, observe_again end
+    -- Let the first renewed snapshot consume the fold. The next observation
+    -- rechecks the cursor ID and generation before blocking again.
+    local observed = faults.hold(h.id, mode)
+    observe_again()
+    return pending, observed()
+end
+
+local function remove_catalog_projection(h: fixture.Handle)
+    local client = h.executor :: funcs.Executor
+    local pair = assert(client:call("kickside.core.threads:get_projection_cursor_method", {
+        thread_id = h.id, kind = "kickside.pim:catalog_model",
+    }))
+    assert(client:call("kickside.core.threads:remove_projection_method", {
+        thread_id = h.id, projection_id = pair.projection.id,
+    }))
+end
+
 local function define()
     test.describe("catalog blocks", function()
         test.it("publishes one valid function Block per composed method, configured with the catalog picker", function()
@@ -278,18 +310,7 @@ local function define()
             local h = fixture.catalog()
             fixture.boot(h)
             local client = h.executor :: funcs.Executor
-            local arrival = faults.hold(h.id, "pause_await")
-            local pending = assert(client:async(target("wait_for_product"), {
-                input = { product = { sku = "RDG-moss-40" }, predicate = { status = "draft" } },
-                config = { catalog_id = h.id, timeout_ms = 5000 },
-            }))
-            local continue_wait = arrival()
-            local next_observation = faults.hold(h.id, "pause_observe")
-            assert(h.call("apply", { items = {
-                { product = { sku = "RDG-moss-41" }, expect_version = "any", status = "draft" },
-            } }))
-            continue_wait()
-            local observe_again = next_observation()
+            local pending, observe_again = hold_renewal(h, "pause_observe")
             local address = { thread_id = h.id, kind = "kickside.pim:catalog_model" }
             assert(client:call("kickside.core.threads:pause_projection_method", address))
             assert(client:call("kickside.core.threads:resume_projection_method", address))
@@ -300,6 +321,41 @@ local function define()
             local failed = assert(err)
             test.eq(failed:kind(), errors.UNAVAILABLE)
             test.eq(failed:details().code, "pim_wait_projection_unavailable")
+        end)
+
+        for _, checkpoint in ipairs({
+            { label = "before", mode = "pause_observe" },
+            { label = "after", mode = "pause_observe_result" },
+        }) do
+            test.it("returns projection unavailable for removal " .. checkpoint.label .. " renewing the token", function()
+                local h = fixture.catalog()
+                fixture.boot(h)
+                local pending, proceed = hold_renewal(h, checkpoint.mode)
+                remove_catalog_projection(h)
+                proceed()
+                assert(pending:response():receive())
+                local result, err = pending:result()
+                test.is_nil(result)
+                local failed = assert(err)
+                test.eq(failed:kind(), errors.UNAVAILABLE)
+                test.eq(failed:details().code, "pim_wait_projection_unavailable")
+                test.is_true(failed:retryable())
+            end)
+        end
+
+        test.it("matches an authorized snapshot and preserves initial absence when the cursor is missing", function()
+            local h = fixture.catalog()
+            fixture.boot(h)
+            remove_catalog_projection(h)
+            local request = { product = { sku = "RDG-moss-40" }, predicate = { status = "active" }, timeout_ms = 5000 }
+            local matched = assert(h.call("wait_for_product", request))
+            test.eq(matched.status, "matched")
+            request.predicate.status = "draft"
+            local result, err = h.call("wait_for_product", request)
+            test.is_nil(result)
+            local missing = assert(err)
+            test.eq(missing:kind(), errors.NOT_FOUND)
+            test.eq(missing:message(), "projection cursor not found")
         end)
 
         test.it("propagates other public wait failures", function()
