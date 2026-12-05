@@ -92,8 +92,9 @@ local function member_executor(actor: security.Actor): funcs.Executor
     return funcs.new():with_actor(actor):with_scope(scope:with(assert(security.policy("app:caller_only"))))
 end
 
-function M.catalog(opts: { bare: boolean?, tools: boolean? }?): Handle
-    local actor = actors.member(uuid.v4(), opts and opts.tools)
+function M.catalog(opts: { bare: boolean?, tools: boolean?, admin: boolean? }?): Handle
+    local provision = opts and opts.admin and actors.admin or actors.member
+    local actor = provision(uuid.v4(), opts and opts.tools)
     local executor = member_executor(actor)
     local bare = opts and opts.bare == true
     local created, cerr = executor:call("app:pim_call", { op = "create",

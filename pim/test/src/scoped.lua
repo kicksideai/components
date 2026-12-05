@@ -123,6 +123,11 @@ function M.member(tools: boolean?): Session
     return open(actor, assert(member_scope.resolve(actor)))
 end
 
+function M.admin(tools: boolean?): Session
+    local actor = actors.admin(uuid.v4(), tools)
+    return open(actor, assert(member_scope.resolve(actor)))
+end
+
 -- outsider is a signed-in user outside PIM's selected member group.
 function M.outsider(): Session
     local actor = actors.outsider((uuid.v4()))

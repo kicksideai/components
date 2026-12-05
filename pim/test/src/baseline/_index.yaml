@@ -35,6 +35,12 @@ entries:
     kind: security.scope
     policies: []
 
+  - name: pim_admin_access
+    kind: registry.entry
+    meta: {type: kickside.security.group_composition}
+    group_id: app.security:admin
+    policies: [kickside.pim.security:module_management, kickside.pim.security:admin_tool_access]
+
   - name: pim_tools
     kind: security.scope
     meta: {title: PIM tools}

@@ -179,7 +179,7 @@ local function define()
             end
         end)
         test.it("calls the complete tool surface and observes each contract answer or effect", function()
-            local h = fixture.catalog({ tools = true })
+            local h = fixture.catalog({ tools = true, admin = true })
             fixture.boot(h)
             local function call(name: string, request: Map): Map
                 request.catalog_id = h.id
@@ -236,7 +236,7 @@ local function define()
             test.eq(status.model_id, model.product_id)
         end)
         test.it("configures active plugins and resumes rebuilds as catalog ADMIN", function()
-            local h = fixture.catalog({ tools = true })
+            local h = fixture.catalog({ tools = true, admin = true })
             local executor = h.executor:with_context({ catalog_id = h.id })
             assert(h.call("apply_schema", { declaration = { plugins = { { use = "app:shelf_plugin" } } },
                 plugin_configs = { ["app:shelf_plugin"] = { location = "WH7" } } }))
@@ -250,7 +250,7 @@ local function define()
             test.is_nil(rerr, tostring(rerr))
             test.is_true(rebuilt.success)
             test.eq(type(rebuilt.rebuilding), "boolean")
-            local other = fixture.catalog({ tools = true })
+            local other = fixture.catalog({ tools = true, admin = true })
             assert(h.call("grant", { subject_id = other.actor:id(), mask = 3 }))
             for _, case in ipairs({
                 { method = "configure_plugin", config = { plugin = "app:shelf_plugin", config = { location = "WH8" } } },
@@ -317,7 +317,7 @@ local function define()
             end
         end)
         test.it("compiles working and administration tools once each", function()
-            local h = fixture.catalog({ tools = true })
+            local h = fixture.catalog({ tools = true, admin = true })
             local compiled, err = h.executor:call("app:compile_agent", { id = "app:catalog_agent", traits = {
                 { id = "kickside.pim.traits:pim_trait", context = { catalog_id = h.id } },
                 { id = "kickside.pim.traits:pim_admin", context = { catalog_id = h.id } },

@@ -12,6 +12,8 @@ Plugins describe their catalog contributions through `kickside.pim:plugin`. They
 
 This module lives in [kicksideai/components](https://github.com/kicksideai/components) and is published privately as `kickside/pim`. It contains the backend, HTTP contracts, agent tools and admin configuration contracts. The admin UI is delivered separately; consumer UI follows later. See the [module specification](docs/SPEC.md) for the full behavior and extension contracts.
 
+In Security, assign **KickSide PIM** for ordinary catalog access. Assign **PIM catalog administration** to roles that create catalogs, change their schema or plugins, or restart rebuilds. Catalog-level access still applies. **PIM tools** grants the read and working traits. Add **PIM administration tools** for the administration trait.
+
 ## Agent tools
 
 Three public traits call `kickside.pim:catalog` as the calling agent. The readonly trait supplies reads; the working trait adds product writes; the administration trait supplies structure and configuration and pairs with the working trait. Tools take `catalog_id` from the call, then trait context when the method accepts a catalog id, and add `success = true` to the contract result.

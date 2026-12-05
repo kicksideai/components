@@ -5,6 +5,7 @@ local security = require("security")
 local funcs = require("funcs")
 local http_client = require("http_client")
 local gateway = require("gateway")
+local scoped = require("scoped")
 
 local SECURITY = "kickside.pim.security:"
 
@@ -38,11 +39,41 @@ local ENDPOINTS = {
     ["kickside.pim.api:schema_options.endpoint"] = true,
 }
 
+local ADMIN_METHODS = { create = true, update = true, plan_schema = true, apply_schema = true,
+    configure_plugin = true, policy_defaults = true, rebuild = true }
+local ADMIN_TOOLS = { pim_admin = true, create_catalog = true }
+
 local function define()
     test.describe("module access", function()
+        test.it("grants the Catalogs member, administration and tool capabilities independently", function()
+            local member, outsider, admin = scoped.member(true), scoped.outsider(), scoped.admin(true)
+            local read = "kickside.pim.api:list.endpoint"
+            local create = "kickside.pim.api:create.endpoint"
+            local edit_schema = "kickside.pim.api:apply_schema.endpoint"
+            local query = "kickside.pim.traits:query"
+            local configure = "kickside.pim.traits:configure_plugin"
+            for _, candidate in ipairs({
+                { session = member, member = true, admin = false },
+                { session = outsider, member = false, admin = false },
+                { session = admin, member = true, admin = true },
+            }) do
+                local actor, scope = candidate.session.actor, candidate.session.scope
+                test.eq(scope:evaluate(actor, "access", read) == "allow", candidate.member)
+                test.eq(scope:evaluate(actor, "access", create) == "allow", candidate.admin)
+                test.eq(scope:evaluate(actor, "access", edit_schema) == "allow", candidate.admin)
+                test.eq(scope:evaluate(actor, "funcs.call", query) == "allow", candidate.member)
+                test.eq(scope:evaluate(actor, "funcs.call", configure) == "allow", candidate.admin)
+            end
+            test.eq(member.http("GET", "", nil).status, 200)
+            test.eq(member.http("POST", "", { idempotency_key = member.id, title = "Member refused" }).status, 403)
+            test.eq(outsider.http("GET", "", nil).status, 403)
+            test.eq(admin.http("POST", "", { idempotency_key = admin.id, title = "Administration policy" }).status, 200)
+        end)
+
         test.it("discovers only the catalog, traits, tools, blocks, and integration bindings and ports", function()
             local policy = assert(security.policy(SECURITY .. "module_access"))
             local actor = security.new_actor("discovery-probe", {})
+            local admin_tools = assert(security.policy(SECURITY .. "admin_tool_access"))
             local found = 0
             for _, entry in ipairs(assert(registry.find({}))) do
                 local id = tostring(entry.id)
@@ -53,18 +84,22 @@ local function define()
                         or id:match("^kickside%.pim%.events:.*_port$")
                         or (id:match("^kickside%.pim%.sink:") and
                             (entry.kind == "contract.binding" or id:match("_port$")))
-                    if discoverable then found = found + 1 end
+                    local tool = id:match("^kickside%.pim%.traits:(.+)$")
+                    local admin_tool = tool ~= nil and (ADMIN_TOOLS[tool] or ADMIN_METHODS[tool])
+                    if discoverable and not admin_tool then found = found + 1 end
                     for _, action in ipairs({ "registry.get", "registry.find" }) do
-                        test.eq(policy:evaluate(actor, action, id), discoverable and "allow" or "undefined", id)
+                        test.eq(policy:evaluate(actor, action, id), discoverable and not admin_tool and "allow" or "undefined", id)
+                        if admin_tool then test.eq(admin_tools:evaluate(actor, action, id), "allow", id) end
                     end
                     test.eq(policy:evaluate(actor, "funcs.call", id), "undefined", id)
                 end
             end
-            test.eq(found, 62)
+            test.eq(found, 54)
         end)
 
         test.it("dispatches the catalog contract without authorizing direct calls to its methods", function()
             local policy = assert(security.policy(SECURITY .. "module_runtime"))
+            local admin = assert(security.policy(SECURITY .. "admin_runtime"))
             local catalog = assert(registry.get("kickside.pim:catalog"))
             local actor = security.new_actor("runtime-probe", {})
             test.eq(policy:evaluate(actor, "contract.get", "kickside.pim:catalog"), "allow")
@@ -74,7 +109,9 @@ local function define()
             local count = 0
             for name, id in pairs(methods) do
                 count = count + 1
-                test.eq(policy:evaluate(actor, "contract.call", name), "allow", name)
+                test.eq(policy:evaluate(actor, "contract.call", name), ADMIN_METHODS[name] and "undefined" or "allow", name)
+                test.eq(admin:evaluate(actor, "contract.call", name), ADMIN_METHODS[name] and "allow" or "undefined", name)
+                test.eq(admin:evaluate(actor, "funcs.call", id), "undefined", id)
                 test.eq(policy:evaluate(actor, "funcs.call", id), "undefined", id)
             end
             test.eq(count, 32, tostring(catalog.id))
@@ -165,20 +202,32 @@ local function define()
             local policy_id = SECURITY .. "member_endpoints"
             local declaration = assert(registry.get(policy_id))
             test.is_true(declaration.meta.private)
-            test.eq(#declaration.data.policy.resources, 27)
+            local admin_id = SECURITY .. "module_management"
+            local admin_declaration = assert(registry.get(admin_id))
+            test.eq(admin_declaration.meta.intent, "module_management")
+            test.eq(admin_declaration.meta.includes[1], SECURITY .. "admin_runtime")
+            test.eq(#declaration.data.policy.resources, 21)
+            test.eq(#admin_declaration.data.policy.resources, 6)
             local listed = {}
-            for _, id in ipairs(declaration.data.policy.resources) do
-                listed[id] = true
-                local entry = assert(registry.get(id))
-                test.is_true(entry.kind == "http.endpoint" or ENDPOINTS[id] == nil, id)
+            for _, policy_entry in ipairs({ declaration, admin_declaration }) do
+                for _, id in ipairs(policy_entry.data.policy.resources) do
+                    test.is_nil(listed[id], id)
+                    listed[id] = true
+                    test.eq(assert(registry.get(id)).kind, "http.endpoint", id)
+                end
             end
             for id in pairs(ENDPOINTS) do test.is_true(listed[id] == true, id) end
             local policy = assert(security.policy(policy_id))
+            local admin = assert(security.policy(admin_id))
             local actor = security.new_actor("pim-member", {})
             local endpoints = assert(registry.find({ [".kind"] = "http.endpoint" }))
             for _, entry in ipairs(endpoints) do
                 local id = tostring(entry.id)
-                if id:find("^kickside%.pim") then test.eq(policy:evaluate(actor, "access", id), ENDPOINTS[id] and "allow" or "undefined", id) end
+                local method = id:match("^kickside%.pim%.api:(.+)%.endpoint$")
+                if method then
+                    test.eq(policy:evaluate(actor, "access", id), ENDPOINTS[id] and not ADMIN_METHODS[method] and "allow" or "undefined", id)
+                    test.eq(admin:evaluate(actor, "access", id), ENDPOINTS[id] and ADMIN_METHODS[method] and "allow" or "undefined", id)
+                end
             end
             test.eq(policy:evaluate(actor, "access", "kickside.pim.api:call.endpoint.unlisted"), "undefined")
         end)
