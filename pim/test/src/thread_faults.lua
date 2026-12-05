@@ -33,6 +33,8 @@ local function native(): types.ThreadsClient
     return assert(assert(contract.get("kickside.core:threads")):open("kickside.core:threads_binding")) :: types.ThreadsClient
 end
 
+M.native = native
+
 local function change(id: string, declaration: types.JsonObject)
     local catalog = assert(client.open())
     assert(catalog:apply_schema({ catalog_id = id, declaration = declaration }))

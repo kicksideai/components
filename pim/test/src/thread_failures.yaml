@@ -48,6 +48,8 @@ entries:
           list_projections: kickside.core.threads:list_projections_method
           get_projection_position: kickside.core.threads:get_projection_position_method
           get_projection_cursor: app:thread_cursor
+          observe_projection: app:thread_observe_projection
+          await_projection: app:thread_await_projection
           catch_up_projection_position: kickside.core.threads:catch_up_projection_position_method
           catch_up_projection: app:thread_catch_up
           pause_projection: kickside.core.threads:pause_projection_method
@@ -75,6 +77,22 @@ entries:
     method: append
     modules: [contract, store, json, time, process, channel]
     imports: *thread_imports
+    security: {policies: [app:thread_fault_store]}
+
+  - name: thread_observe_projection
+    kind: function.lua
+    source: file://projection_wait_fixture.lua
+    method: observe
+    imports: &wait_imports
+      faults: app:thread_faults_lib
+      types: kickside.pim:types
+    security: {policies: [app:thread_fault_store]}
+
+  - name: thread_await_projection
+    kind: function.lua
+    source: file://projection_wait_fixture.lua
+    method: await
+    imports: *wait_imports
     security: {policies: [app:thread_fault_store]}
 
   - name: thread_find

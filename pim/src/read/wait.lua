@@ -8,10 +8,8 @@ local evaluate = require("evaluate")
 local threads = require("threads")
 local products = require("products")
 local product_repo = require("product_repo")
-local time = require("time")
 local types = require("types")
 local persist_types = require("persist_types")
-local waiters = require("waiters")
 local read_types = require("read_types")
 
 local M = {}
@@ -72,49 +70,74 @@ local function projection_unavailable(): error
         details = { code = "pim_wait_projection_unavailable" }, retryable = true })
 end
 
-local function projection_id(catalog_id: string): (string?, error?)
-    local client, err = threads.open()
-    if err or not client then return nil, err end
-    local pair, read_err = client:get_projection_cursor({ thread_id = catalog_id, kind = consts.PROJECTION_KIND })
-    if read_err then return nil, read_err end
+local function projection_cursor(client: types.ThreadsClient, address: types.ProjectionAddress): (types.ProjectionCursorState?, error?)
+    local pair, err = client:get_projection_cursor(address)
+    if err then return nil, err end
     local cursor = pair and pair.cursor
     if not cursor or cursor.status ~= "active" then return nil, projection_unavailable() end
-    return cursor.id, nil
+    return cursor, nil
 end
 
-local function await_advance(waiter: table, observed: integer): (boolean?, error?)
-    while true do
-        local raw, timed_out, err = waiters.wait_until_reached(waiter)
-        if err or timed_out then return nil, err end
-        local notice = raw :: read_types.Notice
-        if notice.status ~= "active" then return nil, projection_unavailable() end
-        if notice.last_seq and notice.last_seq > observed then return true, nil end
+local function await_advance(client: types.ThreadsClient, ctx: read_types.Context, token: string): (boolean?, error?)
+    -- Core caps one call at 30 seconds. Keep the same observation when that
+    -- slice expires, so an advance between calls still satisfies the wait.
+    while not clock.passed(ctx.deadline) do
+        local progress, err = client:await_projection({
+            thread_id = ctx.catalog_id, token = token, deadline = ctx.deadline.at,
+        })
+        if err then
+            local details = err:details()
+            if errors.is(err, errors.CONFLICT) and details
+                and (details.reason == "cursor_changed" or details.reason == "cursor_inactive") then
+                return nil, projection_unavailable()
+            end
+            return nil, err
+        end
+        if not progress then return nil, projection_unavailable() end
+        if progress.covered then return true, nil end
     end
+    return false, nil
 end
 
 local function follow(ctx: read_types.Context): (types.WaitProductMatch?, error?)
-    local id, err = projection_id(ctx.catalog_id)
-    if err or not id then return nil, err end
+    local client, err = threads.open()
+    if err or not client then return nil, err end
+    local address = { thread_id = ctx.catalog_id, kind = consts.PROJECTION_KIND }
+    local selected: types.ProjectionCursorState?
     while not clock.passed(ctx.deadline) do
         local caller, access_err = access.reader(ctx.catalog_id)
         if access_err or not caller then return nil, access_err end
-        local before = ctx.observed
-        local ms = math.ceil((ctx.deadline.ns - time.now():unix_nano()) / time.MILLISECOND)
-        if ms <= 0 then break end
-        -- Register before reading so the snapshot or a notice covers every commit.
-        local waiter, listen_err = waiters.begin_wait(id, before + 1, ms)
-        if listen_err or not waiter then
+        -- Seal the position before opening the product snapshot. The fold
+        -- commits its catalog rows before Core advances the cursor.
+        local position, token_err = client:observe_projection(address)
+        if token_err or not position then
             if clock.passed(ctx.deadline) then return nil, nil end
-            return nil, listen_err
+            return nil, token_err or projection_unavailable()
         end
+        local first = not selected
+        if first then
+            -- Like the original wait, admit only an active cursor before
+            -- rechecking a predicate that missed the initial snapshot.
+            local cursor_err
+            selected, cursor_err = projection_cursor(client, address)
+            if cursor_err or not selected then return nil, cursor_err end
+        end
+        local before = ctx.observed
         local product, read_err = observe(ctx, caller)
-        local advanced, wait_err = true, nil
-        if not product and not read_err and ctx.observed == before then
-            advanced, wait_err = await_advance(waiter, before)
-        end
-        waiters.close_wait(waiter)
         if product or read_err then return product, read_err end
-        if not advanced or wait_err then return nil, wait_err end
+        if ctx.observed == before then
+            -- A renewed token resolves the address again. Keep the cursor
+            -- pinned across waits even when a fold did not match the predicate.
+            if not first then
+                local current, cursor_err = projection_cursor(client, address)
+                if cursor_err or not current then return nil, cursor_err end
+                if current.id ~= selected.id or current.generation ~= selected.generation then
+                    return nil, projection_unavailable()
+                end
+            end
+            local advanced, wait_err = await_advance(client, ctx, position.token)
+            if not advanced or wait_err then return nil, wait_err end
+        end
     end
     return nil, nil
 end

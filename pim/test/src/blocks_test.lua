@@ -7,8 +7,10 @@ local registry = require("registry")
 local security = require("security")
 local json = require("json")
 local funcs = require("funcs")
+local time = require("time")
 local fixture = require("fixture")
 local scoped = require("scoped")
+local faults = require("faults")
 local block_contract = require("block_contract")
 local block_lower = require("block_lower")
 
@@ -220,6 +222,97 @@ local function define()
             test.eq(matched.product.sku, "RDG-moss-40")
             test.eq(matched.product.status, "draft")
             test.is_true(matched.cursor.seq > active.cursor.seq)
+        end)
+
+        test.it("matches after the first Core wait slice as a catalog reader", function()
+            local owner, reader = scoped.member(), scoped.member()
+            local h = scoped.catalog(owner)
+            fixture.boot(h)
+            assert(h.call("grant", { subject_id = reader.id, mask = 1 }))
+            local client = funcs.new():with_actor(reader.actor):with_scope(reader.scope)
+            local arrival = faults.hold(h.id, "pause_await")
+            local pending = assert(client:async(target("wait_for_product"), {
+                input = { product = { sku = "RDG-moss-40" }, predicate = { status = "draft" } },
+                config = { catalog_id = h.id, timeout_ms = 60000 },
+            }))
+            arrival()()
+            time.sleep("31s")
+            assert(h.call("apply", { items = {
+                { product = { sku = "RDG-moss-40" }, expect_version = "any", status = "draft" },
+            } }))
+            assert(pending:response():receive())
+            local response, err = pending:result()
+            local result = assert(response, tostring(err)):data()
+            test.eq(result.status, "matched")
+            test.eq(result.product.sku, "RDG-moss-40")
+        end)
+
+        for _, transition in ipairs({ "pause", "new generation" }) do
+            test.it("returns projection unavailable after " .. transition .. " of an observed cursor", function()
+                local h = fixture.catalog()
+                fixture.boot(h)
+                local client = h.executor :: funcs.Executor
+                local arrival = faults.hold(h.id, "pause_await")
+                local request = {
+                    input = { product = { sku = "RDG-moss-40" }, predicate = { status = "draft" } },
+                    config = { catalog_id = h.id, timeout_ms = 5000 },
+                }
+                local pending = assert(client:async(target("wait_for_product"), request))
+                local proceed = arrival()
+                local address = { thread_id = h.id, kind = "kickside.pim:catalog_model" }
+                assert(client:call("kickside.core.threads:pause_projection_method", address))
+                if transition == "new generation" then
+                    assert(client:call("kickside.core.threads:resume_projection_method", address))
+                end
+                proceed()
+                assert(pending:response():receive())
+                local result, err = pending:result()
+                test.is_nil(result)
+                local failed = assert(err)
+                test.eq(failed:kind(), errors.UNAVAILABLE)
+                test.eq(failed:details().code, "pim_wait_projection_unavailable")
+            end)
+        end
+
+        test.it("keeps the original cursor generation after a nonmatching fold", function()
+            local h = fixture.catalog()
+            fixture.boot(h)
+            local client = h.executor :: funcs.Executor
+            local arrival = faults.hold(h.id, "pause_await")
+            local pending = assert(client:async(target("wait_for_product"), {
+                input = { product = { sku = "RDG-moss-40" }, predicate = { status = "draft" } },
+                config = { catalog_id = h.id, timeout_ms = 5000 },
+            }))
+            local continue_wait = arrival()
+            local next_observation = faults.hold(h.id, "pause_observe")
+            assert(h.call("apply", { items = {
+                { product = { sku = "RDG-moss-41" }, expect_version = "any", status = "draft" },
+            } }))
+            continue_wait()
+            local observe_again = next_observation()
+            local address = { thread_id = h.id, kind = "kickside.pim:catalog_model" }
+            assert(client:call("kickside.core.threads:pause_projection_method", address))
+            assert(client:call("kickside.core.threads:resume_projection_method", address))
+            observe_again()
+            assert(pending:response():receive())
+            local result, err = pending:result()
+            test.is_nil(result)
+            local failed = assert(err)
+            test.eq(failed:kind(), errors.UNAVAILABLE)
+            test.eq(failed:details().code, "pim_wait_projection_unavailable")
+        end)
+
+        test.it("propagates other public wait failures", function()
+            local h = fixture.catalog()
+            fixture.boot(h)
+            faults.arm(h.id, "fail_await")
+            local result, err = h.call("wait_for_product", {
+                product = { sku = "RDG-moss-40" }, predicate = { status = "draft" }, timeout_ms = 5000,
+            })
+            test.is_nil(result)
+            local failed = assert(err)
+            test.eq(failed:kind(), errors.UNAVAILABLE)
+            test.eq(failed:details().code, "fixture_await_failed")
         end)
 
         test.it("refuses a write-only caller before looking up the projection cursor", function()

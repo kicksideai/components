@@ -22,7 +22,6 @@ type Context = {
     observed: integer,
     product_id: string?,
 }
-type Notice = { status: string, last_seq: integer? }
 type Observation = types.ReadStamp & { product: types.WaitProductMatch? }
 
 return {
@@ -32,6 +31,5 @@ return {
     Body = Body,
     ScopeView = ScopeView,
     Context = Context,
-    Notice = Notice,
     Observation = Observation,
 }
