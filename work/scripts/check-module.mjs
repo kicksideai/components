@@ -29,7 +29,7 @@ async function walk(directory) {
 
 // Work plugin data comes from describe. These registry reads serve host data and module configuration.
 const registryReads = new Map([
-  ['src/binding/write.lua', ['get(source)']],
+  ['src/sink/write.lua', ['get(source)']],
   ['src/domain/policy.lua', ['get("kickside.work.settings:" .. key)']],
   ['src/jobs/pack.lua', ['get(id)']],
   ['src/persist/db.lua', ['get(CONFIG)']],

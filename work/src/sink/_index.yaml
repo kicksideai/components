@@ -11,7 +11,7 @@ entries:
   contracts:
   - contract: kickside.data:writable
     methods:
-      write: kickside.work.binding:write
+      write: kickside.work.sink:write
 - name: items_port
   kind: registry.entry
   meta:
@@ -48,7 +48,7 @@ entries:
   contracts:
   - contract: kickside.data:writable
     methods:
-      write: kickside.work.binding:stage_launch
+      write: kickside.work.sink:stage_launch
 - name: stage_launch_port
   kind: registry.entry
   meta: { type: kickside.automation.port, title: Work stage launcher, private: true }
@@ -59,3 +59,32 @@ entries:
   config_schema:
     board_id: { type: string, picker: wc-component-picker, class: work_board, role: primary, required: true, title: Board }
   input_schema: { type: object }
+- name: write
+  kind: function.lua
+  source: file://write.lua
+  method: write
+  modules: [hash, registry, security]
+  imports:
+    outcomes: kickside.work.domain:outcomes
+    local_types: kickside.work.binding:types
+    identifiers: kickside.work.domain:identifiers
+    domain: kickside.work:types
+    values: kickside.work.domain:values
+    board_client: kickside.work:client
+    data_error: kickside.work.domain:data_error
+    writable_sink: kickside.data:writable_sink
+- name: stage_launch
+  kind: function.lua
+  source: |
+    return { write = require("stages").launch }
+  method: write
+  imports:
+    stages: kickside.work.command:stages
+  security:
+    groups: [kickside.work.security:plugins]
+    policies:
+    - kickside.work.security:plugin_job_declaration
+    - kickside.work.security:database_config
+    - kickside.work.security:plugin_dispatch
+    - kickside.work.security:prune_boundary_read
+    - kickside.work.security:apply_output_publish
