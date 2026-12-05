@@ -71,7 +71,7 @@ workspace:
     kickside/sso: ../../sso
     kickside/dashboard: ../../dashboard
 disable:
-  entries: ['app:bare_work_test']
+  entries: ['app:bare_work_test', 'app:work_released_install_test', 'app:work_install_upgrade_test']
 vars:
   pg_host: localhost
   pg_port: 5434
@@ -79,6 +79,13 @@ vars:
   pg_username: kickside
   pg_password: kickside
 profiles:
+  released-work-install:
+    disable:
+      entries.remove: ['app:work_released_install_test']
+      entries.add: ['kickside.work.migrations:02_command_versions']
+  upgraded-work-install:
+    disable:
+      entries.remove: ['app:work_install_upgrade_test']
   bare:
     disable:
       entries.remove: ['app:bare_work_test']
