@@ -24,8 +24,9 @@ local types = require("types")
 local domain_types = require("domain_types")
 
 local M = {}
+type PluginEvent = domain_types.ConfiguredEvent | domain_types.RebuildEvent
 local function configure_plugin(tx: persist_types.Executor, catalog: types.CatalogState,
-    event: domain_types.ConfiguredEvent | domain_types.RebuildEvent): error?
+    event: PluginEvent): error?
     local plugin = event.body.plugin
     local intent = fold.plugin_configured(catalog.plugin_state[plugin], event)
     if not intent then return nil end
@@ -66,7 +67,9 @@ function M.fold(tx: persist_types.Transaction, dialect: string, catalog_id: stri
                     if rescan_err then return rescan_err end
                     batch.checks_work = true
                 end
-                return configure_plugin(tx, catalog :: types.CatalogState, event)
+                local _, revision_err = catalog_repo.advance_revision(tx, catalog_id, "plugins")
+                if revision_err then return revision_err end
+                return configure_plugin(tx, catalog :: types.CatalogState, event :: PluginEvent)
             elseif event.kind == "rebuild_completed" then
                 local current = catalog :: types.CatalogState
                 if current.rebuild_seq == event.body.rebuild_seq then
@@ -77,14 +80,16 @@ function M.fold(tx: persist_types.Transaction, dialect: string, catalog_id: stri
                 local _, submit_err = proposal_repo.submit(tx, catalog_id, event.body)
                 return submit_err
             elseif event.kind == "proposal_decided" then
-                local _, decide_err = proposal_repo.decide(tx, catalog_id, event.body)
+                local _, decide_err = proposal_repo.decide(tx, catalog_id, event.body, step.seq)
                 return decide_err
             elseif event.kind == "asset_reserved" then
                 local _, reserve_err = asset_repo.reserve(tx, catalog_id, event.body.asset_id, event.body.lease_until)
                 return reserve_err
             elseif event.kind == "assets_reaping" then
                 local _, fence_err = asset_repo.fence(tx, catalog_id, event.body.ids)
-                return fence_err
+                if fence_err then return fence_err end
+                local _, revision_err = catalog_repo.advance_revision(tx, catalog_id, "assets_reap")
+                return revision_err
             end
 
             if event.kind == "checked" then
@@ -133,6 +138,10 @@ function M.fold(tx: persist_types.Transaction, dialect: string, catalog_id: stri
                 job, rebuild, apply_err = fold_terms.apply(tx, dialect, catalog, folded_event, step.trace_context)
                 if job then result.jobs[#result.jobs + 1] = job end
                 if rebuild then result.rebuild_job = rebuild end
+                if not apply_err then
+                    local _, revision_err = catalog_repo.advance_revision(tx, catalog_id, folded_event.body.revision)
+                    apply_err = revision_err
+                end
             elseif folded_event.kind == "product" or folded_event.kind == "created" then
                 apply_err = fold_products.apply(tx, catalog, folded_event, batch)
             elseif folded_event.kind == "release" then

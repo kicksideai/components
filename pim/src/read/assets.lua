@@ -19,13 +19,14 @@ local function content_info(version_id: string): (types.ContentInfo?, error?)
     return info, read_err and failure.coded(read_err, "asset_info_unavailable") or nil
 end
 
-function M.describe(catalog_id: string, ids: { string }): ({ [string]: types.LinkTarget }?, error?)
+function M.describe(catalog_id: string, ids: { string }, db: persist_types.Executor?): ({ [string]: types.LinkTarget }?, error?)
+    if not db then
+        return database.with_db(function(ex) return M.describe(catalog_id, ids, ex) end)
+    end
     local targets: {[string]: types.LinkTarget} = {}
     for _, id in ipairs(ids) do
         if uuid.validate(id) then
-            local active, aerr = database.with_db(function(db: persist_types.Executor)
-                return asset_repo.active(db, catalog_id, id)
-            end)
+            local active, aerr = asset_repo.active(db, catalog_id, id)
             if aerr then return nil, aerr end
             if active then
                 local info, read_err = content_info(id)

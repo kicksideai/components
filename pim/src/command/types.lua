@@ -6,7 +6,7 @@ type Built = { patch: { types.PatchStep }, document: types.Document, unique: { [
 type PendingTerm = { merged_into: string?, labels: { [string]: string }, parent: string?, retired: boolean }
 type State = {
     db: persist_types.Executor, catalog: types.CatalogState, compiled: types.Compiled, catalog_id: string, actor: string,
-    source: types.Source?, deadline_ns: integer, products: { [string]: types.Product }, skus: { [string]: string },
+    source: types.Source?, deadline_ns: integer, subjects: types.SubjectVersions, head_guard: boolean, products: { [string]: types.Product }, skus: { [string]: string },
     freed: { [string]: boolean }, gone: { [string]: boolean }, uniques: { [string]: string }, released: { [string]: boolean }, axes: { [string]: string },
     vacated: { [string]: boolean }, stored_skus: { [string]: boolean }, siblings: { [string]: { [string]: string } },
         terms: { [string]: PendingTerm }, counted: { [string]: integer }, descendant_delta: { [string]: integer }, origin: types.Origin?, provenance: types.JsonObject?, proposal_id: string?,
@@ -21,7 +21,7 @@ type State = {
     refined: { [integer]: { [string]: types.Refined } },
 }
 type Prepared = { generation: integer?, refined: { [integer]: { [string]: types.Refined } }, links: { [string]: { [string]: boolean } } }
-type PlanResult = { outcomes: { types.Outcome }, events: { types.Event }, ok: boolean }
+type PlanResult = { outcomes: { types.Outcome }, events: { types.Event }, ok: boolean, subjects: types.SubjectVersions, head_guard: boolean }
 type Thread = { id: string, kind: string, source: string }
 type Attempt = { result: types.JsonObject, events: { types.Event }, expect: types.ThreadExpect?,
     as_of: integer, catalog_seq: integer, receipt_after_fold: boolean? }
@@ -40,9 +40,9 @@ type Callbacks = {
     noop: SaveNoop?, receipt: Read?, receipt_requires_head: boolean?,
 }
 type Cover = (integer) -> (integer?, error?)
-type Planned = { outcomes: { types.Outcome }, events: { types.Event }, receipt_after_fold: boolean? }
+type Planned = { outcomes: { types.Outcome }, events: { types.Event }, receipt_after_fold: boolean?, subjects: types.SubjectVersions? }
 type SchemaPlan = { generation: integer, class: string, changes: { types.SchemaChange }, refused: { types.SchemaChange },
-    event: types.Event? }
+    event: types.Event?, head_guard: boolean? }
 type Edit = (State, types.ApplyItem, types.Product) -> (types.Event?, types.Outcome?, error?)
 type WriterBuild = (persist_types.Executor, types.CatalogState, integer, types.Policy, integer) -> (types.Plan?, error?)
 

@@ -20,12 +20,15 @@ function M.get(ex: persist_types.Executor, catalog_id: string, lock_dialect: str
     if err then return nil, failure.coded(errors.wrap(err, "catalog read failed"), "internal") end
     local row: persist_types.Row? = rows and rows[1]
     if not row then return nil, nil end
-    local decoded, decode_err = codec.decode_row(row, { catalog_id = "text", generation = "int", applied_seq = "int", item_table = "text", digest = "text", layout_digest = "text", product_count = "int", item_count = "int", trashed_count = "int", tombstone_floor_seq = "int", compiled = "json", plugin_state = "json", pending_columns = "json?", rebuild_storage = "json?" })
+    local decoded, decode_err = codec.decode_row(row, { catalog_id = "text", generation = "int", applied_seq = "int",
+        plugins_version = "int", assets_reap_version = "int", terms_version = "int", term_labels_version = "int", item_table = "text", digest = "text", layout_digest = "text", product_count = "int", item_count = "int", trashed_count = "int", tombstone_floor_seq = "int", compiled = "json", plugin_state = "json", pending_columns = "json?", rebuild_storage = "json?" })
     if decode_err or not decoded then return nil, decode_err end
     row = decoded
     local compiled = row.compiled :: types.Compiled
     return {
         plugin_after = row.plugin_after :: string?, plugin_state = row.plugin_state :: { [string]: types.PluginIntent }, catalog_id = row.catalog_id :: string, generation = row.generation :: integer, applied_seq = row.applied_seq :: integer,
+        plugins_version = row.plugins_version :: integer, assets_reap_version = row.assets_reap_version :: integer,
+        terms_version = row.terms_version :: integer, term_labels_version = row.term_labels_version :: integer,
         compiled = schema.with_index(compiled), item_table = row.item_table :: string, digest = row.digest :: string,
         layout_digest = row.layout_digest :: string, rebuild_after = narrow.text(row.rebuild_after), rebuild_seq = narrow.int(row.rebuild_seq),
         checks_rescan_after = narrow.text(row.checks_rescan_after),
@@ -102,6 +105,16 @@ function M.set_plugin_state(tx: persist_types.Executor, catalog_id: string,
     state: { [string]: types.PluginIntent }): (boolean?, error?)
     return write(tx, "UPDATE kickside_pim_catalog SET plugin_state = $1 WHERE catalog_id = $2",
         { values.canonical(state), catalog_id }, "plugin state write failed")
+end
+
+local revision_columns = { plugins = "plugins_version", assets_reap = "assets_reap_version",
+    terms = "terms_version", term_labels = "term_labels_version" }
+
+function M.advance_revision(tx: persist_types.Executor, catalog_id: string, subject: string): (boolean?, error?)
+    local column = revision_columns[subject]
+    if not column then return nil, failure.corrupt("unknown catalog revision", subject) end
+    return write(tx, "UPDATE kickside_pim_catalog SET " .. column .. " = " .. column .. " + 1 WHERE catalog_id = $1",
+        { catalog_id }, "catalog revision write failed")
 end
 
 function M.set_checks_rescan(tx: persist_types.Executor, catalog_id: string, after: string?): (boolean?, error?)

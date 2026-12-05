@@ -405,19 +405,19 @@ used for authorization).
 | Type | Subject | Body |
 |---|---|---|
 | `pim.schema.applied` | `schema` | generation, declaration, digest, class, plan; activating `plugin_configs` carried outside the declaration |
-| Plugin configuration fact from `configure_plugin` | plugin | plugin id and validated configuration change |
-| `plugin.rebuild` catalog fact | plugin | plugin id and changed projection revision |
+| Plugin configuration fact from `configure_plugin` | `plugins` | plugin id and validated configuration change |
+| `plugin.rebuild` catalog fact | `plugins` | plugin id and changed projection revision |
 | `pim.product.created` | `p:<id>` | sku, family, parent, level, axis values, patch, generation |
 | `pim.product.changed` | `p:<id>` | patch, generation, status?, previous_status? (with status), axis_key?, source_seq? |
 | `pim.product.moved` | `p:<id>` | parent, axis_key, source_seq? |
 | `pim.product.deleted` | `p:<id>` | source_seq? |
 | `pim.product.restored` | `p:<id>` | current axis_key, source_seq? |
 | `pim.product.purged` | `p:<id>` | — |
-| `pim.term.changed` | `t:<vocabulary>:<code>` | labels, parent, data, retired |
+| `pim.term.changed` | `terms` or `term_labels` | vocabulary, code, labels, parent, retired and the revision advanced |
 | `pim.product.released` | `r:<id>` | release_id, product_id, version, generation, snapshot, hash, channels |
 | `pim.product.withdrawn` | `r:<id>` | product_id, channels |
-| `pim.proposal.submitted` | `proposals` | proposal_id, generation, base product versions, proposed items, source?, origin?, provenance? |
-| `pim.proposal.decided` | `proposals` | proposal_id, decision, resulting status, apply result for an acceptance attempt |
+| `pim.proposal.submitted` | `proposal:<id>` | proposal_id, generation, base product versions, proposed items, source?, origin?, provenance? |
+| `pim.proposal.decided` | `proposal:<id>` | proposal_id, decision, resulting status, apply result for an acceptance attempt |
 
 A patch is `[{a, c, before?, v | clear | unset, s?}]`. Creation and
 change events carry the schema `generation` used to encode these steps, even
@@ -443,10 +443,11 @@ so the fold stores the job IDs in the receipt after all jobs are created.
 The fold persists receipts atomically with projection coverage.
 Successful no-ops append no event: PIM records their result only in
 its receipt store, under the catalog lock with a recheck of the materialized
-catalog position and winning receipt. A moved catalog position rebuilds the
-attempt. The covered thread position can be ahead of the materialized catalog
-when Core advances past events that PIM does not consume. The thread position
-guards appends and is stored as the result position for no-op receipts.
+catalog position and winning receipt. If the position moves before admission,
+the caller receives retryable `catalog_contention` unless a matching receipt wins.
+The covered thread position can be ahead of the materialized catalog
+when Core advances past events that PIM does not consume. That covered position
+fences head-guarded appends and is stored as the result position for no-op receipts.
 
 The catalog and authenticated actor scope each namespace and key. The actor
 participates in the event deduplication marker and request hash. Replay requires
@@ -808,11 +809,14 @@ Steps:
 1. Authorize (catalog WRITE; READ for `propose`; ADMIN for schema and for
    portability restore, the import path that keeps each value's original
    source).
-2. **Prepare**, once, outside any transaction: resolve codes, form and type
-   `normalize`/`validate`, source bindings and aspect write rules, link-target
-   and component resolution.
-3. Catch up the projection; `S` = `catalog.applied_seq`.
-4. Validate every item at `S`: `expect_version`, hierarchy and ownership,
+2. Catch up to the sampled thread head and read the projected revisions.
+   PostgreSQL reads a repeatable-read snapshot. SQLite reads each revision
+   with or before the data it protects, leaving its single connection
+   available to plugin and platform calls. Core validates the revisions
+   together when it appends.
+3. Prepare once from the projection. Resolve codes, normalize and validate type
+   values, resolve link targets and check source and aspect write rules.
+4. Validate every item against those revisions: `expect_version`, hierarchy and ownership,
    term and product references, SKU, unique values, axes, enforced checks.
    Move, delete and restore each take a separate item. Unique claims are based
    on the cells before the item and the cells after all its patch steps.
@@ -827,16 +831,25 @@ Steps:
    independent of repeated references.
 5. Build events; an unchanged item appends nothing. `independent` keeps
    failed items' outcomes; `atomic` fails the whole command.
-6. Append with `expect = { head = S }`. On `head_mismatch` go to 2 if the
-   schema generation changed, else 3. The command retains normalized values and
-   resolved link targets between head conflicts in one generation and discards
-   that preparation when the winning generation changes. It answers `busy` at
-   the command deadline (5 s).
+6. Append once with Core expectations from the snapshot. Ordinary edits guard
+   `p:<id>`, `schema` and any dependencies they read. Checks guard the evaluated
+   lineage, schema and plugin revision. A write that creates, restores, deletes
+   or moves a product, changes an indexed unique value or variation axis, submits
+   a proposal, changes term hierarchy or retirement, reaps assets, changes schema
+   based on live rows, or exceeds Core's 65-subject limit uses the covered thread
+   head. Publication edits also guard their product's release subject. A
+   contested head or dependency returns HTTP 409 with retryable `catalog_contention`.
+   Jobs and Automation sinks retry through their existing policies.
 7. Catch up to the appended `max_seq`; return outcomes with versions and seq.
 
 Outcomes: `created | updated | unchanged | conflict | invalid | forbidden`
 with findings. A mismatched integer product version returns `conflict` with
-finding code `version_conflict` and the current version. Merge reference paging
+finding code `version_conflict` and the current version. If the product advances
+between planning and append, the whole request returns HTTP 409 with
+non-retryable `version_conflict`, `product_id`, `expected_version` and
+`current_version`. Reload the product before submitting a revised edit.
+A schema subject mismatch returns `schema_generation_conflict`.
+Merge reference paging
 first selects distinct live holders under the product limit using the reference
 target and product id index, then returns
 all matching references for those holders. A
@@ -1603,10 +1616,10 @@ only from the receipt store; no event-marker receipt fallback remains.
 
 ### Permanent product subject retirement
 
-Requires published Core >=0.3.17. Once a product's final purge event is projected,
+Requires published Core >=0.3.58. Once a product's final purge event is projected,
 its immutable ID is permanently unavailable to restore, commands, queued model
-release batches, imports and ID reuse. Older planned writers lose the thread
-head guard and rebuild against the permanent purge. The retention owner keeps
+release batches, imports and ID reuse. The purge or subject retirement invalidates
+outstanding product expectations. The retention owner keeps
 the purged tombstone as its durable address, selects an age-eligible bounded
 page, closes the PIM transaction, and retires exact `p:<id>`, `r:<id>` and
 `model-release:<id>` subjects through Core. Only after Core success does a new
@@ -1618,8 +1631,21 @@ work units (three exact Core subject seeks, including absent names, plus one
 owner deletion) to the existing 500-row callback / 50-row catalog budget. Core
 pages never exceed 33 products / 99 names. Only the retention owner's function
 scope grants `threads.subjects.retire` on `pim.catalog`, never ordinary member or
-WRITE authority. Release expiry on a live product does not retire `r:`. Reusable
-term vocabulary/code subjects, shared schema and plugin subjects retain versions.
+WRITE authority. Release expiry on a live product keeps its `r:` version. Shared
+catalog subjects retain their versions for the lifetime of the catalog. The owner
+also retires expired `proposal:<id>` subjects before deleting their inbox rows.
+Decisions require a positive proposal version and a proposal within the active
+retention window.
+
+### Write consumers
+
+| Consumer | Command inputs and conflict handling |
+| --- | --- |
+| PIM Admin | Sends the draft's `expected_generation` on preview and apply. Schema conflicts preserve the draft. A retryable catalog conflict returns to the draft for review. |
+| Agent tools | Pass integer product versions from PIMGet or PIMQuery and the draft schema generation. Surface typed conflicts and use the proposal decision status when reviewing a proposal. |
+| Flow and Automation | `kickside.pim.blocks:apply` and `release` return catalog errors. The product sink keeps its frozen idempotency key, source sequence and product mapping, and treats append contention as retryable. |
+| Import | The portable format and page sizes stay the same. On retryable contention, resume the same import so the frozen page and its idempotency key are reused. |
+| pim-ui | Send the displayed product's integer `expect_version` and the draft's `expected_generation`. Keep item findings and handle HTTP 409 `version_conflict`, `schema_generation_conflict` and `catalog_contention`. Keep the draft, refresh affected records and review changes before resubmitting. |
 
 ### Settings and portability rules
 

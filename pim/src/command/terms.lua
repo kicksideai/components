@@ -92,8 +92,8 @@ function M.plan_merge(st: command_types.State, item: types.ApplyItem, edit: comm
     end
     local events: { types.Event } = {}
     if not from_row.retired then
-        local body: types.TermBody = { vocabulary = m.vocabulary, code = m.from, labels = from_row.labels, parent = from_row.parent, retired = true, merged_into = m.into }
-        events[#events + 1] = { type = EV.TERM_CHANGED, subject = "t:" .. from_key, body = body }
+        local body: types.TermBody = { vocabulary = m.vocabulary, code = m.from, labels = from_row.labels, parent = from_row.parent, retired = true, merged_into = m.into, revision = "terms" }
+        events[#events + 1] = { type = EV.TERM_CHANGED, subject = "terms", body = body }
         st.terms[from_key] = { merged_into=m.into, labels = from_row.labels, parent = from_row.parent, retired = true }
     end
     local order: { string } = {}
@@ -155,7 +155,7 @@ function M.plan_merge(st: command_types.State, item: types.ApplyItem, edit: comm
             identity = identity :: types.JsonObject, source = st.source and st.source.id or nil, requested_by = st.actor, created_at = clock.now() }
         local retirement = events[1]
         if not retirement or retirement.type ~= EV.TERM_CHANGED then
-            retirement = { type = EV.TERM_CHANGED, subject = "t:" .. from_key, body = { vocabulary = m.vocabulary, code = m.from, labels = from_row.labels, parent = from_row.parent, retired = true, merged_into = m.into } }
+            retirement = { type = EV.TERM_CHANGED, subject = "terms", body = { vocabulary = m.vocabulary, code = m.from, labels = from_row.labels, parent = from_row.parent, retired = true, merged_into = m.into, revision = "terms" } }
             table.insert(events, 1, retirement)
         end
         (retirement.body :: types.TermBody).merge = intent
@@ -217,9 +217,15 @@ function M.plan_term(st: command_types.State, item: types.ApplyItem): (types.Eve
     if perr or not portable then
         return nil, domain_items.fail("invalid", tostring(perr)), nil
     end
+    local structural = not current or current.parent ~= next_term.parent or current.retired ~= next_term.retired
+    st.subjects.terms = st.catalog.terms_version
+    if current then st.subjects.term_labels = st.catalog.term_labels_version end
+    if structural and (current or next_term.parent or next_term.retired) then st.head_guard = true end
     st.terms[key] = next_term
-    return { type = EV.TERM_CHANGED, subject = "t:" .. key,
-        body = { vocabulary = t.vocabulary, code = t.code, labels = next_term.labels, parent = next_term.parent, retired = next_term.retired } },
+    local revision: "terms" | "term_labels" = structural and "terms" or "term_labels"
+    return { type = EV.TERM_CHANGED, subject = revision,
+        body = { vocabulary = t.vocabulary, code = t.code, labels = next_term.labels, parent = next_term.parent,
+            retired = next_term.retired, revision = revision } },
         { outcome = current and "updated" or "created", term = key }, nil
 end
 

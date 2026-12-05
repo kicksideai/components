@@ -139,12 +139,13 @@ entries:
     schema:
       type: object
       additionalProperties: false
-      required: [product_id, version, generation, findings]
+      required: [product_id, version, generation, findings, check_due_seq]
       properties:
         product_id: { type: string }
         version: { type: integer, minimum: 1 }
         generation: { type: integer, minimum: 1 }
         findings: *check_findings
+        check_due_seq: { type: integer, minimum: 1 }
 
   - name: product.deleted
     kind: registry.entry
@@ -238,7 +239,8 @@ entries:
         actor: { type: string }
         at: { type: string, description: "Command time, RFC3339 UTC." }
         receipt: { type: object, description: Command receipt carried by the first event of an idempotent command. }
-      required: [vocabulary, code, labels, retired]
+        revision: { type: string, enum: [terms, term_labels], description: Catalog subject advanced by the change. }
+      required: [vocabulary, code, labels, retired, revision]
 
   - name: product.released
     kind: registry.entry

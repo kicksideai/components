@@ -48,8 +48,44 @@ function M.rendezvous(reply: types.JsonObject)
     assert(selected.channel == resume, "test did not release the fixture call")
 end
 
+function M.hold(id: string, mode: string): () -> (() -> ())
+    local process = require("process")
+    local topic = mode .. ":" .. id
+    local listening = assert(process.listen(topic))
+    M.arm(id, mode, nil, { pid = tostring(process.pid()), topic = topic })
+    return function()
+        local timeout = require("time").after("30s")
+        local signal = require("channel").select({ listening:case_receive(), timeout:case_receive() })
+        process.unlisten(listening)
+        assert(signal.channel == listening, mode .. " did not reach the append barrier")
+        return function() assert(process.send(signal.value, topic, true)) end
+    end
+end
+
+function M.track_appends(id: string)
+    local cache = assert(store.get("app:thread_faults"))
+    assert(cache:set(id .. ":appends", 0, 60))
+    cache:release()
+end
+
+function M.append_count(id: string): integer
+    local cache = assert(store.get("app:thread_faults"))
+    local count = assert(cache:get(id .. ":appends"))
+    cache:release()
+    return count
+end
+
 function M.append(input)
     local first = input.events[1]
+    local cache = assert(store.get("app:thread_faults"))
+    local count = cache:get(input.thread_id .. ":appends")
+    if count ~= nil then assert(cache:set(input.thread_id .. ":appends", count + 1, 60)) end
+    cache:release()
+    local pause = M.take(input.thread_id, { pause_append = true,
+        pause_reap = first and first.type == "kickside.pim.events:assets.reaping",
+        pause_rebuild = first and first.type == "kickside.pim.events:rebuild.completed",
+    })
+    if pause then M.rendezvous(assert(pause.request)) end
     if first and first.type == "kickside.pim.events:product.checked" then
         local fault = M.take(input.thread_id .. ":" .. first.body.product_id, { stale_check = true })
         if fault then
@@ -88,7 +124,9 @@ function M.append(input)
             return nil, errors.new({ kind = errors.CONFLICT, retryable = false, message = "fixture head mismatch",
                 details = { reason = "head_mismatch" } })
         end
-        if fault.mode == "conflict" or fault.mode == "revoke_on_append" then
+        if fault.mode == "revoke_on_append" then
+            change(input.thread_id, assert(fault.declaration))
+        elseif fault.mode == "conflict" then
             if fault.declaration then change(input.thread_id, fault.declaration) end
             return nil, errors.new({ kind = errors.CONFLICT, message = "fixture head mismatch", details = { reason = "head_mismatch" } })
         end

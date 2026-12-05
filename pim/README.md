@@ -121,7 +121,7 @@ removed-channel cleanup seeks only published rows.
 Idle retention sweeps leave catalog checkpoints untouched when no scan advances.
 
 Permanently purged products keep their tombstones until the retention owner has
-retired their exact `p:`, `r:` and `model-release:` Core subjects. Core 0.3.17 or
+retired their exact `p:`, `r:` and `model-release:` Core subjects. Core 0.3.58 or
 newer is required. The Core call runs outside the PIM transaction; errors leave
 the tombstone for an idempotent retry. Each product costs three subject seeks
 plus its deletion against the existing callback budget. Only the retention

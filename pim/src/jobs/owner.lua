@@ -88,6 +88,14 @@ local function prune(db: persist_types.Database, catalog_id: string, cutoffs: { 
                     spent = removed
                     more = removed == quota
                 end
+            elseif name == "proposal" then
+                local capacity = quota // 2
+                if capacity > 0 then
+                    out.proposals, err = maintenance_repo.expired_proposals(tx, catalog_id, cutoffs.proposal :: string, capacity)
+                    spent = 2 * #(out.proposals or {})
+                    more = #(out.proposals or {}) == capacity
+                else more = true end
+                if more then cursor.next = n end
             elseif name == "tombstone" then
                 -- Three exact subject seeks plus one owner deletion per product.
                 local capacity = math.min(33, quota // 4)
@@ -160,25 +168,36 @@ local function retain(db: persist_types.Database, base:types.Policy, catalog_id:
         local recheck = now * 1000 + RELEASE_RECHECK_MS
         deadline = deadline and math.min(deadline, recheck) or recheck
     end
-    local tombs = pruned.tombstones or {}
-    if #tombs > 0 then
-        -- The final purge is projected. Product IDs cannot be restored/reused;
-        -- older release/model writers lose the thread-head guard and rebuild
-        -- against that permanent fence. Never retire reusable term identities.
+    local tombs, proposals = pruned.tombstones or {}, pruned.proposals or {}
+    if #tombs > 0 or #proposals > 0 then
+        -- Old plans require a positive version on the product or proposal.
+        -- Retirement resets it to zero. Neither owner can reuse its id.
         local subjects: { string } = {}
         for _, row in ipairs(tombs) do
             for _, prefix in ipairs({ "p:", "r:", "model-release:" }) do subjects[#subjects + 1] = prefix .. row.product_id end
         end
+        for _, id in ipairs(proposals) do subjects[#subjects + 1] = "proposal:" .. id end
         local client, open_err = threads.open()
         if open_err or not client then return nil, open_err end
         local retired, rerr = threads.retire_subjects(client, catalog_id, subjects)
         if rerr then return nil, rerr end
         if not retired then return nil, failure.corrupt("subject retirement returned no result") end
-        local removed, derr = database.with_tx("retired tombstones", function(tx: persist_types.Executor, dialect: string): (integer?, error?)
+        local removed, derr = database.with_tx("retired catalog rows", function(tx: persist_types.Executor, dialect: string): (integer?, error?)
             local catalog, cerr = catalog_repo.get(tx, catalog_id, dialect)
             if cerr then return nil, cerr end
             if not catalog then return 0, nil end
-            return maintenance_repo.prune_tombstones(tx, catalog_id, tombs, catalog.tombstone_floor_seq)
+            local n = 0
+            if #tombs > 0 then
+                local count, tomb_err = maintenance_repo.prune_tombstones(tx, catalog_id, tombs, catalog.tombstone_floor_seq)
+                if tomb_err or not count then return nil, tomb_err end
+                n = count
+            end
+            if #proposals > 0 then
+                local count, proposal_err = maintenance_repo.prune_proposals(tx, catalog_id, cutoffs.proposal :: string, proposals)
+                if proposal_err or not count then return nil, proposal_err end
+                n = n + count
+            end
+            return n, nil
         end, db)
         if derr or not removed then return nil, derr end
         pruned.removed = pruned.removed + removed

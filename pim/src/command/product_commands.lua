@@ -37,7 +37,7 @@ local function execute(catalog_id: string, request: types.ApplyRequest, import: 
             if perr or not planned then return nil, perr end
             local result = { outcomes = planned.outcomes, applied = planned.ok or mode == "independent" }
             if mode == "atomic" and not planned.ok then return { result = result, events = {} }, nil end
-            return { result = result, events = planned.events }, nil
+            return { result = result, events = planned.events, subjects = planned.subjects, head_guard = planned.head_guard }, nil
         end, deadline, request.source)
     if err then return nil, err end
     return out :: types.ApplyResult, nil
@@ -67,7 +67,7 @@ local function run_plan(catalog_id: string, request: types.ReleaseRequest, op: s
             local planned, perr = plan(db, catalog, request, deadline_ns)
             if perr or not planned then return nil, perr end
             return { result = { outcomes = planned.outcomes, applied = #planned.events > 0 }, events = planned.events,
-                receipt_after_fold = planned.receipt_after_fold }, nil
+                receipt_after_fold = planned.receipt_after_fold, subjects = planned.subjects }, nil
         end, deadline)
     if err then return nil, err end
     return out :: types.ApplyResult, nil

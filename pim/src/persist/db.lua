@@ -78,6 +78,19 @@ function M.with_tx<T>(what: string, fn: (sql.Transaction, string) -> (T?, error?
     return result, nil
 end
 
+function M.snapshot_catalog(ex: sql.DB | sql.Transaction, catalog_id: string): (types.CatalogState?, error?)
+    local catalog, err = catalog_repo.get(ex, catalog_id)
+    if err then return nil, err end
+    if not catalog then return nil, failure.catalog_not_initialized() end
+    local seq, work_err = catalog_repo.schema_applying(ex, catalog_id)
+    if work_err then return nil, work_err end
+    if seq ~= nil then
+        return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "catalog schema is being applied",
+            details = { code = "schema_applying", seq = seq } })
+    end
+    return catalog, nil
+end
+
 function M.with_snapshot<T>(catalog_id: string, fn: (sql.Transaction, types.CatalogState, string) -> (T?, error?)): (T?, types.CatalogState?, error?)
     local db, err = M.open()
     if err or not db then return nil, nil, err end
@@ -87,23 +100,9 @@ function M.with_snapshot<T>(catalog_id: string, fn: (sql.Transaction, types.Cata
     if begin_err then
         return nil, nil, M.release(db, errors.wrap(begin_err, "read transaction begin failed"))
     end
-    local catalog, read_err = catalog_repo.get(tx, catalog_id)
+    local catalog, read_err = M.snapshot_catalog(tx, catalog_id)
     local result: T?
-    if not read_err then
-        if not catalog then
-            read_err = failure.catalog_not_initialized()
-        else
-            local seq, work_err = catalog_repo.schema_applying(tx, catalog_id)
-            if work_err then
-                read_err = work_err
-            elseif seq ~= nil then
-                read_err = errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "catalog schema is being applied",
-                    details = { code = "schema_applying", seq = seq } })
-            else
-                result, read_err = fn(tx, catalog, dialect)
-            end
-        end
-    end
+    if catalog and not read_err then result, read_err = fn(tx, catalog, dialect) end
     local rollback_err = error_envelope.cleanup(function() return tx:rollback() end, read_err, "read transaction rollback failed")
     local release_err = M.release(db, rollback_err)
     if release_err then return nil, nil, release_err end

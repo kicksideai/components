@@ -18,7 +18,7 @@ function M.reserve(catalog_id: string, version_id: string, lease: string): (type
     if access_err then return nil, access_err end
     return writer.run(catalog_id, nil, {asset_id = version_id}, nil, function(): (types.Plan?, error?)
         local event: types.Event = {type = consts.EVENTS.ASSET_RESERVED, subject = "assets", body = {asset_id = version_id, lease_until = lease}}
-        return {result = {}, events = {event}}, nil
+        return {result = {}, events = {event}, subjects = {}}, nil
     end)
 end
 

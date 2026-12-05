@@ -17,7 +17,7 @@ local M = {}
 -- State gives each item the catalog as left by the items before it.
 function M.new_state(db: persist_types.Executor, catalog: types.CatalogState, actor: string, source: types.Source?, deadline_ns: integer): command_types.State
     return { db = db, catalog = catalog, compiled = catalog.compiled, catalog_id = catalog.catalog_id, actor = actor,
-        source = source, deadline_ns = deadline_ns, products = {}, skus = {}, freed = {}, gone = {}, uniques = {}, released = {}, axes = {}, vacated = {},
+        source = source, deadline_ns = deadline_ns, subjects = { schema = catalog.generation }, head_guard = false, products = {}, skus = {}, freed = {}, gone = {}, uniques = {}, released = {}, axes = {}, vacated = {},
             stored_skus = {}, siblings = {}, terms = {}, counted = {}, descendant_delta = {},
         import = false, proposal = false,
         audit = false, stored_terms = {}, items = {}, links = {}, refined = {} }
@@ -28,6 +28,7 @@ function M.load(st: command_types.State, product_id: string): (types.Product?, e
     local p, err = product_repo.get(st.db, st.catalog_id, product_id)
     if err or not p then return nil, err end
     st.products[product_id] = p
+    st.subjects["p:" .. product_id] = p.version
     return p, nil
 end
 
@@ -58,7 +59,10 @@ function M.read_skus(st: command_types.State, skus: { string }): error?
     local found, err = product_repo.many_by_sku(st.db, st.catalog_id, wanted)
     if err or not found then return err end
     for _, p in ipairs(found) do
-        if not st.products[p.product_id] then st.products[p.product_id] = p end
+        if not st.products[p.product_id] then
+            st.products[p.product_id] = p
+            st.subjects["p:" .. p.product_id] = p.version
+        end
         if st.skus[p.sku] == nil and not st.freed[p.sku] then st.skus[p.sku] = p.product_id end
     end
     return nil
@@ -195,7 +199,7 @@ end
 function M.fork(st: command_types.State): command_types.State
     local out: { [string]: unknown } = {}
     for k, v in pairs(st :: { [string]: unknown }) do out[k] = v end
-    for _, name in ipairs({ "skus", "freed", "gone", "uniques", "released", "axes", "vacated", "stored_skus", "siblings", "terms", "counted", "descendant_delta" }) do
+    for _, name in ipairs({ "subjects", "skus", "freed", "gone", "uniques", "released", "axes", "vacated", "stored_skus", "siblings", "terms", "counted", "descendant_delta" }) do
         local copy: { [string]: unknown } = {}
         for k, v in pairs(out[name] :: { [string]: unknown }) do copy[k] = v end
         out[name] = copy

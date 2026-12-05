@@ -106,6 +106,37 @@ function M.family_needs_occupancy(prev: types.Compiled, next: types.Compiled, co
     return #refusals > 0
 end
 
+-- Identify changes whose admissibility or storage work depends on live rows.
+function M.requires_head(prev: types.Compiled, compiled: types.Compiled): boolean
+    for _, change in ipairs(M.attribute_changes(prev.attributes, compiled.attributes, {})) do
+        local what = change.what
+        if change.class ~= "cosmetic" and what ~= "added" and what ~= "default" and what ~= "type binding" then return true end
+    end
+    local occupied: { [integer]: integer } = {}
+    for _, attr in pairs(prev.attributes) do occupied[attr.id] = 1 end
+    for code in pairs(prev.families) do
+        if M.family_needs_occupancy(prev, compiled, code, occupied) then return true end
+    end
+    local dimensions: { [string]: { [string]: boolean } } = {}
+    for _, dimension in ipairs(compiled.dimensions) do
+        local members: { [string]: boolean } = {}
+        for _, member in ipairs(dimension.members) do members[member] = true end
+        dimensions[dimension.name] = members
+    end
+    for _, dimension in ipairs(prev.dimensions) do
+        local members = dimensions[dimension.name]
+        if not members then return true end
+        for _, member in ipairs(dimension.members) do
+            if not members[member] then return true end
+        end
+    end
+    for code, vocabulary in pairs(prev.vocabularies) do
+        local after = compiled.vocabularies[code]
+        if not after or after.hierarchical ~= vocabulary.hierarchical then return true end
+    end
+    return false
+end
+
 local function family_changes(out: { types.SchemaChange }, prev: types.Compiled, next: types.Compiled, facts: domain_types.Facts)
     for code, family in pairs(prev.families) do
         local after = next.families[code]

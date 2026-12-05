@@ -1,7 +1,5 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
--- Races through the head check: concurrent commands serialize, exactly one of
--- two conflicting commands wins, the loser answers from the winner's state, and
--- no write is lost while a schema change or rebuild runs.
+-- Commands that reach Core together either commit independently or report contention.
 local test = require("test")
 local fixture = require("fixture")
 local steps = require("steps")
@@ -9,6 +7,9 @@ local database = require("database")
 local time = require("time")
 local channel = require("channel")
 local types = require("types")
+local faults = require("faults")
+local process = require("process")
+local retention = require("retention")
 
 type Map = { [string]: unknown }
 
@@ -35,47 +36,257 @@ local function together(h: fixture.Handle, calls: { { unknown } }): { { out: Map
     return results
 end
 
-local function outcomes(results: { { out: Map?, err: error? } }): { string }
-    local out: { string } = {}
-    for i, r in ipairs(results) do
-        assert(not r.err, tostring(r.err))
-        out[i] = ((r.out :: Map).outcomes :: { types.Outcome })[1].outcome
-    end
-    table.sort(out)
-    return out
-end
-
 local function apply_item(item: Map): { unknown }
     return { "apply", { items = { item } } }
 end
 
+local function across_append(h: fixture.Handle, first: { unknown }, second: { unknown }): ({ out: Map?, err: error? }, Map?, error?)
+    local topic = "pause_append:" .. h.id
+    local paused = assert(process.listen(topic))
+    faults.track_appends(h.id)
+    faults.arm(h.id, "pause_append", nil, { pid = tostring(process.pid()), topic = topic })
+    local pending = assert(h.async(first[1] :: string, first[2]))
+    local timeout = time.after("10s")
+    local response = pending:response()
+    local signal = channel.select({ paused:case_receive(), response:case_receive(), timeout:case_receive() })
+    if signal.channel == response then
+        local _, err = pending:result()
+        error("first command returned before append: " .. tostring(err))
+    end
+    assert(signal.channel == paused, "first command did not reach append")
+    local out, err = h.call(second[1] :: string, second[2])
+    assert(process.send(signal.value, topic, true))
+    process.unlisten(paused)
+    local deadline = time.after("60s")
+    local finished = channel.select({ pending:response():case_receive(), deadline:case_receive() })
+    assert(finished.channel ~= deadline, "command timed out")
+    local payload, first_err = pending:result()
+    return { out = payload and payload:data() :: Map, err = first_err }, out, err
+end
+
+local function contention(loser: { out: Map?, err: error? })
+    test.is_nil(loser.out)
+    local err = assert(loser.err)
+    test.eq(err:kind(), errors.CONFLICT)
+    test.eq(err:details().code, "catalog_contention")
+    test.is_true(err:retryable())
+end
+
+local function claim(h: fixture.Handle, first: { unknown }, second: { unknown }, success: string)
+    local loser, winner, err = across_append(h, first, second)
+    test.is_nil(err)
+    test.eq(winner.outcomes[1].outcome, success)
+    contention(loser)
+    test.eq(faults.append_count(h.id), 2)
+    local fresh = assert(h.call(first[1] :: string, first[2]))
+    test.eq(fresh.outcomes[1].outcome, "conflict")
+    test.eq(faults.append_count(h.id), 2)
+end
+
+local function weigh(sku: string, version: integer, value: number): { unknown }
+    return apply_item({ product = { sku = sku }, expect_version = version, set = { { attr = "logistics.net_weight", value = value } } })
+end
+
+local function concurrent_creates(h: fixture.Handle, calls: { { unknown } })
+    local results = together(h, calls)
+    for i, result in ipairs(results) do
+        if result.err then
+            contention(result)
+            local call = calls[i]
+            local out, err = h.call(call[1] :: string, call[2])
+            test.is_nil(err)
+            test.not_nil(out)
+        else
+            test.not_nil(result.out)
+        end
+    end
+end
+
 local function define()
+    test.describe("product append guards", function()
+        test.it("commits disjoint edits once each", function()
+            local h = fixture.catalog()
+            fixture.boot(h)
+            local a, b = steps.version(h, "RDG-moss-40"), steps.version(h, "RDG-moss-41")
+            local paused, winner, err = across_append(h, weigh("RDG-moss-40", a, 2), weigh("RDG-moss-41", b, 3))
+            test.is_nil(err)
+            test.is_nil(paused.err)
+            test.eq(winner.outcomes[1].version, b + 1)
+            test.eq(paused.out.outcomes[1].version, a + 1)
+            test.eq(faults.append_count(h.id), 2)
+        end)
+
+        for _, count in ipairs({ 64, 65 }) do
+            test.it("uses Core's expectation limit for " .. count .. " product edits", function()
+                local h = fixture.catalog({ bare = true })
+                local creates, edits = {}, {}
+                for n = 1, count + 1 do
+                    local sku = "LIMIT-" .. n
+                    creates[n] = { product = { sku = sku }, create = {} }
+                    if n <= count then edits[n] = { product = { sku = sku }, expect_version = 1, status = "draft" } end
+                end
+                test.is_true(assert(h.call("apply", { items = creates })).applied)
+                local other = apply_item({ product = { sku = "LIMIT-" .. (count + 1) }, expect_version = 1, status = "draft" })
+                local paused, winner, err = across_append(h, { "apply", { items = edits, mode = "independent" } }, other)
+                test.is_nil(err)
+                test.is_true(winner.applied)
+                test.eq(faults.append_count(h.id), 2)
+                if count == 64 then
+                    test.is_nil(paused.err)
+                    test.is_true(paused.out.applied)
+                    test.eq(#paused.out.outcomes, count)
+                    test.eq(steps.version(h, "LIMIT-1"), 2)
+                else
+                    contention(paused)
+                    test.eq(steps.version(h, "LIMIT-1"), 1)
+                end
+            end)
+        end
+
+        test.it("commits on the first append during a rebuild, checks and purge", function()
+            local h = fixture.catalog()
+            local family = steps.copy(fixture.DECLARATION.families[1]) :: types.FamilyDecl
+            family.checks = { { check = "app:weight_check", reads = { "logistics.net_weight" }, config = { max = 2 } } }
+            assert(h.call("apply_schema", { declaration = { plugins = { { use = "app:seam_fixture" } }, families = { family } } }))
+            fixture.boot(h)
+            steps.rebuilt(h)
+            local first = steps.one(h, { product = { sku = "FOREGROUND" }, create = {} })
+            local trash = steps.one(h, { product = { sku = "TRASH-CHECK" }, create = {} })
+            test.eq(steps.one(h, { product = { id = trash.product_id }, expect_version = 1, delete = true }).outcome, "updated")
+
+            local at_rebuild = faults.hold(h.id, "pause_rebuild")
+            assert(h.call("apply_schema", { declaration = { aspects = { { namespace = "core", attributes = {
+                { code = "care", type = "kickside.pim.types:text", default = "Wipe.", index = "key" },
+            } } } } }))
+            local finish_rebuild = at_rebuild()
+            faults.track_appends(h.id)
+            local at_edit = faults.hold(h.id, "pause_append")
+            local editing = assert(h.async("apply", { items = { {
+                product = { id = first.product_id }, expect_version = first.version, status = "draft",
+            } } }))
+            local finish_edit = at_edit()
+            finish_rebuild()
+            steps.rebuilt(h)
+            test.eq(steps.set(h, "RDG", "core.care", "Check the descendants.").outcome, "updated")
+            steps.checked(h)
+            retention.drain(time.now():unix() + 2 * 86400, { trash_days = 1 })
+            test.is_true(assert(h.call("settle", {})).done)
+            local count = faults.append_count(h.id)
+            finish_edit()
+            local done = editing:response()
+            local selected = channel.select({ done:case_receive(), time.after("10s"):case_receive() })
+            test.eq(selected.channel, done)
+            local payload, err = editing:result()
+            test.is_nil(err)
+            test.eq(assert(payload):data().outcomes[1].version, first.version + 1)
+            test.eq(faults.append_count(h.id), count)
+            local found: { [string]: boolean } = {}
+            for _, event in ipairs(fixture.events(h)) do found[event.type] = true end
+            test.is_true(found["kickside.pim.events:rebuild.completed"])
+            test.is_true(found["kickside.pim.events:product.checked"])
+            test.is_true(found["kickside.pim.events:product.purged"])
+        end)
+
+        test.it("returns a typed conflict for a stale edit at the append", function()
+            local h = fixture.catalog()
+            fixture.boot(h)
+            local product = assert(steps.get(h, "RDG-moss-40")).product
+            local paused, winner, err = across_append(h, weigh(product.sku, product.version, 2), weigh(product.sku, product.version, 3))
+            test.is_nil(err)
+            test.eq(winner.outcomes[1].version, product.version + 1)
+            test.is_nil(paused.out)
+            local conflict = assert(paused.err)
+            test.eq(conflict:kind(), errors.CONFLICT)
+            test.is_false(conflict:retryable())
+            local details = conflict:details()
+            test.eq(details.code, "version_conflict")
+            test.eq(details.product_id, product.product_id)
+            test.eq(details.expected_version, product.version)
+            test.eq(details.current_version, product.version + 1)
+            test.eq(faults.append_count(h.id), 2)
+        end)
+    end)
+    test.describe("structural append guards", function()
+        for _, delete_first in ipairs({ false, true }) do
+            test.it("serializes a parent deletion and child creation, delete wins: " .. tostring(delete_first), function()
+                local h = fixture.catalog()
+                local parent = steps.one(h, { product = { sku = "PARENT" }, create = { family = "footwear" } })
+                local delete = apply_item({ product = { id = parent.product_id }, expect_version = parent.version, delete = true })
+                local create = apply_item({ product = { sku = "CHILD" }, create = { parent = { id = parent.product_id } },
+                    set = { { attr = "core.color", value = { ref = { "term", "colors:moss" } } } } })
+                local paused, winner, err = across_append(h, delete_first and create or delete, delete_first and delete or create)
+                test.is_nil(err)
+                test.is_true(winner.applied)
+                test.is_nil(paused.out)
+                test.eq(assert(paused.err):details().code, "catalog_contention")
+                test.is_true(paused.err:retryable())
+                test.eq(faults.append_count(h.id), 2)
+                if delete_first then
+                    test.is_nil(steps.get(h, "CHILD"))
+                else
+                    test.not_nil(assert(steps.get(h, "CHILD")).product)
+                    test.not_nil(assert(steps.get(h, "PARENT")).product)
+                end
+            end)
+        end
+
+        test.it("rejects a schema removal planned before a product occupies its family", function()
+            local h = fixture.catalog()
+            assert(h.call("apply_schema", { declaration = { families = { { code = "solo", aspects = { "core" } } } } }))
+            local schema = { "apply_schema", { declaration = { remove = { families = { "solo" } } } } }
+            local create = apply_item({ product = { sku = "OCCUPIED" }, create = { family = "solo" } })
+            local paused, winner, err = across_append(h, schema, create)
+            test.is_nil(err)
+            test.is_true(winner.applied)
+            test.is_nil(paused.out)
+            test.eq(assert(paused.err):details().code, "catalog_contention")
+            test.is_true(paused.err:retryable())
+            test.eq(faults.append_count(h.id), 2)
+            test.not_nil(assert(steps.get(h, "OCCUPIED")).product)
+        end)
+
+        test.it("keeps a draft reference safe when its term retires first", function()
+            local h = fixture.catalog()
+            fixture.boot(h)
+            local apply = apply_item({ product = { sku = "RDG" }, expect_version = steps.version(h, "RDG"),
+                set = { { attr = "core.category", value = { ref = { "term", "categories:spare" } } } } })
+            assert(steps.one(h, { term = { vocabulary = "categories", code = "spare" } }).outcome == "created")
+            local retire = apply_item({ term = { vocabulary = "categories", code = "spare" }, retired = true })
+            local paused, winner, err = across_append(h, apply, retire)
+            test.is_nil(err)
+            test.is_true(winner.applied)
+            test.is_nil(paused.out)
+            test.eq(assert(paused.err):details().code, "catalog_contention")
+            test.eq(faults.append_count(h.id), 2)
+        end)
+    end)
+
     test.describe("conflicting commands", function()
         test.it("creates a sku once when two commands race", function()
             local h = fixture.catalog()
-            local out = outcomes(together(h, { apply_item({ product = { sku = "RACE" }, create = {} }), apply_item({ product = { sku = "RACE" }, create = {} }) }))
-            test.eq(table.concat(out, ","), "conflict,created")
+            local create = apply_item({ product = { sku = "RACE" }, create = {} })
+            claim(h, create, create, "created")
             test.eq(assert(steps.get(h, "RACE")).product.version, 1)
         end)
 
-        test.it("lets one of two edits at one version win", function()
+        test.it("lets one of two unique edits at one version win", function()
             local h = fixture.catalog()
             fixture.boot(h)
             local v = steps.version(h, "RDG-moss-40")
-            local out = outcomes(together(h, {
+            claim(h,
                 apply_item({ product = { sku = "RDG-moss-40" }, expect_version = v, set = { { attr = "core.gtin", value = "race-a" } } }),
-                apply_item({ product = { sku = "RDG-moss-40" }, expect_version = v, set = { { attr = "core.gtin", value = "race-b" } } }) }))
-            test.eq(table.concat(out, ","), "conflict,updated")
+                apply_item({ product = { sku = "RDG-moss-40" }, expect_version = v, set = { { attr = "core.gtin", value = "race-b" } } }),
+                "updated")
             test.eq(steps.version(h, "RDG-moss-40"), v + 1)
         end)
 
         test.it("gives a unique value to one of two claimants", function()
             local h = fixture.catalog()
             fixture.boot(h)
-            local out = outcomes(together(h, {
+            claim(h,
                 apply_item({ product = { sku = "RDG-moss-40" }, expect_version = "any", set = { { attr = "core.gtin", value = "only-one" } } }),
-                apply_item({ product = { sku = "RDG-moss-41" }, expect_version = "any", set = { { attr = "core.gtin", value = "only-one" } } }) }))
-            test.eq(table.concat(out, ","), "conflict,updated")
+                apply_item({ product = { sku = "RDG-moss-41" }, expect_version = "any", set = { { attr = "core.gtin", value = "only-one" } } }),
+                "updated")
             test.eq(#h.call("query", { where = { field = "core.gtin", op = "eq", value = "only-one" } }).items, 1)
         end)
 
@@ -85,7 +296,9 @@ local function define()
             local function child(sku: string): { unknown }
                 return apply_item({ product = { sku = sku }, create = { parent = { sku = "RDG-moss" } }, set = { { attr = "core.size", value = 88 } } })
             end
-            test.eq(table.concat(outcomes(together(h, { child("A88"), child("B88") })), ","), "conflict,created")
+            claim(h, child("A88"), child("B88"), "created")
+            test.not_nil(assert(steps.get(h, "B88")).product)
+            test.is_nil(steps.get(h, "A88"))
         end)
 
         test.it("applies an idempotent command once when its key races itself", function()
@@ -111,14 +324,14 @@ local function define()
             local function suggestion(value: string): Map
                 return { items = { { product = { sku = "RDG" }, set = { { attr = "core.care", value = value } } } } }
             end
-            local submissions = together(h, { { "propose", suggestion("First") }, { "propose", suggestion("Second") } })
-            local admitted, limited = 0, 0
-            for _, submission in ipairs(submissions) do
-                if submission.out then admitted = admitted + 1 end
-                if submission.err and submission.err:details().code == "proposal_limit" then limited = limited + 1 end
-            end
-            test.eq(admitted, 1)
-            test.eq(limited, 1)
+            local loser, winner, err = across_append(h, { "propose", suggestion("First") }, { "propose", suggestion("Second") })
+            test.is_nil(err)
+            test.eq(winner.status, "pending")
+            contention(loser)
+            test.eq(faults.append_count(h.id), 2)
+            local denied, limit = h.call("propose", suggestion("First"))
+            test.is_nil(denied)
+            test.eq(assert(limit):details().code, "proposal_limit")
             test.eq(#assert(h.call("list_proposals", {})).proposals, 1)
         end)
 
@@ -137,14 +350,55 @@ local function define()
         end)
 
         test.it("settles an accept racing a reject on one decision", function()
-            local h = fixture.catalog()
-            fixture.boot(h)
-            local p = h.call("propose", { items = { { product = { sku = "RDG" }, set = { { attr = "core.care", value = "Either" } } } } })
-            together(h, { { "decide", { proposal_id = p.proposal_id, decision = "accept" } }, { "decide", { proposal_id = p.proposal_id, decision = "reject" } } })
-            local stored = h.call("list_proposals", { limit = 10 }).proposals[1]
-            local care = assert(steps.get(h, "RDG")).values["core.care"].value
-            if stored.status == "accepted" then test.eq(care, "Either") else test.eq(stored.status, "rejected"); test.is_false(care == "Either") end
+            for _, action in ipairs({ "accept", "reject" }) do
+                local h = fixture.catalog()
+                fixture.boot(h)
+                local p = assert(h.call("propose", { items = {
+                    { product = { sku = "RDG" }, set = { { attr = "core.care", value = "Either" } } },
+                } }))
+                local other = action == "accept" and "reject" or "accept"
+                local loser, winner, err = across_append(h, { "decide", { proposal_id = p.proposal_id, decision = other } },
+                    { "decide", { proposal_id = p.proposal_id, decision = action } })
+                test.is_nil(err)
+                local stored = h.call("list_proposals", { limit = 10 }).proposals[1]
+                local care = assert(steps.get(h, "RDG")).values["core.care"].value
+                test.eq(faults.append_count(h.id), 2)
+                test.eq(stored.status, winner.status)
+                if action == "accept" then
+                    test.eq(stored.status, "accepted")
+                    test.eq(care, "Either")
+                    test.eq(assert(loser.err):details().code, "proposal_decided")
+                else
+                    test.eq(stored.status, "rejected")
+                    test.is_false(care == "Either")
+                    test.eq(loser.out.status, "rejected")
+                end
+            end
         end)
+
+        test.it("records the winning position of a 500-item proposal", function()
+            local h = fixture.catalog({ bare = true })
+            local creates, items = {}, {}
+            for i = 1, 500 do
+                local product = { sku = "PROPOSAL-" .. i }
+                creates[i] = { product = product, create = {} }
+                items[i] = { product = product, expect_version = 1, status = "draft" }
+            end
+            test.is_true(assert(h.call("apply", { items = creates })).applied)
+            faults.track_appends(h.id)
+            local proposal = assert(h.call("propose", { items = items }))
+            local decision = assert(h.call("decide", { proposal_id = proposal.proposal_id, decision = "accept" }))
+            test.eq(decision.status, "accepted")
+            test.eq(#decision.result.outcomes, 500)
+            test.eq(faults.append_count(h.id), 2)
+            test.eq(decision.result.as_of, decision.result.seq + 1)
+            local last = assert(steps.get(h, "PROPOSAL-500")).product
+            test.eq(last.status, "draft")
+            test.eq(last.version, 2)
+            local catalog = assert(h.call("get_catalog", {}))
+            test.eq(catalog.last_event_seq, decision.result.as_of)
+        end)
+
     end)
 
     test.describe("schema changes under race", function()
@@ -167,10 +421,17 @@ local function define()
             test.eq(h.call("get_schema", {}).schema_generation, 2)
         end)
 
-        test.it("applies both of two unguarded schema changes", function()
+        test.it("reports a stale schema plan when neither caller pins a generation", function()
             local h = fixture.catalog()
-            local results = together(h, { { "apply_schema", { declaration = { vocabularies = { { code = "one" } } } } }, { "apply_schema", { declaration = { vocabularies = { { code = "two" } } } } } })
-            for _, r in ipairs(results) do test.is_nil(r.err) end
+            local first = { declaration = { vocabularies = { { code = "one" } } } }
+            local second = { declaration = { vocabularies = { { code = "two" } } } }
+            local loser, winner, err = across_append(h, { "apply_schema", first }, { "apply_schema", second })
+            test.is_nil(err)
+            test.eq(winner.generation, 2)
+            test.is_nil(loser.out)
+            test.eq(assert(loser.err):details().code, "schema_generation_conflict")
+            test.eq(faults.append_count(h.id), 2)
+            test.eq(assert(h.call("apply_schema", first)).generation, 3)
             local schema = h.call("get_schema", {})
             test.eq(schema.schema_generation, 3)
             test.not_nil(schema.vocabularies.one)
@@ -183,7 +444,7 @@ local function define()
             local calls: { { unknown } } = { { "apply_schema", { declaration = { aspects = { { namespace = "core", attributes = {
                 { code = "care", type = "kickside.pim.types:text", default = "Clean with a damp cloth.", index = "key" } } } } } } } }
             for n = 1, 6 do calls[#calls + 1] = apply_item({ product = { sku = "DURING-" .. n }, create = {}, set = { { attr = "core.care", value = "kept-" .. n } } }) end
-            for _, r in ipairs(together(h, calls)) do test.is_nil(r.err) end
+            concurrent_creates(h, calls)
             steps.rebuilt(h)
             test.eq(#h.call("query", { family = "generic", limit = 50 }).items, 6)
             test.eq(#h.call("query", { where = { field = "core.care", op = "eq", value = "kept-3" } }).items, 1)
@@ -201,7 +462,7 @@ local function define()
                 for n = 1, 5 do items[n] = { product = { sku = "B" .. w .. "-" .. n }, create = {} } end
                 calls[w] = { "apply", { items = items } }
             end
-            for _, r in ipairs(together(h, calls)) do test.is_nil(r.err) end
+            concurrent_creates(h, calls)
             steps.rebuilt(h)
             local db = assert(database.open())
             local c = assert(database.catalog(db, h.id))

@@ -7,6 +7,7 @@ local json = require("json")
 local uuid = require("uuid")
 local sql = require("sql")
 local jobs = require("jobs")
+local faults = require("faults")
 
 type Map = { [string]: unknown }
 
@@ -77,6 +78,34 @@ local function define()
                 test.eq(term.labels.en, "Term " .. n)
             end
             test.eq(n, #lines)
+        end)
+
+        test.it("appends a full 200-product import page once", function()
+            local target = fixture.catalog({ bare = true })
+            local policy = { import_rows = 200 }
+            assert(target.call("apply_schema", { declaration = { policy = policy } }))
+            local path = "full-page-" .. target.id
+            local storage = assert(fs.get("app:exports"))
+            assert(storage:mkdir(path))
+            assert(storage:mkdir(path .. "/data"))
+            assert(storage:writefile(path .. "/data/schema.json", assert(json.encode({ policy = policy }))))
+            assert(storage:writefile(path .. "/data/terms.jsonl", ""))
+            local lines, ids = {}, {}
+            for i = 1, 200 do
+                ids[i] = uuid.v4()
+                lines[i] = assert(json.encode({ product_id = ids[i], sku = "PAGE-" .. i, family = "generic",
+                    level = 0, status = "active", values = {}, refs = {} }))
+            end
+            assert(storage:writefile(path .. "/data/products-000001.jsonl", table.concat(lines, "\n")))
+            faults.track_appends(target.id)
+            local result = assert(target.call("portable", {
+                method = "import_into", args = { storage_id = "app:exports", path = path },
+            }))
+            test.is_true(result.success, json.encode(result))
+            test.eq(faults.append_count(target.id), 1)
+            local mapped = result.id_map.rows.pim_product
+            for i, id in ipairs(ids) do test.not_nil(mapped[id], "product " .. i) end
+            test.eq(assert(target.call("get_catalog", {})).product_count, 200)
         end)
 
         test.it("replays a completed import with the same rows and without a worker",function()

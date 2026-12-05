@@ -24,7 +24,6 @@ local M = {}
 
 local EV = consts.EVENTS
 
--- Preparation belongs to one command and survives head conflicts in its generation.
 -- enforce runs the family's write-enforced checks owned at the candidate's
 -- level over its state as the item would leave it, as the caller; a finding
 -- rejects the item before the command's state changes. Restore never comes
@@ -37,6 +36,7 @@ local function enforce(st: command_types.State, candidate: types.Product, previo
         if c.enforce and c.level == candidate.level then any = true end
     end
     if not any then return nil, nil end
+    st.subjects.plugins = st.catalog.plugins_version
     local lineage, err = item_state.lineage(st, candidate)
     if err or not lineage then return nil, err end
     local findings, check_err = evaluate.enforced(st.compiled, candidate, lineage, check_runner.run, st.deadline_ns, previous_status)
@@ -69,6 +69,7 @@ local function live_event(st: command_types.State, p: types.Product, kind: strin
     seq: integer?, outcome: types.Outcome): (types.Event?, types.Outcome?, error?)
     if p.is_item == 1 and (not st.proposal or st.proposal_id) then
         if evaluate.has_interactive(st.compiled.families[p.family]) then
+            st.subjects.plugins = st.catalog.plugins_version
             local lineage, err = item_state.lineage(st, p)
             if err or not lineage then return nil, nil, err end
             local check_stamp, check_err = checks.interactive(st.catalog, p, lineage, st.deadline_ns)
@@ -224,6 +225,7 @@ local function plan_edit(st: command_types.State, item: types.ApplyItem, p: type
     if eerr then return nil, nil, eerr end
     if rejected then return nil, rejected, nil end
     if key ~= p.axis_key then item_state.take_axis(st, p, p.parent_id, key) end
+    if key ~= p.axis_key or next(built.unique) ~= nil or #built.released > 0 then st.head_guard = true end
     local previous_status = p.status
     p.document = built.document
     p.version = p.version + 1
@@ -399,7 +401,10 @@ function M.plan(db: persist_types.Executor, catalog: types.CatalogState, request
             local candidate = item_state.fork(st)
             local list: { types.Event }?
             list, outcome, err = terms.plan_merge(candidate, item, plan_edit)
-            if outcome and outcome.outcome == "updated" then st = candidate end
+            if outcome and outcome.outcome == "updated" then
+                st = candidate
+                st.head_guard = true
+            end
             for _, e in ipairs(list or {}) do events[#events + 1] = e end
         elseif item.term then
             event, outcome, err = terms.plan_term(st, item)
@@ -433,10 +438,16 @@ function M.plan(db: persist_types.Executor, catalog: types.CatalogState, request
         local result: types.Outcome = outcome
         result.index = index
         outcomes[index] = result
-        if event then events[#events + 1] = event end
+        if event then
+            events[#events + 1] = event
+            if event.type == EV.PRODUCT_CREATED or event.type == EV.PRODUCT_RESTORED
+                or event.type == EV.PRODUCT_DELETED or event.type == EV.PRODUCT_MOVED or item.move then
+                st.head_guard = true
+            end
+        end
         if result.outcome ~= "created" and result.outcome ~= "updated" and result.outcome ~= "unchanged" then ok = false end
     end
-    return { outcomes = outcomes, events = events, ok = ok }, nil
+    return { outcomes = outcomes, events = events, ok = ok, subjects = st.subjects, head_guard = st.head_guard }, nil
 end
 
 return M

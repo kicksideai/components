@@ -46,8 +46,11 @@ local function prepare(db: persist_types.Executor, catalog: types.CatalogState, 
     local planned, plan_err = releases.release(db, catalog, { items = items }, deadline_ns)
     if plan_err or not planned then return nil, plan_err end
     for _, event in ipairs(planned.events) do event.trace_context = task.trace_context end
+    local subjects = planned.subjects or {}
+    for id, version in pairs(lineage) do subjects["p:" .. id] = version end
+    subjects["p:" .. model.product_id] = model.version
     return { prior = prior, last = products[#products].product_id, plan = {
-        result = { outcomes = planned.outcomes, applied = #planned.events > 0 }, events = planned.events } }, nil
+        result = { outcomes = planned.outcomes, applied = #planned.events > 0 }, events = planned.events, subjects = subjects } }, nil
 end
 
 function M.batch(input: jobs_types.ReleaseModelBatchInput): (types.JobBatchResult?, error?)
@@ -57,11 +60,9 @@ function M.batch(input: jobs_types.ReleaseModelBatchInput): (types.JobBatchResul
     if derr or not deadline then return nil, derr end
     local page: Page?
     local out, err = writer.run_batch(input.catalog_id, nil, nil, nil,
-        function(_db: persist_types.Executor, _catalog: types.CatalogState, _head: integer, _settings: types.Policy,
+        function(db: persist_types.Executor, catalog: types.CatalogState, _head: integer, _settings: types.Policy,
             deadline_ns: integer): (types.Plan?, error?)
-            local planned, _, page_err = database.with_snapshot(input.catalog_id, function(tx: persist_types.Executor, catalog: types.CatalogState)
-                return prepare(tx, catalog, input.request_id, deadline_ns)
-            end)
+            local planned, page_err = prepare(db, catalog, input.request_id, deadline_ns)
             page = planned
             return planned and planned.plan, page_err
         end, deadline)

@@ -34,7 +34,8 @@ function M.withdraw(tx: persist_types.Executor, catalog_id: string, event: types
     local channels: { [string]: boolean } = {}
     for _, id in ipairs(event.body.channels or {}) do channels[id] = true end
     local _, err = release_repo.unpublish_where(tx, catalog_id, "product_id", event.body.product_id, channels, event.seq)
-    return err
+    if err then return err end
+    return product_repo.advance_publication(tx, catalog_id, event.body.product_id)
 end
 
 function M.request_model_release(tx: persist_types.Transaction, dialect: string, catalog_id: string, event: types.ModelReleaseEvent,
@@ -49,7 +50,7 @@ function M.request_model_release(tx: persist_types.Transaction, dialect: string,
     if not job_id then return nil, failure.corrupt("release enqueue returns no job id") end
     local _, insert_err = release_job_repo.insert(tx, catalog_id, body, job_id, trace)
     if insert_err then return nil, insert_err end
-    return job_id, nil
+    return job_id, product_repo.advance_publication(tx, catalog_id, body.product_id, true)
 end
 
 return M

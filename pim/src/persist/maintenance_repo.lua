@@ -248,10 +248,31 @@ local function delete_page(tx: persist_types.Executor, name: string, keys: strin
     return { removed = n, more = n == limit }, nil
 end
 
+function M.expired_proposals(tx: persist_types.Executor, catalog_id: string, cutoff: string, limit: integer): ({ string }?, error?)
+    local rows, err = tx:query([[SELECT proposal_id FROM kickside_pim_proposal
+        WHERE catalog_id = $1 AND created_at < $2 ORDER BY created_at, proposal_id LIMIT $3]], { catalog_id, cutoff, limit })
+    if err then return nil, failure.coded(err, "internal") end
+    local ids: { string } = {}
+    for _, row in ipairs(rows or {}) do ids[#ids + 1] = row.proposal_id :: string end
+    return ids, nil
+end
+
+function M.prune_proposals(tx: persist_types.Executor, catalog_id: string, cutoff: string, ids: { string }): (integer?, error?)
+    local params: persist_types.SqlParams = { catalog_id, cutoff }
+    local marks: { string } = {}
+    for _, id in ipairs(ids) do
+        params[#params + 1] = id
+        marks[#marks + 1] = "$" .. #params
+    end
+    local result, err = tx:execute("DELETE FROM kickside_pim_proposal WHERE catalog_id = $1 AND created_at < $2 AND proposal_id IN ("
+        .. table.concat(marks, ", ") .. ")", params)
+    if err then return nil, failure.coded(err, "internal") end
+    return result and result.rows_affected or 0, nil
+end
+
 local RETENTION_CLASSES: { [string]: { table: string, keys: string, where: string } } = {
     release_job = { table = "kickside_pim_release_job", keys = "completed_at, request_id", where = "status = 'done' AND completed_at < $2" },
     release_abandoned = { table = "kickside_pim_release_job", keys = "created_at, request_id", where = "status IN ('failed', 'cancelled', 'stale') AND created_at < $2" },
-    proposal = { table = "kickside_pim_proposal", keys = "created_at, proposal_id", where = "created_at < $2" },
     import_map = { table = "kickside_pim_import_map", keys = "old_id",
         where = "EXISTS (SELECT 1 FROM kickside_pim_import_work w WHERE w.catalog_id = $1 AND w.done = 1 AND w.completed_at < $2)" },
     import_work = { table = "kickside_pim_import_work", keys = "catalog_id",

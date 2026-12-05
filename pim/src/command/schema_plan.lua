@@ -182,7 +182,8 @@ local function plan_schema(db: persist_types.Executor, catalog: types.CatalogSta
     local refused: { types.SchemaChange } = {}
     for _, c in ipairs(changes) do if c.class == "refused" then refused[#refused + 1] = c end end
     local plan: command_types.SchemaPlan = { generation = generation + 1,
-        class = #refused > 0 and "refused" or changes_of.classify(prev, compiled, changes), changes = changes, refused = refused }
+        class = #refused > 0 and "refused" or changes_of.classify(prev, compiled, changes), changes = changes, refused = refused,
+        head_guard = prev ~= nil and changes_of.requires_head(prev, compiled) }
     if #refused == 0 then
         local body: types.SchemaBody = { generation = plan.generation, declaration = effective, compiled = compiled,
             class = plan.class, changes = changes, plugin_configs = next(configs) ~= nil and configs or nil }
@@ -210,7 +211,8 @@ function M.apply(db: persist_types.Executor, catalog: types.CatalogState?, catal
             changes = plan.refused :: { types.JsonObject }, migration = MIGRATION })
     end
     local result: types.SchemaResult = { generation = plan.generation, class = plan.class, changes = plan.changes }
-    return { result = result, events = plan.event and { plan.event } or {} }, nil
+    return { result = result, events = plan.event and { plan.event } or {},
+        subjects = catalog and { schema = catalog.generation } or nil, head_guard = plan.head_guard }, nil
 end
 
 return M

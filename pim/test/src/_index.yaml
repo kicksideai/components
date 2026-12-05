@@ -1258,8 +1258,10 @@ entries:
     meta: { type: test, suite: kickside_pim, timeout: 600s, comment: "Races through the head check - one winner, no lost writes, exact counts." }
     source: file://concurrency_test.lua
     method: run
-    modules: [time, channel]
+    modules: [time, channel, process]
     imports:
+      faults: app:thread_faults_lib
+      retention: app:retention_fixture
       test: wippy.test:test
       fixture: app:fixture
       steps: app:steps
@@ -1369,6 +1371,7 @@ entries:
     method: run
     modules: [json, uuid, sql, fs]
     imports:
+      faults: app:thread_faults_lib
       jobs: kickside.core.jobs:jobs
       steps: app:steps
       test: wippy.test:test

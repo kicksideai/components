@@ -19,6 +19,9 @@ local database = require("database")
 local retention = require("retention")
 local trash_fixture = require("trash_fixture")
 local time = require("time")
+local faults = require("faults")
+local channel = require("channel")
+local process = require("process")
 
 type Map = { [string]: unknown }
 
@@ -135,7 +138,7 @@ local function media_cases()
         outcome(create(h, "FIRST-REFERENCE", {media_value(asset)}), "created")
         test.eq(send_media(owner, "GET", "/uploads/" .. asset .. "/raw").body, PNG)
         local before = assert(h.call("get_catalog", {})).last_event_seq
-        local reaping = fixture.watch_thread(h, "assets", before)
+        local reaping = fixture.watch_thread(h, "assets_reap", before)
         outcome(edit(h, "FIRST-REFERENCE", {unset = {{attr = "item.packages"}}}), "updated")
         retention.drain(time.now():unix())
         local seq = reaping()
@@ -165,6 +168,68 @@ local function media_cases()
             test.is_false(event.type == "kickside.pim.events:assets.reaping")
         end
     end)
+
+    for _, reap_first in ipairs({ true, false }) do
+        test.it("commits only the winner of a planned attachment and reap, reap wins: " .. tostring(reap_first), function()
+            local owner = scoped.member()
+            local h = catalog(owner)
+            local asset = attach(h, upload(owner, "race.png", "image/png", PNG))
+            outcome(create(h, "SEED-ASSET", { media_value(asset) }), "created")
+            outcome(create(h, "ATTACH-ASSET"), "created")
+            outcome(edit(h, "SEED-ASSET", { unset = { { attr = "item.packages" } } }), "updated")
+            local version = steps.version(h, "ATTACH-ASSET")
+            local patch = { items = { { product = { sku = "ATTACH-ASSET" }, expect_version = version, set = { media_value(asset) } } } }
+            local now = time.now():unix()
+            if reap_first then
+                local wait = faults.hold(h.id, "pause_append")
+                local editing = assert(h.async("apply", patch))
+                local resume = wait()
+                retention.drain(now)
+                test.is_true(call(h, "settle", {}).done)
+                resume()
+                local done = editing:response()
+                local selected = channel.select({ done:case_receive(), time.after("10s"):case_receive() })
+                test.eq(selected.channel, done)
+                local written, err = editing:result()
+                test.is_nil(written)
+                test.eq(assert(err):details().subject, "assets_reap")
+                test.eq(err:details().code, "catalog_contention")
+                test.eq(steps.version(h, "ATTACH-ASSET"), version)
+            else
+                local topic = "pause_reap:" .. h.id
+                local listening = assert(process.listen(topic))
+                faults.arm(h.id, "pause_reap", nil, { pid = tostring(process.pid()), topic = topic })
+                local timeout = time.after("20s")
+                local cursor = nil
+                local sweep, signal
+                repeat
+                    sweep = assert(funcs.new():async("app:retention_pass", { now = now, cursor = cursor }))
+                    local done = sweep:response()
+                    signal = channel.select({ listening:case_receive(), done:case_receive(), timeout:case_receive() })
+                    if signal.channel == done then
+                        local result = assert(sweep:result()):data()
+                        assert(result.needs_continue, "retention found no pending reap")
+                        cursor = result.cursor
+                    end
+                until signal.channel == listening or signal.channel == timeout
+                process.unlisten(listening)
+                test.eq(signal.channel, listening)
+                local applied, err = h.call("apply", patch)
+                assert(process.send(signal.value, topic, true))
+                test.is_nil(err)
+                outcome(applied.outcomes[1], "updated")
+                local done = sweep:response()
+                local finished = channel.select({ done:case_receive(), time.after("10s"):case_receive() })
+                test.eq(finished.channel, done)
+                assert(sweep:result())
+                retention.drain(now)
+                test.eq(send_media(owner, "GET", "/uploads/" .. asset .. "/raw").body, PNG)
+                for _, event in ipairs(fixture.events(h)) do
+                    test.is_false(event.type == "kickside.pim.events:assets.reaping")
+                end
+            end
+        end)
+    end
 
     test.it("adopts media through the catalog cursor while other cursors of the same kind are paused", function()
         local owner = scoped.member()

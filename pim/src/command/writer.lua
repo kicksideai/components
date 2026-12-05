@@ -13,6 +13,7 @@ local plugin_lifecycle = require("plugin_lifecycle")
 local policy = require("policy")
 local receipt_repo = require("receipt_repo")
 local security = require("security")
+local sql = require("sql")
 local threads = require("threads")
 local types = require("types")
 local command_types = require("command_types")
@@ -42,14 +43,34 @@ function M.actor_id(): string
     return (security.actor() :: security.Actor):id()
 end
 
--- run executes one command through the command pipeline under the
--- head guard, giving the planner the catalog, thread head and deployment policy.
+-- Core accepts a primary subject and up to 64 additional subjects.
+function M.expect(subjects: types.SubjectVersions?, head: integer?, head_guard: boolean?,
+    required: types.SubjectVersion?): types.ThreadExpect?
+    local guards: { types.SubjectVersion } = {}
+    for subject, version in pairs(subjects or {}) do
+        if not required or subject ~= required.subject then
+            guards[#guards + 1] = { subject = subject, version = version }
+        end
+    end
+    if subjects == nil or head_guard or #guards + (required and 1 or 0) > 65 then
+        if required then return { head = head, subject = required.subject, version = required.version } end
+        return { head = head }
+    end
+    table.sort(guards, function(a, b) return a.subject < b.subject end)
+    local primary = required or table.remove(guards, 1)
+    if not primary then return nil end
+    return { subject = primary.subject, version = primary.version, also = #guards > 0 and guards or nil }
+end
+
+-- Plan against covered projection data and validate the read revisions at append.
 local function run(catalog_id: string, idempotency: types.Idempotency?, fingerprint: unknown, trace_context: types.TraceContext?,
     build: command_types.WriterBuild, deadline: types.Deadline?, source: string?, lifecycle_batch: boolean?,
     on_contention: ((error) -> error)?): (types.CommandResult?, error?)
     local base, oerr = defaults.read()
     if oerr or not base then return nil, oerr end
-    local current, rerr = database.with_db(function(db)
+    local sqlite = false
+    local current, rerr = database.with_db(function(db, dialect)
+        sqlite = dialect == sql.type.SQLITE
         return catalog_repo.get(db, catalog_id)
     end)
     if rerr then return nil, rerr end
@@ -96,16 +117,26 @@ local function run(catalog_id: string, idempotency: types.Idempotency?, fingerpr
         end,
         thread = { id = catalog_id, kind = consts.PROJECTION_KIND, source = consts.EXTERNAL_SOURCE },
         build = function(last_seq: integer, until_at: types.Deadline): (command_types.Attempt?, error?)
-            return database.with_db(function(db): (command_types.Attempt?, error?)
-                local catalog, rerr = catalog_repo.get(db, catalog_id)
-                if rerr then return nil, rerr end
-                if not catalog then return nil, failure.catalog_not_initialized() end
-                local head=math.max(catalog.applied_seq,last_seq)
-                local plan,berr=build(db,catalog,head,base,until_at.ns)
-                if berr or not plan then return nil,berr end
-                return { result = plan.result :: types.JsonObject, events = plan.events, expect = { head = head },
+            local function plan_on(db: persist_types.Executor, catalog: types.CatalogState): (command_types.Attempt?, error?)
+                local head = math.max(catalog.applied_seq, last_seq)
+                local plan, berr = build(db, catalog, head, base, until_at.ns)
+                if berr or not plan then return nil, berr end
+                return { result = plan.result :: types.JsonObject, events = plan.events,
+                    expect = M.expect(plan.subjects, head, plan.head_guard, plan.required_subject),
                     as_of = head, catalog_seq = catalog.applied_seq, receipt_after_fold = plan.receipt_after_fold }, nil
-            end)
+            end
+            if sqlite then
+                -- SQLite has one SQL connection. Let plugin and platform calls
+                -- use it between reads. A guard reads its folded revision before
+                -- any dependent rows, and Core validates them together at append.
+                return database.with_db(function(db)
+                    local catalog, read_err = database.snapshot_catalog(db, catalog_id)
+                    if read_err or not catalog then return nil, read_err end
+                    return plan_on(db, catalog)
+                end)
+            end
+            local attempt, _, snapshot_err = database.with_snapshot(catalog_id, plan_on)
+            return attempt, snapshot_err
         end,
     }, on_contention)
     if err or not out then return nil, err end
@@ -122,7 +153,7 @@ function M.run_batch(catalog_id: string, idempotency: types.Idempotency?, finger
     return run(catalog_id, idempotency, fingerprint, trace_context, build, deadline, source, lifecycle_batch, failure.retryable)
 end
 
-function M.system(catalog_id: string, events: { types.Event }, expect: types.ThreadExpect,
+function M.system(catalog_id: string, events: { types.Event }, expect: types.ThreadExpect?,
     deadline: types.Deadline?): (integer?, error?)
     if deadline then
         local access_err = M.require_access(catalog_id, component.ACCESS.WRITE)

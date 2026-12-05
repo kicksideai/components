@@ -10,6 +10,7 @@ local schema = require("schema")
 local derived_repo = require("derived_repo")
 local values = require("values")
 local links = require("links")
+local assets = require("assets")
 local type_functions = require("type_functions")
 local types = require("types")
 local references = require("references")
@@ -222,10 +223,11 @@ function M.check_refs(st: command_types.State, attr: types.Attribute, value: typ
         local ref = occurrence.value.ref
         local kind, id = ref[1], ref[2]
         if kind == "asset" and not stored then
+            st.subjects.assets_reap = st.catalog.assets_reap_version
             if not st.assets then
                 local ids, ierr = requested_links(st, kind)
                 if ierr or not ids then return nil, ierr end
-                local found, ferr = links.describe(kind, st.catalog_id, ids)
+                local found, ferr = assets.describe(st.catalog_id, ids, st.db)
                 if ferr or not found then return nil, ferr end
                 st.assets = found
             end
@@ -260,6 +262,7 @@ function M.check_refs(st: command_types.State, attr: types.Attribute, value: typ
                 end
             end
         elseif kind == "term" then
+            st.subjects.terms = st.catalog.terms_version
             local vocabulary, code = id:match("^([^:]+):(.+)$")
             if not vocabulary or not code or vocabulary ~= occurrence.vocabulary then return domain_items.fail("invalid",
                 attr.code .. ": term from the wrong vocabulary"), nil end

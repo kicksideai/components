@@ -33,7 +33,7 @@ end
 
 local function define()
     test.describe("permanent product subject retirement", function()
-        test.it("retires bounded product and release pages and preserves live and reusable term subjects", function()
+        test.it("retires bounded product and release pages and preserves live and the catalog term revision", function()
             local h = fixture.catalog()
             assert(h.call("apply_schema", { declaration = {
                 policy = { trash_days = 1, tombstone_days = 1 },
@@ -54,7 +54,8 @@ local function define()
             local term = { vocabulary = "colors", code = "clay" }
             assert(h.call("apply", { items = { { term = term, retired = true } } }))
             local subject = subject_reader(h)
-            local reusable = subject("t:colors:clay")
+            local reusable = subject("terms")
+            test.is_true(reusable > 0)
             local keeper = release[41].product.id
             test.is_true(subject("r:" .. keeper) > 0, "the keeper has a release subject")
             local purged_at = time.now():unix() + 2 * DAY
@@ -84,10 +85,10 @@ local function define()
             end
             test.eq(subject("p:" .. keeper), 1)
             test.is_true(subject("r:" .. keeper) > 0, "the keeper has a release subject")
-            test.eq(subject("t:colors:clay"), reusable)
+            test.eq(subject("terms"), reusable)
             local reused = assert(h.call("apply", { items = { { term = term, labels = { en = "Reused" }, retired = false } } }))
             test.eq(reused.outcomes[1].outcome, "updated")
-            test.eq(subject("t:colors:clay"), reusable + 1)
+            test.eq(subject("terms"), reusable + 1)
         end)
 
         test.it("retires the release producer after the model tombstone expires", function()

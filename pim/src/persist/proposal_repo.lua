@@ -49,11 +49,14 @@ local function decode(r: persist_types.Row): (types.Proposal?, error?)
         decided_by = narrow.text(r.decided_by), decided_at = narrow.text(r.decided_at) } , nil
 end
 
-function M.get(db: persist_types.Executor, catalog_id: string, proposal_id: string): (types.Proposal?, error?)
+function M.get(db: persist_types.Executor, catalog_id: string, proposal_id: string): (types.Proposal?, integer?, error?)
     local rows, err = db:query("SELECT * FROM kickside_pim_proposal WHERE catalog_id = $1 AND proposal_id = $2", { catalog_id, proposal_id })
-    if err then return nil, failure.coded(errors.wrap(err, "proposal read failed"), "internal") end
-    if not rows or not rows[1] then return nil, nil end
-    return decode(rows[1])
+    if err then return nil, nil, failure.coded(errors.wrap(err, "proposal read failed"), "internal") end
+    if not rows or not rows[1] then return nil, nil, nil end
+    local proposal, decode_err = decode(rows[1])
+    if decode_err or not proposal then return nil, nil, decode_err end
+    local version, version_err = codec.need_int(rows[1], "version")
+    return proposal, version, version_err
 end
 
 function M.list(db: persist_types.Executor, catalog_id: string, status: string?, limit: integer, after: types.ProposalCursor?): ({ types.Proposal }?, error?)
@@ -82,8 +85,18 @@ end
 
 -- A proposal can expire between command planning and folding its decision.
 -- The fact is still retained by the thread. Only its inbox row has expired.
-function M.decide(db: persist_types.Executor, catalog_id: string, body: types.ProposalDecidedBody): (boolean?, error?)
-    local _, err = db:execute([[UPDATE kickside_pim_proposal SET status = $1, result = $2, decided_by = $3, decided_at = $4
+function M.decide(db: persist_types.Executor, catalog_id: string, body: types.ProposalDecidedBody, seq: integer): (boolean?, error?)
+    local result = body.result
+    if result then
+        result.as_of = seq
+        if result.applied then
+            for _, outcome in ipairs(result.outcomes) do
+                if outcome.outcome == "updated" then result.seq = seq - 1; break end
+            end
+        end
+    end
+    local _, err = db:execute([[UPDATE kickside_pim_proposal SET status = $1, result = $2, decided_by = $3, decided_at = $4,
+        version = version + 1
         WHERE catalog_id = $5 AND proposal_id = $6]],
         { body.status, body.result and values.canonical(body.result) or sql.NULL,
             body.actor :: string, body.at :: string, catalog_id, body.proposal_id })

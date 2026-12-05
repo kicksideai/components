@@ -43,19 +43,26 @@ end
 local function define()
     test.describe("type functions", function()
         for _, changed in ipairs({ false, true }) do
-            test.it(changed and "prepares again against the winning schema after a generation conflict" or "keeps preparation after a head conflict in the same generation", function()
+            test.it(changed and "prepares against the winning schema when the caller resubmits" or "prepares once and reports head contention to the caller", function()
                 local h = coded(4)
                 reset_calls()
                 local declaration = changed and { aspects = { { namespace = "ids", attributes = {
                     { code = "code", type = CODE, index = "key", config = { length = 3 } },
                 } } } } or nil
                 faults.arm(h.id, "conflict", declaration)
-                local out, err = h.call("apply", { items = {
+                local request = { items = {
                     { product = { sku = "CONFLICTED" }, create = {}, set = { { attr = "ids.code", value = "abcd" } } },
-                } })
+                } }
+                local failed, conflict = h.call("apply", request)
+                test.is_nil(failed)
+                test.eq(assert(conflict):details().code, "catalog_contention")
+                test.is_true(conflict:retryable())
+                test.eq(#calls("normalize"), 1)
+                test.eq(#calls("validate"), 1)
+                local out, err = h.call("apply", request)
                 test.is_nil(err, tostring(err))
-                test.eq(#calls("normalize"), changed and 2 or 1)
-                test.eq(#calls("validate"), changed and 2 or 1)
+                test.eq(#calls("normalize"), 2)
+                test.eq(#calls("validate"), 2)
                 test.eq(out.outcomes[1].outcome, changed and "invalid" or "created")
                 local stored, read_err = steps.get(h, "CONFLICTED")
                 if changed then

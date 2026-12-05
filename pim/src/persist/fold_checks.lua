@@ -28,7 +28,8 @@ function M.apply(tx: persist_types.Executor, catalog: types.CatalogState, body: 
     if body.generation ~= catalog.generation then return false, nil end
     local item, err = product_repo.load(tx, catalog.catalog_id, cache, body.product_id)
     if err then return nil, err end
-    if not item or item.version ~= body.version or item.is_item ~= 1 or item.state ~= "live" then return false, nil end
+    if not item or item.version ~= body.version or item.is_item ~= 1 or item.state ~= "live"
+        or item.check_due_seq ~= body.check_due_seq then return false, nil end
     local stored, write_err = product_repo.set_checks(tx, catalog.catalog_id, item.product_id, body.version, body.generation, body.findings)
     if write_err or not stored then return nil, write_err end
     item.checks, item.check_due_seq = { generation = body.generation, findings = body.findings }, nil
