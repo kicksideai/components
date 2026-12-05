@@ -43,14 +43,13 @@ entries:
     base_path: kickside-work-kanban
     entry_point: index.js
     icon: tabler:layout-kanban
-    props: &page_props
+    props:
       type: object
       properties:
         route:
           type: string
           default: ''
           description: Shell path below /work-kanban, including a board ID, optional tab and optional issue ID.
-  props: *page_props
 - name: nav
   kind: registry.entry
   access: kickside.work.kanban:page

@@ -1,5 +1,7 @@
 {
   "name": "@kickside/work-kanban",
+  "title": "Work Kanban",
+  "files": ["../static"],
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -7,6 +9,7 @@
   "wippy": {
     "tagName": "kickside-work-kanban",
     "type": "component",
+    "scripts": { "build": "build" },
     "props": {
       "type": "object",
       "properties": {
@@ -46,7 +49,8 @@
   },
   "scripts": {
     "build": "vite build --outDir ../static --emptyOutDir",
-    "typecheck": "vue-tsc --noEmit",
+    "dev": "vite build --watch --outDir ../static --emptyOutDir",
+    "type-check": "vue-tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {

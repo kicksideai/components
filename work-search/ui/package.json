@@ -59,6 +59,7 @@
   },
   "scripts": {
     "build": "vite build --outDir ../static --emptyOutDir",
+    "dev": "vite build --watch --outDir ../static --emptyOutDir",
     "type-check": "vue-tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
     "test": "vitest run"
   },

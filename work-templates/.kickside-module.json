@@ -1,0 +1,13 @@
+{
+  "templateVersion": 1,
+  "initialized": true,
+  "identity": {
+    "organization": "kickside",
+    "module": "work-templates",
+    "namespace": "kickside.work.templates",
+    "tag": "kickside-work-templates",
+    "route": "work-templates",
+    "title": "Work Templates",
+    "githubOwner": "kicksideai"
+  }
+}

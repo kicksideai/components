@@ -19,7 +19,11 @@ const owned = new Map(entries.map(entry => [entry.id, entry]))
 const manifest = parse(read('wippy.yaml'))
 assert.equal(manifest.module, 'work-search')
 assert.deepEqual(manifest.embed, ['kickside.work.search:ui_fs'])
-for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'build-inputs/**', 'ui/node_modules/**', 'static/*.map']) assert(manifest.exclude.includes(pattern), pattern)
+for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'ui/build-inputs/**', 'ui/node_modules/**', 'static/*.map']) assert(manifest.exclude.includes(pattern), pattern)
+
+const uiServer = owned.get('kickside.work.search:ui_server')
+assert.equal(uiServer.meta.value_kind, 'http.service')
+assert.equal(uiServer.default, 'app:gateway', 'Existing installs can omit the UI server parameter')
 
 const views = entries.filter(entry => entry.meta?.type === 'view.component')
 assert.deepEqual(views.map(entry => entry.id), ['kickside.work.search:search_panel'])
@@ -31,12 +35,12 @@ const implementation = bundle.match(/\bimport\(["']\.\/(mount-[^"']+\.js)["']\)/
 assert(implementation && existsSync(resolve(root, 'static', implementation)), 'lazy Search implementation')
 assert(!bundle.split('\n').some(line => line.startsWith('import ') && line.includes(implementation)), 'Search implementation is deferred')
 assert.equal(owned.get('kickside.work.search:ui_static').path, '/' + panel.meta.base_path)
-assert.deepEqual(Object.keys(panel.props.properties).sort(), ['board-id', 'can-write', 'sequence'])
-assert.deepEqual(Object.keys(panel.events).sort(), ['error', 'issue-open'])
+assert.deepEqual(Object.keys(panel.meta.props.properties).sort(), ['board-id', 'can-write', 'sequence'])
+assert.deepEqual(Object.keys(panel.meta.events).sort(), ['error', 'issue-open'])
 
 const ui = JSON.parse(read('ui/package.json'))
 assert.equal(ui.wippy.tagName, panel.meta.tag_name)
-assert.deepEqual(ui.wippy.props.properties, panel.props.properties)
+assert.deepEqual(ui.wippy.props.properties, panel.meta.props.properties)
 
 // The plugin's describe names the same element for Work's board panel slot.
 const describe = read('src/binding/plugin.lua')

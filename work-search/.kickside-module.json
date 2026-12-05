@@ -1,0 +1,13 @@
+{
+  "templateVersion": 1,
+  "initialized": true,
+  "identity": {
+    "organization": "kickside",
+    "module": "work-search",
+    "namespace": "kickside.work.search",
+    "tag": "kickside-work-search-panel",
+    "route": "work-search",
+    "title": "Work Search",
+    "githubOwner": "kicksideai"
+  }
+}

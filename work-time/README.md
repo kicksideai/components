@@ -32,11 +32,9 @@ the optional, indexed and tracked `time_original_minutes` and
 fields. Work owns their edits and versions. Resolve the removal of a type with
 saved estimates through Work's schema review.
 
-| Setting | Default | Effect |
-| --- | --- | --- |
-| `item_types` | `[]` | Existing item type IDs that accept worklogs and estimates. |
-| `rounding_minutes` | `1` | Round new durations to the nearest 1, 5, 15 or 30 minutes, with ties up and a minimum of one increment. |
-| `entry_visibility` | `all` | With `self`, readers see their own entries in timesheets and CSV. Board administrators can also see others' entries. Any item reader can see its totals, badges and filters. |
+- `item_types` defaults to `[]`. List the existing item type IDs that accept worklogs and estimates.
+- `rounding_minutes` defaults to `1`. Choose 1, 5, 15 or 30 minutes. Durations round to the nearest increment, with ties rounding up and a minimum of one increment.
+- `entry_visibility` defaults to `all`. With `self`, readers see their own entries in timesheets and CSV. Board administrators can also see others' entries. Any item reader can see totals, badges and filters.
 
 Time's storage is keyed by the exact Work attachment ID. The direct totals
 hold only time logged on the item. The daily table groups minutes and entry
@@ -68,3 +66,6 @@ check the same board and attachment permissions as HTTP.
 
 The cross-plugin provider policies (`sprint_reference_providers`, `estimate_fields_providers`) stay declared when the other plugin is not installed, because the runtime rejects a missing provider group before the caller can handle its absence.
 Work Time returns sprint reference authorization errors from worklog writes and sprint reports.
+
+Run `make setup` to install the locked Hub dependencies and `make lockrefresh`
+to resolve new versions. The harness loads sibling modules from source.
