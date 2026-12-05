@@ -5,7 +5,7 @@ A driver translates one rendered Mail message into a provider request. It owns i
 
 ## Build the package
 
-Start with this complete Example Relay package. Copy it into a new module, replace the package and registry namespace throughout, and adapt the transport to the provider API. The sample's default host is a reserved domain. The Mail harness installs the example and uses its `api_base_url` requirement to point it at a loopback HTTPS fixture.
+Create your driver from the [KickSide module template](https://github.com/kicksideai/module), including its Makefile and standalone SQLite and PostgreSQL harness. Use [Example Relay](https://github.com/kicksideai/components/tree/main/mail/test/driver-example) as a working reference for the driver declarations and transport. The Mail harness installs the example and directs its `api_base_url` at a loopback HTTPS fixture. The default URL uses a reserved domain.
 
 - [wippy.yaml](https://github.com/kicksideai/components/blob/main/mail/test/driver-example/wippy.yaml) — Plugin manifest and publication exclusions
 - [src/_index.yaml](https://github.com/kicksideai/components/blob/main/mail/test/driver-example/src/_index.yaml) — Module definition, Mail and Settings dependencies, endpoint requirement, and transport binding
