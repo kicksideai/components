@@ -230,6 +230,30 @@ local function define()
             test.is_true(matched.cursor.seq > active.cursor.seq)
         end)
 
+        test.it("matches after the first Core wait slice as a catalog reader", function()
+            local owner, reader = scoped.member(), scoped.member()
+            local h = scoped.catalog(owner)
+            fixture.boot(h)
+            assert(h.call("grant", { subject_id = reader.id, mask = 1 }))
+            local client = funcs.new():with_actor(reader.actor):with_scope(reader.scope)
+            local arrival = faults.hold(h.id, "pause_await")
+            local pending = assert(client:async(target("wait_for_product"), {
+                input = { product = { sku = "RDG-moss-40" }, predicate = { status = "draft" } },
+                config = { catalog_id = h.id, timeout_ms = 60000 },
+            }))
+            arrival()()
+            time.sleep("31s")
+            assert(h.call("apply", { items = {
+                { product = { sku = "RDG-moss-40" }, expect_version = "any", status = "draft" },
+            } }))
+            assert(pending:response():receive())
+            local response, err = pending:result()
+            local result = assert(response, tostring(err)):data()
+            test.eq(result.status, "matched")
+            test.eq(result.product.sku, "RDG-moss-40")
+            test.eq(result.product.status, "draft")
+        end)
+
         test.it("re-observes a reset projection and matches a later write", function()
             local h = fixture.catalog()
             fixture.boot(h)
