@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 
 const root = new URL('../', import.meta.url)
@@ -34,6 +34,12 @@ test('the built portable component agrees with the registry entry and the pinned
   assert.equal(manifest.wippy.props.properties.route.type, 'string')
   assert.match(bundle, /export\s*\{[\s\S]*?\bas webComponent\b[\s\S]*?\}/)
   assert.match(bundle, /\bimport\.meta\.url\b/)
+
+  const assets = await readdir(new URL('static/', root))
+  assert.deepEqual(assets.filter(name => name.endsWith('.map')), [])
+  for (const name of assets.filter(name => name.endsWith('.js'))) {
+    assert.doesNotMatch(await read('static/' + name), /sourceMappingURL=/, name)
+  }
 
   const files = new Map([['index.js', bundle]])
   async function source(file) {

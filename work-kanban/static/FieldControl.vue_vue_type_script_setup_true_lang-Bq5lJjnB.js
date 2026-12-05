@@ -7,7 +7,7 @@ import Se from "primevue/inputnumber";
 import se from "primevue/inputtext";
 import qe from "primevue/multiselect";
 import de from "primevue/select";
-import { E as $e, k as Ne, h as Me, e as Be, r as Ee, u as Ie, t as Le, d as _, q as Te } from "./kanban-page-CuW6hryi.js";
+import { E as $e, k as Ne, h as Me, e as Be, r as Ee, u as Ie, t as Le, d as _, q as Te } from "./kanban-page-BolByZ6_.js";
 import { Icon as ue } from "@iconify/vue";
 import ze from "primevue/popover";
 import De from "primevue/textarea";
@@ -649,4 +649,3 @@ export {
   Nt as e,
   $t as r
 };
-//# sourceMappingURL=FieldControl.vue_vue_type_script_setup_true_lang-DNF-f7BJ.js.map
