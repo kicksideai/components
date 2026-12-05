@@ -7,7 +7,7 @@ class e extends o {
     return { propsSchema: i, containerClasses: ["pim-mount"], hostCssKeys: ["themeConfigUrl", "primeVueCssUrl"], inlineCss: s };
   }
   static get vueConfig() {
-    return a(() => import("./settings-config-BYVE8pAf.js").then((t) => t.config), { surface: "page", loading: "Loading catalog settings…", failed: "Could not load the catalog settings. Reload the page to try again.", timeout: 3e4 });
+    return a(() => import("./settings-config-DLEDqGcg.js").then((t) => t.config), { surface: "page", loading: "Loading catalog settings…", failed: "Could not load the catalog settings. Reload the page to try again.", timeout: 3e4 });
   }
 }
 async function m() {

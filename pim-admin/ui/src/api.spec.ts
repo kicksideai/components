@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { expect, it, vi } from 'vitest'
 import { api } from '@wippy-fe/proxy'
-import type { AdminFailure } from './shared/http'
+import type { AdminFailure } from '../../../admin-http'
 import { pim } from './api'
 import { principalLabels } from './shared/labels'
 import { ApiError } from './shared/transport'

@@ -117,34 +117,30 @@ const K = ["aria-labelledby"], W = { class: "kx-railhead" }, Y = ["id"], Q = { k
     }));
   }
 });
-class y extends Error {
-  kind;
-  details;
-  retryable;
-  status;
+class v extends Error {
   constructor(t, n, o) {
     super(t.message ?? t.error ?? `${n} failed`), this.name = "ApiError", this.kind = t.kind, this.details = t.details, this.retryable = t.retryable, this.status = o;
   }
 }
-function v(e) {
+function y(e) {
   return typeof e == "object" && e !== null && !Array.isArray(e);
 }
 function N(e, t, n) {
-  return new y({
+  return new v({
     message: typeof e.message == "string" ? e.message : void 0,
     error: typeof e.error == "string" ? e.error : void 0,
     kind: typeof e.kind == "string" ? e.kind : void 0,
-    details: v(e.details) ? e.details : void 0,
+    details: y(e.details) ? e.details : void 0,
     retryable: typeof e.retryable == "boolean" ? e.retryable : void 0
   }, t, n);
 }
 function ne(e, t) {
-  if (e instanceof y) return e;
-  if (v(e) && v(e.response) && v(e.response.data)) {
+  if (e instanceof v) return e;
+  if (y(e) && y(e.response) && y(e.response.data)) {
     const { data: n, status: o } = e.response;
     return N(n, t, typeof o == "number" ? o : void 0);
   }
-  return e instanceof Error ? e : new y({ kind: "UNAVAILABLE" }, t);
+  return e instanceof Error ? e : new v({ kind: "UNAVAILABLE" }, t);
 }
 async function R(e, t) {
   let n;
@@ -154,7 +150,7 @@ async function R(e, t) {
     throw ne(o, t);
   }
   if (n?.success === !0 && n.data !== void 0) return n.data;
-  throw n?.success === !1 ? N(n, t) : new y({ kind: "INTERNAL", message: `${t}: invalid response envelope`, details: { code: "response_envelope_invalid" } }, t);
+  throw n?.success === !1 ? N(n, t) : new v({ kind: "INTERNAL", message: `${t}: invalid response envelope`, details: { code: "response_envelope_invalid" } }, t);
 }
 const oe = "schema_generation_conflict", x = {
   [oe]: "This catalog’s settings changed while you were editing.",
@@ -163,7 +159,7 @@ const oe = "schema_generation_conflict", x = {
   plugin_cleanup_unavailable: "Restore the plugin package before removing it. The catalog needs the package to clean up the plugin’s data."
 };
 function he(e, t) {
-  const n = e instanceof y ? e.details : void 0, o = n?.code, s = typeof o == "string" && o ? o : void 0, l = e instanceof Error && e.message ? e.message : t;
+  const n = e instanceof v ? e.details : void 0, o = n?.code, s = typeof o == "string" && o ? o : void 0, l = e instanceof Error && e.message ? e.message : t;
   return s === "plugin_config_invalid" && typeof n?.plugin == "string" && typeof n.field == "string" ? { message: l, code: s, pluginConfig: { plugin: n.plugin, field: n.field, message: l } } : { message: s && Object.prototype.hasOwnProperty.call(x, s) ? x[s] : l, code: s };
 }
 function d(e, t, n) {
@@ -182,7 +178,7 @@ function se(e, t, n) {
     return o?.success !== !0 ? { data: o } : { data: typeof o.status == "string" ? { success: !0, data: o } : void 0 };
   }, "resume background update");
 }
-const ye = {
+const ve = {
   catalogSummary: (e) => d(`${a}/${encodeURIComponent(e)}/summary`, "catalog summary"),
   listCatalogs: (e, t) => d(a, "catalog list", {
     admin_only: "true",
@@ -210,7 +206,7 @@ const ye = {
     for (const t of p.keys()) JSON.parse(t)[0] === e && p.delete(t);
   }
 }, b = /* @__PURE__ */ new Map();
-function ve(e) {
+function ye(e) {
   let t = b.get(e);
   return t || (t = Promise.resolve().then(() => G(e)).then(() => !0, () => (b.delete(e), !1)), b.set(e, t)), t;
 }
@@ -255,10 +251,10 @@ export {
   fe as b,
   he as c,
   ge as d,
-  ve as e,
+  ye as e,
   u as f,
   d as g,
-  ye as p,
+  ve as p,
   me as r
 };
-//# sourceMappingURL=NativeDialog.vue_vue_type_script_setup_true_lang-BpJFAwvN.js.map
+//# sourceMappingURL=NativeDialog.vue_vue_type_script_setup_true_lang-DX05D6kS.js.map

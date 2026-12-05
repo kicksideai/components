@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { api } from '@wippy-fe/proxy'
-import { request, type AdminFailure } from './shared/http'
+import { request, type AdminFailure } from '../../../admin-http'
 import { get, post } from './shared/transport'
 import type { ApplyItem, ApplyResult, HistoryResult, CatalogRow, Declaration, PluginConfigs, ListTermsResult, SchemaOptions, SchemaPlan, SchemaView } from './types'
 
