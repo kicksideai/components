@@ -11,7 +11,7 @@ const propsSchema: WippyPropsSchema = {
 
 class SearchElement extends WippyVueElement<SearchProps, SearchEvents> {
   static get wippyConfig(): WippyElementConfig<SearchProps> {
-    return { propsSchema, hostCssKeys: ['themeConfigUrl', 'primeVueCssUrl', 'iframeCssUrl'] as const, inlineCss: stylesText }
+    return { propsSchema, containerClasses: ['search-mount'], hostCssKeys: ['themeConfigUrl', 'primeVueCssUrl', 'iframeCssUrl'] as const, inlineCss: stylesText }
   }
   static get vueConfig() {
     return lazyVueConfig(() => import('./panel/mount').then(module => module.config), { surface: 'compact', loading: 'Loading search…', failed: 'Could not load search. Reload the page to try again.', delay: 200, timeout: 30000 })
