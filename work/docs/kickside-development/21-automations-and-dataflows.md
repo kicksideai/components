@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Automations And Dataflows
 
 An Automation is an installed component with ongoing behavior. Its declaration

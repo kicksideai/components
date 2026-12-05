@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Threads, Events, And Projections
 
 A component's thread is addressed by the same runtime ID as the component.

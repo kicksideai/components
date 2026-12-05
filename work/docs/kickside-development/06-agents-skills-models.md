@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Agents, Skills, And Models
 
 Agents are component-backed user resources assembled at runtime by a resolver.

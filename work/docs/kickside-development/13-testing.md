@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Testing And Migrations
 
 A module's source and its standalone `test/` harness are separate trees. The

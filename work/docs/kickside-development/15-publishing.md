@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Packaging, Publishing, And Installing
 
 A module is an independently published `organization/module` package. Its

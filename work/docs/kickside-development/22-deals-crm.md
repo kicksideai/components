@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Worked Application: Deals CRM
 
 This walkthrough builds `acme/deals` as a workspace CRM with an event log,

@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Contracts And Ports
 
 Contracts are the stable module boundary. A module that wants to be extended

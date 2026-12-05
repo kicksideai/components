@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Settings
 
 Admin-editable, DB-backed settings are registry entries discovered by the

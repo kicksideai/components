@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Blocks, Flows, Workflows, And Ports
 
 This page defines the executable-composition vocabulary. These terms are not

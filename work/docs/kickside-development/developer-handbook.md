@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # KickSide Development Handbook
 
 This handbook is the canonical development map for building KickSide modules:

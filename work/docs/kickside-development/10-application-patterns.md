@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Application Patterns
 
 The same primitives should support a small calculator, a data-flow workflow, and

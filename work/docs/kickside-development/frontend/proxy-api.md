@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Proxy API
 
 KickSide keeps frontend implementation guidance in the current Wippy documentation.

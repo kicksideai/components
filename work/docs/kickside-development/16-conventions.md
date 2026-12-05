@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Registry And Source Conventions
 
 Wippy source files use `_index.yaml` to declare registry entries. A namespace

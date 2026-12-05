@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Knowledge, Uploads, Automation, And Inbox
 
 These modules are the main workflow-building blocks. They should compose through

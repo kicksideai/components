@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Design Gaps And Watchpoints
 
 This page is a review aid. It lists places where future work can accidentally

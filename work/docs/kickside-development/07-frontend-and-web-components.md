@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Frontend And Web Components
 
 KickSide frontend pages are source-of-truth directives, not local copies of

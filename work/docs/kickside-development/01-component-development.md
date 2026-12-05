@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Component Development
 
 Components are the canonical resource model for things users can create, share,

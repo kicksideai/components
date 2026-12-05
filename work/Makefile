@@ -74,9 +74,12 @@ publish:
 	@echo "Releases use the repository's Release Please workflow." >&2
 	@exit 1
 
-sync-handbook:
+sync-handbook check-handbook:
 	test -f "$(HANDBOOK_SOURCE)/developer-handbook.md"
-	rsync -a --delete "$(HANDBOOK_SOURCE)/" docs/kickside-development/
-
-check-handbook:
-	diff -qr "$(HANDBOOK_SOURCE)" docs/kickside-development
+	mkdir -p .wippy
+	snapshot="$$(mktemp -d .wippy/handbook.XXXXXX)"; \
+	trap 'rm -rf "$$snapshot"' EXIT; \
+	rsync -a "$(HANDBOOK_SOURCE)/" "$$snapshot/"; \
+	find "$$snapshot" -type f -name '*.md' -exec \
+		sed -i '1{/^<!-- SPDX-License-Identifier:/!s/^/<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->\n/;}' {} +; \
+	$(if $(filter sync-handbook,$@),rsync -a --delete "$$snapshot/" docs/kickside-development/,diff -qr "$$snapshot" docs/kickside-development)

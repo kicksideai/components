@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Glossary
 
 Use these terms consistently in product text, registry declarations, and code.

@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Discovery, Addressing, And Context
 
 This page is the practical "find before build" path. It explains how a module,

@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Recipes
 
 Use these as starting paths. They intentionally reuse the canonical primitives

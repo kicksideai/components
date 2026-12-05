@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Security and module access
 
 Module access lets an administrator decide which groups can discover and use a

@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Canonical Model
 
 KickSide is a module platform. Each product area ships as a Wippy module with

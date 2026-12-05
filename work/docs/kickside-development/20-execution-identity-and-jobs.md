@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Execution Identity And Deadline Jobs
 
 A component's durable work uses one selected principal and live permissions. The

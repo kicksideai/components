@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Module Layout
 
 Start from the `kicksideai/module` template. A module owns one

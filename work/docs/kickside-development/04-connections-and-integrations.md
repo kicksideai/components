@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Connections And Integrations
 
 Connections are component-backed provider resources. Provider modules implement

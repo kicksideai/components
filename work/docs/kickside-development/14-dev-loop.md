@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Dev Loop
 
 Modules are developed against a live, Hub-installed KickSide application, not
