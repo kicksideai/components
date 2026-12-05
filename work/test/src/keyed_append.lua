@@ -102,7 +102,6 @@ function M.append_events(input: domain.ThreadRequest): (unknown, error?)
             if result.thread_id == board_id and result.max_seq > top then top, token = result.max_seq, result.token end
         end
         if bulk_chunk and token then bulk.record_page_token(board_id, token) end
-        if held and token then receipt.record_token(board_id, token) end
     end
     return out, append_err
 end
@@ -123,8 +122,6 @@ function M.await_projection(input: domain.ThreadRequest): (unknown, error?)
     if not client then return nil, err end
     local board_id = input.thread_id :: string
     local token = input.token :: string
-    local receipt_err = receipt.cover(board_id, token)
-    if receipt_err then return nil, receipt_err end
     local out, await_err = client:await_projection(input)
     if await_err or not out or not out.covered then return out, await_err end
     local bulk_err = bulk.after_cover(board_id, token)

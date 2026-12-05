@@ -66,6 +66,7 @@ entries:
     principals: kickside.work.read:principals
     identifiers: kickside.work.domain:identifiers
     rules: kickside.work.domain:access_rules
+    job_types: kickside.core.jobs:types
     plan_rules: kickside.work.domain:plans
     plugin_lifecycle: kickside.work.command:plugin_lifecycle
 - name: receipts

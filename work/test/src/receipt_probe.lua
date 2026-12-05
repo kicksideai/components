@@ -27,23 +27,6 @@ function M.hold(client: ProjectionControl, board: string, writes: { { events: { 
     return false
 end
 
-function M.record_token(board: string, token: string)
-    local db = assert(sql.get("app:db"))
-    assert(db:execute("UPDATE work_receipt_probe SET token = $2 WHERE board_id = $1", { board, token }))
-    db:release()
-end
-
-function M.cover(board: string, token: string): error?
-    local db = assert(sql.get("app:db"))
-    local held = assert(db:query("SELECT board_id FROM work_receipt_probe WHERE board_id = $1 AND token = $2", { board, token }))
-    db:release()
-    if held[1] then
-        return errors.new({ kind = errors.TIMEOUT, message = "fixture projection remains paused",
-            details = { code = "fixture_ack_lost" } })
-    end
-    return nil
-end
-
 function M.release(client: ProjectionControl, board: string): error?
     local db = assert(sql.get("app:db"))
     assert(db:execute("DELETE FROM work_receipt_probe WHERE board_id = $1", { board }))

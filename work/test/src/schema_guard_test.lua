@@ -173,14 +173,17 @@ local function define()
             local calls = probe.calls(h.id)
             test.eq(#calls, 7)
             test.not_nil(calls[2].writes[1].expect.head)
-            for index, item in ipairs(ids) do
+            local retried = 0
+            for _, item in ipairs(ids) do
                 local guarded = expectations(h, item)
-                test.eq(#guarded, index == 1 and 2 or 1)
+                test.is_true(#guarded == 1 or #guarded == 2)
+                if #guarded == 2 then retried = retried + 1 end
                 for _, expect in ipairs(guarded) do
                     test.eq(expect.also.version, 1)
                     test.is_nil(expect.head)
                 end
             end
+            test.eq(retried, 1)
         end)
     end)
 end

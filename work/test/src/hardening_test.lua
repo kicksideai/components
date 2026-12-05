@@ -110,7 +110,10 @@ local function define()
         test.it("keeps keyed item CAS when unrelated commands advance the board", function()
             local h = fixture.board()
             local id = steps.create(h,"task",{ title = "Before" })
-            local other = steps.create(h, "task")
+            -- These keys share a shard, so the second claim uses its folded version.
+            local seed = assert(steps.apply(h, { { op = "create", type = "task" } }, { key = "bootstrap-559" }))
+            test.eq(seed.outcomes[1].status, "applied")
+            local other = seed.outcomes[1].item
             schema_guard.arm(h.id, { method = "apply", request = {
                 ops = { { op = "set", item = other, values = { title = "Competing" } } },
             } })

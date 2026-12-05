@@ -13,7 +13,7 @@ local statements = {
         arrived INTEGER NOT NULL, released INTEGER NOT NULL)]],
     [[CREATE TABLE app_work_retirement_retry (board_id TEXT PRIMARY KEY, phase INTEGER NOT NULL, names TEXT NOT NULL)]],
     [[CREATE TABLE work_test_reindex_gate (board_id TEXT PRIMARY KEY, refuse INTEGER NOT NULL)]],
-    [[CREATE TABLE work_receipt_probe (board_id TEXT PRIMARY KEY, token TEXT)]],
+    [[CREATE TABLE work_receipt_probe (board_id TEXT PRIMARY KEY)]],
     [[CREATE TABLE app_work_authorization_fault (board_id TEXT NOT NULL, mask INTEGER NOT NULL,
         kind TEXT NOT NULL, calls INTEGER NOT NULL DEFAULT 0, armed INTEGER NOT NULL DEFAULT 1,
         PRIMARY KEY (board_id, mask))]],

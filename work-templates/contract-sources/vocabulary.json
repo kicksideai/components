@@ -345,7 +345,8 @@
       "type": "object",
       "properties": {
         "token": {
-          "type": "string", "description": "Opaque Work board freshness token returned by the write."
+          "type": "string",
+          "description": "Opaque Work board freshness token returned by the write."
         },
         "outcomes": {
           "$work_ref": "schema_159"
@@ -701,6 +702,10 @@
     {
       "type": "object",
       "properties": {
+        "token": {
+          "type": "string",
+          "description": "Opaque Work board freshness token returned by the write."
+        },
         "outcomes": {
           "$work_ref": "schema_159"
         },

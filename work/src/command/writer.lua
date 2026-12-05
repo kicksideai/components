@@ -20,6 +20,7 @@ local principals = require("principals")
 local identifiers = require("identifiers")
 local rules = require("rules")
 local plan_rules = require("plan_rules")
+local job_types = require("job_types")
 local plugin_lifecycle = require("plugin_lifecycle")
 local types = require("types")
 local uuid = require("uuid")
@@ -193,7 +194,7 @@ local function run_atomic(ctx: types.ApplyContext, plan: (types.PlanContext) -> 
     local last_seq, position_err = ctx.head, nil :: error?
     if last_seq == nil then last_seq, position_err = receipts.position(ctx.board_id, ctx.until_at) end
     if last_seq == nil then return nil, position_err end
-    if expected_head ~= nil and last_seq > expected_head then return nil, failure.head_changed() end
+    if expected_head ~= nil and last_seq ~= expected_head then return nil, failure.head_changed() end
     local selected, plan_err = plan({ board_id = ctx.board_id, deadline = ctx.until_at, head = last_seq, keyed = ctx.base ~= nil, actor = ctx.actor, at = ctx.at })
     if plan_err or not selected then return nil, plan_err end
     local outcomes: { domain.Outcome } = selected.outcomes
@@ -433,7 +434,7 @@ function M.system(board_id: string, key: string?, writes: { domain.Write }, resu
         local replayed, rerr = receipts.replay(board_id, key)
         if rerr then return nil, rerr end
         if replayed then return replayed.receipt.result, nil end
-        return nil, aerr
+        return nil, job_types.error_with_retryable(aerr, true)
     end
     return result, nil
 end
