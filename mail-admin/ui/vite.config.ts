@@ -24,7 +24,7 @@ export default defineConfig({
       formats: ['es'],
     },
     rollupOptions: {
-      external: [...shellProvided, /^primevue\//],
+      external: shellProvided,
       output: {
         manualChunks: wcRuntimeChunk,
         entryFileNames: '[name].js',
