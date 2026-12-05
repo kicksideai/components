@@ -185,8 +185,8 @@ end
   app:db:kind: db.sql.postgres
 profiles:
   released-work-install:
-    override:
-      kickside.work.migrations:02_command_versions:meta.type: work.test.inactive_migration
+    disable:
+      entries.add: ['kickside.work.migrations:02_command_versions']
 `)
   write('work/test/src/public.yaml', `namespace: app
 entries:
