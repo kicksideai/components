@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.6](https://github.com/kicksideai/components/compare/work-time-v0.1.5...work-time-v0.1.6) (2026-12-05)
+
+
+### Bug Fixes
+
+* **work-plugins:** align module packaging and access with KickSide conventions ([#549](https://github.com/kicksideai/components/issues/549)) ([6bfbc7e](https://github.com/kicksideai/components/commit/6bfbc7ee9eb231e9e9108bcddcd8d5beed85d0b3))
+
 ## [0.1.5](https://github.com/kicksideai/components/compare/work-time-v0.1.4...work-time-v0.1.5) (2026-12-03)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.21](https://github.com/kicksideai/components/compare/work-planning-v0.1.20...work-planning-v0.1.21) (2026-12-05)
+
+
+### Bug Fixes
+
+* **work-plugins:** align module packaging and access with KickSide conventions ([#549](https://github.com/kicksideai/components/issues/549)) ([6bfbc7e](https://github.com/kicksideai/components/commit/6bfbc7ee9eb231e9e9108bcddcd8d5beed85d0b3))
+
 ## [0.1.20](https://github.com/kicksideai/components/compare/work-planning-v0.1.19...work-planning-v0.1.20) (2026-12-04)
 
 

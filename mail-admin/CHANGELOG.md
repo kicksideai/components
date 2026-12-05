@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/kicksideai/components/compare/mail-admin-v0.1.3...mail-admin-v0.1.4) (2026-12-05)
+
+
+### Bug Fixes
+
+* **mail:** align verification and runtime declarations with the platform ([#548](https://github.com/kicksideai/components/issues/548)) ([a025fec](https://github.com/kicksideai/components/commit/a025fec3e4b8d147f850560ca71d78f34c48728f))
+
 ## [0.1.3](https://github.com/kicksideai/components/compare/mail-admin-v0.1.2...mail-admin-v0.1.3) (2026-12-05)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/kicksideai/components/compare/work-agent-queue-v0.1.1...work-agent-queue-v0.1.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* **work-plugins:** align module packaging and access with KickSide conventions ([#549](https://github.com/kicksideai/components/issues/549)) ([6bfbc7e](https://github.com/kicksideai/components/commit/6bfbc7ee9eb231e9e9108bcddcd8d5beed85d0b3))
+
 ## [0.1.1](https://github.com/kicksideai/components/compare/work-agent-queue-v0.1.0...work-agent-queue-v0.1.1) (2026-12-02)
 
 
