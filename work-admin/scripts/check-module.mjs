@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
-import { checkProductionSourceMaps } from '../../scripts/module-rules.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
@@ -13,7 +12,6 @@ const walk = directory => readdirSync(directory, { withFileTypes: true }).flatMa
   const path = resolve(directory, entry.name)
   return entry.isDirectory() ? walk(path) : [path]
 })
-assert.deepEqual(checkProductionSourceMaps(walk(resolve(root, 'static'))), [], 'Embedded production assets contain source maps')
 const source = walk(resolve(root, 'src')).filter(path => path.endsWith('.yaml')).map(path => parse(readFileSync(path, 'utf8')))
 const entries = source.flatMap(doc => doc.entries.map(entry => ({ ...entry, id: `${doc.namespace}:${entry.name}` })))
 const manifest = parse(read('wippy.yaml'))
@@ -32,6 +30,11 @@ for (const dep of dependencies.filter(dep => dep !== work && dep.component !== '
   assert.equal(dep.version, '*', dep.id)
 }
 for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'ui/build-inputs/**', 'ui/node_modules/**', 'static/*.map']) assert(manifest.exclude.includes(pattern), pattern)
+const assets = walk(resolve(root, 'static'))
+assert.deepEqual(assets.filter(path => path.endsWith('.map')), [])
+for (const path of assets.filter(path => /\.(?:js|css)$/.test(path))) {
+  assert.doesNotMatch(readFileSync(path, 'utf8'), /(?:\/\/[#@]|\/\*[#@])\s*sourceMappingURL\s*=/, path)
+}
 const owned = new Map(entries.map(entry => [entry.id, entry]))
 const endpoints = entries.filter(entry => entry.kind === 'http.endpoint')
 assert.deepEqual(endpoints.map(entry => `${entry.method} ${entry.path}`).sort(), [
