@@ -44,16 +44,18 @@ function remove(id: string) {
 }
 </script>
 <template>
-  <div class="pim-principal-list" :inert="disabled || undefined">
+  <div class="pim-principal-list">
     <AdminError v-if="namesError" :error="namesError" />
-    <div v-if="modelValue.length" class="row wrap"><Tag v-for="id in modelValue" :key="id" severity="secondary"><span>{{ label(id) }}</span><Button text size="small" :disabled="disabled" :aria-label="'Remove ' + label(id)" @click="remove(id)"><Icon icon="tabler:x" /></Button></Tag></div>
-    <wc-principal-picker v-if="ready" config="{}" kinds="user" placeholder="Add a person…" @config-changed.stop="pick" />
-    <span v-else class="small muted">The person picker is unavailable.</span>
-    <div class="pim-f">
-      <label :for="serviceInput" class="small muted">Service account ID</label>
-      <InputText v-model="entry" :id="serviceInput" :aria-describedby="serviceHelp" :disabled="disabled" @keydown.enter.prevent="add(entry)" />
-      <p :id="serviceHelp" class="small muted pim-axis-help">Ask whoever manages the service account for its principal ID.</p>
-    </div>
-    <Button type="button" severity="secondary" outlined size="small" class="pim-form-action" :disabled="disabled || !entry.trim()" @click="add(entry)"><Icon icon="tabler:plus" aria-hidden="true" /> Add service account</Button>
+    <div v-if="modelValue.length" class="row wrap"><Tag v-for="id in modelValue" :key="id" severity="secondary"><span>{{ label(id) }}</span><Button v-if="!disabled" text size="small" :aria-label="'Remove ' + label(id)" @click="remove(id)"><Icon icon="tabler:x" /></Button></Tag></div>
+    <template v-if="!disabled">
+      <wc-principal-picker v-if="ready" config="{}" kinds="user" placeholder="Add a person…" @config-changed.stop="pick" />
+      <span v-else class="small muted">The person picker is unavailable.</span>
+      <div class="pim-f">
+        <label :for="serviceInput" class="small muted">Service account ID</label>
+        <InputText v-model="entry" :id="serviceInput" :aria-describedby="serviceHelp" :disabled="disabled" @keydown.enter.prevent="add(entry)" />
+        <p :id="serviceHelp" class="small muted pim-axis-help">Ask whoever manages the service account for its principal ID.</p>
+      </div>
+      <Button type="button" severity="secondary" outlined size="small" class="pim-form-action" :disabled="disabled || !entry.trim()" @click="add(entry)"><Icon icon="tabler:plus" aria-hidden="true" /> Add service account</Button>
+    </template>
   </div>
 </template>

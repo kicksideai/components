@@ -102,6 +102,7 @@ export interface Family {
 export interface Channel { id: string; requirements: string[]; families?: string[] }
 
 export interface SchemaView {
+  can_edit_schema?: boolean
   access: CatalogAccess
   schema_generation: number
   declaration: Declaration

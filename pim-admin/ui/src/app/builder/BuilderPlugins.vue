@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
+import { canEditSchema } from '../../state'
 import Disclosure from '@kickside/ui-kit/Disclosure.vue'
 import Tag from 'primevue/tag'
 import Button from 'primevue/button'
@@ -68,6 +69,7 @@ const referenceId = ref<string>()
 const referenceRow = computed(() => rows.value.find(row => row.plugin.plugin === referenceId.value))
 const referencePlugin = computed(() => referenceRow.value?.plugin)
 const canEdit = computed(() => props.schema.access.admin)
+const canChangeSchema = computed(() => canEditSchema(props.schema))
 const chosenPlugins = computed(() => props.draft.plugins ?? [])
 const current = computed(() => new Map(props.schema.plugins.map(plugin => [plugin.plugin, plugin])))
 const contributedFields = computed(() => {
@@ -119,6 +121,7 @@ function filterLabel(name: string, operators: string[]): string {
 }
 
 function choose(id: string, on: boolean) {
+  if (!canChangeSchema.value) return
   if (on && !chosenPlugins.value.some(entry => entry.use === id)) {
     (props.draft.plugins ??= []).push({ use: id })
     expanded.value[id] = true
@@ -146,6 +149,7 @@ function adopted(scope: ScopeOption): boolean {
   return scopes.value.includes(scope.id)
 }
 function adopt(scope: ScopeOption, on: boolean) {
+  if (!canChangeSchema.value) return
   if (on && !adopted(scope)) (props.draft.scopes ??= []).push(scope.id)
   if (!on && adopted(scope)) {
     scopes.value.splice(scopes.value.indexOf(scope.id), 1)
@@ -197,7 +201,7 @@ function reviewRemoval(plugin: PluginView) {
         <template v-if="needs.length || usedBy.length" #meta>
           <span v-if="needs.length">Needs {{ listNames(needs) }}</span><span v-if="needs.length && usedBy.length"> · </span><span v-if="usedBy.length">Used by {{ listNames(usedBy) }}</span>
         </template>
-        <template v-if="canEdit && plugin.installed && (!status || status.kind === 'pending')" #actions>
+        <template v-if="canChangeSchema && plugin.installed && (!status || status.kind === 'pending')" #actions>
           <ToggleSwitch :aria-label="'Enable ' + title" :model-value="chosen" @update:model-value="choose(plugin.plugin, $event)" />
         </template>
 
@@ -297,7 +301,7 @@ function reviewRemoval(plugin: PluginView) {
         <div class="row pim-ia-dialog-actions">
           <Button v-if="canEdit && referencePlugin.references?.shell_bindings.length" label="Clear catalog app binding"
             severity="secondary" outlined :disabled="stale" @click="emit('clearShellBinding', referencePlugin.references.shell_bindings[0])" />
-          <Button v-else-if="canEdit" label="Review removal" :disabled="stale" @click="reviewRemoval(referencePlugin)" />
+          <Button v-else-if="canChangeSchema" label="Review removal" :disabled="stale" @click="reviewRemoval(referencePlugin)" />
           <Button label="Close" severity="secondary" outlined @click="referenceId = undefined" />
         </div>
       </section>
@@ -307,7 +311,7 @@ function reviewRemoval(plugin: PluginView) {
       <SettingsItem v-for="s in options.scopes" :key="s.id" :title="humanLabel(s.title, 'Filter set')" description="Adds ways to filter products in this catalog."
         expand-label="Details" :open="!!expanded['scope:' + s.id]" @update:open="setOpen('scope:' + s.id, $event)">
         <template #status><Tag class="kx-tag-sm pim-plugin-state" :severity="adopted(s) ? 'success' : 'secondary'" :value="adopted(s) ? 'In use' : 'Available'" /></template>
-        <template v-if="canEdit" #actions>
+        <template v-if="canChangeSchema" #actions>
           <ToggleSwitch :aria-label="'Use ' + humanLabel(s.title, 'Filter set')" :model-value="adopted(s)" @update:model-value="adopt(s, $event)" />
         </template>
         <div class="row wrap muted small">

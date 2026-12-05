@@ -79,6 +79,8 @@ export function usePluginOperations({
     try {
       const [updated, available] = await Promise.all([pim.schema(id), showError ? pim.schemaOptions(id) : undefined])
       if (!current || !pluginReads.current(request) || id !== catalogId() || schema.value !== current) return false
+      current.access = updated.access
+      current.can_edit_schema = updated.can_edit_schema
       current.plugins = updated.plugins
       current.as_of = updated.as_of
       if (available) options.value = available

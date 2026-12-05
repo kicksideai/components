@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
+import { canEditSchema } from '../../state'
 import Disclosure from '@kickside/ui-kit/Disclosure.vue'
 import AdminError from '../../shared/AdminError.vue'
 import Tag from 'primevue/tag'
@@ -25,8 +26,8 @@ const props = defineProps<{ catalogId: string; draft: Declaration; schema: Schem
 const emit = defineEmits<{ remove: [kind: keyof RemoveDecl, id: string] }>()
 // Mirrors pim/src/command/terms.lua, including its strict end and 128-byte limit.
 const TERM_CODE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}(?![\s\S])/
-const canEdit = computed(() => props.schema.access.admin)
-const canWrite = computed(() => canEdit.value && props.schema.access.write)
+const canEdit = computed(() => canEditSchema(props.schema))
+const canWrite = computed(() => props.schema.access.admin && props.schema.access.write)
 const vocabs = computed(() => props.draft.vocabularies ?? [])
 function add(code: string) {
   (props.draft.vocabularies ??= []).push({ code })
@@ -146,17 +147,17 @@ async function retire(v: VocabularyDecl, t: TermRow, retired: boolean) {
           </template>
           <div v-if="(terms[v.code] ?? []).length" class="pim-responsive-table">
             <table class="pim-grid compact" aria-label="Vocabulary terms">
-              <thead><tr><th>Term</th><th v-if="v.hierarchical">Parent</th><th v-if="canEdit"></th></tr></thead>
+              <thead><tr><th>Term</th><th v-if="v.hierarchical">Parent</th><th v-if="schema.access.admin"></th></tr></thead>
               <tbody><tr v-for="t in terms[v.code]" :key="t.code" :class="{ muted: t.retired }">
                 <td>{{ label(t) }} <Tag v-if="t.retired" severity="secondary" value="Retired" /></td><td v-if="v.hierarchical" class="muted">{{ t.parent ? parentLabel(v.code, t.parent) : '—' }}</td>
-                <td v-if="canEdit" class="num"><Button type="button" :disabled="!canWrite || busy(v.code)" @click="retire(v, t, !t.retired)" text severity="secondary" size="small">{{ t.retired ? 'Restore' : 'Retire' }}</Button></td>
+                <td v-if="schema.access.admin" class="num"><Button type="button" :disabled="!canWrite || busy(v.code)" @click="retire(v, t, !t.retired)" text severity="secondary" size="small">{{ t.retired ? 'Restore' : 'Retire' }}</Button></td>
               </tr></tbody>
             </table>
             <ul role="list" class="pim-stacked-list" aria-label="Vocabulary terms">
               <li v-for="t in terms[v.code]" :key="t.code" class="pim-stacked-row" :class="{ muted: t.retired }">
                 <div>{{ label(t) }} <Tag v-if="t.retired" severity="secondary" value="Retired" /></div>
                 <div v-if="v.hierarchical && t.parent" class="pim-stacked-meta muted small">Parent: {{ parentLabel(v.code, t.parent) }}</div>
-                <Button v-if="canEdit" type="button" :disabled="!canWrite || busy(v.code)" @click="retire(v, t, !t.retired)" text severity="secondary" size="small">{{ t.retired ? 'Restore' : 'Retire' }}</Button>
+                <Button v-if="schema.access.admin" type="button" :disabled="!canWrite || busy(v.code)" @click="retire(v, t, !t.retired)" text severity="secondary" size="small">{{ t.retired ? 'Restore' : 'Retire' }}</Button>
               </li>
             </ul>
           </div>
@@ -165,7 +166,7 @@ async function retire(v: VocabularyDecl, t: TermRow, retired: boolean) {
             <Button type="button" :disabled="busy(v.code) || !pages[v.code]" @click="loadTerms(v.code)" severity="secondary" outlined size="small"><Icon icon="tabler:chevrons-left" aria-hidden="true" /> First terms</Button>
             <Button type="button" :disabled="busy(v.code) || !cursors[v.code]" @click="loadTerms(v.code, cursors[v.code])" severity="secondary" outlined size="small"><Icon icon="tabler:chevron-right" aria-hidden="true" /> Next terms</Button>
           </div>
-          <div v-if="canEdit" class="row wrap pim-add-row">
+          <div v-if="schema.access.admin" class="row wrap pim-add-row">
             <InputText v-model="form(v.code).label" :disabled="!canWrite || busy(v.code)" aria-label="Term name in English" type="text" placeholder="Term name" />
             <InputText v-model="form(v.code).code" :disabled="!canWrite || busy(v.code)" type="text" aria-label="Short term name" placeholder="Short name for imports" class="narrow" />
             <Select v-if="v.hierarchical" v-model="form(v.code).parent" :disabled="!canWrite || busy(v.code)" class="narrow" aria-label="Parent term" placeholder="No parent" :options="parentOptions(v.code)" option-label="label" option-value="value" appendTo="self" />
