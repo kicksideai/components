@@ -12,6 +12,16 @@ const rulesPath = resolve(root, '../scripts/module-rules.mjs')
 const handler = (name) => ({ id: `kickside.work.api:${name}`, kind: 'function.lua', method: 'handler' })
 const endpoint = (name, func = name) => ({ id: `kickside.work.api:${name}.endpoint`, kind: 'http.endpoint', func })
 
+test('Work publishes source and docs without development inputs or a pinned version', async () => {
+  const { parseYamlDocuments } = await import(rulesPath)
+  const [manifest] = await parseYamlDocuments([await readFile(resolve(root, 'wippy.yaml'), 'utf8')])
+  for (const pattern of ['test/**', 'test:**', 'scripts/**', 'contract-sources/**', 'wippy.lock', '.wippy/**']) {
+    assert.ok(manifest.exclude.includes(pattern), pattern)
+  }
+  assert.equal(manifest.version, undefined)
+  assert.equal(manifest.type, undefined)
+})
+
 test('saved-view title commands publish the owner or board ADMIN requirement', async () => {
   const { parseYamlDocuments } = await import(rulesPath)
   const [document] = await parseYamlDocuments([await readFile(resolve(root, 'src/_index.yaml'), 'utf8')])
