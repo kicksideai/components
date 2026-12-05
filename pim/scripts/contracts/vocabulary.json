@@ -1,20 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0",
-  "limits": {
-    "items": 500,
-    "release_items": 100,
-    "columns": 12,
-    "page": 200,
-    "page_default": 50,
-    "discovery_page": 100,
-    "feed_page": 500,
-    "count": 10000,
-    "scan": 200000,
-    "wait_max_ms": 60000,
-    "wait_default_ms": 30000,
-    "request_bytes": 4194304,
-    "request_depth": 16,
-    "request_entries": 4096,
+  "limits": {"items": 500, "release_items": 100, "columns": 12, "page": 200, "page_default": 50, "discovery_page": 100, "feed_page": 500, "count": 10000, "scan": 200000, "wait_max_ms": 60000, "wait_default_ms": 30000, "request_bytes": 4194304, "request_depth": 16, "request_entries": 4096,
     "asset_bytes": 26214400,
     "merge_inline": 500,
     "document_bytes": 262144,
@@ -37,53 +23,17 @@
       "description": "UI placements described by the active, admitted plugin.",
       "items": {
         "type": "object",
-        "required": [
-          "slot",
-          "tag",
-          "title",
-          "access"
-        ],
+        "required": ["slot", "tag", "title", "access"],
         "properties": {
-          "slot": {
-            "enum": [
-              "panel",
-              "editor",
-              "link",
-              "column",
-              "action"
-            ]
-          },
-          "tag": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "access": {
-            "enum": [
-              "read",
-              "write",
-              "admin"
-            ]
-          },
-          "order": {
-            "type": "integer"
-          },
-          "target": {
-            "type": "string"
-          },
-          "type_ref": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string"
-          },
-          "aspects": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
+          "slot": {"enum": ["panel", "editor", "link", "column", "action"]},
+          "tag": {"type": "string"},
+          "title": {"type": "string"},
+          "access": {"enum": ["read", "write", "admin"]},
+          "order": {"type": "integer"},
+          "target": {"type": "string"},
+          "type_ref": {"type": "string"},
+          "kind": {"type": "string"},
+          "aspects": {"type": "array", "items": {"type": "string"}}
         }
       }
     },
@@ -94,47 +44,19 @@
     "product_ref": {
       "type": "object",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Product id returned by PIMGet or PIMQuery; takes precedence over sku."
-        },
-        "sku": {
-          "type": "string",
-          "description": "Live product sku, at most 128 bytes for creation; ignored when id is supplied."
-        }
+        "id": {"type": "string", "description": "Product id returned by PIMGet or PIMQuery; takes precedence over sku."},
+        "sku": {"type": "string", "description": "Live product sku, at most 128 bytes for creation; ignored when id is supplied."}
       },
       "additionalProperties": false,
       "description": "Product reference {id} or {sku}; id takes precedence, and PIMGet resolves a sku to its product_id.",
-      "anyOf": [
-        {
-          "required": [
-            "id"
-          ]
-        },
-        {
-          "required": [
-            "sku"
-          ]
-        }
-      ]
+      "anyOf": [{"required": ["id"]}, {"required": ["sku"]}]
     },
     "idempotency": {
       "type": "object",
-      "required": [
-        "namespace",
-        "key"
-      ],
+      "required": ["namespace", "key"],
       "properties": {
-        "namespace": {
-          "type": "string",
-          "description": "Caller-chosen non-empty scope for the idempotency key of the authenticated actor within this catalog.",
-          "minLength": 1
-        },
-        "key": {
-          "type": "string",
-          "description": "Non-empty request key within the namespace; reuse only for the same command.",
-          "minLength": 1
-        }
+        "namespace": {"type": "string", "description": "Caller-chosen non-empty scope for the idempotency key of the authenticated actor within this catalog.", "minLength": 1},
+        "key": {"type": "string", "description": "Non-empty request key within the namespace; reuse only for the same command.", "minLength": 1}
       },
       "additionalProperties": false,
       "description": "Non-empty namespace and key identifying the same command on replay; omit to append without replay protection."
@@ -144,206 +66,97 @@
       "additionalProperties": false,
       "description": "Trace identifiers attached to appended events; omit when the command has no trace.",
       "properties": {
-        "trace_id": {
-          "type": "string",
-          "description": "Trace identifier shared by related work; omit when unavailable."
-        },
-        "run_id": {
-          "type": "string",
-          "description": "Execution run identifier that produces this command; omit when unavailable."
-        },
-        "caused_by_event_id": {
-          "type": "string",
-          "description": "Event identifier that causes this command; omit for work without a parent event."
-        },
-        "correlation_key": {
-          "type": "string",
-          "description": "Caller-chosen correlation identifier across related events; omit when unavailable."
-        }
+        "trace_id": {"type": "string", "description": "Trace identifier shared by related work; omit when unavailable."},
+        "run_id": {"type": "string", "description": "Execution run identifier that produces this command; omit when unavailable."},
+        "caused_by_event_id": {"type": "string", "description": "Event identifier that causes this command; omit for work without a parent event."},
+        "correlation_key": {"type": "string", "description": "Caller-chosen correlation identifier across related events; omit when unavailable."}
       }
     },
     "origin": {
       "type": "object",
-      "required": [
-        "type",
-        "id"
-      ],
+      "required": ["type", "id"],
       "additionalProperties": false,
       "description": "Producer type and id recorded as command provenance; omit when no producer is reported.",
       "properties": {
-        "type": {
-          "type": "string",
-          "description": "Caller-reported producer category; use a consistent category for the originating capability."
-        },
-        "id": {
-          "type": "string",
-          "description": "Caller-reported producer identifier within the origin type."
-        }
+        "type": {"type": "string", "description": "Caller-reported producer category; use a consistent category for the originating capability."},
+        "id": {"type": "string", "description": "Caller-reported producer identifier within the origin type."}
       }
     },
-    "provenance": {
-      "type": "object",
-      "description": "Caller-reported evidence, confidence or model details stored beside the origin; omit when unavailable."
-    },
+    "provenance": {"type": "object", "description": "Caller-reported evidence, confidence or model details stored beside the origin; omit when unavailable."},
     "read_stamp": {
-      "as_of": {
-        "type": "integer",
-        "description": "Applied catalog sequence represented by this answer."
-      },
-      "generation": {
-        "type": "integer",
-        "description": "Schema generation associated with this result."
-      },
-      "rebuilding": {
-        "type": "boolean",
-        "description": "Whether the catalog has a materialized view rebuild pending."
-      }
+      "as_of": {"type": "integer", "description": "Applied catalog sequence represented by this answer."},
+      "generation": {"type": "integer", "description": "Schema generation associated with this result."},
+      "rebuilding": {"type": "boolean", "description": "Whether the catalog has a materialized view rebuild pending."}
     },
-    "query_token": {
-      "type": "string",
-      "minLength": 1,
-      "description": "Opaque PIMQuery continuation to pass unchanged as after with the same query."
-    },
-    "discovery_cursor": {
-      "type": "integer",
-      "minimum": 0
-    },
+    "read_write_token": {"type": "string", "minLength": 1, "description": "Opaque write token returned by a command in this catalog. The read waits for the projection to cover it."},
+    "write_token": {"type": "string", "minLength": 1, "description": "Opaque Core token for the last catalog write in this command. Omitted when the command writes no events."},
+    "query_token": {"type": "string", "minLength": 1, "description": "Opaque PIMQuery continuation to pass unchanged as after with the same query."},
+    "discovery_cursor": {"type": "integer", "minimum": 0},
     "page": {
       "type": "integer",
       "minimum": 1,
-      "maximum": {
-        "$pim_limit": "page"
-      },
-      "default": {
-        "$pim_limit": "page_default"
-      },
+      "maximum": {"$pim_limit": "page"},
+      "default": {"$pim_limit": "page_default"},
       "description": "Maximum rows returned, from 1 to @{page}; omit for @{page_default}."
     },
     "terms_page": {
       "type": "integer",
       "minimum": 1,
-      "maximum": {
-        "$pim_limit": "page"
-      },
-      "default": {
-        "$pim_limit": "page"
-      },
+      "maximum": {"$pim_limit": "page"},
+      "default": {"$pim_limit": "page"},
       "description": "Maximum rows returned, from 1 to @{page}; omit for @{page}."
     },
     "feed_page": {
       "type": "integer",
       "minimum": 1,
-      "maximum": {
-        "$pim_limit": "feed_page"
-      },
-      "default": {
-        "$pim_limit": "feed_page"
-      },
+      "maximum": {"$pim_limit": "feed_page"},
+      "default": {"$pim_limit": "feed_page"},
       "description": "Maximum rows returned, from 1 to @{feed_page}; omit for @{feed_page}."
     },
     "discovery_page": {
       "type": "integer",
       "minimum": 1,
-      "maximum": {
-        "$pim_limit": "discovery_page"
-      },
-      "default": {
-        "$pim_limit": "page_default"
-      },
+      "maximum": {"$pim_limit": "discovery_page"},
+      "default": {"$pim_limit": "page_default"},
       "description": "Maximum rows returned, from 1 to @{discovery_page}; omit for @{page_default}."
     },
-    "history_cursor": {
-      "type": "string",
-      "description": "Continuation returned by the same listing tool; pass it unchanged with the same filters, or omit for the first page."
-    },
-    "terms_cursor": {
-      "type": "string",
-      "description": "Continuation returned by the same listing tool; pass it unchanged with the same filters, or omit for the first page."
-    },
+    "history_cursor": {"type": "string", "description": "Continuation returned by the same listing tool; pass it unchanged with the same filters, or omit for the first page."},
+    "terms_cursor": {"type": "string", "description": "Continuation returned by the same listing tool; pass it unchanged with the same filters, or omit for the first page."},
     "links_cursor": {
       "type": "object",
-      "required": [
-        "product_id",
-        "attribute_id",
-        "ctx",
-        "path"
-      ],
+      "required": ["product_id", "attribute_id", "ctx", "path"],
       "additionalProperties": false,
       "properties": {
-        "product_id": {
-          "type": "string",
-          "description": "Product id copied unchanged from the previous page continuation."
-        },
-        "attribute_id": {
-          "type": "integer",
-          "description": "Internal attribute number copied unchanged from the previous page continuation."
-        },
-        "ctx": {
-          "type": "string",
-          "description": "Canonical context string copied unchanged from the previous page continuation."
-        },
-        "path": {
-          "type": "string",
-          "description": "Reference path copied unchanged from the previous page continuation."
-        }
+        "product_id": {"type": "string", "description": "Product id copied unchanged from the previous page continuation."},
+        "attribute_id": {"type": "integer", "description": "Internal attribute number copied unchanged from the previous page continuation."},
+        "ctx": {"type": "string", "description": "Canonical context string copied unchanged from the previous page continuation."},
+        "path": {"type": "string", "description": "Reference path copied unchanged from the previous page continuation."}
       },
       "description": "Continuation returned by the same listing tool; pass it unchanged with the same filters, or omit for the first page."
     },
     "proposals_cursor": {
       "type": "object",
-      "required": [
-        "created_at",
-        "proposal_id"
-      ],
+      "required": ["created_at", "proposal_id"],
       "properties": {
-        "created_at": {
-          "type": "string",
-          "description": "Creation timestamp copied unchanged from the previous page continuation."
-        },
-        "proposal_id": {
-          "type": "string",
-          "description": "Proposal id returned by PIMPropose or PIMProposals."
-        }
+        "created_at": {"type": "string", "description": "Creation timestamp copied unchanged from the previous page continuation."},
+        "proposal_id": {"type": "string", "description": "Proposal id returned by PIMPropose or PIMProposals."}
       },
       "additionalProperties": false,
       "description": "Continuation returned by the same listing tool; pass it unchanged with the same filters, or omit for the first page."
     },
-    "releases_cursor": {
-      "type": "integer",
-      "description": "Continuation returned by the same listing tool; pass it unchanged with the same filters, or omit for the first page."
-    },
+    "releases_cursor": {"type": "integer", "description": "Continuation returned by the same listing tool; pass it unchanged with the same filters, or omit for the first page."},
     "publications_cursor": {
       "type": "object",
-      "required": [
-        "seq",
-        "product_id"
-      ],
+      "required": ["seq", "product_id"],
       "properties": {
-        "seq": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Sequence copied unchanged from the previous page continuation."
-        },
-        "product_id": {
-          "type": "string",
-          "description": "Product id copied unchanged from the previous page continuation."
-        },
+        "seq": {"type": "integer", "minimum": 0, "description": "Sequence copied unchanged from the previous page continuation."},
+        "product_id": {"type": "string", "description": "Product id copied unchanged from the previous page continuation."},
         "expiry_floor": {
           "type": "object",
-          "required": [
-            "seq",
-            "product_id"
-          ],
+          "required": ["seq", "product_id"],
           "properties": {
-            "seq": {
-              "type": "integer",
-              "minimum": 0,
-              "description": "Sequence of the greatest expired withdrawal observed on the previous page."
-            },
-            "product_id": {
-              "type": "string",
-              "description": "Product id of that withdrawal, which distinguishes withdrawals at the same sequence."
-            }
+            "seq": {"type": "integer", "minimum": 0, "description": "Sequence of the greatest expired withdrawal observed on the previous page."},
+            "product_id": {"type": "string", "description": "Product id of that withdrawal, which distinguishes withdrawals at the same sequence."}
           },
           "additionalProperties": false,
           "description": "Withdrawal expiry boundary observed by the previous page."
@@ -355,314 +168,101 @@
     "changes_cursor": {
       "type": "object",
       "properties": {
-        "seq": {
-          "type": "integer",
-          "description": "Sequence copied unchanged from the previous page continuation.",
-          "minimum": 0
-        },
-        "product_id": {
-          "type": "string",
-          "description": "Product id copied unchanged from the previous page continuation."
-        },
-        "expiry_floor": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Tombstone floor observed by the page that issued this continuation."
-        }
+        "seq": {"type": "integer", "description": "Sequence copied unchanged from the previous page continuation.", "minimum": 0},
+        "product_id": {"type": "string", "description": "Product id copied unchanged from the previous page continuation."},
+        "expiry_floor": {"type": "integer", "minimum": 0, "description": "Tombstone floor observed by the page that issued this continuation."}
       },
-      "required": [
-        "seq",
-        "product_id"
-      ],
+      "required": ["seq", "product_id"],
       "additionalProperties": false,
       "description": "Pass the previous page continuation unchanged with the same filters. Omit to start or restart from zero."
     },
     "release_record": {
       "type": "object",
-      "required": [
-        "release_id",
-        "product_id",
-        "version",
-        "generation",
-        "snapshot",
-        "hash",
-        "channels",
-        "seq",
-        "created_at"
-      ],
+      "required": ["release_id", "product_id", "version", "generation", "snapshot", "hash", "channels", "seq", "created_at"],
       "properties": {
-        "release_id": {
-          "type": "string"
-        },
-        "product_id": {
-          "type": "string"
-        },
-        "version": {
-          "type": "integer"
-        },
-        "generation": {
-          "type": "integer"
-        },
-        "snapshot": {
-          "type": "object"
-        },
-        "hash": {
-          "type": "string"
-        },
-        "channels": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "seq": {
-          "type": "integer"
-        },
-        "created_at": {
-          "type": "string"
-        }
+        "release_id": {"type": "string"},
+        "product_id": {"type": "string"},
+        "version": {"type": "integer"},
+        "generation": {"type": "integer"},
+        "snapshot": {"type": "object"},
+        "hash": {"type": "string"},
+        "channels": {"type": "array", "items": {"type": "string"}},
+        "seq": {"type": "integer"},
+        "created_at": {"type": "string"}
       }
     },
     "finding": {
       "type": "object",
       "properties": {
-        "attribute": {
-          "type": "string"
-        },
-        "holder": {
-          "type": "string"
-        },
-        "product_id": {
-          "type": "string"
-        },
-        "set": {
-          "type": "string"
-        },
-        "check": {
-          "type": "string"
-        },
-        "context": {
-          "type": "string"
-        },
-        "channel": {
-          "type": "string"
-        },
-        "version": {
-          "type": "integer"
-        },
-        "code": {
-          "type": "string",
-          "description": "Machine-readable finding code when the validator supplies one."
-        },
-        "message": {
-          "type": "string",
-          "description": "Human-readable explanation of the finding."
-        }
+        "attribute": {"type": "string"},
+        "holder": {"type": "string"},
+        "product_id": {"type": "string"},
+        "set": {"type": "string"},
+        "check": {"type": "string"},
+        "context": {"type": "string"},
+        "channel": {"type": "string"},
+        "version": {"type": "integer"},
+        "code": {"type": "string", "description": "Machine-readable finding code when the validator supplies one."},
+        "message": {"type": "string", "description": "Human-readable explanation of the finding."}
       },
-      "anyOf": [
-        {
-          "required": [
-            "code"
-          ]
-        },
-        {
-          "required": [
-            "message"
-          ]
-        }
-      ]
+      "anyOf": [{"required": ["code"]}, {"required": ["message"]}]
     },
-    "outcome": {
-      "type": "object",
-      "required": [
-        "outcome"
-      ]
-    },
+    "outcome": {"type": "object", "required": ["outcome"]},
     "apply_result": {
       "type": "object",
-      "required": [
-        "outcomes",
-        "applied"
-      ],
+      "required": ["outcomes", "applied"],
       "properties": {
-        "outcomes": {
-          "type": "array",
-          "items": {
-            "$pim_ref": "apply_outcome"
-          },
-          "description": "Per-item outcomes, identifiers, versions and refusal findings in request order."
-        },
-        "applied": {
-          "type": "boolean",
-          "description": "Atomic mode commits only when all items succeed; independent mode reports true even when every item is refused."
-        },
-        "seq": {
-          "type": "integer",
-          "description": "Sequence at which this command completes."
-        },
-        "as_of": {
-          "type": "integer",
-          "description": "Applied catalog sequence represented by this answer."
-        },
-        "replayed": {
-          "type": "boolean",
-          "description": "Whether this result reuses a previously completed command."
-        },
-        "token": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Opaque Core token for the last catalog write in this command. Omitted when the command writes no events."
-        }
+        "outcomes": {"type": "array", "items": {"$pim_ref": "apply_outcome"}, "description": "Per-item outcomes, identifiers, versions and refusal findings in request order."},
+        "applied": {"type": "boolean", "description": "Atomic mode commits only when all items succeed; independent mode reports true even when every item is refused."},
+        "seq": {"type": "integer", "description": "Sequence at which this command completes."},
+        "as_of": {"type": "integer", "description": "Applied catalog sequence represented by this answer."},
+        "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."},
+        "token": {"$pim_ref": "write_token"}
       }
     },
     "apply_outcome": {
       "$pim_ref": "outcome",
       "properties": {
-        "index": {
-          "type": "integer"
-        },
-        "outcome": {
-          "type": "string",
-          "enum": [
-            "created",
-            "updated",
-            "unchanged",
-            "conflict",
-            "invalid",
-            "forbidden"
-          ],
-          "description": "Per-item result in request order."
-        },
-        "product_id": {
-          "type": "string"
-        },
-        "sku": {
-          "type": "string"
-        },
-        "version": {
-          "type": "integer"
-        },
-        "term": {
-          "type": "string"
-        },
-        "findings": {
-          "type": "array",
-          "items": {
-            "$pim_ref": "finding"
-          }
-        },
-        "rewritten": {
-          "type": "integer"
-        },
-        "deferred": {
-          "type": "integer"
-        },
-        "trashed": {
-          "type": "boolean"
-        },
-        "restored": {
-          "type": "boolean"
-        }
+        "index": {"type": "integer"},
+        "outcome": {"type": "string", "enum": ["created", "updated", "unchanged", "conflict", "invalid", "forbidden"], "description": "Per-item result in request order."},
+        "product_id": {"type": "string"},
+        "sku": {"type": "string"},
+        "version": {"type": "integer"},
+        "term": {"type": "string"},
+        "findings": {"type": "array", "items": {"$pim_ref": "finding"}},
+        "rewritten": {"type": "integer"},
+        "deferred": {"type": "integer"},
+        "trashed": {"type": "boolean"},
+        "restored": {"type": "boolean"}
       }
     },
     "release_outcome": {
       "$pim_ref": "outcome",
       "properties": {
-        "index": {
-          "type": "integer"
-        },
-        "outcome": {
-          "type": "string",
-          "enum": [
-            "released",
-            "queued",
-            "unchanged",
-            "conflict",
-            "invalid",
-            "not_ready"
-          ],
-          "description": "Per-item result in request order."
-        },
-        "product_id": {
-          "type": "string"
-        },
-        "sku": {
-          "type": "string"
-        },
-        "version": {
-          "type": "integer"
-        },
-        "findings": {
-          "type": "array",
-          "items": {
-            "$pim_ref": "finding"
-          }
-        },
-        "release_id": {
-          "type": "string"
-        },
-        "hash": {
-          "type": "string"
-        },
-        "channels": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "request_id": {
-          "type": "string",
-          "description": "Request ID of the new or existing model release job."
-        },
-        "job_id": {
-          "type": "string",
-          "description": "Jobs ID of the new or existing model release job."
-        }
+        "index": {"type": "integer"},
+        "outcome": {"type": "string", "enum": ["released", "queued", "unchanged", "conflict", "invalid", "not_ready"], "description": "Per-item result in request order."},
+        "product_id": {"type": "string"},
+        "sku": {"type": "string"},
+        "version": {"type": "integer"},
+        "findings": {"type": "array", "items": {"$pim_ref": "finding"}},
+        "release_id": {"type": "string"},
+        "hash": {"type": "string"},
+        "channels": {"type": "array", "items": {"type": "string"}},
+        "request_id": {"type": "string", "description": "Request ID of the new or existing model release job."},
+        "job_id": {"type": "string", "description": "Jobs ID of the new or existing model release job."}
       },
-      "if": {
-        "properties": {
-          "outcome": {
-            "const": "queued"
-          }
-        }
-      },
-      "then": {
-        "required": [
-          "request_id",
-          "job_id"
-        ]
-      }
+      "if": {"properties": {"outcome": {"const": "queued"}}},
+      "then": {"required": ["request_id", "job_id"]}
     },
     "withdraw_outcome": {
       "$pim_ref": "outcome",
       "properties": {
-        "index": {
-          "type": "integer"
-        },
-        "outcome": {
-          "type": "string",
-          "enum": [
-            "withdrawn",
-            "unchanged",
-            "invalid"
-          ],
-          "description": "Per-item result in request order."
-        },
-        "product_id": {
-          "type": "string"
-        },
-        "sku": {
-          "type": "string"
-        },
-        "version": {
-          "type": "integer"
-        },
-        "findings": {
-          "type": "array",
-          "items": {
-            "$pim_ref": "finding"
-          }
-        }
+        "index": {"type": "integer"},
+        "outcome": {"type": "string", "enum": ["withdrawn", "unchanged", "invalid"], "description": "Per-item result in request order."},
+        "product_id": {"type": "string"},
+        "sku": {"type": "string"},
+        "version": {"type": "integer"},
+        "findings": {"type": "array", "items": {"$pim_ref": "finding"}}
       }
     },
     "apply_product_ref": {
@@ -672,79 +272,26 @@
           "type": "string",
           "description": "Existing product id from PIMGet or PIMQuery; ignored on creation, required for restore, and takes precedence over sku for ordinary edits."
         },
-        "sku": {
-          "type": "string",
-          "description": "Live sku for an existing product, or a new sku of 1..128 bytes for creation; id takes precedence for ordinary edits."
-        }
+        "sku": {"type": "string", "description": "Live sku for an existing product, or a new sku of 1..128 bytes for creation; id takes precedence for ordinary edits."}
       },
       "additionalProperties": false,
       "description": "Existing product: {id} or {sku}, with id precedence; creation requires {sku} and restore requires {id} from PIMHistory or an earlier PIMGet.",
-      "anyOf": [
-        {
-          "required": [
-            "id"
-          ]
-        },
-        {
-          "required": [
-            "sku"
-          ]
-        }
-      ]
+      "anyOf": [{"required": ["id"]}, {"required": ["sku"]}]
     }
   },
   "methods": {
     "adopt_asset": {
       "description": "Adopt a completed personal upload into this catalog and return the asset reference to use in apply.",
       "input": {
-        "type": "object",
-        "required": [
-          "upload_id"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          },
-          "upload_id": {
-            "type": "string",
-            "minLength": 36,
-            "maxLength": 36,
-            "description": "UUID of a completed upload owned by the caller."
-          }
+        "type":"object","required":["upload_id"],"additionalProperties":false,
+        "properties":{
+          "catalog_id":{"$pim_ref":"catalog_id"},
+          "upload_id":{"type":"string","minLength":36,"maxLength":36,"description":"UUID of a completed upload owned by the caller."}
         }
       },
       "output": {
-        "type": "object",
-        "required": [
-          "asset"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "asset": {
-            "type": "object",
-            "description": "Catalog-owned reference to write to a media field.",
-            "required": [
-              "ref"
-            ],
-            "properties": {
-              "ref": {
-                "type": "array",
-                "description": "Two entries containing the asset kind and immutable upload version ID.",
-                "minItems": 2,
-                "maxItems": 2,
-                "items": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "token": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Opaque Core token for the last catalog write in this command. Omitted when the command writes no events."
-          }
-        }
+        "type":"object","required":["asset"],"additionalProperties":false,
+        "properties":{"asset":{"type":"object","description":"Catalog-owned reference to write to a media field.","required":["ref"],"properties":{"ref":{"type":"array","description":"Two entries containing the asset kind and immutable upload version ID.","minItems":2,"maxItems":2,"items":{"type":"string"}}}}, "token": {"$pim_ref": "write_token"}}
       }
     },
     "create": {
@@ -752,74 +299,26 @@
       "input": {
         "type": "object",
         "properties": {
-          "idempotency_key": {
-            "type": "string",
-            "description": "Caller-scoped non-empty request key, trimmed to at most 255 bytes; reuse only for the same catalog creation."
-          },
-          "title": {
-            "type": "string",
-            "description": "Catalog display title; omit or use a blank title for Catalog."
-          },
-          "parent_id": {
-            "type": "string",
-            "description": "Parent component id for the new catalog; omit to create a catalog without a parent."
-          },
-          "declaration": {
-            "$pim_ref": "declaration"
-          },
-          "plugin_configs": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "object"
-            },
-            "description": "Initial configuration keyed by plugin id for plugins activated by this command."
-          },
-          "pack": {
-            "type": "string",
-            "description": "Pack id from an admitted plugin supplying a UI app preset.",
-            "minLength": 1
-          },
-          "ui_app": {
-            "type": "string",
-            "description": "UI app id from an admitted plugin. Overrides the pack preset.",
-            "minLength": 1
-          }
+          "idempotency_key": {"type": "string", "description": "Caller-scoped non-empty request key, trimmed to at most 255 bytes; reuse only for the same catalog creation."},
+          "title": {"type": "string", "description": "Catalog display title; omit or use a blank title for Catalog."},
+          "parent_id": {"type": "string", "description": "Parent component id for the new catalog; omit to create a catalog without a parent."},
+          "declaration": {"$pim_ref": "declaration"},
+          "plugin_configs": {"type": "object", "additionalProperties": {"type": "object"}, "description": "Initial configuration keyed by plugin id for plugins activated by this command."},
+          "pack": {"type": "string", "description": "Pack id from an admitted plugin supplying a UI app preset.", "minLength": 1},
+          "ui_app": {"type": "string", "description": "UI app id from an admitted plugin. Overrides the pack preset.", "minLength": 1}
         },
-        "required": [
-          "idempotency_key"
-        ],
+        "required": ["idempotency_key"],
         "additionalProperties": false
       },
       "output": {
         "type": "object",
-        "required": [
-          "catalog_id",
-          "title",
-          "generation",
-          "replayed"
-        ],
+        "required": ["catalog_id", "title", "generation", "replayed"],
         "properties": {
-          "catalog_id": {
-            "type": "string",
-            "description": "Created catalog component id for subsequent catalog calls."
-          },
-          "title": {
-            "type": "string",
-            "description": "Catalog display title."
-          },
-          "generation": {
-            "type": "integer",
-            "description": "Schema generation associated with this result."
-          },
-          "replayed": {
-            "type": "boolean",
-            "description": "Whether this result reuses a previously completed command."
-          },
-          "token": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Opaque Core token for the last catalog write in this command. Omitted when the command writes no events."
-          }
+          "catalog_id": {"type": "string", "description": "Created catalog component id for subsequent catalog calls."},
+          "title": {"type": "string", "description": "Catalog display title."},
+          "generation": {"type": "integer", "description": "Schema generation associated with this result."},
+          "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."},
+          "token": {"$pim_ref": "write_token"}
         }
       }
     },
@@ -828,95 +327,42 @@
       "input": {
         "type": "object",
         "properties": {
-          "limit": {
-            "$pim_ref": "discovery_page"
-          },
-          "after": {
-            "$pim_ref": "discovery_cursor",
-            "description": "Discovery offset returned by PIMCatalogs; reuse it with the same filters or omit for the first page."
-          },
-          "text": {
-            "type": "string",
-            "description": "Case-insensitive substring of the catalog id, implementation id, or public metadata such as the title."
-          },
-          "admin_only": {
-            "type": "boolean",
-            "description": "True to require both READ and ADMIN on each returned catalog."
-          },
-          "ui_app": {
-            "type": "string",
-            "description": "Filter readable catalogs by registered UI app id before pagination.",
-            "minLength": 1
-          }
+          "limit": {"$pim_ref": "discovery_page"},
+          "after": {"$pim_ref": "discovery_cursor", "description": "Discovery offset returned by PIMCatalogs; reuse it with the same filters or omit for the first page."},
+          "text": {"type": "string", "description": "Case-insensitive substring of the catalog id, implementation id, or public metadata such as the title."},
+          "admin_only": {"type": "boolean", "description": "True to require both READ and ADMIN on each returned catalog."},
+          "ui_app": {"type": "string", "description": "Filter readable catalogs by registered UI app id before pagination.", "minLength": 1}
         },
         "additionalProperties": false
       },
       "output": {
         "type": "object",
-        "required": [
-          "catalogs"
-        ],
+        "required": ["catalogs"],
         "properties": {
           "catalogs": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "catalog_id",
-                "title",
-                "access"
-              ],
+              "required": ["catalog_id", "title", "access"],
               "properties": {
-                "catalog_id": {
-                  "type": "string"
-                },
-                "title": {
-                  "type": "string"
-                },
-                "product_count": {
-                  "type": "integer"
-                },
-                "item_count": {
-                  "type": "integer"
-                },
-                "generation": {
-                  "type": "integer"
-                },
-                "status": {
-                  "type": "string"
-                },
+                "catalog_id": {"type": "string"},
+                "title": {"type": "string"},
+                "product_count": {"type": "integer"},
+                "item_count": {"type": "integer"},
+                "generation": {"type": "integer"},
+                "status": {"type": "string"},
                 "access": {
                   "type": "object",
-                  "required": [
-                    "read",
-                    "write",
-                    "admin"
-                  ],
-                  "properties": {
-                    "read": {
-                      "type": "boolean"
-                    },
-                    "write": {
-                      "type": "boolean"
-                    },
-                    "admin": {
-                      "type": "boolean"
-                    }
-                  },
+                  "required": ["read", "write", "admin"],
+                  "properties": {"read": {"type": "boolean"}, "write": {"type": "boolean"}, "admin": {"type": "boolean"}},
                   "additionalProperties": false
                 },
-                "ui_app": {
-                  "type": "string",
-                  "description": "Registered catalog UI app id, when bound."
-                }
+                "ui_app": {"type": "string", "description": "Registered catalog UI app id, when bound."}
               }
             },
             "description": "Caller-readable catalogs with ids, titles and independent access grants."
           },
-          "after": {
-            "$pim_ref": "discovery_cursor",
-            "description": "Next discovery offset; omitted at the end."
-          }
+          "after": {"$pim_ref": "discovery_cursor", "description": "Next discovery offset; omitted at the end."}
         }
       }
     },
@@ -925,107 +371,43 @@
       "input": {
         "type": "object",
         "properties": {
-          "catalog_id": {
-            "type": "string",
-            "description": "Catalog component id from PIMCatalogs. Omit to use the sole readable catalog."
-          },
-          "ui_app": {
-            "type": "string",
-            "description": "UI app id from an admitted plugin. Pass an empty string to clear the binding."
-          }
+          "catalog_id": {"type": "string", "description": "Catalog component id from PIMCatalogs. Omit to use the sole readable catalog."},
+          "ui_app": {"type": "string", "description": "UI app id from an admitted plugin. Pass an empty string to clear the binding."}
         },
-        "required": [
-          "ui_app"
-        ],
+        "required": ["ui_app"],
         "additionalProperties": false
       },
       "output": {
         "type": "object",
         "properties": {
-          "catalog_id": {
-            "type": "string",
-            "description": "Updated catalog component id."
-          },
-          "ui_app": {
-            "type": "string",
-            "description": "Registered catalog UI app id, when bound."
-          }
+          "catalog_id": {"type": "string", "description": "Updated catalog component id."},
+          "ui_app": {"type": "string", "description": "Registered catalog UI app id, when bound."}
         },
-        "required": [
-          "catalog_id"
-        ],
+        "required": ["catalog_id"],
         "additionalProperties": false
       }
     },
     "get_catalog": {
       "description": "Exact caller-readable catalog summary.",
-      "input": {
-        "type": "object",
-        "properties": {
-          "catalog_id": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "required": [
-          "catalog_id"
-        ],
-        "additionalProperties": false
-      },
+      "input": {"type": "object", "properties": {"catalog_id": {"type": "string", "minLength": 1}}, "required": ["catalog_id"], "additionalProperties": false},
       "output": {
         "type": "object",
-        "required": [
-          "catalog_id",
-          "title",
-          "access"
-        ],
+        "required": ["catalog_id", "title", "access"],
         "properties": {
-          "catalog_id": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "product_count": {
-            "type": "integer"
-          },
-          "item_count": {
-            "type": "integer"
-          },
-          "generation": {
-            "type": "integer"
-          },
-          "last_event_seq": {
-            "type": "integer",
-            "description": "Latest catalog event applied to the read model."
-          },
-          "status": {
-            "type": "string"
-          },
+          "catalog_id": {"type": "string"},
+          "title": {"type": "string"},
+          "product_count": {"type": "integer"},
+          "item_count": {"type": "integer"},
+          "generation": {"type": "integer"},
+          "last_event_seq": {"type": "integer", "description": "Latest catalog event applied to the read model."},
+          "status": {"type": "string"},
           "access": {
             "type": "object",
-            "required": [
-              "read",
-              "write",
-              "admin"
-            ],
-            "properties": {
-              "read": {
-                "type": "boolean"
-              },
-              "write": {
-                "type": "boolean"
-              },
-              "admin": {
-                "type": "boolean"
-              }
-            },
+            "required": ["read", "write", "admin"],
+            "properties": {"read": {"type": "boolean"}, "write": {"type": "boolean"}, "admin": {"type": "boolean"}},
             "additionalProperties": false
           },
-          "ui_app": {
-            "type": "string",
-            "description": "Registered catalog UI app id, when bound."
-          }
+          "ui_app": {"type": "string", "description": "Registered catalog UI app id, when bound."}
         }
       }
     },
@@ -1034,218 +416,67 @@
       "input": {
         "type": "object",
         "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          },
-          "generation": {
-            "type": "integer",
-            "description": "Historical schema generation to read; omit for the current schema."
-          }
+          "catalog_id": {"$pim_ref": "catalog_id"},
+          "generation": {"type": "integer", "description": "Historical schema generation to read; omit for the current schema."}
         },
         "additionalProperties": false
       },
       "output": {
         "type": "object",
-        "required": [
-          "schema_generation",
-          "declaration",
-          "attributes",
-          "families",
-          "access"
-        ],
+        "required": ["schema_generation", "declaration", "attributes", "families", "access"],
         "properties": {
           "$pim_ref": "read_stamp",
-          "schema_generation": {
-            "type": "integer",
-            "description": "Requested schema generation represented by the declaration and compiled fields."
-          },
-          "declaration": {
-            "type": "object",
-            "description": "Effective schema declaration stored for this generation."
-          },
-          "attributes": {
-            "type": "object",
-            "description": "Compiled attribute definitions keyed by attribute code."
-          },
-          "families": {
-            "type": "object",
-            "description": "Compiled family definitions keyed by family code."
-          },
-          "channels": {
-            "type": "object",
-            "description": "Compiled publication channels keyed by channel code."
-          },
-          "dimensions": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            },
-            "description": "Declared dimensions and their valid members and resolution chains."
-          },
-          "vocabularies": {
-            "type": "object",
-            "description": "Vocabulary definitions keyed by vocabulary code."
-          },
-          "sources": {
-            "type": "object",
-            "description": "Source definitions keyed by source id, including write and ordering rules."
-          },
-          "scopes": {
-            "type": "object",
-            "description": "Available query scope definitions."
-          },
+          "schema_generation": {"type": "integer", "description": "Requested schema generation represented by the declaration and compiled fields."},
+          "declaration": {"type": "object", "description": "Effective schema declaration stored for this generation."},
+          "attributes": {"type": "object", "description": "Compiled attribute definitions keyed by attribute code."},
+          "families": {"type": "object", "description": "Compiled family definitions keyed by family code."},
+          "channels": {"type": "object", "description": "Compiled publication channels keyed by channel code."},
+          "dimensions": {"type": "array", "items": {"type": "object"}, "description": "Declared dimensions and their valid members and resolution chains."},
+          "vocabularies": {"type": "object", "description": "Vocabulary definitions keyed by vocabulary code."},
+          "sources": {"type": "object", "description": "Source definitions keyed by source id, including write and ordering rules."},
+          "scopes": {"type": "object", "description": "Available query scope definitions."},
           "plugins": {
             "type": "array",
             "description": "Installed and active plugins with configuration, lifecycle and projection progress.",
             "items": {
               "type": "object",
-              "required": [
-                "plugin",
-                "installed",
-                "active",
-                "requires",
-                "tools",
-                "lifecycle",
-                "projections",
-                "placements"
-              ],
+              "required": ["plugin", "installed", "active", "requires", "tools", "lifecycle", "projections", "placements"],
               "properties": {
-                "plugin": {
-                  "type": "string"
-                },
-                "interface_version": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "description": "Host interface version accepted for this plugin."
-                },
-                "title": {
-                  "type": "string"
-                },
-                "description": {
-                  "type": "string"
-                },
-                "icon": {
-                  "type": "string"
-                },
-                "category": {
-                  "type": "string",
-                  "description": "Purpose heading that groups the plugin in catalog administration."
-                },
-                "installed": {
-                  "type": "boolean"
-                },
-                "active": {
-                  "type": "boolean"
-                },
-                "attachment_id": {
-                  "type": "string"
-                },
-                "config": {
-                  "type": "object"
-                },
-                "requires": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                "tools": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                "placements": {
-                  "$pim_ref": "placements"
-                },
-                "lifecycle": {
-                  "type": "object"
-                },
-                "projections": {
-                  "type": "object"
-                },
+                "plugin": {"type": "string"},
+                "interface_version": {"type": "integer", "minimum": 1, "description": "Host interface version accepted for this plugin."},
+                "title": {"type": "string"},
+                "description": {"type": "string"},
+                "icon": {"type": "string"},
+                "category": {"type": "string", "description": "Purpose heading that groups the plugin in catalog administration."},
+                "installed": {"type": "boolean"},
+                "active": {"type": "boolean"},
+                "attachment_id": {"type": "string"},
+                "config": {"type": "object"},
+                "requires": {"type": "array", "items": {"type": "string"}},
+                "tools": {"type": "array", "items": {"type": "string"}},
+                "placements": {"$pim_ref": "placements"},
+                "lifecycle": {"type": "object"},
+                "projections": {"type": "object"},
                 "references": {
                   "type": "object",
                   "description": "Affected catalog references when an active plugin is missing or incompatible.",
-                  "required": [
-                    "fields",
-                    "scopes",
-                    "checks",
-                    "plugins",
-                    "shell_bindings"
-                  ],
+                  "required": ["fields", "scopes", "checks", "plugins", "shell_bindings"],
                   "properties": {
-                    "fields": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
-                    "scopes": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
-                    "checks": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
-                    "plugins": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
-                    "shell_bindings": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    }
+                    "fields": {"type": "array", "items": {"type": "string"}},
+                    "scopes": {"type": "array", "items": {"type": "string"}},
+                    "checks": {"type": "array", "items": {"type": "string"}},
+                    "plugins": {"type": "array", "items": {"type": "string"}},
+                    "shell_bindings": {"type": "array", "items": {"type": "string"}}
                   }
                 },
-                "problem": {
-                  "type": "object",
-                  "required": [
-                    "code",
-                    "message"
-                  ],
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "field": {
-                      "type": "string"
-                    }
-                  }
-                }
+                "problem": {"type": "object", "required": ["code", "message"], "properties": {"code": {"type": "string"}, "message": {"type": "string"}, "field": {"type": "string"}}}
               }
             }
           },
           "access": {
             "type": "object",
-            "required": [
-              "read",
-              "write",
-              "admin"
-            ],
-            "properties": {
-              "read": {
-                "type": "boolean"
-              },
-              "write": {
-                "type": "boolean"
-              },
-              "admin": {
-                "type": "boolean"
-              }
-            },
+            "required": ["read", "write", "admin"],
+            "properties": {"read": {"type": "boolean"}, "write": {"type": "boolean"}, "admin": {"type": "boolean"}},
             "additionalProperties": false,
             "description": "Independent read, write and admin grants of the caller."
           }
@@ -1254,15 +485,7 @@
     },
     "policy_defaults": {
       "description": "Read deployment policy defaults from Settings under the caller's identity. Requires catalog READ and ADMIN.",
-      "input": {
-        "type": "object",
-        "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          }
-        },
-        "additionalProperties": false
-      },
+      "input": {"type": "object", "properties": {"catalog_id": {"$pim_ref": "catalog_id"}}, "additionalProperties": false},
       "output": {
         "type": "object",
         "required": [
@@ -1285,78 +508,23 @@
           "import_rows"
         ],
         "properties": {
-          "audit": {
-            "type": "string",
-            "enum": [
-              "fields",
-              "off"
-            ],
-            "description": "Field audit mode inherited by catalogs."
-          },
-          "audit_days": {
-            "type": "integer",
-            "description": "Effective change history retention in days."
-          },
-          "trash_days": {
-            "type": "integer",
-            "description": "Days a trashed product can be restored."
-          },
-          "tombstone_days": {
-            "type": "integer",
-            "description": "Days a product tombstone stays in the changes feed."
-          },
-          "proposal_days": {
-            "type": "integer",
-            "description": "Days to retain proposals in the review inbox."
-          },
-          "completed_work_days": {
-            "type": "integer",
-            "description": "Days to retain completed work records."
-          },
-          "abandoned_work_days": {
-            "type": "integer",
-            "description": "Days to retain abandoned work records."
-          },
-          "import_days": {
-            "type": "integer",
-            "description": "Days to retain completed import records."
-          },
-          "pending_creation_days": {
-            "type": "integer",
-            "description": "Days to retain pending catalog creation records."
-          },
-          "proposal_count": {
-            "type": "integer",
-            "description": "Maximum retained proposals per catalog."
-          },
-          "proposal_bytes": {
-            "type": "integer",
-            "description": "Maximum bytes per proposal request."
-          },
-          "command_deadline_ms": {
-            "type": "integer",
-            "description": "Command deadline in milliseconds."
-          },
-          "maintenance_rows": {
-            "type": "integer",
-            "description": "Maximum rows per maintenance batch."
-          },
-          "maintenance_catalogs": {
-            "type": "integer",
-            "description": "Maximum catalogs per maintenance batch."
-          },
-          "rebuild_rows": {
-            "type": "integer",
-            "description": "Maximum rows per index rebuild batch."
-          },
-          "job_batches": {
-            "type": "integer",
-            "description": "Maximum batches per background job run."
-          },
-          "import_rows": {
-            "type": "integer",
-            "description": "Maximum rows per import batch."
-          }
+          "audit": {"type": "string", "enum": ["fields", "off"], "description": "Field audit mode inherited by catalogs."},
+          "audit_days": {"type": "integer", "description": "Effective change history retention in days."},
+          "trash_days": {"type": "integer", "description": "Days a trashed product can be restored."},
+          "tombstone_days": {"type": "integer", "description": "Days a product tombstone stays in the changes feed."},
+          "proposal_days": {"type": "integer", "description": "Days to retain proposals in the review inbox."},
+          "completed_work_days": {"type": "integer", "description": "Days to retain completed work records."},
+          "abandoned_work_days": {"type": "integer", "description": "Days to retain abandoned work records."},
+          "import_days": {"type": "integer", "description": "Days to retain completed import records."},
+          "pending_creation_days": {"type": "integer", "description": "Days to retain pending catalog creation records."},
+          "proposal_count": {"type": "integer", "description": "Maximum retained proposals per catalog."},
+          "proposal_bytes": {"type": "integer", "description": "Maximum bytes per proposal request."},
+          "command_deadline_ms": {"type": "integer", "description": "Command deadline in milliseconds."},
+          "maintenance_rows": {"type": "integer", "description": "Maximum rows per maintenance batch."},
+          "maintenance_catalogs": {"type": "integer", "description": "Maximum catalogs per maintenance batch."},
+          "rebuild_rows": {"type": "integer", "description": "Maximum rows per index rebuild batch."},
+          "job_batches": {"type": "integer", "description": "Maximum batches per background job run."},
+          "import_rows": {"type": "integer", "description": "Maximum rows per import batch."}
         }
       }
     },
@@ -1365,64 +533,23 @@
       "input": {
         "type": "object",
         "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          },
-          "declaration": {
-            "$pim_ref": "declaration"
-          },
-          "expected_generation": {
-            "type": "integer",
-            "description": "Schema generation from PIMSchemaGet. Omit to plan against the current generation."
-          },
-          "plugin_configs": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "object"
-            },
-            "description": "Initial configuration keyed by plugin id for plugins activated by this command."
-          }
+          "catalog_id": {"$pim_ref": "catalog_id"},
+          "declaration": {"$pim_ref": "declaration"},
+          "expected_generation": {"type": "integer", "description": "Schema generation from PIMSchemaGet. Omit to plan against the current generation."},
+          "plugin_configs": {"type": "object", "additionalProperties": {"type": "object"}, "description": "Initial configuration keyed by plugin id for plugins activated by this command."}
         },
-        "required": [
-          "declaration"
-        ],
+        "required": ["declaration"],
         "additionalProperties": false
       },
       "output": {
         "type": "object",
-        "required": [
-          "generation",
-          "class",
-          "changes",
-          "refused"
-        ],
+        "required": ["generation", "class", "changes", "refused"],
         "properties": {
-          "generation": {
-            "type": "integer",
-            "description": "Schema generation associated with this result."
-          },
-          "class": {
-            "type": "string",
-            "description": "Classification of the planned or applied schema change."
-          },
-          "changes": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            },
-            "description": "Schema changes with their classifications."
-          },
-          "refused": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            },
-            "description": "Schema changes that require a data migration."
-          },
-          "migration": {
-            "type": "string",
-            "description": "Suggested migration sequence when the plan refuses changes."
-          }
+          "generation": {"type": "integer", "description": "Schema generation associated with this result."},
+          "class": {"type": "string", "description": "Classification of the planned or applied schema change."},
+          "changes": {"type": "array", "items": {"type": "object"}, "description": "Schema changes with their classifications."},
+          "refused": {"type": "array", "items": {"type": "object"}, "description": "Schema changes that require a data migration."},
+          "migration": {"type": "string", "description": "Suggested migration sequence when the plan refuses changes."}
         }
       }
     },
@@ -1431,74 +558,27 @@
       "input": {
         "type": "object",
         "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          },
-          "declaration": {
-            "$pim_ref": "declaration"
-          },
-          "expected_generation": {
-            "type": "integer",
-            "description": "Schema generation from PIMSchemaGet. Omit to use the current generation and receive retryable catalog_contention if a guard changes."
-          },
-          "idempotency": {
-            "$pim_ref": "idempotency"
-          },
-          "trace_context": {
-            "$pim_ref": "trace_context"
-          },
-          "plugin_configs": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "object"
-            },
-            "description": "Initial configuration keyed by plugin id for plugins activated by this command."
-          }
+          "catalog_id": {"$pim_ref": "catalog_id"},
+          "declaration": {"$pim_ref": "declaration"},
+          "expected_generation": {"type": "integer", "description": "Schema generation from PIMSchemaGet. Omit to use the current generation and receive retryable catalog_contention if a guard changes."},
+          "idempotency": {"$pim_ref": "idempotency"},
+          "trace_context": {"$pim_ref": "trace_context"},
+          "plugin_configs": {"type": "object", "additionalProperties": {"type": "object"}, "description": "Initial configuration keyed by plugin id for plugins activated by this command."}
         },
-        "required": [
-          "declaration"
-        ],
+        "required": ["declaration"],
         "additionalProperties": false
       },
       "output": {
         "type": "object",
-        "required": [
-          "generation",
-          "class"
-        ],
+        "required": ["generation", "class"],
         "properties": {
-          "generation": {
-            "type": "integer",
-            "description": "Schema generation associated with this result."
-          },
-          "class": {
-            "type": "string",
-            "description": "Classification of the planned or applied schema change."
-          },
-          "changes": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            },
-            "description": "Schema changes with their classifications."
-          },
-          "seq": {
-            "type": "integer",
-            "description": "Sequence at which this command completes."
-          },
-          "as_of": {
-            "type": "integer",
-            "description": "Applied catalog sequence represented by this answer."
-          },
-          "replayed": {
-            "type": "boolean",
-            "description": "Whether this result reuses a previously completed command."
-          },
-          "token": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Opaque Core token for the last catalog write in this command. Omitted when the command writes no events."
-          }
+          "generation": {"type": "integer", "description": "Schema generation associated with this result."},
+          "class": {"type": "string", "description": "Classification of the planned or applied schema change."},
+          "changes": {"type": "array", "items": {"type": "object"}, "description": "Schema changes with their classifications."},
+          "seq": {"type": "integer", "description": "Sequence at which this command completes."},
+          "as_of": {"type": "integer", "description": "Applied catalog sequence represented by this answer."},
+          "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."},
+          "token": {"$pim_ref": "write_token"}
         }
       }
     },
@@ -1506,92 +586,38 @@
       "input": {
         "type": "object",
         "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          },
-          "plugin": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Active plugin registry id from PIMSchemaGet; activate new plugins with PIMSchemaApply."
-          },
-          "config": {
-            "type": "object",
-            "description": "Replacement catalog configuration validated against the plugin config_schema from PIMSchemaOptions."
-          },
-          "reset": {
-            "type": "boolean",
-            "description": "Start the plugin projections at a fresh catalog event even when configuration is unchanged."
-          }
+          "catalog_id": {"$pim_ref": "catalog_id"},
+          "plugin": {"type": "string", "minLength": 1, "description": "Active plugin registry id from PIMSchemaGet; activate new plugins with PIMSchemaApply."},
+          "config": {"type": "object", "description": "Replacement catalog configuration validated against the plugin config_schema from PIMSchemaOptions."},
+          "reset": {"type": "boolean", "description": "Start the plugin projections at a fresh catalog event even when configuration is unchanged."}
         },
-        "required": [
-          "plugin",
-          "config"
-        ],
+        "required": ["plugin", "config"],
         "additionalProperties": false
       },
       "output": {
         "type": "object",
         "properties": {
-          "seq": {
-            "type": "integer",
-            "description": "Sequence of the configuration or reset event."
-          },
-          "as_of": {
-            "type": "integer",
-            "description": "Applied catalog sequence represented by this answer."
-          },
-          "token": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Opaque Core token for the last catalog write in this command. Omitted when the command writes no events."
-          }
+          "seq": {"type": "integer", "description": "Sequence of the configuration or reset event."},
+          "as_of": {"type": "integer", "description": "Applied catalog sequence represented by this answer."},
+          "token": {"$pim_ref": "write_token"}
         }
       }
     },
     "plugin_context": {
       "input": {
         "type": "object",
-        "properties": {
-          "catalog_id": {
-            "type": "string"
-          },
-          "plugin": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "required": [
-          "plugin"
-        ],
+        "properties": {"catalog_id": {"type": "string"}, "plugin": {"type": "string", "minLength": 1}},
+        "required": ["plugin"],
         "additionalProperties": false
       },
       "output": {
         "type": "object",
         "properties": {
-          "attachment_id": {
-            "type": "string"
-          },
-          "config": {
-            "type": "object"
-          },
-          "lifecycle": {
-            "type": "object"
-          },
-          "projections": {
-            "type": "object"
-          },
-          "retention": {
-            "type": "object",
-            "properties": {
-              "event_days": {
-                "type": "integer"
-              }
-            },
-            "required": [
-              "event_days"
-            ],
-            "additionalProperties": false
-          }
+          "attachment_id": {"type": "string"},
+          "config": {"type": "object"},
+          "lifecycle": {"type": "object"},
+          "projections": {"type": "object"},
+          "retention": {"type": "object", "properties": {"event_days": {"type": "integer"}}, "required": ["event_days"], "additionalProperties": false}
         }
       }
     },
@@ -1599,79 +625,32 @@
       "description": "One bounded durable state page for an active declared state projection. READ; contract only. Pass the opaque token unchanged.",
       "input": {
         "type": "object",
-        "required": [
-          "catalog_id",
-          "plugin",
-          "kind"
-        ],
+        "required": ["catalog_id", "plugin", "kind"],
         "properties": {
-          "catalog_id": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Catalog component id."
-          },
-          "plugin": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Active plugin registry id."
-          },
-          "kind": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Declared state projection kind."
-          },
-          "token": {
-            "type": "string",
-            "description": "Opaque token from the previous feed page; omit to bootstrap."
-          }
+          "catalog_id": {"type": "string", "minLength": 1, "description": "Catalog component id."},
+          "plugin": {"type": "string", "minLength": 1, "description": "Active plugin registry id."},
+          "kind": {"type": "string", "minLength": 1, "description": "Declared state projection kind."},
+          "token": {"type": "string", "description": "Opaque token from the previous feed page; omit to bootstrap."}
         },
         "additionalProperties": false
       },
       "output": {
         "type": "object",
-        "required": [
-          "attachment_id",
-          "config",
-          "bootstrap",
-          "changes",
-          "token",
-          "done"
-        ],
+        "required": ["attachment_id", "config", "bootstrap", "changes", "token", "done"],
         "properties": {
-          "attachment_id": {
-            "type": "string"
-          },
-          "config": {
-            "type": "object"
-          },
-          "bootstrap": {
-            "type": "boolean"
-          },
+          "attachment_id": {"type": "string"},
+          "config": {"type": "object"},
+          "bootstrap": {"type": "boolean"},
           "gap": {
             "type": "object",
             "description": "Present on the first page replacing an expired token. Clear the catalog replica before applying changes and commit both with the replacement token.",
-            "required": [
-              "floor"
-            ],
-            "properties": {
-              "floor": {
-                "type": "integer"
-              }
-            },
+            "required": ["floor"],
+            "properties": {"floor": {"type": "integer"}},
             "additionalProperties": false
           },
-          "changes": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
-          },
-          "token": {
-            "type": "string"
-          },
-          "done": {
-            "type": "boolean"
-          }
+          "changes": {"type": "array", "items": {"type": "object"}},
+          "token": {"type": "string"},
+          "done": {"type": "boolean"}
         },
         "additionalProperties": false
       }
@@ -1681,101 +660,43 @@
       "input": {
         "type": "object",
         "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          },
-          "product": {
-            "$pim_ref": "product_ref"
-          },
+          "catalog_id": {"$pim_ref": "catalog_id"},
+          "product": {"$pim_ref": "product_ref"},
           "context": {
             "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
+            "additionalProperties": {"type": "string"},
             "description": "Dimension-to-member map from PIMSchemaGet, such as {\"locale\":\"en\"}; omit dimensions to resolve their wildcard values."
           },
-          "token": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Opaque write token returned by a command in this catalog. The read waits for the projection to cover it."
-          }
+          "token": {"$pim_ref": "read_write_token"}
         },
-        "required": [
-          "product"
-        ],
+        "required": ["product"],
         "additionalProperties": false
       },
       "output": {
         "type": "object",
-        "required": [
-          "product",
-          "values",
-          "publications"
-        ],
+        "required": ["product", "values", "publications"],
         "properties": {
           "$pim_ref": "read_stamp",
           "product": {
             "type": "object",
-            "required": [
-              "product_id",
-              "sku",
-              "family",
-              "root_id",
-              "level",
-              "is_item",
-              "version",
-              "status"
-            ],
+            "required": ["product_id", "sku", "family", "root_id", "level", "is_item", "version", "status"],
             "properties": {
-              "product_id": {
-                "type": "string"
-              },
-              "sku": {
-                "type": "string"
-              },
-              "family": {
-                "type": "string"
-              },
-              "parent_id": {
-                "type": "string"
-              },
-              "root_id": {
-                "type": "string"
-              },
-              "level": {
-                "type": "integer"
-              },
-              "is_item": {
-                "type": "boolean"
-              },
-              "version": {
-                "type": "integer"
-              },
-              "status": {
-                "type": "string"
-              }
+              "product_id": {"type": "string"},
+              "sku": {"type": "string"},
+              "family": {"type": "string"},
+              "parent_id": {"type": "string"},
+              "root_id": {"type": "string"},
+              "level": {"type": "integer"},
+              "is_item": {"type": "boolean"},
+              "version": {"type": "integer"},
+              "status": {"type": "string"}
             },
             "description": "Product identity, hierarchy, status and current version."
           },
-          "values": {
-            "type": "object",
-            "description": "Resolved caller-visible attribute values keyed by attribute code."
-          },
-          "readiness": {
-            "type": "object",
-            "description": "Requirement and channel readiness findings."
-          },
-          "release_id": {
-            "type": "string",
-            "description": "Most recent release id for this product; consult publications for current channel states."
-          },
-          "publications": {
-            "type": "array",
-            "items": {
-              "type": "object"
-            },
-            "description": "Publication channel, release id and state for this product."
-          }
+          "values": {"type": "object", "description": "Resolved caller-visible attribute values keyed by attribute code."},
+          "readiness": {"type": "object", "description": "Requirement and channel readiness findings."},
+          "release_id": {"type": "string", "description": "Most recent release id for this product; consult publications for current channel states."},
+          "publications": {"type": "array", "items": {"type": "object"}, "description": "Publication channel, release id and state for this product."}
         }
       }
     },
@@ -1784,102 +705,49 @@
       "input": {
         "type": "object",
         "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          },
+          "catalog_id": {"$pim_ref": "catalog_id"},
           "where": {
             "$ref": "#filterNode",
             "description": "Filter tree of and, or, not or {field, ctx, op, value}; omit to match all, with at most 6 levels, 64 leaves and 500 values."
           },
-          "text": {
-            "type": "string",
-            "description": "Text matching a sku prefix or searchable attribute words; omit or use an empty string to skip text filtering."
-          },
-          "family": {
-            "type": "string",
-            "description": "Family code declared by PIMSchemaGet; omit on creation for generic or the parent family."
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "active",
-              "draft",
-              "archived"
-            ],
-            "description": "Product lifecycle status to match; omit to include every status."
-          },
+          "text": {"type": "string", "description": "Text matching a sku prefix or searchable attribute words; omit or use an empty string to skip text filtering."},
+          "family": {"type": "string", "description": "Family code declared by PIMSchemaGet; omit on creation for generic or the parent family."},
+          "status": {"type": "string", "enum": ["active", "draft", "archived"], "description": "Product lifecycle status to match; omit to include every status."},
           "ready": {
             "type": "object",
-            "required": [
-              "set",
-              "value"
-            ],
+            "required": ["set", "value"],
             "properties": {
-              "set": {
-                "type": "string",
-                "description": "Requirement set id declared by PIMSchemaGet for the family being queried."
-              },
-              "value": {
-                "type": "boolean",
-                "description": "True to match ready products or false to match products with unmet requirements."
-              }
+              "set": {"type": "string", "description": "Requirement set id declared by PIMSchemaGet for the family being queried."},
+              "value": {"type": "boolean", "description": "True to match ready products or false to match products with unmet requirements."}
             },
             "additionalProperties": false,
             "description": "Requirement set and readiness boolean to filter by; omit to include both ready and unready items."
           },
           "sort": {
             "type": "object",
-            "required": [
-              "field"
-            ],
+            "required": ["field"],
             "additionalProperties": false,
             "properties": {
-              "field": {
-                "type": "string",
-                "description": "Indexed attribute code from PIMSchemaGet; use ctx for a contextual field."
-              },
+              "field": {"type": "string", "description": "Indexed attribute code from PIMSchemaGet; use ctx for a contextual field."},
               "ctx": {
                 "type": "object",
-                "additionalProperties": {
-                  "type": "string"
-                },
+                "additionalProperties": {"type": "string"},
                 "description": "Dimension-to-member map from PIMSchemaGet for every dimension in the attribute scope; omit only for attributes without dimensions."
               },
-              "dir": {
-                "type": "string",
-                "enum": [
-                  "asc",
-                  "desc"
-                ],
-                "description": "Ascending or descending field order with product id as the tie breaker; omit for asc."
-              }
+              "dir": {"type": "string", "enum": ["asc", "desc"], "description": "Ascending or descending field order with product id as the tie breaker; omit for asc."}
             },
             "description": "Indexed single-valued field and direction; omit to order by product id."
           },
-          "count": {
-            "type": "boolean",
-            "description": "Return a count capped at @{count} matches within @{scan} scanned rows, with estimated when capped; omit to skip counting."
-          },
-          "limit": {
-            "$pim_ref": "page"
-          },
-          "after": {
-            "$pim_ref": "query_token"
-          },
+          "count": {"type": "boolean", "description": "Return a count capped at @{count} matches within @{scan} scanned rows, with estimated when capped; omit to skip counting."},
+          "limit": {"$pim_ref": "page"},
+          "after": {"$pim_ref": "query_token"},
           "published": {
             "type": "object",
-            "properties": {
-              "channel": {
-                "type": "string",
-                "description": "Active publication channel from the current schema. Omit to match any published channel."
-              }
-            },
+            "properties": {"channel": {"type": "string", "description": "Active publication channel from the current schema. Omit to match any published channel."}},
             "additionalProperties": false,
             "description": "Filter to products published in channel, or in any channel if channel is omitted; omit to include unpublished products."
           },
-          "parent": {
-            "$pim_ref": "product_ref"
-          },
+          "parent": {"$pim_ref": "product_ref"},
           "root": {
             "$pim_ref": "product_ref",
             "description": "Product reference {id} or {sku}; id takes precedence, and PIMGet resolves a sku to its product_id. Must name a root product; omit to include every root."
@@ -1889,42 +757,24 @@
             "description": "Plugin scope filters listed by PIMSchemaOptions and adopted in PIMSchemaGet. Refines the query by intersecting each scope’s matches, up to 5,000 candidate IDs per scope.",
             "items": {
               "type": "object",
-              "required": [
-                "id"
-              ],
+              "required": ["id"],
               "properties": {
-                "id": {
-                  "type": "string",
-                  "description": "Scope binding ID listed by PIMSchemaOptions and adopted by this catalog in PIMSchemaGet."
-                },
-                "where": {
-                  "type": "object",
-                  "description": "Filter names and {operator: value} objects declared by this scope in PIMSchemaOptions; omit for scope membership only."
-                }
+                "id": {"type": "string", "description": "Scope binding ID listed by PIMSchemaOptions and adopted by this catalog in PIMSchemaGet."},
+                "where": {"type": "object", "description": "Filter names and {operator: value} objects declared by this scope in PIMSchemaOptions; omit for scope membership only."}
               },
               "additionalProperties": false
             }
           },
-          "token": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Opaque write token returned by a command in this catalog. The read waits for the projection to cover it."
-          },
+          "token": {"$pim_ref": "read_write_token"},
           "columns": {
             "type": "array",
-            "items": {
-              "type": "string"
-            },
+            "items": {"type": "string"},
             "description": "Attribute codes from PIMSchemaGet to resolve per item, at most @{columns}; omit to return product summaries only.",
-            "maxItems": {
-              "$pim_limit": "columns"
-            }
+            "maxItems": {"$pim_limit": "columns"}
           },
           "context": {
             "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
+            "additionalProperties": {"type": "string"},
             "description": "Dimension-to-member map from PIMSchemaGet, such as {\"locale\":\"en\"}; omit dimensions to resolve their wildcard values."
           }
         },
@@ -1936,62 +786,30 @@
               {
                 "type": "object",
                 "properties": {
-                  "field": {
-                    "type": "string",
-                    "description": "Indexed attribute code from PIMSchemaGet; use ctx for a contextual field."
-                  },
+                  "field": {"type": "string", "description": "Indexed attribute code from PIMSchemaGet; use ctx for a contextual field."},
                   "ctx": {
                     "type": "object",
-                    "additionalProperties": {
-                      "type": "string"
-                    },
+                    "additionalProperties": {"type": "string"},
                     "description": "Dimension-to-member map from PIMSchemaGet for every dimension in the attribute scope; omit only for attributes without dimensions."
                   },
                   "op": {
                     "type": "string",
-                    "enum": [
-                      "eq",
-                      "neq",
-                      "in",
-                      "nin",
-                      "is_null",
-                      "lt",
-                      "lte",
-                      "gt",
-                      "gte",
-                      "between",
-                      "contains",
-                      "starts_with",
-                      "has"
-                    ],
+                    "enum": ["eq", "neq", "in", "nin", "is_null", "lt", "lte", "gt", "gte", "between", "contains", "starts_with", "has"],
                     "description": "Comparison supported by the indexed field; has is for sets, ranges for ordered fields, and text operators for single text fields."
                   },
                   "value": {
                     "description": "Operand matching the field type; in and nin take lists, between takes [low, high], is_null takes a boolean, and other operators take one value."
                   }
                 },
-                "required": [
-                  "field",
-                  "op",
-                  "value"
-                ],
+                "required": ["field", "op", "value"],
                 "additionalProperties": false
               },
               {
                 "type": "object",
                 "properties": {
-                  "and": {
-                    "type": "array",
-                    "minItems": 1,
-                    "items": {
-                      "$ref": "#filterNode"
-                    },
-                    "description": "Non-empty list of filter nodes that must all match, within the tree limits."
-                  }
+                  "and": {"type": "array", "minItems": 1, "items": {"$ref": "#filterNode"}, "description": "Non-empty list of filter nodes that must all match, within the tree limits."}
                 },
-                "required": [
-                  "and"
-                ],
+                "required": ["and"],
                 "additionalProperties": false
               },
               {
@@ -2000,28 +818,17 @@
                   "or": {
                     "type": "array",
                     "minItems": 1,
-                    "items": {
-                      "$ref": "#filterNode"
-                    },
+                    "items": {"$ref": "#filterNode"},
                     "description": "Non-empty list of filter nodes of which at least one must match, within the tree limits."
                   }
                 },
-                "required": [
-                  "or"
-                ],
+                "required": ["or"],
                 "additionalProperties": false
               },
               {
                 "type": "object",
-                "properties": {
-                  "not": {
-                    "$ref": "#filterNode",
-                    "description": "Filter node whose match is inverted, including empty values, within the tree limits."
-                  }
-                },
-                "required": [
-                  "not"
-                ],
+                "properties": {"not": {"$ref": "#filterNode", "description": "Filter node whose match is inverted, including empty values, within the tree limits."}},
+                "required": ["not"],
                 "additionalProperties": false
               }
             ]
@@ -2030,61 +837,29 @@
       },
       "output": {
         "type": "object",
-        "required": [
-          "items"
-        ],
+        "required": ["items"],
         "properties": {
           "$pim_ref": "read_stamp",
           "items": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "product_id",
-                "sku",
-                "version",
-                "status",
-                "family"
-              ],
+              "required": ["product_id", "sku", "version", "status", "family"],
               "properties": {
-                "product_id": {
-                  "type": "string"
-                },
-                "sku": {
-                  "type": "string"
-                },
-                "version": {
-                  "type": "integer"
-                },
-                "status": {
-                  "type": "string"
-                },
-                "family": {
-                  "type": "string"
-                },
-                "values": {
-                  "type": "object"
-                }
+                "product_id": {"type": "string"},
+                "sku": {"type": "string"},
+                "version": {"type": "integer"},
+                "status": {"type": "string"},
+                "family": {"type": "string"},
+                "values": {"type": "object"}
               }
             },
             "description": "Page of matching items."
           },
-          "after": {
-            "$pim_ref": "query_token",
-            "description": "Opaque PIMQuery continuation to pass unchanged as after with the same query."
-          },
-          "total": {
-            "type": "integer",
-            "description": "Matching row count; read estimated to determine whether it is capped."
-          },
-          "estimated": {
-            "type": "boolean",
-            "description": "Whether the returned total is capped by counting or scan limits."
-          },
-          "incomplete": {
-            "type": "boolean",
-            "description": "Whether the scan limit prevents this page from covering all matches."
-          }
+          "after": {"$pim_ref": "query_token", "description": "Opaque PIMQuery continuation to pass unchanged as after with the same query."},
+          "total": {"type": "integer", "description": "Matching row count; read estimated to determine whether it is capped."},
+          "estimated": {"type": "boolean", "description": "Whether the returned total is capped by counting or scan limits."},
+          "incomplete": {"type": "boolean", "description": "Whether the scan limit prevents this page from covering all matches."}
         }
       }
     },
@@ -2093,87 +868,41 @@
       "input": {
         "type": "object",
         "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          },
-          "product": {
-            "$pim_ref": "product_ref"
-          },
-          "before": {
-            "$pim_ref": "history_cursor"
-          },
-          "limit": {
-            "$pim_ref": "page"
-          },
-          "token": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Opaque write token returned by a command in this catalog. The read waits for the projection to cover it."
-          }
+          "catalog_id": {"$pim_ref": "catalog_id"},
+          "product": {"$pim_ref": "product_ref"},
+          "before": {"$pim_ref": "history_cursor"},
+          "limit": {"$pim_ref": "page"},
+          "token": {"$pim_ref": "read_write_token"}
         },
         "additionalProperties": false
       },
       "output": {
         "type": "object",
-        "required": [
-          "entries"
-        ],
+        "required": ["entries"],
         "properties": {
           "$pim_ref": "read_stamp",
           "entries": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "seq",
-                "n",
-                "subject",
-                "kind",
-                "actor",
-                "at"
-              ],
+              "required": ["seq", "n", "subject", "kind", "actor", "at"],
               "properties": {
-                "seq": {
-                  "type": "integer"
-                },
-                "n": {
-                  "type": "integer"
-                },
-                "subject": {
-                  "type": "string"
-                },
-                "sku": {
-                  "type": "string"
-                },
-                "kind": {
-                  "type": "string"
-                },
-                "attribute_id": {
-                  "type": "integer"
-                },
-                "attribute": {
-                  "type": "string"
-                },
-                "ctx": {
-                  "type": "string"
-                },
-                "actor": {
-                  "type": "string"
-                },
-                "source": {
-                  "type": "string"
-                },
-                "at": {
-                  "type": "string"
-                }
+                "seq": {"type": "integer"},
+                "n": {"type": "integer"},
+                "subject": {"type": "string"},
+                "sku": {"type": "string"},
+                "kind": {"type": "string"},
+                "attribute_id": {"type": "integer"},
+                "attribute": {"type": "string"},
+                "ctx": {"type": "string"},
+                "actor": {"type": "string"},
+                "source": {"type": "string"},
+                "at": {"type": "string"}
               }
             },
             "description": "Caller-visible change history entries, newest first."
           },
-          "next": {
-            "$pim_ref": "history_cursor",
-            "description": "Continuation to pass unchanged to this tool for the next page."
-          }
+          "next": {"$pim_ref": "history_cursor", "description": "Continuation to pass unchanged to this tool for the next page."}
         }
       }
     },
@@ -2182,27 +911,18 @@
       "input": {
         "type": "object",
         "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          },
-          "expected_generation": {
-            "type": "integer",
-            "description": "Schema generation the command was built against. A mismatch rejects the entire command with schema_generation_conflict."
-          },
+          "catalog_id": {"$pim_ref": "catalog_id"},
+          "expected_generation": {"type": "integer", "description": "Schema generation the command was built against. A mismatch rejects the entire command with schema_generation_conflict."},
           "items": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "product": {
-                  "$pim_ref": "apply_product_ref"
-                },
+                "product": {"$pim_ref": "apply_product_ref"},
                 "create": {
                   "type": "object",
                   "properties": {
-                    "family": {
-                      "description": "Family code declared by PIMSchemaGet; omit on creation for generic or the parent family."
-                    },
+                    "family": {"description": "Family code declared by PIMSchemaGet; omit on creation for generic or the parent family."},
                     "parent": {
                       "$pim_ref": "product_ref",
                       "description": "Product reference {id} or {sku}; id takes precedence, and PIMGet resolves a sku to its product_id. Omit to create a root product."
@@ -2215,30 +935,17 @@
                   "type": "boolean",
                   "description": "Create a missing sku or edit its live product without a version check when seq is absent; omit for normal create or edit semantics."
                 },
-                "expect_version": {
-                  "description": "Product version from PIMGet, or \"any\" to bypass the check; required for existing products unless a sequenced source supplies seq."
-                },
-                "seq": {
-                  "description": "Source sequence integer, required for sequence-ordered sources from PIMSchemaGet; stale sequences leave the product unchanged."
-                },
+                "expect_version": {"description": "Product version from PIMGet, or \"any\" to bypass the check; required for existing products unless a sequenced source supplies seq."},
+                "seq": {"description": "Source sequence integer, required for sequence-ordered sources from PIMSchemaGet; stale sequences leave the product unchanged."},
                 "set": {
                   "type": "array",
                   "items": {
                     "type": "object",
                     "properties": {
-                      "attr": {
-                        "description": "Attribute code declared by PIMSchemaGet, such as core.name."
-                      },
-                      "ctx": {
-                        "description": "Dimension-to-member map from PIMSchemaGet for every dimension in the attribute scope; omit only for attributes without dimensions."
-                      },
-                      "value": {
-                        "description": "Value in the declared attribute type from PIMSchemaGet; set requires a value, while clear and unset ignore it."
-                      },
-                      "source": {
-                        "type": "string",
-                        "description": "Source metadata used only by catalog import; omit because public commands ignore this per-value field."
-                      }
+                      "attr": {"description": "Attribute code declared by PIMSchemaGet, such as core.name."},
+                      "ctx": {"description": "Dimension-to-member map from PIMSchemaGet for every dimension in the attribute scope; omit only for attributes without dimensions."},
+                      "value": {"description": "Value in the declared attribute type from PIMSchemaGet; set requires a value, while clear and unset ignore it."},
+                      "source": {"type": "string", "description": "Source metadata used only by catalog import; omit because public commands ignore this per-value field."}
                     },
                     "additionalProperties": false
                   },
@@ -2249,19 +956,10 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "attr": {
-                        "description": "Attribute code declared by PIMSchemaGet, such as core.name."
-                      },
-                      "ctx": {
-                        "description": "Dimension-to-member map from PIMSchemaGet for every dimension in the attribute scope; omit only for attributes without dimensions."
-                      },
-                      "value": {
-                        "description": "Ignored for clear and unset; omit because these operations use only attr and ctx."
-                      },
-                      "source": {
-                        "type": "string",
-                        "description": "Source metadata used only by catalog import; omit because public commands ignore this per-value field."
-                      }
+                      "attr": {"description": "Attribute code declared by PIMSchemaGet, such as core.name."},
+                      "ctx": {"description": "Dimension-to-member map from PIMSchemaGet for every dimension in the attribute scope; omit only for attributes without dimensions."},
+                      "value": {"description": "Ignored for clear and unset; omit because these operations use only attr and ctx."},
+                      "source": {"type": "string", "description": "Source metadata used only by catalog import; omit because public commands ignore this per-value field."}
                     },
                     "additionalProperties": false
                   },
@@ -2272,19 +970,10 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "attr": {
-                        "description": "Attribute code declared by PIMSchemaGet, such as core.name."
-                      },
-                      "ctx": {
-                        "description": "Dimension-to-member map from PIMSchemaGet for every dimension in the attribute scope; omit only for attributes without dimensions."
-                      },
-                      "value": {
-                        "description": "Ignored for clear and unset; omit because these operations use only attr and ctx."
-                      },
-                      "source": {
-                        "type": "string",
-                        "description": "Source metadata used only by catalog import; omit because public commands ignore this per-value field."
-                      }
+                      "attr": {"description": "Attribute code declared by PIMSchemaGet, such as core.name."},
+                      "ctx": {"description": "Dimension-to-member map from PIMSchemaGet for every dimension in the attribute scope; omit only for attributes without dimensions."},
+                      "value": {"description": "Ignored for clear and unset; omit because these operations use only attr and ctx."},
+                      "source": {"type": "string", "description": "Source metadata used only by catalog import; omit because public commands ignore this per-value field."}
                     },
                     "additionalProperties": false
                   },
@@ -2292,61 +981,33 @@
                 },
                 "move": {
                   "type": "object",
-                  "properties": {
-                    "parent": {
-                      "$pim_ref": "product_ref"
-                    }
-                  },
+                  "properties": {"parent": {"$pim_ref": "product_ref"}},
                   "additionalProperties": false,
                   "description": "Move a childless variant to a parent one level up under the same root; omit to keep its parent."
                 },
                 "status": {
                   "description": "Accepted values: active, draft, archived. Omit on creation for active or on edits to retain the current status; invalid values produce an item outcome."
                 },
-                "delete": {
-                  "type": "boolean",
-                  "description": "Move a childless, unreferenced product to trash as a separate item; omit to retain it."
-                },
-                "restore": {
-                  "type": "boolean",
-                  "description": "Restore a trashed product addressed only by product.id from PIMHistory; send as a separate item, or omit for normal edits."
-                },
+                "delete": {"type": "boolean", "description": "Move a childless, unreferenced product to trash as a separate item; omit to retain it."},
+                "restore": {"type": "boolean", "description": "Restore a trashed product addressed only by product.id from PIMHistory; send as a separate item, or omit for normal edits."},
                 "term": {
                   "type": "object",
                   "properties": {
-                    "vocabulary": {
-                      "description": "Vocabulary code declared by PIMSchemaGet; list its term codes with PIMTerms."
-                    },
-                    "code": {
-                      "description": "Term code within the vocabulary, as listed by PIMTerms or chosen for a new term."
-                    }
+                    "vocabulary": {"description": "Vocabulary code declared by PIMSchemaGet; list its term codes with PIMTerms."},
+                    "code": {"description": "Term code within the vocabulary, as listed by PIMTerms or chosen for a new term."}
                   },
                   "additionalProperties": false,
                   "description": "Vocabulary and term code to create or edit instead of a product; omit for product operations."
                 },
-                "labels": {
-                  "description": "Locale-to-label map for a term; omit to preserve existing labels."
-                },
-                "parent": {
-                  "type": "string",
-                  "description": "Parent term code in this vocabulary from PIMTerms; omit to preserve it, or use an empty string for no parent."
-                },
-                "retired": {
-                  "type": "boolean",
-                  "description": "Whether the term is retired; omit on term edits to preserve its current state."
-                },
+                "labels": {"description": "Locale-to-label map for a term; omit to preserve existing labels."},
+                "parent": {"type": "string", "description": "Parent term code in this vocabulary from PIMTerms; omit to preserve it, or use an empty string for no parent."},
+                "retired": {"type": "boolean", "description": "Whether the term is retired; omit on term edits to preserve its current state."},
                 "term_merge": {
                   "type": "object",
                   "properties": {
-                    "vocabulary": {
-                      "description": "Vocabulary code declared by PIMSchemaGet; list its term codes with PIMTerms."
-                    },
-                    "from": {
-                      "description": "Live source term code in this vocabulary from PIMTerms; it is retired after merging."
-                    },
-                    "into": {
-                      "description": "Live destination term code in this vocabulary from PIMTerms; it receives the redirected references."
-                    }
+                    "vocabulary": {"description": "Vocabulary code declared by PIMSchemaGet; list its term codes with PIMTerms."},
+                    "from": {"description": "Live source term code in this vocabulary from PIMTerms; it is retired after merging."},
+                    "into": {"description": "Live destination term code in this vocabulary from PIMTerms; it receives the redirected references."}
                   },
                   "additionalProperties": false,
                   "description": "Retire a term and redirect references to another; up to 500 products update inline and the remainder use a job."
@@ -2356,52 +1017,30 @@
             },
             "minItems": 1,
             "description": "Ordered product or term commands, from 1 to @{items}; later commands see earlier accepted commands.",
-            "maxItems": {
-              "$pim_limit": "items"
-            }
+            "maxItems": {"$pim_limit": "items"}
           },
           "mode": {
             "type": "string",
-            "enum": [
-              "atomic",
-              "independent"
-            ],
+            "enum": ["atomic", "independent"],
             "description": "Use atomic to append only when every item succeeds, or independent to append successful items; omit for atomic."
           },
-          "source": {
-            "type": "string",
-            "description": "Source id declared by PIMSchemaGet; omit for a caller-authored change."
-          },
-          "origin": {
-            "$pim_ref": "origin"
-          },
-          "idempotency": {
-            "$pim_ref": "idempotency"
-          },
-          "trace_context": {
-            "$pim_ref": "trace_context"
-          },
-          "provenance": {
-            "$pim_ref": "provenance"
-          }
+          "source": {"type": "string", "description": "Source id declared by PIMSchemaGet; omit for a caller-authored change."},
+          "origin": {"$pim_ref": "origin"},
+          "idempotency": {"$pim_ref": "idempotency"},
+          "trace_context": {"$pim_ref": "trace_context"},
+          "provenance": {"$pim_ref": "provenance"}
         },
-        "required": [
-          "items"
-        ],
+        "required": ["items"],
         "additionalProperties": false
       },
-      "output": {
-        "$pim_ref": "apply_result"
-      }
+      "output": {"$pim_ref": "apply_result"}
     },
     "propose": {
       "description": "Store items as a proposal for review (catalog READ).",
       "input": {
         "type": "object",
         "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          },
+          "catalog_id": {"$pim_ref": "catalog_id"},
           "expected_generation": {
             "type": "integer",
             "description": "Schema generation read when preparing the edits. If supplied and stale, the submission fails with schema_generation_conflict. Omit to use the active generation at submission."
@@ -2411,9 +1050,7 @@
             "items": {
               "type": "object",
               "properties": {
-                "product": {
-                  "$pim_ref": "product_ref"
-                },
+                "product": {"$pim_ref": "product_ref"},
                 "expect_version": {
                   "type": "integer",
                   "description": "Product version from PIMGet or PIMQuery. If supplied and stale, the submission fails with version_conflict. Omit to use the live version at submission."
@@ -2423,19 +1060,10 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "attr": {
-                        "description": "Attribute code declared by PIMSchemaGet, such as core.name."
-                      },
-                      "ctx": {
-                        "description": "Dimension-to-member map from PIMSchemaGet for every dimension in the attribute scope; omit only for attributes without dimensions."
-                      },
-                      "value": {
-                        "description": "Value in the declared attribute type from PIMSchemaGet; set requires a value, while clear and unset ignore it."
-                      },
-                      "source": {
-                        "type": "string",
-                        "description": "Source metadata used only by catalog import; omit because public commands ignore this per-value field."
-                      }
+                      "attr": {"description": "Attribute code declared by PIMSchemaGet, such as core.name."},
+                      "ctx": {"description": "Dimension-to-member map from PIMSchemaGet for every dimension in the attribute scope; omit only for attributes without dimensions."},
+                      "value": {"description": "Value in the declared attribute type from PIMSchemaGet; set requires a value, while clear and unset ignore it."},
+                      "source": {"type": "string", "description": "Source metadata used only by catalog import; omit because public commands ignore this per-value field."}
                     },
                     "additionalProperties": false
                   },
@@ -2446,19 +1074,10 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "attr": {
-                        "description": "Attribute code declared by PIMSchemaGet, such as core.name."
-                      },
-                      "ctx": {
-                        "description": "Dimension-to-member map from PIMSchemaGet for every dimension in the attribute scope; omit only for attributes without dimensions."
-                      },
-                      "value": {
-                        "description": "Ignored for clear and unset; omit because these operations use only attr and ctx."
-                      },
-                      "source": {
-                        "type": "string",
-                        "description": "Source metadata used only by catalog import; omit because public commands ignore this per-value field."
-                      }
+                      "attr": {"description": "Attribute code declared by PIMSchemaGet, such as core.name."},
+                      "ctx": {"description": "Dimension-to-member map from PIMSchemaGet for every dimension in the attribute scope; omit only for attributes without dimensions."},
+                      "value": {"description": "Ignored for clear and unset; omit because these operations use only attr and ctx."},
+                      "source": {"type": "string", "description": "Source metadata used only by catalog import; omit because public commands ignore this per-value field."}
                     },
                     "additionalProperties": false
                   },
@@ -2469,19 +1088,10 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "attr": {
-                        "description": "Attribute code declared by PIMSchemaGet, such as core.name."
-                      },
-                      "ctx": {
-                        "description": "Dimension-to-member map from PIMSchemaGet for every dimension in the attribute scope; omit only for attributes without dimensions."
-                      },
-                      "value": {
-                        "description": "Ignored for clear and unset; omit because these operations use only attr and ctx."
-                      },
-                      "source": {
-                        "type": "string",
-                        "description": "Source metadata used only by catalog import; omit because public commands ignore this per-value field."
-                      }
+                      "attr": {"description": "Attribute code declared by PIMSchemaGet, such as core.name."},
+                      "ctx": {"description": "Dimension-to-member map from PIMSchemaGet for every dimension in the attribute scope; omit only for attributes without dimensions."},
+                      "value": {"description": "Ignored for clear and unset; omit because these operations use only attr and ctx."},
+                      "source": {"type": "string", "description": "Source metadata used only by catalog import; omit because public commands ignore this per-value field."}
                     },
                     "additionalProperties": false
                   },
@@ -2492,64 +1102,28 @@
                 }
               },
               "additionalProperties": false,
-              "required": [
-                "product"
-              ]
+              "required": ["product"]
             },
             "minItems": 1,
             "description": "Value or status edits for existing products, from 1 to @{items}.",
-            "maxItems": {
-              "$pim_limit": "items"
-            }
+            "maxItems": {"$pim_limit": "items"}
           },
-          "source": {
-            "type": "string",
-            "description": "Source id declared by PIMSchemaGet; omit for a caller-authored change."
-          },
-          "origin": {
-            "$pim_ref": "origin"
-          },
-          "provenance": {
-            "$pim_ref": "provenance"
-          },
-          "idempotency": {
-            "$pim_ref": "idempotency"
-          },
-          "trace_context": {
-            "$pim_ref": "trace_context",
-            "required": [
-              "trace_id"
-            ]
-          }
+          "source": {"type": "string", "description": "Source id declared by PIMSchemaGet; omit for a caller-authored change."},
+          "origin": {"$pim_ref": "origin"},
+          "provenance": {"$pim_ref": "provenance"},
+          "idempotency": {"$pim_ref": "idempotency"},
+          "trace_context": {"$pim_ref": "trace_context", "required": ["trace_id"]}
         },
-        "required": [
-          "items"
-        ],
+        "required": ["items"],
         "additionalProperties": false
       },
       "output": {
         "type": "object",
-        "required": [
-          "proposal_id",
-          "status"
-        ],
+        "required": ["proposal_id", "status"],
         "properties": {
-          "proposal_id": {
-            "type": "string",
-            "description": "Stored proposal id to pass to PIMDecide."
-          },
-          "status": {
-            "type": "string",
-            "description": "Status when the proposal was submitted. PIMProposals returns the current status.",
-            "enum": [
-              "pending"
-            ]
-          },
-          "token": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Opaque Core token for the last catalog write in this command. Omitted when the command writes no events."
-          }
+          "proposal_id": {"type": "string", "description": "Stored proposal id to pass to PIMDecide."},
+          "status": {"type": "string", "description": "Status when the proposal was submitted. PIMProposals returns the current status.", "enum": ["pending"]},
+          "token": {"$pim_ref": "write_token"}
         }
       }
     },
@@ -2558,64 +1132,26 @@
       "input": {
         "type": "object",
         "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          },
-          "proposal_id": {
-            "type": "string",
-            "description": "Proposal id returned by PIMPropose or PIMProposals."
-          },
+          "catalog_id": {"$pim_ref": "catalog_id"},
+          "proposal_id": {"type": "string", "description": "Proposal id returned by PIMPropose or PIMProposals."},
           "decision": {
             "type": "string",
-            "enum": [
-              "accept",
-              "reject"
-            ],
+            "enum": ["accept", "reject"],
             "description": "Accept to apply the proposal at its captured versions, or reject to close it without applying."
           },
-          "trace_context": {
-            "$pim_ref": "trace_context",
-            "required": [
-              "trace_id"
-            ]
-          }
+          "trace_context": {"$pim_ref": "trace_context", "required": ["trace_id"]}
         },
-        "required": [
-          "proposal_id",
-          "decision"
-        ],
+        "required": ["proposal_id", "decision"],
         "additionalProperties": false
       },
       "output": {
         "type": "object",
-        "required": [
-          "proposal_id",
-          "status"
-        ],
+        "required": ["proposal_id", "status"],
         "properties": {
-          "proposal_id": {
-            "type": "string",
-            "description": "Stored proposal id to pass to PIMDecide."
-          },
-          "status": {
-            "type": "string",
-            "description": "Current proposal status.",
-            "enum": [
-              "accepted",
-              "rejected",
-              "conflict",
-              "failed"
-            ]
-          },
-          "result": {
-            "$pim_ref": "apply_result",
-            "description": "Per-item application result, present when acceptance was attempted."
-          },
-          "token": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Opaque Core token for the last catalog write in this command. Omitted when the command writes no events."
-          }
+          "proposal_id": {"type": "string", "description": "Stored proposal id to pass to PIMDecide."},
+          "status": {"type": "string", "description": "Current proposal status.", "enum": ["accepted", "rejected", "conflict", "failed"]},
+          "result": {"$pim_ref": "apply_result", "description": "Per-item application result, present when acceptance was attempted."},
+          "token": {"$pim_ref": "write_token"}
         }
       }
     },
@@ -2624,95 +1160,42 @@
       "input": {
         "type": "object",
         "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          },
+          "catalog_id": {"$pim_ref": "catalog_id"},
           "status": {
             "type": "string",
-            "enum": [
-              "pending",
-              "accepted",
-              "rejected",
-              "conflict",
-              "failed"
-            ],
+            "enum": ["pending", "accepted", "rejected", "conflict", "failed"],
             "description": "Proposal decision state to match; omit to include every state."
           },
-          "limit": {
-            "$pim_ref": "page"
-          },
-          "after": {
-            "$pim_ref": "proposals_cursor"
-          }
+          "limit": {"$pim_ref": "page"},
+          "after": {"$pim_ref": "proposals_cursor"}
         },
         "additionalProperties": false
       },
       "output": {
         "type": "object",
-        "required": [
-          "proposals"
-        ],
+        "required": ["proposals"],
         "properties": {
           "proposals": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "proposal_id",
-                "status",
-                "created_by",
-                "created_at",
-                "generation"
-              ],
+              "required": ["proposal_id", "status", "created_by", "created_at", "generation"],
               "properties": {
-                "proposal_id": {
-                  "type": "string"
-                },
-                "source": {
-                  "type": "string"
-                },
-                "origin": {
-                  "type": "object"
-                },
-                "status": {
-                  "type": "string",
-                  "enum": [
-                    "pending",
-                    "accepted",
-                    "rejected",
-                    "conflict",
-                    "failed"
-                  ]
-                },
-                "created_by": {
-                  "type": "string"
-                },
-                "created_at": {
-                  "type": "string"
-                },
-                "generation": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "description": "Schema generation used to validate the proposal."
-                },
-                "decided_by": {
-                  "type": "string"
-                },
-                "decided_at": {
-                  "type": "string"
-                }
+                "proposal_id": {"type": "string"},
+                "source": {"type": "string"},
+                "origin": {"type": "object"},
+                "status": {"type": "string", "enum": ["pending", "accepted", "rejected", "conflict", "failed"]},
+                "created_by": {"type": "string"},
+                "created_at": {"type": "string"},
+                "generation": {"type": "integer", "minimum": 1, "description": "Schema generation used to validate the proposal."},
+                "decided_by": {"type": "string"},
+                "decided_at": {"type": "string"}
               }
             },
             "description": "Stored proposals with their ids, edits, base versions and decision state."
           },
-          "next": {
-            "$pim_ref": "proposals_cursor",
-            "description": "Continuation to pass unchanged to this tool for the next page."
-          },
-          "has_more": {
-            "type": "boolean",
-            "description": "Whether another page is available after the returned continuation."
-          }
+          "next": {"$pim_ref": "proposals_cursor", "description": "Continuation to pass unchanged to this tool for the next page."},
+          "has_more": {"type": "boolean", "description": "Whether another page is available after the returned continuation."}
         }
       }
     },
@@ -2721,84 +1204,39 @@
       "input": {
         "type": "object",
         "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          },
+          "catalog_id": {"$pim_ref": "catalog_id"},
           "items": {
             "type": "array",
             "minItems": 1,
             "items": {
               "type": "object",
               "properties": {
-                "product": {
-                  "$pim_ref": "product_ref"
-                },
-                "expect_version": {
-                  "description": "Exact product version returned by PIMGet; a mismatch produces a conflict outcome."
-                },
-                "channels": {
-                  "type": "array",
-                  "items": {},
-                  "description": "Channel codes from PIMSchemaGet; omit to consider every channel, or pass an empty list to select none."
-                }
+                "product": {"$pim_ref": "product_ref"},
+                "expect_version": {"description": "Exact product version returned by PIMGet; a mismatch produces a conflict outcome."},
+                "channels": {"type": "array", "items": {}, "description": "Channel codes from PIMSchemaGet; omit to consider every channel, or pass an empty list to select none."}
               },
               "additionalProperties": false,
-              "required": [
-                "product"
-              ]
+              "required": ["product"]
             },
             "description": "Product references and channel selections to release, from 1 to @{release_items} entries.",
-            "maxItems": {
-              "$pim_limit": "release_items"
-            }
+            "maxItems": {"$pim_limit": "release_items"}
           },
-          "idempotency": {
-            "$pim_ref": "idempotency"
-          },
-          "trace_context": {
-            "$pim_ref": "trace_context"
-          }
+          "idempotency": {"$pim_ref": "idempotency"},
+          "trace_context": {"$pim_ref": "trace_context"}
         },
-        "required": [
-          "items"
-        ],
+        "required": ["items"],
         "additionalProperties": false
       },
       "output": {
         "type": "object",
-        "required": [
-          "outcomes",
-          "applied"
-        ],
+        "required": ["outcomes", "applied"],
         "properties": {
-          "outcomes": {
-            "type": "array",
-            "items": {
-              "$pim_ref": "release_outcome"
-            },
-            "description": "Per-item outcomes, identifiers, versions and refusal findings in request order."
-          },
-          "applied": {
-            "type": "boolean",
-            "description": "Whether any release, model release request or withdrawal event is appended."
-          },
-          "seq": {
-            "type": "integer",
-            "description": "Sequence at which this command completes."
-          },
-          "as_of": {
-            "type": "integer",
-            "description": "Applied catalog sequence represented by this answer."
-          },
-          "replayed": {
-            "type": "boolean",
-            "description": "Whether this result reuses a previously completed command."
-          },
-          "token": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Opaque Core token for the last catalog write in this command. Omitted when the command writes no events."
-          }
+          "outcomes": {"type": "array", "items": {"$pim_ref": "release_outcome"}, "description": "Per-item outcomes, identifiers, versions and refusal findings in request order."},
+          "applied": {"type": "boolean", "description": "Whether any release, model release request or withdrawal event is appended."},
+          "seq": {"type": "integer", "description": "Sequence at which this command completes."},
+          "as_of": {"type": "integer", "description": "Applied catalog sequence represented by this answer."},
+          "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."},
+          "token": {"$pim_ref": "write_token"}
         }
       }
     },
@@ -2807,106 +1245,48 @@
       "input": {
         "type": "object",
         "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          },
+          "catalog_id": {"$pim_ref": "catalog_id"},
           "items": {
             "type": "array",
             "minItems": 1,
             "items": {
               "type": "object",
               "properties": {
-                "product": {
-                  "$pim_ref": "product_ref"
-                },
-                "channels": {
-                  "type": "array",
-                  "items": {},
-                  "description": "Channel codes from PIMSchemaGet; omit to consider every channel, or pass an empty list to select none."
-                }
+                "product": {"$pim_ref": "product_ref"},
+                "channels": {"type": "array", "items": {}, "description": "Channel codes from PIMSchemaGet; omit to consider every channel, or pass an empty list to select none."}
               },
               "additionalProperties": false,
-              "required": [
-                "product"
-              ]
+              "required": ["product"]
             },
             "description": "Product references and channel selections to withdraw, from 1 to @{release_items} entries.",
-            "maxItems": {
-              "$pim_limit": "release_items"
-            }
+            "maxItems": {"$pim_limit": "release_items"}
           },
-          "idempotency": {
-            "$pim_ref": "idempotency"
-          },
-          "trace_context": {
-            "$pim_ref": "trace_context"
-          }
+          "idempotency": {"$pim_ref": "idempotency"},
+          "trace_context": {"$pim_ref": "trace_context"}
         },
-        "required": [
-          "items"
-        ],
+        "required": ["items"],
         "additionalProperties": false
       },
       "output": {
         "type": "object",
-        "required": [
-          "outcomes",
-          "applied"
-        ],
+        "required": ["outcomes", "applied"],
         "properties": {
-          "outcomes": {
-            "type": "array",
-            "items": {
-              "$pim_ref": "withdraw_outcome"
-            },
-            "description": "Per-item outcomes, identifiers, versions and refusal findings in request order."
-          },
-          "applied": {
-            "type": "boolean",
-            "description": "Whether any release, model release request or withdrawal event is appended."
-          },
-          "seq": {
-            "type": "integer",
-            "description": "Sequence at which this command completes."
-          },
-          "as_of": {
-            "type": "integer",
-            "description": "Applied catalog sequence represented by this answer."
-          },
-          "replayed": {
-            "type": "boolean",
-            "description": "Whether this result reuses a previously completed command."
-          },
-          "token": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Opaque Core token for the last catalog write in this command. Omitted when the command writes no events."
-          }
+          "outcomes": {"type": "array", "items": {"$pim_ref": "withdraw_outcome"}, "description": "Per-item outcomes, identifiers, versions and refusal findings in request order."},
+          "applied": {"type": "boolean", "description": "Whether any release, model release request or withdrawal event is appended."},
+          "seq": {"type": "integer", "description": "Sequence at which this command completes."},
+          "as_of": {"type": "integer", "description": "Applied catalog sequence represented by this answer."},
+          "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."},
+          "token": {"$pim_ref": "write_token"}
         }
       }
     },
     "rebuild": {
       "description": "Wake the catalog's rebuild after a failed run; it resumes from its cursor. Needs ADMIN.",
-      "input": {
-        "type": "object",
-        "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          }
-        },
-        "additionalProperties": false
-      },
+      "input": {"type": "object", "properties": {"catalog_id": {"$pim_ref": "catalog_id"}}, "additionalProperties": false},
       "output": {
         "type": "object",
-        "properties": {
-          "rebuilding": {
-            "type": "boolean",
-            "description": "Whether a catalog rebuild is pending after the wake request."
-          }
-        },
-        "required": [
-          "rebuilding"
-        ]
+        "properties": {"rebuilding": {"type": "boolean", "description": "Whether a catalog rebuild is pending after the wake request."}},
+        "required": ["rebuilding"]
       }
     },
     "list_links": {
@@ -2914,75 +1294,37 @@
       "input": {
         "type": "object",
         "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          },
-          "kind": {
-            "type": "string",
-            "description": "Link kind id listed by PIMSchemaOptions; use the kind that owns the target."
-          },
-          "target": {
-            "type": "string",
-            "description": "Target id in the identity format defined by the link kind from PIMSchemaOptions."
-          },
-          "after": {
-            "$pim_ref": "links_cursor"
-          },
-          "limit": {
-            "$pim_ref": "page"
-          }
+          "catalog_id": {"$pim_ref": "catalog_id"},
+          "kind": {"type": "string", "description": "Link kind id listed by PIMSchemaOptions; use the kind that owns the target."},
+          "target": {"type": "string", "description": "Target id in the identity format defined by the link kind from PIMSchemaOptions."},
+          "after": {"$pim_ref": "links_cursor"},
+          "limit": {"$pim_ref": "page"}
         },
-        "required": [
-          "kind",
-          "target"
-        ],
+        "required": ["kind", "target"],
         "additionalProperties": false
       },
       "output": {
         "type": "object",
-        "required": [
-          "items"
-        ],
+        "required": ["items"],
         "properties": {
           "$pim_ref": "read_stamp",
           "items": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "product_id",
-                "sku",
-                "attribute_id",
-                "ctx",
-                "path"
-              ],
+              "required": ["product_id", "sku", "attribute_id", "ctx", "path"],
               "properties": {
-                "product_id": {
-                  "type": "string"
-                },
-                "sku": {
-                  "type": "string"
-                },
-                "attribute": {
-                  "type": "string"
-                },
-                "attribute_id": {
-                  "type": "integer"
-                },
-                "ctx": {
-                  "type": "string"
-                },
-                "path": {
-                  "type": "string"
-                }
+                "product_id": {"type": "string"},
+                "sku": {"type": "string"},
+                "attribute": {"type": "string"},
+                "attribute_id": {"type": "integer"},
+                "ctx": {"type": "string"},
+                "path": {"type": "string"}
               }
             },
             "description": "Page of matching items."
           },
-          "next": {
-            "$pim_ref": "links_cursor",
-            "description": "Continuation to pass unchanged to this tool for the next page."
-          }
+          "next": {"$pim_ref": "links_cursor", "description": "Continuation to pass unchanged to this tool for the next page."}
         }
       }
     },
@@ -2991,58 +1333,27 @@
       "input": {
         "type": "object",
         "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          },
-          "product": {
-            "$pim_ref": "product_ref"
-          },
-          "attr": {
-            "type": "string",
-            "description": "Attribute code declared by PIMSchemaGet, such as core.name."
-          },
+          "catalog_id": {"$pim_ref": "catalog_id"},
+          "product": {"$pim_ref": "product_ref"},
+          "attr": {"type": "string", "description": "Attribute code declared by PIMSchemaGet, such as core.name."},
           "context": {
             "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
+            "additionalProperties": {"type": "string"},
             "description": "Dimension-to-member map from PIMSchemaGet, such as {\"locale\":\"en\"}; omit dimensions to resolve their wildcard values."
           }
         },
-        "required": [
-          "product",
-          "attr"
-        ],
+        "required": ["product", "attr"],
         "additionalProperties": false
       },
       "output": {
         "type": "object",
-        "required": [
-          "attribute",
-          "candidates",
-          "resolution"
-        ],
+        "required": ["attribute", "candidates", "resolution"],
         "properties": {
           "$pim_ref": "read_stamp",
-          "attribute": {
-            "type": "string",
-            "description": "Public definition of the explained attribute."
-          },
-          "candidates": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Caller-visible candidate values considered during resolution."
-          },
-          "resolution": {
-            "type": "object",
-            "description": "Resolved value, state, source, context and owning product."
-          },
-          "findings": {
-            "type": "object",
-            "description": "Readiness findings for the explained attribute."
-          }
+          "attribute": {"type": "string", "description": "Public definition of the explained attribute."},
+          "candidates": {"type": "array", "items": {"type": "string"}, "description": "Caller-visible candidate values considered during resolution."},
+          "resolution": {"type": "object", "description": "Resolved value, state, source, context and owning product."},
+          "findings": {"type": "object", "description": "Readiness findings for the explained attribute."}
         }
       }
     },
@@ -3051,112 +1362,48 @@
       "input": {
         "type": "object",
         "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          },
-          "cursor": {
-            "$pim_ref": "changes_cursor"
-          },
-          "limit": {
-            "$pim_ref": "feed_page"
-          },
-          "families": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Family codes from PIMSchemaGet to include; omit for every family."
-          }
+          "catalog_id": {"$pim_ref": "catalog_id"},
+          "cursor": {"$pim_ref": "changes_cursor"},
+          "limit": {"$pim_ref": "feed_page"},
+          "families": {"type": "array", "items": {"type": "string"}, "description": "Family codes from PIMSchemaGet to include; omit for every family."}
         },
         "additionalProperties": false
       },
       "output": {
         "type": "object",
-        "required": [
-          "items",
-          "has_more"
-        ],
+        "required": ["items", "has_more"],
         "properties": {
           "$pim_ref": "read_stamp",
           "items": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "product_id",
-                "op",
-                "updated_seq"
-              ],
+              "required": ["product_id", "op", "updated_seq"],
               "properties": {
-                "product_id": {
-                  "type": "string"
-                },
-                "op": {
-                  "type": "string"
-                },
-                "updated_seq": {
-                  "type": "integer"
-                },
-                "sku": {
-                  "type": "string"
-                },
-                "family": {
-                  "type": "string"
-                },
-                "parent_id": {
-                  "type": "string"
-                },
-                "root_id": {
-                  "type": "string"
-                },
-                "level": {
-                  "type": "integer"
-                },
-                "status": {
-                  "type": "string"
-                },
-                "version": {
-                  "type": "integer"
-                },
-                "values": {
-                  "type": "object"
-                },
+                "product_id": {"type": "string"},
+                "op": {"type": "string"},
+                "updated_seq": {"type": "integer"},
+                "sku": {"type": "string"},
+                "family": {"type": "string"},
+                "parent_id": {"type": "string"},
+                "root_id": {"type": "string"},
+                "level": {"type": "integer"},
+                "status": {"type": "string"},
+                "version": {"type": "integer"},
+                "values": {"type": "object"},
                 "terms": {
                   "type": "array",
                   "description": "Current labels for the terms referenced by this state record.",
                   "items": {
                     "type": "object",
                     "properties": {
-                      "vocabulary": {
-                        "type": "string",
-                        "description": "Vocabulary containing the referenced term."
-                      },
-                      "code": {
-                        "type": "string",
-                        "description": "Term code within its vocabulary."
-                      },
-                      "labels": {
-                        "type": "object",
-                        "additionalProperties": {
-                          "type": "string"
-                        },
-                        "description": "Current localized term labels."
-                      },
-                      "parent": {
-                        "type": "string",
-                        "description": "Parent term code when present."
-                      },
-                      "retired": {
-                        "type": "boolean",
-                        "description": "Whether the term is retired."
-                      }
+                      "vocabulary": {"type": "string", "description": "Vocabulary containing the referenced term."},
+                      "code": {"type": "string", "description": "Term code within its vocabulary."},
+                      "labels": {"type": "object", "additionalProperties": {"type": "string"}, "description": "Current localized term labels."},
+                      "parent": {"type": "string", "description": "Parent term code when present."},
+                      "retired": {"type": "boolean", "description": "Whether the term is retired."}
                     },
-                    "required": [
-                      "vocabulary",
-                      "code",
-                      "labels",
-                      "retired"
-                    ],
+                    "required": ["vocabulary", "code", "labels", "retired"],
                     "additionalProperties": false
                   }
                 }
@@ -3164,18 +1411,9 @@
             },
             "description": "Page of matching items."
           },
-          "next": {
-            "$pim_ref": "changes_cursor",
-            "description": "Pass this continuation unchanged to read the next page. Restart from zero if this page reports a gap."
-          },
-          "has_more": {
-            "type": "boolean",
-            "description": "Whether another page is available after the returned continuation."
-          },
-          "gap": {
-            "type": "object",
-            "description": "Feed reset information when the supplied cursor no longer covers available history."
-          }
+          "next": {"$pim_ref": "changes_cursor", "description": "Pass this continuation unchanged to read the next page. Restart from zero if this page reports a gap."},
+          "has_more": {"type": "boolean", "description": "Whether another page is available after the returned continuation."},
+          "gap": {"type": "object", "description": "Feed reset information when the supplied cursor no longer covers available history."}
         }
       }
     },
@@ -3184,81 +1422,39 @@
       "input": {
         "type": "object",
         "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          },
-          "channel": {
-            "type": "string",
-            "description": "Current channel code from PIMSchemaGet, or a previously published channel code from PIMGet publications."
-          },
-          "after": {
-            "$pim_ref": "publications_cursor"
-          },
-          "limit": {
-            "$pim_ref": "feed_page"
-          }
+          "catalog_id": {"$pim_ref": "catalog_id"},
+          "channel": {"type": "string", "description": "Current channel code from PIMSchemaGet, or a previously published channel code from PIMGet publications."},
+          "after": {"$pim_ref": "publications_cursor"},
+          "limit": {"$pim_ref": "feed_page"}
         },
-        "required": [
-          "channel"
-        ],
+        "required": ["channel"],
         "additionalProperties": false
       },
       "output": {
         "type": "object",
-        "required": [
-          "items",
-          "next",
-          "has_more"
-        ],
+        "required": ["items", "next", "has_more"],
         "properties": {
           "$pim_ref": "read_stamp",
           "items": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "product_id",
-                "state",
-                "seq",
-                "updated_at"
-              ],
+              "required": ["product_id", "state", "seq", "updated_at"],
               "properties": {
-                "product_id": {
-                  "type": "string"
-                },
-                "state": {
-                  "type": "string"
-                },
-                "seq": {
-                  "type": "integer"
-                },
-                "updated_at": {
-                  "type": "string"
-                },
-                "release_id": {
-                  "type": "string"
-                },
-                "hash": {
-                  "type": "string"
-                },
-                "version": {
-                  "type": "integer"
-                },
-                "snapshot": {
-                  "type": "object"
-                }
+                "product_id": {"type": "string"},
+                "state": {"type": "string"},
+                "seq": {"type": "integer"},
+                "updated_at": {"type": "string"},
+                "release_id": {"type": "string"},
+                "hash": {"type": "string"},
+                "version": {"type": "integer"},
+                "snapshot": {"type": "object"}
               }
             },
             "description": "Page of matching items."
           },
-          "next": {
-            "$pim_ref": "publications_cursor",
-            "description": "Continuation to pass unchanged to this tool for the next page."
-          },
-          "has_more": {
-            "type": "boolean",
-            "description": "Whether another page is available after the returned continuation."
-          }
+          "next": {"$pim_ref": "publications_cursor", "description": "Continuation to pass unchanged to this tool for the next page."},
+          "has_more": {"type": "boolean", "description": "Whether another page is available after the returned continuation."}
         }
       }
     },
@@ -3267,31 +1463,16 @@
       "input": {
         "type": "object",
         "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          },
-          "release_id": {
-            "type": "string",
-            "description": "Immutable release id returned by PIMReleases or PIMGet publications."
-          }
+          "catalog_id": {"$pim_ref": "catalog_id"},
+          "release_id": {"type": "string", "description": "Immutable release id returned by PIMReleases or PIMGet publications."}
         },
-        "required": [
-          "release_id"
-        ],
+        "required": ["release_id"],
         "additionalProperties": false
       },
       "output": {
         "type": "object",
-        "required": [
-          "release"
-        ],
-        "properties": {
-          "$pim_ref": "read_stamp",
-          "release": {
-            "$pim_ref": "release_record",
-            "description": "Immutable release metadata and self-contained snapshot."
-          }
-        }
+        "required": ["release"],
+        "properties": {"$pim_ref": "read_stamp", "release": {"$pim_ref": "release_record", "description": "Immutable release metadata and self-contained snapshot."}}
       }
     },
     "get_model_release": {
@@ -3438,11 +1619,7 @@
             "$pim_ref": "changes_cursor",
             "description": "Resume position for this wait in the same catalog. Pass a returned cursor or a PIMChanges continuation. The sequence is a lower bound for matching current product state."
           },
-          "token": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Opaque write token returned by a command in this catalog. The read waits for the projection to cover it."
-          },
+          "token": {"$pim_ref": "read_write_token"},
           "timeout_ms": {
             "type": "integer",
             "minimum": 1,
@@ -3545,131 +1722,55 @@
       "description": "A vocabulary's terms by code: live ones, or every one with retired; parent narrows to one term's children.",
       "input": {
         "type": "object",
-        "required": [
-          "vocabulary"
-        ],
+        "required": ["vocabulary"],
         "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          },
-          "vocabulary": {
-            "type": "string",
-            "description": "Vocabulary code declared by PIMSchemaGet; list its term codes with PIMTerms."
-          },
-          "parent": {
-            "type": "string",
-            "description": "Parent term code in this vocabulary from PIMTerms; omit to preserve it, or use an empty string for no parent."
-          },
-          "retired": {
-            "type": "boolean",
-            "description": "True for retired terms or false for live terms; omit to include both."
-          },
-          "limit": {
-            "$pim_ref": "terms_page"
-          },
-          "after": {
-            "$pim_ref": "terms_cursor"
-          }
+          "catalog_id": {"$pim_ref": "catalog_id"},
+          "vocabulary": {"type": "string", "description": "Vocabulary code declared by PIMSchemaGet; list its term codes with PIMTerms."},
+          "parent": {"type": "string", "description": "Parent term code in this vocabulary from PIMTerms; omit to preserve it, or use an empty string for no parent."},
+          "retired": {"type": "boolean", "description": "True for retired terms or false for live terms; omit to include both."},
+          "limit": {"$pim_ref": "terms_page"},
+          "after": {"$pim_ref": "terms_cursor"}
         },
         "additionalProperties": false
       },
       "output": {
         "type": "object",
-        "required": [
-          "terms"
-        ],
+        "required": ["terms"],
         "properties": {
           "$pim_ref": "read_stamp",
           "terms": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "code",
-                "labels",
-                "retired"
-              ],
-              "properties": {
-                "code": {
-                  "type": "string"
-                },
-                "labels": {
-                  "type": "object"
-                },
-                "parent": {
-                  "type": "string"
-                },
-                "retired": {
-                  "type": "boolean"
-                }
-              }
+              "required": ["code", "labels", "retired"],
+              "properties": {"code": {"type": "string"}, "labels": {"type": "object"}, "parent": {"type": "string"}, "retired": {"type": "boolean"}}
             },
             "description": "Vocabulary terms with codes, labels, parent and retirement state."
           },
-          "next": {
-            "$pim_ref": "terms_cursor",
-            "description": "Continuation to pass unchanged to this tool for the next page."
-          }
+          "next": {"$pim_ref": "terms_cursor", "description": "Continuation to pass unchanged to this tool for the next page."}
         }
       }
     },
     "schema_options": {
       "description": "Lists attribute types, family checks, product scopes, plugins, link kinds, UI apps and packs available to the caller.",
-      "input": {
-        "type": "object",
-        "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          }
-        },
-        "additionalProperties": false
-      },
+      "input": {"type": "object", "properties": {"catalog_id": {"$pim_ref": "catalog_id"}}, "additionalProperties": false},
       "output": {
         "type": "object",
-        "required": [
-          "types",
-          "checks",
-          "scopes",
-          "plugins",
-          "link_kinds",
-          "ui_apps",
-          "packs"
-        ],
+        "required": ["types", "checks", "scopes", "plugins", "link_kinds", "ui_apps", "packs"],
         "properties": {
           "types": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "id",
-                "form",
-                "indexes"
-              ],
+              "required": ["id", "form", "indexes"],
               "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "title": {
-                  "type": "string"
-                },
-                "form": {
-                  "type": "string"
-                },
-                "indexes": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                "target": {
-                  "type": "string"
-                },
-                "config_schema": {
-                  "type": "object"
-                },
-                "problem": {
-                  "type": "string"
-                }
+                "id": {"type": "string"},
+                "title": {"type": "string"},
+                "form": {"type": "string"},
+                "indexes": {"type": "array", "items": {"type": "string"}},
+                "target": {"type": "string"},
+                "config_schema": {"type": "object"},
+                "problem": {"type": "string"}
               }
             },
             "description": "Installed attribute types and their configuration schemas."
@@ -3679,50 +1780,16 @@
             "description": "Admitted family check bindings and the plugins that describe them.",
             "items": {
               "type": "object",
-              "required": [
-                "id",
-                "title",
-                "plugin"
-              ],
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "title": {
-                  "type": "string"
-                },
-                "plugin": {
-                  "type": "string"
-                }
-              }
+              "required": ["id", "title", "plugin"],
+              "properties": {"id": {"type": "string"}, "title": {"type": "string"}, "plugin": {"type": "string"}}
             }
           },
           "scopes": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": [
-                "id",
-                "access",
-                "filters"
-              ],
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "title": {
-                  "type": "string"
-                },
-                "access": {
-                  "type": "string"
-                },
-                "filters": {
-                  "type": "object"
-                },
-                "problem": {
-                  "type": "string"
-                }
-              }
+              "required": ["id", "access", "filters"],
+              "properties": {"id": {"type": "string"}, "title": {"type": "string"}, "access": {"type": "string"}, "filters": {"type": "object"}, "problem": {"type": "string"}}
             },
             "description": "Available query scope definitions."
           },
@@ -3731,225 +1798,67 @@
             "description": "Installed and active plugins with configuration, lifecycle and projection progress.",
             "items": {
               "type": "object",
-              "required": [
-                "plugin",
-                "installed",
-                "active",
-                "requires",
-                "tools",
-                "lifecycle",
-                "projections",
-                "placements",
-                "config_schema"
-              ],
+              "required": ["plugin", "installed", "active", "requires", "tools", "lifecycle", "projections", "placements", "config_schema"],
               "properties": {
-                "plugin": {
-                  "type": "string"
-                },
-                "interface_version": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "description": "Host interface version accepted for this plugin."
-                },
-                "title": {
-                  "type": "string"
-                },
-                "description": {
-                  "type": "string"
-                },
-                "icon": {
-                  "type": "string"
-                },
-                "category": {
-                  "type": "string",
-                  "description": "Purpose heading that groups the plugin in catalog administration."
-                },
-                "installed": {
-                  "type": "boolean"
-                },
-                "active": {
-                  "type": "boolean"
-                },
-                "attachment_id": {
-                  "type": "string"
-                },
-                "config": {
-                  "type": "object"
-                },
-                "requires": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                "tools": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                "placements": {
-                  "$pim_ref": "placements"
-                },
-                "lifecycle": {
-                  "type": "object"
-                },
-                "projections": {
-                  "type": "object"
-                },
+                "plugin": {"type": "string"},
+                "interface_version": {"type": "integer", "minimum": 1, "description": "Host interface version accepted for this plugin."},
+                "title": {"type": "string"},
+                "description": {"type": "string"},
+                "icon": {"type": "string"},
+                "category": {"type": "string", "description": "Purpose heading that groups the plugin in catalog administration."},
+                "installed": {"type": "boolean"},
+                "active": {"type": "boolean"},
+                "attachment_id": {"type": "string"},
+                "config": {"type": "object"},
+                "requires": {"type": "array", "items": {"type": "string"}},
+                "tools": {"type": "array", "items": {"type": "string"}},
+                "placements": {"$pim_ref": "placements"},
+                "lifecycle": {"type": "object"},
+                "projections": {"type": "object"},
                 "references": {
                   "type": "object",
                   "description": "Affected catalog references when an active plugin is missing or incompatible.",
-                  "required": [
-                    "fields",
-                    "scopes",
-                    "checks",
-                    "plugins",
-                    "shell_bindings"
-                  ],
+                  "required": ["fields", "scopes", "checks", "plugins", "shell_bindings"],
                   "properties": {
-                    "fields": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
+                    "fields": {"type": "array", "items": {"type": "string"}},
                     "checks": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
-                    "scopes": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
-                    "plugins": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
-                    "shell_bindings": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    }
+            "type": "array",
+            "description": "Admitted family check bindings and the plugins that describe them.",
+            "items": {
+              "type": "object",
+              "required": ["id", "title", "plugin"],
+              "properties": {"id": {"type": "string"}, "title": {"type": "string"}, "plugin": {"type": "string"}}
+            }
+          },
+          "scopes": {"type": "array", "items": {"type": "string"}},
+                    "checks": {"type": "array", "items": {"type": "string"}},
+                    "plugins": {"type": "array", "items": {"type": "string"}},
+                    "shell_bindings": {"type": "array", "items": {"type": "string"}}
                   }
                 },
-                "problem": {
-                  "type": "object",
-                  "required": [
-                    "code",
-                    "message"
-                  ],
-                  "properties": {
-                    "code": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    },
-                    "field": {
-                      "type": "string"
-                    }
-                  }
-                },
-                "config_schema": {
-                  "type": "object"
-                }
+                "problem": {"type": "object", "required": ["code", "message"], "properties": {"code": {"type": "string"}, "message": {"type": "string"}, "field": {"type": "string"}}},
+                "config_schema": {"type": "object"}
               }
             }
           },
           "link_kinds": {
             "type": "array",
-            "items": {
-              "type": "object",
-              "required": [
-                "kind",
-                "binding",
-                "title"
-              ],
-              "properties": {
-                "kind": {
-                  "type": "string"
-                },
-                "binding": {
-                  "type": "string"
-                },
-                "title": {
-                  "type": "string"
-                }
-              }
-            },
+            "items": {"type": "object", "required": ["kind", "binding", "title"], "properties": {"kind": {"type": "string"}, "binding": {"type": "string"}, "title": {"type": "string"}}},
             "description": "Installed readable link kinds and their identity descriptions."
           },
           "ui_apps": {
             "type": "array",
             "description": "Catalog UI apps described by admitted plugins and their destinations.",
-            "items": {
-              "type": "object",
-              "required": [
-                "id",
-                "title",
-                "icon"
-              ],
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "title": {
-                  "type": "string"
-                },
-                "icon": {
-                  "type": "string"
-                },
-                "page": {
-                  "type": "string"
-                },
-                "component": {
-                  "type": "string"
-                }
-              },
-              "oneOf": [
-                {
-                  "required": [
-                    "page"
-                  ]
-                },
-                {
-                  "required": [
-                    "component"
-                  ]
-                }
-              ]
-            }
+            "items": {"type": "object", "required": ["id", "title", "icon"], "properties": {
+              "id": {"type": "string"}, "title": {"type": "string"}, "icon": {"type": "string"},
+              "page": {"type": "string"}, "component": {"type": "string"}},
+              "oneOf": [{"required": ["page"]}, {"required": ["component"]}]}
           },
           "packs": {
             "type": "array",
             "description": "Presets described by admitted plugins and the UI app each selects.",
-            "items": {
-              "type": "object",
-              "required": [
-                "id",
-                "title",
-                "ui_app"
-              ],
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "title": {
-                  "type": "string"
-                },
-                "ui_app": {
-                  "type": "string"
-                }
-              }
-            }
+            "items": {"type": "object", "required": ["id", "title", "ui_app"], "properties": {
+              "id": {"type": "string"}, "title": {"type": "string"}, "ui_app": {"type": "string"}}}
           }
         }
       }
@@ -3958,43 +1867,17 @@
       "description": "A product's immutable release snapshots and metadata, newest first.",
       "input": {
         "type": "object",
-        "properties": {
-          "catalog_id": {
-            "$pim_ref": "catalog_id"
-          },
-          "product": {
-            "$pim_ref": "product_ref"
-          },
-          "before": {
-            "$pim_ref": "releases_cursor"
-          },
-          "limit": {
-            "$pim_ref": "page"
-          }
-        },
-        "required": [
-          "product"
-        ],
+        "properties": {"catalog_id": {"$pim_ref": "catalog_id"}, "product": {"$pim_ref": "product_ref"}, "before": {"$pim_ref": "releases_cursor"}, "limit": {"$pim_ref": "page"}},
+        "required": ["product"],
         "additionalProperties": false
       },
       "output": {
         "type": "object",
-        "required": [
-          "releases"
-        ],
+        "required": ["releases"],
         "properties": {
           "$pim_ref": "read_stamp",
-          "releases": {
-            "type": "array",
-            "items": {
-              "$pim_ref": "release_record"
-            },
-            "description": "Immutable release snapshots and metadata, newest first."
-          },
-          "next": {
-            "$pim_ref": "releases_cursor",
-            "description": "Continuation to pass unchanged to this tool for the next page."
-          }
+          "releases": {"type": "array", "items": {"$pim_ref": "release_record"}, "description": "Immutable release snapshots and metadata, newest first."},
+          "next": {"$pim_ref": "releases_cursor", "description": "Continuation to pass unchanged to this tool for the next page."}
         }
       }
     }
