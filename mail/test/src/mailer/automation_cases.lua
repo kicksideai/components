@@ -44,6 +44,18 @@ local function register(support)
         test.eq("second|mail@example.org|Test Mail|override@example.org", terminal(log_admin, second).provider_message_id)
     end)
 
+    test.it("opens both contracts through existing Mail member and sender scopes", function()
+        local member = assert(invoke(actors.denied, "contract_access"))
+        test.is_true(member.mailer)
+        test.is_true(member.writable)
+        test.is_false(member.send)
+
+        local sender = assert(invoke(actors.sender, "contract_access"))
+        test.is_true(sender.mailer)
+        test.is_true(sender.writable)
+        test.is_true(sender.send)
+    end)
+
     test.it("returns the message ID as the writable destination reference", function()
         local admin, sender, log_admin = actors.admin, actors.sender, actors.log_admin
         test.is_true(change(admin, "driver", "app.mail_harness:admitted").success)

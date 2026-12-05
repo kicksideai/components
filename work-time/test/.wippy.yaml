@@ -19,9 +19,9 @@ disable:
   - kickside.work.planning:sprint_reference_binding
 workspace:
   replacements:
+    kickside/work-time: ..
     kickside/work: ../../work
     kickside/work-planning: ../../work-planning
-    kickside/work-time: ..
     kickside/agent-onboarding: ../../agent-onboarding
     kickside/sso: ../../sso
     kickside/dashboard: ../../dashboard

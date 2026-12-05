@@ -18,13 +18,14 @@ export default defineConfig({
   },
   build: {
     target: 'esnext',
+    sourcemap: true,
     lib: {
       entry: { admin: resolve(moduleRoot, 'src/admin.ts'), delivery: resolve(moduleRoot, 'src/delivery.ts') },
       name: 'KicksideMailAdmin',
       formats: ['es'],
     },
     rollupOptions: {
-      external: [...shellProvided, /^primevue\//],
+      external: shellProvided,
       output: {
         manualChunks: wcRuntimeChunk,
         entryFileNames: '[name].js',

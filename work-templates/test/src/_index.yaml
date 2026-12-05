@@ -48,6 +48,7 @@ entries:
   policies:
   - kickside.work.security:work_admin
   - kickside.work.templates.security:publish
+  - kickside.work.templates.security:publishing_tools
 - name: dep.test
   kind: ns.dependency
   version: '*'

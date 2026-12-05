@@ -1,0 +1,13 @@
+{
+  "templateVersion": 1,
+  "initialized": true,
+  "identity": {
+    "organization": "kickside",
+    "module": "work-agent-queue",
+    "namespace": "kickside.work.agent_queue",
+    "tag": "kickside-work-agent-queue",
+    "route": "work-agent-queue",
+    "title": "Work Agent Queue",
+    "githubOwner": "kicksideai"
+  }
+}

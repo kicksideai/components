@@ -17,3 +17,7 @@ exclude:
 - test:**
 - .wippy/**
 - .wippy:**
+- app.env:**
+- scripts/**
+- src/**/*.spec.ts
+- src/**/*.spec.tsx

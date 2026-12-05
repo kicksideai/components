@@ -1,0 +1,13 @@
+{
+  "templateVersion": 1,
+  "initialized": true,
+  "identity": {
+    "organization": "kickside",
+    "module": "work-kanban",
+    "namespace": "kickside.work.kanban",
+    "tag": "kickside-work-kanban",
+    "route": "work-kanban",
+    "title": "Work Kanban",
+    "githubOwner": "kicksideai"
+  }
+}

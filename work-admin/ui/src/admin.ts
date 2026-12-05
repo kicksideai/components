@@ -9,7 +9,7 @@ const propsSchema: WippyPropsSchema = { type: 'object', properties: { route: { t
 
 class WorkAdminElement extends WippyVueElement<AdminProps, AdminEvents> {
   static get wippyConfig(): WippyElementConfig<AdminProps> {
-    return { propsSchema, hostCssKeys: ['themeConfigUrl', 'primeVueCssUrl', 'iframeCssUrl'] as const, inlineCss: stylesText }
+    return { propsSchema, containerClasses: ['work-page-mount'], hostCssKeys: ['themeConfigUrl', 'primeVueCssUrl', 'iframeCssUrl'] as const, inlineCss: stylesText }
   }
   static get vueConfig() {
     return lazyVueConfig(() => import('./app/admin-config').then(module => module.config), { surface: 'page', loading: 'Loading…', failed: 'Could not load Work administration. Reload the page to try again.', timeout: 30000 })

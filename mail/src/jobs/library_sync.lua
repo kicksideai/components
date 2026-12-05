@@ -4,7 +4,8 @@ local notify = require("notify")
 local error_envelope = require("error_envelope")
 local types = require("types")
 
-local function run(input: {payload: {seq: integer}}): (boolean | types.RefusedBroadcast | nil, error?)
+local function run(input: {payload: {seq: integer}}):
+    ({ok: true, record: {status: "completed"}} | types.RefusedBroadcast | nil, error?)
     local changed, err = live.publish(input.payload.seq)
     if err then return nil, err end
     local broadcast_err, refusal: error?
@@ -13,9 +14,9 @@ local function run(input: {payload: {seq: integer}}): (boolean | types.RefusedBr
         "Mail retention notification failed")
     if notice_err then return nil, notice_err end
     if refusal then
-        return {record = {status = "completed"}, realtime_refusal = error_envelope.encode(refusal)}, nil
+        return {ok = true, record = {status = "completed"}, realtime_refusal = error_envelope.encode(refusal)}, nil
     end
-    return true, nil
+    return {ok = true, record = {status = "completed"}}, nil
 end
 
 return {run = run}

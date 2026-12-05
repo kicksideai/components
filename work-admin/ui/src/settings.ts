@@ -16,7 +16,7 @@ const propsSchema: WippyPropsSchema = {
 
 class KicksideWorkSettings extends WippyVueElement<SettingsProps, SettingsEvents> {
   static get wippyConfig(): WippyElementConfig<SettingsProps> {
-    return { propsSchema, hostCssKeys: ['themeConfigUrl', 'primeVueCssUrl', 'iframeCssUrl'] as const, inlineCss: stylesText }
+    return { propsSchema, containerClasses: ['work-page-mount'], hostCssKeys: ['themeConfigUrl', 'primeVueCssUrl', 'iframeCssUrl'] as const, inlineCss: stylesText }
   }
   static get vueConfig() {
     return lazyVueConfig(() => import('./app/settings-config').then(module => module.config), { surface: 'page', loading: 'Loading board settings…', failed: 'Could not load the board settings. Reload the page to try again.', timeout: 30000 })
