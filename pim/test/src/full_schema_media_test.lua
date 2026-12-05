@@ -344,11 +344,17 @@ local function media_cases()
         test.is_true(deletion.cleanup_pending)
         test.is_false(deletion.deleted)
         test.eq(#assert(blocked.call("catalog_registrations", {})), 1)
-        retention.drain(time.now():unix() + 2 * retention.DAY)
+        local now = time.now():unix() + 2 * retention.DAY
+        local policy = { maintenance_catalogs = 1 }
+        local deleting_page = retention.pass(now, policy, { catalog_id = blocked.id, inclusive = 1, product_after = "" })
+        test.eq(deleting_page.catalogs, 0)
+        local healthy_page = retention.pass(now, policy, { catalog_id = healthy.id, inclusive = 1, product_after = "" })
+        test.eq(healthy_page.catalogs, 1)
         test.is_true(assert(healthy.call("settle", {})).done)
         test.eq(assert(trash_fixture.product(healthy, id)).state, "purged")
         test.eq(catalog_fixture.count_rows([[SELECT COUNT(*) AS n FROM kickside_pim_asset
-            WHERE catalog_id=$1 AND asset_id=$2]], { blocked.id, reservation.asset_id }), 1)
+            WHERE catalog_id=$1 AND asset_id=$2]], { blocked.id, reservation.asset_id }), 1,
+            "the sweep leaves the deleting catalog's reservation in place")
 
         local job = job_wait.settled(assert(deletion.job_id), 30)
         test.eq(job.status, "done", tostring(job.last_error))
