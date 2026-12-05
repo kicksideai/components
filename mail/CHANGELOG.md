@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/kicksideai/components/compare/mail-v0.1.3...mail-v0.1.4) (2026-12-05)
+
+
+### Bug Fixes
+
+* **mail:** preserve installed driver settings during discovery ([#539](https://github.com/kicksideai/components/issues/539)) ([65f2cbd](https://github.com/kicksideai/components/commit/65f2cbd08a21b5940b533c700e73408fc24d5667))
+
 ## [0.1.3](https://github.com/kicksideai/components/compare/mail-v0.1.2...mail-v0.1.3) (2026-12-03)
 
 

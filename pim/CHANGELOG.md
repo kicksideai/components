@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/kicksideai/components/compare/pim-v0.1.32...pim-v0.2.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* **pim:** guard ordinary writes by product version ([#545](https://github.com/kicksideai/components/issues/545))
+
+### Bug Fixes
+
+* **pim:** guard ordinary writes by product version ([#545](https://github.com/kicksideai/components/issues/545)) ([551539a](https://github.com/kicksideai/components/commit/551539a80e872c4344e2190da27a22357b007d27))
+* **pim:** retry contention and pin model releases ([#543](https://github.com/kicksideai/components/issues/543)) ([de4c0ff](https://github.com/kicksideai/components/commit/de4c0ff46eeaad82f004193e23c4a79b85fa7a1f))
+
 ## [0.1.32](https://github.com/kicksideai/components/compare/pim-v0.1.31...pim-v0.1.32) (2026-12-03)
 
 
