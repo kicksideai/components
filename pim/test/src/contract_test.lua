@@ -20,16 +20,30 @@ local METHODS = { "create", "list", "update", "get_schema", "plan_schema", "appl
     "list_links", "explain", "list_changes", "list_publications", "get_release", "get_model_release", "wait_for_product",
     "list_releases", "list_terms", "schema_options" }
 
-local function check_output(method: string, output: unknown): error?
+local function output_schema(method: string): Map
     local declaration = assert(registry.get("kickside.pim:catalog"))
     for _, entry in ipairs(declaration.data.methods) do
         if entry.name == method then
             local schema = entry.output_schemas[1].definition
             if type(schema) == "string" then schema = assert(json.decode(schema)) end
-            return shape.check(shape.tolerant(schema), output, method .. " result")
+            return schema :: Map
         end
     end
     error("catalog method is missing: " .. method)
+end
+
+local function check_output(method: string, output: unknown): error?
+    return shape.check(shape.tolerant(output_schema(method)), output, method .. " result")
+end
+
+local function check_decide_schema(schema: Map)
+    local properties = schema.properties :: Map
+    local result = properties.result :: Map
+    local recorded = result.properties :: Map
+    test.not_nil(properties.token)
+    test.not_nil(recorded.applied)
+    test.not_nil(recorded.outcomes)
+    test.is_nil(recorded.token)
 end
 
 local function define()
@@ -40,6 +54,16 @@ local function define()
             table.sort(names)
             test.eq(table.concat(names, ","), "open")
         end)
+        test.it("declares write tokens only on the command result", function()
+            for _, method in ipairs({ "apply", "adopt_asset" }) do
+                local properties = output_schema(method).properties :: Map
+                test.eq((properties.token :: Map).type, "string")
+            end
+            check_decide_schema(output_schema("decide"))
+            local tool = assert(registry.get("kickside.pim.traits:decide"))
+            check_decide_schema(assert(json.decode(tool.meta.output_schema)) :: Map)
+        end)
+
         test.it("answers every method in the shape its contract declares", function()
             local h = fixture.catalog()
             fixture.boot(h)
@@ -523,7 +547,18 @@ local function define()
             local h = fixture.catalog()
             fixture.boot(h)
             local p = h.call("propose", { items = { { product = { sku = "RDG" }, set = { { attr = "core.name", ctx = { locale = "en" }, value = "A" } } } } })
-            test.eq(h.call("decide", { proposal_id = p.proposal_id, decision = "accept" }).status, "accepted")
+            local request = { proposal_id = p.proposal_id, decision = "accept" }
+            local accepted = assert(h.call("decide", request)) :: Map
+            test.eq(accepted.status, "accepted")
+            local token = accepted.token
+            test.eq(type(token), "string")
+            local applied = accepted.result :: Map
+            test.eq(applied.applied, true)
+            test.is_nil(applied.token)
+            local repeated = assert(h.call("decide", request)) :: Map
+            test.eq(repeated.status, "accepted")
+            test.is_nil(repeated.token)
+            test.is_nil((repeated.result :: Map).token)
             local _, rerr = h.call("decide", { proposal_id = p.proposal_id, decision = "reject" })
             test.not_nil(rerr)
             test.eq(rerr:details().code, "proposal_decided")
@@ -531,7 +566,10 @@ local function define()
             test.eq(h.call("decide", { proposal_id = q.proposal_id, decision = "reject" }).status, "rejected")
             local late = h.call("decide", { proposal_id = q.proposal_id, decision = "accept" })
             test.eq(late.status, "rejected")
-            test.eq(h.call("get", { product = { sku = "RDG" }, context = { locale = "en" } }).values["core.name"].value, "A")
+            local product = assert(h.call("get", { product = { sku = "RDG" }, context = { locale = "en" } }))
+            test.eq(product.values["core.name"].value, "A")
+            local fenced = assert(h.call("get", { product = { sku = "RDG" }, context = { locale = "en" }, token = token }))
+            test.eq(fenced.values["core.name"].value, product.values["core.name"].value)
         end)
     end)
 end

@@ -42,7 +42,7 @@ local function decode(r: persist_types.Row): (types.Proposal?, error?)
     r = decoded
     local origin: types.JsonObject = r.origin :: types.JsonObject
     local items = r.items :: { types.CapturedProposalItem }
-    local result: types.ApplyResult? = r.result :: types.ApplyResult?
+    local result: types.RecordedApplyResult? = r.result :: types.RecordedApplyResult?
     return { proposal_id = r.proposal_id :: string, source = narrow.text(r.source), origin = origin, items = items,
         base = r.base :: { [string]: integer }, generation = r.generation :: integer,
         status = r.status :: types.ProposalStatus, result = result, created_by = r.created_by :: string, created_at = r.created_at :: string,

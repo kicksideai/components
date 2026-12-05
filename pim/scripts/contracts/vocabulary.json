@@ -208,17 +208,17 @@
       "anyOf": [{"required": ["code"]}, {"required": ["message"]}]
     },
     "outcome": {"type": "object", "required": ["outcome"]},
-    "apply_result": {
+    "apply_result_properties": {
+      "outcomes": {"type": "array", "items": {"$pim_ref": "apply_outcome"}, "description": "Per-item outcomes, identifiers, versions and refusal findings in request order."},
+      "applied": {"type": "boolean", "description": "Atomic mode commits only when all items succeed; independent mode reports true even when every item is refused."},
+      "seq": {"type": "integer", "description": "Sequence at which this command completes."},
+      "as_of": {"type": "integer", "description": "Applied catalog sequence represented by this answer."},
+      "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."}
+    },
+    "recorded_apply_result": {
       "type": "object",
       "required": ["outcomes", "applied"],
-      "properties": {
-        "outcomes": {"type": "array", "items": {"$pim_ref": "apply_outcome"}, "description": "Per-item outcomes, identifiers, versions and refusal findings in request order."},
-        "applied": {"type": "boolean", "description": "Atomic mode commits only when all items succeed; independent mode reports true even when every item is refused."},
-        "seq": {"type": "integer", "description": "Sequence at which this command completes."},
-        "as_of": {"type": "integer", "description": "Applied catalog sequence represented by this answer."},
-        "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."},
-        "token": {"$pim_ref": "write_token"}
-      }
+      "properties": {"$pim_ref": "apply_result_properties"}
     },
     "apply_outcome": {
       "$pim_ref": "outcome",
@@ -1033,7 +1033,10 @@
         "required": ["items"],
         "additionalProperties": false
       },
-      "output": {"$pim_ref": "apply_result"}
+      "output": {
+        "$pim_ref": "recorded_apply_result",
+        "properties": {"$pim_ref": "apply_result_properties", "token": {"$pim_ref": "write_token"}}
+      }
     },
     "propose": {
       "description": "Store items as a proposal for review (catalog READ).",
@@ -1150,7 +1153,7 @@
         "properties": {
           "proposal_id": {"type": "string", "description": "Stored proposal id to pass to PIMDecide."},
           "status": {"type": "string", "description": "Current proposal status.", "enum": ["accepted", "rejected", "conflict", "failed"]},
-          "result": {"$pim_ref": "apply_result", "description": "Per-item application result, present when acceptance was attempted."},
+          "result": {"$pim_ref": "recorded_apply_result", "description": "Per-item application result, present when acceptance was attempted."},
           "token": {"$pim_ref": "write_token"}
         }
       }
