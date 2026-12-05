@@ -9,7 +9,7 @@ const propsSchema: WippyPropsSchema = { type: 'object', properties: { route: { t
 
 class MailAdminElement extends WippyVueElement<AdminProps, AdminEvents> {
   static get wippyConfig(): WippyElementConfig<AdminProps> {
-    return { propsSchema, hostCssKeys: ['themeConfigUrl', 'primeVueCssUrl', 'iframeCssUrl'] as const, inlineCss: stylesText }
+    return { propsSchema, containerClasses: ['mail-mount'], hostCssKeys: ['themeConfigUrl', 'primeVueCssUrl', 'iframeCssUrl'] as const, inlineCss: stylesText }
   }
   static get vueConfig() {
     return lazyVueConfig(() => import('./app/mount').then(module => module.config), { surface: 'page', loading: 'Loading…', failed: 'Could not load Mail administration. Reload the page to try again.', timeout: 30000 })

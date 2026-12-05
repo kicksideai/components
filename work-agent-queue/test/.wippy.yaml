@@ -11,8 +11,8 @@ registry:
   history_type: memory
 workspace:
   replacements:
-    kickside/work: ../../work
     kickside/work-agent-queue: ..
+    kickside/work: ../../work
     kickside/agent-onboarding: ../../agent-onboarding
     kickside/sso: ../../sso
     kickside/dashboard: ../../dashboard

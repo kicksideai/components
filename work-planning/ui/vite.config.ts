@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 import { wippyComponentPlugin } from '@wippy-fe/vite-plugin'
 import { defineConfig } from 'vite'
-import { wcRuntimeChunk } from '../../wc-build'
 import hostImportMap from './web-host.import-map.snapshot.json'
 
 const moduleRoot = fileURLToPath(new URL('.', import.meta.url))
@@ -17,16 +16,17 @@ export default defineConfig({
     'process.env': '{}',
   },
   build: {
+    sourcemap: true,
     target: 'esnext',
     lib: {
-      entry: { sprints: resolve(moduleRoot, 'src/sprints.ts') },
+      entry: { sprints: resolve(moduleRoot, 'src/index.ts') },
       name: 'KicksideWorkPlanning',
       formats: ['es'],
     },
     rollupOptions: {
-      external: [...shellProvided, /^primevue\//],
+      external: shellProvided,
       output: {
-        manualChunks: wcRuntimeChunk,
+        manualChunks: id => id.includes('/@wippy-fe/webcomponent-') || id.includes('/@wippy-fe/theme/') ? 'wc-runtime' : undefined,
         entryFileNames: '[name].js',
         chunkFileNames: '[name]-[hash].js',
         assetFileNames: '[name]-[hash][extname]',

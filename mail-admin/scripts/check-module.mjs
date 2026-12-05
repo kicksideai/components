@@ -21,7 +21,7 @@ assert.equal(manifest.organization, 'kickside')
 assert.equal(manifest.module, 'mail-admin')
 assert.equal(manifest.version, undefined)
 assert.deepEqual(manifest.embed, ['kickside.mail.admin:ui_fs'])
-for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'build-inputs/**', 'ui/node_modules/**', 'static/*.map']) assert(manifest.exclude.includes(pattern), pattern)
+for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'ui/build-inputs/**', 'ui/src/**/*.spec.ts', 'ui/src/**/*.spec.tsx', 'ui/src/**/*.test.ts', 'ui/node_modules/**', 'static/*.map']) assert(manifest.exclude.includes(pattern), pattern)
 
 assert.equal(entries.filter(entry => entry.kind === 'ns.definition').length, 1)
 assert(source.every(doc => /^kickside\.mail\.admin(?:\.|$)/.test(doc.namespace)))
@@ -68,8 +68,7 @@ const ui = JSON.parse(read('ui/package.json'))
 assert.equal(ui.wippy.tagName, tab.component_tag)
 
 const harness = parse(read('test/.wippy.yaml'))
-assert.equal(harness.workspace.replacements['kickside/mail-admin'], '..')
-assert.equal(harness.workspace.replacements['kickside/mail'], '../../mail')
+assert.deepEqual(harness.workspace.replacements, { 'kickside/mail-admin': '..' })
 
 const installed = JSON.parse(execFileSync(process.env.WIPPY || 'wippy', ['registry', 'list', '--ns', 'kickside.mail.admin*', '--json'], { cwd: resolve(root, 'test'), encoding: 'utf8' }))
 assert.deepEqual(installed.map(entry => entry.id).sort(), entries.map(entry => entry.id).sort(), 'installed source is current')

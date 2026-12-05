@@ -1,0 +1,13 @@
+{
+  "templateVersion": 1,
+  "initialized": true,
+  "identity": {
+    "organization": "example",
+    "module": "mail-relay",
+    "namespace": "example.mail.relay",
+    "tag": "example-mail-relay",
+    "route": "mail-relay",
+    "title": "Example Relay",
+    "githubOwner": "kickside"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "templateVersion": 1,
+  "initialized": true,
+  "identity": {
+    "organization": "kickside",
+    "module": "work-time",
+    "namespace": "kickside.work.time",
+    "tag": "kickside-work-time",
+    "route": "work-time",
+    "title": "Work Time",
+    "githubOwner": "kicksideai"
+  }
+}

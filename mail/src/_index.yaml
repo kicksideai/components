@@ -64,7 +64,7 @@ entries:
   - name: realtime_binding
     kind: ns.requirement
     default: kickside.realtime:realtime_binding
-    meta: {value_type: string, description: ID of the app's default realtime contract binding.}
+    meta: {value_kind: contract.binding, value_type: string, description: ID of the app's default realtime contract binding.}
     targets:
       - {entry: kickside.mail.security:realtime_binding_open, path: .policy.resources}
   - name: api_router

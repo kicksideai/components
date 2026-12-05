@@ -64,6 +64,23 @@ return { run = test.run_cases(function()
                 test.eq(outsider.http(c[1], c[2]).status, 403, c[2])
             end
         end)
+        test.it("separates member tools from administrative tools by role", function()
+            local member, outside, admin = scoped.member(), scoped.outsider(), scoped.admin()
+            local namespace = "kickside.work.templates.traits:"
+            for _, action in ipairs({ "registry.get", "registry.find", "funcs.call" }) do
+                for _, name in ipairs({ "tool_list", "tool_instantiate" }) do
+                    test.eq(member.scope:evaluate(member.actor, action, namespace .. name), "allow")
+                    test.eq(admin.scope:evaluate(admin.actor, action, namespace .. name), "allow")
+                    test.is_false(outside.scope:evaluate(outside.actor, action, namespace .. name) == "allow")
+                end
+                for _, name in ipairs({ "tool_publish", "tool_archive" }) do
+                    test.is_false(member.scope:evaluate(member.actor, action, namespace .. name) == "allow")
+                    test.is_false(outside.scope:evaluate(outside.actor, action, namespace .. name) == "allow")
+                    test.eq(admin.scope:evaluate(admin.actor, action, namespace .. name), "allow")
+                end
+            end
+        end)
+
         test.it("publishes the member access policy for exactly the two Templates endpoints", function()
             local entry = assert(registry.get("kickside.work.templates.security:member_endpoints"))
             local resources = entry.data.policy.resources

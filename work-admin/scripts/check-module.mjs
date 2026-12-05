@@ -29,7 +29,7 @@ assert.equal(dependencies.find(dep => dep.component === 'kickside/widgets')?.ver
 for (const dep of dependencies.filter(dep => dep !== work && dep.component !== 'kickside/widgets')) {
   assert.equal(dep.version, '*', dep.id)
 }
-for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'build-inputs/**', 'ui/node_modules/**', 'static/*.map']) assert(manifest.exclude.includes(pattern), pattern)
+for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'ui/build-inputs/**', 'ui/node_modules/**', 'static/*.map']) assert(manifest.exclude.includes(pattern), pattern)
 const owned = new Map(entries.map(entry => [entry.id, entry]))
 const endpoints = entries.filter(entry => entry.kind === 'http.endpoint')
 assert.deepEqual(endpoints.map(entry => `${entry.method} ${entry.path}`).sort(), [
@@ -77,10 +77,13 @@ for (const view of entries.filter(entry => entry.meta?.type === 'view.component'
 }
 for (const name of ['index.js', 'board.js', 'list.js', 'table.js', 'backlog.js']) assert(!existsSync(resolve(root, 'static', name)), name)
 const harness = parse(read('test/.wippy.yaml'))
-assert.equal(harness.workspace.replacements['kickside/work-admin'], '..')
-// The ordinary harness tests against the sibling source at the same commit.
-assert.equal(harness.workspace.replacements['kickside/work'], '../../work')
-assert(Object.keys(harness.workspace.replacements).every(id => ['kickside/work-admin', 'kickside/work', 'kickside/agent-onboarding', 'kickside/sso', 'kickside/dashboard'].includes(id)))
+assert.deepEqual(harness.workspace.replacements, {
+  'kickside/work-admin': '..',
+  'kickside/work': '../../work',
+  'kickside/agent-onboarding': '../../agent-onboarding',
+  'kickside/sso': '../../sso',
+  'kickside/dashboard': '../../dashboard',
+})
 const lock = parse(read('test/wippy.lock'))
 const floors = { 'kickside/component': '0.3.20', 'kickside/core': '0.3.17', 'kickside/jobs': '0.1.80', 'kickside/widgets': '0.1.75' }
 const version = value => value.split('.').map(Number)
