@@ -5,5 +5,5 @@ import { fileURLToPath } from 'node:url'
 export default defineConfig({
   plugins: [vue({ template: { compilerOptions: { isCustomElement: t => t.startsWith('wc-') || t.startsWith('kickside-') } } })],
   resolve: { dedupe: ['@iconify/vue', 'vue', '@wippy-fe/proxy', '@wippy-fe/webcomponent-vue'], alias: { vue: fileURLToPath(new URL('./node_modules/vue/dist/vue.esm-bundler.js', import.meta.url)) } },
-  test: { server: { deps: { inline: [/primevue/, /@primevue/, /@primeuix/] } }, environment: 'happy-dom', include: ['test/**/*.test.ts', 'src/**/*.test.ts'], setupFiles: ['./src/test/setup.ts'], restoreMocks: true },
+  test: { server: { deps: { inline: [/primevue/, /@primevue/, /@primeuix/] } }, environment: 'happy-dom', include: ['src/**/*.spec.ts'], setupFiles: ['./src/test/setup.ts'], restoreMocks: true },
 })

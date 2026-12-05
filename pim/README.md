@@ -12,6 +12,8 @@ Plugins describe their catalog contributions through `kickside.pim:plugin`. They
 
 This module lives in [kicksideai/components](https://github.com/kicksideai/components) and is published privately as `kickside/pim`. It contains the backend, HTTP contracts, agent tools and admin configuration contracts. The admin UI is delivered separately; consumer UI follows later. See the [module specification](docs/SPEC.md) for the full behavior and extension contracts.
 
+In Security, assign **KickSide PIM** for ordinary catalog access. Assign **PIM catalog administration** to roles that create catalogs, change their schema or plugins, or restart rebuilds. Catalog-level access still applies. **PIM tools** grants the read and working traits. Add **PIM administration tools** for the administration trait.
+
 ## Agent tools
 
 Three public traits call `kickside.pim:catalog` as the calling agent. The readonly trait supplies reads; the working trait adds product writes; the administration trait supplies structure and configuration and pairs with the working trait. Tools take `catalog_id` from the call, then trait context when the method accepts a catalog id, and add `success = true` to the contract result.
@@ -53,6 +55,7 @@ Three public traits call `kickside.pim:catalog` as the calling agent. The readon
 - `PIMWaitForProduct` → `wait_for_product`
 - `PIMPublications` → `list_publications`
 - `PIMChanges` → `list_changes`
+- `PIMAdoptAsset` → `adopt_asset`
 - `PIMApply` → `apply`
 - `PIMPropose` → `propose`
 - `PIMDecide` → `decide`
@@ -66,6 +69,7 @@ Three public traits call `kickside.pim:catalog` as the calling agent. The readon
 - `PIMSchemaPlan` → `plan_schema`
 - `PIMSchemaApply` → `apply_schema`
 - `PIMConfigurePlugin` → `configure_plugin`
+- `PIMPolicyDefaults` → `policy_defaults`
 - `PIMRebuild` → `rebuild`
 - `PIMCatalogs` → `list`
 - `PIMSchemaGet` → `get_schema`
@@ -84,12 +88,14 @@ make setup
 make lint
 make structure   # Required source structure check
 make test        # SQLite
+make postgres-up
 make test-pg     # Fresh disk-backed PostgreSQL (Docker)
+make postgres-down
 ```
 
-The PostgreSQL target uses the same launcher as CI. It starts a server on an available loopback port, creates `kickside_test_pim`, and removes the container and its data volume after the run. Set `PIM_PG_PORT` to select a specific port.
+The PostgreSQL profile uses the Compose test server on loopback port 5434. Set `PIM_PG_PORT` to select another port for both Compose and the harness.
 
-License: [KickSide Community License 1.0](LICENSE) · [Third-party notices](https://github.com/kicksideai/components/blob/main/THIRD_PARTY_NOTICES.md).
+License: [KickSide Community License 1.0](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md).
 
 [Documentation](https://github.com/kicksideai/docs) · [KickSide](https://kickside.ai)
 
@@ -147,7 +153,7 @@ file, 1,000 product lines (including blank lines), 1 MiB per product line, depth
 entries. Term export streams parent-first; product and publication continuations
 use ordered tuple seeks.
 
-Use Wippy v0.3.60a or newer. `make setup` installs the committed locks from the Hub. `make lockrefresh` refreshes published dependencies. Only `kickside/pim` is replaced by local source in the harness. `make verify` runs setup, lint, strict type checking, module checks, pack and SQLite tests. The module checks require a clean structure scan, which also runs independently with `make structure`. `make test-pg` runs the PostgreSQL suite. `make pack` writes the backend artifact under `.wippy/`. `make release-check` validates private publication without publishing. Node.js 20+, Python 3 with PyYAML, Lua and PostgreSQL are required for the checks.
+Use Wippy v0.3.60a or newer. `make setup` installs the committed locks from the Hub. `make lockrefresh` refreshes published dependencies. Only `kickside/pim` is replaced by local source in the harness. `make verify` runs setup, lint, strict type checking, module checks, pack and SQLite tests. The module checks require a clean structure scan, which also runs independently with `make structure`. `make test-pg` runs the PostgreSQL suite. `make pack` writes the backend artifact under `.wippy/`. `make release-check VERSION=<version>` validates private publication after verification. Node.js 20+, Python 3 with PyYAML, Lua and PostgreSQL are required for the checks.
 
 Audit history always expires: `audit_days = 0` selects the 365-day default,
 including existing zero policies. Omitted catalog values inherit deployment

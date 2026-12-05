@@ -204,14 +204,13 @@ entries:
         with tempfile.TemporaryDirectory(dir=repo, prefix=".pim-structure-") as directory:
             root = Path(directory)
             for relative in (
-                "pim/Makefile", "pim/wippy.yaml", "pim/scripts/check-module.mjs",
-                "pim/scripts/module-rules.mjs", "scripts/check_structure.py",
+                "pim/Makefile", "pim/wippy.yaml", "pim/.kickside-module.json",
+                "pim/scripts/check-module.mjs", "pim/scripts/module-rules.mjs",
             ):
                 destination = root / relative
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(repo / relative, destination)
-            for module in ("pim", "pim-admin"):
-                shutil.copytree(repo / module / "src", root / module / "src")
+            shutil.copytree(repo / "pim/src", root / "pim/src")
 
             command = ("make", "-C", str(root / "pim"), "structure")
             clean = subprocess.run(command, capture_output=True, text=True)

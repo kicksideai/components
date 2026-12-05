@@ -22,14 +22,17 @@ override:
 workspace:
   replacements:
     kickside/pim-admin: ..
-    kickside/pim: ../../pim
 vars:
   pg_host: localhost
-  pg_port: 5434
+  pg_port: 5435
   pg_database: kickside_test_pim_admin
   pg_username: kickside
   pg_password: kickside
 profiles:
+  local-pim:
+    workspace:
+      replacements:
+        kickside/pim: ../../pim
   postgres:
     override:
       app:db:kind: db.sql.postgres

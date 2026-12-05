@@ -489,9 +489,11 @@ jobs:
             set -euo pipefail
             export TMPDIR="$PWD/.scratch"
             mkdir -p "$TMPDIR"
-            make -C pim-admin setup build typecheck ui-test lint strict check
+            make -C pim-admin setup build typecheck test-ui lint strict check
             make -C pim-admin test
             make -C pim-admin pack
+            version=$(jq -er '."pim-admin"' .release-please-manifest.json)
+            wippy publish --config pim-admin --version "$version" --dry-run --create --module-visibility private --module-type plugin --embed kickside.pim.admin:ui_fs
         - module: pim-admin
           wippy_version: 0.3.70a
           engine: postgres
@@ -499,12 +501,14 @@ jobs:
             set -euo pipefail
             export TMPDIR="$PWD/.scratch"
             mkdir -p "$TMPDIR"
-            make -C pim-admin setup build typecheck ui-test lint strict check
+            make -C pim-admin setup build typecheck test-ui lint strict check
             database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_pim_admin"
             createdb "$database"
             trap 'dropdb "$database"' EXIT
             make -C pim-admin test WIPPY_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
             make -C pim-admin pack
+            version=$(jq -er '."pim-admin"' .release-please-manifest.json)
+            wippy publish --config pim-admin --version "$version" --dry-run --create --module-visibility private --module-type plugin --embed kickside.pim.admin:ui_fs
         - module: work-admin
           engine: sqlite
           commands: |
@@ -663,6 +667,11 @@ jobs:
       run: |
         python3 -B scripts/test_check_structure.py
         make -C pim structure plugin-structure
+        python3 -B scripts/check_structure.py pim --greenfield pim --peer pim-admin --platform "$STRUCTURE_PLATFORM"
+        python3 -B scripts/check_structure.py pim/test/plugins/example-shelf --peer pim --greenfield example-shelf --platform "$STRUCTURE_PLATFORM"
+        python3 -B scripts/check_structure.py pim/test/plugins/third-plugin --peer pim --greenfield third-plugin --platform "$STRUCTURE_PLATFORM"
+        python3 -B scripts/check_structure.py pim/test/plugins/cap-consumer --peer pim --peer pim/test/plugins/cap-provider --platform "$STRUCTURE_PLATFORM"
+        python3 -B scripts/check_structure.py pim/test/plugins/cap-provider --peer pim --peer pim/test/plugins/cap-consumer --platform "$STRUCTURE_PLATFORM"
         python3 -B scripts/check_structure.py pim-admin --greenfield pim-admin --peer pim --platform "$STRUCTURE_PLATFORM"
     - name: Check Work PostgreSQL shard coverage
       if: ${{ matrix.module == 'work' && matrix.engine == 'postgres' }}

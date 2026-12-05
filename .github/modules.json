@@ -354,7 +354,12 @@
         "check-module",
         "test",
         "test-pg",
+        "postgres-up",
+        "postgres-down",
+        "structure",
         "pack",
+        "release-check",
+        "publish",
         "verify"
       ],
       "harness": "test",
@@ -376,6 +381,7 @@
       "targets": [
         "setup",
         "build",
+        "dev",
         "typecheck",
         "test-ui",
         "lint",
@@ -383,7 +389,12 @@
         "check",
         "test",
         "test-pg",
+        "postgres-up",
+        "postgres-down",
+        "structure",
         "pack",
+        "release-check",
+        "publish",
         "verify"
       ],
       "harness": "test",

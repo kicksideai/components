@@ -49,3 +49,11 @@ it('loads each root component and its plugins on first connect', async () => {
     expect(config.plugins).toHaveLength(1)
   }
 })
+
+it('sizes both page mounts through the Wippy wrapper configuration', async () => {
+  for (const factory of [webComponent, settingsComponent]) {
+    const { containerClasses } = (await factory()).wippyConfig
+    expect(containerClasses).toContain('pim-mount')
+  }
+  expect(readFileSync('src/styles.css', 'utf8')).toMatch(/\.pim-mount\s*\{[^}]*height:\s*100%[^}]*min-height:\s*0/)
+})

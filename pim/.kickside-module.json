@@ -1,0 +1,11 @@
+{
+  "templateVersion": 1,
+  "initialized": true,
+  "identity": {
+    "organization": "kickside",
+    "module": "pim",
+    "namespace": "kickside.pim",
+    "title": "KickSide PIM",
+    "githubOwner": "kicksideai"
+  }
+}

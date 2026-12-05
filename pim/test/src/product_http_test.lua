@@ -13,7 +13,7 @@ end
 local function define()
     test.describe("product HTTP", function()
         test.it("rejects a stale draft after an attribute code is reused", function()
-            local owner = scoped.member()
+            local owner = scoped.admin()
             local h = scoped.catalog(owner)
             local function change(attribute: Map): Map
                 return data(owner.invoke(h.id, "apply_schema", {

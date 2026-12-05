@@ -4,7 +4,7 @@ local types = require("types")
 
 type Collected = { deleted: integer, spent: integer, more: boolean, deadline_ms: integer?, error: error? }
 type CatalogJobInput = types.JobInput<{ catalog_id: string? }>
-type ChecksRunResult = types.SelfCompleted | { checked: boolean }
+type ChecksRunResult = types.SelfCompleted | { ok: boolean, record: { status: string }, checked: boolean }
 type Entry = { item: types.Product, lineage: types.Lineage }
 type BlockedCatalog = { component_id: string, error: error }
 type Pruned = { removed: integer, spent: integer, more: boolean, tombstones: {persist_types.Tombstone}?, proposals: { string }? }
@@ -13,17 +13,18 @@ type Cursor = { trash: string?, release_after: string?, next: integer?, archives
 type OwnerResult = { success: boolean, deleted: integer?, catalogs: integer?, needs_continue: boolean?, sweep_complete: boolean?, deadline_ms: integer?, error: error?, blocked: { BlockedCatalog }? }
 type Retained = { removed: integer, spent: integer, more: boolean, skipped: boolean?, deadline_ms: integer?, asset_error: error? }
 type CatalogInput = { catalog_id: string, reconcile: boolean? }
+type PluginCompleted = { ok: boolean, record: { status: string }, done: boolean }
 type SweepInput = { sweep: string, after: string }
 type Progress = { done: boolean, completed_seq: integer?, checks_job: string? }
-type RebuildRunResult = types.SelfCompleted | { rebuilt: boolean }
+type RebuildRunResult = types.SelfCompleted | { ok: boolean, record: { status: string }, rebuilt: boolean }
 type Parked = { park: boolean, record: { status: string, error: string } }
 type ReleaseModelInput = types.JobInput<{ catalog_id: string?, request_id: string? }>
 type ReleaseModelBatchInput = { catalog_id: string, request_id: string, deadline: string? }
-type ReleaseModelResult = types.SelfCompleted | { released: boolean }
+type ReleaseModelResult = types.SelfCompleted | { ok: boolean, record: { status: string }, released: boolean }
 type Payload = { catalog_id: string?, vocabulary: string?, from: string?, into: string? }
 type TermMergeInput = types.JobInput<Payload>
 type TermMergeBatchInput = { catalog_id: string, vocabulary: string, from: string, into: string, source: string?, deadline: string?, trace_context: types.TraceContext? }
-type TermMergeRunResult = types.SelfCompleted | { merged: boolean }
+type TermMergeRunResult = types.SelfCompleted | { ok: boolean, record: { status: string }, merged: boolean }
 
 return {
     Collected = Collected,
@@ -36,6 +37,7 @@ return {
     OwnerResult = OwnerResult,
     Retained = Retained,
     CatalogInput = CatalogInput,
+    PluginCompleted = PluginCompleted,
     SweepInput = SweepInput,
     Progress = Progress,
     RebuildRunResult = RebuildRunResult,

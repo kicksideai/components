@@ -18,33 +18,27 @@ through the seams in §3 and §12.
 
 ## Modules
 
-| Module | Holds | Depends on |
-|---|---|---|
-| `kickside/pim` | domain, persistence, projection, commands, reads, schema, release, proposals, history, trash, contracts `kickside.pim:catalog` and `kickside.pim:link_target`, backend extension types (type, aspect, check, scope), settings definitions, HTTP API, portability, retention owner, catalog component binding | core, component, jobs, execution, contract, migration, settings |
-| `kickside/pim-ui` | The visual shell supplies catalog surfaces, a `ui.nav_item` and a renderer for plugin placements from `get_schema`. | pim (HTTP + contract only) |
-| `kickside/pim-flow` | integration: pullable sources (products, publications, proposals), writable sink, event ports, Blocks, agent tools trait — thin bindings over the catalog contract; imports nothing from `kickside.pim.persist` | pim, data, automation |
+- `kickside/pim`
+  - **Holds** — domain, persistence, projection, commands, reads, schema, release, proposals, history, trash, contracts `kickside.pim:catalog` and `kickside.pim:link_target`, backend extension types (type, aspect, check, scope), settings definitions, HTTP API, portability, retention owner, catalog component binding
+  - **Depends on** — core, component, jobs, execution, contract, migration, settings
+- `kickside/pim-ui`
+  - **Holds** — The visual shell supplies catalog surfaces, a `ui.nav_item` and a renderer for plugin placements from `get_schema`.
+  - **Depends on** — pim (HTTP + contract only)
+- `kickside/pim-flow`
+  - **Holds** — integration: pullable sources (products, publications, proposals), writable sink, event ports, Blocks, agent tools trait — thin bindings over the catalog contract; imports nothing from `kickside.pim.persist`
+  - **Depends on** — pim, data, automation
 
 The backend imports nothing from the shell. It declares no views or navigation entries. Separate admin or consumer modules use the catalog contract and HTTP API and own their platform mounts.
 
-Namespaces (one concern each):
+Namespaces in `kickside/pim`:
 
-- `kickside/pim`: `kickside.pim` (definition, deps, requirements, consts,
-  types, requests, contracts `catalog` and `link_target`) · `.binding` (kind,
-  deletable, service binding, public metadata) · `.events` · `.domain` (document, resolve,
-  evaluate, snapshot, policy) · `.schema` (compile, merge, classify, sections) ·
-  `.persist` (catalog, product, term, derived, release, proposal, history, merge,
-  receipt, creation, asset and rebuild repositories, item index, projection, materializer) · `.migrations` ·
-  `.command` (create, items, item_state, item_patch, writer, proposals, releases) ·
-  `.read` (access, locate, reader, feeds, releases) · `.service` · `.api` · `.jobs`
-  (rebuild) · `.retention` · `.types` · `.plugins` (checks) · `.settings` ·
-  `.security` · `.portability`. Sink, source and ports live in `kickside/pim`
-  until the `kickside/pim-flow` split (17).
-- `kickside/pim-ui`: `kickside.pim.ui` (definition, static, views, nav item)
-  · `.ui.api` · `.ui.extensions` · `.ui.security`.
-- `kickside/pim-flow`: `kickside.pim.flow` · `.flow.source` · `.flow.sink` ·
-  `.flow.ports` · `.flow.blocks` · `.flow.traits` · `.flow.security`. Plugins likewise split
-backend entries (types, aspects, link targets, checks, scopes) from UI
-entries (editors, link views, panels).
+- `kickside.pim` declares dependencies, host requirements, public types and contracts.
+- `.binding` exposes the catalog service, component, deletion and projection contracts.
+- `.api`, `.traits`, `.blocks` and `.sink` expose HTTP, agent, Block and data integration surfaces.
+- `.events` owns catalog event schemas and Automation event ports.
+- `.domain`, `.command` and `.read` compile schemas, plan commands and read catalog state.
+- `.persist` owns storage, repositories and projection materialization. `.migrations` defines the database schema.
+- `.jobs` owns durable work and retention. `.types`, `.plugins`, `.settings` and `.security` define extension types, plugin admission, operating policy and access.
 
 ## 0. Invariants
 
@@ -81,59 +75,110 @@ entries (editors, link views, panels).
 
 ## 1. Model
 
-| Noun | Meaning |
-|---|---|
-| **Catalog** | Component (thread, ACL, lifecycle, settings) |
-| **Schema** | Versioned declaration: dimensions, aspects, attributes, vocabularies, families, sources, channels, plugin membership |
-| **Product** | Identity + value document; models (inner nodes) and items (leaves) |
-| **Term** | Controlled value in a vocabulary |
-| **Release** | Immutable snapshot of an item |
-| **Proposal** | A command waiting for a decision |
-| **Plugin** | A Kickside module that declares PIM extensions (§3) |
+- **Catalog** — Component (thread, ACL, lifecycle, settings)
+- **Schema** — Versioned declaration: dimensions, aspects, attributes, vocabularies, families, sources, channels, plugin membership
+- **Product** — Identity + value document; models (inner nodes) and items (leaves)
+- **Term** — Controlled value in a vocabulary
+- **Release** — Immutable snapshot of an item
+- **Proposal** — A command waiting for a decision
+- **Plugin** — A Kickside module that declares PIM extensions (§3)
 
 What Kickside supplies and PIM does not rebuild:
 
-| Need | Platform mechanism |
-|---|---|
-| History, ordering, write serialization | Catalog thread events, `seq`, thread-row lock, `expect.head` |
-| Product version | Subject `p:<product_id>`, `subject_version` |
-| Idempotent retries | PIM receipt store and Core event `external` identity |
-| Read models | Core projection (worker, cursor, catch-up) |
-| Background work, retries | Jobs (`slot`, `demand`, `enqueue_tx`, attempt policy) under `kickside.execution` identity |
-| Authorization | Component ACL READ / WRITE / ADMIN; security policies |
-| Deletion | `kickside.contract:deletable` + reaper + cleanup cascade |
+- History, ordering, write serialization — Catalog thread events, `seq`, thread-row lock, `expect.head`
+- Product version — Subject `p:<product_id>`, `subject_version`
+- Idempotent retries — PIM receipt store and Core event `external` identity
+- Read models — Core projection (worker, cursor, catch-up)
+- Background work, retries — Jobs (`slot`, `demand`, `enqueue_tx`, attempt policy) under `kickside.execution` identity
+- Authorization — Component ACL READ / WRITE / ADMIN; security policies
+- Deletion — `kickside.contract:deletable` + reaper + cleanup cascade
 
-| Retention | `kickside.retention.owner` under the Core tick |
-| Assets | Uploads owned by the catalog |
-| Integration | Automation ports, `kickside.data:pullable` sources, `kickside.data:writable` sinks, Blocks |
-| Configuration | `kickside.settings:definition` (admin-editable deployment defaults) |
-| UI | `view.component` tags loaded by `loadByTagName`, `ui.nav_item`; Inbox review Block for optional proposal routing |
+- Retention — `kickside.retention.owner` under the Core tick
+- Assets — Uploads owned by the catalog
+- Integration — Automation ports, `kickside.data:pullable` sources, `kickside.data:writable` sinks, Blocks
+- Configuration — `kickside.settings:definition` (admin-editable deployment defaults)
+- UI — `view.component` tags loaded by `loadByTagName`, `ui.nav_item`; Inbox review Block for optional proposal routing
 
-Migration 01 creates the catalog, asset ledger, merge, retention, release-job and schema-work tables in both SQL dialects. Migration 02 adds release-job lineage pins and includes stale jobs in the abandoned-job index. The first retention sweep writes the position.
+The initial migration creates the catalog, asset ledger, merge, retention, release-job and schema-work tables in both SQL dialects. It includes release-job lineage pins and indexes stale jobs for cleanup. The first retention sweep writes the position.
 
 Native error codes identify conditions across entrypoints. Local infrastructure errors use `contract_unavailable`, `database_unavailable`, `row_corrupt` or `internal`; malformed stored JSON and required SQL columns share `row_corrupt`. Domain request conditions such as `unknown_source`, `proposal_not_found`, and `removal_target_not_found` retain distinct codes. Context wrapping preserves the received kind, retryability and details.
 
-| Condition | Native kind | Code | Retryability |
-|---|---|---|---|
-| Missing contract or client | `UNAVAILABLE` | `contract_unavailable` | retryable at coded infrastructure boundaries |
-| Missing or malformed persisted column | `INTERNAL` | `row_corrupt` | false |
-| Settings read returns no usable result | `UNAVAILABLE` | `settings_unavailable` | true |
-| Stored setting violates its declaration | `INTERNAL` | `settings_value_invalid` | false |
-| Plugin id names no plugin binding | `INVALID` | `unknown_plugin` | false |
-| Installed plugin binding denied by admission policy | `INVALID` | `plugin_not_admitted` | false |
-| Malformed plugin declaration | `INVALID` | `plugin_invalid` | false |
-| Invalid contributed tool declaration | `INVALID` | `plugin_tool_invalid` | false |
-| Invalid declared projection | `INVALID` | `plugin_projection_invalid` | false |
-| Required plugin is not active, or deactivation leaves a dependent active | `INVALID` | `plugin_required` | false |
-| Schema names a seam without its owning plugin active | `INVALID` | `plugin_seam_unowned` | false |
-| Deactivation leaves an owned seam in the schema | `INVALID` | `plugin_seam_in_use` | false |
-| A schema proposal changes the owner of an aspect or vocabulary | `INVALID` | `schema_owner_changed` | false |
-| Effective plugin configuration fails `config_schema` | `INVALID` | `plugin_config_invalid` | false |
-| Plugin is inactive on the catalog | `NOT_FOUND` | `plugin_inactive` | false |
-| Type id names no type entry | `INVALID` | `unknown_type` | false |
-| Scope id names no scope entry | `INVALID` | `unknown_scope` | false |
-| Link kind names no link-kind binding | `INVALID` | `unknown_link_kind` | false |
-| Committed inventory publication remains | `UNAVAILABLE` | `publication_pending` | true, with `committed = true` and source cause |
+- Missing contract or client
+  - **Native kind** — `UNAVAILABLE`
+  - **Code** — `contract_unavailable`
+  - **Retryability** — retryable at coded infrastructure boundaries
+- Missing or malformed persisted column
+  - **Native kind** — `INTERNAL`
+  - **Code** — `row_corrupt`
+  - **Retryability** — false
+- Settings read returns no usable result
+  - **Native kind** — `UNAVAILABLE`
+  - **Code** — `settings_unavailable`
+  - **Retryability** — true
+- Stored setting violates its declaration
+  - **Native kind** — `INTERNAL`
+  - **Code** — `settings_value_invalid`
+  - **Retryability** — false
+- Plugin id names no plugin binding
+  - **Native kind** — `INVALID`
+  - **Code** — `unknown_plugin`
+  - **Retryability** — false
+- Installed plugin binding denied by admission policy
+  - **Native kind** — `INVALID`
+  - **Code** — `plugin_not_admitted`
+  - **Retryability** — false
+- Malformed plugin declaration
+  - **Native kind** — `INVALID`
+  - **Code** — `plugin_invalid`
+  - **Retryability** — false
+- Invalid contributed tool declaration
+  - **Native kind** — `INVALID`
+  - **Code** — `plugin_tool_invalid`
+  - **Retryability** — false
+- Invalid declared projection
+  - **Native kind** — `INVALID`
+  - **Code** — `plugin_projection_invalid`
+  - **Retryability** — false
+- Required plugin is not active, or deactivation leaves a dependent active
+  - **Native kind** — `INVALID`
+  - **Code** — `plugin_required`
+  - **Retryability** — false
+- Schema names a seam without its owning plugin active
+  - **Native kind** — `INVALID`
+  - **Code** — `plugin_seam_unowned`
+  - **Retryability** — false
+- Deactivation leaves an owned seam in the schema
+  - **Native kind** — `INVALID`
+  - **Code** — `plugin_seam_in_use`
+  - **Retryability** — false
+- A schema proposal changes the owner of an aspect or vocabulary
+  - **Native kind** — `INVALID`
+  - **Code** — `schema_owner_changed`
+  - **Retryability** — false
+- Effective plugin configuration fails `config_schema`
+  - **Native kind** — `INVALID`
+  - **Code** — `plugin_config_invalid`
+  - **Retryability** — false
+- Plugin is inactive on the catalog
+  - **Native kind** — `NOT_FOUND`
+  - **Code** — `plugin_inactive`
+  - **Retryability** — false
+- Type id names no type entry
+  - **Native kind** — `INVALID`
+  - **Code** — `unknown_type`
+  - **Retryability** — false
+- Scope id names no scope entry
+  - **Native kind** — `INVALID`
+  - **Code** — `unknown_scope`
+  - **Retryability** — false
+- Link kind names no link-kind binding
+  - **Native kind** — `INVALID`
+  - **Code** — `unknown_link_kind`
+  - **Retryability** — false
+- Committed inventory publication remains
+  - **Native kind** — `UNAVAILABLE`
+  - **Code** — `publication_pending`
+  - **Retryability** — true, with `committed = true` and source cause
 
 `authentication_required` identifies a missing authenticated request actor.
 The knowledge implementation currently uses `caller_required` for an absent
@@ -155,14 +200,12 @@ these authorizations internally.
 
 Keeper mechanisms PIM does not need, and why:
 
-| Keeper | PIM |
-|---|---|
-| Outbox, input/output workers, retry processor | The Core thread is the outbox; the projection is the single input worker; Jobs and dataflow carry async work with their own retry policy |
-| Same-transaction plugin hooks | Plugins never write inside a PIM transaction ([plugin lifecycle](PLUGINS.md#lifecycle-and-guarantees)) |
-| Counter delta + boot repair + periodic sweep | Counters are projection fields written by the single writer in the fold transaction; nothing bypasses it |
-| `audit_log` written by handlers | Change history is a projection (5.6) |
-| Physical plugin columns (later folded into JSONB) | Values in the document, generated indexed columns per catalog |
-| Hand-maintained capability lists in backend and frontend | Component ACL + per-seam `access` resolved server-side (§13) |
+- Outbox, input/output workers, retry processor — The Core thread is the outbox; the projection is the single input worker; Jobs and dataflow carry async work with their own retry policy
+- Same-transaction plugin hooks — Plugins never write inside a PIM transaction ([plugin lifecycle](PLUGINS.md#lifecycle-and-guarantees))
+- Counter delta + boot repair + periodic sweep — Counters are projection fields written by the single writer in the fold transaction; nothing bypasses it
+- `audit_log` written by handlers — Change history is a projection (5.6)
+- Physical plugin columns (later folded into JSONB) — Values in the document, generated indexed columns per catalog
+- Hand-maintained capability lists in backend and frontend — Component ACL + per-seam `access` resolved server-side (§13)
 
 ## 2. Values
 
@@ -194,16 +237,14 @@ including source stamps, is limited to 256 KiB.
 
 ### 2.3 Forms
 
-| Form | Canonical value |
-|---|---|
-| `text` | string, valid UTF-8, no U+0000 |
-| `int` | integer, \|x\| < 2^53 |
-| `dec` | `{"m": int, "e": int}` reduced, \|m\| < 10^15, −12 ≤ e ≤ 12 |
-| `quantity` | `{"v": dec, "u": unit}` with the attribute's unit table |
-| `bool` | `true` / `false` |
-| `time` | `YYYY-MM-DD` or RFC3339 UTC `…Z`, with at least one digit after a fractional separator |
-| `ref` | `{"ref": [kind, id]}`; kinds: `term`, `product`, `asset`, `component`, and link kinds ([link targets](PLUGINS.md#kicksidepimlink_target)) |
-| `record` | object of named members whose values are forms; depth ≤ 3 |
+- `text` — string, valid UTF-8, no U+0000
+- `int` — integer, |x| < 2^53
+- `dec` — `{"m": int, "e": int}` reduced, |m| < 10^15, −12 ≤ e ≤ 12
+- `quantity` — `{"v": dec, "u": unit}` with the attribute's unit table
+- `bool` — `true` / `false`
+- `time` — `YYYY-MM-DD` or RFC3339 UTC `…Z`, with at least one digit after a fractional separator
+- `ref` — `{"ref": [kind, id]}`; kinds: `term`, `product`, `asset`, `component`, and link kinds ([link targets](PLUGINS.md#kicksidepimlink_target))
+- `record` — object of named members whose values are forms; depth ≤ 3
 
 Record depth counts record forms, including the attribute itself; list/set
 containers do not add record levels. Compilation admits depth three and rejects
@@ -404,22 +445,48 @@ catalog_event_retention_days, default 90> }`.
 All bodies carry `actor`, `source`, `origin?` (canonical `{ type, id }`), `provenance?` (reported detail; never
 used for authorization).
 
-| Type | Subject | Body |
-|---|---|---|
-| `pim.schema.applied` | `schema` | generation, declaration, digest, class, plan; activating `plugin_configs` carried outside the declaration |
-| Plugin configuration fact from `configure_plugin` | `plugins` | plugin id and validated configuration change |
-| `plugin.rebuild` catalog fact | `plugins` | plugin id and changed projection revision |
-| `pim.product.created` | `p:<id>` | sku, family, parent, level, axis values, patch, generation |
-| `pim.product.changed` | `p:<id>` | patch, generation, status?, previous_status? (with status), axis_key?, source_seq? |
-| `pim.product.moved` | `p:<id>` | parent, axis_key, source_seq? |
-| `pim.product.deleted` | `p:<id>` | source_seq? |
-| `pim.product.restored` | `p:<id>` | current axis_key, source_seq? |
-| `pim.product.purged` | `p:<id>` | — |
-| `pim.term.changed` | `terms` or `term_labels` | vocabulary, code, labels, parent, retired and the revision advanced |
-| `pim.product.released` | `r:<id>` | release_id, product_id, version, generation, snapshot, hash, channels |
-| `pim.product.withdrawn` | `r:<id>` | product_id, channels |
-| `pim.proposal.submitted` | `proposal:<id>` | proposal_id, generation, base product versions, proposed items, source?, origin?, provenance? |
-| `pim.proposal.decided` | `proposal:<id>` | proposal_id, decision, resulting status, apply result for an acceptance attempt |
+- `pim.schema.applied`
+  - **Subject** — `schema`
+  - **Body** — generation, declaration, digest, class, plan; activating `plugin_configs` carried outside the declaration
+- Plugin configuration fact from `configure_plugin`
+  - **Subject** — `plugins`
+  - **Body** — plugin id and validated configuration change
+- `plugin.rebuild` catalog fact
+  - **Subject** — `plugins`
+  - **Body** — plugin id and changed projection revision
+- `pim.product.created`
+  - **Subject** — `p:<id>`
+  - **Body** — sku, family, parent, level, axis values, patch, generation
+- `pim.product.changed`
+  - **Subject** — `p:<id>`
+  - **Body** — patch, generation, status?, previous_status? (with status), axis_key?, source_seq?
+- `pim.product.moved`
+  - **Subject** — `p:<id>`
+  - **Body** — parent, axis_key, source_seq?
+- `pim.product.deleted`
+  - **Subject** — `p:<id>`
+  - **Body** — source_seq?
+- `pim.product.restored`
+  - **Subject** — `p:<id>`
+  - **Body** — current axis_key, source_seq?
+- `pim.product.purged`
+  - **Subject** — `p:<id>`
+  - **Body** — —
+- `pim.term.changed`
+  - **Subject** — `terms` or `term_labels`
+  - **Body** — vocabulary, code, labels, parent, retired and the revision advanced
+- `pim.product.released`
+  - **Subject** — `r:<id>`
+  - **Body** — release_id, product_id, version, generation, snapshot, hash, channels
+- `pim.product.withdrawn`
+  - **Subject** — `r:<id>`
+  - **Body** — product_id, channels
+- `pim.proposal.submitted`
+  - **Subject** — `proposal:<id>`
+  - **Body** — proposal_id, generation, base product versions, proposed items, source?, origin?, provenance?
+- `pim.proposal.decided`
+  - **Subject** — `proposal:<id>`
+  - **Body** — proposal_id, decision, resulting status, apply result for an acceptance attempt
 
 A patch is `[{a, c, before?, v | clear | unset, s?}]`. Creation and
 change events carry the schema `generation` used to encode these steps, even
@@ -487,21 +554,45 @@ source, origin, reported provenance and approval item as well as the edits.
 
 Prefix `kickside_pim_`; every key leads with `catalog_id`.
 
-| Table | Key | Content |
-|---|---|---|
-| `catalog` | catalog_id | plugin_state (current intent and draining removals), retention_after (trash/archive keysets and row-class rotation), generation, compiled, digest, layout_digest, item_table, applied_seq, rebuild_after, rebuild_seq, rebuild_job, rebuild_storage, pending_columns, product_count, item_count, trashed_count, tombstone_floor_seq |
-| `generation` | catalog_id, generation | declaration, digest, class, actor, applied_seq |
-| `term` | catalog_id, vocabulary, code | parent, labels, data, retired, retired_at, updated_seq |
-| `product` | catalog_id, product_id | sku, family, parent_id, root_id, level, is_item, axis_key, version, status, state (`live`/`trashed`/`purged`), state_at (time of the last state change), document, source_seq, release_id, created_seq, updated_seq |
-| `change` | catalog_id, seq, n | subject, kind, attribute_id, ctx, before, after, actor, source, origin, at |
-| `ref` | catalog_id, product_id, attribute_id, ctx, path | kind, target |
-| `unique_value` | catalog_id, attribute_id, value_key | product_id |
-| `attribute_usage` | catalog_id, attribute_id | products |
-| `release` | catalog_id, release_id | product_id, version, generation, snapshot, hash, channels, seq |
-| `publication` | catalog_id, channel, product_id | release_id, state, seq |
-| `publication_floor` | catalog_id, channel | greatest expired withdrawal key (seq, product_id) |
-| `proposal` | catalog_id, proposal_id | items, base, source, origin, status, result, created_by, decided_by |
-| `job` | catalog_id, job_id | job_type, key, identity (captured row), status, error, created_at |
+- `catalog`
+  - **Key** — catalog_id
+  - **Content** — plugin_state (current intent and draining removals), retention_after (trash/archive keysets and row-class rotation), generation, compiled, digest, layout_digest, item_table, applied_seq, rebuild_after, rebuild_seq, rebuild_job, rebuild_storage, pending_columns, product_count, item_count, trashed_count, tombstone_floor_seq
+- `generation`
+  - **Key** — catalog_id, generation
+  - **Content** — declaration, digest, class, actor, applied_seq
+- `term`
+  - **Key** — catalog_id, vocabulary, code
+  - **Content** — parent, labels, data, retired, retired_at, updated_seq
+- `product`
+  - **Key** — catalog_id, product_id
+  - **Content** — sku, family, parent_id, root_id, level, is_item, axis_key, version, status, state (`live`/`trashed`/`purged`), state_at (time of the last state change), document, source_seq, release_id, created_seq, updated_seq
+- `change`
+  - **Key** — catalog_id, seq, n
+  - **Content** — subject, kind, attribute_id, ctx, before, after, actor, source, origin, at
+- `ref`
+  - **Key** — catalog_id, product_id, attribute_id, ctx, path
+  - **Content** — kind, target
+- `unique_value`
+  - **Key** — catalog_id, attribute_id, value_key
+  - **Content** — product_id
+- `attribute_usage`
+  - **Key** — catalog_id, attribute_id
+  - **Content** — products
+- `release`
+  - **Key** — catalog_id, release_id
+  - **Content** — product_id, version, generation, snapshot, hash, channels, seq
+- `publication`
+  - **Key** — catalog_id, channel, product_id
+  - **Content** — release_id, state, seq
+- `publication_floor`
+  - **Key** — catalog_id, channel
+  - **Content** — greatest expired withdrawal key (seq, product_id)
+- `proposal`
+  - **Key** — catalog_id, proposal_id
+  - **Content** — items, base, source, origin, status, result, created_by, decided_by
+- `job`
+  - **Key** — catalog_id, job_id
+  - **Content** — job_type, key, identity (captured row), status, error, created_at
 
 Indexes: `product(catalog_id, sku) WHERE state = 'live'`, `product(catalog_id,
 parent_id, axis_key) WHERE state = 'live'`, `product(catalog_id,
@@ -613,13 +704,21 @@ causes a gap, and the consumer resyncs from cursor zero.
 
 ### 5.8 Jobs and retention
 
-| Job | Kind | Work |
-|---|---|---|
-| `rebuild` | slot per catalog | recompute rows after a semantic schema change (§8) |
-| `release_model` | one-shot | release commands over a model's items |
-| `term_merge` | one-shot, key `(vocabulary, from, into)` | rewrite values of a merged term |
-| `import` | one-shot per file | import batches with frozen idempotency keys |
-| host plugin lifecycle | leased, idempotent, resumable per catalog | converge stored desired plugin state, attachments, projections and per-plugin lifecycle ([plugin lifecycle](PLUGINS.md#lifecycle-and-guarantees)) |
+- `rebuild`
+  - **Kind** — slot per catalog
+  - **Work** — recompute rows after a semantic schema change (§8)
+- `release_model`
+  - **Kind** — one-shot
+  - **Work** — release commands over a model's items
+- `term_merge`
+  - **Kind** — one-shot, key `(vocabulary, from, into)`
+  - **Work** — rewrite values of a merged term
+- `import`
+  - **Kind** — one-shot per file
+  - **Work** — import batches with frozen idempotency keys
+- host plugin lifecycle
+  - **Kind** — leased, idempotent, resumable per catalog
+  - **Work** — converge stored desired plugin state, attachments, projections and per-plugin lifecycle ([plugin lifecycle](PLUGINS.md#lifecycle-and-guarantees))
 
 Jobs carry no identity. Jobs that append events (`release_model`,
 `term_merge`, `import`) store the requesting actor's captured identity
@@ -703,25 +802,74 @@ Deployment defaults are Kickside settings (namespace `kickside.pim`,
 the entry's top level, value types from the closed set; edited by admins in
 the settings UI):
 
-| Key | Type | Default | Meaning |
-|---|---|---|---|
-| `audit` | string, `schema.enum: [fields, off]` + `validate_func` | `fields` | write `change` rows |
-| `audit_days` | int, 0–106751 | 365 (0 = 365-day default) | bounded change-row retention |
-| `trash_days` | int, 1–106751 | 14 | trash window before purge |
-| `tombstone_days` | int, 1–106751 | 365 | tombstone retention |
-| `proposal_days` | int, 1–3650 | 30 | Proposal retention (days) |
-| `completed_work_days` | int, 1–3650 | 180 | Completed release work retention (days) |
-| `abandoned_work_days` | int, 1–3650 | 180 | Abandoned release work retention (days) |
-| `import_days` | int, 1–3650 | 180 | Completed import retention (days) |
-| `pending_creation_days` | int, 1–3650 | 90 | Field returned by `policy_defaults`; Component registration has no pending creation window |
-| `proposal_count` | int, 1–1000 | 1000 | Proposal quota |
-| `proposal_bytes` | int, 1024–262144 | 262144 | Proposal size (bytes) |
-| `command_deadline_ms` | int, 100–5000 | 5000 | Command execution budget (ms) |
-| `maintenance_rows` | int, 20–500 | 500 | Maintenance work per callback |
-| `maintenance_catalogs` | int, 1–10 | 10 | Catalog sweep slots per maintenance callback |
-| `rebuild_rows` | int, 1–500 | 500 | Products per rebuild transaction |
-| `job_batches` | int, 1–20 | 20 | Batches per job execution |
-| `import_rows` | int, 1–200 | 200 | Rows per import batch |
+- `audit`
+  - **Type** — string, `schema.enum: [fields, off]` + `validate_func`
+  - **Default** — `fields`
+  - **Meaning** — write `change` rows
+- `audit_days`
+  - **Type** — int, 0–106751
+  - **Default** — 365 (0 = 365-day default)
+  - **Meaning** — bounded change-row retention
+- `trash_days`
+  - **Type** — int, 1–106751
+  - **Default** — 14
+  - **Meaning** — trash window before purge
+- `tombstone_days`
+  - **Type** — int, 1–106751
+  - **Default** — 365
+  - **Meaning** — tombstone retention
+- `proposal_days`
+  - **Type** — int, 1–3650
+  - **Default** — 30
+  - **Meaning** — Proposal retention (days)
+- `completed_work_days`
+  - **Type** — int, 1–3650
+  - **Default** — 180
+  - **Meaning** — Completed release work retention (days)
+- `abandoned_work_days`
+  - **Type** — int, 1–3650
+  - **Default** — 180
+  - **Meaning** — Abandoned release work retention (days)
+- `import_days`
+  - **Type** — int, 1–3650
+  - **Default** — 180
+  - **Meaning** — Completed import retention (days)
+- `pending_creation_days`
+  - **Type** — int, 1–3650
+  - **Default** — 90
+  - **Meaning** — Field returned by `policy_defaults`; Component registration has no pending creation window
+- `proposal_count`
+  - **Type** — int, 1–1000
+  - **Default** — 1000
+  - **Meaning** — Proposal quota
+- `proposal_bytes`
+  - **Type** — int, 1024–262144
+  - **Default** — 262144
+  - **Meaning** — Proposal size (bytes)
+- `command_deadline_ms`
+  - **Type** — int, 100–5000
+  - **Default** — 5000
+  - **Meaning** — Command execution budget (ms)
+- `maintenance_rows`
+  - **Type** — int, 20–500
+  - **Default** — 500
+  - **Meaning** — Maintenance work per callback
+- `maintenance_catalogs`
+  - **Type** — int, 1–10
+  - **Default** — 10
+  - **Meaning** — Catalog sweep slots per maintenance callback
+- `rebuild_rows`
+  - **Type** — int, 1–500
+  - **Default** — 500
+  - **Meaning** — Products per rebuild transaction
+- `job_batches`
+  - **Type** — int, 1–20
+  - **Default** — 20
+  - **Meaning** — Batches per job execution
+- `import_rows`
+  - **Type** — int, 1–200
+  - **Default** — 200
+  - **Meaning** — Rows per import batch
 
 Audit history is always bounded: `audit_days = 0` resolves to 365 days in both
 deployment settings and catalog overrides, including previously stored zero values.
@@ -765,15 +913,27 @@ The product document and item-count limits apply in addition.
 
 Schema boundaries by method (tool inputs equal their contract inputs):
 
-| Method | Request-level validation | Per-item pipeline decisions |
-|---|---|---|
-| `apply` | object, top-level source/mode/keys and expected schema generation, items list of objects, reference objects with id or sku, operation containers | status, expected version, source sequence, family/term codes, labels, attribute codes, contexts and authored values |
-| `propose` | object, optional schema generation and idempotency, items with product references, optional integer versions and edit containers | schema and product fences at submission, status, attribute codes, contexts and authored values |
-| `release` | object, top-level keys, items list of objects, product reference and channel-list structure | missing or malformed expected version and channel codes |
-| `withdraw` | object, top-level keys, items list of objects, product reference and channel-list structure | channel codes |
-| PIM reads, schema operations, `create`, `decide`, `rebuild` | every parameter, including read status and decision enums | no batch-item boundary |
-| Inventory `upsert_location`, `list_locations`, `get_stock`, `receive`, `adjust`, `reserve`, `commit`, `release`, `get_reservation`, `list_reservations`, `sweep` | every parameter; these methods have no command-item list; reservation state filters remain enums | none |
-| Knowledge `search`, `ask`, `status` | every parameter; these methods have no command-item list | none |
+- `apply`
+  - **Request-level validation** — object, top-level source/mode/keys and expected schema generation, items list of objects, reference objects with id or sku, operation containers
+  - **Per-item pipeline decisions** — status, expected version, source sequence, family/term codes, labels, attribute codes, contexts and authored values
+- `propose`
+  - **Request-level validation** — object, optional schema generation and idempotency, items with product references, optional integer versions and edit containers
+  - **Per-item pipeline decisions** — schema and product fences at submission, status, attribute codes, contexts and authored values
+- `release`
+  - **Request-level validation** — object, top-level keys, items list of objects, product reference and channel-list structure
+  - **Per-item pipeline decisions** — missing or malformed expected version and channel codes
+- `withdraw`
+  - **Request-level validation** — object, top-level keys, items list of objects, product reference and channel-list structure
+  - **Per-item pipeline decisions** — channel codes
+- PIM reads, schema operations, `create`, `decide`, `rebuild`
+  - **Request-level validation** — every parameter, including read status and decision enums
+  - **Per-item pipeline decisions** — no batch-item boundary
+- Inventory `upsert_location`, `list_locations`, `get_stock`, `receive`, `adjust`, `reserve`, `commit`, `release`, `get_reservation`, `list_reservations`, `sweep`
+  - **Request-level validation** — every parameter; these methods have no command-item list; reservation state filters remain enums
+  - **Per-item pipeline decisions** — none
+- Knowledge `search`, `ask`, `status`
+  - **Request-level validation** — every parameter; these methods have no command-item list
+  - **Per-item pipeline decisions** — none
 
 
 Request validation checks the call object, top-level parameters, the `items`
@@ -988,21 +1148,19 @@ scopes, from validated scope declarations), values are bound, and the builder
 writes the dialect's placeholders. Scopes gate on the reader's access ([plugin scopes](PLUGINS.md#kicksidepimscope)).
 The catalog is the security unit: READ sees every item of the catalog.
 
-| Read | Returns |
-|---|---|
-| `get({ product, context?, min_seq? })` | product identity and lineage, values resolved for the context with provenance, readiness, `release_id`, and `publications: [{ channel, release_id, state }]` |
-| `query({ where?, text?, family?, status?, parent?, root?, ready?, published?, scopes?, sort?, limit?, after?, count?, min_seq? })` | live items by a filter tree over item-table columns and set membership, text, readiness, hierarchy (`parent`/`root`: a product ref; `root` must name a root product, and both combine), publication (`published: { channel }`) and scopes ([plugin scopes](PLUGINS.md#kicksidepimscope)); sorted on item-table columns; keyset pages (≤ 200); with `count: true`, `total` exact to 10,000 matches within the walk below, otherwise what it counted with `estimated: true`; a filtered query walks at most 200,000 rows per request and, stopping early, answers what it found with `incomplete: true` and `after` to continue from |
-| `list_history({ product?, before?, limit? })` | change rows newest first (5.6) |
-| `list_links({ kind, target, cursor?, limit? })` | products referencing a target, for every ref kind (`product`, `term`, `asset`, `component`, link kinds), from `ref(catalog_id, kind, target)` |
-| `get_release({ release_id })` | the immutable snapshot, hash, version, generation and channels |
-| `get_model_release({ request_id })` | queued model-release progress and status in the addressed catalog (§9) |
-| `wait_for_product({ product, predicate, cursor?, min_seq?, timeout_ms? })` | a deadline-bound wait over a live product in the addressed catalog (§12) |
-| `list_releases({ product, before?, limit? })` | a product's immutable release snapshots and metadata, newest first |
-| `get_schema({ generation? })` | the declaration and compiled public parts of the head (including an initially empty schema), or of a past generation; `plugins` reports per-catalog plugin status (§3) |
-| `plugin_context({ catalog_id, plugin })` | contract-only READ; [active plugin context](PLUGINS.md#kicksidepimcatalog-for-plugin-services-and-workers) |
-| `plugin_feed({ catalog_id, plugin, kind, token? })` | contract-only READ; one bounded state page `{ attachment_id, config, bootstrap, gap?, changes, token, done }` for an active declared state projection ([plugin projections](PLUGINS.md#state-and-event-projections)) |
-| `explain({ product, attr, context })` | the resolution steps (2.6) and the findings behind readiness |
-| `list_changes`, `list_publications` | the feeds (§12) |
+- `get({ product, context?, min_seq? })` — product identity and lineage, values resolved for the context with provenance, readiness, `release_id`, and `publications: [{ channel, release_id, state }]`
+- `query({ where?, text?, family?, status?, parent?, root?, ready?, published?, scopes?, sort?, limit?, after?, count?, min_seq? })` — live items by a filter tree over item-table columns and set membership, text, readiness, hierarchy (`parent`/`root`: a product ref; `root` must name a root product, and both combine), publication (`published: { channel }`) and scopes ([plugin scopes](PLUGINS.md#kicksidepimscope)); sorted on item-table columns; keyset pages (≤ 200); with `count: true`, `total` exact to 10,000 matches within the walk below, otherwise what it counted with `estimated: true`; a filtered query walks at most 200,000 rows per request and, stopping early, answers what it found with `incomplete: true` and `after` to continue from
+- `list_history({ product?, before?, limit? })` — change rows newest first (5.6)
+- `list_links({ kind, target, cursor?, limit? })` — products referencing a target, for every ref kind (`product`, `term`, `asset`, `component`, link kinds), from `ref(catalog_id, kind, target)`
+- `get_release({ release_id })` — the immutable snapshot, hash, version, generation and channels
+- `get_model_release({ request_id })` — queued model-release progress and status in the addressed catalog (§9)
+- `wait_for_product({ product, predicate, cursor?, min_seq?, timeout_ms? })` — a deadline-bound wait over a live product in the addressed catalog (§12)
+- `list_releases({ product, before?, limit? })` — a product's immutable release snapshots and metadata, newest first
+- `get_schema({ generation? })` — the declaration and compiled public parts of the head (including an initially empty schema), or of a past generation; `plugins` reports per-catalog plugin status (§3)
+- `plugin_context({ catalog_id, plugin })` — contract-only READ; [active plugin context](PLUGINS.md#kicksidepimcatalog-for-plugin-services-and-workers)
+- `plugin_feed({ catalog_id, plugin, kind, token? })` — contract-only READ; one bounded state page `{ attachment_id, config, bootstrap, gap?, changes, token, done }` for an active declared state projection ([plugin projections](PLUGINS.md#state-and-event-projections))
+- `explain({ product, attr, context })` — the resolution steps (2.6) and the findings behind readiness
+- `list_changes`, `list_publications` — the feeds (§12)
 
 Query pages return an opaque string in `after` when there is another page or the
 scan stops early. Pass it unchanged with the same query, even if an incomplete
@@ -1034,35 +1192,114 @@ selected by `module_access`; method authorization then enforces the catalog ACL.
 `CREATE` means an authenticated catalog creator; `list` discovers only catalogs
 the caller can read. ADMIN and WRITE are independent grants, not implied by READ.
 
-| Operation | HTTP | Path | Catalog access |
-|---|---|---|---|
-| `list` | GET | `/pim/catalogs` | READ |
-| `create` | POST | `/pim/catalogs` | CREATE |
-| `update` | POST | `/pim/catalogs/{id}/settings` (body `{ui_app}`) | ADMIN |
-| `get_schema` | GET | `/pim/catalogs/{id}/schema` | READ |
-| `apply_schema` | POST | `/pim/catalogs/{id}/schema` | ADMIN |
-| `plan_schema` | POST | `/pim/catalogs/{id}/schema/plan` | ADMIN |
-| `configure_plugin` | POST | `/pim/catalogs/{id}/plugins/configure` (body `{plugin, config, reset?}`) | ADMIN |
-| `get` | GET | `/pim/catalogs/{id}/product` | READ |
-| `query` | POST | `/pim/catalogs/{id}/query` | READ |
-| `list_history` | GET | `/pim/catalogs/{id}/history` | READ |
-| `apply` | POST | `/pim/catalogs/{id}/apply` | WRITE |
-| `propose` | POST | `/pim/catalogs/{id}/proposals` | READ |
-| `list_proposals` | GET | `/pim/catalogs/{id}/proposals` | READ |
-| `decide` | POST | `/pim/catalogs/{id}/proposals/{proposal_id}/decision` | WRITE |
-| `release` | POST | `/pim/catalogs/{id}/releases` | WRITE |
-| `list_terms` | GET | `/pim/catalogs/{id}/terms` | READ |
-| `schema_options` | GET | `/pim/catalogs/{id}/schema/options` | READ |
-| `list_releases` | GET | `/pim/catalogs/{id}/releases` | READ |
-| `get_release` | GET | `/pim/catalogs/{id}/releases/{release_id}` | READ |
-| `get_model_release` | GET | `/pim/catalogs/{id}/model-releases/{request_id}` | READ |
-| `withdraw` | POST | `/pim/catalogs/{id}/withdrawals` | WRITE |
-| `rebuild` | POST | `/pim/catalogs/{id}/rebuild` | ADMIN |
-| `list_links` | GET | `/pim/catalogs/{id}/links` | READ |
-| `explain` | GET | `/pim/catalogs/{id}/explain` | READ |
-| `list_changes` | GET | `/pim/catalogs/{id}/changes` | READ |
-| `list_publications` | GET | `/pim/catalogs/{id}/publications` | READ |
-| shell extensions | GET | `/pim-ui/catalogs/{id}/extensions` | READ |
+- `list`
+  - **HTTP** — GET
+  - **Path** — `/pim/catalogs`
+  - **Catalog access** — READ
+- `create`
+  - **HTTP** — POST
+  - **Path** — `/pim/catalogs`
+  - **Catalog access** — CREATE
+- `update`
+  - **HTTP** — POST
+  - **Path** — `/pim/catalogs/{id}/settings` (body `{ui_app}`)
+  - **Catalog access** — ADMIN
+- `get_schema`
+  - **HTTP** — GET
+  - **Path** — `/pim/catalogs/{id}/schema`
+  - **Catalog access** — READ
+- `apply_schema`
+  - **HTTP** — POST
+  - **Path** — `/pim/catalogs/{id}/schema`
+  - **Catalog access** — ADMIN
+- `plan_schema`
+  - **HTTP** — POST
+  - **Path** — `/pim/catalogs/{id}/schema/plan`
+  - **Catalog access** — ADMIN
+- `configure_plugin`
+  - **HTTP** — POST
+  - **Path** — `/pim/catalogs/{id}/plugins/configure` (body `{plugin, config, reset?}`)
+  - **Catalog access** — ADMIN
+- `get`
+  - **HTTP** — GET
+  - **Path** — `/pim/catalogs/{id}/product`
+  - **Catalog access** — READ
+- `query`
+  - **HTTP** — POST
+  - **Path** — `/pim/catalogs/{id}/query`
+  - **Catalog access** — READ
+- `list_history`
+  - **HTTP** — GET
+  - **Path** — `/pim/catalogs/{id}/history`
+  - **Catalog access** — READ
+- `apply`
+  - **HTTP** — POST
+  - **Path** — `/pim/catalogs/{id}/apply`
+  - **Catalog access** — WRITE
+- `propose`
+  - **HTTP** — POST
+  - **Path** — `/pim/catalogs/{id}/proposals`
+  - **Catalog access** — READ
+- `list_proposals`
+  - **HTTP** — GET
+  - **Path** — `/pim/catalogs/{id}/proposals`
+  - **Catalog access** — READ
+- `decide`
+  - **HTTP** — POST
+  - **Path** — `/pim/catalogs/{id}/proposals/{proposal_id}/decision`
+  - **Catalog access** — WRITE
+- `release`
+  - **HTTP** — POST
+  - **Path** — `/pim/catalogs/{id}/releases`
+  - **Catalog access** — WRITE
+- `list_terms`
+  - **HTTP** — GET
+  - **Path** — `/pim/catalogs/{id}/terms`
+  - **Catalog access** — READ
+- `schema_options`
+  - **HTTP** — GET
+  - **Path** — `/pim/catalogs/{id}/schema/options`
+  - **Catalog access** — READ
+- `list_releases`
+  - **HTTP** — GET
+  - **Path** — `/pim/catalogs/{id}/releases`
+  - **Catalog access** — READ
+- `get_release`
+  - **HTTP** — GET
+  - **Path** — `/pim/catalogs/{id}/releases/{release_id}`
+  - **Catalog access** — READ
+- `get_model_release`
+  - **HTTP** — GET
+  - **Path** — `/pim/catalogs/{id}/model-releases/{request_id}`
+  - **Catalog access** — READ
+- `withdraw`
+  - **HTTP** — POST
+  - **Path** — `/pim/catalogs/{id}/withdrawals`
+  - **Catalog access** — WRITE
+- `rebuild`
+  - **HTTP** — POST
+  - **Path** — `/pim/catalogs/{id}/rebuild`
+  - **Catalog access** — ADMIN
+- `list_links`
+  - **HTTP** — GET
+  - **Path** — `/pim/catalogs/{id}/links`
+  - **Catalog access** — READ
+- `explain`
+  - **HTTP** — GET
+  - **Path** — `/pim/catalogs/{id}/explain`
+  - **Catalog access** — READ
+- `list_changes`
+  - **HTTP** — GET
+  - **Path** — `/pim/catalogs/{id}/changes`
+  - **Catalog access** — READ
+- `list_publications`
+  - **HTTP** — GET
+  - **Path** — `/pim/catalogs/{id}/publications`
+  - **Catalog access** — READ
+- shell extensions
+  - **HTTP** — GET
+  - **Path** — `/pim-ui/catalogs/{id}/extensions`
+  - **Catalog access** — READ
 
 `plugin_context` and `plugin_feed` require catalog READ and are contract only;
 they have no HTTP route or agent tool.
@@ -1102,12 +1339,18 @@ order of retained attributes in each aspect. Channel additions are additive.
 Channel updates and removals are semantic. The highest listed class takes
 precedence when changes are combined:
 
-| Class | Examples | Effect |
-|---|---|---|
-| cosmetic | rename by id, form order, labels, policy, scope adoption, plugin choices | new generation |
-| additive | new attribute, aspect, family, vocabulary, source, dimension, member; changes to unused attributes | new generation; rebuild if the compiled digest changes on a populated catalog |
-| semantic | defaults, fallback, index, requirements, checks, re-adopted check digest, removal of a used attribute | new generation; rebuild on a populated catalog |
-| refused | form, cardinality, vocabulary, representation config (`scale`, `range`, `case`, `members`, `target`, `units`, `canonical`, `currency`), scope or `unique` on a used attribute; an index that cannot encode a live stored value; axes or owning level in a family with products; removing a family with products; removing a dimension or member while the catalog holds products | `invalid`, `migration_required`, change list |
+- cosmetic
+  - **Examples** — rename by id, form order, labels, policy, scope adoption, plugin choices
+  - **Effect** — new generation
+- additive
+  - **Examples** — new attribute, aspect, family, vocabulary, source, dimension, member; changes to unused attributes
+  - **Effect** — new generation; rebuild if the compiled digest changes on a populated catalog
+- semantic
+  - **Examples** — defaults, fallback, index, requirements, checks, re-adopted check digest, removal of a used attribute
+  - **Effect** — new generation; rebuild on a populated catalog
+- refused
+  - **Examples** — form, cardinality, vocabulary, representation config (`scale`, `range`, `case`, `members`, `target`, `units`, `canonical`, `currency`), scope or `unique` on a used attribute; an index that cannot encode a live stored value; axes or owning level in a family with products; removing a family with products; removing a dimension or member while the catalog holds products
+  - **Effect** — `invalid`, `migration_required`, change list
 
 A schema plan checks live authored cells against new key and order constraints
 before apply can append a generation. Checks include authored cells on models
@@ -1266,18 +1509,36 @@ A family-filtered change feed seeks directly into each requested family's
 ordered changes and merges bounded pages in the feed's `(updated_seq, product_id)` order.
 Each upsert’s `terms` array is ordered by vocabulary and then term code.
 
-| Surface | Kind | Contract |
-|---|---|---|
-| `kickside.pim.sink:products_feed` | `kickside.data:pullable` | live, trashed and tombstoned products in `(updated_seq, product_id)` order up to `applied_seq` (while `rebuilding`, up to the rebuilding generation's `schema.applied` seq − 1, so rows the rebuild stamps with that seq are never skipped); `op` upsert (live) or delete (trashed, purged); `item_key` = product id; `dedup_key` = `product_id:updated_seq`; `source_version` = 20-digit zero-padded `updated_seq`; payload: sku, family, parent, level, status, version, resolved values per served context; `source_gap` below the tombstone floor; config `{ catalog_id, families?, aspects? }` |
-| `kickside.pim.sink:publications` | `kickside.data:pullable` | per channel, `(seq, product_id)` order and cursor; upsert = published release snapshot, delete = withdrawal; `item_key` = product id, `dedup_key` = `channel:product_id:seq`, `source_version` = 20-digit zero-padded `seq` |
-| `kickside.pim.sink:proposals` | `kickside.data:pullable` | pending proposals in `(created_at, proposal_id)` order with the same tuple as the resumable cursor, for inbox routing (§11); `item_key`, `dedup_key` and `source_version` = proposal id, `occurred_at` = `created_at` |
-| `kickside.pim.sink:products` | `kickside.data:writable` | `upsert` items as a registered source by `dest_ref.product_id` when supplied, or by SKU for unmapped items; idempotency `sink/(origin, sink_op, key)` |
-| collection ports | `kickside.automation.port` | standalone `kickside.pim.sink:products_feed_port`, `publications_port` and `proposals_port` bind their corresponding pullables |
-| event ports | `kickside.automation.port` | one per event type; wake-ups, not state |
-| Blocks | `kickside.block` (`kickside.pim.blocks`) | `get_product`, `query_products`, `apply`, `release`: one function Block per composed contract method; config `catalog_id` through the catalog picker, input = the method's request without it, run as the Flow's caller. The Wait for PIM product Block also configures its timeout. |
-| Agent tools | `agent.trait` `kickside.pim.traits:pim_readonly` | `PIMCatalogs` → `list`, `PIMSchemaGet` → `get_schema`, `PIMSchemaOptions` → `schema_options`, `PIMTerms` → `list_terms`, `PIMQuery` → `query`, `PIMGet` → `get`, `PIMExplain` → `explain`, `PIMHistory` → `list_history`, `PIMLinks` → `list_links`, `PIMProposals` → `list_proposals`, `PIMReleases` → `list_releases`, `PIMReleaseGet` → `get_release`, `PIMModelReleaseGet` → `get_model_release`, `PIMWaitForProduct` → `wait_for_product`, `PIMPublications` → `list_publications`, `PIMChanges` → `list_changes` |
-| Agent tools | `agent.trait` `kickside.pim.traits:pim_trait` | `PIMCatalogs` → `list`, `PIMSchemaGet` → `get_schema`, `PIMSchemaOptions` → `schema_options`, `PIMTerms` → `list_terms`, `PIMQuery` → `query`, `PIMGet` → `get`, `PIMExplain` → `explain`, `PIMHistory` → `list_history`, `PIMLinks` → `list_links`, `PIMProposals` → `list_proposals`, `PIMReleases` → `list_releases`, `PIMReleaseGet` → `get_release`, `PIMModelReleaseGet` → `get_model_release`, `PIMWaitForProduct` → `wait_for_product`, `PIMPublications` → `list_publications`, `PIMChanges` → `list_changes`, `PIMAdoptAsset` → `adopt_asset`, `PIMApply` → `apply`, `PIMPropose` → `propose`, `PIMDecide` → `decide`, `PIMRelease` → `release`, `PIMWithdraw` → `withdraw` |
-| Agent tools | `agent.trait` `kickside.pim.traits:pim_admin` | `PIMCatalogCreate` → `create`, `PIMCatalogUpdate` → `update`, `PIMSchemaPlan` → `plan_schema`, `PIMSchemaApply` → `apply_schema`, `PIMCatalogs` → `list`, `PIMSchemaGet` → `get_schema`, `PIMSchemaOptions` → `schema_options`, `PIMConfigurePlugin` → `configure_plugin`, `PIMRebuild` → `rebuild` |
+- `kickside.pim.sink:products_feed`
+  - **Kind** — `kickside.data:pullable`
+  - **Contract** — live, trashed and tombstoned products in `(updated_seq, product_id)` order up to `applied_seq` (while `rebuilding`, up to the rebuilding generation's `schema.applied` seq − 1, so rows the rebuild stamps with that seq are never skipped); `op` upsert (live) or delete (trashed, purged); `item_key` = product id; `dedup_key` = `product_id:updated_seq`; `source_version` = 20-digit zero-padded `updated_seq`; payload: sku, family, parent, level, status, version, resolved values per served context; `source_gap` below the tombstone floor; config `{ catalog_id, families?, aspects? }`
+- `kickside.pim.sink:publications`
+  - **Kind** — `kickside.data:pullable`
+  - **Contract** — per channel, `(seq, product_id)` order and cursor; upsert = published release snapshot, delete = withdrawal; `item_key` = product id, `dedup_key` = `channel:product_id:seq`, `source_version` = 20-digit zero-padded `seq`
+- `kickside.pim.sink:proposals`
+  - **Kind** — `kickside.data:pullable`
+  - **Contract** — pending proposals in `(created_at, proposal_id)` order with the same tuple as the resumable cursor, for inbox routing (§11); `item_key`, `dedup_key` and `source_version` = proposal id, `occurred_at` = `created_at`
+- `kickside.pim.sink:products`
+  - **Kind** — `kickside.data:writable`
+  - **Contract** — `upsert` items as a registered source by `dest_ref.product_id` when supplied, or by SKU for unmapped items; idempotency `sink/(origin, sink_op, key)`
+- collection ports
+  - **Kind** — `kickside.automation.port`
+  - **Contract** — standalone `kickside.pim.sink:products_feed_port`, `publications_port` and `proposals_port` bind their corresponding pullables
+- event ports
+  - **Kind** — `kickside.automation.port`
+  - **Contract** — one per event type; wake-ups, not state
+- Blocks
+  - **Kind** — `kickside.block` (`kickside.pim.blocks`)
+  - **Contract** — `get_product`, `query_products`, `apply`, `release`: one function Block per composed contract method; config `catalog_id` through the catalog picker, input = the method's request without it, run as the Flow's caller. The Wait for PIM product Block also configures its timeout.
+- Agent tools
+  - **Kind** — `agent.trait` `kickside.pim.traits:pim_readonly`
+  - **Contract** — `PIMCatalogs` → `list`, `PIMSchemaGet` → `get_schema`, `PIMSchemaOptions` → `schema_options`, `PIMTerms` → `list_terms`, `PIMQuery` → `query`, `PIMGet` → `get`, `PIMExplain` → `explain`, `PIMHistory` → `list_history`, `PIMLinks` → `list_links`, `PIMProposals` → `list_proposals`, `PIMReleases` → `list_releases`, `PIMReleaseGet` → `get_release`, `PIMModelReleaseGet` → `get_model_release`, `PIMWaitForProduct` → `wait_for_product`, `PIMPublications` → `list_publications`, `PIMChanges` → `list_changes`
+- Agent tools
+  - **Kind** — `agent.trait` `kickside.pim.traits:pim_trait`
+  - **Contract** — `PIMCatalogs` → `list`, `PIMSchemaGet` → `get_schema`, `PIMSchemaOptions` → `schema_options`, `PIMTerms` → `list_terms`, `PIMQuery` → `query`, `PIMGet` → `get`, `PIMExplain` → `explain`, `PIMHistory` → `list_history`, `PIMLinks` → `list_links`, `PIMProposals` → `list_proposals`, `PIMReleases` → `list_releases`, `PIMReleaseGet` → `get_release`, `PIMModelReleaseGet` → `get_model_release`, `PIMWaitForProduct` → `wait_for_product`, `PIMPublications` → `list_publications`, `PIMChanges` → `list_changes`, `PIMAdoptAsset` → `adopt_asset`, `PIMApply` → `apply`, `PIMPropose` → `propose`, `PIMDecide` → `decide`, `PIMRelease` → `release`, `PIMWithdraw` → `withdraw`
+- Agent tools
+  - **Kind** — `agent.trait` `kickside.pim.traits:pim_admin`
+  - **Contract** — `PIMCatalogCreate` → `create`, `PIMCatalogUpdate` → `update`, `PIMSchemaPlan` → `plan_schema`, `PIMSchemaApply` → `apply_schema`, `PIMCatalogs` → `list`, `PIMSchemaGet` → `get_schema`, `PIMSchemaOptions` → `schema_options`, `PIMConfigurePlugin` → `configure_plugin`, `PIMRebuild` → `rebuild`
 
 Feeds are cursor-resumable over durable state, so a plugin installed a year
 later builds its read model from the state feed's beginning. For declared
@@ -1355,7 +1616,7 @@ published Lua `registry.current_version():id()` for invalidation. Byte-integer
 definitions validate every byte and convert in chunks of at most 4,096 bytes.
 Malformed bytes return `INTERNAL / contract_schema_invalid`.
 
-The vocabulary in `contract-sources/vocabulary.json` generates the catalog method
+The vocabulary in `scripts/contracts/vocabulary.json` generates the catalog method
 schemas, tool schemas and Lua limits. The same definitions supply the query and
 mutation Block schemas. Run `node scripts/generate-contracts.mjs` after changing
 the vocabulary. Apply and proposal batches admit up to 500 items. Release and
@@ -1377,14 +1638,24 @@ and `job_id` for tracking.
   `release`, `withdraw`, `rebuild`, `list_terms`, `schema_options`,
   `configure_plugin`, `plugin_context`, `plugin_feed`.
 
-  | Method | Access | Plugin contract |
-  |---|---|---|
-  | `create` | CREATE | optional initial declaration (empty when omitted) and separate `plugin_configs?`; always establishes generation 1 |
-  | `apply_schema` | ADMIN | declaration, `expected_generation?`, idempotency and separate `plugin_configs?` |
-  | `plan_schema` | ADMIN | schema request with initial `plugin_configs?`; validates without append |
-  | `configure_plugin { catalog_id, plugin, config, reset? }` | ADMIN | validates effective attachment configuration before appending one catalog fact |
-  | `plugin_context { catalog_id, plugin }` | READ | contract only; [active plugin context](PLUGINS.md#kicksidepimcatalog-for-plugin-services-and-workers) |
-  | `plugin_feed { catalog_id, plugin, kind, token? }` | READ | contract only; bounded durable state page and opaque token ([plugin projections](PLUGINS.md#state-and-event-projections)) |
+- `create`
+  - **Access** — CREATE
+  - **Plugin contract** — optional initial declaration (empty when omitted) and separate `plugin_configs?`; always establishes generation 1
+- `apply_schema`
+  - **Access** — ADMIN
+  - **Plugin contract** — declaration, `expected_generation?`, idempotency and separate `plugin_configs?`
+- `plan_schema`
+  - **Access** — ADMIN
+  - **Plugin contract** — schema request with initial `plugin_configs?`; validates without append
+- `configure_plugin { catalog_id, plugin, config, reset? }`
+  - **Access** — ADMIN
+  - **Plugin contract** — validates effective attachment configuration before appending one catalog fact
+- `plugin_context { catalog_id, plugin }`
+  - **Access** — READ
+  - **Plugin contract** — contract only; [active plugin context](PLUGINS.md#kicksidepimcatalog-for-plugin-services-and-workers)
+- `plugin_feed { catalog_id, plugin, kind, token? }`
+  - **Access** — READ
+  - **Plugin contract** — contract only; bounded durable state page and opaque token ([plugin projections](PLUGINS.md#state-and-event-projections))
 
 Successful `create` validates and prepares the initial schema using the same
 planner as `apply_schema` before registration. The registration winner appends
@@ -1435,46 +1706,42 @@ Completed model-release and import work retain their terminal replay state for
 180 days; bounded retention drains ID maps before removing import work.
 Proposals expire after 30 days, including pending proposals.
 
-| Failure | Behavior |
-|---|---|
-| Command retried after timeout within the receipt replay window | idempotency key returns the stored receipt |
-| Concurrent writers | Independent subject guards can both succeed. A lost guard follows §5.2. |
-| Projection batch redelivered | skipped by `applied_seq` |
-| Plugin type/link/check unavailable | command `unavailable` / finding; never accepted silently |
-| Scope error | query fails, never widens |
-| One-shot job keeps failing | `max_attempts` → dead; its error stays on the Jobs row |
-| Rebuild fails deterministically | slot parks, `rebuild_error`, reads stay `rebuilding`, woken by schema_apply / `rebuild` |
-| Plugin seam not granted | fails closed (§3) |
-| Feed consumer far behind | `source_gap` below the tombstone floor → consumer resyncs from zero |
-| Events expire | history, tombstones, releases and feeds are durable state |
-| Plugin installed late | event registration starts at activation; host bootstraps state projections from the durable feed's beginning |
-| Plugin declaration becomes invalid or missing | lifecycle fails for that plugin with structured `problem`; existing attachment and projections remain; host and other plugins continue |
-| Plugin worker fails | that projection parks; progress and error remain visible; host and other plugins continue |
-| Plugin UI tag missing | the shell's own view |
-| Catalog deleted | `deletable` requires component DELETE access or a framework maintenance identity before changing rows. Core's deletion fence stays active while the delete job invokes each page. A page reaps up to ten adopted assets and spends the rest of its 500-row budget across generated tables and fixed catalog row classes, including merge intent, release jobs and schema work. An active adoption lease makes the job retry at lease expiry when the page cannot progress. PIM returns a continuation after a partial page and drops generated tables after their rows drain. PIM calls `lifecycle_report.component_deleted` after all owned data is gone, then Core unregisters the component and purges its thread. |
+- Command retried after timeout within the receipt replay window — idempotency key returns the stored receipt
+- Concurrent writers — Independent subject guards can both succeed. A lost guard follows §5.2.
+- Projection batch redelivered — skipped by `applied_seq`
+- Plugin type/link/check unavailable — command `unavailable` / finding; never accepted silently
+- Scope error — query fails, never widens
+- One-shot job keeps failing — `max_attempts` → dead; its error stays on the Jobs row
+- Rebuild fails deterministically — slot parks, `rebuild_error`, reads stay `rebuilding`, woken by schema_apply / `rebuild`
+- Plugin seam not granted — fails closed (§3)
+- Feed consumer far behind — `source_gap` below the tombstone floor → consumer resyncs from zero
+- Events expire — history, tombstones, releases and feeds are durable state
+- Plugin installed late — event registration starts at activation; host bootstraps state projections from the durable feed's beginning
+- Plugin declaration becomes invalid or missing — lifecycle fails for that plugin with structured `problem`; existing attachment and projections remain; host and other plugins continue
+- Plugin worker fails — that projection parks; progress and error remain visible; host and other plugins continue
+- Plugin UI tag missing — the shell's own view
+- Catalog deleted — `deletable` requires component DELETE access or a framework maintenance identity before changing rows. Core's deletion fence stays active while the delete job invokes each page. A page reaps up to ten adopted assets and spends the rest of its 500-row budget across generated tables and fixed catalog row classes, including merge intent, release jobs and schema work. An active adoption lease makes the job retry at lease expiry when the page cannot progress. PIM returns a continuation after a partial page and drops generated tables after their rows drain. PIM calls `lifecycle_report.component_deleted` after all owned data is gone, then Core unregisters the component and purges its thread.
 
 ## 16. Limits and scale
 
-| Limit | Default |
-|---|---|
-| `apply` items / request bytes | 500 / 4 MB |
-| document | 256 KB |
-| release items / snapshot per item | 100 / 512 KB |
-| scope dimensions per attribute | 3 (served contexts ≤ 256 per family keep a three-dimension scope, e.g. channel × locale × market at 4 × 8 × 8, inside the snapshot limit) |
-| list / set members | 1,000 |
-| dimensions / members / candidates | 4 / 64 / 64 |
-| per family: contexts / attributes / checks | 256 / 1,000 / 100 |
-| indexed columns per catalog | 400 |
-| depth / live descendants per root | 2 / 2,000 |
-| scopes per query / predicates per scope | 4 / 8 |
-| link targets resolved per command | 2,000 |
-| term merge inline / job batch | 500 / 500 products |
-| portable term row | 3,000,000 encoded JSONL bytes including the newline, checked when writing, exporting, and importing |
-| change rows per event | bounded by apply items × patch steps (4 MB request) |
-| Core projection page / affected-row fold budget / rebuild batch | 200 events / 20,000 rows / 500 products |
-| command deadline | 5 s |
-| query page / exact count / scan | 200 / 10,000 / 200,000 |
-| feed page | 500 |
+- `apply` items / request bytes — 500 / 4 MB
+- document — 256 KB
+- release items / snapshot per item — 100 / 512 KB
+- scope dimensions per attribute — 3 (served contexts ≤ 256 per family keep a three-dimension scope, e.g. channel × locale × market at 4 × 8 × 8, inside the snapshot limit)
+- list / set members — 1,000
+- dimensions / members / candidates — 4 / 64 / 64
+- per family: contexts / attributes / checks — 256 / 1,000 / 100
+- indexed columns per catalog — 400
+- depth / live descendants per root — 2 / 2,000
+- scopes per query / predicates per scope — 4 / 8
+- link targets resolved per command — 2,000
+- term merge inline / job batch — 500 / 500 products
+- portable term row — 3,000,000 encoded JSONL bytes including the newline, checked when writing, exporting, and importing
+- change rows per event — bounded by apply items × patch steps (4 MB request)
+- Core projection page / affected-row fold budget / rebuild batch — 200 events / 20,000 rows / 500 products
+- command deadline — 5 s
+- query page / exact count / scan — 200 / 10,000 / 200,000
+- feed page — 500
 
 Reads have cardinality and scan limits, but no module-owned wall-clock deadline.
 The published SQL API inherits the calling frame context and exposes no per-read
@@ -1652,13 +1919,11 @@ retention window.
 
 ### Write consumers
 
-| Consumer | Command inputs and conflict handling |
-| --- | --- |
-| PIM Admin | Sends the draft's `expected_generation` on preview and apply. Schema conflicts preserve the draft. A retryable catalog conflict returns to the draft for review. |
-| Agent tools | Pass integer product versions from PIMGet or PIMQuery and the draft schema generation. Surface typed conflicts and use the proposal decision status when reviewing a proposal. |
-| Flow and Automation | `kickside.pim.blocks:apply` and `release` return catalog errors. The product sink keeps its frozen idempotency key, source sequence and product mapping, and treats append contention as retryable. |
-| Import | The portable format and page sizes stay the same. On retryable contention, resume the same import so the frozen page and its idempotency key are reused. |
-| pim-ui | Send the displayed product's integer `expect_version` and the draft's `expected_generation`. Keep item findings and handle HTTP 409 `version_conflict`, `schema_generation_conflict` and `catalog_contention`. Keep the draft, refresh affected records and review changes before resubmitting. |
+- PIM Admin — Sends the draft's `expected_generation` on preview and apply. Schema conflicts preserve the draft. A retryable catalog conflict returns to the draft for review.
+- Agent tools — Pass integer product versions from PIMGet or PIMQuery and the draft schema generation. Surface typed conflicts and use the proposal decision status when reviewing a proposal.
+- Flow and Automation — `kickside.pim.blocks:apply` and `release` return catalog errors. The product sink keeps its frozen idempotency key, source sequence and product mapping, and treats append contention as retryable.
+- Import — The portable format and page sizes stay the same. On retryable contention, resume the same import so the frozen page and its idempotency key are reused.
+- pim-ui — Send the displayed product's integer `expect_version` and the draft's `expected_generation`. Keep item findings and handle HTTP 409 `version_conflict`, `schema_generation_conflict` and `catalog_contention`. Keep the draft, refresh affected records and review changes before resubmitting.
 
 ### Settings and portability rules
 
