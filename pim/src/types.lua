@@ -514,7 +514,7 @@ type CatalogRequest<T> = T & { catalog_id: string? }
 type CatalogRef = { catalog_id: string }
 type CatalogMethod<Request, Result> = (Catalog, Request) -> (Result?, error?)
 type Catalog = {
-    adopt_asset: CatalogMethod<CatalogRequest<{ upload_id: string }>, { asset: Ref }>,
+    adopt_asset: CatalogMethod<CatalogRequest<{ upload_id: string }>, { asset: Ref, token: string? }>,
     create: CatalogMethod<CreateRequest, CreateResult>,
     list: CatalogMethod<ListRequest, ListResult>,
     update: CatalogMethod<UpdateRequest, UpdateResult>,
