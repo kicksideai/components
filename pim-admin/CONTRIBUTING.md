@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Contributing to PIM administration
 
 Follow the [KickSide contribution guide](https://github.com/kicksideai/.github/blob/main/CONTRIBUTING.md). Install Wippy, Node.js, Make and Docker Compose.

@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Product Information Management
 
 Use Conventional Commits with the `pim` scope. Release Please owns versions and changelogs.

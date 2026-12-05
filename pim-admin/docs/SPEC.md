@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # PIM administration specification
 
 **System → Catalogs** mounts `kickside-pim-admin`. It lists catalogs the caller can administer and opens `kickside-pim-catalog-settings` inside the selected catalog pane. The settings element also accepts a catalog ID and section from the host.
