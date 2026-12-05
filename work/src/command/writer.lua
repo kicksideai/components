@@ -234,10 +234,12 @@ local function run_atomic(ctx: types.ApplyContext, plan: (types.PlanContext) -> 
         if not ctx.base or not threads.mismatch(err) or not (err:details() or {}).token then break end
         local wait_err = receipts.after_conflict(ctx.board_id, ctx.until_at, err)
         if wait_err then return nil, wait_err end
+        local retry = bootstrap and expected_head == nil and threads.mismatch(err, "head_mismatch")
+        if retry and fenced then return run_atomic(ctx, plan) end
         local replay, read_err = receipts.atomic_apply(ctx)
         if read_err then return nil, read_err end
         if replay then return finish(ctx, receipts.apply_outcomes(replay), true, replay.seq, true) end
-        if not bootstrap or fenced or not threads.mismatch(err, "head_mismatch") then break end
+        if not retry then break end
         if clock.passed(ctx.until_at, time.now()) then return nil, failure.busy() end
         -- Only the bootstrap claim depends on the board head. Keep the prepared subject guards.
         table.remove(writes)
@@ -330,7 +332,7 @@ local function run_independent(ctx: types.ApplyContext, plan: (types.PlanContext
         end
         local max_seq, aerr, token
         while not hit do
-            local bootstrap = ctx.claim_version == nil and w.expect_head == nil
+            local bootstrap = ctx.claim_version == nil
             local batch, claimed = receipts.seal_group(ctx, w, w_outcomes, w.group == plan_rules.FREE)
             max_seq, aerr, token = threads.append(ctx.c, ctx.board_id, batch)
             if not aerr and token then
@@ -340,11 +342,13 @@ local function run_independent(ctx: types.ApplyContext, plan: (types.PlanContext
             if not aerr or not ctx.base or not threads.mismatch(aerr) or not (aerr:details() or {}).token then break end
             local err = receipts.after_conflict(ctx.board_id, ctx.until_at, aerr)
             if err then return nil, err end
+            local retry = claimed and bootstrap and threads.mismatch(aerr, "head_mismatch")
+            if retry and w.expect_head ~= nil then return run_independent(ctx, plan, keys) end
             local found, read_err = receipts.group_receipts(ctx, { w.group })
             if read_err then return nil, read_err end
             hit = found and found[w.group]
             claim_token = nil
-            if not claimed or not bootstrap or not threads.mismatch(aerr, "head_mismatch") then break end
+            if not retry then break end
             if not hit and clock.passed(ctx.until_at, time.now()) then return nil, failure.busy() end
         end
         local committed = not hit and not aerr

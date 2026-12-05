@@ -36,6 +36,7 @@ end
 
 function M.checkpoint_before_schema(tx: storage.Executor, board_id: string, seq: integer, versions: { [string]: integer }?): error?
     if versions then
+        -- An empty title keeps a receipt-only row out of projected metadata reads.
         local _, err = tx:execute([[INSERT INTO kickside_work_board_meta (board_id, title, description, icon, applied_seq, command_versions)
             VALUES ($1, '', '', '', $2, $3) ON CONFLICT (board_id) DO UPDATE
             SET applied_seq = excluded.applied_seq, command_versions = excluded.command_versions]],

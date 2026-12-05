@@ -736,6 +736,24 @@ local function define()
             end
         end)
 
+        test.it("revalidates a capacity guard when a disjoint edit races the first keyed claim", function()
+            for _, mode in ipairs({ "atomic", "independent" }) do
+                local d = definition()
+                d.policy = { wip = { doing = { limit = 1, hard = true } } }
+                local h = fixture.board({ declaration = d })
+                local item, other = steps.create(h, "task"), steps.create(h, "task")
+                probe.arm(h.id, { method = "apply", request = {
+                    ops = { { op = "set", item = other, values = { title = "Competing edit" } } },
+                } })
+                local result, err = steps.apply(h, { { op = "transition", item = item, transition = "start" } },
+                    { mode = mode, key = "first-capacity-claim" })
+                assert(result, steps.detail(err))
+                test.eq(result.outcomes[1].status, "applied")
+                test.eq(view(h, item).state, "doing")
+                test.eq(view(h, other).values.title, "Competing edit")
+            end
+        end)
+
         test.it("enforces hard limits and reports soft limits without rejecting the command", function()
             for _, hard in ipairs({ true, false }) do
                 local d = definition()
