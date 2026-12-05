@@ -2260,6 +2260,7 @@ entries:
     method: run
     modules: [registry]
     imports:
+      faults: app:thread_faults_lib
       resolve: kickside.pim.domain:resolve
       catalog_fixture: app:catalog_fixture
       test: wippy.test:test
