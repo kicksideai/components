@@ -743,14 +743,14 @@ local function define()
                 local h = fixture.board({ declaration = d })
                 local item, other = steps.create(h, "task"), steps.create(h, "task")
                 probe.arm(h.id, { method = "apply", request = {
-                    ops = { { op = "set", item = other, values = { title = "Competing edit" } } },
+                    ops = { { op = "set", item = other, values = { points = 7 } } },
                 } })
                 local result, err = steps.apply(h, { { op = "transition", item = item, transition = "start" } },
                     { mode = mode, key = "first-capacity-claim" })
                 assert(result, steps.detail(err))
                 test.eq(result.outcomes[1].status, "applied")
                 test.eq(view(h, item).state, "doing")
-                test.eq(view(h, other).values.title, "Competing edit")
+                test.eq(view(h, other).values.points, 7)
             end
         end)
 
