@@ -124,7 +124,11 @@ local function define()
 
         test.it("resolves concurrent moves and keyed retries without edit conflicts", function()
             local h = fixture.board()
-            local a, b, c = steps.create(h, "task"), steps.create(h, "task"), steps.create(h, "task")
+            local a, b = steps.create(h, "task"), steps.create(h, "task")
+            -- The seed and the move share a command shard.
+            local seeded = assert(steps.apply(h, { { op = "create", type = "task" } }, { key = "rank-shard-327" }))
+            test.eq(seeded.outcomes[1].status, "applied")
+            local c = seeded.outcomes[1].item
             local out = steps.parallel(h, {
                 { key = "move", ops = { { op = "rank", item = a, after = b, before = c } } },
                 { ops = { { op = "rank", item = c, before = b } } },

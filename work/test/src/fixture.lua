@@ -173,10 +173,6 @@ local function create(actor: security.Actor, policy: string?, declaration: unkno
     return created :: { [string]: unknown }
 end
 
--- board(opts?) creates a board through the contract's create method as a fresh work administrator,
--- or as opts.actor; returns a handle whose call(op, request) runs as that actor. A bare board's first
--- generation declares only its key prefix. A board of a given actor routes apply_schema through a
--- work administrator it grants full board access.
 function M.bind_threads()
     local entry = assert(registry.get("kickside.core:threads_binding"))
     local methods = entry.data.contracts[1].methods
@@ -189,6 +185,10 @@ function M.bind_threads()
     assert(changes:apply())
 end
 
+-- board(opts?) creates a board through the contract's create method as a fresh work administrator,
+-- or as opts.actor; returns a handle whose call(op, request) runs as that actor. A bare board's first
+-- generation declares only its key prefix. A board of a given actor routes apply_schema through a
+-- work administrator it grants full board access.
 function M.board(opts: { bare: boolean?, declaration: unknown?, actor: security.Actor?, policy: string?, tools: boolean? }?): Handle
     M.bind_threads()
     local tools = opts and opts.tools and "app.security:work_tools" or nil

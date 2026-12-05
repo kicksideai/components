@@ -167,7 +167,7 @@ function M.apply_schema(request: domain.SchemaRequest, frozen: types.SchemaPlan?
     local write: domain.Write = { group = "schema", events = events, ops = {}, expect_head = head }
     local writes: { domain.Write } = plan.unchanged and {} or { write }
     if marker and hashed and plan.unchanged then
-        local receipt = receipts.claim(board_id, marker, hashed, result :: domain.JsonObject, head)
+        local receipt = receipts.claim(marker, hashed, result :: domain.JsonObject, head)
         receipt.expect_head = head
         receipts.decorate(receipt.events[1], writer.actor_id(), writer.stamp_now(), request.source or "api", request.origin, request.trace_context)
         table.insert(writes, 1, receipt)

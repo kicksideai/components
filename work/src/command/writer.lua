@@ -222,6 +222,7 @@ local function run_atomic(ctx: types.ApplyContext, plan: (types.PlanContext) -> 
         end
         stamp(w, ctx, selected.audit)
     end
+    local bootstrap = ctx.base ~= nil and ctx.claim_version == nil
     receipts.seal_atomic(ctx, writes, outcomes)
     local max_seq, aerr, token = threads.append(ctx.c, ctx.board_id, writes)
     if not aerr then return finish(ctx, outcomes, true, max_seq, nil, token) end
@@ -232,7 +233,11 @@ local function run_atomic(ctx: types.ApplyContext, plan: (types.PlanContext) -> 
         if err then return nil, err end
         if replay then return finish(ctx, receipts.apply_outcomes(replay), true, replay.seq, true) end
     end
-    if threads.mismatch(aerr, "head_mismatch") then return nil, failure.head_changed() end
+    if threads.mismatch(aerr, "head_mismatch") then
+        local conflict = failure.head_changed()
+        if bootstrap and expected_head == nil then conflict = job_types.error_with_retryable(conflict, true) end
+        return nil, conflict
+    end
     if not threads.mismatch(aerr, "version_mismatch") then return nil, errors.wrap(aerr, "board append failed") end
     local subject = (aerr:details() or {}).subject
     for _, outcome in ipairs(outcomes) do roll_back(outcome) end
@@ -415,7 +420,7 @@ function M.system(board_id: string, key: string?, writes: { domain.Write }, resu
         local hit, err, head, version = receipts.keyed(board_id, key, until_at)
         if err then return nil, err end
         if hit then return hit.receipt.result, nil end
-        local claim = receipts.claim(board_id, key, receipts.request_hash(result), result, not version and head or nil, version)
+        local claim = receipts.claim(key, receipts.request_hash(result), result, not version and head or nil, version)
         table.insert(writes, 1, claim)
     end
     for _, write in ipairs(writes) do

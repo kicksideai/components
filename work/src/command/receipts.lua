@@ -23,12 +23,9 @@ function M.trace(raw: domain.TraceContext?, kind: string): (domain.TraceContext?
     return context :: domain.TraceContext, nil
 end
 
-function M.replay(board_id: string, key: string, boundary: integer?): (types.Durable?, error?)
-    if boundary == nil then
-        local err: error?
-        boundary, err = read_threads.prune_boundary(board_id)
-        if boundary == nil then return nil, err end
-    end
+function M.replay(board_id: string, key: string): (types.Durable?, error?)
+    local boundary, err = read_threads.prune_boundary(board_id)
+    if boundary == nil then return nil, err end
     return database.with_db(function(db: storage_types.Database): (types.Durable?, error?)
         return repository.get(db, board_id, key, (security.actor() :: security.Actor):id(), boundary)
     end)
@@ -53,7 +50,7 @@ function M.subject(key: string): string
     return "command:" .. tostring(hash.sha256(key)):sub(1, 2)
 end
 
-function M.claim(board_id: string, key: string, hashed: string, result: domain.JsonObject, head: integer?, version: integer?): domain.Write
+function M.claim(key: string, hashed: string, result: domain.JsonObject, head: integer?, version: integer?): domain.Write
     return { group = "command", events = { { type = consts.EVENTS.COMMAND_RECORDED,
         subject = M.subject(key), body = { command_key = key, receipt = { request_hash = hashed, result = result } } } },
         ops = {}, expect_head = head, expect_subject = version and M.subject(key) or nil, expect_version = version }
@@ -163,7 +160,7 @@ function M.group_receipts(ctx: types.ApplyContext, groups: { string }): ({ [stri
 end
 
 local function claim_write(ctx: types.ApplyContext, result: domain.JsonObject): domain.Write
-    local write = M.claim(ctx.board_id, ctx.base :: string, ctx.command.fingerprint :: string, result, not ctx.claim_version and ctx.head or nil, ctx.claim_version)
+    local write = M.claim(ctx.base :: string, ctx.command.fingerprint :: string, result, not ctx.claim_version and ctx.head or nil, ctx.claim_version)
     M.decorate(write.events[1], ctx.actor, ctx.at, ctx.command.source, ctx.command.origin, ctx.command.trace_context)
     return write
 end

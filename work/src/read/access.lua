@@ -71,6 +71,12 @@ function M.admit(board_id: string, required_access: integer?): error?
     return err
 end
 
+local function under_minimum(wanted: integer?, applied: integer): error?
+    if not wanted or applied >= wanted then return nil end
+    return errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "board has not reached seq " .. wanted,
+        details = { code = "projection_pending", min_seq = wanted, applied_seq = applied } })
+end
+
 local function snapshot<T: domain.ReadStamp>(board_id: string, min_seq: integer?, fn: types.Snapshot<T>,
     allowance: types.ReadAllowance, partial: boolean?, admitted: domain.Board?): (T?, error?)
     return database.with_snapshot(allowance.deadline, function(tx: storage.Transaction, dialect: string): (T?, error?)
@@ -79,10 +85,8 @@ local function snapshot<T: domain.ReadStamp>(board_id: string, min_seq: integer?
         if not board then
             return nil, errors.new({ details = { code = "board_schema_missing" }, kind = errors.NOT_FOUND, message = "board has no schema" })
         end
-        if min_seq and board.applied_seq < min_seq then
-            return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "board has not reached seq " .. min_seq,
-                details = { code = "projection_pending", min_seq = min_seq, applied_seq = board.applied_seq } })
-        end
+        local pending = under_minimum(min_seq, board.applied_seq)
+        if pending then return nil, pending end
         if admitted then
             if board.digest ~= admitted.digest then return nil, M.changed() end
             board.caller, board.memberships = admitted.caller, admitted.memberships
@@ -139,10 +143,8 @@ function M.with_snapshot<T: domain.ReadStamp>(board_id: string, freshness: types
         if err then return nil, err end
         -- An exhausted query returns its position without opening a data snapshot.
         if context and context.partial and budget.expired(allowance) then
-            if min_seq and board.applied_seq < min_seq then
-                return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "board has not reached seq " .. min_seq,
-                    details = { code = "projection_pending", min_seq = min_seq, applied_seq = board.applied_seq } })
-            end
+            local pending = under_minimum(min_seq, board.applied_seq)
+            if pending then return nil, pending end
             exhausted = true
             partial, err = fn(db, board, dialect)
             if err then return nil, err end

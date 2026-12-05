@@ -44,12 +44,10 @@ end
 
 function M.cover(board_id: string, token: string, deadline: string, kind: string?, projection_key: string?): error?
     local covered, err = M.await(board_id, token, deadline, kind or consts.PROJECTION_KIND, projection_key)
-    if err then return err end
-    if not covered then
-        return errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "projection has not covered the write",
-            details = { code = "projection_pending" } })
-    end
-    return nil
+    if kind and err and (err:details() or {}).reason == "cursor_inactive" then err = nil end
+    if covered or err then return err end
+    return errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "projection has not covered the write",
+        details = { code = "projection_pending" } })
 end
 
 return M

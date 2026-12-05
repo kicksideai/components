@@ -60,11 +60,8 @@ function M.wait(board_id: string, id: string, state: string, timeout_ms: integer
     local deadline = clock.deadline(timeout_ms, time.now())
     local ctx: types.WaitContext = { board_id = board_id, item = id, state = state, budget = { deadline = deadline.at }, deadline = deadline }
     local item, read_err = follow(ctx)
-    if read_err and (not ctx.cursor or read_err:kind() ~= errors.TIMEOUT or not clock.passed(deadline, time.now())) then
-        return nil, read_err
-    end
-    if not ctx.cursor then return nil, read_err end
-    local cursor = ctx.cursor
+    if read_err and not (ctx.cursor and errors.is(read_err, errors.TIMEOUT) and clock.passed(deadline, time.now())) then return nil, read_err end
+    local cursor = ctx.cursor :: domain.ChangesCursor
     local floor, floor_err = threads.prune_boundary(board_id)
     if floor_err or not floor then return nil, floor_err end
     cursor.floor = math.max(cursor.floor or 0, floor)

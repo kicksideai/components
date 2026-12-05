@@ -181,12 +181,7 @@ local function with_query_snapshot<T: domain.ReadStamp>(request: domain.QueryReq
                 if not token then return err end
                 observations[address] = token
                 if request.token ~= nil then
-                    local err = threads.cover(board.board_id, request.token, deadline.at, projection.kind, key)
-                    if err and (err:details() or {}).reason == "cursor_inactive" then
-                        return errors.new({ kind = errors.UNAVAILABLE, retryable = true,
-                            message = "Plugin projection has not covered the write", details = { code = "projection_pending" } })
-                    end
-                    return err
+                    return threads.cover(board.board_id, request.token, deadline.at, projection.kind, key)
                 end
                 return nil
             end

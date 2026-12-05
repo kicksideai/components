@@ -518,6 +518,9 @@ entries:
     stage_binding: kickside.work.command:launcher_ownership
     job_types: kickside.core.jobs:types
     threads: kickside.work.command:threads
+    read_threads: kickside.work.read:threads
+    consts: kickside.work.domain:consts
+    limits: kickside.work.settings:limits
     board_repo: kickside.work.persist:board_repo
     values: kickside.work.domain:values
     identifiers: kickside.work.domain:identifiers
