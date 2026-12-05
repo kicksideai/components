@@ -35,10 +35,10 @@ test('the built portable component agrees with the registry entry and the pinned
   assert.match(bundle, /export\s*\{[\s\S]*?\bas webComponent\b[\s\S]*?\}/)
   assert.match(bundle, /\bimport\.meta\.url\b/)
 
-  const assets = await readdir(new URL('static/', root))
+  const assets = await readdir(new URL('static/', root), { recursive: true })
   assert.deepEqual(assets.filter(name => name.endsWith('.map')), [])
-  for (const name of assets.filter(name => name.endsWith('.js'))) {
-    assert.doesNotMatch(await read('static/' + name), /sourceMappingURL=/, name)
+  for (const name of assets.filter(name => /\.(?:js|css)$/.test(name))) {
+    assert.doesNotMatch(await read('static/' + name), /(?:\/\/[#@]|\/\*[#@])\s*sourceMappingURL\s*=/, name)
   }
 
   const files = new Map([['index.js', bundle]])
