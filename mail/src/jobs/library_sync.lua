@@ -4,9 +4,8 @@ local notify = require("notify")
 local error_envelope = require("error_envelope")
 local types = require("types")
 
-type Completion = {ok: true, record: {status: "completed"}}
-
-local function run(input: {payload: {seq: integer}}): (Completion | types.RefusedBroadcast | nil, error?)
+local function run(input: {payload: {seq: integer}}):
+    ({ok: true, record: {status: "completed"}} | types.RefusedBroadcast | nil, error?)
     local changed, err = live.publish(input.payload.seq)
     if err then return nil, err end
     local broadcast_err, refusal: error?
