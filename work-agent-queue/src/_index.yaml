@@ -10,6 +10,14 @@ entries:
   kind: ns.dependency
   component: kickside/work
   version: '>=0.1.53'
+- name: dep.contract
+  kind: ns.dependency
+  component: kickside/contract
+  version: '*'
+- name: dep.core
+  kind: ns.dependency
+  component: kickside/core
+  version: '*'
 - name: plugin
   kind: contract.binding
   contracts:
