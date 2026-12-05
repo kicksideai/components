@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.13](https://github.com/kicksideai/components/compare/work-search-v0.1.12...work-search-v0.1.13) (2026-12-05)
+
+
+### Bug Fixes
+
+* **work-plugins:** align module packaging and access with KickSide conventions ([#549](https://github.com/kicksideai/components/issues/549)) ([6bfbc7e](https://github.com/kicksideai/components/commit/6bfbc7ee9eb231e9e9108bcddcd8d5beed85d0b3))
+
 ## [0.1.12](https://github.com/kicksideai/components/compare/work-search-v0.1.11...work-search-v0.1.12) (2026-12-03)
 
 
