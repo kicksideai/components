@@ -106,7 +106,7 @@
       "initial-version": "0.1.0",
       "exclude-paths": [
         "pim-admin/test",
-        "pim-admin/build-inputs",
+        "pim-admin/ui/build-inputs",
         "pim-admin/.wippy",
         "pim-admin/ui/node_modules",
         "pim-admin/ui/coverage"

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { api } from '@wippy-fe/proxy'
 
-import { ApiError, request } from '../../../../admin-http'
+import { ApiError, request } from './http'
 
-export { ApiError } from '../../../../admin-http'
+export { ApiError } from './http'
 
 export interface PluginConfigRefusal { plugin: string; field: string; message: string }
 export interface AdminError { message: string; code?: string; pluginConfig?: PluginConfigRefusal }

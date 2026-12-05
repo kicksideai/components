@@ -30,7 +30,8 @@ modules:
       version: 0.1.104
       hash: a9ee53cbad7f5d80ad19730054a7f000878b1bf0bd30b2a61c6e17509af7cc84
     - name: kickside/pim
-      version: 0.1.23
+      version: 0.2.0
+      hash: 9085ccbcf7d7983036254a331aed2bdedf8cd35e7cf357ca57219d0c0977e108
     - name: kickside/pim-admin
       version: 0.0.0
     - name: kickside/realtime-dispatch

@@ -1616,7 +1616,7 @@ published Lua `registry.current_version():id()` for invalidation. Byte-integer
 definitions validate every byte and convert in chunks of at most 4,096 bytes.
 Malformed bytes return `INTERNAL / contract_schema_invalid`.
 
-The vocabulary in `contract-sources/vocabulary.json` generates the catalog method
+The vocabulary in `scripts/contracts/vocabulary.json` generates the catalog method
 schemas, tool schemas and Lua limits. The same definitions supply the query and
 mutation Block schemas. Run `node scripts/generate-contracts.mjs` after changing
 the vocabulary. Apply and proposal batches admit up to 500 items. Release and

@@ -42,23 +42,23 @@ schemas or configure plugins.
 ```sh
 make setup build typecheck test-ui
 make lint strict check test pack
+make postgres-up
 make test-pg
+make postgres-down
 ```
 
 Use Wippy v0.3.60a or newer (`WIPPY=/path/to/wippy`). `test/.wippy.yaml` replaces
-`kickside/pim-admin` with this source and uses the local sibling PIM when testing both modules together. Platform dependencies resolve from Hub.
+`kickside/pim-admin` with this source and resolves published PIM from Hub. The Makefile selects the harness's local PIM profile when the sibling is present. Set `PIM_SOURCE_PROFILE=` to verify against Hub in the monorepo.
 The harness mounts real HTTP endpoints and resolves persisted users' installation
 scopes; it supplies no permissive policy to Members. SQLite runs start with a
-fresh file. The PostgreSQL target starts a fresh test container on an available
-port and removes it with its volume when the run ends. The runner fails on empty
+fresh file. The PostgreSQL profile uses the Compose test server on loopback port 5435. The runner fails on empty
 or failing suites. UI tests include Chromium checks of definition
 columns in page and embedded settings panes, plus stacked definition, term, and
 history rows at phone widths.
 
 UI Kit is a locked build input, materialized from `kickside/ui-kit` into
 `ui/.wippy`; it is not a consumer repository source replacement. `build` emits
-only `admin.js`, `settings.js`, their shared chunks and metadata. `pack` checks
-the reusable embedded artifact and a private publication dry run. Build inputs,
+only `admin.js`, `settings.js`, their shared chunks and metadata. `pack` checks the reusable embedded artifact. `make release-check VERSION=<version>` verifies the module and runs a private publication dry run. Build inputs,
 test entries, UI dependencies and source maps are excluded from the artifact.
 
 Release Please owns versions and changelogs. The repository CI has SQLite and

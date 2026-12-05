@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
-import type { AdminEnvelope } from '../../../../admin-http'
+import type { AdminEnvelope } from '../shared/http'
 
 export function successResponse<T>(data: T): { data: AdminEnvelope<T> } {
   return { data: { success: true, data } }

@@ -1,0 +1,13 @@
+{
+  "templateVersion": 1,
+  "initialized": true,
+  "identity": {
+    "organization": "kickside",
+    "module": "pim-admin",
+    "namespace": "kickside.pim.admin",
+    "title": "PIM administration",
+    "githubOwner": "kicksideai",
+    "tag": "kickside-pim-admin",
+    "route": "pim"
+  }
+}
