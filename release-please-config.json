@@ -108,7 +108,8 @@
         "pim/test",
         "pim/.wippy",
         "pim/wippy.lock"
-      ]
+      ],
+      "release-as": "0.2.1"
     },
     "pim-admin": {
       "component": "pim-admin",
