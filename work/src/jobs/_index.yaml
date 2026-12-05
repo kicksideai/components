@@ -510,24 +510,6 @@ entries:
     retention: kickside.work.persist:retention_repo
     storage: kickside.work.persist:types
     threads: kickside.work.command:threads
-- name: plugin_projections
-  kind: function.lua
-  source: file://plugins.lua
-  method: enroll
-  security:
-    policies: [kickside.work.security:database_config, kickside.work.security:plugin_job_declaration]
-  modules: &plugin_batch_modules [uuid, time]
-  imports: &plugin_batch_imports
-    clock: kickside.work.domain:clock
-    component: kickside.component:component
-    database: kickside.work.persist:db
-    deadline: kickside.work.command:deadline
-    jobs: kickside.core.jobs:jobs
-    lifecycle_command: kickside.work.command:plugin_lifecycle
-    limits: kickside.work.settings:limits
-    plugin_rows: kickside.work.persist:plugin_repo
-    plugins: kickside.work.read:plugins
-    types: kickside.work:types
 - name: plugins_batch
   kind: function.lua
   meta: {private: true}
@@ -543,8 +525,18 @@ entries:
     - kickside.component:attachment_seal_access
   source: file://plugins.lua
   method: batch
-  modules: *plugin_batch_modules
-  imports: *plugin_batch_imports
+  modules: &plugin_batch_modules [uuid, time]
+  imports: &plugin_batch_imports
+    clock: kickside.work.domain:clock
+    component: kickside.component:component
+    database: kickside.work.persist:db
+    deadline: kickside.work.command:deadline
+    jobs: kickside.core.jobs:jobs
+    lifecycle_command: kickside.work.command:plugin_lifecycle
+    limits: kickside.work.settings:limits
+    plugin_rows: kickside.work.persist:plugin_repo
+    plugins: kickside.work.read:plugins
+    types: kickside.work:types
 - name: plugins_boot
   kind: function.lua
   meta: { private: true, type: bootloader, requires: [wippy.migration:migration_bootloader] }

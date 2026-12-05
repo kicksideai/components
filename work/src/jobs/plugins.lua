@@ -48,22 +48,6 @@ function M.batch(input: { board_id: string }): ({ done: boolean, inspected: inte
     return { done = not pending, inspected = inspected }, nil
 end
 
-function M.enroll(input: { board_id: string }): (boolean?, error?)
-    local _, aerr = component.validate_access(input.board_id, component.ACCESS.ADMIN)
-    if aerr then return nil, aerr end
-    local job_id, err = database.with_tx(function(tx, dialect)
-        local _, reset_err = plugin_rows.reset(tx, input.board_id)
-        if reset_err then return nil, reset_err end
-        return plugin_rows.enroll(tx, dialect, input.board_id)
-    end)
-    if err then return nil, err end
-    if job_id then
-        local _, werr = jobs.wake_job(job_id, { control = true, ensure_due = true })
-        if werr then return nil, werr end
-    end
-    return true, nil
-end
-
 local function enqueue(sweep: string, after: string): (unknown, error?)
     return jobs.enqueue({ namespace = "kickside.work", scope = "plugins_boot", key = sweep .. ":" .. after,
         owner_locator = { kind = "installation", id = "kickside.work" }, job_type = "kickside.work.jobs:plugins_reconcile",

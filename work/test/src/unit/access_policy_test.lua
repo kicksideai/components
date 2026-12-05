@@ -85,6 +85,10 @@ local function define()
             end
         end)
 
+        test.it("lists plugin projections through Core without an unused Work helper", function()
+            test.is_nil(registry.get("kickside.work.jobs:plugin_projections"))
+        end)
+
         test.it("reserves board metadata, stage setup and plugin reconciliation for their service frames", function()
             local policy = assert(security.policy("kickside.work.security:module_runtime"))
             local actor = security.new_actor("work-member", {})
