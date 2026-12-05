@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 # kickside/work: lint, typecheck and test the module through its harness on SQLite and PostgreSQL.
 WIPPY ?= wippy
+VERSION ?= $(shell node -p "require('../.release-please-manifest.json').work")
+WORK_PG_PORT ?=
 PLATFORM_SOURCE ?= ../../kickside
 STRUCTURE_MODULE ?= work
 STRUCTURE_PEERS := work work-planning work-time work-search work-kanban work-admin work-templates work-agent-queue
@@ -9,12 +11,15 @@ TEST_ARGS ?=
 SHELL := bash
 .SHELLFLAGS := -o pipefail -ec
 
-.PHONY: setup lockrefresh lint typecheck check-plugin-docs check-plugin-ids check-conformance check-module test test-pg test-bare structure verify
+.PHONY: setup lockrefresh lint typecheck check-plugin-docs check-plugin-ids check-conformance check test test-pg test-bare structure verify postgres-up postgres-down release-check publish
 setup:
+	$(WIPPY) update
 	cd test && $(WIPPY) install
 lockrefresh:
+	$(WIPPY) update
 	cd test && $(WIPPY) update
 lint:
+	$(WIPPY) lint
 	cd test && $(WIPPY) lint
 typecheck:
 	cd test && $(WIPPY) lint --strict-any --level warning --ns 'kickside.work.*' --ns kickside.work \
@@ -43,7 +48,7 @@ check-conformance:
 	node scripts/check-module.test.mjs
 	node scripts/check-module.mjs --conformance
 
-check-module: structure check-plugin-docs check-plugin-ids
+check: structure check-plugin-docs check-plugin-ids
 	node scripts/generate-contracts.mjs --check
 	node scripts/check-module.test.mjs
 	node --test test/module-layout.test.mjs
@@ -51,5 +56,19 @@ check-module: structure check-plugin-docs check-plugin-ids
 	node test/src/published-harness.test.mjs
 	WIPPY="$(WIPPY)" node scripts/check-module.mjs
 verify: setup
-	$(MAKE) lint typecheck check-module test
+	$(MAKE) lint typecheck check test
 	$(MAKE) test-bare
+
+postgres-up:
+	KICKSIDE_TEST_PG_PORT="$(or $(WORK_PG_PORT),5434)" docker compose -f compose.test.yaml up -d --wait
+
+postgres-down:
+	KICKSIDE_TEST_PG_PORT="$(or $(WORK_PG_PORT),5434)" docker compose -f compose.test.yaml down -v
+
+release-check: verify
+	$(WIPPY) auth status
+	$(WIPPY) publish --config . --version "$(VERSION)" --dry-run --create --module-visibility public --module-type plugin
+
+publish:
+	@echo "Releases use the repository's Release Please workflow." >&2
+	@exit 1
