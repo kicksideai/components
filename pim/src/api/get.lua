@@ -4,7 +4,7 @@ local access = require("access")
 local types = require("types")
 
 local function handler()
-    access.read(function(catalog: types.Catalog) return catalog.get end, { product = true, json = { "context" }, int = { "min_seq" } })
+    access.read(function(catalog: types.Catalog) return catalog.get end, { product = true, json = { "context" }, text = { "token" } })
 end
 
 return { handler = handler }

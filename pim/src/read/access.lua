@@ -1,12 +1,12 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
--- Shared read discipline: READ access, the min_seq check, and one read
--- snapshot over the catalog that stamps every answer with its position.
 local security = require("security")
 local component = require("component")
 local database = require("database")
 local types = require("types")
 local persist_types = require("persist_types")
 local failure = require("failure")
+local clock = require("clock")
+local threads = require("threads")
 local read_types = require("read_types")
 
 local M = {}
@@ -36,16 +36,17 @@ function M.reader(catalog_id: string): (types.Reader?, error?)
     return { catalog_id = catalog_id, actor = actor and actor:id() or nil, allows = allows }, nil
 end
 
--- with_snapshot runs fn for an admitted reader inside one read transaction over
--- the catalog's committed state. A read that names a min_seq the projection has
--- yet to reach answers a retryable unavailability at once.
-function M.with_snapshot<T: types.ReadStamp>(r: types.Reader, fn: read_types.Snapshot<T>, min_seq: integer?): (T?, error?)
-    local result, catalog, err = database.with_snapshot(r.catalog_id, function(tx: persist_types.Executor, c: types.CatalogState, dialect: string): (T?, error?)
-        if min_seq and min_seq > c.applied_seq then
-            return nil, failure.projection_behind("the projection has not reached seq " .. min_seq, c.applied_seq)
-        end
-        return fn(tx, c, dialect)
-    end)
+function M.await_write(catalog_id: string, token: string?): error?
+    if not token then return nil end
+    local client, err = threads.open()
+    if not client then return err end
+    return threads.cover(client, catalog_id, token, clock.deadline(types.LIMITS.command_deadline_ms))
+end
+
+function M.with_snapshot<T: types.ReadStamp>(r: types.Reader, fn: read_types.Snapshot<T>, token: string?): (T?, error?)
+    local cover_err = M.await_write(r.catalog_id, token)
+    if cover_err then return nil, cover_err end
+    local result, catalog, err = database.with_snapshot(r.catalog_id, fn)
     if err or not result or not catalog then return nil, err end
     result.as_of = catalog.applied_seq
     result.generation = catalog.generation

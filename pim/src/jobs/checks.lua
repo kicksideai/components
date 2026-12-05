@@ -97,7 +97,7 @@ function M.batch(input: types.JobCatalogInput): (types.JobBatchResult?, error?)
     if head_err or not head then return nil, head_err or failure.catalog_not_initialized() end
     local caught, catch_err = threads.catch_up(client, catalog_id, consts.PROJECTION_KIND, deadline, head.event_count)
     if catch_err then return nil, failure.coded(catch_err, "projection_behind") end
-    if not caught or not caught.done then return { done = false }, nil end
+    if not caught then return { done = false }, nil end
     local entries, catalog, load_err = database.with_snapshot(catalog_id, load)
     if load_err or not entries or not catalog then return nil, load_err end
     for _, entry in ipairs(entries) do

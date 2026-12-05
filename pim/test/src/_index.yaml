@@ -1389,7 +1389,7 @@ entries:
 
   - name: contract_test
     kind: function.lua
-    meta: { type: test, suite: kickside_pim, timeout: 300s, comment: "The catalog contract - create, list, schema plan, history, min_seq and decisions." }
+    meta: { type: test, suite: kickside_pim, timeout: 300s, comment: "The catalog contract - create, list, schema plan, history, projection tokens and decisions." }
     source: file://contract_test.lua
     method: run
     modules: [registry, time, json, channel, process]
@@ -2292,6 +2292,8 @@ entries:
       catalog_fixture: app:catalog_fixture
       test: wippy.test:test
       fixture: app:fixture
+      scoped: app:scoped
+      faults: app:thread_faults_lib
       steps: app:steps
       types: kickside.pim:types
 
@@ -4261,7 +4263,6 @@ entries:
       - name: register_projection
       - name: get_projection_cursor
       - name: await_projection
-      - name: catch_up_projection
       - name: pause_projection
 
   - name: native_threads
@@ -4277,7 +4278,6 @@ entries:
           register_projection: kickside.core.threads:register_projection_method
           get_projection_cursor: kickside.core.threads:get_projection_cursor_method
           await_projection: kickside.core.threads:await_projection_method
-          catch_up_projection: kickside.core.threads:catch_up_projection_method
           pause_projection: kickside.core.threads:pause_projection_method
 
   - name: thread_fault_store
@@ -4315,14 +4315,6 @@ entries:
     source: file://thread_faults.lua
     method: find
     modules: *thread_modules
-    imports: *thread_imports
-    security: {policies: [app:thread_fault_store, app:native_threads_open]}
-
-  - name: thread_catch_up
-    kind: function.lua
-    source: file://thread_faults.lua
-    method: catch_up
-    modules: [contract, store, json, time, process, channel]
     imports: *thread_imports
     security: {policies: [app:thread_fault_store, app:native_threads_open]}
 

@@ -48,7 +48,7 @@ end
 
 local function check_product(ctx: read_types.Context, caller: types.Reader): (types.WaitProductMatch?, error?)
     local observed, err = access.with_snapshot(caller, function(tx: persist_types.Executor, catalog: types.CatalogState, _: string): (read_types.Observation?, error?)
-        if catalog.applied_seq < ctx.floor or clock.passed(ctx.deadline) then return {}, nil end
+        if catalog.applied_seq < ctx.cursor.seq or clock.passed(ctx.deadline) then return {}, nil end
         local product, perr = products.live_product(tx, ctx.catalog_id, ctx.product_id and { id = ctx.product_id } or ctx.request.product)
         if perr or not product then return nil, perr end
         ctx.product_id = product.product_id
@@ -73,10 +73,19 @@ end
 local function follow(ctx: read_types.Context): (types.WaitProductMatch?, error?)
     local client, err = threads.open()
     if not client then return nil, err end
+    local write = ctx.request.token
     local address = { thread_id = ctx.catalog_id, kind = consts.PROJECTION_KIND }
     repeat
         local caller, access_err = access.reader(ctx.catalog_id)
         if not caller then return nil, access_err end
+        while write do
+            local covered, cover_err = client:await_projection({
+                thread_id = ctx.catalog_id, kind = consts.PROJECTION_KIND, token = write, deadline = ctx.deadline.at,
+            })
+            if cover_err and (cover_err:details() or {}).reason == "cursor_inactive" then return nil, projection_unavailable() end
+            if cover_err or clock.passed(ctx.deadline) then return nil, cover_err end
+            if covered and covered.covered then write = nil end
+        end
         local observation, observe_err = client:observe_projection(address)
         if not observation then
             if errors.is(observe_err, errors.NOT_FOUND) then return nil, projection_unavailable() end
@@ -98,8 +107,7 @@ end
 function M.product(catalog_id: string, request: types.WaitProductRequest): (types.WaitProductResult?, error?)
     local deadline = clock.deadline(request.timeout_ms or types.LIMITS.wait_default_ms)
     local cursor = request.cursor or { seq = 0, product_id = "" }
-    local ctx: read_types.Context = { catalog_id = catalog_id, request = request, deadline = deadline, cursor = cursor,
-        floor = math.max(cursor.seq, request.min_seq or 0) }
+    local ctx: read_types.Context = { catalog_id = catalog_id, request = request, deadline = deadline, cursor = cursor }
     local product, read_err = follow(ctx)
     if read_err then return nil, read_err end
     if product and not clock.passed(deadline) then return { status = "matched", cursor = ctx.cursor, product = product }, nil end

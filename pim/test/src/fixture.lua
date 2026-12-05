@@ -82,7 +82,6 @@ function M.bind_threads()
         register_projection = "thread_register",
         get_projection_cursor = "thread_cursor",
         await_projection = "thread_await",
-        catch_up_projection = "thread_catch_up",
     }) do
         methods[name] = "app:" .. target
     end

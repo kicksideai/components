@@ -135,10 +135,9 @@ local function define()
             local first = assert(client:call(fn, { input = input, config = config }))
             test.eq(first.status, "matched")
             input.cursor, input.predicate = first.cursor, { status = "draft" }
-            input.min_seq = first.cursor.seq + 1
             local pending = assert(client:async(fn, { input = input, config = config }))
             assert(h.call("apply", { items = { { product = { sku = "RDG-moss-41" }, expect_version = "any", status = "draft" } } }))
-            assert(h.call("apply", { items = { { product = { sku = "RDG-moss-40" }, expect_version = "any", status = "draft" } } }))
+            local write = assert(h.call("apply", { items = { { product = { sku = "RDG-moss-40" }, expect_version = "any", status = "draft" } } }))
             assert(pending:response():receive())
             local response, err = pending:result()
             assert(response, tostring(err))
@@ -157,7 +156,8 @@ local function define()
             test.is_true(elapsed < 2 * time.SECOND)
             test.eq(timed.status, "timed_out")
             test.is_nil(timed.product)
-            input.predicate, input.min_seq = { status = "draft" }, matched.cursor.seq + 1
+            input.predicate, input.token = { status = "draft" }, assert(write.token)
+            faults.arm(h.id, "await_pending", nil, { delay = "110ms" })
             local fenced = assert(client:call(fn, { input = input, config = config }))
             test.eq(fenced.status, "timed_out")
             test.eq(fenced.cursor.seq, matched.cursor.seq)
@@ -213,7 +213,7 @@ local function define()
             local waiting = faults.hold(h.id, "pause_await")
             local pending = assert((h.executor :: funcs.Executor):async(target("wait_for_product"), {
                 input = { product = { sku = "RDG-moss-40" }, cursor = active.cursor,
-                    min_seq = active.cursor.seq + 1, predicate = { status = "draft" } },
+                    predicate = { status = "draft" } },
                 config = { catalog_id = h.id, timeout_ms = 5000 },
             }))
             waiting()()

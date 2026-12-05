@@ -18,7 +18,6 @@ type Context = {
     request: types.WaitProductRequest,
     deadline: types.Deadline,
     cursor: types.ChangesCursor,
-    floor: integer,
     product_id: string?,
 }
 type Observation = types.ReadStamp & { product: types.WaitProductMatch? }

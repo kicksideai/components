@@ -341,9 +341,9 @@ type ApplyItem = {
 type Idempotency = { namespace: string, key: string }
 type ApplyRequest = { items: { ApplyItem }, mode: string?, source: string?, expected_generation: integer?, origin: Origin?, provenance: JsonObject?, approval_item_id: string?, idempotency: Idempotency?,
     import: boolean?, trace_context: TraceContext? }
-type ApplyResult = { outcomes: { Outcome }, applied: boolean, seq: integer?, as_of: integer?, replayed: boolean? }
+type ApplyResult = { outcomes: { Outcome }, applied: boolean, seq: integer?, as_of: integer?, replayed: boolean?, token: string? }
 type SchemaRequest = { plugin_configs: { [string]: JsonObject }?, declaration: Declaration, expected_generation: integer?, idempotency: Idempotency?, trace_context: TraceContext? }
-type SchemaResult = { generation: integer, class: string, changes: { SchemaChange }, seq: integer?, as_of: integer?, replayed: boolean? }
+type SchemaResult = { generation: integer, class: string, changes: { SchemaChange }, seq: integer?, as_of: integer?, replayed: boolean?, token: string? }
 type SchemaPlanResult = { generation: integer, class: string, changes: { SchemaChange }, refused: { SchemaChange }, migration: string? }
 type ReleaseItem = { product: ProductRef, expect_version: integer?, channels: { string }? }
 type ReleaseRequest = { items: { ReleaseItem }, idempotency: Idempotency?, trace_context: TraceContext? }
@@ -357,9 +357,9 @@ type Proposal = {
     generation: integer,
     status: ProposalStatus, result: ApplyResult?, created_by: string, created_at: string, decided_by: string?, decided_at: string?,
 }
-type ProposeResult = { proposal_id: string, status: "pending" }
+type ProposeResult = { proposal_id: string, status: "pending", token: string? }
 type DecideRequest = { proposal_id: string, decision: string, trace_context: TraceContext? }
-type DecideResult = { proposal_id: string, status: DecisionStatus, result: ApplyResult? }
+type DecideResult = { proposal_id: string, status: DecisionStatus, result: ApplyResult?, token: string? }
 type RebuildResult = { rebuilding: boolean }
 -- Read contracts (spec 7). Every read result carries the projection position it
 -- describes.
@@ -369,7 +369,7 @@ type ProductView = {
     product_id: string, sku: string, family: string, parent_id: string?, root_id: string, level: integer,
     is_item: boolean, version: integer, status: string,
 }
-type GetRequest = { product: ProductRef, context: Ctx?, min_seq: integer? }
+type GetRequest = { product: ProductRef, context: Ctx?, token: string? }
 type PublicationState = { channel: string, release_id: string?, state: string }
 type GetResult = ReadStamp & {
     product: ProductView, values: { [string]: ResolvedValue }, readiness: { [string]: { Finding } }?,
@@ -405,7 +405,7 @@ type ScopeBinding = { match: (ScopeBinding, ScopeMatchRequest) -> (unknown, erro
 type QueryRequest = {
     where: Where?, text: string?, family: string?, status: string?, sort: Sort?, limit: integer?, after: QueryToken?, count: boolean?,
     ready: ReadyFilter?, published: PublishedFilter?, parent: ProductRef?, root: ProductRef?, scopes: { ScopeQuery }?,
-    min_seq: integer?, columns: { string }?, context: Ctx?,
+    token: string?, columns: { string }?, context: Ctx?,
 }
 -- values holds the resolved value of each requested column in the request's
 -- context; a value that resolves to nothing is absent.
@@ -425,7 +425,7 @@ type SchemaView = ReadStamp & {
     channels: { [string]: Channel }, dimensions: { SchemaDimension }, vocabularies: { [string]: Vocabulary }, sources: { [string]: Source },
     scopes: { [string]: boolean }, plugins: { PluginView },
 }
-type HistoryRequest = { product: ProductRef?, before: string?, limit: integer?, min_seq: integer? }
+type HistoryRequest = { product: ProductRef?, before: string?, limit: integer?, token: string? }
 -- sku names the product of a product subject while its row exists.
 type HistoryEntry = {
     seq: integer, n: integer, subject: string, sku: string?, kind: string, attribute_id: integer?, attribute: string?, ctx: string?,
@@ -445,7 +445,7 @@ type WaitPredicate = {
     publication: { channel: string, state: string }?,
 }
 type WaitProductRequest = {
-    product: ProductRef, predicate: WaitPredicate, cursor: ChangesCursor?, min_seq: integer?, timeout_ms: integer?,
+    product: ProductRef, predicate: WaitPredicate, cursor: ChangesCursor?, token: string?, timeout_ms: integer?,
 }
 type WaitProductMatch = { product_id: string, sku: string, status: string, version: integer }
 type WaitProductResult = { status: "matched" | "timed_out", cursor: ChangesCursor, product: WaitProductMatch? }
@@ -503,7 +503,7 @@ type ProposalsResult = { proposals: { Proposal }, next: ProposalCursor?, has_mor
 -- Catalog lifecycle contracts.
 type CreateRequest = { idempotency_key: string, title: string?, parent_id: string?, declaration: Declaration?, plugin_configs: { [string]: JsonObject }?,
     pack: string?, ui_app: string? }
-type CreateResult = { catalog_id: string, title: string, generation: integer, replayed: boolean }
+type CreateResult = { catalog_id: string, title: string, generation: integer, replayed: boolean, token: string? }
 type UpdateRequest = { catalog_id: string?, ui_app: string }
 type UpdateResult = { catalog_id: string, ui_app: string? }
 type CatalogSummary = { access: CatalogAccess, catalog_id: string, title: string, ui_app: string?, product_count: integer?, item_count: integer?, generation: integer?, status: string?, last_event_seq: integer? }
@@ -523,7 +523,7 @@ type Catalog = {
     policy_defaults: CatalogMethod<CatalogRequest<{}>, Policy>,
     plan_schema: CatalogMethod<CatalogRequest<SchemaRequest>, SchemaPlanResult>,
     apply_schema: CatalogMethod<CatalogRequest<SchemaRequest>, SchemaResult>,
-    configure_plugin: CatalogMethod<CatalogRequest<PluginConfigRequest>, { seq: integer?, as_of: integer? }>,
+    configure_plugin: CatalogMethod<CatalogRequest<PluginConfigRequest>, { seq: integer?, as_of: integer?, token: string? }>,
     plugin_context: CatalogMethod<CatalogRequest<{ plugin: string }>, PluginContext>,
     plugin_feed: CatalogMethod<PluginFeedRequest, PluginFeed>,
     get: CatalogMethod<CatalogRequest<GetRequest>, GetResult>,
@@ -642,7 +642,7 @@ type ThreadsClient = {
     ensure_thread: (ThreadsClient, { [string]: unknown }) -> ({ thread_id: string }?, error?),
     catch_up_projection: (ThreadsClient, { thread_id: string, kind: string, projection_key: string, cursor_key: string,
         max_ticks: integer, deadline: string, target_seq: integer? }) -> (ThreadCatchUp?, error?),
-    append_events: (ThreadsClient, { thread_id: string, events: { Event }, expect: ThreadExpect? }) -> ({ max_seq: integer, duplicates: integer }?, error?),
+    append_events: (ThreadsClient, { thread_id: string, events: { Event }, expect: ThreadExpect? }) -> ({ max_seq: integer, duplicates: integer, token: string? }?, error?),
     register_projection: (ThreadsClient, ProjectionRegistration) -> ({ projection_id: string }?, error?),
     remove_projection: (ThreadsClient, { thread_id: string, projection_id: string }) -> ({ projection_id: string }?, error?),
     retire_subjects: (ThreadsClient, { thread_id: string, subjects: { string } }) -> ({ thread_id: string, retired: integer }?, error?),
@@ -671,7 +671,7 @@ type TypeFinding = { code: string?, message: string }
 type TypeFunctionRequest = { config: JsonObject, values: { unknown } }
 type NormalizeResult = { results: { Normalized } }
 type ValidateResult = { results: { { findings: { TypeFinding } } } }
-type CommandResult = ApplyResult | SchemaResult | ProposeResult | DecideResult | { seq: integer?, as_of: integer?, replayed: boolean? }
+type CommandResult = ApplyResult | SchemaResult | ProposeResult | DecideResult | { seq: integer?, as_of: integer?, replayed: boolean?, token: string? }
 type Plan = { result: CommandResult, events: { Event }, receipt_after_fold: boolean?,
     subjects: SubjectVersions?, required_subject: SubjectVersion?, head_guard: boolean?, pinned: SubjectVersions? }
 

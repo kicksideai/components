@@ -18,16 +18,20 @@ entries:
     kind: library.lua
     source: file://threads.lua
     imports:
+      consts: kickside.pim.domain:consts
+      failure: kickside.pim.domain:failure
       handles: kickside.pim.read:handles
       types: kickside.pim:types
 
   - name: access
     kind: library.lua
     meta:
-      comment: Shared read discipline - READ access, the min_seq check, one stamped read snapshot.
+      comment: READ access, write-token coverage, and one stamped snapshot.
     source: file://access.lua
     modules: [security]
     imports:
+      clock: kickside.pim.persist:clock
+      threads: kickside.pim.read:threads
       read_types: kickside.pim.read:types
       failure: kickside.pim.domain:failure
       component: kickside.component:component

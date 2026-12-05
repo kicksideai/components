@@ -458,13 +458,18 @@ local function define()
             test.is_nil(rest.next)
         end)
 
-        test.it("refuses a read until the projection reaches min_seq", function()
+        test.it("accepts a covered write token and rejects a token from another catalog", function()
             local h = fixture.catalog()
-            local _, err = h.call("query", { min_seq = 1000000 })
-            test.not_nil(err)
-            test.is_true(err:retryable())
-            local ok = h.call("query", { min_seq = 1 })
+            local write = assert(h.call("apply", { items = {
+                { product = { sku = "TOKEN-BOUND" }, create = { family = "generic" } },
+            } }))
+            local token = assert(write.token)
+            local ok = h.call("query", { token = token })
             test.not_nil(ok)
+            local other = fixture.catalog()
+            local result, err = other.call("query", { token = token })
+            test.is_nil(result)
+            test.eq(assert(err):kind(), errors.INVALID)
         end)
 
         test.it("publishes catalog counts, generation and rebuild state as public meta", function()
