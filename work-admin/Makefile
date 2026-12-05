@@ -1,23 +1,29 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 WIPPY ?= wippy
+MODULE := work-admin
+SIBLING_INDEXES := ../work/src/_index.yaml ../agent-onboarding/src/_index.yaml ../sso/src/_index.yaml ../dashboard/src/_index.yaml
+ifeq ($(words $(wildcard $(SIBLING_INDEXES))),$(words $(SIBLING_INDEXES)))
+WORKSPACE_PROFILE := local-workspace
+endif
+WORKSPACE_ARGS := $(if $(WORKSPACE_PROFILE),--profile $(WORKSPACE_PROFILE))
+VERSION ?= $(or $(shell cat version.txt 2>/dev/null),$(patsubst $(MODULE)-v%,%,$(shell git tag --merged HEAD --list "$(MODULE)-v*" --sort=-version:refname 2>/dev/null | head -n 1)),0.1.0)
 WIPPY_ARGS ?=
-VERSION ?= $(shell node -p "require('../.release-please-manifest.json')['work-admin'] || '0.1.0'")
 WORK_ADMIN_PG_PORT ?= 5434
 SHELL := bash
 .SHELLFLAGS := -o pipefail -ec
 
 .PHONY: setup lockrefresh ui-kit ui-widgets ui-setup ui-lock ui-test test-ui test-browser test-browser-shell typecheck build lint strict check test test-pg structure test-published test-scope pack verify publish
 setup: ui-setup
-	cd test && $(WIPPY) install
+	cd test && $(WIPPY) update $(WORKSPACE_ARGS)
 	$(MAKE) ui-widgets
 lockrefresh:
-	cd test && $(WIPPY) update
+	cd test && $(WIPPY) update $(WORKSPACE_ARGS)
 ui-kit:
-	cd build-inputs && if [[ -f wippy.lock ]]; then $(WIPPY) install; else $(WIPPY) update; fi
-	@version="$$(awk '$$1 == "version:" {print $$2; exit}' build-inputs/wippy.lock)"; \
-	$(WIPPY) artifacts materialize "build-inputs/.wippy/vendor/kickside/ui-kit-$$version.wapp" kickside.ui_kit:package_fs --root ui/.wippy
+	cd ui/build-inputs && if [[ -f wippy.lock ]]; then $(WIPPY) install; else $(WIPPY) update; fi
+	@version="$$(awk '$$1 == "version:" {print $$2; exit}' ui/build-inputs/wippy.lock)"; \
+	$(WIPPY) artifacts materialize "ui/build-inputs/.wippy/vendor/kickside/ui-kit-$$version.wapp" kickside.ui_kit:package_fs --root ui/.wippy
 ui-widgets:
-	cd test && $(WIPPY) run widgets-fixture
+	cd test && $(WIPPY) run widgets-fixture $(WORKSPACE_ARGS)
 ui-setup: ui-kit
 	npm --prefix ui ci --cache "$(CURDIR)/.wippy/npm-cache"
 	./ui/node_modules/.bin/playwright install chromium
@@ -43,26 +49,47 @@ build: ui-kit
 	@test -L ui/node_modules/@kickside/ui-kit || npm --prefix ui ci --cache "$(CURDIR)/.wippy/npm-cache"
 	npm --prefix ui run build
 lint:
-	cd test && $(WIPPY) lint --ns kickside.work.admin --ns 'kickside.work.admin.*' $(WIPPY_ARGS)
+	cd test && $(WIPPY) lint $(WORKSPACE_ARGS) --ns kickside.work.admin --ns 'kickside.work.admin.*' $(WIPPY_ARGS)
 strict:
-	cd test && $(WIPPY) lint --strict-any --level warning --ns kickside.work.admin --ns 'kickside.work.admin.*' $(WIPPY_ARGS)
+	cd test && $(WIPPY) lint $(WORKSPACE_ARGS) --strict-any --level warning --ns kickside.work.admin --ns 'kickside.work.admin.*' $(WIPPY_ARGS)
 check:
-	WIPPY="$(WIPPY)" node scripts/check-module.mjs
+	WIPPY="$(WIPPY)" WORKSPACE_PROFILE="$(WORKSPACE_PROFILE)" node scripts/check-module.mjs
 test:
-	cd test && WIPPY="$(WIPPY)" ./run.sh $(WIPPY_ARGS)
+	cd test && WIPPY="$(WIPPY)" ./run.sh $(WORKSPACE_ARGS) $(WIPPY_ARGS)
 test-pg:
 	$(MAKE) test WIPPY_ARGS="--profile postgres --set vars.pg_port=$(WORK_ADMIN_PG_PORT) $(WIPPY_ARGS)"
 structure:
-	$(MAKE) -C ../work structure STRUCTURE_MODULE=work-admin
+ifeq ($(words $(wildcard ../work/Makefile ../scripts/check_structure.py)),2)
+	$(MAKE) -C ../work structure STRUCTURE_MODULE=$(MODULE)
+else
+	$(MAKE) check
+endif
 test-published:
-	WIPPY="$(WIPPY)" node scripts/test-variant.mjs published $(WIPPY_ARGS)
+	WIPPY="$(WIPPY)" WORKSPACE_PROFILE="$(WORKSPACE_PROFILE)" node scripts/test-variant.mjs published $(WIPPY_ARGS)
 test-scope:
-	WIPPY="$(WIPPY)" node scripts/test-variant.mjs custom-scope $(WIPPY_ARGS)
+	WIPPY="$(WIPPY)" WORKSPACE_PROFILE="$(WORKSPACE_PROFILE)" node scripts/test-variant.mjs custom-scope $(WIPPY_ARGS)
 pack:
-	cd test && $(WIPPY) pack --module kickside/work-admin --embed kickside.work.admin:ui_fs .wippy/work-admin.wapp
+	cd test && $(WIPPY) pack $(WORKSPACE_ARGS) --module kickside/work-admin --embed kickside.work.admin:ui_fs .wippy/work-admin.wapp
 	mkdir -p .wippy/pack
 	TMPDIR="$(CURDIR)/.wippy/pack" $(WIPPY) publish --config . --version $(VERSION) --dry-run --create --module-visibility private --module-type plugin --embed kickside.work.admin:ui_fs
-verify: setup build typecheck ui-test lint strict check test test-published test-scope pack
+verify: setup build typecheck ui-test lint strict check test test-published test-scope pack structure
 publish:
 	@echo "Releases use the repository's Release Please workflow." >&2
 	@exit 1
+
+dev: ui-setup
+	npm --prefix ui run dev
+
+.PHONY: init lockrefresh postgres-up postgres-down release-check publish dev
+init:
+	@node -e "if (!require('./.kickside-module.json').initialized) process.exit(1)"
+
+postgres-up:
+	KICKSIDE_TEST_PG_PORT=$(WORK_ADMIN_PG_PORT) docker compose -f compose.test.yaml up -d --wait
+
+postgres-down:
+	KICKSIDE_TEST_PG_PORT=$(WORK_ADMIN_PG_PORT) docker compose -f compose.test.yaml down -v
+
+release-check: verify
+	"$(WIPPY)" auth status
+	"$(WIPPY)" publish --config . --version "$(VERSION)" --dry-run --create --module-visibility private --module-type plugin --embed kickside.work.admin:ui_fs

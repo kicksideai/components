@@ -29,7 +29,7 @@ assert.equal(dependencies.find(dep => dep.component === 'kickside/widgets')?.ver
 for (const dep of dependencies.filter(dep => dep !== work && dep.component !== 'kickside/widgets')) {
   assert.equal(dep.version, '*', dep.id)
 }
-for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'build-inputs/**', 'ui/node_modules/**', 'static/*.map']) assert(manifest.exclude.includes(pattern), pattern)
+for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'ui/build-inputs/**', 'ui/node_modules/**', 'static/*.map']) assert(manifest.exclude.includes(pattern), pattern)
 const owned = new Map(entries.map(entry => [entry.id, entry]))
 const endpoints = entries.filter(entry => entry.kind === 'http.endpoint')
 assert.deepEqual(endpoints.map(entry => `${entry.method} ${entry.path}`).sort(), [
@@ -79,9 +79,11 @@ for (const view of entries.filter(entry => entry.meta?.type === 'view.component'
 for (const name of ['index.js', 'board.js', 'list.js', 'table.js', 'backlog.js']) assert(!existsSync(resolve(root, 'static', name)), name)
 const harness = parse(read('test/.wippy.yaml'))
 assert.equal(harness.workspace.replacements['kickside/work-admin'], '..')
-// The ordinary harness tests against the sibling source at the same commit.
-assert.equal(harness.workspace.replacements['kickside/work'], '../../work')
-assert(Object.keys(harness.workspace.replacements).every(id => ['kickside/work-admin', 'kickside/work', 'kickside/agent-onboarding', 'kickside/sso', 'kickside/dashboard'].includes(id)))
+// The workspace profile tests against the sibling source at the same commit.
+assert.equal(harness.profiles['local-workspace'].workspace.replacements['kickside/work'], '../../work')
+assert.deepEqual(Object.keys(harness.workspace.replacements), ['kickside/work-admin'])
+assert(Object.keys(harness.profiles['local-workspace'].workspace.replacements).every(id =>
+  ['kickside/work', 'kickside/agent-onboarding', 'kickside/sso', 'kickside/dashboard'].includes(id)))
 const lock = parse(read('test/wippy.lock'))
 const floors = { 'kickside/component': '0.3.20', 'kickside/core': '0.3.17', 'kickside/jobs': '0.1.80', 'kickside/widgets': '0.1.75' }
 const version = value => value.split('.').map(Number)
@@ -89,6 +91,7 @@ for (const [name, floor] of Object.entries(floors)) {
   const current = version(lock.modules.find(module => module.name === name).version), minimum = version(floor)
   assert(current[0] > minimum[0] || current[0] === minimum[0] && (current[1] > minimum[1] || current[1] === minimum[1] && current[2] >= minimum[2]), name)
 }
-const installed = JSON.parse(execFileSync(process.env.WIPPY || 'wippy', ['registry', 'list', '--ns', 'kickside.work.admin*', '--json'], { cwd: resolve(root, 'test'), encoding: 'utf8' }))
+const profile = process.env.WORKSPACE_PROFILE ? ['--profile', process.env.WORKSPACE_PROFILE] : []
+const installed = JSON.parse(execFileSync(process.env.WIPPY || 'wippy', ['registry', 'list', ...profile, '--ns', 'kickside.work.admin*', '--json'], { cwd: resolve(root, 'test'), encoding: 'utf8' }))
 assert.deepEqual(installed.map(entry => entry.id).sort(), entries.map(entry => entry.id).sort(), 'installed source is current')
 console.log(`Module checks passed: ${entries.length} entries, ${endpoints.length} exact helper endpoints, Work ${work.version}, administration-only bundles`)
