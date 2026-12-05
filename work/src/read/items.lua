@@ -23,6 +23,7 @@ local storage_types = require("storage_types")
 local time = require("time")
 local transitions = require("transitions")
 local types = require("types")
+local threads = require("threads")
 local visibility_repo = require("visibility_repo")
 
 local M = {}
@@ -40,7 +41,7 @@ local function not_found(): error
     return errors.new({ kind = errors.NOT_FOUND, message = "item not found", details = { code = "item_not_found" } })
 end
 
-local function get(request: domain.GetRequest, board_id: string, ref: domain.ItemRef, context: types.ReadContext): (domain.GetResult?, error?)
+local function get(request: domain.GetRequest, board_id: string, ref: domain.ItemRef, context: types.ReadContext, freshness: types.Freshness): (domain.GetResult?, error?)
     local unsupported = access.non_item(request)
     if unsupported then return nil, unsupported end
     local writable = false
@@ -54,7 +55,7 @@ local function get(request: domain.GetRequest, board_id: string, ref: domain.Ite
     local metadata, merr = boards.metadata(board_id, 1)
     if merr or not metadata then return nil, merr end
     local catalog: { [string]: domain.Field } = {}
-    local result, err = access.with_snapshot(board_id, request, function(tx: storage_types.Executor, board: domain.Board, _dialect: string): (domain.GetResult?, error?)
+    local result, err = access.with_snapshot(board_id, freshness, function(tx: storage_types.Executor, board: domain.Board, _dialect: string): (domain.GetResult?, error?)
         catalog = peers.catalog(board)
         local projected, meta_err = board_repo.get_meta(tx, board_id)
         if meta_err then return nil, meta_err end
@@ -161,12 +162,18 @@ local function get_by_key(request: domain.GetRequest, context: types.ReadContext
     if unsupported then return nil, unsupported end
     local key = request.item.key
     if key == nil or key == "" then return nil, access.invalid("item needs an id or a key") end
+    if request.token then
+        if not origin then return nil, access.invalid("token requires the origin board") end
+        local allowance = context.allowance :: types.ReadAllowance
+        local err = threads.cover(origin, request.token, allowance.deadline.at)
+        if err then return nil, err end
+    end
     local item, ierr = database.with_db(function(db: storage_types.Database): (domain.Item?, error?)
         return alias_repo.resolve_key(db, key, origin)
     end)
     if ierr then return nil, ierr end
     if not item then return nil, not_found() end
-    local out, gerr = get(request, item.board_id, { id = item.item_id }, context)
+    local out, gerr = get(request, item.board_id, { id = item.item_id }, context, { min_seq = request.min_seq })
     if gerr then
         if gerr:kind() == errors.PERMISSION_DENIED then return nil, not_found() end
         return nil, gerr
@@ -228,7 +235,7 @@ local function get_time_in_state(request: domain.TimeInStateRequest, context: ty
 end
 
 function M.get(request: domain.GetRequest, board_id: string): (domain.GetResult?, error?)
-    return budget.run(request, function(context: types.ReadContext): (domain.GetResult?, error?) return get(request, board_id, request.item, context) end)
+    return budget.run(request, function(context: types.ReadContext): (domain.GetResult?, error?) return get(request, board_id, request.item, context, request) end)
 end
 function M.get_by_key(request: domain.GetRequest): (domain.GetResult?, error?)
     return budget.run(request, function(context: types.ReadContext): (domain.GetResult?, error?) return get_by_key(request, context) end)
