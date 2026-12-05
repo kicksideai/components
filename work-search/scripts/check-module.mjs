@@ -21,6 +21,10 @@ assert.equal(manifest.module, 'work-search')
 assert.deepEqual(manifest.embed, ['kickside.work.search:ui_fs'])
 for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'build-inputs/**', 'ui/node_modules/**', 'static/*.map']) assert(manifest.exclude.includes(pattern), pattern)
 
+const uiServer = owned.get('kickside.work.search:ui_server')
+assert.equal(uiServer.meta.value_kind, 'http.service')
+assert.equal(uiServer.default, undefined, 'The host supplies the UI server')
+
 const views = entries.filter(entry => entry.meta?.type === 'view.component')
 assert.deepEqual(views.map(entry => entry.id), ['kickside.work.search:search_panel'])
 const [panel] = views
