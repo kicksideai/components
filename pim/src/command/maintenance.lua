@@ -1,7 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local codec = require("codec")
 local consts = require("consts")
-local failure = require("failure")
 local persist_types = require("persist_types")
 local threads = require("threads")
 local types = require("types")
@@ -31,7 +30,7 @@ function M.reap_assets(catalog_id: string, ids: { string }, head: integer): (boo
     local seq, err = writer.system(catalog_id, {
         { type = consts.EVENTS.ASSETS_REAPING, subject = "assets_reap", body = { ids = ids } },
     }, { head = head })
-    if err and failure.commit_contention(err) then return nil, failure.retryable(err) end
+    if err and threads.mismatch(err, "head_mismatch") then return false, nil end
     if err then return nil, err end
     return seq ~= nil, nil
 end

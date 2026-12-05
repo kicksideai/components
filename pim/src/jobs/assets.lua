@@ -58,10 +58,10 @@ function M.retain(db: persist_types.Database, catalog: string, limit: integer, n
     local candidates, scan_err = asset_repo.due(db, catalog, capacity, now)
     if scan_err or not candidates then return nil, scan_err end
     if #candidates.ids > 0 then
-        local _, reap_err = maintenance.reap_assets(catalog, candidates.ids, candidates.head :: integer)
+        local reaped, reap_err = maintenance.reap_assets(catalog, candidates.ids, candidates.head :: integer)
         if reap_err then return nil, reap_err end
-        collected.spent = collected.spent + #candidates.ids
-        -- Collection needs the reap fence to fold before it can remove bytes.
+        if reaped then collected.spent = collected.spent + #candidates.ids end
+        -- Give the fence time to fold, or retry the scan in the next pass.
         local at, parse_err = time.parse(time.RFC3339, now)
         if parse_err or not at then return nil, parse_err end
         collected.deadline_ms = at:add(2 * time.SECOND):unix_nano() // time.MILLISECOND

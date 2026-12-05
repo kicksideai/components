@@ -198,7 +198,6 @@ entries:
     kind: library.lua
     source: file://maintenance.lua
     imports:
-      failure: kickside.pim.domain:failure
       consts: kickside.pim.domain:consts
       persist_types: kickside.pim.persist:types
       types: kickside.pim:types
