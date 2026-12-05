@@ -290,6 +290,20 @@ entries:
     local_types: kickside.work.binding:types
     board_client: kickside.work:client
     data_error: kickside.work.domain:data_error
+- name: write
+  kind: function.lua
+  source: file://write.lua
+  method: write
+  modules: [hash, registry, security]
+  imports:
+    outcomes: kickside.work.domain:outcomes
+    local_types: kickside.work.binding:types
+    identifiers: kickside.work.domain:identifiers
+    domain: kickside.work:types
+    values: kickside.work.domain:values
+    board_client: kickside.work:client
+    data_error: kickside.work.domain:data_error
+    writable_sink: kickside.data:writable_sink
 - name: projection_committed
   kind: function.lua
   meta:
@@ -316,16 +330,30 @@ entries:
     wait: kickside.work.read:wait
   security:
     policies: [kickside.work.security:prune_boundary_read, kickside.work.security:database_config]
+- name: stage_launch
+  kind: function.lua
+  source: file://stage.lua
+  method: write
+  modules: [ctx]
+  imports: &stage_imports
+    failure: kickside.work.domain:failure
+    requests: kickside.work.read:requests
+    stages: kickside.work.command:stages
+    types: kickside.work.command:types
+  security:
+    groups: [kickside.work.security:plugins]
+    policies:
+    - kickside.work.security:plugin_job_declaration
+    - kickside.work.security:database_config
+    - kickside.work.security:plugin_dispatch
+    - kickside.work.security:prune_boundary_read
+    - kickside.work.security:apply_output_publish
 - name: complete_stage
   kind: function.lua
   source: file://stage.lua
   method: complete
   modules: [ctx]
-  imports:
-    failure: kickside.work.domain:failure
-    requests: kickside.work.read:requests
-    stages: kickside.work.command:stages
-    types: kickside.work.command:types
+  imports: *stage_imports
   security:
     groups: [kickside.work.security:plugins]
     policies:

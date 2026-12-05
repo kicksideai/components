@@ -99,9 +99,9 @@ entries:
     - kickside.work.binding:view_service
     - kickside.work.settings:validate
     - kickside.work.sink:stage_launcher
-    - kickside.work.sink:stage_launch
+    - kickside.work.binding:stage_launch
     - kickside.work.sink:items
-    - kickside.work.sink:write
+    - kickside.work.binding:write
     - kickside.work.binding:changes
     - kickside.work.binding:items
     - kickside.work.binding:pull_changes
@@ -515,7 +515,7 @@ entries:
     - kickside.work.binding:report
     - kickside.work.binding:complete_stage
     - kickside.work.binding:move
-    - kickside.work.sink:stage_launch
+    - kickside.work.binding:stage_launch
     - kickside.work.jobs:process_batch
     - kickside.work.jobs:advance_batch
     - kickside.work.jobs:operation_batch
@@ -728,7 +728,7 @@ entries:
     - kickside.work.binding:approve
     - kickside.work.binding:report
     - kickside.work.binding:complete_stage
-    - kickside.work.sink:stage_launch
+    - kickside.work.binding:stage_launch
     - kickside.work.jobs:process_batch
     - kickside.work.jobs:advance_batch
     - kickside.work.jobs:migrate_batch

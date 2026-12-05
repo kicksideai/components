@@ -4,7 +4,7 @@ local failure = require("failure")
 local requests = require("requests")
 local stages = require("stages")
 local types = require("types")
-local M = {}
+local M = { write = stages.launch }
 local OUTCOMES: { [string]: string } = { completed = "passed", cancelled = "canceled", failed = "failed", terminated = "failed" }
 
 function M.complete(input: unknown): ({ acknowledged: boolean }?, error?)
