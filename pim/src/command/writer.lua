@@ -13,7 +13,6 @@ local plugin_lifecycle = require("plugin_lifecycle")
 local policy = require("policy")
 local receipt_repo = require("receipt_repo")
 local security = require("security")
-local sql = require("sql")
 local threads = require("threads")
 local types = require("types")
 local command_types = require("command_types")
@@ -68,9 +67,9 @@ local function run(catalog_id: string, idempotency: types.Idempotency?, fingerpr
     on_contention: ((error) -> error)?): (types.CommandResult?, error?)
     local base, oerr = defaults.read()
     if oerr or not base then return nil, oerr end
-    local sqlite = false
-    local current, rerr = database.with_db(function(db, dialect)
-        sqlite = dialect == sql.type.SQLITE
+    local dialect = ""
+    local current, rerr = database.with_db(function(db, engine)
+        dialect = engine
         return catalog_repo.get(db, catalog_id)
     end)
     if rerr then return nil, rerr end
@@ -117,26 +116,15 @@ local function run(catalog_id: string, idempotency: types.Idempotency?, fingerpr
         end,
         thread = { id = catalog_id, kind = consts.PROJECTION_KIND, source = consts.EXTERNAL_SOURCE },
         build = function(last_seq: integer, until_at: types.Deadline): (command_types.Attempt?, error?)
-            local function plan_on(db: persist_types.Executor, catalog: types.CatalogState): (command_types.Attempt?, error?)
-                local head = math.max(catalog.applied_seq, last_seq)
-                local plan, berr = build(db, catalog, head, base, until_at.ns)
-                if berr or not plan then return nil, berr end
-                return { result = plan.result :: types.JsonObject, events = plan.events,
-                    expect = M.expect(plan.subjects, head, plan.head_guard, plan.required_subject),
-                    as_of = head, catalog_seq = catalog.applied_seq, receipt_after_fold = plan.receipt_after_fold }, nil
-            end
-            if sqlite then
-                -- SQLite has one SQL connection. Let plugin and platform calls
-                -- use it between reads. A guard reads its folded revision before
-                -- any dependent rows, and Core validates them together at append.
-                return database.with_db(function(db)
-                    local catalog, read_err = database.snapshot_catalog(db, catalog_id)
-                    if read_err or not catalog then return nil, read_err end
-                    return plan_on(db, catalog)
+            return database.with_command_view(catalog_id, dialect,
+                function(db: persist_types.Executor, catalog: types.CatalogState): (command_types.Attempt?, error?)
+                    local head = math.max(catalog.applied_seq, last_seq)
+                    local plan, berr = build(db, catalog, head, base, until_at.ns)
+                    if berr or not plan then return nil, berr end
+                    return { result = plan.result :: types.JsonObject, events = plan.events,
+                        expect = M.expect(plan.subjects, head, plan.head_guard, plan.required_subject),
+                        as_of = head, catalog_seq = catalog.applied_seq, receipt_after_fold = plan.receipt_after_fold }, nil
                 end)
-            end
-            local attempt, _, snapshot_err = database.with_snapshot(catalog_id, plan_on)
-            return attempt, snapshot_err
         end,
     }, on_contention)
     if err or not out then return nil, err end

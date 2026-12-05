@@ -25,6 +25,8 @@ local WEIGHT = { check = "app:weight_check", reads = { "logistics.net_weight" },
 local function enforced(h: fixture.Handle, checks: { Map })
     local _, err = h.call("apply_schema", { declaration = { plugins = { { use = "app:seam_fixture" } }, families = { footwear(checks) } } })
     assert(not err, tostring(err))
+    if steps.query(h, { limit = 1 }).rebuilding then steps.rebuilt(h) end
+    steps.checked(h)
 end
 
 local function define()

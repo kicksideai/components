@@ -326,26 +326,40 @@ local function define()
             test.not_nil(cerr, json.encode(reused))
         end)
 
-        test.it("serializes concurrent writers through head checks without losing a write", function()
+        test.it("commits all created products after callers resubmit contended batches", function()
             local h = fixture.catalog()
             fixture.boot(h)
-            local pending = {}
+            local pending, contended = {}, {}
             for w = 1, 6 do
                 local requests = {}
                 for n = 1, 5 do
-                    requests[n] = { items = { { product = { sku = "W" .. w .. "-" .. n }, create = {},
-                        set = { { attr = "core.gtin", value = "g" .. w .. "-" .. n } } } } }
+                    local sku = "W" .. w .. "-" .. n
+                    requests[n] = { idempotency = { namespace = "concurrent-create", key = sku },
+                        items = { { product = { sku = sku }, create = {},
+                            set = { { attr = "core.gtin", value = "g" .. w .. "-" .. n } } } } }
                 end
-                local cmd, err = h.async("batch", { requests = requests })
+                local batch = { requests = requests }
+                local cmd, err = h.async("batch", batch)
                 test.is_nil(err)
-                pending[#pending + 1] = cmd
+                pending[#pending + 1] = { command = cmd, request = batch }
             end
-            for _, cmd in ipairs(pending) do
+            for _, attempt in ipairs(pending) do
+                local cmd = attempt.command
                 local deadline = time.after("120s")
                 local selected = channel.select({ cmd:response():case_receive(), deadline:case_receive() })
                 test.is_false(selected.channel == deadline, "writer timed out")
                 local _, err = cmd:result()
-                test.is_nil(err)
+                if err then
+                    test.eq(err:kind(), errors.CONFLICT)
+                    test.eq(err:details().code, "catalog_contention")
+                    test.is_true(err:retryable())
+                    contended[#contended + 1] = attempt.request
+                end
+            end
+            for _, batch in ipairs(contended) do
+                local result = assert(h.call("batch", batch))
+                test.eq(#result.results, 5)
+                for _, applied in ipairs(result.results) do test.eq(applied.outcomes[1].outcome, "created") end
             end
             local all = h.call("query", { family = "generic", limit = 200 })
             test.eq(#all.items, 30)

@@ -115,7 +115,7 @@ entries:
   - name: writer
     kind: library.lua
     source: file://writer.lua
-    modules: [security, sql]
+    modules: [security]
     imports:
       command_types: kickside.pim.command:types
       clock: kickside.pim.persist:clock

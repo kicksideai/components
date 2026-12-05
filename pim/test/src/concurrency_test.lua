@@ -89,6 +89,10 @@ end
 
 local function concurrent_creates(h: fixture.Handle, calls: { { unknown } })
     local results = together(h, calls)
+    local function finish_rebuild()
+        if steps.query(h, { limit = 1 }).rebuilding then steps.rebuilt(h) end
+    end
+    finish_rebuild()
     for i, result in ipairs(results) do
         if result.err then
             contention(result)
@@ -96,6 +100,7 @@ local function concurrent_creates(h: fixture.Handle, calls: { { unknown } })
             local out, err = h.call(call[1] :: string, call[2])
             test.is_nil(err)
             test.not_nil(out)
+            if call[1] == "apply_schema" then finish_rebuild() end
         else
             test.not_nil(result.out)
         end
@@ -230,20 +235,25 @@ local function define()
             end)
         end
 
-        test.it("rejects a schema removal planned before a product occupies its family", function()
-            local h = fixture.catalog()
-            assert(h.call("apply_schema", { declaration = { families = { { code = "solo", aspects = { "core" } } } } }))
-            local schema = { "apply_schema", { declaration = { remove = { families = { "solo" } } } } }
-            local create = apply_item({ product = { sku = "OCCUPIED" }, create = { family = "solo" } })
-            local paused, winner, err = across_append(h, schema, create)
-            test.is_nil(err)
-            test.is_true(winner.applied)
-            test.is_nil(paused.out)
-            test.eq(assert(paused.err):details().code, "catalog_contention")
-            test.is_true(paused.err:retryable())
-            test.eq(faults.append_count(h.id), 2)
-            test.not_nil(assert(steps.get(h, "OCCUPIED")).product)
-        end)
+        for _, schema_first in ipairs({ false, true }) do
+            test.it("serializes a destructive schema change and family occupancy, schema wins: " .. tostring(schema_first), function()
+                local h = fixture.catalog()
+                assert(h.call("apply_schema", { declaration = { families = { { code = "solo", aspects = { "core" } } } } }))
+                local schema = { "apply_schema", { declaration = { remove = { families = { "solo" } } } } }
+                local create = apply_item({ product = { sku = "OCCUPIED" }, create = { family = "solo" } })
+                local paused, winner, err = across_append(h, schema_first and create or schema, schema_first and schema or create)
+                test.is_nil(err)
+                contention(paused)
+                test.eq(faults.append_count(h.id), 2)
+                if schema_first then
+                    test.eq(winner.generation, 3)
+                    test.is_nil(steps.get(h, "OCCUPIED"))
+                else
+                    test.is_true(winner.applied)
+                    test.not_nil(assert(steps.get(h, "OCCUPIED")).product)
+                end
+            end)
+        end
 
         test.it("keeps a draft reference safe when its term retires first", function()
             local h = fixture.catalog()
@@ -374,6 +384,29 @@ local function define()
                     test.eq(loser.out.status, "rejected")
                 end
             end
+        end)
+
+        test.it("records a captured product conflict without reapplying the proposal", function()
+            local h = fixture.catalog()
+            fixture.boot(h)
+            local proposal = assert(h.call("propose", { items = {
+                { product = { sku = "RDG" }, set = { { attr = "core.care", value = "Review" } } },
+                { product = { sku = "RDG-moss-40" }, set = { { attr = "logistics.net_weight", value = 3 } } },
+            } }))
+            local version = steps.version(h, "RDG")
+            local action = { "decide", { proposal_id = proposal.proposal_id, decision = "accept" } }
+            local other = apply_item({ product = { sku = "RDG" }, expect_version = version, status = "draft" })
+            local decision, winner, err = across_append(h, action, other)
+            test.is_nil(err)
+            test.is_true(winner.applied)
+            test.is_nil(decision.err)
+            test.eq(decision.out.status, "conflict")
+            test.is_false(decision.out.result.applied)
+            test.eq(#decision.out.result.outcomes, 2)
+            test.eq(decision.out.result.outcomes[1].findings[1].code, "version_conflict")
+            test.eq(steps.version(h, "RDG"), version + 1)
+            test.eq(steps.version(h, "RDG-moss-40"), 1)
+            test.eq(faults.append_count(h.id), 3)
         end)
 
         test.it("records the winning position of a 500-item proposal", function()

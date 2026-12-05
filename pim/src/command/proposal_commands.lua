@@ -93,6 +93,7 @@ function M.decide(catalog_id: string, request: types.DecideRequest): (types.Deci
     if access_err then return nil, access_err end
     local id = request.proposal_id
     local days: integer?
+    local attempted: types.ApplyResult?
     local out, err = writer.run(catalog_id, nil, nil, request.trace_context,
         function(db: persist_types.Executor, catalog: types.CatalogState, _head: integer, settings: types.Policy, deadline_ns: integer): (types.Plan?, error?)
             days = policy.effective(settings, catalog.compiled.policy).proposal_days
@@ -110,6 +111,7 @@ function M.decide(catalog_id: string, request: types.DecideRequest): (types.Deci
             local planned, aerr = items.plan(db, catalog, proposals.accept_request(proposal), writer.actor_id(), settings, deadline_ns, nil, true)
             if aerr or not planned then return nil, aerr end
             local applied: types.ApplyResult = { outcomes = planned.outcomes, applied = planned.ok }
+            if planned.ok then attempted = applied end
             result.status, result.result = proposals.settled(applied), applied
             if result.status == "conflict" and proposal.status == "conflict" and proposal.result
                 and values.equal(proposal.result.outcomes, applied.outcomes) then
@@ -130,25 +132,45 @@ function M.decide(catalog_id: string, request: types.DecideRequest): (types.Deci
                 local prior, settled_err = settled(proposal, action)
                 if settled_err then return nil, settled_err end
                 if prior then return { result = prior, events = {} }, nil end
-                if details.code ~= "version_conflict" then return nil, conflict end
+                local planned = attempted
+                local product_id = type(details.subject) == "string" and details.subject:match("^p:(.+)$") or nil
+                if details.reason ~= "version_mismatch" or not product_id or not proposal.base[product_id] or not planned then
+                    return nil, conflict
+                end
                 local generation_err = schema_plan.require_generation(proposal.generation, catalog.generation)
                 if generation_err then return nil, generation_err end
                 local subjects: types.SubjectVersions = { schema = catalog.generation }
                 local outcomes: { types.Outcome } = {}
+                local stale = false
                 for index, item in ipairs(proposal.items) do
                     local product_id = item.product.id
                     local product, read_err = product_repo.get(db, catalog_id, product_id)
                     if read_err then return nil, read_err end
                     local current = product and product.version or nil
                     if current ~= proposal.base[product_id] then
-                        outcomes[#outcomes + 1] = { index = index, outcome = "conflict", product_id = product_id, version = current,
+                        stale = true
+                        outcomes[index] = { index = index, outcome = "conflict", product_id = product_id, version = current,
                             findings = { { code = "version_conflict", version = current, message = "product changed" } } }
+                    else
+                        outcomes[index] = planned.outcomes[index]
                     end
                 end
-                if #outcomes == 0 then return nil, conflict end
+                if not stale then return nil, conflict end
                 local result: types.DecideResult = { proposal_id = id, status = "conflict",
                     result = { outcomes = outcomes, applied = false } }
                 return decision(proposal, version, action, result, subjects, {}), nil
+            end)
+    end
+    if err and (err:details() or {}).subject == "proposal:" .. id then
+        local conflict = err
+        out, err = writer.run(catalog_id, nil, nil, nil,
+            function(db: persist_types.Executor, catalog: types.CatalogState, _head: integer, settings: types.Policy): (types.Plan?, error?)
+                local window = policy.effective(settings, catalog.compiled.policy).proposal_days
+                local proposal, _, perr = get_proposal(db, catalog_id, id, window)
+                if perr or not proposal then return nil, perr end
+                local prior, serr = settled(proposal, action)
+                if not prior then return nil, serr or conflict end
+                return { result = prior, events = {} }, nil
             end)
     end
     if err or not out then return nil, err end

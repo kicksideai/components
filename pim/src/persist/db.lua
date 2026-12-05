@@ -78,7 +78,7 @@ function M.with_tx<T>(what: string, fn: (sql.Transaction, string) -> (T?, error?
     return result, nil
 end
 
-function M.snapshot_catalog(ex: sql.DB | sql.Transaction, catalog_id: string): (types.CatalogState?, error?)
+local function snapshot_catalog(ex: sql.DB | sql.Transaction, catalog_id: string): (types.CatalogState?, error?)
     local catalog, err = catalog_repo.get(ex, catalog_id)
     if err then return nil, err end
     if not catalog then return nil, failure.catalog_not_initialized() end
@@ -100,13 +100,29 @@ function M.with_snapshot<T>(catalog_id: string, fn: (sql.Transaction, types.Cata
     if begin_err then
         return nil, nil, M.release(db, errors.wrap(begin_err, "read transaction begin failed"))
     end
-    local catalog, read_err = M.snapshot_catalog(tx, catalog_id)
+    local catalog, read_err = snapshot_catalog(tx, catalog_id)
     local result: T?
     if catalog and not read_err then result, read_err = fn(tx, catalog, dialect) end
     local rollback_err = error_envelope.cleanup(function() return tx:rollback() end, read_err, "read transaction rollback failed")
     local release_err = M.release(db, rollback_err)
     if release_err then return nil, nil, release_err end
     return result, catalog, nil
+end
+
+function M.with_command_view<T>(catalog_id: string, dialect: string,
+    fn: (sql.DB | sql.Transaction, types.CatalogState) -> (T?, error?)): (T?, error?)
+    if dialect == sql.type.SQLITE then
+        -- SQLite has one SQL connection. Let plugin and platform calls use it
+        -- between reads. Planners read the folded guards with or before their
+        -- dependencies, and Core validates them together at append.
+        return M.with_db(function(db)
+            local catalog, err = snapshot_catalog(db, catalog_id)
+            if err or not catalog then return nil, err end
+            return fn(db, catalog)
+        end)
+    end
+    local result, _, err = M.with_snapshot(catalog_id, fn)
+    return result, err
 end
 
 return M
