@@ -4,6 +4,7 @@ WIPPY ?= wippy
 VERSION ?= $(shell node -p "require('../.release-please-manifest.json').work")
 WORK_PG_PORT ?=
 PLATFORM_SOURCE ?= ../../kickside
+HANDBOOK_SOURCE := $(PLATFORM_SOURCE)/app/src/app/docs/kickside-development
 STRUCTURE_MODULE ?= work
 STRUCTURE_PEERS := work work-planning work-time work-search work-kanban work-admin work-templates work-agent-queue
 STRUCTURE_PLATFORM_ARGS ?= $(foreach dir,$(wildcard $(PLATFORM_SOURCE)/core $(PLATFORM_SOURCE)/platform),--platform "$(dir)")
@@ -11,7 +12,7 @@ TEST_ARGS ?=
 SHELL := bash
 .SHELLFLAGS := -o pipefail -ec
 
-.PHONY: setup lockrefresh lint typecheck check-plugin-docs check-plugin-ids check-conformance check test test-pg test-bare structure verify postgres-up postgres-down release-check publish
+.PHONY: setup lockrefresh lint typecheck check-plugin-docs check-plugin-ids check-conformance check test test-pg test-bare structure verify postgres-up postgres-down release-check publish sync-handbook check-handbook
 setup:
 	$(WIPPY) update
 	cd test && $(WIPPY) install
@@ -72,3 +73,10 @@ release-check: verify
 publish:
 	@echo "Releases use the repository's Release Please workflow." >&2
 	@exit 1
+
+sync-handbook:
+	test -f "$(HANDBOOK_SOURCE)/developer-handbook.md"
+	rsync -a --delete "$(HANDBOOK_SOURCE)/" docs/kickside-development/
+
+check-handbook:
+	diff -qr "$(HANDBOOK_SOURCE)" docs/kickside-development

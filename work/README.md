@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # kickside/work
 
+[Work documentation](docs/README.md)
+
 Work tracking on KickSide threads: boards of typed items, process transitions, hierarchy, relations, comments, rank and rollups. Each board owns a component, its event log and a projected read model.
 
 Call `kickside.work:board` through the default service binding. HTTP handlers expose the same service under `/work/boards`. Component ACLs gate each operation; private producer policies reserve durable facts for validated commands and jobs.
