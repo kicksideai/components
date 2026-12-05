@@ -201,7 +201,7 @@ Known platform gap: Settings 0.3.8 publishes committed revisions through `kicksi
 
 Indexed lists keep the original order and repeated values in the item document. The generated membership table stores one row per distinct indexed key. Rebuild/reindex and rebalance event replay use fixed 500-item protocol bounds, independently of current execution batch settings. The initial schema includes every cleanup tie-breaker in receipt, alias, audit, interval, generation and terminal-operation age indexes. Generation protection uses positive live/trashed item and pending/running job-state seeks per bounded candidate, so the query skips retained rows when the active population is empty. Approval, stage-run, failed-job, item-life, visibility and comment selectors retain their matching complete indexes.
 
-The functional harness uses the installed settings defaults of 2000 ms for reads and 5000 ms for commands. Large setup populations use separate bounded commands. Budget tests use the public Settings contract and an earlier caller deadline. Realtime tests subscribe before reading committed state. A single bounded Jobs status wait covers work with no public completion notice.
+The functional harness uses the installed settings defaults of 2000 ms for reads and 5000 ms for commands. Large setup populations use separate bounded commands. Work reads defaults through the public Settings contract with the caller’s actor and scope. Budget tests use the same contract and an earlier caller deadline. Realtime tests subscribe before reading committed state. A single bounded Jobs status wait covers work with no public completion notice.
 
 ### Harness retention coverage
 
