@@ -44,10 +44,7 @@ entries:
   modules:
   - json
   - registry
-  - sql
   imports:
-    board_fold: kickside.work.persist:board_fold
-    receipt_repo: kickside.work.persist:receipt_repo
     identifiers: kickside.work.domain:identifiers
     schema_guard_probe: app:schema_guard_probe
     test: wippy.test:test
