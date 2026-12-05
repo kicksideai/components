@@ -23,7 +23,7 @@ for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'ui/build-inputs/**',
 
 const uiServer = owned.get('kickside.work.planning:ui_server')
 assert.equal(uiServer.meta.value_kind, 'http.service')
-assert.equal(uiServer.default, undefined, 'The host supplies the UI server')
+assert.equal(uiServer.default, 'app:gateway', 'Existing installs can omit the UI server parameter')
 
 const views = entries.filter(entry => entry.meta?.type === 'view.component')
 assert.deepEqual(views.map(entry => entry.id), ['kickside.work.planning:sprints_panel'])
