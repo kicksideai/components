@@ -1,15 +1,15 @@
-import { defineComponent as _, useId as B, openBlock as g, createElementBlock as C, unref as c, normalizeClass as M, createElementVNode as r, createTextVNode as E, toDisplayString as h, createCommentVNode as U, renderSlot as f, useModel as T, createBlock as A, withCtx as m, createVNode as $, mergeModels as P, ref as O, watch as j, onMounted as L, onBeforeUnmount as V, nextTick as D } from "vue";
+import { defineComponent as _, useId as B, openBlock as f, createElementBlock as C, unref as c, normalizeClass as M, createElementVNode as r, createTextVNode as A, toDisplayString as h, createCommentVNode as U, renderSlot as g, useModel as T, createBlock as w, withCtx as m, createVNode as $, mergeModels as P, ref as O, watch as j, onMounted as L, onBeforeUnmount as V, nextTick as D } from "vue";
 import q from "primevue/accordion";
 import H from "primevue/accordioncontent";
 import J from "primevue/accordionheader";
 import z from "primevue/accordionpanel";
 import F from "primevue/message";
-import { api as w, loadByTagName as G } from "@wippy-fe/proxy";
+import { api as E, loadByTagName as G } from "@wippy-fe/proxy";
 function me() {
   let e = 0;
   return { begin: () => ++e, current: (t) => t === e };
 }
-const K = ["aria-labelledby"], W = { class: "kx-railhead" }, Y = ["id"], Q = { key: 0 }, X = { class: "kx-railhead-acts" }, Z = { class: "kx-rail-body" }, fe = /* @__PURE__ */ _({
+const K = ["aria-labelledby"], W = { class: "kx-railhead" }, Y = ["id"], Q = { key: 0 }, X = { class: "kx-railhead-acts" }, Z = { class: "kx-rail-body" }, ge = /* @__PURE__ */ _({
   __name: "ListRail",
   props: {
     title: {},
@@ -18,7 +18,7 @@ const K = ["aria-labelledby"], W = { class: "kx-railhead" }, Y = ["id"], Q = { k
   },
   setup(e) {
     const t = B();
-    return (n, o) => (g(), C("aside", {
+    return (n, o) => (f(), C("aside", {
       class: M(["kx-rail", { "kx-settings-list-rail": e.settings }]),
       "aria-labelledby": c(t)
     }, [
@@ -27,16 +27,16 @@ const K = ["aria-labelledby"], W = { class: "kx-railhead" }, Y = ["id"], Q = { k
           id: c(t),
           class: "kx-railhead-title"
         }, [
-          E(h(e.title), 1),
-          e.count !== void 0 ? (g(), C("b", Q, h(e.count), 1)) : U("", !0)
+          A(h(e.title), 1),
+          e.count !== void 0 ? (f(), C("b", Q, h(e.count), 1)) : U("", !0)
         ], 8, Y),
         r("div", X, [
-          f(n.$slots, "actions")
+          g(n.$slots, "actions")
         ])
       ]),
-      f(n.$slots, "toolbar"),
+      g(n.$slots, "toolbar"),
       r("div", Z, [
-        f(n.$slots, "default")
+        g(n.$slots, "default")
       ])
     ], 10, K));
   }
@@ -51,7 +51,7 @@ const K = ["aria-labelledby"], W = { class: "kx-railhead" }, Y = ["id"], Q = { k
   emits: ["update:open"],
   setup(e) {
     const t = T(e, "open");
-    return (n, o) => (g(), A(c(q), {
+    return (n, o) => (f(), w(c(q), {
       class: "kx-disclosure",
       value: t.value ? "content" : void 0,
       "onUpdate:value": o[0] || (o[0] = (s) => t.value = s === "content")
@@ -64,7 +64,7 @@ const K = ["aria-labelledby"], W = { class: "kx-railhead" }, Y = ["id"], Q = { k
           default: m(() => [
             $(c(J), { class: "kx-disclosure-toggle" }, {
               default: m(() => [
-                E(h(e.label), 1)
+                A(h(e.label), 1)
               ]),
               _: 1
             }),
@@ -73,7 +73,7 @@ const K = ["aria-labelledby"], W = { class: "kx-railhead" }, Y = ["id"], Q = { k
               contentWrapper: { class: "kx-disclosure-content" }
             } }, {
               default: m(() => [
-                f(n.$slots, "default")
+                g(n.$slots, "default")
               ]),
               _: 3
             })
@@ -84,13 +84,13 @@ const K = ["aria-labelledby"], W = { class: "kx-railhead" }, Y = ["id"], Q = { k
       _: 3
     }, 8, ["value"]));
   }
-}), te = { class: "row wrap pim-error-content" }, ge = /* @__PURE__ */ _({
+}), te = { class: "row wrap pim-error-content" }, fe = /* @__PURE__ */ _({
   __name: "AdminError",
   props: {
     error: {}
   },
   setup(e) {
-    return (t, n) => (g(), A(c(F), {
+    return (t, n) => (f(), w(c(F), {
       severity: "error",
       role: "alert"
     }, {
@@ -98,19 +98,19 @@ const K = ["aria-labelledby"], W = { class: "kx-railhead" }, Y = ["id"], Q = { k
         r("div", te, [
           r("div", null, [
             r("div", null, h(e.error.message), 1),
-            e.error.code ? (g(), A(ee, {
+            e.error.code ? (f(), w(ee, {
               key: 0,
               class: "small pim-error-code pim-ia-disclosure",
               label: "Technical details"
             }, {
               default: m(() => [
-                n[0] || (n[0] = E(" Error code ", -1)),
+                n[0] || (n[0] = A(" Error code ", -1)),
                 r("code", null, h(e.error.code), 1)
               ]),
               _: 1
             })) : U("", !0)
           ]),
-          f(t.$slots, "default")
+          g(t.$slots, "default")
         ])
       ]),
       _: 3
@@ -142,7 +142,7 @@ function ne(e, t) {
   }
   return e instanceof Error ? e : new v({ kind: "UNAVAILABLE" }, t);
 }
-async function I(e, t) {
+async function R(e, t) {
   let n;
   try {
     n = (await e()).data;
@@ -154,6 +154,7 @@ async function I(e, t) {
 }
 const oe = "schema_generation_conflict", x = {
   [oe]: "This catalog’s settings changed while you were editing.",
+  catalog_contention: "Catalog data changed. Review your draft again.",
   catalog_access_denied: "You don’t have access to this catalog.",
   plugin_cleanup_unavailable: "Restore the plugin package before removing it. The catalog needs the package to clean up the plugin’s data."
 };
@@ -162,15 +163,15 @@ function he(e, t) {
   return s === "plugin_config_invalid" && typeof n?.plugin == "string" && typeof n.field == "string" ? { message: l, code: s, pluginConfig: { plugin: n.plugin, field: n.field, message: l } } : { message: s && Object.prototype.hasOwnProperty.call(x, s) ? x[s] : l, code: s };
 }
 function d(e, t, n) {
-  return I(() => w.get(e, { params: n }), t);
+  return R(() => E.get(e, { params: n }), t);
 }
 function u(e, t, n) {
-  return I(() => w.post(e, t), n);
+  return R(() => E.post(e, t), n);
 }
 const a = "/api/v1/pim/catalogs", p = /* @__PURE__ */ new Map();
 function se(e, t, n) {
-  return I(async () => {
-    const { data: o } = await w.put(
+  return R(async () => {
+    const { data: o } = await E.put(
       `/api/v1/threads/${encodeURIComponent(e)}/projections/resume`,
       { kind: n, projection_key: `kickside.pim.plugin:${t}`, cursor_key: "default" }
     );
@@ -220,7 +221,7 @@ const ae = ["aria-label", "aria-busy"], _e = /* @__PURE__ */ _({
   setup(e, { emit: t }) {
     const n = e, o = t, s = O(null);
     let l = null;
-    async function R() {
+    async function I() {
       await D();
       const i = s.value;
       i && (n.visible && !i.open ? (l = i.getRootNode().activeElement, i.showModal()) : !n.visible && i.open && (i.close(), l?.focus(), await Promise.allSettled(i.getAnimations?.().map((k) => k.finished) ?? []), n.visible || o("closed")));
@@ -228,9 +229,9 @@ const ae = ["aria-label", "aria-busy"], _e = /* @__PURE__ */ _({
     function S(i) {
       i.preventDefault(), n.busy || o("close");
     }
-    return j(() => n.visible, R), L(R), V(() => {
+    return j(() => n.visible, I), L(I), V(() => {
       s.value?.open && s.value.close(), l?.focus();
-    }), (i, k) => (g(), C("dialog", {
+    }), (i, k) => (f(), C("dialog", {
       ref_key: "dialog",
       ref: s,
       class: "native-dialog",
@@ -239,7 +240,7 @@ const ae = ["aria-label", "aria-busy"], _e = /* @__PURE__ */ _({
       "aria-busy": e.busy || void 0,
       onCancel: S
     }, [
-      f(i.$slots, "default")
+      g(i.$slots, "default")
     ], 40, ae));
   }
 });
@@ -247,9 +248,9 @@ export {
   oe as S,
   _e as _,
   ee as a,
-  ge as b,
+  fe as b,
   he as c,
-  fe as d,
+  ge as d,
   ye as e,
   u as f,
   d as g,

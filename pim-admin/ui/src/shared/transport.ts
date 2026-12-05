@@ -10,6 +10,7 @@ export interface AdminError { message: string; code?: string; pluginConfig?: Plu
 export const SCHEMA_CONFLICT = 'schema_generation_conflict'
 const errorMessages: Readonly<Record<string, string>> = {
   [SCHEMA_CONFLICT]: 'This catalog’s settings changed while you were editing.',
+  catalog_contention: 'Catalog data changed. Review your draft again.',
   catalog_access_denied: 'You don’t have access to this catalog.',
   plugin_cleanup_unavailable: 'Restore the plugin package before removing it. The catalog needs the package to clean up the plugin’s data.',
 }
