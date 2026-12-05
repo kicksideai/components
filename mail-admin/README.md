@@ -121,12 +121,10 @@ The UI Kit has no HTTP envelope or build chunking helpers, so the module keeps
 its own single copy in `ui/src/http.ts` and `ui/wc-build.mjs`.
 
 ```sh
-make setup build typecheck ui-test lint strict check test pack
-make test-pg MAIL_ADMIN_PG_PORT=5435
+make setup build typecheck test-ui lint strict check test
+make postgres-up
+make test-pg
+make postgres-down
 ```
 
-The harness boots the authenticated platform stack with the sibling Mail
-source and checks the tab declaration, the served bundle and the tab's access
-gate for members and library editors. PostgreSQL uses the `postgres` profile;
-supply a fresh database through `WIPPY_ARGS="--set vars.pg_database=mail_admin_test"`.
-Release Please owns release versions and changelogs.
+The harness uses published Mail and platform dependencies from Hub. It checks the tab declaration, the served bundle, and access for members and library editors. `make dev` rebuilds the served bundle as source files change. `make release-check` verifies the module and dry-runs the package. Release Please owns release versions and changelogs.

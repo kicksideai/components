@@ -21,7 +21,7 @@ assert.equal(manifest.organization, 'kickside')
 assert.equal(manifest.module, 'mail-admin')
 assert.equal(manifest.version, undefined)
 assert.deepEqual(manifest.embed, ['kickside.mail.admin:ui_fs'])
-for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'build-inputs/**', 'ui/node_modules/**', 'static/*.map']) assert(manifest.exclude.includes(pattern), pattern)
+for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'ui/build-inputs/**', 'ui/src/**/*.spec.ts', 'ui/src/**/*.spec.tsx', 'ui/src/**/*.test.ts', 'ui/node_modules/**', 'static/*.map']) assert(manifest.exclude.includes(pattern), pattern)
 
 assert.equal(entries.filter(entry => entry.kind === 'ns.definition').length, 1)
 assert(source.every(doc => /^kickside\.mail\.admin(?:\.|$)/.test(doc.namespace)))
