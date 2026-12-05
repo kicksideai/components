@@ -160,6 +160,11 @@ stored `driver` setting (0 while it holds its default); pass it as
 
 ### Host requirements
 
+- Bind `kickside.mail:target_db` to the SQL database Jobs uses.
+- Bind `kickside.mail:api_router` to the host’s authenticated HTTP router.
+- Bind `kickside.mail.security:user_security_scope` to the host’s Mail member scope. The platform Members scope is the default.
+- Set `kickside.mail:library_editor_grant` to a structured component ACL grant with the editor group’s `subject_id`, `subject_type: group`, and `access_mask: 3`.
+- Set `kickside.mail:realtime_binding` to the host’s default `kickside.contract:realtime` binding if it differs from `kickside.realtime:realtime_binding`.
 
 ## Template library
 
@@ -367,16 +372,16 @@ A draft workspace conflict retains its registry diagnostics in `details` and ret
 
 ## Development
 
-Use Make, Python 3 with PyYAML, Node.js, and Wippy `v0.3.70a`. The isolated harness resolves the mail modules and uses local source replacements for sibling dependencies.
+Use Make, Python 3 with PyYAML, Node.js, and Wippy `v0.3.70a`. The isolated harness loads Mail and its relay example from this checkout and resolves the platform dependencies from Hub.
 
 ```sh
+make setup
 make verify
-# From the Components root, with the sibling KickSide source checkout
-make structure-mail-platform
+make postgres-up
+make test-pg
+make postgres-down
 ```
 
-`make verify` requires a clean structure check, refreshes the dependency graph, and runs lint, type checks, registry checks, and the SQLite harness. For PostgreSQL, create a dedicated test database and run `make test-pg` with
-`WIPPY_ARGS="--profile postgres --set vars.pg_host=$PGHOST --set vars.pg_port=$PGPORT --set vars.pg_database=$PGDATABASE"`.
-Drop the database after the run. Tests use local delivery fixtures.
+`make verify` requires a clean structure check, refreshes the dependency graph, and runs lint, type checks, registry checks, and the SQLite harness. `make release-check` also dry-runs the Hub package. To use a separate PostgreSQL instance, pass its connection values through `WIPPY_ARGS`. Tests use local delivery fixtures.
 
 Tool schemas are checked as installed registry data. The pinned MCP runtime accepts both JSON strings and equivalent object declarations, including resolved schema file references.
