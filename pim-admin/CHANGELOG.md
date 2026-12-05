@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0](https://github.com/kicksideai/components/compare/pim-admin-v0.1.29...pim-admin-v0.2.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* **pim:** guard ordinary writes by product version ([#545](https://github.com/kicksideai/components/issues/545))
+
+### Bug Fixes
+
+* **pim:** guard ordinary writes by product version ([#545](https://github.com/kicksideai/components/issues/545)) ([551539a](https://github.com/kicksideai/components/commit/551539a80e872c4344e2190da27a22357b007d27))
+
 ## [0.1.29](https://github.com/kicksideai/components/compare/pim-admin-v0.1.28...pim-admin-v0.1.29) (2026-12-03)
 
 
