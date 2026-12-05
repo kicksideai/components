@@ -14,7 +14,7 @@ SHELL := bash
 
 .PHONY: setup lint test test-pg structure verify
 setup:
-	cd "$(TEST_DIR)" && "$(WIPPY)" update $(WORKSPACE_ARGS)
+	cd "$(TEST_DIR)" && "$(WIPPY)" $(if $(WORKSPACE_PROFILE),install,update) $(WORKSPACE_ARGS)
 
 lint:
 	cd "$(TEST_DIR)" && "$(WIPPY)" lint $(WORKSPACE_ARGS) --ns kickside.work.time --ns 'kickside.work.time.*' --level warning
