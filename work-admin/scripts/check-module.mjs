@@ -30,6 +30,11 @@ for (const dep of dependencies.filter(dep => dep !== work && dep.component !== '
   assert.equal(dep.version, '*', dep.id)
 }
 for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'ui/build-inputs/**', 'ui/node_modules/**', 'static/*.map']) assert(manifest.exclude.includes(pattern), pattern)
+const assets = walk(resolve(root, 'static'))
+assert.deepEqual(assets.filter(path => path.endsWith('.map')), [])
+for (const path of assets.filter(path => /\.(?:js|css)$/.test(path))) {
+  assert.doesNotMatch(readFileSync(path, 'utf8'), /(?:\/\/[#@]|\/\*[#@])\s*sourceMappingURL\s*=/, path)
+}
 const owned = new Map(entries.map(entry => [entry.id, entry]))
 const endpoints = entries.filter(entry => entry.kind === 'http.endpoint')
 assert.deepEqual(endpoints.map(entry => `${entry.method} ${entry.path}`).sort(), [

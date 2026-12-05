@@ -16,7 +16,6 @@ export default defineConfig({
     'process.env': '{}',
   },
   build: {
-    sourcemap: true,
     target: 'esnext',
     lib: {
       entry: { defaults: resolve(moduleRoot, 'src/defaults.ts'), settings: resolve(moduleRoot, 'src/settings.ts'), admin: resolve(moduleRoot, 'src/admin.ts') },

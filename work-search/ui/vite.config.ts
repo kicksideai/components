@@ -16,7 +16,6 @@ export default defineConfig({
     'process.env': '{}',
   },
   build: {
-    sourcemap: true,
     target: 'esnext',
     lib: {
       entry: { search: resolve(moduleRoot, 'src/index.ts') },
