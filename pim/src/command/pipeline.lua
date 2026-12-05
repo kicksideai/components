@@ -106,23 +106,27 @@ function M.run(c: command_types.Command, on_contention: ((error) -> error)?): (t
         if c.trace_context then
             for _, event in ipairs(events) do event.trace_context = c.trace_context end
         end
-        local reserve, reservation_error = c.reserve, nil :: error?
+        local reserve = c.reserve
         local before_append: (() -> (boolean?, error?))? = nil
         if key and reserve then
             before_append = function(): (boolean?, error?)
-                local reserved, err = reserve(key.marker, key.request_hash, position, at)
-                reservation_error = err
-                return reserved, err
+                return reserve(key.marker, key.request_hash, at)
             end
         end
-        local max_seq, aerr = threads.append(c.client, c.thread.id, events, attempt.expect, before_append)
-        if reservation_error then return nil, reservation_error end
+        local max_seq, aerr, duplicate = threads.append(c.client, c.thread.id, events, attempt.expect, before_append)
+        if key and (duplicate or (not max_seq and not aerr)) then
+            local as_of: integer?
+            if max_seq then
+                local cerr: error?
+                as_of, cerr = cover(max_seq)
+                if cerr then return nil, cerr end
+            end
+            local winner, werr = receipts.replay(key, c.receipt, as_of, cover)
+            if werr or winner then return winner, werr end
+            return nil, failure.corrupt("committed command receipt is missing")
+        end
         if aerr then
-            if key and aerr:kind() == errors.CONFLICT then
-                if not c.receipt_requires_head then
-                    local winner, werr = receipts.replay(key, c.receipt, nil, cover)
-                    if werr or winner then return winner, werr end
-                end
+            if key and aerr:kind() == errors.CONFLICT and (aerr:details() or {}).code ~= "idempotency_conflict" then
                 local as_of, herr = covered(c, until_at)
                 if herr or not as_of then return nil, herr end
                 local winner, werr = receipts.replay(key, c.receipt, as_of, cover)

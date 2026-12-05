@@ -36,7 +36,7 @@ type Key = { marker: string, request_hash: string }
 type Read = (string) -> (types.Receipt?, integer?, error?)
 type SaveNoop = (string, string, types.JsonObject, types.ReceiptPosition, string) -> (boolean?, error?)
 type Callbacks = {
-    reserve: ((string, string, types.ReceiptPosition, string) -> (boolean?, error?))?,
+    reserve: ((string, string, string) -> (boolean?, error?))?,
     noop: SaveNoop?, receipt: Read?, receipt_requires_head: boolean?,
 }
 type Cover = (integer) -> (integer?, error?)

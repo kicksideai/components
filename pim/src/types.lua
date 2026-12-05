@@ -640,7 +640,7 @@ type ThreadsClient = {
     ensure_thread: (ThreadsClient, { [string]: unknown }) -> ({ thread_id: string }?, error?),
     catch_up_projection: (ThreadsClient, { thread_id: string, kind: string, projection_key: string, cursor_key: string,
         max_ticks: integer, deadline: string, target_seq: integer? }) -> (ThreadCatchUp?, error?),
-    append_events: (ThreadsClient, { thread_id: string, events: { Event }, expect: ThreadExpect? }) -> ({ max_seq: integer }?, error?),
+    append_events: (ThreadsClient, { thread_id: string, events: { Event }, expect: ThreadExpect? }) -> ({ max_seq: integer, duplicates: integer }?, error?),
     register_projection: (ThreadsClient, ProjectionRegistration) -> ({ projection_id: string }?, error?),
     remove_projection: (ThreadsClient, { thread_id: string, projection_id: string }) -> ({ projection_id: string }?, error?),
     retire_subjects: (ThreadsClient, { thread_id: string, subjects: { string } }) -> ({ thread_id: string, retired: integer }?, error?),

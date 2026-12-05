@@ -82,15 +82,6 @@ local function run(catalog_id: string, idempotency: types.Idempotency?, fingerpr
     local c, cerr = threads.open()
     if not c then return nil, cerr end
     local actor = M.actor_id()
-    local function save_receipt(marker: string, hashed: string, position: types.ReceiptPosition, at: string,
-        result: types.JsonObject?): (boolean?, error?)
-        local days, days_err = database.receipt_days()
-        if days_err or not days then return nil, days_err end
-        return database.with_tx("command key reservation", function(tx, dialect)
-            if result then return receipt_repo.noop(tx, catalog_id, marker, hashed, result, position, at, days, dialect) end
-            return receipt_repo.reserve(tx, catalog_id, marker, hashed, position, at, days, dialect)
-        end)
-    end
     local out, err = pipeline.run({
         client = c, actor = actor, deadline_ms = operating.command_deadline_ms, deadline = deadline, fingerprint = fingerprint,
             trace_context = trace_context, idempotency = idempotency,
@@ -108,11 +99,19 @@ local function run(catalog_id: string, idempotency: types.Idempotency?, fingerpr
             if err or not stored then return nil, nil, err end
             return stored.receipt, stored.first_seq, nil
         end,
-        reserve = function(marker: string, hashed: string, position: types.ReceiptPosition, at: string)
-            return save_receipt(marker, hashed, position, at, nil)
+        reserve = function(marker: string, hashed: string, at: string)
+            local days, days_err = database.receipt_days()
+            if days_err or not days then return nil, days_err end
+            return database.with_tx("command key reservation", function(tx)
+                return receipt_repo.reserve(tx, catalog_id, marker, hashed, at, days)
+            end)
         end,
         noop = function(marker: string, hashed: string, result: types.JsonObject, position: types.ReceiptPosition, at: string)
-            return save_receipt(marker, hashed, position, at, result)
+            local days, days_err = database.receipt_days()
+            if days_err or not days then return nil, days_err end
+            return database.with_tx("command no-op receipt", function(tx, dialect)
+                return receipt_repo.noop(tx, catalog_id, marker, hashed, result, position, at, days, dialect)
+            end)
         end,
         thread = { id = catalog_id, kind = consts.PROJECTION_KIND, source = consts.EXTERNAL_SOURCE },
         build = function(last_seq: integer, until_at: types.Deadline): (command_types.Attempt?, error?)

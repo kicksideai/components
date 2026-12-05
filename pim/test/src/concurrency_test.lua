@@ -40,11 +40,13 @@ local function apply_item(item: Map): { unknown }
     return { "apply", { items = { item } } }
 end
 
-local function across_append(h: fixture.Handle, first: { unknown }, second: { unknown }): ({ out: Map?, err: error? }, Map?, error?)
-    local topic = "pause_append:" .. h.id
+local function across_append(h: fixture.Handle, first: { unknown }, second: { unknown }, checking: string?): ({ out: Map?, err: error? }, Map?, error?)
+    local mode = checking and "pause_release_check" or "pause_append"
+    local address = checking or h.id
+    local topic = mode .. ":" .. address
     local paused = assert(process.listen(topic))
-    faults.track_appends(h.id)
-    faults.arm(h.id, "pause_append", nil, { pid = tostring(process.pid()), topic = topic })
+    faults.track_appends(h.id, nil, checking and "kickside.pim.events:product.changed" or nil)
+    faults.arm(address, mode, nil, { pid = tostring(process.pid()), topic = topic })
     local pending = assert(h.async(first[1] :: string, first[2]))
     local timeout = time.after("10s")
     local response = pending:response()
@@ -83,8 +85,10 @@ local function claim(h: fixture.Handle, first: { unknown }, second: { unknown },
     test.eq(faults.append_count(h.id), 2)
 end
 
-local function weigh(sku: string, version: integer, value: number): { unknown }
-    return apply_item({ product = { sku = sku }, expect_version = version, set = { { attr = "logistics.net_weight", value = value } } })
+local function weigh(sku: string, version: integer | string, value: number, key: string?): { unknown }
+    return { "apply", { items = { { product = { sku = sku }, expect_version = version,
+        set = { { attr = "logistics.net_weight", value = value } } } },
+        idempotency = key and { namespace = "race", key = key } or nil } }
 end
 
 local function concurrent_creates(h: fixture.Handle, calls: { { unknown } })
@@ -109,11 +113,15 @@ end
 
 local function define()
     test.describe("product append guards", function()
-        test.it("commits disjoint edits once each", function()
+        test.it("commits disjoint keyed edits once each", function()
             local h = fixture.catalog()
             fixture.boot(h)
-            local a, b = steps.version(h, "RDG-moss-40"), steps.version(h, "RDG-moss-41")
-            local paused, winner, err = across_append(h, weigh("RDG-moss-40", a, 2), weigh("RDG-moss-41", b, 3))
+            local family = steps.copy(fixture.DECLARATION.families[1]) :: types.FamilyDecl
+            family.checks = { { check = "app:weight_check", reads = { "logistics.net_weight" }, enforce = "write", config = { max = 10 } } }
+            assert(h.call("apply_schema", { declaration = { plugins = { { use = "app:seam_fixture" } }, families = { family } } }))
+            local first = assert(steps.get(h, "RDG-moss-40")).product
+            local a, b = first.version, steps.version(h, "RDG-moss-41")
+            local paused, winner, err = across_append(h, weigh(first.sku, a, 2, "first"), weigh("RDG-moss-41", b, 3, "second"), first.product_id)
             test.is_nil(err)
             test.is_nil(paused.err)
             test.eq(winner.outcomes[1].version, b + 1)
@@ -191,7 +199,7 @@ local function define()
             local function edit_during(status: string, publish: () -> ())
                 faults.track_appends(h.id, "p:" .. first.product_id)
                 local at_edit = faults.hold(h.id, "pause_append")
-                local editing = assert(h.async("apply", { items = { {
+                local editing = assert(h.async("apply", { idempotency = { namespace = "race", key = status }, items = { {
                     product = { id = first.product_id }, expect_version = version, status = status,
                 } } }))
                 local finish_edit = at_edit()
@@ -237,7 +245,7 @@ local function define()
             local h = fixture.catalog()
             fixture.boot(h)
             local product = assert(steps.get(h, "RDG-moss-40")).product
-            local paused, winner, err = across_append(h, weigh(product.sku, product.version, 2), weigh(product.sku, product.version, 3))
+            local paused, winner, err = across_append(h, weigh(product.sku, product.version, 2, "first"), weigh(product.sku, product.version, 3, "second"))
             test.is_nil(err)
             test.eq(winner.outcomes[1].version, product.version + 1)
             test.is_nil(paused.out)
@@ -350,6 +358,51 @@ local function define()
             claim(h, child("A88"), child("B88"), "created")
             test.not_nil(assert(steps.get(h, "B88")).product)
             test.is_nil(steps.get(h, "A88"))
+        end)
+
+        test.it("replays the original receipt for an identical keyed edit at append", function()
+            local h = fixture.catalog()
+            fixture.boot(h)
+            local sku = "RDG-moss-40"
+            local version = steps.version(h, sku)
+            local edit = weigh(sku, version, 2, "same")
+            local twin, winner, err = across_append(h, edit, edit)
+            test.is_nil(err)
+            test.is_nil(twin.err)
+            test.is_true(twin.out.replayed)
+            test.eq(twin.out.seq, winner.seq)
+            test.eq(twin.out.outcomes[1].version, version + 1)
+            test.eq(steps.version(h, sku), version + 1)
+            test.eq(faults.append_count(h.id), 2)
+        end)
+
+        test.it("refuses a different payload while a keyed edit is pending", function()
+            local h = fixture.catalog()
+            fixture.boot(h)
+            local a, b = steps.version(h, "RDG-moss-40"), steps.version(h, "RDG-moss-41")
+            local first, other, err = across_append(h, weigh("RDG-moss-40", a, 2, "same"), weigh("RDG-moss-41", b, 3, "same"))
+            test.is_nil(other)
+            test.eq(assert(err):kind(), errors.CONFLICT)
+            test.eq(err:details().code, "idempotency_conflict")
+            test.is_nil(first.err)
+            test.eq(first.out.outcomes[1].version, a + 1)
+            test.eq(steps.version(h, "RDG-moss-41"), b)
+            test.eq(faults.append_count(h.id), 1)
+        end)
+
+        test.it("holds a key to its payload after a refused append", function()
+            local h = fixture.catalog()
+            fixture.boot(h)
+            local sku = "RDG-moss-40"
+            local version = steps.version(h, sku)
+            local original = weigh(sku, version, 2, "refused")[2]
+            faults.arm(h.id, "conflict")
+            local out, err = h.call("apply", original)
+            contention({ out = out, err = err })
+            local changed, reuse_err = h.call("apply", weigh(sku, version, 3, "refused")[2])
+            test.is_nil(changed)
+            test.eq(assert(reuse_err):details().code, "idempotency_conflict")
+            test.eq(assert(h.call("apply", original)).outcomes[1].version, version + 1)
         end)
 
         test.it("applies an idempotent command once when its key races itself", function()

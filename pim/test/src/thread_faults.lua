@@ -71,9 +71,9 @@ function M.hold(id: string, mode: string, acknowledge: boolean?): () -> (() -> (
     end
 end
 
-function M.track_appends(id: string, subject: string?)
+function M.track_appends(id: string, subject: string?, event_type: string?)
     local cache = assert(store.get("app:thread_faults"))
-    assert(cache:set(id .. ":appends", { count = 0, subject = subject }, 60))
+    assert(cache:set(id .. ":appends", { count = 0, subject = subject, event_type = event_type }, 60))
     cache:release()
 end
 
@@ -88,7 +88,8 @@ function M.append(input)
     local first = input.events[1]
     local cache = assert(store.get("app:thread_faults"))
     local record = cache:get(input.thread_id .. ":appends")
-    if record and (not record.subject or (first and first.subject == record.subject)) then
+    if record and (not record.subject or (first and first.subject == record.subject))
+        and (not record.event_type or (first and first.type == record.event_type)) then
         record.count = record.count + 1
         assert(cache:set(input.thread_id .. ":appends", record, 60))
     end

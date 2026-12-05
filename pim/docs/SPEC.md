@@ -97,7 +97,7 @@ What Kickside supplies and PIM does not rebuild:
 |---|---|
 | History, ordering, write serialization | Catalog thread events, `seq`, thread-row lock, `expect.head` |
 | Product version | Subject `p:<product_id>`, `subject_version` |
-| Idempotent retries | PIM receipt store with head-checked catalog facts; event `external` identity |
+| Idempotent retries | PIM receipt store and Core event `external` identity |
 | Read models | Core projection (worker, cursor, catch-up) |
 | Background work, retries | Jobs (`slot`, `demand`, `enqueue_tx`, attempt policy) under `kickside.execution` identity |
 | Authorization | Component ACL READ / WRITE / ADMIN; security policies |
@@ -440,6 +440,8 @@ Idempotency: successful commands, including successful no-ops, record receipts
 in `kickside_pim_receipt`. Effectful commands carry the request hash and outcome
 on their first fact. A release that creates jobs carries them on its final fact,
 so the fold stores the job IDs in the receipt after all jobs are created.
+Eventful commands reserve only the scoped receipt key. A matching pending
+request may proceed to Core, which deduplicates its external event identities.
 The fold persists receipts atomically with projection coverage.
 Successful no-ops append no event: PIM records their result only in
 its receipt store, under the catalog lock with a recheck of the materialized
@@ -464,8 +466,9 @@ Dataflow can redeliver the item.
 
 Receipts expire after the catalog event-retention window (currently the catalog
 binding's 90 days); retention removes at most the shared bounded page budget. No-op responses retain an absent domain `seq` and report the
-covering `as_of`. Failed atomic commands create no receipt. Concurrent deliveries
-replay the winner before returning a Core identity conflict. The UI and plugins
+covering `as_of`. Validation failures before admission create no receipt. After admission an
+uncommitted request keeps its hash until retention removes the reservation.
+Concurrent deliveries replay the winning receipt. The UI and plugins
 send one frozen key and body for each command. Apply binds its key to the
 source, origin, reported provenance and approval item as well as the edits.
 
@@ -1591,20 +1594,19 @@ The snapshot regressions deterministically commit configuration and product
 changes at the read snapshot's return boundary and before schema plugin
 decoration. Both answers retain captured configuration, data and stamps.
 
-A keyed eventful command and an eventless successful command reserve the same
-receipt key under the catalog fold lock before committing either path. A pending
-reservation fixes the request hash for the replay window but is not a completed
-result: same-request retries may append; different requests conflict. The event
-fold completes that reservation atomically with its projection changes.
+Eventful and eventless commands share the same receipt key. Eventful admission
+uses the receipt primary key. Eventless admission checks the materialized
+position under the catalog lock. A pending reservation allows the same request
+to append and rejects a different request. The fold completes the receipt with
+its projection changes.
 Schema reference cleanup seeks `(catalog_id,attribute_id,product_id,ctx,path)`;
 generated-set cleanup seeks and orders `(col,value_key,product_id)`.
 
 ### Lifecycle and bounded work
 
-Receipt admission takes the catalog fold and teardown lock and requires a
-catalog row. Global expiry seeks reclaim receipts including absent catalogs.
-Their future eligibility contributes an indexed deadline seek. These bounded
-pages share the 500-row owner budget.
+Global expiry reclaims completed and pending receipts, including rows for
+absent catalogs. Their future eligibility contributes an indexed deadline seek.
+These bounded pages share the 500-row owner budget.
 
 Release publication comparison seeks `(catalog_id, product_id)`; removing a channel
 selects ordered products only from its currently published partial index, so each
