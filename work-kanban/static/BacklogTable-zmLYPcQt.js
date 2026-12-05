@@ -4,8 +4,8 @@ import f from "primevue/button";
 import b from "primevue/column";
 import A from "primevue/datatable";
 import D from "primevue/menu";
-import { w as L, l as v, y as T, J as j, m as B, g as M } from "./kanban-page-CuW6hryi.js";
-import { _ as O } from "./IssueStatus.vue_vue_type_script_setup_true_lang-DZZTxN0f.js";
+import { w as L, l as v, y as T, J as j, m as B, g as M } from "./kanban-page-BolByZ6_.js";
+import { _ as O } from "./IssueStatus.vue_vue_type_script_setup_true_lang-DGHjBxZ-.js";
 const R = ["aria-busy"], q = ["data-backlog-id"], F = ["aria-label", "title", "onClick"], J = { class: "kanban-backlog-key" }, G = {
   class: "kanban-backlog-summary",
   dir: "auto"
@@ -207,4 +207,3 @@ const R = ["aria-busy"], q = ["data-backlog-id"], F = ["aria-label", "title", "o
 export {
   oe as default
 };
-//# sourceMappingURL=BacklogTable-B5XD9qjC.js.map

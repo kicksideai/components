@@ -1,4 +1,4 @@
-import { W as n, l as e } from "./wc-runtime-DSnT_U8F.js";
+import { W as n, l as e } from "./wc-runtime-BpDdIfjm.js";
 import { define as o } from "@wippy-fe/proxy";
 const i = { props: { type: "object", properties: { route: { type: "string", default: "", description: "Shell path below /work-kanban, including a board ID, optional tab and optional issue ID." } } } }, t = {
   wippy: i
@@ -14,7 +14,7 @@ class a extends n {
     };
   }
   static get vueConfig() {
-    return e(() => import("./kanban-page-CuW6hryi.js").then((r) => r.L).then((r) => r.config), { surface: "page", loading: "Loading…", failed: "Could not load Kanban. Reload the page to try again.", timeout: 3e4 });
+    return e(() => import("./kanban-page-BolByZ6_.js").then((r) => r.L).then((r) => r.config), { surface: "page", loading: "Loading…", failed: "Could not load Kanban. Reload the page to try again.", timeout: 3e4 });
   }
 }
 async function x() {
@@ -24,4 +24,3 @@ o(import.meta.url, a);
 export {
   x as webComponent
 };
-//# sourceMappingURL=index.js.map
