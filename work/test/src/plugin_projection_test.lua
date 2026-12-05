@@ -1070,6 +1070,36 @@ end
 local function define_query_fence()
     test.describe("plugin projection query fence", function()
         test.after_each(operations.cleanup)
+        test.it("reads a member's own write in a saved view over a plugin scope", function()
+            local admin, member = scoped.admin(), scoped.member()
+            local h = scoped.board(admin)
+            assert(h.call("grant", { subject_id = member.id, mask = 3 }))
+            assert(h.call("apply_schema", { declaration = { plugins = { { use = PLUGIN } }, scopes = { "app:fold_scope" } } }))
+            ready(h, false)
+            local saved = assert(h.call("create_view", { board_id = h.id, view = { type = "list", scopes = {
+                { id = "app:fold_scope", where = { marker = { eq = "over_estimate" } } },
+            } } }))
+            assert(h.call("configure_plugin", { plugin = PLUGIN, config = { fail = true } }))
+            local edit = assert(member.call("apply", { ops = { { op = "create", type = "task",
+                values = { title = "Member estimate", estimate = 50 } } } }, h.id))
+            local outcome = edit.outcomes[1]
+            test.eq(outcome.status, "applied")
+            test.not_nil(edit.token)
+            ready(h, true)
+
+            local request = { view_id = saved.view_id, token = edit.token }
+            local page, err = member.call("run_view", request)
+            test.is_nil(page)
+            test.eq(assert(err):kind(), errors.UNAVAILABLE)
+            test.eq(err:details().code, "projection_pending")
+
+            assert(h.call("configure_plugin", { plugin = PLUGIN, config = {} }))
+            steps.plugins_settled(h)
+            local fresh = assert(member.call("run_view", request))
+            test.eq(#fresh.items, 1)
+            test.eq(fresh.items[1].id, outcome.item)
+            test.eq(fresh.items[1].values.title, "Member estimate")
+        end)
         test.it("rejects candidates when the addressed projection resets during the query", function()
             local admin, member = scoped.admin(), scoped.member()
             local h = scoped.board(admin)
