@@ -184,9 +184,8 @@ local function define()
 
     test.describe("sprint close output", function()
         test.it("declares the Work write token in the strict close result", function()
-            local owner = scoped.admin()
             for _, id in ipairs({ SPRINTS, "kickside.work.planning.traits:close" }) do
-                local entry = assert(owner.call("declaration", { id = id })).data
+                local entry = assert(registry.get(id)).data
                 local output = entry.methods and assert(find(entry.methods, "close", "name")).output_schemas[1].definition
                     or entry.meta.output_schema
                 test.not_nil(output:match('"token"%s*:%s*%b{}'), id)
@@ -586,6 +585,7 @@ local function define()
             } })
             assert(close, steps.detail(close_err))
             test.is_true(close.WorkCloseSprint.result.applied)
+            test.eq(type(close.WorkCloseSprint.result.token), "string")
         end)
 
         test.it("rolls unfinished issues forward atomically and replays the same close", function()
