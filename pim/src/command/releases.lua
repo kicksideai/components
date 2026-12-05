@@ -27,6 +27,11 @@ local M = {}
 
 local EV = consts.EVENTS
 
+-- A later lookup cannot refresh the guard for a release already planned.
+local function guard(subjects: types.SubjectVersions, subject: string, version: integer)
+    subjects[subject] = subjects[subject] or version
+end
+
 local function load(db: persist_types.Executor, catalog_id: string, ref: types.ProductRef?): (types.Product?, error?)
     if type(ref) ~= "table" then return nil, nil end
     local p: types.Product?
@@ -123,7 +128,7 @@ function M.release(db: persist_types.Executor, catalog: types.CatalogState, requ
         local expected = type(item.expect_version) == "number" and math.tointeger(item.expect_version) or nil
         local p, err = load(db, catalog.catalog_id, item.product)
         if err then return nil, err end
-        if p then subjects["p:" .. p.product_id] = p.version end
+        if p then guard(subjects, "p:" .. p.product_id, p.version) end
         local problem = channel_problem(compiled, item.channels)
         if problem then
             outcome = { outcome = "invalid", product_id = p and p.product_id or nil, findings = { problem } }
@@ -139,7 +144,7 @@ function M.release(db: persist_types.Executor, catalog: types.CatalogState, requ
             outcome = { outcome = "conflict", product_id = p.product_id, version = p.version,
                 findings = { { code = "version_conflict", message = "product changed" } } }
         elseif p.is_item ~= 1 then
-            subjects["model-release:" .. p.product_id] = p.model_release_version or 0
+            guard(subjects, "model-release:" .. p.product_id, p.model_release_version or 0)
             local model_key = p.product_id .. ":" .. p.version
             local job = models[model_key]
             if not job then
@@ -151,7 +156,7 @@ function M.release(db: persist_types.Executor, catalog: types.CatalogState, requ
                     if ierr or not identity then return nil, ierr :: error? end
                     local lineage, lineage_err = product_repo.lineage_versions(db, catalog.catalog_id, p)
                     if lineage_err or not lineage then return nil, lineage_err end
-                    for id, version in pairs(lineage) do subjects["p:" .. id] = version end
+                    for id, version in pairs(lineage) do guard(subjects, "p:" .. id, version) end
                     local request_id = uuid.v7() :: string
                     events[#events + 1] = { type = EV.MODEL_RELEASE_REQUESTED, subject = "model-release:" .. p.product_id,
                         body = { request_id = request_id, product_id = p.product_id, version = p.version, root = p.level == 0,
@@ -167,7 +172,7 @@ function M.release(db: persist_types.Executor, catalog: types.CatalogState, requ
         else
             local lineage, lerr = product_repo.lineage(db, catalog.catalog_id, p)
             if lerr or not lineage then return nil, lerr end
-            for _, product in pairs(lineage) do subjects["p:" .. product.product_id] = product.version end
+            for _, product in pairs(lineage) do guard(subjects, "p:" .. product.product_id, product.version) end
             if #((compiled.families[p.family] or {}).checks or {}) > 0 then subjects.plugins = catalog.plugins_version end
             local view_wide, check_err = evaluate.checks(compiled, p, lineage, checks.run, "release", deadline_ns)
             if check_err or not view_wide then return nil, check_err end
@@ -213,7 +218,7 @@ function M.release(db: persist_types.Executor, catalog: types.CatalogState, requ
                 else
                     local digest = tostring(hash.sha256(text))
                     local current = published[p.product_id]
-                    subjects["r:" .. p.product_id] = p.release_version or 0
+                    guard(subjects, "r:" .. p.product_id, p.release_version or 0)
                     if not current then
                         local publications, perr = release_repo.published(db, catalog.catalog_id, p.product_id)
                         if perr or not publications then return nil, perr end
@@ -261,14 +266,14 @@ function M.withdraw(db: persist_types.Executor, catalog: types.CatalogState, req
         local outcome: types.Outcome
         local p, err = load(db, catalog.catalog_id, item.product)
         if err then return nil, err end
-        if p then subjects["p:" .. p.product_id] = p.version end
+        if p then guard(subjects, "p:" .. p.product_id, p.version) end
         local problem = channel_problem(catalog.compiled, item.channels)
         if problem then
             outcome = { outcome = "invalid", product_id = p and p.product_id or nil, findings = { problem } }
         elseif not p then
             outcome = { outcome = "invalid", findings = { { message = "product not found" } } }
         else
-            subjects["r:" .. p.product_id] = p.release_version or 0
+            guard(subjects, "r:" .. p.product_id, p.release_version or 0)
             local rows = publications[p.product_id]
             if not rows then
                 local loaded, derr = release_repo.publications(db, catalog.catalog_id, p.product_id)

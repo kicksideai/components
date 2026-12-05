@@ -121,6 +121,34 @@ local function define()
             test.eq(faults.append_count(h.id), 2)
         end)
 
+        test.it("fences every release against the ancestor version it used", function()
+            local h = fixture.catalog()
+            local family = steps.copy(fixture.DECLARATION.families[1]) :: types.FamilyDecl
+            family.checks = { { check = "app:weight_check", reads = { "logistics.net_weight" }, cost = "release", config = { max = 2 } } }
+            assert(h.call("apply_schema", { declaration = { plugins = { { use = "app:seam_fixture" } }, families = { family } } }))
+            steps.rebuilt(h)
+            fixture.boot(h)
+            local first = assert(steps.get(h, "RDG-moss-40")).product
+            local next_version = steps.version(h, "RDG-moss-41")
+            local root = assert(steps.get(h, "RDG")).product
+            local at_check = faults.hold(first.product_id, "pause_release_check")
+            local releasing = assert(h.async("release", { items = {
+                { product = { id = first.product_id }, expect_version = first.version, channels = { "web" } },
+                { product = { sku = "RDG-moss-41" }, expect_version = next_version, channels = { "web" } },
+            } }))
+            local finish_check = at_check()
+            local edited = steps.set(h, "RDG", "core.name", "Revised hiking boot", { locale = "en" })
+            finish_check()
+            test.eq(edited.version, root.version + 1)
+            local done = releasing:response()
+            local selected = channel.select({ done:case_receive(), time.after("10s"):case_receive() })
+            test.eq(selected.channel, done)
+            local result, err = releasing:result()
+            contention({ out = result, err = err })
+            test.eq(err:details().subject, "p:" .. root.product_id)
+            test.eq(#assert(h.call("pull", { config = { channel = "web" } })).items, 0)
+        end)
+
         for _, count in ipairs({ 64, 65 }) do
             test.it("uses Core's expectation limit for " .. count .. " product edits", function()
                 local h = fixture.catalog({ bare = true })

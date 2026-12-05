@@ -721,7 +721,9 @@ entries:
     kind: function.lua
     source: file://weight_check.lua
     method: run
+    security: { policies: [app:thread_fault_store] }
     imports:
+      faults: app:thread_faults_lib
       types: kickside.pim:types
 
   - name: status_check
@@ -1255,7 +1257,7 @@ entries:
 
   - name: concurrency_test
     kind: function.lua
-    meta: { type: test, suite: kickside_pim, timeout: 600s, comment: "Races through the head check - one winner, no lost writes, exact counts." }
+    meta: { type: test, suite: kickside_pim, timeout: 600s, comment: "Exercises Core subject and head guards for concurrent catalog writes." }
     source: file://concurrency_test.lua
     method: run
     modules: [time, channel, process, funcs]

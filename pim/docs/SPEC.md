@@ -837,7 +837,8 @@ Steps:
    or moves a product, changes an indexed unique value or variation axis, submits
    a proposal, changes term hierarchy or retirement, reaps assets, changes schema
    based on live rows, or exceeds Core's 65-subject limit uses the covered thread
-   head. Publication edits also guard their product's release subject. A
+   head. Publication edits also guard their product's release subject. The
+   first read sets the expectation when multiple items share a dependency. A
    contested head or dependency returns HTTP 409 with retryable `catalog_contention`.
    Jobs and Automation sinks retry through their existing policies.
 7. Catch up to the appended `max_seq`; return outcomes with versions and seq.
