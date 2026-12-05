@@ -48,7 +48,7 @@ function M.batch(input: { board_id: string }): ({ done: boolean, inspected: inte
     return { done = not pending, inspected = inspected }, nil
 end
 
-function M.run(input: { board_id: string }): (boolean?, error?)
+function M.enroll(input: { board_id: string }): (boolean?, error?)
     local _, aerr = component.validate_access(input.board_id, component.ACCESS.ADMIN)
     if aerr then return nil, aerr end
     local job_id, err = database.with_tx(function(tx, dialect)
@@ -78,7 +78,7 @@ end
 
 local BOOT_PAGE = 20
 
-function M.reconcile(input: { job: { deadline: string? }?, payload: { sweep: string, after: string }? }): ({ done: boolean }?, error?)
+function M.run(input: { job: { deadline: string? }?, payload: { sweep: string, after: string }? }): ({ ok: boolean, record: { status: string } }?, error?)
     local payload = input.payload
     if not input.job or not payload then
         return nil, errors.new({ kind = errors.INVALID, message = "Plugin reconcile job is malformed.", details = { code = "plugin_job_invalid" } })
@@ -102,6 +102,6 @@ function M.reconcile(input: { job: { deadline: string? }?, payload: { sweep: str
         local _, next_err = enqueue(payload.sweep, after)
         if next_err then return nil, next_err end
     end
-    return { done = true }, nil
+    return { ok = true, record = { status = "completed" } }, nil
 end
 return M

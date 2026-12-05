@@ -115,7 +115,10 @@ local function run(input: types.ProcessInput, method: string, owner: string): (t
     input.payload.deadline = input.job.deadline
     local result, run_err = execution_identity.run_as(identity, "kickside.work.jobs:" .. method, input.payload,
         { deferred_owner = owner, execution_root = input.payload.board_id })
-    return result :: types.ProcessResult?, run_err :: error?
+    if run_err or not result then return nil, run_err :: error? end
+    local outcome = result :: types.ProcessResult
+    outcome.ok = true
+    return outcome, nil
 end
 
 function M.process(input: types.ProcessInput): (types.ProcessResult?, error?)
@@ -132,7 +135,7 @@ function M.process(input: types.ProcessInput): (types.ProcessResult?, error?)
         local completion, complete_err = jobs.complete_tx(tx, job.id,
             { token = job.lease_token, execution_seq = job.execution_seq }, { rearm = current_deadline(item, payload) })
         if complete_err then return nil, complete_err end
-        return { self_completed = true, completion = completion }, nil
+        return { ok = true, self_completed = true, completion = completion }, nil
     end)
 end
 function M.advance(input: types.ProcessInput): (types.ProcessResult?, error?) return run(input, "advance_batch", "kickside.work.jobs:advance") end

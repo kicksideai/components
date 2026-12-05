@@ -12,10 +12,10 @@ type RecomputeResult = { done: boolean }
 type RebalanceRequest = { board_id: string, deadline: string?, trace_context: domain.TraceContext? }
 type RebalanceResult = { done: boolean }
 
-type MigrationResult = { self_completed: boolean?, migrated: boolean?, completion: unknown }
+type MigrationResult = { ok: boolean, record: { status: string }?, self_completed: boolean?, migrated: boolean?, completion: unknown }
 
 type ProcessRequest = { board_id: string, item: string, state: string?, visit: integer?, timer: string?, attempt: integer?, scheduled_at: string?, deadline: string?, trace_context: domain.TraceContext? }
-type ProcessResult = { rearm: string?, record: { status: string }?, settle: boolean?, self_completed: boolean?, completion: unknown }
+type ProcessResult = { ok: boolean?, rearm: string?, record: { status: string }?, settle: boolean?, self_completed: boolean?, completion: unknown }
 type ProcessInput = { payload: ProcessRequest, job: SlotJob }
 type Blocked = { component_id: string, prefix: string, error: error }
 type SweepPolicy = { policy: domain.Policy, retention_batch: integer, cleanup_batch: integer }

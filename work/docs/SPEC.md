@@ -11,6 +11,10 @@ A UI module registers a `registry.entry` with `meta.type: kickside.work.ui.app`,
 
 `GET /work/packs` returns the caller-visible pack catalog and `data.can_create_board`. The flag requires both access to `POST /work/boards` and `work.board.create` on `kickside.work.binding:board`. The Work administration policy grants both. The flag describes the caller's root board creation capability. Pack readiness, selected version and creation inputs are checked by the create command. To create from a pack without sample items, pass its exact ID and version, `starter: false`, an idempotency key, and `declaration.key_prefix` if supplied. Replay the same request and key after an uncertain result.
 
+## Background workers
+
+Work jobs report successful runs to Core Jobs after their domain work commits. Retained slots use Core Jobs to park, rearm, or settle their leases.
+
 ## Plugin extensions
 
 Use the plugin guide for discovery, schema and field ownership, configuration and lifecycle, projections, and the consumer slot protocol. [Building a Work plugin](PLUGINS.md)

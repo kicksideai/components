@@ -2,6 +2,14 @@
 version: '1.0'
 namespace: app
 entries:
+- name: job_workers_test
+  kind: function.lua
+  meta: {type: test, suite: kickside_work}
+  source: file://../unit/job_workers_test.lua
+  method: run
+  modules: [funcs, registry, uuid]
+  imports:
+    test: wippy.test:test
 - name: board_startup_test
   kind: function.lua
   meta:
