@@ -16,6 +16,18 @@ local function define()
             return out :: Map?, err
         end
 
+        local function apply_structural(h: fixture.Handle, declaration: Map): Map
+            local out, err = apply(h, declaration)
+            if err then
+                test.eq(err:kind(), errors.CONFLICT)
+                test.eq(err:details().code, "catalog_contention")
+                test.is_true(err:retryable())
+                steps.rebuilt(h)
+                return assert(apply(h, declaration))
+            end
+            return assert(out)
+        end
+
         local function refused_kind(h: fixture.Handle, declaration: Map, kind: string, label: string)
             local _, err = apply(h, declaration)
             test.not_nil(err, label)
@@ -298,7 +310,9 @@ local function define()
             local h = booted()
             local additive = assert(apply(h, { policy = { trash_days = 9 }, aspects = { { namespace = "core", attributes = { { code = "extra", type = TEXT } } } } }))
             test.eq(additive.class, "additive")
-            local semantic = assert(apply(h, { policy = { trash_days = 10 }, aspects = { { namespace = "core", attributes = { { code = "care", type = TEXT, default = "Clean with a damp cloth.", index = "key" } } } } }))
+            local semantic = apply_structural(h, { policy = { trash_days = 10 }, aspects = { { namespace = "core", attributes = {
+                { code = "care", type = TEXT, default = "Clean with a damp cloth.", index = "key" },
+            } } } })
             test.eq(semantic.class, "semantic")
             steps.rebuilt(h)
         end)
@@ -345,16 +359,8 @@ local function define()
             test.is_false(err:retryable())
             local fresh = assert(apply(h, { aspects = { { namespace = "core", attributes = { { code = "tags", type = TEXT, cardinality = "set" } } } } }))
             test.eq(fresh.class, "additive")
-            local declaration = { aspects = { { namespace = "core", attributes = { { code = "tags", type = TEXT } } } } }
-            local changed, contention = apply(h, declaration)
-            if contention then
-                test.eq(contention:kind(), errors.CONFLICT)
-                test.eq(contention:details().code, "catalog_contention")
-                test.is_true(contention:retryable())
-                steps.rebuilt(h)
-                changed = assert(apply(h, declaration))
-            end
-            test.eq(assert(changed).class, "additive")
+            local changed = apply_structural(h, { aspects = { { namespace = "core", attributes = { { code = "tags", type = TEXT } } } } })
+            test.eq(changed.class, "additive")
         end)
 
         test.it("answers not found for a generation that never existed", function()
