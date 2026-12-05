@@ -174,12 +174,10 @@ local function media_cases()
             local owner = scoped.member()
             local h = catalog(owner)
             local asset = attach(h, upload(owner, "race.png", "image/png", PNG))
-            outcome(create(h, "SEED-ASSET", { media_value(asset) }), "created")
             outcome(create(h, "ATTACH-ASSET"), "created")
-            outcome(edit(h, "SEED-ASSET", { unset = { { attr = "item.packages" } } }), "updated")
             local version = steps.version(h, "ATTACH-ASSET")
             local patch = { items = { { product = { sku = "ATTACH-ASSET" }, expect_version = version, set = { media_value(asset) } } } }
-            local now = time.now():unix()
+            local now = time.now():unix() + 16 * 60
             if reap_first then
                 local wait = faults.hold(h.id, "pause_append")
                 local executor = funcs.new():with_actor(owner.actor):with_scope(owner.scope)

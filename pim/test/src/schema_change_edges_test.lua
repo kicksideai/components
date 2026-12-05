@@ -298,6 +298,7 @@ local function define()
             local h = booted()
             local additive = assert(apply(h, { policy = { trash_days = 9 }, aspects = { { namespace = "core", attributes = { { code = "extra", type = TEXT } } } } }))
             test.eq(additive.class, "additive")
+            if steps.query(h, { limit = 1 }).rebuilding then steps.rebuilt(h) end
             local semantic = assert(apply(h, { policy = { trash_days = 10 }, aspects = { { namespace = "core", attributes = { { code = "care", type = TEXT, default = "Clean with a damp cloth.", index = "key" } } } } }))
             test.eq(semantic.class, "semantic")
             steps.rebuilt(h)

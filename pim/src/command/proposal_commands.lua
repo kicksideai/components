@@ -94,6 +94,7 @@ function M.decide(catalog_id: string, request: types.DecideRequest): (types.Deci
     local id = request.proposal_id
     local days: integer?
     local attempted: types.ApplyResult?
+    local settling = false
     local out, err = writer.run(catalog_id, nil, nil, request.trace_context,
         function(db: persist_types.Executor, catalog: types.CatalogState, _head: integer, settings: types.Policy, deadline_ns: integer): (types.Plan?, error?)
             days = policy.effective(settings, catalog.compiled.policy).proposal_days
@@ -121,7 +122,8 @@ function M.decide(catalog_id: string, request: types.DecideRequest): (types.Deci
         end)
     if err then
         local details = err:details() or {}
-        if details.reason ~= "head_mismatch" and details.reason ~= "version_mismatch" then return nil, err end
+        if details.code == "schema_generation_conflict"
+            or (details.reason ~= "head_mismatch" and details.reason ~= "version_mismatch") then return nil, err end
         local conflict = err
         -- A competing decision wins. Read it after covering its append.
         out, err = writer.run(catalog_id, nil, nil, request.trace_context,
@@ -158,10 +160,11 @@ function M.decide(catalog_id: string, request: types.DecideRequest): (types.Deci
                 if not stale then return nil, conflict end
                 local result: types.DecideResult = { proposal_id = id, status = "conflict",
                     result = { outcomes = outcomes, applied = false } }
+                settling = true
                 return decision(proposal, version, action, result, subjects, {}), nil
             end)
     end
-    if err and (err:details() or {}).subject == "proposal:" .. id then
+    if settling and err and (err:details() or {}).subject == "proposal:" .. id then
         local conflict = err
         out, err = writer.run(catalog_id, nil, nil, nil,
             function(db: persist_types.Executor, catalog: types.CatalogState, _head: integer, settings: types.Policy): (types.Plan?, error?)

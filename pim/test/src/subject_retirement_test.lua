@@ -33,7 +33,7 @@ end
 
 local function define()
     test.describe("permanent product subject retirement", function()
-        test.it("retires bounded product and release pages and preserves live and the catalog term revision", function()
+        test.it("retires bounded product and release pages and preserves live subjects and the catalog term revision", function()
             local h = fixture.catalog()
             assert(h.call("apply_schema", { declaration = {
                 policy = { trash_days = 1, tombstone_days = 1 },
