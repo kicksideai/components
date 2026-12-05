@@ -10,12 +10,10 @@ Install the pack on a board from Work Admin or pass
 `task` item type with the fields `title`, `claimant` and `claim_expires_at`
 and the `agent_queue` process:
 
-| Transition | From | To | Effect |
-| --- | --- | --- | --- |
-| `claim` | `queued` | `claimed` | Requires `claimant` and `claim_expires_at`. |
-| `renew` | `claimed` | `claimed` | Sets a later expiry. |
-| `release` | `claimed` | `queued` | Clears the claim. |
-| `complete` | `claimed` | `done` | Clears the claim. |
+- `claim` moves a task from `queued` to `claimed` and requires `claimant` and `claim_expires_at`.
+- `renew` keeps the task `claimed` and sets a later expiry.
+- `release` moves a task from `claimed` to `queued` and clears the claim.
+- `complete` moves a task from `claimed` to `done` and clears the claim.
 
 Claims are fenced by the item version: a transition that carries a stale
 version is refused. A timer on `claim_expires_at` releases an expired claim

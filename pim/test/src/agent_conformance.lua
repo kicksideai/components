@@ -107,7 +107,7 @@ local function declarations(method: string, schema: Map)
 end
 
 function M.check(inventory_states: Map?)
-    local member, tools = scoped.member(), scoped.member(true)
+    local member, tools, admin = scoped.member(), scoped.member(true), scoped.admin(true)
     local declared: { [string]: boolean } = {}
     for _, trait in ipairs(assert(registry.find({ ["meta.type"] = "agent.trait" }))) do
         if tostring(trait.id):match("^kickside%.pim%.") then
@@ -204,6 +204,22 @@ function M.check(inventory_states: Map?)
             end
         end
     end
+    local admin_policy = assert(registry.get("kickside.pim.security:admin_tool_access"))
+    local admin_tools: { [string]: boolean } = {}
+    local admin_trait = assert(registry.get("kickside.pim.traits:pim_admin"))
+    local working_trait = assert(registry.get("kickside.pim.traits:pim_trait"))
+    local working_tools: { [string]: boolean } = {}
+    for _, id in ipairs(working_trait.data.tools) do working_tools[id] = true end
+    for _, id in ipairs(admin_trait.data.tools) do
+        if not working_tools[id] then admin_tools[id] = true end
+    end
+    admin_tools["kickside.pim.traits:pim_admin"] = true
+    local actual_admin: Map = {}
+    for _, id in ipairs(admin_policy.data.policy.resources) do
+        test.is_nil(actual_admin[id], id .. " appears once in the administration policy")
+        actual_admin[id] = true
+    end
+    equal(admin_tools, actual_admin, "exact administration tools and trait policy")
     for contract_id, ids in pairs(by_contract) do
         local policy = assert(registry.get(contracts[contract_id].policy))
         local resources: Map = {}
@@ -212,9 +228,11 @@ function M.check(inventory_states: Map?)
             resources[id] = true
         end
         local expected: Map = {}
-        for id in pairs(ids) do expected[id] = true end
+        for id in pairs(ids) do
+            if not admin_tools[id] then expected[id] = true end
+        end
         if contract_id == "kickside.pim:catalog" then
-            for _, name in ipairs({ "pim_readonly", "pim_trait", "pim_admin" }) do
+            for _, name in ipairs({ "pim_readonly", "pim_trait" }) do
                 expected["kickside.pim.traits:" .. name] = true
             end
             expected["kickside.pim.binding:trait_build"] = true
@@ -222,11 +240,13 @@ function M.check(inventory_states: Map?)
         end
         equal(expected, resources, contract_id .. " exact tool and trait policy")
         if contract_id == "kickside.pim:catalog" then
+            for id in pairs(admin_tools) do expected[id] = true end
             for id in pairs(expected) do
                 for _, action in ipairs({ "registry.get", "registry.find", "funcs.call" }) do
-                    local discoverable = action ~= "funcs.call" and id:match("^kickside%.pim%.traits:")
+                    local discoverable = not admin_tools[id] and action ~= "funcs.call" and id:match("^kickside%.pim%.traits:")
                     test.eq(member.scope:evaluate(member.actor, action, id), discoverable and "allow" or "undefined", id)
-                    test.eq(tools.scope:evaluate(tools.actor, action, id), "allow", id)
+                    test.eq(tools.scope:evaluate(tools.actor, action, id), admin_tools[id] and "undefined" or "allow", id)
+                    test.eq(admin.scope:evaluate(admin.actor, action, id), "allow", id)
                 end
             end
         end

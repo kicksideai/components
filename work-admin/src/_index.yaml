@@ -71,26 +71,26 @@ entries:
     description: Open Work administration to create a board or select an existing one.
       The component uses the signed-in user. Board administrators
       review item, workflow, visibility and plugin changes before applying a draft.
-  props:
-    type: object
-    properties:
-      route:
-        type: string
-        default: ''
-        description: System location relative to this tab, with a board ID, section and optional row.
-  events:
-    navigate:
+    props:
       type: object
       properties:
         route:
           type: string
-      required: [route]
-    dirty-change:
-      type: object
-      properties:
-        dirty:
-          type: boolean
-      required: [dirty]
+          default: ''
+          description: System location relative to this tab, with a board ID, section and optional row.
+    events:
+      navigate:
+        type: object
+        properties:
+          route:
+            type: string
+        required: [route]
+      dirty-change:
+        type: object
+        properties:
+          dirty:
+            type: boolean
+        required: [dirty]
 - name: settings_tab
   kind: registry.entry
   meta:
@@ -117,42 +117,42 @@ entries:
     description: Manage a board’s identity, items, workflow, access and plugins.
       Use Review changes to check and apply a draft. Embedded mode fits inside the
       Work Administration detail pane.
-  props:
-    type: object
-    properties:
-      board-id:
-        type: string
-        default: ''
-        description: Board whose settings the signed-in administrator edits.
-      route:
-        type: string
-        description: Section and optional expanded row in System.
-      embedded:
-        type: boolean
-        default: false
-        description: Renders a detail header inside an existing System surface.
-      focus-back:
-        type: boolean
-        default: false
-        description: Focus the first rail action when opening settings from the picker.
-  events:
-    navigate:
+    props:
       type: object
       properties:
+        board-id:
+          type: string
+          default: ''
+          description: Board whose settings the signed-in administrator edits.
         route:
           type: string
-      required:
-      - route
-    back-to-boards:
-      type: object
-      description: Returns the embedded board settings to the Work administration picker.
-    dirty-change:
-      type: object
-      properties:
-        dirty:
+          description: Section and optional expanded row in System.
+        embedded:
           type: boolean
-      required:
-      - dirty
+          default: false
+          description: Renders a detail header inside an existing System surface.
+        focus-back:
+          type: boolean
+          default: false
+          description: Focus the first rail action when opening settings from the picker.
+    events:
+      navigate:
+        type: object
+        properties:
+          route:
+            type: string
+        required:
+        - route
+      back-to-boards:
+        type: object
+        description: Returns the embedded board settings to the Work administration picker.
+      dirty-change:
+        type: object
+        properties:
+          dirty:
+            type: boolean
+        required:
+        - dirty
 - name: defaults_block
   kind: registry.entry
   meta:

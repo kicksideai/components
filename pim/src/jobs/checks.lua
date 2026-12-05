@@ -137,7 +137,7 @@ function M.run(input: jobs_types.CatalogJobInput): (jobs_types.ChecksRunResult?,
     local identity, identity_err = budget.identity(catalog_id)
     if identity_err then return nil, identity_err end
     return budget.run(job, deadline, operating, identity, BATCH, OWNER,
-        { catalog_id = catalog_id, deadline = job.deadline }, { checked = true })
+        { catalog_id = catalog_id, deadline = job.deadline }, { ok = true, record = { status = "completed" }, checked = true })
 end
 
 return M

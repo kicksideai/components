@@ -376,3 +376,104 @@ entries:
     value: app:processes
   - name: wippy.session:checkpoint_function_id
     value: wippy.session.funcs:checkpoint
+
+- name: admin_test
+  kind: function.lua
+  meta: { type: test, suite: kickside_pim_admin, timeout: 300s }
+  source: file://admin_test.lua
+  method: run
+  modules: [funcs, json, uuid, registry, fs, http_client, contract]
+  imports:
+    test: wippy.test:test
+    gateway: app:gateway_url
+    session: app:session
+    settings_fixture: app:settings_fixture
+
+- name: settings_faults
+  kind: store.memory
+
+- name: settings_fault_access
+  kind: security.policy
+  policy:
+    resources: [app:settings_faults]
+    actions: [store.get, store.key.get, store.key.delete]
+    effect: allow
+
+- name: settings_fixture
+  kind: library.lua
+  source: file://settings_fixture.lua
+  modules: [contract, security, store]
+
+- name: fixture_get_namespace
+  kind: function.lua
+  source: file://settings_fixture.lua
+  method: get_namespace
+  modules: [contract, security, store]
+  security: { policies: [app:settings_fault_access] }
+
+- name: fixture_settings
+  kind: contract.binding
+  contracts:
+    - contract: kickside.settings:settings
+      default: true
+      methods:
+        get: kickside.settings:get
+        set: kickside.settings:set
+        unset: kickside.settings:unset
+        list: kickside.settings:list
+        get_namespace: app:fixture_get_namespace
+
+- name: fixture_audit_days
+  kind: registry.entry
+  meta: { type: "kickside.settings:definition", comment: Audit days visible to Settings administrators. }
+  namespace: app.pim_admin_fixture
+  key: audit_days
+  value_type: int
+  default: 365
+  read_access: admin
+  scope: global
+
+- name: gateway
+  kind: http.service
+  addr: 127.0.0.1:0
+  lifecycle:
+    auto_start: true
+- name: gateway_url
+  kind: library.lua
+  modules: [system]
+  source: |
+    local system = require("system")
+
+    local function url(path: string): string
+        local gateway = assert(system.supervisor.state("app:gateway"))
+        local details = assert(gateway.details, "Test gateway did not report a listener")
+        local address = assert(details:match("^service listening on (127%.0%.0%.1:[1-9]%d*)$"), details)
+        return "http://" .. address .. path
+    end
+
+    return { url = url }
+- name: gateway_test
+  kind: function.lua
+  meta: { type: test, suite: harness_http }
+  method: run
+  modules: [http_client, registry]
+  imports:
+    gateway: app:gateway_url
+    test: wippy.test:test
+  source: |
+    local gateway = require("gateway")
+    local http_client = require("http_client")
+    local registry = require("registry")
+    local test = require("test")
+
+    local function define()
+        test.describe("Harness HTTP gateway", function()
+            test.it("serves HTTP on a runtime-assigned loopback port", function()
+                test.eq(assert(registry.get("app:gateway")).data.addr, "127.0.0.1:0")
+                local response, err = http_client.request("GET", gateway.url("/"))
+                assert(response, tostring(err))
+            end)
+        end)
+    end
+
+    return { run = test.run_cases(define) }

@@ -24,6 +24,12 @@ function M.member(id: string, tools: boolean?): security.Actor
     return persist(id, { M.PLATFORM_MEMBERS })
 end
 
+function M.admin(id: string, tools: boolean?): security.Actor
+    local groups = { M.PLATFORM_MEMBERS, "app.security:admin" }
+    if tools then groups[#groups + 1] = "app.security:pim_tools" end
+    return persist(id, groups)
+end
+
 -- outsider persists a signed-in user with only the application baseline.
 function M.outsider(id: string): security.Actor
     return persist(id, {})

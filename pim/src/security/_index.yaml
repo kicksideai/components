@@ -94,7 +94,6 @@ entries:
         - kickside.pim.blocks:wait_for_product
         - kickside.pim.traits:pim_readonly
         - kickside.pim.traits:pim_trait
-        - kickside.pim.traits:pim_admin
         - kickside.pim.traits:list_catalogs
         - kickside.pim.traits:get_schema
         - kickside.pim.traits:schema_options
@@ -117,13 +116,6 @@ entries:
         - kickside.pim.traits:decide
         - kickside.pim.traits:release
         - kickside.pim.traits:withdraw
-        - kickside.pim.traits:create_catalog
-        - kickside.pim.traits:update
-        - kickside.pim.traits:plan_schema
-        - kickside.pim.traits:apply_schema
-        - kickside.pim.traits:configure_plugin
-        - kickside.pim.traits:policy_defaults
-        - kickside.pim.traits:rebuild
       actions:
         - registry.get
         - registry.find
@@ -137,17 +129,11 @@ entries:
       resources:
         - kickside.pim:catalog
         - kickside.pim.binding:catalog_service
-        - create
         - list
         - get_catalog
         - get_schema
-        - policy_defaults
-        - update
-        - configure_plugin
         - plugin_feed
         - plugin_context
-        - plan_schema
-        - apply_schema
         - get
         - query
         - list_history
@@ -158,7 +144,6 @@ entries:
         - list_proposals
         - release
         - withdraw
-        - rebuild
         - list_links
         - explain
         - list_changes
@@ -239,12 +224,7 @@ entries:
       resources:
         - kickside.pim.api:list.endpoint
         - kickside.pim.api:get_catalog.endpoint
-        - kickside.pim.api:create.endpoint
-        - kickside.pim.api:update.endpoint
         - kickside.pim.api:get_schema.endpoint
-        - kickside.pim.api:plan_schema.endpoint
-        - kickside.pim.api:configure_plugin.endpoint
-        - kickside.pim.api:apply_schema.endpoint
         - kickside.pim.api:get.endpoint
         - kickside.pim.api:query.endpoint
         - kickside.pim.api:list_history.endpoint
@@ -254,7 +234,6 @@ entries:
         - kickside.pim.api:list_proposals.endpoint
         - kickside.pim.api:release.endpoint
         - kickside.pim.api:withdraw.endpoint
-        - kickside.pim.api:rebuild.endpoint
         - kickside.pim.api:list_links.endpoint
         - kickside.pim.api:explain.endpoint
         - kickside.pim.api:list_changes.endpoint
@@ -265,6 +244,28 @@ entries:
         - kickside.pim.api:list_terms.endpoint
         - kickside.pim.api:schema_options.endpoint
       actions: access
+      effect: allow
+
+  - name: module_management
+    kind: security.policy
+    meta:
+      title: PIM catalog administration
+      surface: kickside.pim
+      intent: module_management
+      includes: [kickside.pim.security:admin_runtime]
+    groups: []
+    policy:
+      resources: [kickside.pim.api:create.endpoint, kickside.pim.api:update.endpoint, kickside.pim.api:plan_schema.endpoint, kickside.pim.api:apply_schema.endpoint, kickside.pim.api:configure_plugin.endpoint, kickside.pim.api:rebuild.endpoint]
+      actions: access
+      effect: allow
+
+  - name: admin_runtime
+    kind: security.policy
+    meta: {private: true}
+    groups: []
+    policy:
+      resources: [create, update, plan_schema, apply_schema, configure_plugin, policy_defaults, rebuild]
+      actions: contract.call
       effect: allow
 
   # kickside.pim.security:user_security_scope
@@ -449,7 +450,6 @@ entries:
       resources:
       - kickside.pim.traits:pim_readonly
       - kickside.pim.traits:pim_trait
-      - kickside.pim.traits:pim_admin
       - kickside.pim.binding:trait_build
       - kickside.pim.binding:trait_build_reads
       - kickside.pim.traits:list_catalogs
@@ -474,13 +474,23 @@ entries:
       - kickside.pim.traits:decide
       - kickside.pim.traits:release
       - kickside.pim.traits:withdraw
-      - kickside.pim.traits:create_catalog
-      - kickside.pim.traits:update
-      - kickside.pim.traits:plan_schema
-      - kickside.pim.traits:apply_schema
-      - kickside.pim.traits:configure_plugin
-      - kickside.pim.traits:policy_defaults
-      - kickside.pim.traits:rebuild
+      actions: [registry.get, registry.find, funcs.call]
+      effect: allow
+
+  - name: admin_tool_access
+    kind: security.policy
+    meta: {title: PIM administration tools, surface: kickside.pim, intent: tool_access}
+    groups: []
+    policy:
+      resources:
+        - kickside.pim.traits:pim_admin
+        - kickside.pim.traits:create_catalog
+        - kickside.pim.traits:update
+        - kickside.pim.traits:plan_schema
+        - kickside.pim.traits:apply_schema
+        - kickside.pim.traits:configure_plugin
+        - kickside.pim.traits:policy_defaults
+        - kickside.pim.traits:rebuild
       actions: [registry.get, registry.find, funcs.call]
       effect: allow
 

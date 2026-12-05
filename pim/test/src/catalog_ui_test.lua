@@ -57,7 +57,7 @@ local function define()
         end)
 
         test.it("validates a binding before creation and during admin changes", function()
-            local owner, writer, admin = scoped.member(), scoped.member(), scoped.member()
+            local owner, writer, admin = scoped.admin(), scoped.member(), scoped.admin()
             for _, id in ipairs({ "app:missing_catalog_ui", PACK, "app:catalog_invalid_ui", "invalid" }) do
                 local _, err = owner.call("create", { idempotency_key = "validated", ui_app = id })
                 test.not_nil(err)

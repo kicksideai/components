@@ -9,8 +9,6 @@ import hostImportMap from './web-host.import-map.snapshot.json'
 
 const moduleRoot = fileURLToPath(new URL('.', import.meta.url))
 
-const shellProvided = Object.keys(hostImportMap.imports)
-
 export default defineConfig({
   plugins: [vue({ template: { compilerOptions: { isCustomElement: (t) => t.startsWith('wc-') || t.startsWith('kickside-') } } }), wippyComponentPlugin({ required: true, lazyEntries: ['admin', 'settings'] })],
   // Lib builds don't auto-replace process.env; provide it so deps that read
@@ -22,12 +20,12 @@ export default defineConfig({
   build: {
     target: 'esnext',
     lib: {
-      entry: { admin: resolve(moduleRoot, 'src/admin.ts'), settings: resolve(moduleRoot, 'src/settings.ts') },
+      entry: { admin: resolve(moduleRoot, 'src/admin/index.ts'), settings: resolve(moduleRoot, 'src/settings/index.ts') },
       name: 'KicksidePimAdmin',
       formats: ['es'],
     },
     rollupOptions: {
-      external: [...shellProvided, /^primevue\//, /^@primevue\//, /^@primeuix\//],
+      external: Object.keys(hostImportMap.imports),
       output: {
         manualChunks: wcRuntimeChunk,
         entryFileNames: '[name].js',
@@ -36,6 +34,6 @@ export default defineConfig({
       },
       preserveEntrySignatures: 'strict',
     },
-    sourcemap: false,
+    sourcemap: true,
   },
 })

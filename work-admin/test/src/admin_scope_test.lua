@@ -9,7 +9,7 @@ local registry = require("registry")
 local function cases()
     test.describe("host Work Admin scope composition", function()
         test.it("binds helper endpoints, function calls and discovery to the host-selected group", function()
-            local owner, member = session.admin(), session.member()
+            local owner, member, outsider = session.admin(), session.member(), session.outsider()
             local expected = assert(registry.get("app:admin_scope_expectation")).data.members_have_access
             local created = owner.post("/work/boards", {
                 title = "Host-scoped board", declaration = fixture.declaration(), idempotency_key = uuid.v4(),
@@ -32,6 +32,7 @@ local function cases()
                 }) do
                     test.is_true(owner.allows(grant[1], grant[2]), grant[2])
                     test.eq(member.allows(grant[1], grant[2]), expected, grant[2])
+                    test.is_false(outsider.allows(grant[1], grant[2]), grant[2])
                 end
                 test.is_false(member.allows("funcs.call", endpoint))
             end
@@ -48,6 +49,8 @@ local function cases()
             test.eq(principals[3].label, missing)
             test.eq(member.get(base .. "/options").status, expected and 200 or 403)
             test.eq(member.post(base .. "/principal_labels", request).status, expected and 200 or 403)
+            test.eq(outsider.get(base .. "/options").status, 403)
+            test.eq(outsider.post(base .. "/principal_labels", request).status, 403)
         end)
     end)
 end

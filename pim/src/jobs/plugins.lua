@@ -20,7 +20,7 @@ local PLUGINS = "kickside.pim.jobs:plugins"
 local BATCH = "kickside.pim.jobs:plugins_batch"
 local PAGE_SIZE = 20
 
-function M.run(input: types.JobInput<jobs_types.CatalogInput>): (types.SelfCompleted | types.JobBatchResult | nil, error?)
+function M.run(input: types.JobInput<jobs_types.CatalogInput>): (types.SelfCompleted | jobs_types.PluginCompleted | nil, error?)
     local job, payload = input.job, input.payload
     if not job or not payload then return nil, errors.new({ kind = errors.INVALID, message = "plugin job is malformed", details = { code = "plugin_job_invalid" } }) end
     local deadline, derr = budget.deadline(job.deadline)
@@ -31,7 +31,7 @@ function M.run(input: types.JobInput<jobs_types.CatalogInput>): (types.SelfCompl
         return defaults.catalog_policy(ex, payload.catalog_id)
     end)
     if oerr or not operating then return nil,oerr end
-    return budget.run(job, deadline, operating, identity, BATCH, PLUGINS, payload, { done = true })
+    return budget.run(job, deadline, operating, identity, BATCH, PLUGINS, payload, { ok = true, record = { status = "completed" }, done = true })
 end
 
 function M.batch(input: jobs_types.CatalogInput): (types.JobBatchResult?, error?)
@@ -61,7 +61,7 @@ function M.boot(): (table?, error?)
     return enqueue_reconcile(sweep, "")
 end
 
-function M.reconcile(input: types.JobInput<jobs_types.SweepInput>): (types.JobBatchResult?, error?)
+function M.reconcile(input: types.JobInput<jobs_types.SweepInput>): (jobs_types.PluginCompleted?, error?)
     local job, payload = input.job, input.payload
     if not job or not payload then return nil, errors.new({ kind = errors.INVALID,
         message = "plugin reconcile job is malformed", details = { code = "plugin_job_invalid" } }) end
@@ -91,7 +91,7 @@ function M.reconcile(input: types.JobInput<jobs_types.SweepInput>): (types.JobBa
         local _, err = enqueue_reconcile(payload.sweep, after)
         if err then return nil, err end
     end
-    return { done = true }, nil
+    return { ok = true, record = { status = "completed" }, done = true }, nil
 end
 
 return M

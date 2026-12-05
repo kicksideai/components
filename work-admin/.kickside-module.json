@@ -1,0 +1,13 @@
+{
+  "templateVersion": 1,
+  "initialized": true,
+  "identity": {
+    "organization": "kickside",
+    "module": "work-admin",
+    "namespace": "kickside.work.admin",
+    "tag": "kickside-work-admin",
+    "route": "work-admin",
+    "title": "Work Admin",
+    "githubOwner": "kicksideai"
+  }
+}

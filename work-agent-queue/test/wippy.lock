@@ -3,23 +3,23 @@ directories:
     src: ./src
 modules:
     - name: kickside/automation
-      version: 0.2.44
-      hash: 79f31e0f0a8d7b672aecca8cf9adef7eb094fe29cd0ed7a7badf526e6bedd8a9
+      version: 0.2.48
+      hash: 958ab182f725807c8d31e2e73be79344a251ac77d9f55c7b7fe5ed12ca5316c4
     - name: kickside/blocks
-      version: 0.1.44
-      hash: 1b129211e35a658ccd1ef6c94e33cfe2a01a0137543284a0f4ecdf2142dcb3e5
+      version: 0.1.46
+      hash: 37a4d0df7949c781cd825533e0177f9b751157a3fb64ac1ec246b453edaa1003
     - name: kickside/component
-      version: 0.3.31
-      hash: 5838462f523090c924a7ac97506f5c92c3a5841edc30868e9d11c29b6b9fdc53
+      version: 0.3.36
+      hash: 7ba32d6cc4d10a071d019be97dfe7e98eed42aa54b2014f49c9be113600c2241
     - name: kickside/contract
       version: 0.3.13
       hash: a13d0a4d5f949d6d75aeaaf2fa9d14b25fb95acdaca31d03df56ff193ed4ac57
     - name: kickside/core
-      version: 0.3.57
-      hash: 2f5ea757a93b41eb1598ee1e0b2b40fd1fadf7f32f7145da5408ec6eb72d50bc
+      version: 0.3.59
+      hash: 20bcc1ed62872410cc1474fc7dab8e1bc24e3647764bb1ca685f77fe74f68c9c
     - name: kickside/execution
-      version: 0.2.8
-      hash: 7ffa847541cce7d03424bad43828fb08e9b077b6a08b3fe857cd0a22fa589e97
+      version: 0.2.10
+      hash: 7d326f660768fc2a41401c7dee258c32fa7c0dbf4d4c468fb24b86057db62c02
     - name: kickside/jobs
       version: 0.1.104
       hash: a9ee53cbad7f5d80ad19730054a7f000878b1bf0bd30b2a61c6e17509af7cc84
@@ -27,39 +27,39 @@ modules:
       version: 0.1.1
       hash: 6f0fa3625683510a1565afff3b40b6726ea5604b940b1627b787f6615683264d
     - name: kickside/security
-      version: 0.2.29
-      hash: a6d67f3d5a528485e569e0cbc350c6fbfa6fd04c4183d3f05b9154be6a7e5d0f
+      version: 0.2.34
+      hash: 49f92ad5ac9ece1ba06466f268220e73f92102296643f3be6b8719f0a5b81f05
     - name: kickside/settings
-      version: 0.3.11
-      hash: 62442d919a00a615d4bc9baf41f9b31a8658dc138f995ce32d4f133fc60f5428
+      version: 0.3.20
+      hash: 45936e885337a483688f045da33973597b02b37ada2cf169f135e6d11a3dc65c
     - name: kickside/sync
-      version: 0.1.99
-      hash: 72cae1dda2099e2119b0c8a6eb620f33885793b7715890d2364f128de46fabce
+      version: 0.1.102
+      hash: 9b40ac1c216ac008b6f49fc30d2ba4360d3ae75013d55c258c7830617bd9e5b2
     - name: kickside/transform
-      version: 0.1.54
-      hash: c56a7ebb3e27e800cd9af5ffc1d514d93369b801a90aca658b9cdd1b80334e9b
+      version: 0.1.56
+      hash: d219107a5b41cfa986a7483023560e8794e8ac77a883a1bd024a619b8d3980a4
     - name: kickside/users
-      version: 0.2.24
-      hash: c1e42fd386cf9fa085d35918b28627a74fd90cdd14f9369d3e7924f3fe31e511
+      version: 0.2.35
+      hash: 04eff3e0ca6554b5c11ce4802c4166c583be147235240c12cfea93ab4e67ddc8
     - name: kickside/work
-      version: 0.1.52
+      version: 0.1.61
     - name: kickside/work-agent-queue
       version: 0.1.0
     - name: kickside/workflows
-      version: 0.2.17
-      hash: 1fce36426060592a6554005f81d1fa563dad4c5b32afbee4df9d62f1638b127f
+      version: 0.2.28
+      hash: e176f23909d9318bac24bae83db4bdb21849fe3bc78a103a9fd8f905fc42e163
     - name: wippy/agent
-      version: 0.5.13
-      hash: 857b603fc6f036b053380bf6c8f00f42f6eb2720fe3df5f8fcb436a35dfdddf1
+      version: 0.5.16
+      hash: 4b06e6b450a287433d1390bb53a090f0db3977e32eb7d6aac71b06f77027b5d0
     - name: wippy/bootloader
       version: 0.3.18
       hash: c7e71b358539b450b49b55e725f60f2dac8218e1c596cf3a473ce71e36b10a9b
     - name: wippy/dataflow
-      version: 0.7.37
-      hash: 10c09e1327244a67a8bb23aa0312da6b92012822f218426764e638125faa1fa9
+      version: 0.7.39
+      hash: 6a49279f5804ced23ed37efbe9df7383fd5afa2e48506c72662e3f194f294958
     - name: wippy/llm
-      version: 0.5.20
-      hash: 7e998e27a8d543adcff7f77b99d9f71325124479251c46ce9f4933fcb028f473
+      version: 0.5.30
+      hash: 47ac0bc2848f98ccc0342be5fd4410c65f532f40e18c746f92455509bd195b49
     - name: wippy/migration
       version: 0.3.26
       hash: cf4848ad3f8ba8d31d944b2f3a7274bc2b7cf2888dd80f0db63b2c71a85f89c1
@@ -67,8 +67,8 @@ modules:
       version: 0.4.3
       hash: f636859979e88b23647a78fb9aa8a553799de18750b0fb5fb085cbe21542c86c
     - name: wippy/session
-      version: 0.6.21
-      hash: 57a25eb1135fc13e4104d60e5ae1ff277c82e3321efb61910cf28e02bbd1169d
+      version: 0.7.4
+      hash: 3f0b8835f33c6f7b9ea01dd053d2c670a9961a1af86d633b1450528b4579bc3e
     - name: wippy/terminal
       version: 0.4.6
       hash: aa0c92b85c0dc2c96f00119a7eaa1ced569a2ac8899514d432aef0c910e73e63
@@ -76,5 +76,5 @@ modules:
       version: 0.4.24
       hash: b118903b3a239b3cd423169c64f17d89b8b920b5fefbf79f94789cf49f9341b5
     - name: wippy/views
-      version: 0.5.14
-      hash: bef6c33c26c9b098b3f2b6ddfc2602341b2d16763030051b693cba466bc6b40c
+      version: 0.5.15
+      hash: 9f7a7aa550786bc1f2b2f7a4de14c0c6f88421ca8663b7be2cd180845ed57b2d

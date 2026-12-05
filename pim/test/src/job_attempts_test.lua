@@ -1,5 +1,7 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local test = require("test")
+local funcs = require("funcs")
+local time = require("time")
 local fixture = require("fixture")
 local jobs = require("jobs")
 local database = require("database")
@@ -7,6 +9,16 @@ local job_wait = require("job_wait")
 
 local function define()
     test.describe("one-shot attempt bounds", function()
+        test.it("reports a committed reconciliation page through the Jobs completion envelope", function()
+            local result = assert(funcs.call("kickside.pim.jobs:plugins_reconcile", {
+                job = { deadline = time.now():add(30 * time.SECOND):format(time.RFC3339) },
+                payload = { sweep = "completion", after = "~" },
+            }))
+            test.is_true(result.ok)
+            test.eq(result.record.status, "completed")
+            test.is_true(result.done)
+        end)
+
         test.it("ends a retryable one-shot at max_attempts with every attempt recorded", function()
             local h = fixture.catalog()
             local job, err = jobs.enqueue({ namespace = "pim", scope = "test", key = h.id,
