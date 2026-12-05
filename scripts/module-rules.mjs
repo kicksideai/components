@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+import { readFileSync } from 'node:fs'
 import { execFile } from 'node:child_process'
 
 export function run(command, args, options = {}, input) {
@@ -42,4 +43,9 @@ export function checkEndpoints(entries, { namedHandlers = false } = {}) {
     if (incoming.get(handler.id) !== 1) failures.push(`${handler.id} must be reachable from exactly one endpoint`)
   }
   return failures
+}
+
+export function checkProductionSourceMaps(files) {
+  return files.filter(path => path.endsWith('.map') ||
+    (/\.(?:js|css)$/.test(path) && /(?:\/\/[#@]|\/\*[#@])\s*sourceMappingURL\s*=/.test(readFileSync(path, 'utf8'))))
 }

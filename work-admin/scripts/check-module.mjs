@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+import { checkProductionSourceMaps } from '../../scripts/module-rules.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
@@ -12,6 +13,7 @@ const walk = directory => readdirSync(directory, { withFileTypes: true }).flatMa
   const path = resolve(directory, entry.name)
   return entry.isDirectory() ? walk(path) : [path]
 })
+assert.deepEqual(checkProductionSourceMaps(walk(resolve(root, 'static'))), [], 'Embedded production assets contain source maps')
 const source = walk(resolve(root, 'src')).filter(path => path.endsWith('.yaml')).map(path => parse(readFileSync(path, 'utf8')))
 const entries = source.flatMap(doc => doc.entries.map(entry => ({ ...entry, id: `${doc.namespace}:${entry.name}` })))
 const manifest = parse(read('wippy.yaml'))
