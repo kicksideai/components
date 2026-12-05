@@ -211,7 +211,7 @@ if (process.argv.includes('--conformance')) {
   process.exit(0)
 }
 
-const identity = { organization: 'kickside', module: 'work', namespace: 'kickside.work' }
+const { identity } = JSON.parse(await readFile(resolve(root, '.kickside-module.json'), 'utf8'))
 const yamlFiles = (await walk(resolve(root, 'src'))).filter(path => /\.ya?ml$/.test(path))
 const documents = await parseYamlDocuments(await Promise.all([
   readFile(resolve(root, 'wippy.yaml'), 'utf8'),
