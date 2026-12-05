@@ -2,4 +2,3 @@ const i = '.kx-settings-shell.kx-shell{grid-template-columns:232px minmax(0,1fr)
 export {
   i as s
 };
-//# sourceMappingURL=styles-D24PsdEw.js.map

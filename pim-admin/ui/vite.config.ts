@@ -34,6 +34,6 @@ export default defineConfig({
       },
       preserveEntrySignatures: 'strict',
     },
-    sourcemap: true,
+    sourcemap: false,
   },
 })

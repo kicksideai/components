@@ -102,8 +102,13 @@ for (const file of entryFiles) {
   assert(bundle.includes('import.meta.url') && /export\s*\{[^}]*\bwebComponent\b/.test(bundle), `${file} keeps its own URL and webComponent export`)
   assert(/import\("\.\/[^"]+\.js"\)/.test(bundle), `${file} loads its root lazily`)
 }
-for (const chunk of readdirSync(resolve(root, 'static')).filter(name => name.endsWith('.js'))) {
-  const imports = [...read('static/' + chunk).matchAll(/(?:from|import)\s*\(?\s*"\.\/([^"]+)"/g)].map(match => match[1])
+for (const file of walk(resolve(root, 'static'))) {
+  const chunk = relative(root, file)
+  assert(!file.endsWith('.map'), `${chunk} is a source map in the embedded UI`)
+  if (!file.endsWith('.js')) continue
+  const bundle = readFileSync(file, 'utf8')
+  assert.doesNotMatch(bundle, /^\s*\/\/[#@]\s*sourceMappingURL=/m, `${chunk} references a source map`)
+  const imports = [...bundle.matchAll(/(?:from|import)\s*\(?\s*"\.\/([^"]+)"/g)].map(match => match[1])
   assert(!imports.some(name => entryFiles.includes(name)), `${chunk} imports an entry file`)
 }
 for (const name of ['index.js', 'product.js', 'layout.js', 'history.js']) assert(!existsSync(resolve(root, 'static', name)), name)
