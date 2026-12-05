@@ -138,36 +138,36 @@ entries:
     icon: tabler:calendar
     description: Show a board's active, upcoming and closed sprints and its backlog with issue counts and story points.
       Board editors close an active sprint and choose where unfinished issues go.
-  props:
-    type: object
-    properties:
-      board-id:
-        type: string
-        description: Work board ID.
-      can-write:
-        type: boolean
-        default: false
-        description: Whether the viewer can edit the board.
-      sequence:
-        type: integer
-        description: Lowest committed board sequence the panel reads at.
-  events:
-    issue-open:
+    props:
       type: object
       properties:
-        itemId:
+        board-id:
           type: string
-      required: [itemId]
-    board-changed:
-      type: object
-      properties:
-        seq:
+          description: Work board ID.
+        can-write:
+          type: boolean
+          default: false
+          description: Whether the viewer can edit the board.
+        sequence:
           type: integer
-    error:
-      type: object
-      properties:
-        message:
-          type: string
+          description: Lowest committed board sequence the panel reads at.
+    events:
+      issue-open:
+        type: object
+        properties:
+          itemId:
+            type: string
+        required: [itemId]
+      board-changed:
+        type: object
+        properties:
+          seq:
+            type: integer
+      error:
+        type: object
+        properties:
+          message:
+            type: string
 
 # BEGIN GENERATED CONTRACTS AND ROUTER
 - name: api_router

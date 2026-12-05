@@ -35,12 +35,12 @@ const implementation = bundle.match(/\bimport\(["']\.\/(mount-[^"']+\.js)["']\)/
 assert(implementation && existsSync(resolve(root, 'static', implementation)), 'lazy Planning implementation')
 assert(!bundle.split('\n').some(line => line.startsWith('import ') && line.includes(implementation)), 'Planning implementation is deferred')
 assert.equal(owned.get('kickside.work.planning:ui_static').path, '/' + panel.meta.base_path)
-assert.deepEqual(Object.keys(panel.props.properties).sort(), ['board-id', 'can-write', 'sequence'])
-assert.deepEqual(Object.keys(panel.events).sort(), ['board-changed', 'error', 'issue-open'])
+assert.deepEqual(Object.keys(panel.meta.props.properties).sort(), ['board-id', 'can-write', 'sequence'])
+assert.deepEqual(Object.keys(panel.meta.events).sort(), ['board-changed', 'error', 'issue-open'])
 
 const ui = JSON.parse(read('ui/package.json'))
 assert.equal(ui.wippy.tagName, panel.meta.tag_name)
-assert.deepEqual(ui.wippy.props.properties, panel.props.properties)
+assert.deepEqual(ui.wippy.props.properties, panel.meta.props.properties)
 
 // The plugin's describe names the same element for Work's board panel slot.
 const describe = read('src/binding/plugin.lua')

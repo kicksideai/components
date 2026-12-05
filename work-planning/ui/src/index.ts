@@ -11,7 +11,7 @@ const propsSchema: WippyPropsSchema = {
 
 class SprintsElement extends WippyVueElement<SprintsProps, SprintsEvents> {
   static get wippyConfig(): WippyElementConfig<SprintsProps> {
-    return { propsSchema, hostCssKeys: ['themeConfigUrl', 'primeVueCssUrl', 'iframeCssUrl'] as const, inlineCss: stylesText }
+    return { propsSchema, containerClasses: ['planning-mount'], hostCssKeys: ['themeConfigUrl', 'primeVueCssUrl', 'iframeCssUrl'] as const, inlineCss: stylesText }
   }
   static get vueConfig() {
     return lazyVueConfig(() => import('./sprints/mount').then(module => module.config), { surface: 'compact', loading: 'Loading sprints…', failed: 'Could not load sprints. Reload the page to try again.', delay: 200, timeout: 30000 })
