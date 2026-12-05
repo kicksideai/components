@@ -27,7 +27,7 @@ local function define()
             local views = assert(admin.call("list_views", {}, board.id)).views
             test.eq(#views, 1)
             local view = views[1]
-            assert(board.call("apply_schema", { declaration = { plugins = {} } }))
+            assert(board.call("apply_schema", { declaration = { plugins = {}, scopes = {} } }))
             local _, err = admin.call("run_view", { view_id = view.view_id, token = "invalid-token" })
             test.eq(assert(err):kind(), errors.INVALID)
         end)
