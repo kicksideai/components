@@ -118,13 +118,11 @@ entries:
     kind: security.scope
     policies: []
 
-  - name: pim_admin_anchor
-    kind: security.policy
-    groups: [app.security:pim_admin]
-    policy:
-      resources: [kickside.pim:catalog]
-      actions: registry.get
-      effect: allow
+  - name: pim_admin_access
+    kind: registry.entry
+    meta: {type: kickside.security.group_composition}
+    group_id: app.security:pim_admin
+    policies: [kickside.pim.security:module_management]
 
   - name: fixture_settings
     kind: security.policy

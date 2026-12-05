@@ -1,4 +1,9 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kicksideai/docs/main/getting-started/assets/brand/kickside-logo-dark.png">
+  <img src="https://raw.githubusercontent.com/kicksideai/docs/main/getting-started/assets/brand/kickside-logo-light.png" alt="KickSide" width="320">
+</picture>
+
 # PIM administration
 
 `kickside/pim-admin` configures PIM catalogs on **System → Catalogs**. It installs
@@ -20,7 +25,7 @@ shares that draft and review; history reads the existing catalog audit endpoint.
 Bind `kickside.pim.admin:ui_server` to the host HTTP service and
 `kickside.pim.admin:api_router` to an authenticated router with `token_auth` and
 `endpoint_firewall`. The bundle is served at `/kickside-pim-admin`. The settings
-tab uses `kickside.pim.admin:admin` for discovery. The optional
+tab uses `kickside.pim.admin.api:defaults.endpoint` for discovery. The optional
 `kickside.pim.admin.security:user_security_scope` binding defaults to platform
 Members. Its public `module_access` policy composes exact discovery, endpoint,
 and runtime grants for this module's entries; it grants no PIM catalog ACL.
@@ -37,24 +42,23 @@ schemas or configure plugins.
 ```sh
 make setup build typecheck test-ui
 make lint strict check test pack
+make postgres-up
 make test-pg
+make postgres-down
 ```
 
 Use Wippy v0.3.60a or newer (`WIPPY=/path/to/wippy`). `test/.wippy.yaml` replaces
-`kickside/pim-admin` with this source and, until PIM is published, `kickside/pim`
-with the sibling `../../pim`. All platform dependencies remain published modules.
+`kickside/pim-admin` with this source and resolves published PIM from Hub. The Makefile selects the harness's local PIM profile when the sibling is present. Set `PIM_SOURCE_PROFILE=` to verify against Hub in the monorepo.
 The harness mounts real HTTP endpoints and resolves persisted users' installation
 scopes; it supplies no permissive policy to Members. SQLite runs start with a
-fresh file. The PostgreSQL target starts a fresh test container on an available
-port and removes it with its volume when the run ends. The runner fails on empty
+fresh file. The PostgreSQL profile uses the Compose test server on loopback port 5435. The runner fails on empty
 or failing suites. UI tests include Chromium checks of definition
 columns in page and embedded settings panes, plus stacked definition, term, and
 history rows at phone widths.
 
 UI Kit is a locked build input, materialized from `kickside/ui-kit` into
 `ui/.wippy`; it is not a consumer repository source replacement. `build` emits
-only `admin.js`, `settings.js`, their shared chunks and metadata. `pack` checks
-the reusable embedded artifact and a private publication dry run. Build inputs,
+only `admin.js`, `settings.js`, their shared chunks and metadata. `pack` checks the reusable embedded artifact. `make release-check VERSION=<version>` verifies the module and runs a private publication dry run. Build inputs,
 test entries, UI dependencies and source maps are excluded from the artifact.
 
 Release Please owns versions and changelogs. The repository CI has SQLite and
@@ -64,3 +68,7 @@ is registered in `.github/modules.json` for independent private publication.
 Catalog policy groups Retention and Proposals before a collapsed Advanced section
 for processing limits. Deployment-wide controls remain read-only in Advanced.
 Audit retention always expires: zero selects the 365-day default.
+
+License [KickSide Community License 1.0](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md).
+
+[Module documentation](docs/README.md) · [KickSide](https://kickside.ai)

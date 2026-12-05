@@ -108,8 +108,8 @@ function M.run(input: jobs_types.ReleaseModelInput): (jobs_types.ReleaseModelRes
         return release_job_repo.get(db, payload.catalog_id, payload.request_id)
     end)
     if terr then return nil, terr end
-    if not task then return { released = true }, nil end
+    if not task then return { ok = true, record = { status = "completed" }, released = true }, nil end
     return budget.run(job, deadline, operating, task.identity, consts.RELEASE_BATCH, consts.RELEASE_OWNER,
-        { catalog_id = payload.catalog_id, request_id = payload.request_id, deadline = job.deadline }, { released = true })
+        { catalog_id = payload.catalog_id, request_id = payload.request_id, deadline = job.deadline }, { ok = true, record = { status = "completed" }, released = true })
 end
 return M

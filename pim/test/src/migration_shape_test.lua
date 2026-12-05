@@ -9,7 +9,6 @@ local release_job_repo = require("release_job_repo")
 local maintenance_repo = require("maintenance_repo")
 
 local INITIAL = "kickside.pim.migrations:01_catalog"
-local LINEAGE = "kickside.pim.migrations:02_release_job_lineage"
 
 local function migrate(id, direction, applied)
     local result = assert(funcs.call(id, { database_id = "app:migration_db", id = id, direction = direction }))
@@ -37,7 +36,7 @@ local function indexes_stale_jobs(db)
     return definition:find("'stale'", 1, true) ~= nil
 end
 
-local function exercise_upgraded_release_jobs(db)
+local function exercise_release_jobs(db)
     local request = assert(release_job_repo.get(db, "catalog", "existing"))
     test.eq(request.version, 4)
     test.eq(request.job_id, "migration-job")
@@ -71,7 +70,7 @@ end
 
 local function define()
     test.describe("initial catalog schema", function()
-        test.it("registers both catalog migrations on the application database", function()
+        test.it("registers the initial catalog migration on the application database", function()
             local entries = assert(registry.find({ ["meta.type"] = "migration" }))
             local targets = {}
             local count = 0
@@ -82,11 +81,10 @@ local function define()
                     targets[id] = entry.meta.target_db
                 end
             end
-            test.eq(count, 2)
+            test.eq(count, 1)
             test.eq(targets[INITIAL], "app:db")
-            test.eq(targets[LINEAGE], "app:db")
         end)
-        test.it("upgrades release jobs from the 0.1.32 schema without changing the initial tables", function()
+        test.it("creates the complete catalog schema in the initial migration", function()
             local live = assert(database.open())
             local dialect = live:type()
             if dialect == "postgres" then assert(live:execute("CREATE SCHEMA pim_migration")) end
@@ -105,26 +103,23 @@ local function define()
             test.is_false(cleanup_exists)
             local rows = assert(db:query("SELECT owner_id FROM kickside_pim_retention", {}))
             test.eq(#rows, 0)
-            test.is_false(lineage_column(db), "migration 01 creates the released schema")
-            test.is_false(indexes_stale_jobs(db))
+            test.is_true(lineage_column(db))
+            test.is_true(indexes_stale_jobs(db))
             assert(db:execute([[INSERT INTO kickside_pim_release_job
                 (catalog_id, request_id, model_id, version, root, identity, job_id, created_at, after_product, status)
                 VALUES ('catalog', 'existing', 'model', 4, 1, '{}', 'migration-job', '2000-01-01T00:00:00Z', 'saved-page', 'queued')]]))
             assert(db:release())
 
             migrate(INITIAL, "up", 0)
-            migrate(LINEAGE, "up", 1)
             db = assert(sql.get("app:migration_db"))
-            test.is_true(lineage_column(db))
-            test.is_true(indexes_stale_jobs(db))
-            exercise_upgraded_release_jobs(db)
+            exercise_release_jobs(db)
             assert(db:release())
 
-            migrate(LINEAGE, "down", 1)
+            migrate(INITIAL, "down", 1)
             db = assert(sql.get("app:migration_db"))
-            test.is_false(lineage_column(db))
-            test.is_false(indexes_stale_jobs(db))
-            test.eq(#assert(db:query("SELECT request_id FROM kickside_pim_release_job WHERE status = 'done'", {})), 1)
+            local exists, err = database_shape.table_exists(db, dialect, "kickside_pim_release_job")
+            test.is_nil(err, tostring(err))
+            test.is_false(exists)
             assert(db:release())
             if dialect == "postgres" then
                 live = assert(database.open())
@@ -134,8 +129,8 @@ local function define()
         end)
         test.it("creates the release lineage column and index on a fresh boot", function()
             local db = assert(database.open())
-            local rows = assert(db:query("SELECT id FROM _migrations WHERE id IN ($1, $2)", { INITIAL, LINEAGE }))
-            test.eq(#rows, 2)
+            local rows = assert(db:query("SELECT id FROM _migrations WHERE id = $1", { INITIAL }))
+            test.eq(#rows, 1)
             test.is_true(lineage_column(db))
             test.is_true(indexes_stale_jobs(db))
             assert(db:release())

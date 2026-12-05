@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 organization: kickside
 module: pim
-type: plugin
 description: Product information management for KickSide - typed contextual product values, variants, schema evolution, readiness, releases and a publications feed for channel modules.
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components
@@ -23,3 +22,9 @@ exclude:
 - test:**
 - .wippy/**
 - .wippy:**
+- scripts/contracts/**
+- test/stubs/**
+- test/stubs:**
+- src/**/stubs/**
+- src/**/*.spec.ts
+- src/**/*.spec.tsx

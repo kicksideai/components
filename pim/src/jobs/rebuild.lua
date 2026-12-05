@@ -140,7 +140,7 @@ function M.run(input: jobs_types.CatalogJobInput): (jobs_types.RebuildRunResult 
     local out: jobs_types.RebuildRunResult? = nil
     if not err then
         out, err = budget.run(job, deadline, operating, identity, consts.REBUILD_BATCH, consts.REBUILD_OWNER,
-            { catalog_id = catalog_id, deadline = job.deadline }, { rebuilt = true })
+            { catalog_id = catalog_id, deadline = job.deadline }, { ok = true, record = { status = "completed" }, rebuilt = true })
     end
     if err then
         if err:retryable() == false then

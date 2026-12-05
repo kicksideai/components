@@ -1,33 +1,66 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
-import { resolve, dirname } from 'node:path'
+import { resolve, dirname, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
-import { parse } from '../ui/node_modules/yaml/dist/index.js'
+import { createRequire } from 'node:module'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const { parse } = createRequire(resolve(root, 'ui/package.json'))('yaml')
+const { identity } = JSON.parse(readFileSync(resolve(root, '.kickside-module.json'), 'utf8'))
 const read = path => readFileSync(resolve(root, path), 'utf8')
 const walk = directory => readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
   const path = resolve(directory, entry.name)
+  if (entry.isDirectory() && [".git", ".wippy", "node_modules"].includes(entry.name)) return []
   return entry.isDirectory() ? walk(path) : [path]
 })
-const source = walk(resolve(root, 'src')).filter(path => path.endsWith('.yaml')).map(path => parse(readFileSync(path, 'utf8')))
+const markdownFiles = walk(root).filter(path => path.endsWith('.md'))
+for (const page of markdownFiles) {
+  const markdown = readFileSync(page, 'utf8')
+  const sourceRelative = relative(root, page).split(sep).join('/')
+  const lines = markdown.split('\n')
+  let fenced = false
+  for (let index = 0; index + 1 < lines.length; index += 1) {
+    if (/^\s*(```|~~~)/.test(lines[index])) { fenced = !fenced; continue }
+    if (!fenced && /^\s*\|.*\|\s*$/.test(lines[index])
+        && /^\s*\|(?:\s*:?-{3,}:?\s*\|)+\s*$/.test(lines[index + 1])) {
+      assert.fail(`${sourceRelative}:${index + 1} uses a pipe table unsupported by the Hub renderer`)
+    }
+  }
+  for (const match of markdown.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
+    const target = match[1].trim().replace(/^<|>$/g, '')
+    if (!target || target.startsWith('#') || /^[a-z][a-z0-9+.-]*:/i.test(target)) continue
+    const fileTarget = target.split('#', 1)[0]
+    if (!fileTarget) continue
+    const resolved = resolve(dirname(page), decodeURIComponent(fileTarget))
+    if (!resolved.startsWith(`${root}${sep}`) || !existsSync(resolved)) assert.fail(`${sourceRelative} has a broken local link: ${target}`)
+  }
+}
+
+const registryFiles = walk(resolve(root, 'src')).filter(path => path.endsWith('.yaml'))
+assert(registryFiles.every(path => path.endsWith(`${sep}_index.yaml`)), 'one registry index per folder')
+const source = registryFiles.map(path => parse(readFileSync(path, 'utf8')))
+assert.equal(new Set(source.map(doc => doc.namespace)).size, source.length, 'one registry index per namespace')
 const entries = source.flatMap(doc => doc.entries.map(entry => ({ ...entry, id: `${doc.namespace}:${entry.name}` })))
 const manifest = parse(read('wippy.yaml'))
-assert.equal(manifest.organization, 'kickside')
-assert.equal(manifest.module, 'pim-admin')
+assert.equal(manifest.organization, identity.organization)
+assert.equal(manifest.module, identity.module)
 assert.equal(manifest.version, undefined)
 assert.deepEqual(manifest.embed, ['kickside.pim.admin:ui_fs'])
 assert.equal(entries.filter(entry => entry.kind === 'ns.definition').length, 1)
-assert(source.every(doc => /^kickside\.pim\.admin(?:\.|$)/.test(doc.namespace)))
+assert(source.every(doc => doc.namespace === identity.namespace || doc.namespace.startsWith(identity.namespace + '.')))
+for (const requirement of entries.filter(entry => entry.kind === 'ns.requirement')) {
+  assert(requirement.meta?.value_kind, requirement.id)
+  assert(!/^app[:.]/.test(requirement.default ?? ''), requirement.id)
+}
 const dependencies = entries.filter(entry => entry.kind === 'ns.dependency')
 assert.equal(dependencies.find(dep => dep.component === 'kickside/pim')?.version, '>=0.1.10')
 assert.equal(dependencies.find(dep => dep.component === 'kickside/widgets')?.version, '>=0.1.74')
 for (const dep of dependencies.filter(dep => !['kickside/pim', 'kickside/widgets'].includes(dep.component))) {
   assert.equal(dep.version, '*', dep.id)
 }
-for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'build-inputs/**', 'ui/node_modules/**', 'static/*.map']) assert(manifest.exclude.includes(pattern), pattern)
+for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'ui/build-inputs/**', 'ui/node_modules/**', 'static/*.map']) assert(manifest.exclude.includes(pattern), pattern)
 const owned = new Map(entries.map(entry => [entry.id, entry]))
 const endpoints = entries.filter(entry => entry.kind === 'http.endpoint')
 assert.deepEqual(endpoints.map(entry => `${entry.method} ${entry.path}`).sort(), [
@@ -76,8 +109,12 @@ for (const chunk of readdirSync(resolve(root, 'static')).filter(name => name.end
 for (const name of ['index.js', 'product.js', 'layout.js', 'history.js']) assert(!existsSync(resolve(root, 'static', name)), name)
 const harness = parse(read('test/.wippy.yaml'))
 assert.equal(harness.workspace.replacements['kickside/pim-admin'], '..')
-assert.equal(harness.workspace.replacements['kickside/pim'], '../../pim')
-assert(Object.keys(harness.workspace.replacements).every(id => ['kickside/pim-admin', 'kickside/pim'].includes(id)))
+assert.equal(harness.profiles['local-pim'].workspace.replacements['kickside/pim'], '../../pim')
+assert.deepEqual(Object.keys(harness.workspace.replacements), ['kickside/pim-admin'])
+if (process.argv.includes('--structure-only')) {
+  console.log('pim-admin: 0 findings')
+  process.exit(0)
+}
 const lock = parse(read('test/wippy.lock'))
 const floors = { 'kickside/component': '0.3.20', 'kickside/core': '0.3.17', 'kickside/jobs': '0.1.80', 'kickside/widgets': '0.1.74' }
 const version = value => value.split('.').map(Number)
@@ -85,6 +122,6 @@ for (const [name, floor] of Object.entries(floors)) {
   const current = version(lock.modules.find(module => module.name === name).version), minimum = version(floor)
   assert(current[0] > minimum[0] || current[0] === minimum[0] && (current[1] > minimum[1] || current[1] === minimum[1] && current[2] >= minimum[2]), name)
 }
-const installed = JSON.parse(execFileSync(process.env.WIPPY || 'wippy', ['registry', 'list', '--ns', 'kickside.pim.admin*', '--json'], { cwd: resolve(root, 'test'), encoding: 'utf8' }))
+const installed = JSON.parse(execFileSync(process.env.WIPPY || 'wippy', ['registry', 'list', '--ns', 'kickside.pim.admin*', '--json', ...(process.env.PIM_SOURCE_PROFILE === 'local-pim' ? ['--profile', 'local-pim'] : [])], { cwd: resolve(root, 'test'), encoding: 'utf8' }))
 assert.deepEqual(installed.map(entry => entry.id).sort(), entries.map(entry => entry.id).sort(), 'installed source is current')
-console.log(`Module checks passed: ${entries.length} entries, ${endpoints.length} exact helper endpoints, sibling PIM source, administration-only bundles`)
+console.log(`Module checks passed: ${entries.length} entries, ${endpoints.length} exact helper endpoints, administration-only bundles`)

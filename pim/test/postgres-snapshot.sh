@@ -3,12 +3,15 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 mkdir -p .wippy
-export TEST_POSTGRES_LOG="$PWD/.wippy/snapshot-postgres.log"
-bash ../../test-support/postgres.sh kickside_test_pim_snapshot bash -ec '
-    psql -X -v ON_ERROR_STOP=1 -c "ALTER ROLE CURRENT_USER SET log_statement = '\''all'\''"
-    ./run.sh --profile postgres --set "vars.pg_host=$PGHOST" --set "vars.pg_port=$PGPORT" \
-        --set "vars.pg_database=$PGDATABASE" app:portable_snapshot_test
-'
+export PIM_PG_PORT=0
+compose=(docker compose -f ../compose.test.yaml --project-name "pim-snapshot-$$")
+trap '"${compose[@]}" down -v' EXIT
+"${compose[@]}" up -d --wait
+"${compose[@]}" exec -T postgres psql -X -v ON_ERROR_STOP=1 -U kickside -d kickside_test_pim \
+    -c "ALTER ROLE CURRENT_USER SET log_statement = 'all'"
+endpoint=$("${compose[@]}" port postgres 5432)
+./run.sh --profile postgres --set vars.pg_host=127.0.0.1 --set "vars.pg_port=${endpoint##*:}" app:portable_snapshot_test
+"${compose[@]}" logs --no-color --no-log-prefix postgres >.wippy/snapshot-postgres.log
 
 # The pinned server prefixes each statement with its backend PID.
 awk '
@@ -31,4 +34,4 @@ awk '
         exit
     }
     END { exit !found }
-' "$TEST_POSTGRES_LOG"
+' "$PWD/.wippy/snapshot-postgres.log"

@@ -19,42 +19,46 @@ The following shapes show required fields unless marked `?`. `object` is a JSON 
 
 ### `kickside.pim:plugin`
 
-| Method | Request | Result |
-| --- | --- | --- |
-| `describe` | `{}` | [Description](#description-schema) |
-| `validate_config` | `{ catalog_id: string, config: object }` | `{}` |
-| `attached` | `{ catalog_id: string, attachment_id: string, generation: integer, config: object }` | `{}` |
-| `detached` | `{ catalog_id: string, attachment_id: string }` | `{}` |
+- `describe`
+  - **Request** — `{}`
+  - **Result** — [Description](#description-schema)
+- `validate_config`
+  - **Request** — `{ catalog_id: string, config: object }`
+  - **Result** — `{}`
+- `attached`
+  - **Request** — `{ catalog_id: string, attachment_id: string, generation: integer, config: object }`
+  - **Result** — `{}`
+- `detached`
+  - **Request** — `{ catalog_id: string, attachment_id: string }`
+  - **Result** — `{}`
 
 ### Description schema
 
-| Field | Shape and meaning |
-| --- | --- |
-| `interface_version` | Required integer `1`. Provider versions and check and projection revisions are independent. |
-| `title` | Required nonempty display string. |
-| `attachment`, `manifest` | Required attachment kind ID and Component custody entry ID. |
-| `description?`, `icon?`, `category?` | Display strings. |
-| `settings?` | Deployment Settings namespace. Its values supply configuration defaults only. |
-| `config_schema?` | JSON Schema with root `type: object`. Omission accepts an empty configuration. |
-| `requires?` | Distinct plugin binding IDs that must be active on the same catalog. |
-| `schema?` | `{ template: object }` or `{ provider: string }`. A template contains declaration-shaped `aspects?` and `vocabularies?`, with attribute IDs omitted. A provider is a schema-provider binding. |
-| `types?` | `{ id: string, title: string, form: string, indexes?: string[], target?: string, config_schema?: object, functions?: string }[]`. Use an existing [PIM value form](SPEC.md#23-forms). `functions` is an attribute-type binding ID. |
-| `checks?` | `{ id: string, title: string, revision: positive integer }[]`. The ID is the family-check binding. |
-| `scopes?` | `{ id: string, title: string, access: "read" \| "write" \| "admin", filters: { [name]: { type: "text" \| "integer", ops: string[] } } }[]`. The ID is the scope binding. |
-| `link_kinds?` | `{ kind: string, title: string, binding: string }[]`. Choose a distinct kind such as `shelf.location`. PIM reserves `asset`, `component`, `product` and `term`. |
-| `projections?` | `{ kind: string, input: "state" \| "events", revision: positive integer, worker: string, events?: string[] }[]`. Use IDs in the plugin binding's namespace for the unique kind and the worker function. Supply `events` only for event input. |
-| `tools?` | `{ id: string, access: "read" \| "write" }[]`. IDs name real tool descriptors. |
-| `ui_apps?` | `{ id: string, title: string, icon: string, page?: string, component?: string }[]`. Supply one destination. A page is a local route prefix. A component is a registered custom-element tag. |
-| `packs?` | `{ id: string, title: string, ui_app: string }[]`. `ui_app` names an admitted app. |
-| `placements?` | `{ slot: "panel" \| "editor" \| "link" \| "column" \| "action", tag: string, title: string, access: "read" \| "write" \| "admin", order?: integer, target?: string, type_ref?: string, kind?: string, aspects?: string[] }[]`. See [placement protocol v1](#placement-protocol-v1). |
+- `interface_version` — Required integer `1`. Provider versions and check and projection revisions are independent.
+- `title` — Required nonempty display string.
+- `attachment`, `manifest` — Required attachment kind ID and Component custody entry ID.
+- `description?`, `icon?`, `category?` — Display strings.
+- `settings?` — Deployment Settings namespace. Its values supply configuration defaults only.
+- `config_schema?` — JSON Schema with root `type: object`. Omission accepts an empty configuration.
+- `requires?` — Distinct plugin binding IDs that must be active on the same catalog.
+- `schema?` — `{ template: object }` or `{ provider: string }`. A template contains declaration-shaped `aspects?` and `vocabularies?`, with attribute IDs omitted. A provider is a schema-provider binding.
+- `types?` — `{ id: string, title: string, form: string, indexes?: string[], target?: string, config_schema?: object, functions?: string }[]`. Use an existing [PIM value form](SPEC.md#23-forms). `functions` is an attribute-type binding ID.
+- `checks?` — `{ id: string, title: string, revision: positive integer }[]`. The ID is the family-check binding.
+- `scopes?` — `{ id: string, title: string, access: "read" | "write" | "admin", filters: { [name]: { type: "text" | "integer", ops: string[] } } }[]`. The ID is the scope binding.
+- `link_kinds?` — `{ kind: string, title: string, binding: string }[]`. Choose a distinct kind such as `shelf.location`. PIM reserves `asset`, `component`, `product` and `term`.
+- `projections?` — `{ kind: string, input: "state" | "events", revision: positive integer, worker: string, events?: string[] }[]`. Use IDs in the plugin binding's namespace for the unique kind and the worker function. Supply `events` only for event input.
+- `tools?` — `{ id: string, access: "read" | "write" }[]`. IDs name real tool descriptors.
+- `ui_apps?` — `{ id: string, title: string, icon: string, page?: string, component?: string }[]`. Supply one destination. A page is a local route prefix. A component is a registered custom-element tag.
+- `packs?` — `{ id: string, title: string, ui_app: string }[]`. `ui_app` names an admitted app.
+- `placements?` — `{ slot: "panel" | "editor" | "link" | "column" | "action", tag: string, title: string, access: "read" | "write" | "admin", order?: integer, target?: string, type_ref?: string, kind?: string, aspects?: string[] }[]`. See [placement protocol v1](#placement-protocol-v1).
 
 Keep the canonical description within 65,536 bytes. Type, check, scope, app and pack IDs and link-target bindings belong to the plugin binding's namespace. The host validates shapes and seam ownership. Two admitted providers claiming a seam used by a catalog can cause `plugin_seam_conflict`. PIM uses a digest of the description to detect updates.
 
 ### `kickside.pim:schema_provider`
 
-| Method | Request | Result |
-| --- | --- | --- |
-| `resolve` | `{ catalog_id: string, plugin: string, config: object, current?: { fragment: object, version?: string, digest: string } }` | `{ fragment: object, version?: string }` |
+- `resolve`
+  - **Request** — `{ catalog_id: string, plugin: string, config: object, current?: { fragment: object, version?: string, digest: string } }`
+  - **Result** — `{ fragment: object, version?: string }`
 
 Resolve against the effective configuration as the caller. The schema command validates the fragment and stores `{ fragment, version?, digest }` on that catalog's membership entry. An administrator names the plugin again in a schema plan or apply to adopt a new fragment. A provider failure leaves the stored copy readable. The first owner of an aspect namespace or vocabulary code retains that name across generations, including across removal. Families adopt contributed aspects like other aspects. Attributes retain their IDs by code across fragment updates. Export carries the stored fragment, and import resolves the source again on the target.
 
@@ -62,18 +66,20 @@ Planning or applying a change of owner returns `schema_owner_changed` with `kind
 
 ### `kickside.pim:attribute_type`
 
-| Method | Request | Result |
-| --- | --- | --- |
-| `normalize` | `{ config: object, values: json[] }` | `{ results: ({ value: json } \| { error: string })[] }` |
-| `validate` | `{ config: object, values: json[] }` | `{ results: { findings: { message: string, code?: string }[] }[] }` |
+- `normalize`
+  - **Request** — `{ config: object, values: json[] }`
+  - **Result** — `{ results: ({ value: json } | { error: string })[] }`
+- `validate`
+  - **Request** — `{ config: object, values: json[] }`
+  - **Result** — `{ results: { findings: { message: string, code?: string }[] }[] }`
 
 Return one result per input in the same order. The PIM form owns the representation, key and order. Normalization refines a valid form value and validation reports per-value findings. Both run as pure, batched functions in prepare. Refusals invalidate the corresponding items. A failed or malformed provider call fails the command before append. The fold and rebuild consume accepted values, and catalog import can replay previously accepted values without calling value functions.
 
 ### `kickside.pim:family_check`
 
-| Method | Request | Result |
-| --- | --- | --- |
-| `run` | `{ config: object, view: object, product: { product_id: string, sku: string, family: string, level: integer }, previous_status?: Status, proposed_status?: Status }` | `{ findings: Finding[] }` |
+- `run`
+  - **Request** — `{ config: object, view: object, product: { product_id: string, sku: string, family: string, level: integer }, previous_status?: Status, proposed_status?: Status }`
+  - **Result** — `{ findings: Finding[] }`
 
 `Status` is `draft`, `active` or `archived`. A finding requires `message: string` and can carry `code`, `attribute`, `context`, `holder`, `product_id`, `set`, `check`, `channel` as strings and `version` as an integer. Keep results within 8 KiB. A check receives the remaining command or job budget. Exhausting that budget returns retryable `TIMEOUT` with `details.code = check_timeout`. The view contains resolved members of the check's declared `reads`, by attribute code and context.
 
@@ -81,9 +87,9 @@ A family adopts a check with `{ check, reads, cost?, config?, enforce? }`. Inter
 
 ### `kickside.pim:scope`
 
-| Method | Request | Result |
-| --- | --- | --- |
-| `match` | `{ catalog_id: string, stamp: { as_of: integer, generation: integer }, params: object, after?: string, limit: integer }` | `{ ids: string[], after?: string }` |
+- `match`
+  - **Request** — `{ catalog_id: string, stamp: { as_of: integer, generation: integer }, params: object, after?: string, limit: integer }`
+  - **Result** — `{ ids: string[], after?: string }`
 
 Catalog schema adopts the scope ID. A query uses `scopes: [{ id, where? }]` where `where` maps each filter name to operators and operands, for example `{ bin: { eq: "A-12" } }`. PIM checks the scope's access and filter types. Supported operators are `eq`, `in`, `lt`, `lte`, `gt` and `gte`; list operands belong to `in`. Combine filters with AND. Empty parameters request unfiltered membership. Query the plugin's own indexed rows and return distinct IDs in stable page order, at most `limit` (1–200). Reuse the same stamp and parameters on continuation and omit `after` on the last page.
 
@@ -91,19 +97,23 @@ PIM intersects the complete candidate set with its own catalog filters before so
 
 ### `kickside.pim:link_target`
 
-| Method | Request | Result |
-| --- | --- | --- |
-| `resolve` | `{ catalog_id: string, ids: string[] }` | `{ ids: string[] }` |
-| `describe` | `{ catalog_id: string, ids: string[] }` | `{ targets: { [id]: { label: string, data?: object } } }` |
+- `resolve`
+  - **Request** — `{ catalog_id: string, ids: string[] }`
+  - **Result** — `{ ids: string[] }`
+- `describe`
+  - **Request** — `{ catalog_id: string, ids: string[] }`
+  - **Result** — `{ targets: { [id]: { label: string, data?: object } } }`
 
 Return existing, visible IDs as the caller. An omitted ID in `resolve` yields an `invalid_reference` finding for the affected item. A release embeds descriptions in `snapshot.links["kind:id"]`. Include only labels and data suitable for all catalog readers of that release. A missing description leaves the live reference intact. Use a type with `form: "ref"` and the described target kind. Product writes use `{ ref: [kind, id] }`.
 
 ### `kickside.pim:catalog` for plugin services and workers
 
-| Method | Request | Result |
-| --- | --- | --- |
-| `plugin_context` | `{ catalog_id?: string, plugin: string }` | `{ attachment_id?: string, config: object, lifecycle: object, projections: object, retention: { event_days: integer } }` |
-| `plugin_feed` | `{ catalog_id: string, plugin: string, kind: string, token?: string }` | `{ attachment_id: string, config: object, bootstrap: boolean, gap?: { floor: integer }, changes: ChangeItem[], token: string, done: boolean }` |
+- `plugin_context`
+  - **Request** — `{ catalog_id?: string, plugin: string }`
+  - **Result** — `{ attachment_id?: string, config: object, lifecycle: object, projections: object, retention: { event_days: integer } }`
+- `plugin_feed`
+  - **Request** — `{ catalog_id: string, plugin: string, kind: string, token?: string }`
+  - **Result** — `{ attachment_id: string, config: object, bootstrap: boolean, gap?: { floor: integer }, changes: ChangeItem[], token: string, done: boolean }`
 
 These are contract-only methods. They require catalog READ and active membership, with `plugin_inactive` for an inactive plugin. Prefer an explicit catalog ID. Check every addressed record against that catalog and require WRITE or ADMIN separately when the operation needs it. `plugin_context` provides stored effective configuration and per-kind progress (`last_seq`, `status`, `parked`, `bootstrapping`, `error?`). Fail a service operation when its required catalog fields or attachment are unavailable. Use `apply` as a catalog writer or a registered source to change PIM products.
 
@@ -146,14 +156,24 @@ For an optional capability between plugins, the capability owner declares a cont
 
 The shell reads active, admitted placements from `get_schema.plugins[].placements`. It selects the appropriate slot and target, applies the access and aspect filters, orders by `order`, and mounts the registered `view.component` by `tag`. Specify `type_ref` for an editor and `kind` for a link widget. These are renderer requirements. Shipping the placement through PIM does not deploy the consumer shell.
 
-| Slot | Inputs | Events |
-| --- | --- | --- |
-| Product panel (`target: product`) | `catalog-id`, `product-id`, `family` | None required |
-| Editor | `catalog-id`, JSON `value`, JSON `config`, JSON `context`, `cardinality`, `readonly` | `change` with `detail.value` |
-| Link picker | `catalog-id`, `kind`, JSON `value`, JSON `context`, `cardinality`, `readonly` | `change` with `detail.value` in ref form |
-| Link detail | `catalog-id`, `kind`, `target` (entity ID) | None required |
-| Column | `catalog-id`, `product-id`, JSON `product-ids` for the visible page, `revision` for invalidation | None required |
-| Action (`target: catalog`, `product` or `selection`) | `catalog-id`, JSON `product-ids`, `target` | `done` after a successful change, for shell refresh |
+- Product panel (`target: product`)
+  - **Inputs** — `catalog-id`, `product-id`, `family`
+  - **Events** — None required
+- Editor
+  - **Inputs** — `catalog-id`, JSON `value`, JSON `config`, JSON `context`, `cardinality`, `readonly`
+  - **Events** — `change` with `detail.value`
+- Link picker
+  - **Inputs** — `catalog-id`, `kind`, JSON `value`, JSON `context`, `cardinality`, `readonly`
+  - **Events** — `change` with `detail.value` in ref form
+- Link detail
+  - **Inputs** — `catalog-id`, `kind`, `target` (entity ID)
+  - **Events** — None required
+- Column
+  - **Inputs** — `catalog-id`, `product-id`, JSON `product-ids` for the visible page, `revision` for invalidation
+  - **Events** — None required
+- Action (`target: catalog`, `product` or `selection`)
+  - **Inputs** — `catalog-id`, JSON `product-ids`, `target`
+  - **Events** — `done` after a successful change, for shell refresh
 
 For the `link` slot, use the `picker` or `detail` target to distinguish the two roles. Value events carry decoded values, with a list for repeated cardinality. Emit custom events from the widget with bubbling and composed enabled. Respect readonly mode. Fit the assigned panel, field, cell, or action area. Columns share one bounded read for the visible ID batch per catalog and revision. All widget reads and writes enforce authorization in the backend.
 

@@ -14,16 +14,3 @@ entries:
     imports:
       migration: wippy.migration:migration
     method: migrate
-
-  - name: 02_release_job_lineage
-    kind: function.lua
-    meta:
-      type: migration
-      tags: [pim, catalog]
-      comment: Persist model release lineage and index stale requests for cleanup.
-      timestamp: "2026-12-04T00:00:00Z"
-    source: file://02_release_job_lineage.lua
-    modules: [sql]
-    imports:
-      migration: wippy.migration:migration
-    method: migrate

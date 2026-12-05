@@ -1412,6 +1412,7 @@ entries:
     method: run
     modules: [registry, security, funcs, http_client]
     imports:
+      scoped: app:scoped
       gateway: app:gateway_url
       test: wippy.test:test
 
@@ -2458,6 +2459,7 @@ entries:
     meta: { type: test, suite: kickside_pim, timeout: 300s }
     source: file://job_attempts_test.lua
     method: run
+    modules: [funcs, time]
     imports:
       job_wait: app:job_wait
       test: wippy.test:test
@@ -2997,3 +2999,1370 @@ entries:
     kind: library.lua
     source: file://database_shape.lua
     modules: [sql]
+
+  - name: catalog_ui_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim }
+    source: file://catalog_ui_test.lua
+    method: run
+    modules: [registry]
+    imports:
+      test: wippy.test:test
+      scoped: app:scoped
+      scope_fixture: app:scope_fixture
+
+  - name: catalog_shell_manifest
+    kind: registry.entry
+    meta: { type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:catalog_shell' }
+
+  - name: invalid_catalog_shell_manifest
+    kind: registry.entry
+    meta: { type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:invalid_catalog_shell' }
+
+  - name: catalog_shell
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:catalog_shell_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: invalid_catalog_shell
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:invalid_catalog_shell_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: catalog_shell_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: catalog_shell
+
+  - name: invalid_catalog_shell_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: invalid_catalog_shell
+
+  - name: catalog_shell_admission
+    kind: security.policy
+    meta: { private: true }
+    groups: [kickside.pim.security:plugins]
+    policy:
+      resources: [app:catalog_shell, app:invalid_catalog_shell]
+      actions: [contract.open]
+      effect: allow
+
+  - name: full_schema
+    kind: registry.entry
+    dimensions:
+      - { name: channel, members: [web, retail] }
+      - { name: locale, members: [en, de, de-at], fallback: { de-at: [de] } }
+      - { name: market, members: [eu, us] }
+    vocabularies:
+      - { code: finishes }
+      - { code: categories, hierarchical: true }
+    aspects:
+      - namespace: item
+        attributes:
+          - { code: name, type: 'kickside.pim.types:text', scope: [locale], index: text, index_contexts: [{ locale: en }], width: quarter }
+          - { code: copy, type: 'kickside.pim.types:rich_text', scope: [channel, locale], index: text, index_contexts: [{ channel: web, locale: en }] }
+          - { code: label, type: 'kickside.pim.types:text', scope: [channel], default: Standard }
+          - { code: market_copy, type: 'kickside.pim.types:text', scope: [market, locale, channel] }
+          - { code: identifier, type: 'kickside.pim.types:identifier', unique: true, index: key, config: { case: insensitive } }
+          - { code: rank, type: 'kickside.pim.types:integer', index: number }
+          - { code: fraction, type: 'kickside.pim.types:number' }
+          - { code: weight, type: 'kickside.pim.types:quantity', index: number, config: { units: { g: '1', kg: '1000', lb: '453.59237' }, canonical: g, scale: 2, range: [-10000, 10000] } }
+          - { code: price, type: 'kickside.pim.types:money', index: number, config: { currency: EUR, scale: 2 } }
+          - { code: enabled, type: 'kickside.pim.types:boolean', index: key, default: false }
+          - { code: introduced, type: 'kickside.pim.types:date', index: key }
+          - { code: changed_at, type: 'kickside.pim.types:datetime', index: key }
+          - { code: category, type: 'kickside.pim.types:select', vocabulary: categories, index: key }
+          - { code: finishes, type: 'kickside.pim.types:select', vocabulary: finishes, index: key, cardinality: set }
+          - { code: related, type: 'kickside.pim.types:reference', index: key }
+          - { code: media, type: 'kickside.pim.types:asset', cardinality: list }
+          - { code: depot, type: 'kickside.pim.types:link', index: key, config: { target: app.location } }
+          - code: packages
+            type: 'kickside.pim.types:record'
+            cardinality: list
+            config:
+              members:
+                title: { form: text }
+                aliases: { form: text, cardinality: list }
+                details:
+                  form: record
+                  members:
+                    targets:
+                      form: record
+                      members:
+                        'term/~': { form: ref, target: term, vocabulary: categories }
+                        image: { form: ref, target: asset, media_types: ["image/*"], max_bytes: 128 }
+                        owner: { form: ref, target: component }
+          - { code: finish, type: 'kickside.pim.types:select', vocabulary: finishes, index: key }
+          - { code: size, type: 'kickside.pim.types:integer', index: number }
+          - { code: annotations, type: 'kickside.pim.types:text', cardinality: list }
+          - { code: spare, type: 'kickside.pim.types:text' }
+      - namespace: inventory
+        write: { sources: [supplier] }
+        attributes:
+          - { code: stock, type: 'kickside.pim.types:integer' }
+    families:
+      - code: model
+        aspects: [item, inventory, quality]
+        variation:
+          - { axes: [item.finish] }
+          - { axes: [item.size], own: [item.identifier, inventory.stock] }
+        requirements:
+          - id: web_en
+            context: { channel: web, locale: en }
+            require: [item.name, item.identifier, item.category, item.enabled]
+            authored: [item.copy]
+          - id: retail_de
+            context: { channel: retail, locale: de }
+            require: [item.name, item.identifier, item.category, item.label]
+            authored: [item.copy]
+      - code: standalone
+        aspects: [item, inventory, quality]
+        requirements:
+          - { id: web_en, context: { channel: web, locale: en }, require: [item.category] }
+          - { id: retail_de, context: { channel: retail, locale: de }, require: [item.category] }
+    sources:
+      - { id: supplier, ordering: sequence, audit: true, writes: [inventory] }
+    channels:
+      - { id: web, families: [model, standalone], requirements: [web_en] }
+      - { id: retail, families: [model, standalone], requirements: [retail_de] }
+    plugins:
+      - { use: 'app:link_targets_plugin' }
+      - { use: 'app:full_schema_plugin' }
+      - { use: 'app:seam_fixture' }
+    scopes: ['app:stock_scope']
+    policy: { audit_days: 30 }
+
+  - name: full_schema_plugin_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:full_schema_plugin'}
+
+  - name: full_schema_plugin
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:full_schema_plugin_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: full_schema_plugin_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: full_schema_plugin
+
+  - name: full_schema_functions
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:attribute_type
+        methods: { normalize: app:full_schema_normalize, validate: app:full_schema_validate }
+
+  - name: full_schema_normalize
+    kind: function.lua
+    source: file://type_value_fixture.lua
+    method: normalize
+
+  - name: full_schema_validate
+    kind: function.lua
+    source: file://type_value_fixture.lua
+    method: validate
+
+  - name: full_schema_category_check
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:family_check
+        methods: { run: app:full_schema_category_check_run }
+
+  - name: full_schema_category_check_run
+    kind: function.lua
+    source: file://full_schema_category_check.lua
+    method: run
+    imports:
+      types: kickside.pim:types
+
+  - name: full_schema_cases
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim, timeout: 300s }
+    source: file://full_schema_test.lua
+    method: run
+    modules: [json, registry, time, channel, sql]
+    imports:
+      test: wippy.test:test
+      fixture: app:fixture
+      steps: app:steps
+      scoped: app:scoped
+      types: kickside.pim:types
+      catalog_fixture: app:catalog_fixture
+
+  - name: full_schema_media_cases
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim, timeout: 300s }
+    source: file://full_schema_media_test.lua
+    method: run
+    modules: [json, registry, time, sql, base64, hash, http_client, fs, funcs, uuid, security, channel, process]
+    imports:
+      faults: app:thread_faults_lib
+      asset_repo: kickside.pim.persist:asset_repo
+      database: app:database
+      retention: app:retention_fixture
+      trash_fixture: app:trash_fixture
+      jobs: kickside.core.jobs:jobs
+      job_wait: app:job_wait
+      test: wippy.test:test
+      fixture: app:fixture
+      steps: app:steps
+      scoped: app:scoped
+      types: kickside.pim:types
+      catalog_fixture: app:catalog_fixture
+
+  - name: database
+    kind: library.lua
+    source: file://database.lua
+    modules: [sql, json]
+
+  - name: gateway
+    kind: http.service
+    addr: 127.0.0.1:0
+    lifecycle:
+      auto_start: true
+  - name: gateway_url
+    kind: library.lua
+    modules: [system]
+    source: |
+      local system = require("system")
+
+      local function url(path: string): string
+          local gateway = assert(system.supervisor.state("app:gateway"))
+          local details = assert(gateway.details, "Test gateway did not report a listener")
+          local address = assert(details:match("^service listening on (127%.0%.0%.1:[1-9]%d*)$"), details)
+          return "http://" .. address .. path
+      end
+
+      return { url = url }
+  - name: gateway_test
+    kind: function.lua
+    meta: { type: test, suite: harness_http }
+    method: run
+    modules: [http_client, registry]
+    imports:
+      gateway: app:gateway_url
+      test: wippy.test:test
+    source: |
+      local gateway = require("gateway")
+      local http_client = require("http_client")
+      local registry = require("registry")
+      local test = require("test")
+
+      local function define()
+          test.describe("Harness HTTP gateway", function()
+              test.it("serves HTTP on a runtime-assigned loopback port", function()
+                  test.eq(assert(registry.get("app:gateway")).data.addr, "127.0.0.1:0")
+                  local response, err = http_client.request("GET", gateway.url("/"))
+                  assert(response, tostring(err))
+              end)
+          end)
+      end
+
+      return { run = test.run_cases(define) }
+
+  - name: index_rebuild_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim, timeout: 300s }
+    source: file://index_rebuild_test.lua
+    method: run
+    modules: [contract, funcs, registry]
+    imports:
+      database_shape: app:database_shape
+      fixture: app:fixture
+      steps: app:steps
+      test: wippy.test:test
+      types: kickside.pim:types
+  - name: rebuild_readiness_check
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:family_check
+        methods: { run: app:rebuild_readiness_check_run }
+
+  - name: rebuild_readiness_check_run
+    kind: function.lua
+    source: 'return { run = function() return { findings = {} } end }'
+    method: run
+  - name: rebuild_check_plugin_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:rebuild_check_plugin'}
+  - name: rebuild_check_plugin
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:rebuild_check_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+  - name: rebuild_check_describe
+    kind: function.lua
+    source: |
+      return { describe = function()
+          return {
+              interface_version = 1, title = "Rebuild readiness",
+              manifest = "app:rebuild_check_plugin_manifest", attachment = "app:empty_plugin_attachment",
+              checks = { { id = "app:rebuild_readiness_check", title = "Readiness", revision = 1 } },
+          }
+      end }
+    method: describe
+
+  - name: operating_limits_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim }
+    method: run
+    source: file://operating_limits_test.lua
+    modules: [fs, json]
+    imports:
+      test: wippy.test:test
+      fixture: app:fixture
+      catalog_fixture: app:catalog_fixture
+      portable: kickside.pim.domain:portable
+      policy: kickside.pim.domain:policy
+
+  - name: outdoor_catalog
+    kind: registry.entry
+    dimensions:
+      - { name: market, members: [us, de] }
+      - { name: language, members: [en, de] }
+    vocabularies:
+      - { code: colours }
+      - { code: categories, hierarchical: true }
+    aspects:
+      - namespace: merchandise
+        write: { sources: [supplier] }
+        attributes:
+          - { code: category, type: 'kickside.pim.types:select', vocabulary: categories }
+          - { code: colour, type: 'kickside.pim.types:select', vocabulary: colours, index: key }
+          - { code: size, type: 'kickside.pim.types:integer', index: number }
+          - { code: barcode, type: 'kickside.pim.types:identifier', unique: true, index: key }
+      - namespace: copy
+        attributes:
+          - { code: name, type: 'kickside.pim.types:text', scope: [language] }
+          - { code: description, type: 'kickside.pim.types:text', scope: [market, language] }
+      - namespace: logistics
+        attributes:
+          - { code: case_pack, type: 'kickside.pim.types:integer' }
+    families:
+      - code: hiking_boots
+        aspects: [merchandise, copy, logistics]
+        variation:
+          - { axes: [merchandise.colour] }
+          - { axes: [merchandise.size], own: [merchandise.barcode, logistics.case_pack] }
+        requirements:
+          - id: online_us
+            context: { market: us, language: en }
+            require: [copy.name, merchandise.barcode]
+            authored: [copy.description]
+          - id: online_de
+            context: { market: de, language: de }
+            require: [copy.name, merchandise.barcode]
+            authored: [copy.description]
+          - id: wholesale_de
+            context: { market: de, language: de }
+            require: [copy.name, merchandise.barcode, logistics.case_pack]
+        checks:
+          - check: app:outdoor_case_pack_check
+            reads: [logistics.case_pack]
+            enforce: write
+      - code: trekking_poles
+        aspects: [merchandise, copy, logistics]
+        requirements:
+          - id: online_us
+            context: { market: us, language: en }
+            require: [copy.name, merchandise.barcode]
+          - id: online_de
+            context: { market: de, language: de }
+            require: [copy.name, merchandise.barcode]
+    plugins: [{ use: 'app:seam_fixture' }]
+    channels:
+      - { id: online, requirements: [online_us, online_de] }
+      - { id: wholesale, families: [hiking_boots], requirements: [wholesale_de] }
+
+  - name: outdoor_case_pack_check
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:family_check
+        methods: { run: app:outdoor_case_pack_check_run }
+
+  - name: outdoor_case_pack_check_run
+    kind: function.lua
+    source: file://outdoor_case_pack_check.lua
+    method: run
+    imports:
+      types: kickside.pim:types
+
+  - name: outdoor_catalog_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim, timeout: 90s }
+    source: file://outdoor_catalog_test.lua
+    method: run
+    modules: [json, registry]
+    imports:
+      test: wippy.test:test
+      fixture: app:fixture
+      scoped: app:scoped
+      steps: app:steps
+      types: kickside.pim:types
+
+  - name: probe_unattached_plugin_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:probe_unattached_plugin'}
+
+  - name: probe_unattached_plugin
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:probe_unattached_plugin_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: probe_unattached_plugin_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: probe_unattached_plugin
+
+  - name: probe_public_recursive_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:probe_public_recursive'}
+
+  - name: probe_public_recursive
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:probe_public_recursive_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: probe_public_recursive_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: probe_public_recursive
+
+  - name: probe_owned_plugin_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:probe_owned_plugin'}
+
+  - name: probe_owned_plugin
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:probe_owned_plugin_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: probe_owned_plugin_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: probe_owned_plugin
+
+  - name: probe_bad_requires_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:probe_bad_requires'}
+
+  - name: probe_bad_requires
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:probe_bad_requires_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: probe_bad_requires_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: probe_bad_requires
+
+  - name: probe_bad_link_kinds_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:probe_bad_link_kinds'}
+
+  - name: probe_bad_link_kinds
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:probe_bad_link_kinds_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: probe_bad_link_kinds_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: probe_bad_link_kinds
+
+  - name: probe_secret_allof_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:probe_secret_allof'}
+
+  - name: probe_secret_allof
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:probe_secret_allof_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: probe_secret_allof_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: probe_secret_allof
+
+  - name: probe_secret_anyof_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:probe_secret_anyof'}
+
+  - name: probe_secret_anyof
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:probe_secret_anyof_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: probe_secret_anyof_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: probe_secret_anyof
+
+  - name: probe_secret_oneof_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:probe_secret_oneof'}
+
+  - name: probe_secret_oneof
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:probe_secret_oneof_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: probe_secret_oneof_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: probe_secret_oneof
+
+  - name: probe_secret_defs_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:probe_secret_defs'}
+
+  - name: probe_secret_defs
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:probe_secret_defs_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: probe_secret_defs_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: probe_secret_defs
+
+  - name: probe_secret_definitions_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:probe_secret_definitions'}
+
+  - name: probe_secret_definitions
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:probe_secret_definitions_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: probe_secret_definitions_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: probe_secret_definitions
+
+  - name: probe_secret_ref_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:probe_secret_ref'}
+
+  - name: probe_secret_ref
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:probe_secret_ref_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: probe_secret_ref_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: probe_secret_ref
+
+  - name: probe_secret_tuple_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:probe_secret_tuple'}
+
+  - name: probe_secret_tuple
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:probe_secret_tuple_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: probe_secret_tuple_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: probe_secret_tuple
+
+  - name: probe_secret_additional_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:probe_secret_additional'}
+
+  - name: probe_secret_additional
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:probe_secret_additional_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: probe_secret_additional_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: probe_secret_additional
+
+  - name: empty_plugin_attachment
+    kind: contract.binding
+    meta:
+      class: [pim_test_plugin]
+      placement: { parents: [root], fixed: true }
+    contracts:
+      - contract: kickside.contract:component
+        methods:
+          get_status: kickside.core.threads:thread_status
+      - contract: kickside.contract:deletable
+        context_required: [component_id]
+        methods:
+          delete: app:empty_plugin_delete
+
+  - name: empty_plugin_delete
+    kind: function.lua
+    source: file://empty_plugin_delete.lua
+    method: delete
+
+  - name: probe_secret_uri_ref_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:probe_secret_uri_ref'}
+
+  - name: probe_secret_uri_ref
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:probe_secret_uri_ref_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: probe_secret_uri_ref_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: probe_secret_uri_ref
+
+  - name: probe_secret_array_ref_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:probe_secret_array_ref'}
+
+  - name: probe_secret_array_ref
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:probe_secret_array_ref_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: probe_secret_array_ref_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: probe_secret_array_ref
+
+  - name: probe_secret_dependencies_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:probe_secret_dependencies'}
+
+  - name: probe_secret_dependencies
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:probe_secret_dependencies_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: probe_secret_dependencies_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: probe_secret_dependencies
+
+  - name: probe_secret_content_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:probe_secret_content'}
+
+  - name: probe_secret_content
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:probe_secret_content_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: probe_secret_content_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: probe_secret_content
+
+  - name: state_plugin_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:plugin_attachment', binding: 'app:state_plugin'}
+
+  - name: state_plugin
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:state_plugin_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: state_plugin_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: state_plugin
+
+  - name: plugin_state_worker
+    kind: function.lua
+    meta: { type: projection.worker }
+    source: file://plugin_state_worker.lua
+    method: run
+    modules: [sql, json, contract, security]
+
+  - name: scoped_worker_plugin_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:scoped_worker_plugin'}
+
+  - name: scoped_worker_plugin
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:scoped_worker_plugin_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: scoped_worker_plugin_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: scoped_worker_plugin
+
+  - name: malformed_projection_plugin_manifest
+    kind: registry.entry
+    meta: {type: kickside.pim.plugin, attachment: 'app:empty_plugin_attachment', binding: 'app:malformed_projection_plugin'}
+
+  - name: malformed_projection_plugin
+    kind: contract.binding
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: app:malformed_projection_plugin_describe
+          validate_config: app:plugin_fixture_ok
+          attached: app:plugin_fixture_ok
+          detached: app:plugin_fixture_ok
+
+  - name: malformed_projection_plugin_describe
+    kind: function.lua
+    source: file://plugin_descriptions.lua
+    method: malformed_projection_plugin
+
+  - name: scoped_plugin_worker
+    kind: function.lua
+    meta: {type: projection.worker}
+    source: file://plugin_state_worker.lua
+    method: run
+    modules: [sql, json, contract, security]
+    security:
+      policies: [app:plugin_state_storage]
+
+  - name: plugin_state_storage
+    kind: security.policy
+    meta: {private: true}
+    policy:
+      resources: [app:db]
+      actions: [db.get]
+      effect: allow
+
+  - name: state_plugin_access
+    kind: security.policy
+    groups: [kickside.security.groups:members]
+    policy:
+      resources: [app:plugin_attachment]
+      actions: [registry.get, contract.get, contract.open]
+      effect: allow
+
+  - name: audit_http_test
+    kind: function.lua
+    source: file://audit_http_test.lua
+    method: run
+    meta: {type: test, suite: kickside_pim}
+    imports:
+      scoped: app:scoped
+      test: wippy.test:test
+  - name: model_release_retention_test
+    kind: function.lua
+    source: file://model_release_retention_test.lua
+    method: run
+    meta: {type: test, suite: kickside_pim, timeout: 180s}
+    modules: [json, fs, funcs, time]
+    imports:
+      job_wait: app:job_wait
+      test: wippy.test:test
+      fixture: app:fixture
+      database: app:database
+  - name: creation_retention_test
+    kind: function.lua
+    source: file://creation_retention_test.lua
+    method: run
+    meta: {type: test, suite: kickside_pim, timeout: 180s}
+    modules: [json]
+    imports:
+      test: wippy.test:test
+      fixture: app:fixture
+      database: app:database
+  - name: retention_fixture
+    kind: library.lua
+    source: file://retention_fixture.lua
+    modules: [funcs, time]
+  - name: retention_pass
+    kind: function.lua
+    source: file://retention_pass.lua
+    method: run
+    modules: [contract, time]
+    security:
+      actor: { id: system:kickside.pim.retention }
+      policies:
+        - kickside.pim.security:catalog_registry
+        - kickside.pim.security:module_runtime
+        - kickside.pim.security:retention_db_access
+        - kickside.pim.security:purge_output_publish
+        - kickside.pim.security:subject_retirement
+        - kickside.pim.security:upload_reap_call
+        - kickside.pim.security:upload_reap
+    imports:
+      database: app:database
+      owner: kickside.pim.jobs:retention
+      policy: kickside.pim.domain:policy
+  - name: archive_retention_test
+    kind: function.lua
+    source: file://archive_retention_test.lua
+    method: run
+    meta: {type: test, suite: b_retention, timeout: 300s}
+    modules: [time, contract]
+    imports:
+      faults: app:thread_faults_lib
+      member_scope: app:member_scope
+      test: wippy.test:test
+      fixture: app:fixture
+      steps: app:steps
+      retention: app:retention_fixture
+      database: app:database
+      catalog_repo: kickside.pim.persist:catalog_repo
+      maintenance_repo: kickside.pim.persist:maintenance_repo
+
+  - name: authority_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim }
+    source: file://authority_test.lua
+    method: run
+    modules: [funcs, security, registry]
+    imports:
+      test: wippy.test:test
+      fixture: app:fixture
+      scoped: app:scoped
+      values: kickside.pim.domain:values
+      database: app:database
+
+  - name: retention_deadline_test
+    kind: function.lua
+    meta: { type: test, suite: a_retention_deadlines, timeout: 30s }
+    source: file://retention_deadline_test.lua
+    method: run
+    modules: [registry]
+    imports:
+      test: wippy.test:test
+      policy: kickside.pim.domain:policy
+
+  - name: settings_faults
+    kind: store.memory
+
+  - name: settings_fault_store
+    kind: security.policy
+    policy:
+      effect: allow
+      resources: [app:settings_faults]
+      actions: [store.get, store.key.get, store.key.set, store.key.delete]
+
+  - name: settings_failure_fixture
+    kind: library.lua
+    source: file://settings_failure_fixture.lua
+    modules: [contract, security, store]
+    imports: {faults: app:thread_faults_lib}
+
+  - name: settings_fixture_get_namespace
+    kind: function.lua
+    source: file://settings_failure_fixture.lua
+    method: get_namespace
+    modules: [contract, security, store]
+    imports: {faults: app:thread_faults_lib}
+    security: {policies: [app:settings_fault_store, app:thread_fault_store]}
+
+  - name: fixture_settings
+    kind: contract.binding
+    contracts:
+      - contract: kickside.settings:settings
+        default: true
+        methods:
+          get: kickside.settings:get
+          set: kickside.settings:set
+          unset: kickside.settings:unset
+          list: kickside.settings:list
+          get_namespace: app:settings_fixture_get_namespace
+
+  - name: settings_errors_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim }
+    source: file://settings_errors_test.lua
+    method: run
+    imports:
+      test: wippy.test:test
+      fixture: app:fixture
+      faults: app:settings_failure_fixture
+
+  - name: member_scope
+    kind: library.lua
+    source: file://member_scope.lua
+    modules: [contract, security]
+    imports:
+      execution_identity: kickside.execution:execution_identity
+
+  - name: direct_call
+    kind: function.lua
+    source: file://direct_call.lua
+    method: run
+    modules: [funcs, registry]
+
+  - name: declaration_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim }
+    source: file://declaration_test.lua
+    method: run
+    modules: [registry]
+    imports:
+      test: wippy.test:test
+
+  - name: batch_channels_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim }
+    source: file://batch_channels_test.lua
+    method: run
+    imports:
+      test: wippy.test:test
+      fixture: app:fixture
+
+  - name: record_refs_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim, timeout: 300s }
+    source: file://record_refs_test.lua
+    method: run
+    imports:
+      test: wippy.test:test
+      fixture: app:fixture
+      steps: app:steps
+      catalog_fixture: app:catalog_fixture
+      database: app:database
+      types: kickside.pim:types
+
+  - name: schema_bounds_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim, timeout: 300s }
+    source: file://schema_bounds_test.lua
+    method: run
+    imports:
+      test: wippy.test:test
+      fixture: app:fixture
+      steps: app:steps
+      types: kickside.pim:types
+
+  - name: spec_contracts_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim, timeout: 300s }
+    source: file://spec_contracts_test.lua
+    method: run
+    modules: [registry]
+    imports:
+      receipt_repo: kickside.pim.persist:receipt_repo
+      test: wippy.test:test
+      fixture: app:fixture
+      database: app:database
+      types: kickside.pim:types
+
+  - name: spec_fixture
+    kind: registry.entry
+    family:
+      code: footwear
+      aspects:
+      - core
+      - marketing
+      - shipping
+      requirements:
+      - id: web
+        context:
+          locale: all
+        require:
+        - core.name
+        - core.gtin
+      - id: regional_de
+        context:
+          locale: de
+        require:
+        - core.gtin
+        - shipping.weight
+        authored:
+        - marketing.description
+      variation:
+      - axes:
+        - core.color
+        own:
+        - core.materials
+      - axes:
+        - core.size
+        own:
+        - core.gtin
+        - shipping.weight
+      checks:
+      - check: app:weight_check
+        reads:
+        - shipping.weight
+        config:
+          max: '12'
+    routes:
+    - method: GET
+      path: /pim/catalogs/{id}/summary
+      operation: get_catalog
+    - operation: configure_plugin
+      method: POST
+      path: /pim/catalogs/{id}/plugins/configure
+    - operation: list
+      method: GET
+      path: /pim/catalogs
+      access: READ
+    - operation: create
+      method: POST
+      path: /pim/catalogs
+      access: CREATE
+    - operation: update
+      method: POST
+      path: /pim/catalogs/{id}/settings
+      access: ADMIN
+    - operation: get_schema
+      method: GET
+      path: /pim/catalogs/{id}/schema
+      access: READ
+    - operation: apply_schema
+      method: POST
+      path: /pim/catalogs/{id}/schema
+      access: ADMIN
+    - operation: plan_schema
+      method: POST
+      path: /pim/catalogs/{id}/schema/plan
+      access: ADMIN
+    - operation: get
+      method: GET
+      path: /pim/catalogs/{id}/product
+      access: READ
+    - operation: query
+      method: POST
+      path: /pim/catalogs/{id}/query
+      access: READ
+    - operation: list_history
+      method: GET
+      path: /pim/catalogs/{id}/history
+      access: READ
+    - operation: apply
+      method: POST
+      path: /pim/catalogs/{id}/apply
+      access: WRITE
+    - operation: propose
+      method: POST
+      path: /pim/catalogs/{id}/proposals
+      access: READ
+    - operation: list_proposals
+      method: GET
+      path: /pim/catalogs/{id}/proposals
+      access: READ
+    - operation: decide
+      method: POST
+      path: /pim/catalogs/{id}/proposals/{proposal_id}/decision
+      access: WRITE
+    - operation: release
+      method: POST
+      path: /pim/catalogs/{id}/releases
+      access: WRITE
+    - operation: list_terms
+      method: GET
+      path: /pim/catalogs/{id}/terms
+      access: READ
+    - operation: schema_options
+      method: GET
+      path: /pim/catalogs/{id}/schema/options
+      access: READ
+    - operation: list_releases
+      method: GET
+      path: /pim/catalogs/{id}/releases
+      access: READ
+    - operation: get_release
+      method: GET
+      path: /pim/catalogs/{id}/releases/{release_id}
+      access: READ
+    - operation: get_model_release
+      method: GET
+      path: /pim/catalogs/{id}/model-releases/{request_id}
+      access: READ
+    - operation: withdraw
+      method: POST
+      path: /pim/catalogs/{id}/withdrawals
+      access: WRITE
+    - operation: rebuild
+      method: POST
+      path: /pim/catalogs/{id}/rebuild
+      access: ADMIN
+    - operation: list_links
+      method: GET
+      path: /pim/catalogs/{id}/links
+      access: READ
+    - operation: explain
+      method: GET
+      path: /pim/catalogs/{id}/explain
+      access: READ
+    - operation: list_changes
+      method: GET
+      path: /pim/catalogs/{id}/changes
+      access: READ
+    - operation: list_publications
+      method: GET
+      path: /pim/catalogs/{id}/publications
+      access: READ
+
+  - name: subject_retirement_test
+    kind: function.lua
+    meta: {type: test, suite: b_retention, timeout: 300s}
+    source: file://subject_retirement_test.lua
+    method: run
+    modules: [funcs, time, security, registry, contract]
+    imports:
+      member_scope: app:member_scope
+      retention: app:retention_fixture
+      trash_fixture: app:trash_fixture
+      database: app:database
+      maintenance_repo: kickside.pim.persist:maintenance_repo
+      faults: app:thread_faults_lib
+      job_wait: app:job_wait
+      test: wippy.test:test
+      scoped: app:scoped
+      fixture: app:fixture
+  - name: retirement_member_call
+    kind: function.lua
+    source: file://retirement_member_call.lua
+    method: run
+    modules: [contract]
+  - name: retirement_probe_call
+    kind: security.policy
+    policy:
+      resources: app:retirement_member_call
+      actions: funcs.call
+      effect: allow
+
+  - name: thread_failures_test
+    kind: function.lua
+    meta: {type: test, suite: kickside_pim}
+    source: file://thread_failures_test.lua
+    method: run
+    modules: [process, channel, time, funcs]
+    imports:
+      fixture: app:fixture
+      catalog_fixture: app:catalog_fixture
+      faults: app:thread_faults_lib
+      identity: kickside.pim.domain:identity
+      test: wippy.test:test
+
+  - name: thread_faults
+    kind: store.memory
+
+  - name: fixture_threads
+    kind: contract.binding
+    contracts:
+      - contract: kickside.core:threads
+        default: true
+        methods:
+          create: kickside.core.threads:create_method
+          ensure_thread: app:thread_ensure
+          emit: kickside.core.threads:emit_method
+          purge: kickside.core.threads:purge_method
+          find: app:thread_find
+          upsert: kickside.core.threads:upsert_method
+          update: kickside.core.threads:update_method
+          delete: kickside.core.threads:delete_method
+          list: kickside.core.threads:list_method
+          list_events: kickside.core.threads:list_events_method
+          get_subject_version: kickside.core.threads:get_subject_version_method
+          retire_subjects: app:thread_retire_subjects
+          prune_boundary: app:thread_prune_boundary
+          find_event_by_external: kickside.core.threads:find_event_by_external_method
+          append_events: app:thread_append
+          append_event: kickside.core.threads:append_event_method
+          list_children: kickside.core.threads:list_children_method
+          list_edges: kickside.core.threads:list_edges_method
+          list_classes: kickside.core.threads:list_classes_method
+          register_projection: app:thread_register
+          list_projections: kickside.core.threads:list_projections_method
+          get_projection_position: kickside.core.threads:get_projection_position_method
+          get_projection_cursor: app:thread_cursor
+          catch_up_projection_position: kickside.core.threads:catch_up_projection_position_method
+          catch_up_projection: app:thread_catch_up
+          pause_projection: kickside.core.threads:pause_projection_method
+          resume_projection: kickside.core.threads:resume_projection_method
+          remove_projection: kickside.core.threads:remove_projection_method
+
+  - name: thread_fault_store
+    kind: security.policy
+    policy:
+      effect: allow
+      resources: [app:thread_faults]
+      actions: [store.get, store.key.get, store.key.set, store.key.delete]
+
+  - name: thread_faults_lib
+    kind: library.lua
+    source: file://thread_faults.lua
+    modules: &thread_modules [contract, store, json, time, process, channel]
+    imports: &thread_imports
+      client: kickside.pim:client
+      types: kickside.pim:types
+
+  - name: thread_append
+    kind: function.lua
+    source: file://thread_faults.lua
+    method: append
+    modules: [contract, store, json, time, process, channel]
+    imports: *thread_imports
+    security: {policies: [app:thread_fault_store]}
+
+  - name: thread_find
+    kind: function.lua
+    source: file://thread_faults.lua
+    method: find
+    modules: *thread_modules
+    imports: *thread_imports
+    security: {policies: [app:thread_fault_store]}
+
+  - name: thread_catch_up
+    kind: function.lua
+    source: file://thread_faults.lua
+    method: catch_up
+    modules: [contract, store, json, time, process, channel]
+    imports: *thread_imports
+    security: {policies: [app:thread_fault_store]}
+
+  - name: thread_cursor
+    kind: function.lua
+    source: file://thread_faults.lua
+    method: cursor
+    modules: [contract, store, json, ctx]
+    imports: *thread_imports
+
+  - name: thread_register
+    kind: function.lua
+    source: file://thread_faults.lua
+    method: register
+    modules: [contract, store, json, process]
+    imports:
+      client: kickside.pim:client
+      types: kickside.pim:types
+      lifecycle_trace: app:plugin_lifecycle_trace_lib
+    security: {policies: [app:thread_fault_store, app:plugin_lifecycle_trace_access]}
+
+  - name: thread_ensure
+    kind: function.lua
+    source: file://thread_faults.lua
+    method: ensure
+    modules: *thread_modules
+    imports: *thread_imports
+    security: {policies: [app:thread_fault_store]}
+
+
+  - name: thread_retire_subjects
+    kind: function.lua
+    source: file://thread_faults.lua
+    method: retire
+    modules: *thread_modules
+    imports: *thread_imports
+    security: {policies: [app:thread_fault_store]}
+
+
+  - name: thread_prune_boundary
+    kind: function.lua
+    source: file://thread_faults.lua
+    method: prune_boundary
+    modules: *thread_modules
+    imports: *thread_imports
+    security: {policies: [app:thread_fault_store]}

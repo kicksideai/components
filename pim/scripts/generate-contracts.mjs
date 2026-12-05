@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const readJSON = async path => JSON.parse(await readFile(resolve(root, path), 'utf8'))
-const declaration = await readJSON('contract-sources/declaration.json')
-const { methods, tools, definitions, limits } = await readJSON('contract-sources/vocabulary.json')
+const declaration = await readJSON('scripts/contracts/declaration.json')
+const { methods, tools, definitions, limits } = await readJSON('scripts/contracts/vocabulary.json')
 const check = process.argv.includes('--check')
 definitions.declaration = declaration
 
