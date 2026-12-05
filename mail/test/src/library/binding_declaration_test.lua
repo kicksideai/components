@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local registry = require("registry")
+local funcs = require("funcs")
 local test = require("test")
 local resource = require("resource")
 local fixtures = require("fixtures")
@@ -72,6 +73,12 @@ local function cases()
         test.eq("kickside.realtime:realtime_binding", requirement.data.default)
         local editors = entry("kickside.mail:library_editor_grant")
         test.eq("object", editors.meta.value_type)
+    end)
+
+    test.it("returns an explicit Jobs completion when a publication needs no changes", function()
+        local result, err = funcs.call("kickside.mail.jobs:library_sync", {payload = {seq = 2147483647}})
+        test.is_nil(err)
+        test.eq({ok = true, record = {status = "completed"}}, result)
     end)
 
     test.it("publishes from the Jobs worker under Mail's declared publisher identity", function()

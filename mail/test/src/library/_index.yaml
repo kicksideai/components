@@ -356,7 +356,7 @@ entries:
     meta: {type: test, suite: mail_library_projection_wiring}
     source: file://binding_declaration_test.lua
     method: run
-    modules: [registry]
+    modules: [registry, funcs]
     imports:
       test: wippy.test:test
       resource: kickside.mail.domain:resource
