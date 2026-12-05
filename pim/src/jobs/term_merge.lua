@@ -45,12 +45,12 @@ function M.run(input: jobs_types.TermMergeInput): (jobs_types.TermMergeRunResult
         return merge_repo.get(db, catalog_id, vocabulary, from)
     end)
     if perr then return nil, perr end
-    if not pending then return { merged = true }, nil end
+    if not pending then return { ok = true, record = { status = "completed" }, merged = true }, nil end
     local deadline, deadline_err = budget.deadline(job.deadline)
     if deadline_err or not deadline then return nil, deadline_err end
     local result, run_err = budget.run(job, deadline, operating, pending.identity, consts.MERGE_BATCH, consts.MERGE_OWNER,
         { catalog_id = catalog_id, vocabulary = vocabulary, from = from, into = pending.into, source = pending.source,
-            trace_context = pending.trace_context, deadline = job.deadline }, { merged = true })
+            trace_context = pending.trace_context, deadline = job.deadline }, { ok = true, record = { status = "completed" }, merged = true })
     if run_err then return nil, run_err end
     if result and (result :: { merged: boolean? }).merged then
         local _, err = database.with_db(function(db)
