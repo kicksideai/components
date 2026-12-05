@@ -15,10 +15,17 @@ Independently installable modules for the KickSide application:
 | [sso](sso) | `kickside/sso` | Provides OAuth2/OIDC sign-in, account linking, and provisioning. |
 | [docscout](docscout) | `kickside/docscout` | Extracts verified, cited fields from uploaded documents for people, agents, evaluations and Workflows. |
 | [mail](mail) | `kickside/mail` | Queues installation email and exposes delivery status, agent tools, and an automation destination. |
+| [mail-admin](mail-admin) | `kickside/mail-admin` | Manages mail templates, delivery settings, and delivery activity. |
 | [work](work) | `kickside/work` | Runs boards of typed items with process transitions, queries, history, views and agent tools. |
 | [pim](pim) | `kickside/pim` | Manages product catalogs, contextual values, variants, schema evolution, readiness, releases and channel publications. |
 | [pim-admin](pim-admin) | `kickside/pim-admin` | Configures catalog schemas, vocabularies, plugins and policy on System/settings. |
 | [work-admin](work-admin) | `kickside/work-admin` | Configures Work boards, fields, processes, policy, plugins and packs from System settings. |
+| [work-kanban](work-kanban) | `kickside/work-kanban` | Shows Work boards, backlog and issue details. |
+| [work-planning](work-planning) | `kickside/work-planning` | Plans sprints and milestones for Work boards. |
+| [work-search](work-search) | `kickside/work-search` | Searches Work board items by text or key. |
+| [work-time](work-time) | `kickside/work-time` | Records worklogs and estimates and reports time. |
+| [work-templates](work-templates) | `kickside/work-templates` | Creates Work items from reusable templates. |
+| [work-agent-queue](work-agent-queue) | `kickside/work-agent-queue` | Provides a Work pack for task claims and expiry. |
 
 Install a package through **System → Modules** in KickSide. The [module installation guide](https://github.com/kicksideai/docs/blob/main/getting-started/first-module.md) explains requirements and bindings.
 

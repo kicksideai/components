@@ -78,7 +78,12 @@
       "initial-version": "0.1.0",
       "exclude-paths": [
         "work-kanban/test",
-        "work-kanban/.wippy"
+        "work-kanban/.wippy",
+        "work-kanban/wippy.lock",
+        "work-kanban/ui/build-inputs",
+        "work-kanban/ui/node_modules",
+        "work-kanban/ui/coverage",
+        "work-kanban/ui/dist"
       ]
     },
     "work-search": {
@@ -87,7 +92,12 @@
       "initial-version": "0.1.0",
       "exclude-paths": [
         "work-search/test",
-        "work-search/.wippy"
+        "work-search/.wippy",
+        "work-search/wippy.lock",
+        "work-search/ui/build-inputs",
+        "work-search/ui/node_modules",
+        "work-search/ui/coverage",
+        "work-search/ui/dist"
       ]
     },
     "pim": {
@@ -138,7 +148,12 @@
       "initial-version": "0.1.0",
       "exclude-paths": [
         "work-planning/.wippy",
-        "work-planning/wippy.lock"
+        "work-planning/wippy.lock",
+        "work-planning/test",
+        "work-planning/ui/build-inputs",
+        "work-planning/ui/node_modules",
+        "work-planning/ui/coverage",
+        "work-planning/ui/dist"
       ]
     },
     "work-time": {
@@ -162,7 +177,8 @@
         "work-admin/wippy.lock",
         "work-admin/ui/node_modules",
         "work-admin/ui/coverage",
-        "work-admin/ui/dist"
+        "work-admin/ui/dist",
+        "work-admin/ui/build-inputs"
       ]
     },
     "mail-admin": {

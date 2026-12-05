@@ -11,10 +11,9 @@ embed: [kickside.work.kanban:ui_fs]
 exclude_meta:
   type: [test, test_helper, test_support]
 exclude:
-- browser/**
 - wippy.lock
 - ui/**
-- build-inputs/**
+- ui/build-inputs/**
 - test/**
 - test:**
 - app:**
@@ -23,3 +22,7 @@ exclude:
 - .wippy:**
 - static/*.map
 - static/**/*.map
+- app.env:**
+- scripts/**
+- src/**/*.spec.ts
+- src/**/*.spec.tsx

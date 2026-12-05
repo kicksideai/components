@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 */
+@import '@wippy-fe/theme/theme-config.css';
 @import '@kickside/ui-kit/kx-tokens.css';
 @import '@kickside/ui-kit/focus.css';
 @import '@kickside/ui-kit/kx-modal-head.css';
@@ -16,6 +17,7 @@
   --planning-gutter: var(--kickside-system-surface-gutter, 16px);
   --planning-half: calc(var(--planning-gutter) / 2);
 }
+.planning-mount > [data-lazy-state] { min-height: 2.75rem; }
 *, *::before, *::after { box-sizing: border-box; }
 
 .planning-panel { padding: var(--planning-gutter); min-inline-size: 0; }
