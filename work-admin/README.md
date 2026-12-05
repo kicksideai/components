@@ -32,8 +32,10 @@ access and the backend's schema-administration capability.
 `kickside-work-board-settings`, accepting `board-id` and `embedded`; products
 may embed it and handle its `navigate` event for related board routes.
 
-The public `kickside.work.admin.security:module_access` policy appears in the assignable policy catalog. The host binds its exact view,
-asset and helper grants through `user_security_scope` (platform Members by default). It grants no Work backend
+The public `kickside.work.admin.security:module_access` policy composes exact view, asset and helper grants through the host’s
+`user_security_scope` (platform Members by default). Platform Members
+composition selects policies with `meta.intent: module_access`, so Work Admin
+keeps this policy scoped to the group chosen by the host. It grants no Work backend
 administration rights. Its two helper routes are:
 
 - `GET /api/v1/work-admin/boards/{id}/options`: reads the board under the

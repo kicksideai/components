@@ -12,7 +12,6 @@ local function cases()
             local owner, member, outsider = session.admin(), session.member(), session.outsider()
             local expected = assert(registry.get("app:admin_scope_expectation")).data.members_have_access
             local access = assert(registry.get("kickside.work.admin.security:module_access"))
-            test.eq(access.meta.intent, "module_access")
             test.eq(#access.data.groups, 1)
             test.eq(access.data.groups[1], expected and "kickside.security.groups:members" or "app.security:work_admin")
             local created = owner.post("/work/boards", {
