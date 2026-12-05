@@ -213,31 +213,36 @@ local function run_atomic(ctx: types.ApplyContext, plan: (types.PlanContext) -> 
         return finish(ctx, outcomes, false, nil, nil)
     end
     if #writes == 0 then return finish(ctx, outcomes, false, nil, nil) end
+    local fenced = false
     for _, write in ipairs(writes) do
         local w = write :: domain.Write
         if not w.thread_id or w.thread_id == ctx.board_id then
             -- A provider's admission describes this prepared board snapshot.
             local head = selected.fence_head and selected.as_of or w.expect_head
             w.expect_head = expected_head or (head and math.max(head, last_seq))
+            fenced = fenced or w.expect_head ~= nil
         end
         stamp(w, ctx, selected.audit)
     end
-    local bootstrap = ctx.base ~= nil and ctx.claim_version == nil
-    receipts.seal_atomic(ctx, writes, outcomes)
-    local max_seq, aerr, token = threads.append(ctx.c, ctx.board_id, writes)
-    if not aerr then return finish(ctx, outcomes, true, max_seq, nil, token) end
-    if ctx.base and threads.mismatch(aerr) and (aerr:details() or {}).token then
-        local wait_err = receipts.after_conflict(ctx.board_id, ctx.until_at, aerr)
+    local aerr: error
+    while true do
+        local bootstrap = ctx.base ~= nil and ctx.claim_version == nil
+        receipts.seal_atomic(ctx, writes, outcomes)
+        local max_seq, err, token = threads.append(ctx.c, ctx.board_id, writes)
+        if not err then return finish(ctx, outcomes, true, max_seq, nil, token) end
+        aerr = err
+        if not ctx.base or not threads.mismatch(err) or not (err:details() or {}).token then break end
+        local wait_err = receipts.after_conflict(ctx.board_id, ctx.until_at, err)
         if wait_err then return nil, wait_err end
-        local replay, err = receipts.atomic_apply(ctx)
-        if err then return nil, err end
+        local replay, read_err = receipts.atomic_apply(ctx)
+        if read_err then return nil, read_err end
         if replay then return finish(ctx, receipts.apply_outcomes(replay), true, replay.seq, true) end
+        if not bootstrap or fenced or not threads.mismatch(err, "head_mismatch") then break end
+        if clock.passed(ctx.until_at, time.now()) then return nil, failure.busy() end
+        -- Only the bootstrap claim depends on the board head. Keep the prepared subject guards.
+        table.remove(writes)
     end
-    if threads.mismatch(aerr, "head_mismatch") then
-        local conflict = failure.head_changed()
-        if bootstrap and expected_head == nil then conflict = job_types.error_with_retryable(conflict, true) end
-        return nil, conflict
-    end
+    if threads.mismatch(aerr, "head_mismatch") then return nil, failure.head_changed() end
     if not threads.mismatch(aerr, "version_mismatch") then return nil, errors.wrap(aerr, "board append failed") end
     local subject = (aerr:details() or {}).subject
     for _, outcome in ipairs(outcomes) do roll_back(outcome) end
@@ -324,21 +329,23 @@ local function run_independent(ctx: types.ApplyContext, plan: (types.PlanContext
             claim_token = nil
         end
         local max_seq, aerr, token
-        if not hit then
+        while not hit do
+            local bootstrap = ctx.claim_version == nil and w.expect_head == nil
             local batch, claimed = receipts.seal_group(ctx, w, w_outcomes, w.group == plan_rules.FREE)
             max_seq, aerr, token = threads.append(ctx.c, ctx.board_id, batch)
             if not aerr and token then
                 last_token = token
                 if claimed then claim_token = token end
             end
-            if aerr and ctx.base and threads.mismatch(aerr) and (aerr:details() or {}).token then
-                local err = receipts.after_conflict(ctx.board_id, ctx.until_at, aerr)
-                if err then return nil, err end
-                local found, err = receipts.group_receipts(ctx, { w.group })
-                if err then return nil, err end
-                hit = found and found[w.group]
-                claim_token = nil
-            end
+            if not aerr or not ctx.base or not threads.mismatch(aerr) or not (aerr:details() or {}).token then break end
+            local err = receipts.after_conflict(ctx.board_id, ctx.until_at, aerr)
+            if err then return nil, err end
+            local found, read_err = receipts.group_receipts(ctx, { w.group })
+            if read_err then return nil, read_err end
+            hit = found and found[w.group]
+            claim_token = nil
+            if not claimed or not bootstrap or not threads.mismatch(aerr, "head_mismatch") then break end
+            if not hit and clock.passed(ctx.until_at, time.now()) then return nil, failure.busy() end
         end
         local committed = not hit and not aerr
         if hit then

@@ -147,7 +147,7 @@ local function define()
             test.is_nil(last[1].expect.also)
         end)
 
-        test.it("retries a Bulk chunk after a disjoint append invalidates its first claim", function()
+        test.it("passes five groups from a Bulk chunk across a disjoint append", function()
             local h = board()
             operations.gate(h, true)
             local disjoint = steps.create(h, "task")
@@ -177,11 +177,13 @@ local function define()
             for _, item in ipairs(ids) do
                 local guarded = expectations(h, item)
                 test.is_true(#guarded == 1 or #guarded == 2)
-                if #guarded == 2 then retried = retried + 1 end
-                for _, expect in ipairs(guarded) do
-                    test.eq(expect.also.version, 1)
-                    test.is_nil(expect.head)
+                if #guarded == 2 then
+                    retried = retried + 1
+                    test.eq(guarded[2].also.version, 1)
+                    test.is_nil(guarded[2].head)
                 end
+                test.eq(guarded[1].also.version, 1)
+                test.is_nil(guarded[1].head)
             end
             test.eq(retried, 1)
         end)
