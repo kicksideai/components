@@ -508,6 +508,8 @@ entries:
       - { name: kickside.core.retention:process_host, value: app:processes }
       - name: kickside.core.lifecycle:user_lifecycle_grant
         value: { subject_id: kickside.security.groups:members, subject_type: group, access_mask: 2 }
+      - name: kickside.core.lifecycle:admin_lifecycle_grant
+        value: { subject_id: app.security:admin, subject_type: group, access_mask: 11 }
 
   - name: dep.contract
     kind: ns.dependency
@@ -2055,6 +2057,7 @@ entries:
       test: wippy.test:test
       fixture: app:fixture
       scoped: app:scoped
+      faults: app:thread_faults_lib
       block_contract: kickside.blocks:contract
       block_lower: kickside.blocks:lower
 
@@ -4278,6 +4281,8 @@ entries:
           list_projections: kickside.core.threads:list_projections_method
           get_projection_position: kickside.core.threads:get_projection_position_method
           get_projection_cursor: app:thread_cursor
+          observe_projection: app:thread_observe_projection
+          await_projection: app:thread_await_projection
           catch_up_projection_position: kickside.core.threads:catch_up_projection_position_method
           catch_up_projection: app:thread_catch_up
           pause_projection: kickside.core.threads:pause_projection_method
@@ -4305,6 +4310,22 @@ entries:
     method: append
     modules: [contract, store, json, time, process, channel]
     imports: *thread_imports
+    security: {policies: [app:thread_fault_store]}
+
+  - name: thread_observe_projection
+    kind: function.lua
+    source: file://projection_wait_fixture.lua
+    method: observe
+    imports: &wait_imports
+      faults: app:thread_faults_lib
+      types: kickside.pim:types
+    security: {policies: [app:thread_fault_store]}
+
+  - name: thread_await_projection
+    kind: function.lua
+    source: file://projection_wait_fixture.lua
+    method: await
+    imports: *wait_imports
     security: {policies: [app:thread_fault_store]}
 
   - name: thread_find

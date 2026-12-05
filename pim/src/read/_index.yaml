@@ -125,7 +125,6 @@ entries:
   - name: wait
     kind: library.lua
     source: file://wait.lua
-    modules: [time]
     imports:
       read_types: kickside.pim.read:types
       failure: kickside.pim.domain:failure
@@ -139,7 +138,6 @@ entries:
       products: kickside.pim.read:products
       types: kickside.pim:types
       persist_types: kickside.pim.persist:types
-      waiters: kickside.core.threads:cursor_waiters
 
   - name: releases
     kind: library.lua

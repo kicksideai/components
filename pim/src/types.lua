@@ -618,9 +618,10 @@ type SubjectVersions = { [string]: integer }
 type ThreadExpect = { head: integer?, subject: string?, version: integer?, also: { SubjectVersion }? }
 type ThreadCatchUp = { done: boolean, last_seq: integer? }
 type ProjectionAddress = { thread_id: string, kind: string, projection_key: string?, cursor_key: string? }
+type ProjectionCursorState = { id: string, generation: integer, last_seq: integer, status: string, last_error: string? }
 type ProjectionCursor = {
     projection: { id: string, body: string | JsonObject },
-    cursor: { id: string, last_seq: integer, status: string, last_error: string? },
+    cursor: ProjectionCursorState,
 }
 type ProjectionPage = {
     projections: { { id: string, kind: string, projection_key: string } },
@@ -634,6 +635,8 @@ type ProjectionRegistration = {
 type ThreadsClient = {
     find: (ThreadsClient, { thread_id: string }) -> (ThreadHead?, error?),
     get_projection_cursor: (ThreadsClient, ProjectionAddress) -> (ProjectionCursor?, error?),
+    observe_projection: (ThreadsClient, ProjectionAddress) -> ({ token: string }?, error?),
+    await_projection: (ThreadsClient, { thread_id: string, token: string, deadline: string }) -> ({ covered: boolean }?, error?),
     list_projections: (ThreadsClient, { thread_id: string, limit: integer, projections_cursor: string? }) -> (ProjectionPage?, error?),
     prune_boundary: (ThreadsClient, { thread_id: string }) -> ({ max_pruned_seq: integer }?, error?),
     create: (ThreadsClient, { [string]: unknown }) -> ({ thread_id: string }?, error?),
@@ -744,7 +747,8 @@ return {
     SettingsClient = SettingsClient, ContentInfo = ContentInfo, ContentProvider = ContentProvider,
     ProjectionBody = ProjectionBody, ProjectionInput = ProjectionInput, CommandResult = CommandResult, Plan = Plan,
     ThreadsClient = ThreadsClient, ThreadExpect = ThreadExpect, SubjectVersion = SubjectVersion, SubjectVersions = SubjectVersions, ThreadHead = ThreadHead, ThreadCatchUp = ThreadCatchUp,
-    ProjectionAddress = ProjectionAddress, ProjectionCursor = ProjectionCursor, ProjectionPage = ProjectionPage,
+    ProjectionAddress = ProjectionAddress, ProjectionCursor = ProjectionCursor, ProjectionCursorState = ProjectionCursorState,
+    ProjectionPage = ProjectionPage,
     ProjectionRegistration = ProjectionRegistration,
     Reader = Reader, ItemQuery = ItemQuery, Target = Target, Resolver = Resolver,
     ScopeParams = ScopeParams, ScopeMatchRequest = ScopeMatchRequest, ScopeMatchResult = ScopeMatchResult, ScopeBinding = ScopeBinding,
