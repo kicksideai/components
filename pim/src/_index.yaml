@@ -18,10 +18,10 @@ entries:
     component: kickside/component
 
   - name: dep.kickside.core
-    version: ">=0.3.58"
+    version: ">=0.3.60"
     kind: ns.dependency
     meta:
-      comment: Catalog threads, subject expectations, sequence-targeted projection waits, retention and Unicode case folding.
+      comment: Catalog threads, subject expectations, token-based projection waits, retention and Unicode case folding.
     component: kickside/core
 
   - name: dep.kickside.jobs
