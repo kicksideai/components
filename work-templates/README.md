@@ -22,7 +22,10 @@ requests replayable.
 
 Assign `kickside.work.templates.security:publish` (Work Templates publishing)
 to an administrator role with module access. Publish and archive also require
-ADMIN on the board. A publish key replays the original version for the same
+ADMIN on the board. Assign `kickside.work.templates.security:publishing_tools`
+to administrators who need the publishing and archiving tools. Members keep
+the list and instantiate tools through `kickside.work.templates.security:tool_access`.
+A publish key replays the original version for the same
 caller and board while Core Threads retains the publication event.
 
 The HTTP endpoints report request-body read failures with their native error
