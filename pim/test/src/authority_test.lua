@@ -150,14 +150,17 @@ local function define()
         end)
         test.it("requires tool access to invoke discoverable traits and their builders", function()
             local member = scoped.member()
-            local enabled = scoped.member(true)
+            local enabled, administrator = scoped.member(true), scoped.admin(true)
             for _, id in ipairs({ "kickside.pim.traits:pim_readonly", "kickside.pim.traits:pim_trait", "kickside.pim.traits:pim_admin", "kickside.pim.binding:trait_build", "kickside.pim.binding:trait_build_reads" }) do
+                local administrative = id == "kickside.pim.traits:pim_admin"
                 for _, action in ipairs({ "registry.get", "registry.find", "funcs.call" }) do
-                    local discovery = action ~= "funcs.call" and id:match("^kickside%.pim%.traits:")
+                    local discovery = not administrative and action ~= "funcs.call" and id:match("^kickside%.pim%.traits:")
                     test.eq(member.scope:evaluate(member.actor, action, id), discovery and "allow" or "undefined", id .. " " .. action)
-                    test.eq(enabled.scope:evaluate(enabled.actor, action, id), "allow")
+                    test.eq(enabled.scope:evaluate(enabled.actor, action, id), administrative and "undefined" or "allow")
+                    test.eq(administrator.scope:evaluate(administrator.actor, action, id), "allow")
                 end
-                local entry, err = call(enabled, enabled.scope, id, {}, "registry.get")
+                local caller = administrative and administrator or enabled
+                local entry, err = call(caller, caller.scope, id, {}, "registry.get")
                 test.is_nil(err, tostring(err))
                 test.eq(tostring(entry.id), id)
             end
@@ -167,7 +170,7 @@ local function define()
             for _, entry in ipairs(visible) do
                 if tostring(entry.id):match("^kickside%.pim%.traits:") then count = count + 1 end
             end
-            test.eq(count, 3)
+            test.eq(count, 2)
         end)
         test.it("grants tools independently of member contract access", function()
             local member = scoped.member()
