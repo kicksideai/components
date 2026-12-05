@@ -69,6 +69,7 @@ local function plan_schema(db: persist_types.Executor, catalog: types.CatalogSta
     local shape_err = declaration.check_shape(request.declaration)
     if shape_err then return nil, shape_err end
     local configs: { [string]: types.JsonObject } = {}
+    local plugins_version: integer?
     local incoming, rerr = declaration.resolve_plugins(request.declaration, prev_declaration,
         function(id: string, _entry: types.PluginEntry, held: types.PluginEntry?): (types.PluginSchema?, error?)
             local plugin, load_err = plugins.load(id)
@@ -76,6 +77,7 @@ local function plan_schema(db: persist_types.Executor, catalog: types.CatalogSta
             if not plugin.schema then return nil, nil end
             local config: types.JsonObject = {}
             if plugin.schema.provider then
+                plugins_version = catalog and catalog.plugins_version
                 local intent = catalog and catalog.plugin_state[id]
                 local own = request.plugin_configs and request.plugin_configs[id] or (intent and intent.config)
                 local effective, config_err = plugin_config.effective(plugin, catalog_id, own)
@@ -183,7 +185,7 @@ local function plan_schema(db: persist_types.Executor, catalog: types.CatalogSta
     for _, c in ipairs(changes) do if c.class == "refused" then refused[#refused + 1] = c end end
     local plan: command_types.SchemaPlan = { generation = generation + 1,
         class = #refused > 0 and "refused" or changes_of.classify(prev, compiled, changes), changes = changes, refused = refused,
-        head_guard = prev ~= nil and changes_of.requires_head(prev, compiled) }
+        head_guard = prev ~= nil and changes_of.requires_head(prev, compiled), plugins_version = plugins_version }
     if #refused == 0 then
         local body: types.SchemaBody = { generation = plan.generation, declaration = effective, compiled = compiled,
             class = plan.class, changes = changes, plugin_configs = next(configs) ~= nil and configs or nil }
@@ -212,7 +214,7 @@ function M.apply(db: persist_types.Executor, catalog: types.CatalogState?, catal
     end
     local result: types.SchemaResult = { generation = plan.generation, class = plan.class, changes = plan.changes }
     return { result = result, events = plan.event and { plan.event } or {},
-        subjects = catalog and { schema = catalog.generation } or nil, head_guard = plan.head_guard,
+        subjects = catalog and { schema = catalog.generation, plugins = plan.plugins_version } or nil, head_guard = plan.head_guard,
         pinned = request.expected_generation and { schema = request.expected_generation } or nil }, nil
 end
 

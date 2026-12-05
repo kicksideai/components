@@ -1152,6 +1152,8 @@ backfill commits.
   A request for the same catalog, model and version reuses a pending or running
   job, including its original actor and channel selection. Reuse adds no release
   request fact and returns `applied: false` when the batch appends no other facts.
+  The job sizes each leaf page to fit Core’s subject guard limit, including
+  lineage, publications and shared catalog revisions.
   A terminal job leaves that model version free for another release request.
   The worker releases ready active item descendants as the captured requesting
   actor. The request pins the model version and its ancestor versions. Each page

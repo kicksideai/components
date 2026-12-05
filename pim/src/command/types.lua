@@ -42,7 +42,7 @@ type Callbacks = {
 type Cover = (integer) -> (integer?, error?)
 type Planned = { outcomes: { types.Outcome }, events: { types.Event }, receipt_after_fold: boolean?, subjects: types.SubjectVersions?, pinned: types.SubjectVersions? }
 type SchemaPlan = { generation: integer, class: string, changes: { types.SchemaChange }, refused: { types.SchemaChange },
-    event: types.Event?, head_guard: boolean? }
+    event: types.Event?, head_guard: boolean?, plugins_version: integer? }
 type Edit = (State, types.ApplyItem, types.Product) -> (types.Event?, types.Outcome?, error?)
 type WriterBuild = (persist_types.Executor, types.CatalogState, integer, types.Policy, integer) -> (types.Plan?, error?)
 

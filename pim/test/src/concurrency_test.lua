@@ -591,6 +591,21 @@ local function define()
             test.not_nil(schema.vocabularies.two)
         end)
 
+        test.it("fences schema resolution against a concurrent plugin configuration", function()
+            local h = fixture.catalog({ bare = true })
+            local plugin = "app:dynamic_plugin"
+            local declaration = { plugins = { { use = plugin } } }
+            assert(h.call("apply_schema", { declaration = declaration }))
+            local request = { declaration = { plugins = declaration.plugins, vocabularies = { { code = "new_vocab" } } } }
+            local loser, configured, err = across_append(h, { "apply_schema", request },
+                { "configure_plugin", { plugin = plugin, config = { namespace = "custom" } } })
+            test.is_nil(err)
+            test.not_nil(configured)
+            contention(loser)
+            test.eq(assert(loser.err):details().subject, "plugins")
+            test.eq(assert(h.call("apply_schema", request)).generation, 3)
+        end)
+
         test.it("keeps writes made while a schema change applies and its rebuild runs", function()
             local h = fixture.catalog()
             fixture.boot(h)

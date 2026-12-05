@@ -35,8 +35,12 @@ local function prepare(db: persist_types.Executor, catalog: types.CatalogState, 
     if not values.equal(lineage, task.lineage) then
         return { prior = prior, terminal = "stale", plan = empty }, nil
     end
-    local products, page_err = product_repo.release_page(db, catalog_id, task.model_id, task.root == 1,
-        prior, types.LIMITS.release_items)
+    -- Reserve schema, plugins, terms, term labels, asset reaping and the shared lineage.
+    -- Each leaf can add its product, publication and every ancestor below the model.
+    local shared = 5 + model.level + 1
+    local per_item = 1 + types.LIMITS.depth - model.level
+    local limit = (writer.SUBJECT_LIMIT - shared) // per_item
+    local products, page_err = product_repo.release_page(db, catalog_id, task.model_id, task.root == 1, prior, limit)
     if page_err or not products then return nil, page_err end
     if #products == 0 then return { prior = prior, terminal = "done", plan = empty }, nil end
     local items: { types.ReleaseItem } = {}

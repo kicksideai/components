@@ -19,6 +19,9 @@ local command_types = require("command_types")
 
 local M = {}
 
+-- Core accepts a primary subject and up to 64 additional subjects.
+M.SUBJECT_LIMIT = 65
+
 function M.reconcile_plugins(catalog_id: string, current: types.CatalogState?): error?
     if not current then
         local err: error?
@@ -42,7 +45,6 @@ function M.actor_id(): string
     return (security.actor() :: security.Actor):id()
 end
 
--- Core accepts a primary subject and up to 64 additional subjects.
 function M.expect(subjects: types.SubjectVersions?, head: integer?, head_guard: boolean?,
     required: types.SubjectVersion?): types.ThreadExpect?
     local guards: { types.SubjectVersion } = {}
@@ -51,7 +53,7 @@ function M.expect(subjects: types.SubjectVersions?, head: integer?, head_guard: 
             guards[#guards + 1] = { subject = subject, version = version }
         end
     end
-    if subjects == nil or head_guard or #guards + (required and 1 or 0) > 65 then
+    if subjects == nil or head_guard or #guards + (required and 1 or 0) > M.SUBJECT_LIMIT then
         if required then return { head = head, subject = required.subject, version = required.version } end
         return { head = head }
     end
