@@ -359,6 +359,7 @@ entries:
     modules: [registry, funcs]
     imports:
       test: wippy.test:test
+      canonical_json: kickside.contract:canonical_json
       resource: kickside.mail.domain:resource
       fixtures: app.mail_library_harness:fixtures
       jet: kickside.mail.domain:jet

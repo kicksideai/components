@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local registry = require("registry")
 local funcs = require("funcs")
+local canonical_json = require("canonical_json")
 local test = require("test")
 local resource = require("resource")
 local fixtures = require("fixtures")
@@ -78,7 +79,7 @@ local function cases()
     test.it("returns an explicit Jobs completion when a publication needs no changes", function()
         local result, err = funcs.call("kickside.mail.jobs:library_sync", {payload = {seq = 2147483647}})
         test.is_nil(err)
-        test.eq({ok = true, record = {status = "completed"}}, result)
+        test.eq('{"ok":true,"record":{"status":"completed"}}', assert(canonical_json.encode(result)))
     end)
 
     test.it("publishes from the Jobs worker under Mail's declared publisher identity", function()
