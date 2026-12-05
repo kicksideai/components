@@ -1,6 +1,6 @@
 import { defineComponent as I, useId as K, ref as _, shallowRef as B, computed as T, watch as E, openBlock as v, createBlock as A, unref as a, withCtx as V, createElementVNode as r, withModifiers as G, createVNode as h, createElementBlock as b, createCommentVNode as k, toDisplayString as g, createTextVNode as P } from "vue";
 import { Icon as S } from "@iconify/vue";
-import { F as Z, G as $, W as z, H as R, D as H } from "./kanban-page-BolByZ6_.js";
+import { F as Z, G as $, W as z, H as R, D as H } from "./kanban-page-CuW6hryi.js";
 import N from "primevue/button";
 import M from "primevue/dialog";
 import W from "primevue/inputtext";
@@ -187,3 +187,4 @@ const J = { class: "kanban-modal-heading" }, L = { class: "kx-modal-head-icon" }
 export {
   pe as default
 };
+//# sourceMappingURL=NewBoardDialog-B1z4B1RE.js.map
