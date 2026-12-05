@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
-import { moveField } from '../state'
+import { canEditSchema, moveField } from '../state'
 import SelectButton from 'primevue/selectbutton'
 import Button from 'primevue/button'
 import { computed, ref } from 'vue'
@@ -12,7 +12,7 @@ import { fieldTypeTitle } from '../shared/labels'
 // The builder owns the draft, review and apply. This canvas edits only order and width.
 const props = defineProps<{ draft: Declaration; schema: SchemaView; types: TypeOption[] }>()
 const emit = defineEmits<{ families: [] }>()
-const canEdit = computed(() => props.schema.access.admin)
+const canEdit = computed(() => canEditSchema(props.schema))
 const aspects = computed<AspectDecl[]>(() => props.draft?.aspects ?? [])
 const typeTitles = computed(() => new Map(props.types.map(type => [type.id, fieldTypeTitle(type)])))
 const usage = computed(() => groupFamilyUsage(props.draft.families))

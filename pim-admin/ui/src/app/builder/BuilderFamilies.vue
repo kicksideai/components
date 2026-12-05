@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
-import { setList } from '../../state'
+import { canEditSchema, setList } from '../../state'
 import AddSchemaCode from './AddSchemaCode.vue'
 import DefinitionList from '../../shared/DefinitionList.vue'
 import DefinitionRow from '../../shared/DefinitionRow.vue'
@@ -22,7 +22,7 @@ const familyPrefix = useId()
 function fieldId(family: FamilyDecl, name: string): string {
   return familyPrefix + '-' + family.code + '-' + name
 }
-const canEdit = computed(() => props.schema.access.admin)
+const canEdit = computed(() => canEditSchema(props.schema))
 const families = computed(() => (props.draft.families ?? []).filter((f) => f.code !== 'generic'))
 const pluginFields = computed(() => {
   const plugins = new Set(props.draft.plugins?.map(p => p.use))

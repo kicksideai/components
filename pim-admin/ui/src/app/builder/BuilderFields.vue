@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import Disclosure from '@kickside/ui-kit/Disclosure.vue'
 import { FIELD_WIDTHS, fieldWidth, groupFamilyUsage, humanize } from '../../forms'
-import { moveField as move } from '../../state'
+import { canEditSchema, moveField as move } from '../../state'
 import AddSchemaCode from './AddSchemaCode.vue'
 import DefinitionList from '../../shared/DefinitionList.vue'
 import DefinitionRow from '../../shared/DefinitionRow.vue'
@@ -32,7 +32,7 @@ const emit = defineEmits<{ remove: [kind: keyof RemoveDecl, id: string]; layout:
 const WIDTHS = FIELD_WIDTHS.map(width => width.value)
 const CARDINALITIES = [{ value: 'one', label: 'Single value' }, { value: 'list', label: 'Ordered list' }, { value: 'set', label: 'Unique set' }]
 
-const canEdit = computed(() => props.schema.access.admin)
+const canEdit = computed(() => canEditSchema(props.schema))
 const aspects = computed(() => props.draft.aspects ?? [])
 const families = computed(() => (props.draft.families ?? []).filter(f => f.code !== 'generic'))
 watch(families, current => {

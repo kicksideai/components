@@ -90,8 +90,14 @@ it('discards layout edits with the same builder action and surfaces generation c
   expect(w.get('[role=alert]').text()).toContain('Schema generation changed')
   expect(w.text()).toContain('Unsaved changes')
 })
-it('keeps the layout readable and every mutation unavailable to non-admins', async () => {
-  const schema = fixture(); schema.access.admin = false
+it.each([
+  { admin: false, capability: false },
+  { admin: true, capability: false },
+  { admin: true, capability: undefined },
+])('keeps the layout readable for admin=$admin and schema capability=$capability', async ({ admin, capability }) => {
+  const schema = fixture()
+  schema.access.admin = admin
+  schema.can_edit_schema = capability
   vi.mocked(pim.schema).mockResolvedValue(schema)
   const w = mount(SchemaBuilder, { props: { catalogId: 'cat' } }); wrappers.push(w); await flushPromises()
   await settingsTab(w, 'Form layout')
@@ -99,5 +105,7 @@ it('keeps the layout readable and every mutation unavailable to non-admins', asy
   expect(w.findAll('.pim-lcard').every(c => c.attributes('draggable') === 'false')).toBe(true)
   expect(w.findAllComponents(SelectButton).every(control => control.props('disabled'))).toBe(true)
   expect(w.find('[aria-label="Move Name earlier"]').exists()).toBe(false)
+  expect(pim.planSchema).not.toHaveBeenCalled()
+  expect(pim.applySchema).not.toHaveBeenCalled()
   expect(w.findAll('button').some(b => ['Apply layout', 'Discard', 'Review changes'].includes(b.text()))).toBe(false)
 })

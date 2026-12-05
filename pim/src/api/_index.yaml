@@ -79,6 +79,7 @@ entries:
     kind: function.lua
     meta: { comment: "GET /pim/catalogs/{id}/schema - the declaration and compiled schema." }
     source: file://get_schema.lua
+    modules: [security]
     method: handler
     imports: *catalog_endpoint_imports
 
