@@ -1,8 +1,8 @@
-import { u as Je, a as fl, b as bl, P as yl } from "./wc-runtime-B1KVFPvU.js";
+import { u as Je, a as fl, b as bl, P as yl } from "./wc-runtime-DvT3xAp0.js";
 import { defineComponent as ie, useId as ve, openBlock as l, createElementBlock as i, unref as a, normalizeClass as re, createElementVNode as t, createTextVNode as G, toDisplayString as b, createCommentVNode as T, renderSlot as qe, computed as B, createBlock as D, resolveDynamicComponent as pl, normalizeProps as hl, guardReactiveProps as gl, createSlots as ya, withCtx as j, Fragment as K, renderList as me, inject as kl, reactive as Pa, ref as y, createVNode as s, watch as Q, nextTick as He, onBeforeUnmount as ta, shallowRef as he, withModifiers as Te, useModel as Da, mergeModels as ua, defineAsyncComponent as da, withDirectives as $l, vShow as wl, provide as _l } from "vue";
 import { host as Be, api as xl, on as Cl } from "@wippy-fe/proxy";
 import { Icon as O } from "@iconify/vue";
-import { u as Le, l as le, d as se, k as pe, b as sa, A as Vl, e as ke, p as ye, w as qa, a as Ve, _ as We, c as pa, f as fe, s as Ba, i as Ke, g as we, h as Ha, j as ha, m as Ye, n as Fa, o as ia, q as Sl, r as na, t as ca, v as Ja, x as Wa, y as Ka, z as Tl, B as Ya, C as Ga, D as la, E as Rl, F as Ul, G as Al, H as Ll } from "./navigation-CXeEhqga.js";
+import { u as Le, l as le, d as se, k as pe, b as sa, A as Vl, e as ke, p as ye, w as qa, a as Ve, _ as We, c as pa, f as fe, s as Ba, i as Ke, g as we, h as Ha, j as ha, m as Ye, n as Fa, o as ia, q as Sl, r as na, t as ca, v as Ja, x as Wa, y as Ka, z as Tl, B as Ya, C as Ga, D as la, E as Rl, F as Ul, G as Al, H as Ll } from "./navigation-DC1TuBvs.js";
 import ze from "primevue/skeleton";
 import q from "primevue/button";
 import ce from "primevue/column";
@@ -1837,7 +1837,7 @@ const as = "{{ block body() }}{{ end }}", ls = { class: "mail-picker-search" }, 
     disabled: { type: Boolean }
   },
   setup(e) {
-    const u = da(() => import("./CodeEditor-CIrhfC0V.js")), n = e, { go: d } = be(), f = { base: ve(), title: ve(), description: ve(), face: ve() }, r = y("html"), x = [{ label: "HTML", value: "html" }, { label: "Plain text", value: "text" }], c = y(), $ = y();
+    const u = da(() => import("./CodeEditor-CCN_mhSU.js")), n = e, { go: d } = be(), f = { base: ve(), title: ve(), description: ve(), face: ve() }, r = y("html"), x = [{ label: "HTML", value: "html" }, { label: "Plain text", value: "text" }], c = y(), $ = y();
     function C(V) {
       c.value?.insert(V);
     }
@@ -2427,7 +2427,7 @@ const as = "{{ block body() }}{{ end }}", ls = { class: "mail-picker-search" }, 
   },
   emits: ["close", "restore", "reset"],
   setup(e, { emit: u }) {
-    const n = da(() => import("./CodeEditor-CIrhfC0V.js")), d = da(() => import("./DiffView-CjA70e3n.js")), f = e, r = u;
+    const n = da(() => import("./CodeEditor-CCN_mhSU.js")), d = da(() => import("./DiffView-CWHbdsJf.js")), f = e, r = u;
     $e(() => !!f.revision);
     const x = y("version"), c = y("html");
     Q(() => f.revision, (U) => {
@@ -5608,4 +5608,3 @@ const Dn = { class: "kx-modal-head-icon" }, qn = { class: "kx-modal-head-text" }
 export {
   _u as config
 };
-//# sourceMappingURL=mount-DuCf4WYl.js.map
