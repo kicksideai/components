@@ -7,6 +7,8 @@ Work Search adds lexical issue search to Work on SQLite and PostgreSQL. It requi
 `kickside/work-search` and bind `kickside.work.search:target_db` to a SQL database
 with SQLite FTS5 or PostgreSQL full-text search support. Search can use a
 database separate from Work, including for boards with item visibility rules.
+Bind `kickside.work.search:ui_server` to the host HTTP service that serves the
+Search panel.
 
 Use Work's schema plan and apply operations to activate
 `kickside.work.search:plugin` and adopt one or both search resolvers.
