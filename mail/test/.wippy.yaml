@@ -4,20 +4,6 @@ workspace:
   replacements:
     kickside/mail: ..
     example/mail-relay: ./driver-example
-    kickside/automation: ../../../kickside/platform/automation
-    kickside/workflows: ../../../kickside/platform/workflows
-    kickside/blocks: ../../../kickside/platform/blocks
-    kickside/component: ../../../kickside/core/component
-    kickside/contract: ../../../kickside/core/contract
-    kickside/core: ../../../kickside/core/core
-    kickside/execution: ../../../kickside/core/execution
-    kickside/jobs: ../../../kickside/core/jobs
-    kickside/realtime-dispatch: ../../../kickside/core/realtime-dispatch
-    kickside/security: ../../../kickside/platform/security
-    kickside/settings: ../../../kickside/platform/settings
-    kickside/uploads: ../../../kickside/platform/uploads
-    kickside/users: ../../../kickside/platform/users
-    kickside/doc2md: ../../../converters/doc2md
 override:
   kickside.mail.command:notify:imports.notifier: app.mail_realtime:retention_notice
   # Cases that assert individual retention pages own each sweep.

@@ -1,0 +1,13 @@
+{
+  "templateVersion": 1,
+  "initialized": true,
+  "identity": {
+    "organization": "kickside",
+    "module": "mail-admin",
+    "namespace": "kickside.mail.admin",
+    "tag": "kickside-mail-admin",
+    "route": "mail-admin",
+    "title": "KickSide Mail administration",
+    "githubOwner": "kickside"
+  }
+}
