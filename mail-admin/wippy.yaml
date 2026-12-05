@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 organization: kickside
 module: mail-admin
-type: plugin
 description: System administration for KickSide Mail templates and delivery activity.
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components
@@ -11,8 +10,8 @@ embed: [kickside.mail.admin:ui_fs]
 exclude_meta:
   type: [test, test_helper, test_support]
 exclude:
-  - build-inputs/**
-  - build-inputs:**
+  - ui/build-inputs/**
+  - ui/build-inputs:**
   - ui/.wippy/**
   - ui/.wippy:**
   - wippy.lock
@@ -30,3 +29,6 @@ exclude:
   - ui/dist/**
   - static/*.map
   - static/**/*.map
+  - ui/src/**/*.spec.ts
+  - ui/src/**/*.spec.tsx
+  - ui/src/**/*.test.ts

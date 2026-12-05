@@ -356,10 +356,10 @@ jobs:
             set -euo pipefail
             export TMPDIR="$PWD/work-planning/.wippy/tmp"
             mkdir -p "$TMPDIR"
-            make -C work-planning test lint
+            make -C work-planning verify
             node work-planning/scripts/generate-contracts.mjs --check
             version=$(jq -r '."work-planning" // "0.1.0"' .release-please-manifest.json)
-            wippy publish --config work-planning --version "$version" --dry-run --create --module-visibility public --module-type plugin
+            wippy publish --config work-planning --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.work.planning:ui_fs
         - module: work-planning
           engine: postgres
           commands: |
@@ -369,6 +369,7 @@ jobs:
             database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_work_planning"
             createdb "$database"
             trap 'dropdb "$database"' EXIT
+            make -C work-planning setup build typecheck test-ui check
             make -C work-planning test-pg WORK_PLANNING_PG_PORT="$PGPORT" TEST_ARGS="--set vars.pg_database=$database --set vars.pg_host=127.0.0.1"
         - module: work-kanban
           engine: sqlite
@@ -431,21 +432,18 @@ jobs:
           engine: sqlite
           commands: |
             set -euo pipefail
-            make -C work-search setup lint test
+            make -C work-search verify
             version=$(jq -r '."work-search" // "0.1.0"' .release-please-manifest.json)
-            wippy publish --config work-search --version "$version" --dry-run --create --module-visibility public --module-type plugin
+            wippy publish --config work-search --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.work.search:ui_fs
         - module: work-search
           engine: postgres
           commands: |
             set -euo pipefail
-            make -C work-search setup
+            make -C work-search setup build typecheck test-ui check
             database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_work_search"
             createdb "$database"
             trap 'dropdb "$database"' EXIT
-            cd work-search/test
-            profile=(--profile postgres --set "vars.pg_database=$database" --set vars.pg_host=127.0.0.1 --set "vars.pg_port=$PGPORT")
-            wippy lint --ns kickside.work.search --ns 'kickside.work.search.*' --ns app --level warning "${profile[@]}"
-            bash run.sh "${profile[@]}"
+            make -C work-search lint test WIPPY_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
         - module: pim
           wippy_version: 0.3.70a
           engine: sqlite

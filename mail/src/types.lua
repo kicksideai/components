@@ -262,6 +262,7 @@ type WritableSink = {
 }
 type Realtime = {broadcast: (self: Realtime, input: {topic: string}) -> ({success: boolean, error: string?}?, error?)}
 type RefusedBroadcast = {
+    ok: true,
     record: {status: "completed"},
     realtime_refusal: {kind: string, message: string, retryable: boolean?, details: Record?},
 }

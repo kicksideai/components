@@ -49,6 +49,17 @@ local function probe(input)
             expected_revision = input.expected_revision,
         })
     end
+    if input.operation == "contract_access" then
+        local mailer, mailer_err = open("kickside.mail:mailer", "kickside.mail:mailer_binding")
+        if mailer_err then return nil, mailer_err end
+        local writable, writable_err = open("kickside.data:writable", "kickside.mail.sink:writable")
+        if writable_err then return nil, writable_err end
+        return {
+            mailer = mailer ~= nil,
+            writable = writable ~= nil,
+            send = security.can("access", "kickside.mail:mailer"),
+        }
+    end
     if input.operation == "write" or input.operation == "write_request" then
         local writable = assert(open("kickside.data:writable", "kickside.mail.sink:writable"))
         local key = "record:" .. assert(security.actor()):id()

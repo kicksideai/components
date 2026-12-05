@@ -10,6 +10,7 @@ entries:
   - {entry: 'kickside.work.templates.security:module_access', path: '.groups +='}
   - {entry: 'kickside.work.templates.security:module_runtime', path: '.groups +='}
   - {entry: 'kickside.work.templates.security:member_endpoints', path: '.groups +='}
+  - {entry: 'kickside.work.templates.security:tool_access', path: '.groups +='}
 - name: module_access
   kind: security.policy
   meta:
@@ -27,10 +28,6 @@ entries:
     - kickside.work.templates:service
     - kickside.work.templates:action
     - kickside.work.templates:recurring
-    - kickside.work.templates.traits:tool_list
-    - kickside.work.templates.traits:tool_publish
-    - kickside.work.templates.traits:tool_archive
-    - kickside.work.templates.traits:tool_instantiate
     actions: [registry.get, registry.find]
     effect: allow
 - name: module_runtime
@@ -49,10 +46,6 @@ entries:
     - kickside.work.templates.api:instantiate
     - kickside.work.templates:action
     - kickside.work.templates.binding:write
-    - kickside.work.templates.traits:tool_list
-    - kickside.work.templates.traits:tool_publish
-    - kickside.work.templates.traits:tool_archive
-    - kickside.work.templates.traits:tool_instantiate
     actions: [contract.get, contract.open, contract.call, contract.security, funcs.call, funcs.security]
     effect: allow
 - name: member_endpoints
@@ -64,6 +57,26 @@ entries:
     - kickside.work.templates.api:list.endpoint
     - kickside.work.templates.api:instantiate.endpoint
     actions: access
+    effect: allow
+- name: tool_access
+  kind: security.policy
+  meta: {title: Work Templates tools, surface: kickside.work.templates, intent: tool_access}
+  groups: []
+  policy:
+    resources:
+    - kickside.work.templates.traits:tool_list
+    - kickside.work.templates.traits:tool_instantiate
+    actions: [registry.get, registry.find, funcs.call, funcs.security]
+    effect: allow
+- name: publishing_tools
+  kind: security.policy
+  meta: {title: Work Templates publishing tools, surface: kickside.work.templates, intent: tool_access}
+  groups: []
+  policy:
+    resources:
+    - kickside.work.templates.traits:tool_publish
+    - kickside.work.templates.traits:tool_archive
+    actions: [registry.get, registry.find, funcs.call, funcs.security]
     effect: allow
 - name: work_plugin
   kind: security.policy
