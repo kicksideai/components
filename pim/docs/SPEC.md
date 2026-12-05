@@ -54,10 +54,10 @@ entries (editors, link views, panels).
    `propose`/`decide` commands (§11), and retention pruning of expired
    change rows and tombstones (§5.8), which removes rows and never adds
    state.
-2. **Serialized acceptance.** A command validates against the projection at
-   thread head `S` and appends with `expect = { head = S }`; a concurrent
-   append makes it retry, so every invariant is checked against exactly the
-   state it extends, on both engines, without a PIM lock.
+2. **Guarded acceptance.** A command validates against projected state.
+   Core checks the relevant subject revisions or the covered thread head
+   when PIM appends. Independent product edits can both succeed. A lost
+   guard follows the conflict rules in §5.2.
 3. **Read your writes.** A command returns after the projection covers its
    append. Every read reports `as_of` and accepts `min_seq`.
 4. **Stable meaning.** An attribute id never changes representation; equality,
@@ -462,10 +462,18 @@ replay of a stored receipt waits through the receipt's last event, or through
 its saved thread position for a no-op, and returns the original outcome. A
 different request under the same scoped key returns `CONFLICT / idempotency_conflict`.
 
-An append conflict on a caller-pinned product version or schema generation
-returns non-retryable `version_conflict` or `schema_generation_conflict`.
-Other lost guards return retryable `catalog_contention`. Jobs retry these
-conflicts, and the products sink marks them as retriable for Dataflow.
+After a guarded append conflicts, the command pipeline checks for a winning
+receipt on a keyed request. A matching receipt returns its original outcome.
+For an unrecovered conflict, a Core subject mismatch on the caller’s pinned
+revision returns HTTP 409. A product pin yields non-retryable `version_conflict`
+with `product_id`, `expected_version` and `current_version`. A schema pin
+yields non-retryable `schema_generation_conflict` with `expected_generation`
+and `generation`. Reload the affected state before revising the command.
+
+Other lost guards that reach the caller, including a covered-head mismatch,
+return HTTP 409 with retryable `catalog_contention`. Jobs retry according
+to their policies. The products sink marks contention as retriable for Dataflow. An unchanged resubmission of a head-guarded edit can then report an
+item-level `version_conflict` if its pinned product version has advanced.
 
 Receipts expire after the catalog event-retention window (currently the catalog
 binding's 90 days); retention removes at most the shared bounded page budget. No-op responses retain an absent domain `seq` and report the
@@ -844,18 +852,15 @@ Steps:
    a proposal, changes term hierarchy or retirement, reaps assets, changes schema
    based on live rows, or exceeds Core's 65-subject limit uses the covered thread
    head. Publication edits also guard their product's release subject. The
-   first read sets the expectation when multiple items share a dependency. A
-   contested head or dependency returns HTTP 409 with retryable `catalog_contention`.
-   Jobs and Automation sinks retry through their existing policies.
+   first read sets the expectation when multiple items share a dependency.
+   For append conflicts and retry behavior, see §5.2.
 7. Catch up to the appended `max_seq`; return outcomes with versions and seq.
 
 Outcomes: `created | updated | unchanged | conflict | invalid | forbidden`
 with findings. A mismatched integer product version returns `conflict` with
-finding code `version_conflict` and the current version. If the product advances
-between planning and append, the whole request returns HTTP 409 with
-non-retryable `version_conflict`, `product_id`, `expected_version` and
-`current_version`. Reload the product before submitting a revised edit.
-A schema subject mismatch returns `schema_generation_conflict`.
+finding code `version_conflict` and the current version during planning.
+After planning, the guard that Core rejects determines the request-level
+conflict (§5.2).
 Merge reference paging
 first selects distinct live holders under the product limit using the reference
 target and product id index, then returns
@@ -1433,7 +1438,7 @@ Proposals expire after 30 days, including pending proposals.
 | Failure | Behavior |
 |---|---|
 | Command retried after timeout within the receipt replay window | idempotency key returns the stored receipt |
-| Concurrent writers | head CAS retry, then `busy` |
+| Concurrent writers | Independent subject guards can both succeed. A lost guard follows §5.2. |
 | Projection batch redelivered | skipped by `applied_seq` |
 | Plugin type/link/check unavailable | command `unavailable` / finding; never accepted silently |
 | Scope error | query fails, never widens |
