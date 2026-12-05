@@ -4,12 +4,12 @@ import { fileURLToPath } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 import { wippyComponentPlugin } from '@wippy-fe/vite-plugin'
 import { defineConfig } from 'vite'
-import { wcRuntimeChunk } from '../../wc-build'
 import hostImportMap from './web-host.import-map.snapshot.json'
 
 const moduleRoot = fileURLToPath(new URL('.', import.meta.url))
 
-const shellProvided = Object.keys(hostImportMap.imports)
+const wcRuntimeChunk = (id: string) =>
+  id.includes('/@wippy-fe/webcomponent-') || id.includes('/@wippy-fe/theme/') ? 'wc-runtime' : undefined
 
 export default defineConfig({
   plugins: [vue({ template: { compilerOptions: { isCustomElement: (t) => t.startsWith('wc-') || t.startsWith('kickside-') } } }), wippyComponentPlugin({ required: true, lazyEntries: ['admin', 'settings'] })],
@@ -22,12 +22,12 @@ export default defineConfig({
   build: {
     target: 'esnext',
     lib: {
-      entry: { admin: resolve(moduleRoot, 'src/admin.ts'), settings: resolve(moduleRoot, 'src/settings.ts') },
+      entry: { admin: resolve(moduleRoot, 'src/admin/index.ts'), settings: resolve(moduleRoot, 'src/settings/index.ts') },
       name: 'KicksidePimAdmin',
       formats: ['es'],
     },
     rollupOptions: {
-      external: [...shellProvided, /^primevue\//, /^@primevue\//, /^@primeuix\//],
+      external: Object.keys(hostImportMap.imports),
       output: {
         manualChunks: wcRuntimeChunk,
         entryFileNames: '[name].js',
@@ -36,6 +36,6 @@ export default defineConfig({
       },
       preserveEntrySignatures: 'strict',
     },
-    sourcemap: false,
+    sourcemap: true,
   },
 })
