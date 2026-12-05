@@ -835,6 +835,8 @@ local function define()
                 test.eq(err:kind(), errors.UNAVAILABLE)
                 test.is_true(err:retryable())
                 test.eq(err:details().code, "projection_pending")
+                test.is_nil(err:details().min_seq)
+                test.is_nil(err:details().applied_seq)
             end
             assert(h.call("configure_plugin", { plugin = PLUGIN, config = {} }))
             ready(h, false)
