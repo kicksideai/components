@@ -634,6 +634,8 @@ type ProjectionRegistration = {
 type ThreadsClient = {
     find: (ThreadsClient, { thread_id: string }) -> (ThreadHead?, error?),
     get_projection_cursor: (ThreadsClient, ProjectionAddress) -> (ProjectionCursor?, error?),
+    observe_projection: (ThreadsClient, ProjectionAddress) -> ({ token: string }?, error?),
+    await_projection: (ThreadsClient, { thread_id: string, token: string, deadline: string, kind: string? }) -> ({ covered: boolean }?, error?),
     list_projections: (ThreadsClient, { thread_id: string, limit: integer, projections_cursor: string? }) -> (ProjectionPage?, error?),
     prune_boundary: (ThreadsClient, { thread_id: string }) -> ({ max_pruned_seq: integer }?, error?),
     create: (ThreadsClient, { [string]: unknown }) -> ({ thread_id: string }?, error?),

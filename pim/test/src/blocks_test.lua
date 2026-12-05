@@ -8,6 +8,8 @@ local security = require("security")
 local json = require("json")
 local funcs = require("funcs")
 local fixture = require("fixture")
+local faults = require("faults")
+local time = require("time")
 local scoped = require("scoped")
 local block_contract = require("block_contract")
 local block_lower = require("block_lower")
@@ -148,7 +150,11 @@ local function define()
 
             input.cursor, input.predicate = matched.cursor, { status = "archived" }
             config.timeout_ms = 100
+            local started = time.now():unix_nano()
             local timed = assert(client:call(fn, { input = input, config = config }))
+            local elapsed = time.now():unix_nano() - started
+            test.is_true(elapsed >= config.timeout_ms * time.MILLISECOND)
+            test.is_true(elapsed < 2 * time.SECOND)
             test.eq(timed.status, "timed_out")
             test.is_nil(timed.product)
             input.predicate, input.min_seq = { status = "draft" }, matched.cursor.seq + 1
@@ -196,7 +202,7 @@ local function define()
             test.is_true(matched.cursor.seq > completion.cursor.seq)
         end)
 
-        test.it("wakes from a registered cursor wait after the matching write commits", function()
+        test.it("wakes from a Core observation wait after the matching write commits", function()
             local h = fixture.catalog()
             fixture.boot(h)
             local active = assert((h.executor :: funcs.Executor):call(target("wait_for_product"), {
@@ -204,11 +210,13 @@ local function define()
                 config = { catalog_id = h.id, timeout_ms = 5000 },
             }))
             test.eq(active.status, "matched")
+            local waiting = faults.hold(h.id, "pause_await")
             local pending = assert((h.executor :: funcs.Executor):async(target("wait_for_product"), {
                 input = { product = { sku = "RDG-moss-40" }, cursor = active.cursor,
                     min_seq = active.cursor.seq + 1, predicate = { status = "draft" } },
                 config = { catalog_id = h.id, timeout_ms = 5000 },
             }))
+            waiting()()
             assert(h.call("apply", { items = {
                 { product = { sku = "RDG-moss-40" }, expect_version = "any", status = "draft" },
             } }))
@@ -220,6 +228,30 @@ local function define()
             test.eq(matched.product.sku, "RDG-moss-40")
             test.eq(matched.product.status, "draft")
             test.is_true(matched.cursor.seq > active.cursor.seq)
+        end)
+
+        test.it("re-observes a reset projection and matches a later write", function()
+            local h = fixture.catalog()
+            fixture.boot(h)
+            local client = h.executor :: funcs.Executor
+            local waiting = faults.hold(h.id, "pause_await")
+            local pending = assert(client:async(target("wait_for_product"), {
+                input = { product = { sku = "RDG-moss-40" }, predicate = { status = "draft" } },
+                config = { catalog_id = h.id, timeout_ms = 5000 },
+            }))
+            local proceed = waiting()
+            local address = { thread_id = h.id, kind = "kickside.pim:catalog_model" }
+            assert(client:call("kickside.core.threads:pause_projection_method", address))
+            assert(client:call("kickside.core.threads:resume_projection_method", address))
+            proceed()
+            assert(h.call("apply", { items = {
+                { product = { sku = "RDG-moss-40" }, expect_version = "any", status = "draft" },
+            } }))
+            assert(pending:response():receive())
+            local response, err = pending:result()
+            local matched = assert(response, tostring(err)):data()
+            test.eq(matched.status, "matched")
+            test.eq(matched.product.status, "draft")
         end)
 
         test.it("refuses a write-only caller before looking up the projection cursor", function()

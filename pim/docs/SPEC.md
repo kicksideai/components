@@ -1565,8 +1565,9 @@ READ access and resolve one live product by id or SKU. Supply one predicate from
 - `{ publication = { channel = "web", state = "published" } }` matches the
   recorded `published` or `withdrawn` state for the item and channel.
 
-The wait reads the current product at the committed catalog sequence and
-rechecks on Core projection cursor notifications. Each check reads one product
+The wait observes the Core projection before reading the current product. If
+the predicate misses, it awaits the observation token and reads again when
+the projection advances or resets, within the original deadline. Each check reads one product
 and the data for its predicate. Publication-only changes can wake the wait even
 when the product's version is unchanged. The wait accepts the change feed's
 `{ seq, product_id, expiry_floor? }` cursor and optional `min_seq` as sequence

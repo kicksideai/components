@@ -8,10 +8,8 @@ local evaluate = require("evaluate")
 local threads = require("threads")
 local products = require("products")
 local product_repo = require("product_repo")
-local time = require("time")
 local types = require("types")
 local persist_types = require("persist_types")
-local waiters = require("waiters")
 local read_types = require("read_types")
 
 local M = {}
@@ -48,9 +46,9 @@ local function matches(tx: persist_types.Executor, catalog: types.CatalogState, 
     return state == pub.state, nil
 end
 
-local function observe(ctx: read_types.Context, caller: types.Reader): (types.WaitProductMatch?, error?)
+local function check_product(ctx: read_types.Context, caller: types.Reader): (types.WaitProductMatch?, error?)
     local observed, err = access.with_snapshot(caller, function(tx: persist_types.Executor, catalog: types.CatalogState, _: string): (read_types.Observation?, error?)
-        if catalog.applied_seq <= ctx.observed or catalog.applied_seq < ctx.floor or clock.passed(ctx.deadline) then return {}, nil end
+        if catalog.applied_seq < ctx.floor or clock.passed(ctx.deadline) then return {}, nil end
         local product, perr = products.live_product(tx, ctx.catalog_id, ctx.product_id and { id = ctx.product_id } or ctx.request.product)
         if perr or not product then return nil, perr end
         ctx.product_id = product.product_id
@@ -60,9 +58,9 @@ local function observe(ctx: read_types.Context, caller: types.Reader): (types.Wa
         return { product = { product_id = product.product_id, sku = product.sku, status = product.status, version = product.version } }, nil
     end)
     if err or not observed then return nil, err end
-    ctx.observed = observed.as_of :: integer
-    if ctx.observed > ctx.cursor.seq then
-        ctx.cursor = { seq = ctx.observed, product_id = ctx.product_id or "", expiry_floor = ctx.cursor.expiry_floor }
+    local seq = observed.as_of :: integer
+    if seq > ctx.cursor.seq then
+        ctx.cursor = { seq = seq, product_id = ctx.product_id or "", expiry_floor = ctx.cursor.expiry_floor }
     end
     return observed.product, nil
 end
@@ -72,62 +70,37 @@ local function projection_unavailable(): error
         details = { code = "pim_wait_projection_unavailable" }, retryable = true })
 end
 
-local function projection_id(catalog_id: string): (string?, error?)
-    local client, err = threads.open()
-    if err or not client then return nil, err end
-    local pair, read_err = client:get_projection_cursor({ thread_id = catalog_id, kind = consts.PROJECTION_KIND })
-    if read_err then return nil, read_err end
-    local cursor = pair and pair.cursor
-    if not cursor or cursor.status ~= "active" then return nil, projection_unavailable() end
-    return cursor.id, nil
-end
-
-local function await_advance(waiter: table, observed: integer): (boolean?, error?)
-    while true do
-        local raw, timed_out, err = waiters.wait_until_reached(waiter)
-        if err or timed_out then return nil, err end
-        local notice = raw :: read_types.Notice
-        if notice.status ~= "active" then return nil, projection_unavailable() end
-        if notice.last_seq and notice.last_seq > observed then return true, nil end
-    end
-end
-
 local function follow(ctx: read_types.Context): (types.WaitProductMatch?, error?)
-    local id, err = projection_id(ctx.catalog_id)
-    if err or not id then return nil, err end
-    while not clock.passed(ctx.deadline) do
+    local client, err = threads.open()
+    if not client then return nil, err end
+    local address = { thread_id = ctx.catalog_id, kind = consts.PROJECTION_KIND }
+    repeat
         local caller, access_err = access.reader(ctx.catalog_id)
-        if access_err or not caller then return nil, access_err end
-        local before = ctx.observed
-        local ms = math.ceil((ctx.deadline.ns - time.now():unix_nano()) / time.MILLISECOND)
-        if ms <= 0 then break end
-        -- Register before reading so the snapshot or a notice covers every commit.
-        local waiter, listen_err = waiters.begin_wait(id, before + 1, ms)
-        if listen_err or not waiter then
-            if clock.passed(ctx.deadline) then return nil, nil end
-            return nil, listen_err
+        if not caller then return nil, access_err end
+        local observation, observe_err = client:observe_projection(address)
+        if not observation then
+            if errors.is(observe_err, errors.NOT_FOUND) then return nil, projection_unavailable() end
+            return nil, observe_err
         end
-        local product, read_err = observe(ctx, caller)
-        local advanced, wait_err = true, nil
-        if not product and not read_err and ctx.observed == before then
-            advanced, wait_err = await_advance(waiter, before)
-        end
-        waiters.close_wait(waiter)
+        local product, read_err = check_product(ctx, caller)
         if product or read_err then return product, read_err end
-        if not advanced or wait_err then return nil, wait_err end
-    end
+        if clock.passed(ctx.deadline) then break end
+        local _, wait_err = client:await_projection({
+            thread_id = ctx.catalog_id, token = observation.token, deadline = ctx.deadline.at,
+        })
+        local reason = wait_err and (wait_err:details() or {}).reason
+        if reason == "cursor_inactive" then return nil, projection_unavailable() end
+        if wait_err and reason ~= "cursor_changed" then return nil, wait_err end
+    until clock.passed(ctx.deadline)
     return nil, nil
 end
 
 function M.product(catalog_id: string, request: types.WaitProductRequest): (types.WaitProductResult?, error?)
     local deadline = clock.deadline(request.timeout_ms or types.LIMITS.wait_default_ms)
-    local caller, err = access.reader(catalog_id)
-    if err or not caller then return nil, err end
     local cursor = request.cursor or { seq = 0, product_id = "" }
     local ctx: read_types.Context = { catalog_id = catalog_id, request = request, deadline = deadline, cursor = cursor,
-        floor = math.max(cursor.seq, request.min_seq or 0), observed = -1 }
-    local product, read_err = observe(ctx, caller)
-    if not product and not read_err and not clock.passed(deadline) then product, read_err = follow(ctx) end
+        floor = math.max(cursor.seq, request.min_seq or 0) }
+    local product, read_err = follow(ctx)
     if read_err then return nil, read_err end
     if product and not clock.passed(deadline) then return { status = "matched", cursor = ctx.cursor, product = product }, nil end
     return { status = "timed_out", cursor = ctx.cursor }, nil

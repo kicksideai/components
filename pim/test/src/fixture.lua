@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Creates catalogs under a persisted harness actor and runs PIM operations as it.
 local security = require("security")
+local registry = require("registry")
 local funcs = require("funcs")
 local uuid = require("uuid")
 local actors = require("actors")
@@ -68,6 +69,28 @@ M.DECLARATION = {
     },
 }
 
+function M.bind_threads()
+    local entry = assert(registry.get("kickside.core:threads_binding"))
+    local methods = entry.data.contracts[1].methods
+    if methods.append_events == "app:thread_append" then return end
+    for name, target in pairs({
+        ensure_thread = "thread_ensure",
+        find = "thread_find",
+        retire_subjects = "thread_retire_subjects",
+        prune_boundary = "thread_prune_boundary",
+        append_events = "thread_append",
+        register_projection = "thread_register",
+        get_projection_cursor = "thread_cursor",
+        await_projection = "thread_await",
+        catch_up_projection = "thread_catch_up",
+    }) do
+        methods[name] = "app:" .. target
+    end
+    local changes = assert(registry.snapshot()):changes()
+    changes:update(entry)
+    assert(changes:apply())
+end
+
 -- catalog(opts?) creates a catalog through the contract's create method as a
 -- fresh actor; returns a handle whose call(op, request) runs as that actor.
 type Call = (string, unknown) -> (unknown, error?)
@@ -93,6 +116,7 @@ local function member_executor(actor: security.Actor): funcs.Executor
 end
 
 function M.catalog(opts: { bare: boolean?, tools: boolean?, admin: boolean? }?): Handle
+    M.bind_threads()
     local provision = opts and opts.admin and actors.admin or actors.member
     local actor = provision(uuid.v4(), opts and opts.tools)
     local executor = member_executor(actor)

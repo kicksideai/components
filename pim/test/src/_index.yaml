@@ -139,7 +139,7 @@ entries:
     kind: library.lua
     meta:
     source: file://fixture.lua
-    modules: [security, uuid, funcs, json, time, process, channel]
+    modules: [security, uuid, funcs, json, time, process, channel, registry]
     imports:
       faults: app:thread_faults_lib
       jobs: kickside.core.jobs:jobs
@@ -2054,6 +2054,7 @@ entries:
     imports:
       test: wippy.test:test
       fixture: app:fixture
+      faults: app:thread_faults_lib
       scoped: app:scoped
       block_contract: kickside.blocks:contract
       block_lower: kickside.blocks:lower
@@ -4249,40 +4250,35 @@ entries:
   - name: thread_faults
     kind: store.memory
 
-  - name: fixture_threads
+  - name: native_thread_methods
+    kind: contract.definition
+    methods:
+      - name: ensure_thread
+      - name: find
+      - name: retire_subjects
+      - name: prune_boundary
+      - name: append_events
+      - name: register_projection
+      - name: get_projection_cursor
+      - name: await_projection
+      - name: catch_up_projection
+      - name: pause_projection
+
+  - name: native_threads
     kind: contract.binding
     contracts:
-      - contract: kickside.core:threads
-        default: true
+      - contract: app:native_thread_methods
         methods:
-          create: kickside.core.threads:create_method
-          ensure_thread: app:thread_ensure
-          emit: kickside.core.threads:emit_method
-          purge: kickside.core.threads:purge_method
-          find: app:thread_find
-          upsert: kickside.core.threads:upsert_method
-          update: kickside.core.threads:update_method
-          delete: kickside.core.threads:delete_method
-          list: kickside.core.threads:list_method
-          list_events: kickside.core.threads:list_events_method
-          get_subject_version: kickside.core.threads:get_subject_version_method
-          retire_subjects: app:thread_retire_subjects
-          prune_boundary: app:thread_prune_boundary
-          find_event_by_external: kickside.core.threads:find_event_by_external_method
-          append_events: app:thread_append
-          append_event: kickside.core.threads:append_event_method
-          list_children: kickside.core.threads:list_children_method
-          list_edges: kickside.core.threads:list_edges_method
-          list_classes: kickside.core.threads:list_classes_method
-          register_projection: app:thread_register
-          list_projections: kickside.core.threads:list_projections_method
-          get_projection_position: kickside.core.threads:get_projection_position_method
-          get_projection_cursor: app:thread_cursor
-          catch_up_projection_position: kickside.core.threads:catch_up_projection_position_method
-          catch_up_projection: app:thread_catch_up
+          ensure_thread: kickside.core.threads:ensure_thread_method
+          find: kickside.core.threads:find_method
+          retire_subjects: kickside.core.threads:retire_subjects_method
+          prune_boundary: kickside.core.threads:prune_boundary_method
+          append_events: kickside.core.threads:append_events_method
+          register_projection: kickside.core.threads:register_projection_method
+          get_projection_cursor: kickside.core.threads:get_projection_cursor_method
+          await_projection: kickside.core.threads:await_projection_method
+          catch_up_projection: kickside.core.threads:catch_up_projection_method
           pause_projection: kickside.core.threads:pause_projection_method
-          resume_projection: kickside.core.threads:resume_projection_method
-          remove_projection: kickside.core.threads:remove_projection_method
 
   - name: thread_fault_store
     kind: security.policy
@@ -4290,6 +4286,13 @@ entries:
       effect: allow
       resources: [app:thread_faults]
       actions: [store.get, store.key.get, store.key.set, store.key.delete]
+
+  - name: native_threads_open
+    kind: security.policy
+    policy:
+      effect: allow
+      resources: [app:native_thread_methods, app:native_threads]
+      actions: [contract.get, contract.open, registry.get]
 
   - name: thread_faults_lib
     kind: library.lua
@@ -4305,7 +4308,7 @@ entries:
     method: append
     modules: [contract, store, json, time, process, channel]
     imports: *thread_imports
-    security: {policies: [app:thread_fault_store]}
+    security: {policies: [app:thread_fault_store, app:native_threads_open]}
 
   - name: thread_find
     kind: function.lua
@@ -4313,7 +4316,7 @@ entries:
     method: find
     modules: *thread_modules
     imports: *thread_imports
-    security: {policies: [app:thread_fault_store]}
+    security: {policies: [app:thread_fault_store, app:native_threads_open]}
 
   - name: thread_catch_up
     kind: function.lua
@@ -4321,7 +4324,15 @@ entries:
     method: catch_up
     modules: [contract, store, json, time, process, channel]
     imports: *thread_imports
-    security: {policies: [app:thread_fault_store]}
+    security: {policies: [app:thread_fault_store, app:native_threads_open]}
+
+  - name: thread_await
+    kind: function.lua
+    source: file://thread_faults.lua
+    method: await
+    modules: *thread_modules
+    imports: *thread_imports
+    security: {policies: [app:thread_fault_store, app:native_threads_open]}
 
   - name: thread_cursor
     kind: function.lua
@@ -4329,6 +4340,7 @@ entries:
     method: cursor
     modules: [contract, store, json, ctx]
     imports: *thread_imports
+    security: {policies: [app:native_threads_open]}
 
   - name: thread_register
     kind: function.lua
@@ -4339,7 +4351,7 @@ entries:
       client: kickside.pim:client
       types: kickside.pim:types
       lifecycle_trace: app:plugin_lifecycle_trace_lib
-    security: {policies: [app:thread_fault_store, app:plugin_lifecycle_trace_access]}
+    security: {policies: [app:thread_fault_store, app:plugin_lifecycle_trace_access, app:native_threads_open]}
 
   - name: thread_ensure
     kind: function.lua
@@ -4347,7 +4359,7 @@ entries:
     method: ensure
     modules: *thread_modules
     imports: *thread_imports
-    security: {policies: [app:thread_fault_store]}
+    security: {policies: [app:thread_fault_store, app:native_threads_open]}
 
 
   - name: thread_retire_subjects
@@ -4356,7 +4368,7 @@ entries:
     method: retire
     modules: *thread_modules
     imports: *thread_imports
-    security: {policies: [app:thread_fault_store]}
+    security: {policies: [app:thread_fault_store, app:native_threads_open]}
 
 
   - name: thread_prune_boundary
@@ -4365,4 +4377,4 @@ entries:
     method: prune_boundary
     modules: *thread_modules
     imports: *thread_imports
-    security: {policies: [app:thread_fault_store]}
+    security: {policies: [app:thread_fault_store, app:native_threads_open]}
