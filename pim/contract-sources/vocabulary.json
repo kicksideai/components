@@ -1974,7 +1974,7 @@
     },
     "apply": {
       "alias": "PIMApply",
-      "description": "Create or change products, hierarchy and terms with catalog WRITE and applicable attribute access. Pass the product versions from PIMGet or PIMQuery and the schema generation from PIMSchemaGet. On a typed conflict, show its details and refresh before submitting a revised edit. Even when success is true, check applied, every outcome and each finding code before advancing (an atomic refusal applies none, and independent mode can refuse every item).",
+      "description": "Create or change products, hierarchy and terms with catalog WRITE using product versions from PIMGet or PIMQuery and the generation from PIMSchemaGet. Surface typed conflicts and refresh before resubmitting, and check applied, every outcome and each finding code even when success is true.",
       "scope": "state.write"
     },
     "propose": {
@@ -1989,7 +1989,7 @@
     },
     "release": {
       "alias": "PIMRelease",
-      "description": "Release ready items or queue model releases with catalog WRITE. Pass the integer product versions from PIMGet or PIMQuery and surface typed conflicts. Check every outcome and finding code even when success is true, then track queued requests with PIMModelReleaseGet and verify publication separately.",
+      "description": "Release ready items or queue model releases with catalog WRITE using the integer product versions from PIMGet or PIMQuery. Surface typed conflicts and check every outcome and finding code, then track queued requests with PIMModelReleaseGet and verify publication separately.",
       "scope": "state.write"
     },
     "withdraw": {
