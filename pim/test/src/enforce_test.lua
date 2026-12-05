@@ -25,8 +25,18 @@ local WEIGHT = { check = "app:weight_check", reads = { "logistics.net_weight" },
 local function enforced(h: fixture.Handle, checks: { Map })
     local _, err = h.call("apply_schema", { declaration = { plugins = { { use = "app:seam_fixture" } }, families = { footwear(checks) } } })
     assert(not err, tostring(err))
-    if steps.query(h, { limit = 1 }).rebuilding then steps.rebuilt(h) end
-    steps.checked(h)
+end
+
+local function structural(h: fixture.Handle, op: string, request: unknown): (unknown, error?)
+    local out, err = h.call(op, request)
+    if err and err:kind() == errors.CONFLICT then
+        test.eq(err:details().code, "catalog_contention")
+        test.is_true(err:retryable())
+        steps.rebuilt(h)
+        steps.checked(h)
+        return h.call(op, request)
+    end
+    return out, err
 end
 
 local function define()
@@ -38,7 +48,9 @@ local function define()
                     config = { previous = previous, proposed = proposed } }
             end
             enforced(h, { status_check(nil, "draft", true) })
-            local created = steps.one(h, { product = { sku = "REVIEW" }, create = { family = "footwear" }, status = "draft" })
+            local created = (assert(structural(h, "apply", { items = {
+                { product = { sku = "REVIEW" }, create = { family = "footwear" }, status = "draft" },
+            } })) :: types.ApplyResult).outcomes[1]
             test.eq(created.outcome, "created", json.encode(created))
 
             enforced(h, { status_check("draft", "draft", true) })
@@ -52,7 +64,7 @@ local function define()
             test.eq(assert(steps.get(h, "REVIEW")).product.status, "draft")
 
             enforced(h, { status_check(nil, nil, false) })
-            fixture.boot(h)
+            fixture.boot(h, function(op, request) return structural(h, op, request) end)
             steps.rebuilt(h)
             local leaf = assert(steps.get(h, "RDG-moss-40"))
             test.eq(#leaf.readiness.web, 0)
@@ -111,9 +123,13 @@ local function define()
             test.eq(steps.set(h, "RDG-moss-40", "logistics.net_weight", "3.5").outcome, "updated")
             enforced(h, { WEIGHT })
             local id = assert(steps.get(h, "RDG-moss-40")).product.product_id
-            local trashed = h.call("apply", { items = { { product = { sku = "RDG-moss-40" }, expect_version = steps.version(h, "RDG-moss-40"), delete = true } } }) :: types.ApplyResult
+            local trashed = assert(structural(h, "apply", { items = {
+                { product = { sku = "RDG-moss-40" }, expect_version = steps.version(h, "RDG-moss-40"), delete = true },
+            } })) :: types.ApplyResult
             test.is_true(trashed.outcomes[1].trashed == true, json.encode(trashed))
-            local restored = h.call("apply", { items = { { product = { id = id }, expect_version = "any", restore = true } } }) :: types.ApplyResult
+            local restored = assert(structural(h, "apply", { items = {
+                { product = { id = id }, expect_version = "any", restore = true },
+            } })) :: types.ApplyResult
             test.is_true(restored.outcomes[1].restored == true, json.encode(restored))
             local again = steps.set(h, "RDG-moss-40", "core.gtin", "0400moss40y")
             test.eq(again.outcome, "invalid", json.encode(again))
@@ -126,7 +142,7 @@ local function define()
             local _, perr = h.call("propose", { items = { { product = { sku = "RDG-moss-40" }, set = { { attr = "logistics.net_weight", value = "3.5" } } } } })
             test.not_nil(perr)
             test.eq((perr :: error):kind(), errors.INVALID)
-            local proposed, ok = h.call("propose", { items = { { product = { sku = "RDG-moss-40" }, set = { { attr = "logistics.net_weight", value = "1.9" } } } } })
+            local proposed, ok = structural(h, "propose", { items = { { product = { sku = "RDG-moss-40" }, set = { { attr = "logistics.net_weight", value = "1.9" } } } } })
             test.is_nil(ok)
             enforced(h, { { check = "app:weight_check", reads = { "logistics.net_weight" }, config = { max = 1 }, enforce = "write" } })
             local proposal_id = (proposed :: Map).proposal_id

@@ -264,7 +264,9 @@ Media fields accept exact MIME types or major-type wildcards in `media_types`
 and a `max_bytes` ceiling of at most 25 MiB. Asset references require authored
 values. A catalog import can reattach only versions its destination owns.
 After retention appends the reap fence, it returns a deadline for Core to
-revisit collection after the projection can fold the fence.
+revisit collection after the projection can fold the fence. If a catalog write
+wins the head guard, retention continues its other work and revisits reaping
+on the next pass.
 
 `component` targets must be readable by the principal. PIM resolves components through the Component read
 contract and embeds their title (or ID when there is no title) in releases.

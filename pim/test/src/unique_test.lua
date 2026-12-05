@@ -135,8 +135,17 @@ local function define()
                 { code = "net_weight", type = "kickside.pim.types:number", index = "number", config = { scale = 3 } },
                 { code = "batch", type = "kickside.pim.types:identifier", unique = true } } } } } })
             test.is_nil(err)
-            if steps.query(h, { limit = 1 }).rebuilding then steps.rebuilt(h) end
-            test.eq(steps.set(h, "RDG", "logistics.batch", "B1").outcome, "updated")
+            local items = { { product = { sku = "RDG" }, expect_version = steps.version(h, "RDG"),
+                set = { { attr = "logistics.batch", value = "B1" } } } }
+            local claimed, contention = steps.apply(h, items)
+            if contention then
+                test.eq(contention:kind(), errors.CONFLICT)
+                test.eq(contention:details().code, "catalog_contention")
+                test.is_true(contention:retryable())
+                steps.rebuilt(h)
+                claimed = assert(steps.apply(h, items))
+            end
+            test.eq(assert(claimed).outcomes[1].outcome, "updated")
             test.eq(create(h, "OTHER", { { attr = "logistics.batch", value = "B1" } }).outcome, "conflict")
         end)
 

@@ -105,9 +105,15 @@ local function define()
             test.eq(#moss, 1)
             test.eq((moss[1].ref :: { string })[2], "materials:rubber")
             test.eq(steps.set(h, "RDG-slate", "core.materials", { "nylon" }).outcome, "invalid")
-            if steps.query(h, { limit = 1 }).rebuilding then steps.rebuilt(h) end
-            local cat = assert(merge(h, "categories", "hiking", "footwear"))
-            test.eq(cat.rewritten, 1)
+            local cat, err = merge(h, "categories", "hiking", "footwear")
+            if err then
+                test.eq(err:kind(), errors.CONFLICT)
+                test.eq(err:details().code, "catalog_contention")
+                test.is_true(err:retryable())
+                steps.rebuilt(h)
+                cat = assert(merge(h, "categories", "hiking", "footwear"))
+            end
+            test.eq(assert(cat).rewritten, 1)
             test.eq((assert(steps.get(h, "RDG")).values["core.category"].value :: Map).ref[2], "categories:footwear")
         end)
 

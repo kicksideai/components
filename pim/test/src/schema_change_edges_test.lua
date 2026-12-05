@@ -298,7 +298,6 @@ local function define()
             local h = booted()
             local additive = assert(apply(h, { policy = { trash_days = 9 }, aspects = { { namespace = "core", attributes = { { code = "extra", type = TEXT } } } } }))
             test.eq(additive.class, "additive")
-            if steps.query(h, { limit = 1 }).rebuilding then steps.rebuilt(h) end
             local semantic = assert(apply(h, { policy = { trash_days = 10 }, aspects = { { namespace = "core", attributes = { { code = "care", type = TEXT, default = "Clean with a damp cloth.", index = "key" } } } } }))
             test.eq(semantic.class, "semantic")
             steps.rebuilt(h)
@@ -346,9 +345,16 @@ local function define()
             test.is_false(err:retryable())
             local fresh = assert(apply(h, { aspects = { { namespace = "core", attributes = { { code = "tags", type = TEXT, cardinality = "set" } } } } }))
             test.eq(fresh.class, "additive")
-            steps.rebuilt(h)
-            local changed = assert(apply(h, { aspects = { { namespace = "core", attributes = { { code = "tags", type = TEXT } } } } }))
-            test.eq(changed.class, "additive")
+            local declaration = { aspects = { { namespace = "core", attributes = { { code = "tags", type = TEXT } } } } }
+            local changed, contention = apply(h, declaration)
+            if contention then
+                test.eq(contention:kind(), errors.CONFLICT)
+                test.eq(contention:details().code, "catalog_contention")
+                test.is_true(contention:retryable())
+                steps.rebuilt(h)
+                changed = assert(apply(h, declaration))
+            end
+            test.eq(assert(changed).class, "additive")
         end)
 
         test.it("answers not found for a generation that never existed", function()

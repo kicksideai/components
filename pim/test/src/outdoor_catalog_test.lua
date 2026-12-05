@@ -216,9 +216,15 @@ local function define()
             test.eq(forbidden.outcome, "invalid")
             test.eq(forbidden.findings[1].attribute, "copy.name")
 
-            steps.checked(h)
             local delivery = { sku = SKU, seq = 2, set = { { attr = "merchandise.barcode", value = "04001234567893" } } }
             local update = sink(supplier, "corrected-barcode", delivery)
+            if not update.success then
+                test.eq(update.error.details.kind, errors.CONFLICT)
+                test.eq(update.error.details.code, "catalog_contention")
+                test.is_true(update.error.retriable)
+                steps.checked(h)
+                update = sink(supplier, "corrected-barcode", delivery)
+            end
             test.is_true(update.success, json.encode(update))
             test.eq(update.result, "updated")
             test.eq(update.dest_ref.product_id, ids[SKU])

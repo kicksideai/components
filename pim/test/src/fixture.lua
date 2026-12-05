@@ -128,7 +128,7 @@ function M.user(h: Handle): (Call, string)
 end
 
 -- boot(h) creates one model with two colors and three sizes each.
-function M.boot(h: Handle): unknown
+function M.boot(h: Handle, call: Call?): unknown
     local items = {
         { product = { sku = "RDG" }, create = { family = "footwear" }, set = {
             { attr = "core.name", ctx = { locale = "en" }, value = "Ridgeline hiking boot" },
@@ -147,7 +147,7 @@ function M.boot(h: Handle): unknown
                         { attr = "logistics.net_weight", value = string.format("0.%d", 700 + size) } } }
         end
     end
-    local out, err = h.call("apply", { items = items })
+    local out, err = (call or h.call)("apply", { items = items })
     assert(not err, tostring(err) .. " " .. require("json").encode(err and err:details() or {}))
     return out
 end
