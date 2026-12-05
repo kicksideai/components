@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 export interface Invalidation {
   minSeq?: number
+  token?: string
   revalidate: boolean
 }
 
 export function createCoordinator(refresh: (invalidation: Invalidation) => Promise<void>) {
   let highWater: number | undefined
+  let token: { value: string; seq: number } | undefined
   let revalidate = false
   let pending = false
   let active = false
@@ -20,7 +22,8 @@ export function createCoordinator(refresh: (invalidation: Invalidation) => Promi
       pending = false
       active = true
       lastStart = Date.now()
-      const request = { minSeq: highWater, revalidate }
+      const request = { minSeq: highWater, revalidate, ...(token ? { token: token.value } : {}) }
+      token = undefined
       revalidate = false
       try {
         await refresh(request)
@@ -31,9 +34,10 @@ export function createCoordinator(refresh: (invalidation: Invalidation) => Promi
     }, Math.max(0, 1000 - (Date.now() - lastStart)))
   }
 
-  function invalidate(seq?: number, access = false) {
+  function invalidate(seq?: number, access = false, writeToken?: string) {
     if (seq !== undefined && (!Number.isSafeInteger(seq) || seq < 0)) return
-    if (!access && seq !== undefined && highWater !== undefined && seq <= highWater) return
+    if (!access && !writeToken && seq !== undefined && highWater !== undefined && seq <= highWater) return
+    if (writeToken && (seq ?? 0) >= (token?.seq ?? 0)) token = { value: writeToken, seq: seq ?? 0 }
     revalidate ||= access
     if (seq !== undefined) highWater = Math.max(highWater ?? 0, seq)
     pending = true

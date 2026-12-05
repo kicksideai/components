@@ -275,6 +275,7 @@ jobs:
             cd work/test
             mkdir -p .wippy
             wippy lint --strict-any --ns kickside.work --ns 'kickside.work.*' --ns example.shelf --ns 'example.shelf.*' --ns example.dispatch --ns 'example.dispatch.*'
+            bash ./run-upgrade.sh --override "app:db:file=./.wippy/work-install-upgrade.sqlite"
             wippy test 2>&1 | tee .wippy-test.log
             LC_ALL=C sed -E 's/\x1B\[[0-?]*[ -/]*[@-~]//g' .wippy-test.log > .wippy-test.clean.log
             awk '/No tests found/ { empty=1 } /^[[:space:]]*FAILED([[:space:]]|$)/ { failed=1 } /^[[:space:]]*PASSED([[:space:]]|$)/ { passed=1 } END { exit(empty || failed || !passed) }' .wippy-test.clean.log
@@ -305,6 +306,11 @@ jobs:
             database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_${WORK_SHARD}"
             createdb "$database"
             trap 'dropdb "$database"' EXIT
+            if [[ "$WORK_SHARD" == 1 ]]; then
+              createdb "${database}_upgrade"
+              trap 'dropdb "${database}_upgrade"; dropdb "$database"' EXIT
+              bash ./run-upgrade.sh --profile postgres --set "vars.pg_database=${database}_upgrade" --set "vars.pg_host=$PGHOST" --set "vars.pg_port=$PGPORT"
+            fi
             mapfile -t entries < ".wippy/postgres-tests-$WORK_SHARD"
             ./run.sh --profile postgres --set "vars.pg_database=$database" --set "vars.pg_host=$PGHOST" --set "vars.pg_port=$PGPORT" -- "${entries[@]}"
         - module: work

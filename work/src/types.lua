@@ -30,15 +30,13 @@ type Deadline = { at: string, ns: integer }
 
 -- The Core threads contract as boards use it.
 type ThreadRequest = { [string]: unknown }
-type ProjectionPosition = { id: string, generation: integer, last_seq: integer, status: string }
 type ThreadClient = {
     prune_boundary: (self: ThreadClient, request: {thread_id: string}) -> ({thread_id: string, max_pruned_seq: integer}?, error?),
     retire_subjects: (self: ThreadClient, request: {thread_id: string, subjects: {string}}) -> ({thread_id: string, retired: integer}?, error?),
     find: (self: ThreadClient, request: ThreadRequest) -> (unknown, error?),
     ensure_thread: (self: ThreadClient, request: ThreadRequest) -> (unknown, error?),
-    get_subject_version: (self: ThreadClient, request: { thread_id: string, subject: string }) -> (integer?, error?),
-    get_projection_position: (self: ThreadClient, request: ThreadRequest) -> (ProjectionPosition?, error?),
-    catch_up_projection_position: (self: ThreadClient, request: ThreadRequest) -> (ProjectionPosition?, error?),
+    observe_projection: (self: ThreadClient, request: ThreadRequest) -> ({ token: string }?, error?),
+    await_projection: (self: ThreadClient, request: ThreadRequest) -> ({ covered: boolean }?, error?),
     catch_up_projection: (self: ThreadClient, request: ThreadRequest) -> (unknown, error?),
     list_projections: (self: ThreadClient, request: ThreadRequest) -> (unknown, error?),
     register_projection: (self: ThreadClient, request: ThreadRequest) -> (unknown, error?),
@@ -362,7 +360,7 @@ type Order = Sort | { Sort }
 type BoardSelection = { string } | string
 type CrossCursor = { id: string, boards: { [string]: Cursor }, frontiers: { [string]: Cursor | boolean }, selection: { string } }
 type ReadBudget = { rows: integer?, deadline: string? }
-type QueryRequest = { budget: ReadBudget?, include: { string }?, group_by: string?, sub_group_by: string?, group_after: string?, group_limit: integer?, measures: { Measure }?, boards: BoardSelection?, cross_after: CrossCursor?, board_id: string, where: Where?, scopes: { ScopeQuery }?, order: Order?, after: Cursor?, limit: integer?, min_seq: integer?, include_trashed: boolean?, require_complete: boolean? }
+type QueryRequest = { token: string?, budget: ReadBudget?, include: { string }?, group_by: string?, sub_group_by: string?, group_after: string?, group_limit: integer?, measures: { Measure }?, boards: BoardSelection?, cross_after: CrossCursor?, board_id: string, where: Where?, scopes: { ScopeQuery }?, order: Order?, after: Cursor?, limit: integer?, min_seq: integer?, include_trashed: boolean?, require_complete: boolean? }
 type MeasureValue = string | number
 type QueryGroupRow = { field: string, value: unknown, count: integer, items: { ItemView }, after: Cursor?, measures: { [string]: MeasureValue }? }
 type QueryGroup = QueryGroupRow & { groups: { QueryGroupRow }? }
@@ -389,18 +387,18 @@ type ApplyRequest = { expected_head: integer?, expected_generation: integer?, re
 type SchemaRequest = { pack: JsonObject?, trace_context: TraceContext?, plugin_configs: { [string]: JsonObject }?, board_id: string,
     declaration: Declaration, expected_generation: integer?, resolutions: { [string]: string }?, key: string?, source: string?, origin: JsonObject? }
 type UpdateRequest = { board_id: string, title: string?, description: string?, icon: string?, key_prefix: string?, ui_app: string? }
-type UpdateResult = { board_id: string, status: string, seq: integer?, as_of: integer? }
+type UpdateResult = { token: string?, board_id: string, status: string, seq: integer?, as_of: integer? }
 type CreateRequest = { pack: string?, version: string?, starter: boolean?, trace_context: TraceContext?, plugin_configs: { [string]: JsonObject }?, idempotency_key: string, title: string?, parent_id: string?, declaration: Declaration?, ui_app: string? }
 type Outcome = {
     op: integer, status: string, item: string?, key: string?, version: integer?, comment: string?, findings: { Finding }?,
     error: CommandError?, rolled_back: boolean?,
 }
-type ApplyResult = { outcomes: { Outcome }, applied: boolean, seq: integer?, as_of: integer?, replayed: boolean? }
-type SchemaResult = { generation: integer, class: string, changes: { SchemaChange }, seq: integer?, as_of: integer?, replayed: boolean? }
+type ApplyResult = { token: string?, outcomes: { Outcome }, applied: boolean, seq: integer?, as_of: integer?, replayed: boolean? }
+type SchemaResult = { token: string?, generation: integer, class: string, changes: { SchemaChange }, seq: integer?, as_of: integer?, replayed: boolean? }
 type SchemaPlanResult = { generation: integer, class: string, changes: { SchemaChange }, refused: { SchemaChange }, migration: string? }
 type ResumeMigrationRequest = { board_id: string }
 type ResumeMigrationResult = { resumed: boolean, job_id: string }
-type CreateResult = { board_id: string, title: string, generation: integer?, replayed: boolean }
+type CreateResult = { token: string?, board_id: string, title: string, generation: integer?, replayed: boolean }
 type BoardSummary = {
     access: BoardAccess, ui_app: string?,
     board_id: string, title: string, description: string, icon: string, key_prefix: string?, item_count: integer?, open_count: integer?, completed_count: integer?, trashed_count: integer?, generation: integer?, status: string?,
@@ -408,7 +406,7 @@ type BoardSummary = {
 type ListRequest = { limit: integer?, after: integer?, ui_app: string?, include_counts: boolean? }
 type ListResult = { boards: { BoardSummary }, next: integer? }
 type ConfigureRequest = { trace_context: TraceContext?, board_id: string, plugin: string, config: JsonObject? }
-type ConfigureResult = { attachment_id: string, seq: integer?, as_of: integer? }
+type ConfigureResult = { token: string?, attachment_id: string, seq: integer?, as_of: integer? }
 type BulkRequest = { board_id: string, key: string, query: QueryRequest, ops_template: { Op } }
 type OperationLocator = { deadline: string?, board_id: string, operation_id: string?, bulk_id: string?, move_id: string? }
 type OperationStatus = { bulk_id: string?, move_id: string?, job_id: string, status: string, total: integer, processed: integer,
@@ -425,31 +423,31 @@ type UIAppOption = { id: string, title: string }
 type PluginOptions = ReadStamp & { plugins: { PluginView }, field_types: { FieldTypeOption },
     guards: { AuthoringChoice }, scopes: { AuthoringChoice }, ui_apps: { UIAppOption } }
 type PluginContextRequest = { board_id: string, plugin: string }
-type SchemaGetRequest = { budget: ReadBudget?, board_id: string, generation: integer?, check_plugins: boolean?, include_extensions: boolean? }
+type SchemaGetRequest = { token: string?, budget: ReadBudget?, board_id: string, generation: integer?, check_plugins: boolean?, include_extensions: boolean? }
 type ItemRef = { id: string?, key: string? }
-type GetRequest = { budget: ReadBudget?, board_id: string?, item: ItemRef, include: { string }?, min_seq: integer? }
-type StageRunsRequest = { budget: ReadBudget?, board_id: string, item: ItemRef, after: string?, limit: integer?, min_seq: integer? }
+type GetRequest = { token: string?, budget: ReadBudget?, board_id: string?, item: ItemRef, include: { string }?, min_seq: integer? }
+type StageRunsRequest = { token: string?, budget: ReadBudget?, board_id: string, item: ItemRef, after: string?, limit: integer?, min_seq: integer? }
 type StageRunsResult = ReadStamp & { stage_runs: { StageRun }, after: string? }
 type ChangesCursor = { floor: integer?, access: string?, seq: integer, item_id: string, position: string? }
-type ChangesRequest = { budget: ReadBudget?, selection: Where?, board_id: string, cursor: ChangesCursor?, limit: integer?, min_seq: integer? }
+type ChangesRequest = { token: string?, budget: ReadBudget?, selection: Where?, board_id: string, cursor: ChangesCursor?, limit: integer?, min_seq: integer? }
 type FeedGap = { floor: integer }
 type ChangesResult = ReadStamp & { items: { ChangeItem }, next: ChangesCursor, has_more: boolean, gap: FeedGap? }
-type HistoryRequest = { budget: ReadBudget?, board_id: string, item: ItemRef?, before: string?, limit: integer?, min_seq: integer?, include: { string }? }
+type HistoryRequest = { token: string?, budget: ReadBudget?, board_id: string, item: ItemRef?, before: string?, limit: integer?, min_seq: integer?, include: { string }? }
 type IntervalView = { field: string, value: unknown, started_at: string, ended_at: string?, duration_ms: integer }
 type HistoryEntry = {
     seq: integer, n: integer, subject: string, kind: string, field: string?, before: Json, after: Json, actor: string,
     source: string?, at: string,
 }
 type HistoryResult = ReadStamp & { entries: { HistoryEntry }, next: string?, intervals: { IntervalView }? }
-type TimeInStateRequest = { budget: ReadBudget?, after: integer?, board_id: string, item: ItemRef, field: string?, min_seq: integer? }
+type TimeInStateRequest = { token: string?, budget: ReadBudget?, after: integer?, board_id: string, item: ItemRef, field: string?, min_seq: integer? }
 type TimeInStateResult = ReadStamp & { after: integer?, field: string, periods: { IntervalView }, totals: { [string]: integer } }
 type CountResult = ReadStamp & { incomplete: boolean?, total: integer?, estimated: boolean?, reindexing: boolean }
 -- Link continuations are opaque and bound to the board and selector.
-type LinksRequest = { budget: ReadBudget?, board_id: string, item: ItemRef?, target: Target?, direction: string?, after: string?, limit: integer?, min_seq: integer? }
+type LinksRequest = { token: string?, budget: ReadBudget?, board_id: string, item: ItemRef?, target: Target?, direction: string?, after: string?, limit: integer?, min_seq: integer? }
 type LinkPeer = { board: string?, item: string?, unavailable: boolean? }
 type RelationView = { type: string, source: LinkPeer, target: LinkPeer, at: string }
 type LinksResult = ReadStamp & { links: { RelationView }, after: string? }
-type CommentsRequest = { budget: ReadBudget?, board_id: string, item: ItemRef, after: string?, limit: integer?, min_seq: integer? }
+type CommentsRequest = { token: string?, budget: ReadBudget?, board_id: string, item: ItemRef, after: string?, limit: integer?, min_seq: integer? }
 type CommentsResult = ReadStamp & { comments: { CommentView }, after: string? }
 type BudgetUsage = { rows_scanned: integer, rows_remaining: integer, deadline_remaining_ms: integer }
 type ExplainResult = ReadStamp & { incomplete: boolean?, access: BoardAccess, budget: BudgetUsage?, plan: { statement: string, args: { unknown }, indexes: { string } }, scopes: { string }, visibility: { life: boolean } }
@@ -481,7 +479,7 @@ type CreateViewRequest = { board_id: string, view: View, title: string?, persona
 type SaveViewRequest = { view_id: string, view: View, title: string? }
 type RenameViewRequest = { view_id: string, title: string }
 type DeleteViewResult = { view_id: string, deleted: boolean, in_progress: boolean }
-type RunViewRequest = { view_id: string, limit: integer?, after: Cursor?, cross_after: CrossCursor?, group_after: string?, group_limit: integer?, measures: { Measure }?, min_seq: integer? }
+type RunViewRequest = { token: string?, view_id: string, limit: integer?, after: Cursor?, cross_after: CrossCursor?, group_after: string?, group_limit: integer?, measures: { Measure }?, min_seq: integer? }
 type ViewResult = { view_id: string }
 type SavedView = { view_id: string, board_id: string, title: string, view: View }
 type UnavailableView = { view_id: string, board_id: string, status: string }
@@ -573,7 +571,7 @@ return {
     Json = Json, JsonObject = JsonObject, CommandError = CommandError, Row = Row, Dec = Dec, Quantity = Quantity,
     Ref = Ref, Record = Record, Scalar = Scalar, Value = Value, FieldConfig = FieldConfig, MemberSpec = MemberSpec,
     ValueShape = ValueShape, Deadline = Deadline, ThreadRequest = ThreadRequest, ThreadClient = ThreadClient,
-    CatchUp = CatchUp, ProjectionPosition = ProjectionPosition, ThreadExpect = ThreadExpect, ColumnValue = ColumnValue, LayoutColumn = LayoutColumn,
+    CatchUp = CatchUp, ThreadExpect = ThreadExpect, ColumnValue = ColumnValue, LayoutColumn = LayoutColumn,
     Layout = Layout, SystemColumn = SystemColumn, GeneratedNames = GeneratedNames, GeneratedTable = GeneratedTable,
     IndexRow = IndexRow, SearchMatch = SearchMatch, SearchResults = SearchResults, PredicateHooks = PredicateHooks, Reader = Reader, Where = Where,
     Sort = Sort, Cursor = Cursor, Measure = Measure, Memberships = Memberships,

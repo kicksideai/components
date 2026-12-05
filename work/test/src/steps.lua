@@ -372,7 +372,8 @@ function M.events(h: fixture.Handle, from_seq: integer?): { Map }
     for i, e in ipairs(page.events) do
         local body = e.body
         if type(body) == "string" then body = json.decode(body) end
-        out[i] = { id = e.id, trace_context = e.trace_context, seq = e.seq, type = e.type, body = body }
+        out[i] = { id = e.id, trace_context = e.trace_context, seq = e.seq, type = e.type, body = body,
+            subject = e.subject, subject_version = e.subject_version }
     end
     return out
 end

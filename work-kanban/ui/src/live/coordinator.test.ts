@@ -53,3 +53,15 @@ it('uses sparse Work sequences as high-water marks without treating them as drop
   expect(refresh).toHaveBeenNthCalledWith(2, { minSeq: 105, revalidate: false })
   live.stop()
 })
+
+it('keeps the token for the highest local write when acknowledgments arrive out of order', async () => {
+  vi.useFakeTimers()
+  const refresh = vi.fn(async () => {})
+  const live = createCoordinator(refresh)
+  live.invalidate(12, false, 'newer')
+  live.invalidate(11, false, 'older')
+  live.invalidate(13)
+  await vi.advanceTimersByTimeAsync(0)
+  expect(refresh).toHaveBeenCalledExactlyOnceWith({ minSeq: 13, revalidate: false, token: 'newer' })
+  live.stop()
+})

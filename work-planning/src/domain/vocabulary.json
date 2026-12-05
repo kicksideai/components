@@ -4,7 +4,7 @@
     "close_snapshot": {"type":"object","properties":{"board_id":{"type":"string","minLength":1,"maxLength":255},"sprint_id":{"type":"string","minLength":1,"maxLength":255},"rollover_id":{"type":"string","minLength":1,"maxLength":255},"head":{"type":"integer","minimum":0},"generation":{"type":"integer","minimum":1},"sprint_version":{"type":"integer","minimum":1},"members":{"type":"array","maxItems":199,"items":{"type":"object","properties":{"item_id":{"type":"string","minLength":1,"maxLength":255},"version":{"type":"integer","minimum":1}},"required":["item_id","version"],"additionalProperties":false}}},"required":["board_id","sprint_id","head","generation","sprint_version","members"],"additionalProperties":false},
     "close_preview": {"type":"object","properties":{"snapshot":{"$planning_ref":"close_snapshot"},"token":{"type":"string","minLength":1,"maxLength":512}},"required":["snapshot","token"],"additionalProperties":false},
     "close": {"type":"object","properties":{"key":{"type":"string","minLength":1,"maxLength":240},"snapshot":{"$planning_ref":"close_snapshot"},"token":{"type":"string","minLength":1,"maxLength":512}},"required":["key","snapshot","token"],"additionalProperties":false},
-    "close_result": {"type":"object","properties":{"outcomes":{"type":"array","items":{"type":"object"}},"applied":{"type":"boolean"},"seq":{"type":"integer","minimum":0},"as_of":{"type":"integer","minimum":0},"replayed":{"type":"boolean"}},"required":["outcomes","applied"],"additionalProperties":false},
+    "close_result": {"type":"object","properties":{"token":{"type":"string","description":"Opaque Work board freshness token returned by the write."},"outcomes":{"type":"array","items":{"type":"object"}},"applied":{"type":"boolean"},"seq":{"type":"integer","minimum":0},"as_of":{"type":"integer","minimum":0},"replayed":{"type":"boolean"}},"required":["outcomes","applied"],"additionalProperties":false},
     "id": {
       "type": "string",
       "minLength": 1,
@@ -384,6 +384,10 @@
     "apply_result": {
       "type": "object",
       "properties": {
+        "token": {
+          "type": "string",
+          "description": "Opaque Work board freshness token returned by the write."
+        },
         "outcomes": {
           "type": "array",
           "items": {

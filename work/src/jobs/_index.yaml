@@ -42,8 +42,6 @@ entries:
     policies:
     - kickside.work.security:database_config
     - kickside.work.security:plugin_dispatch
-    - kickside.work.security:command_position_wake
-    - kickside.work.security:command_position_call
     - kickside.work.security:migration_output_publish
     - kickside.work.security:apply_output_publish
 - name: rebalance
@@ -99,8 +97,6 @@ entries:
   security:
     policies:
     - kickside.work.security:database_config
-    - kickside.work.security:command_position_wake
-    - kickside.work.security:command_position_call
     - kickside.work.security:rebalance_output_publish
 - name: recompute
   kind: function.lua
@@ -157,8 +153,6 @@ entries:
     - kickside.work.security:board_kind_update
     - kickside.work.security:runtime_meta_call
     - kickside.work.security:database_config
-    - kickside.work.security:command_position_wake
-    - kickside.work.security:command_position_call
     - kickside.work.security:recompute_output_publish
 - name: reindex
   kind: function.lua
@@ -211,8 +205,6 @@ entries:
     - kickside.work.security:runtime_meta_call
     - kickside.work.security:database_config
     - kickside.work.security:reindex_recompute_declaration
-    - kickside.work.security:command_position_wake
-    - kickside.work.security:command_position_call
 - name: types
   kind: library.lua
   source: file://types.lua
@@ -289,8 +281,6 @@ entries:
     - kickside.work.security:plugin_job_declaration
     - kickside.work.security:database_config
     - kickside.work.security:plugin_dispatch
-    - kickside.work.security:command_position_wake
-    - kickside.work.security:command_position_call
     - kickside.work.security:prune_boundary_read
     - kickside.work.security:apply_output_publish
 - name: advance_batch
@@ -307,8 +297,6 @@ entries:
     - kickside.work.security:plugin_job_declaration
     - kickside.work.security:database_config
     - kickside.work.security:plugin_dispatch
-    - kickside.work.security:command_position_wake
-    - kickside.work.security:command_position_call
     - kickside.work.security:prune_boundary_read
     - kickside.work.security:apply_output_publish
     - kickside.work.security:check_output_publish
@@ -393,8 +381,6 @@ entries:
     - kickside.work.security:database_config
     - kickside.work.security:plugin_dispatch
     - kickside.work.security:board_kind_update
-    - kickside.work.security:command_position_wake
-    - kickside.work.security:command_position_call
     - kickside.work.security:prune_boundary_read
     - kickside.work.security:operations_output_publish
     - kickside.work.security:apply_output_publish

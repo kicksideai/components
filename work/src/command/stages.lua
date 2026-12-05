@@ -11,13 +11,14 @@ local database = require("database")
 local principals = require("principals")
 local prepare = require("prepare")
 local report = require("report")
-local limits = require("limits")
-local receipts = require("receipts")
 local failure = require("failure")
 local writer = require("writer")
 local outcomes = require("outcomes")
 local job_types = require("job_types")
 local threads = require("threads")
+local read_threads = require("read_threads")
+local consts = require("consts")
+local limits = require("limits")
 local data_error = require("data_error")
 local types = require("types")
 local apply_ops = require("apply_ops")
@@ -101,15 +102,16 @@ function M.launch(req: types.LaunchRequest): types.WorkflowResult
     local owned, ownership_err = stage_binding.launcher(board_id, launcher, execution)
     if ownership_err and not errors.is(ownership_err, errors.CONFLICT) then return data_error.failure(ownership_err) :: types.WorkflowResult end
     if owned ~= true then return launcher_denied() end
-    local deadline, deadline_err = limits.deadline("command_deadline_ms")
-    if not deadline then return data_error.failure(deadline_err :: error) :: types.WorkflowResult end
-    local covered, cover_err = receipts.covered(board_id, deadline)
-    if cover_err then
-        -- A paused cursor can catch up after it resumes.
-        if cover_err:kind() == errors.CONFLICT then cover_err = job_types.error_with_retryable(cover_err, true) end
-        return data_error.failure(cover_err) :: types.WorkflowResult
-    end
-    if not covered then return pending("the board projection returned no position") end
+    local deadline, err = limits.deadline("command_deadline_ms")
+    if not deadline then return data_error.failure(err :: error) :: types.WorkflowResult end
+    local settings, err = limits.read()
+    if not settings then return data_error.failure(err :: error) :: types.WorkflowResult end
+    local client, err = read_threads.open()
+    if not client then return data_error.failure(err :: error) :: types.WorkflowResult end
+    local covered, err = threads.catch_up(client, board_id, consts.PROJECTION_KIND, deadline, settings.projection_catchup_ticks)
+    if err and errors.is(err, errors.CONFLICT) then err = job_types.error_with_retryable(err, true) end
+    if err then return data_error.failure(err) :: types.WorkflowResult end
+    if not covered or not covered.done then return pending("the board projection is pending") end
     local entry = req.input or {}
     if entry.board_id ~= nil and entry.board_id ~= board_id then
         return data_error.failure(failure.invalid("stage entry targets another board")) :: types.WorkflowResult

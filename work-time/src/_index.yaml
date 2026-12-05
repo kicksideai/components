@@ -12,7 +12,7 @@ entries:
 - name: dep.core
   kind: ns.dependency
   component: kickside/core
-  version: '*'
+  version: '>=0.3.60'
 - name: dep.migration
   kind: ns.dependency
   component: wippy/migration

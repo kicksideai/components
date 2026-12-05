@@ -190,7 +190,7 @@ function M.list_changes(request: domain.ChangesRequest): (domain.ChangesResult?,
     if limit < 1 or limit > consts.LIMITS.page then return nil, access.invalid("limit must be 1.." .. consts.LIMITS.page) end
     return budget.run(request, function(context: types.ReadContext): (domain.ChangesResult?, error?)
         local catalog: { [string]: domain.Field } = {}
-        local result, read_err = access.with_snapshot(request.board_id, request.min_seq,
+        local result, read_err = access.with_snapshot(request.board_id, request,
             function(tx: storage_types.Executor, board: domain.Board, dialect: string): (domain.ChangesResult?, error?)
                 catalog = peers.catalog(board)
                 return page(tx, board, dialect, request, context.allowance :: types.ReadAllowance)

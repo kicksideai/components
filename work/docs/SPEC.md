@@ -26,6 +26,10 @@ Renaming a saved view requires its personal owner or board ADMIN. Saving a defin
 - Items within a group or subgroup use that bucket's `after` cursor. Run a flat query filtered to the bucket using the same item order.
 - Cross-board flat items use `cross_after`. Keep the original selection, viewer authority, filters and sort. Restart without the cursor if the selection, authority or schema invalidates it.
 
+Pass a command's opaque `token` to a read on the same board to wait for the write before opening the snapshot.
+When the projection cannot cover the write before the read deadline, Work returns a retryable pending error.
+A replay can return the recorded result without a new token.
+
 Pass each returned cursor unchanged and use one continuation mode per request. Single-board queries support up to three sort keys, nulls last, and `min_seq` as a minimum committed sequence. Group pages follow the group keys with missing keys last. `group_limit` defaults to 200 and accepts 1 through 200. Two-level pages spend that limit on subgroups. A parent that spans pages repeats with its full count and measures. Each call reads a committed snapshot and reports `as_of`. A read waiting on a needed index omits groups and `group_after`. Inspect `reindexing` before using the result.
 
 Use `as_of` to compare board reads, identify the event position, and set command head preconditions. Index backfill makes indexed selections available without advancing the board thread.
