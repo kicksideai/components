@@ -120,10 +120,10 @@ function M.create(input: domain.CreateRequest): (domain.CreateResult?, error?)
     local generation: integer? = nil
     local token: string? = nil
     if input.pack then
-        local installed, perr = packs.apply({ board_id = board_id, pack = input.pack, version = input.version,
+        local installed, perr, pack_token = packs.apply({ board_id = board_id, pack = input.pack, version = input.version,
             starter = input.starter, plugin_configs = input.plugin_configs, expected_generation = 0, key = "create/" .. board_id, declaration = input.declaration, trace_context = input.trace_context })
         if perr or not installed then return nil, perr end
-        generation = installed.generation
+        generation, token = installed.generation, pack_token
     else
         local applied, serr = schema_commands.apply_schema({ trace_context = input.trace_context, board_id = board_id, declaration = initial, plugin_configs = input.plugin_configs, key = "create/" .. board_id })
         if serr or not applied then return nil, errors.wrap(serr or errors.new({ kind = errors.INTERNAL, retryable = false, message = "operation returned no result", details = { code = "internal" } }), "initial schema failed") end
