@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
-import { resolve, dirname } from 'node:path'
+import { resolve, dirname, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { parse } from '../ui/node_modules/yaml/dist/index.js'
@@ -10,8 +10,32 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const read = path => readFileSync(resolve(root, path), 'utf8')
 const walk = directory => readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
   const path = resolve(directory, entry.name)
+  if (entry.isDirectory() && [".git", ".wippy", "node_modules"].includes(entry.name)) return []
   return entry.isDirectory() ? walk(path) : [path]
 })
+const markdownFiles = walk(root).filter(path => path.endsWith('.md'))
+for (const page of markdownFiles) {
+  const markdown = readFileSync(page, 'utf8')
+  const sourceRelative = relative(root, page).split(sep).join('/')
+  const lines = markdown.split('\n')
+  let fenced = false
+  for (let index = 0; index + 1 < lines.length; index += 1) {
+    if (/^\s*(```|~~~)/.test(lines[index])) { fenced = !fenced; continue }
+    if (!fenced && /^\s*\|.*\|\s*$/.test(lines[index])
+        && /^\s*\|(?:\s*:?-{3,}:?\s*\|)+\s*$/.test(lines[index + 1])) {
+      assert.fail(`${sourceRelative}:${index + 1} uses a pipe table unsupported by the Hub renderer`)
+    }
+  }
+  for (const match of markdown.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
+    const target = match[1].trim().replace(/^<|>$/g, '')
+    if (!target || target.startsWith('#') || /^[a-z][a-z0-9+.-]*:/i.test(target)) continue
+    const fileTarget = target.split('#', 1)[0]
+    if (!fileTarget) continue
+    const resolved = resolve(dirname(page), decodeURIComponent(fileTarget))
+    if (!resolved.startsWith(`${root}${sep}`) || !existsSync(resolved)) assert.fail(`${sourceRelative} has a broken local link: ${target}`)
+  }
+}
+
 const source = walk(resolve(root, 'src')).filter(path => path.endsWith('.yaml')).map(path => parse(readFileSync(path, 'utf8')))
 const entries = source.flatMap(doc => doc.entries.map(entry => ({ ...entry, id: `${doc.namespace}:${entry.name}` })))
 const manifest = parse(read('wippy.yaml'))

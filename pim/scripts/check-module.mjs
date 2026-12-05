@@ -141,7 +141,7 @@ for (const file of sourceFiles.filter(path => /\.(lua|ya?ml)$/.test(path))) {
   }
 }
 
-const markdownFiles = [resolve(root, 'README.md')]
+const markdownFiles = (await walk(root)).filter(path => path.endsWith('.md'))
 for (const page of markdownFiles) {
   const markdown = await readFile(page, 'utf8')
   const sourceRelative = relative(root, page).split(sep).join('/')

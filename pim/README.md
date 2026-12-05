@@ -53,6 +53,7 @@ Three public traits call `kickside.pim:catalog` as the calling agent. The readon
 - `PIMWaitForProduct` → `wait_for_product`
 - `PIMPublications` → `list_publications`
 - `PIMChanges` → `list_changes`
+- `PIMAdoptAsset` → `adopt_asset`
 - `PIMApply` → `apply`
 - `PIMPropose` → `propose`
 - `PIMDecide` → `decide`
@@ -66,6 +67,7 @@ Three public traits call `kickside.pim:catalog` as the calling agent. The readon
 - `PIMSchemaPlan` → `plan_schema`
 - `PIMSchemaApply` → `apply_schema`
 - `PIMConfigurePlugin` → `configure_plugin`
+- `PIMPolicyDefaults` → `policy_defaults`
 - `PIMRebuild` → `rebuild`
 - `PIMCatalogs` → `list`
 - `PIMSchemaGet` → `get_schema`
@@ -89,7 +91,7 @@ make test-pg     # Fresh disk-backed PostgreSQL (Docker)
 
 The PostgreSQL target uses the same launcher as CI. It starts a server on an available loopback port, creates `kickside_test_pim`, and removes the container and its data volume after the run. Set `PIM_PG_PORT` to select a specific port.
 
-License: [KickSide Community License 1.0](LICENSE) · [Third-party notices](https://github.com/kicksideai/components/blob/main/THIRD_PARTY_NOTICES.md).
+License: [KickSide Community License 1.0](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md).
 
 [Documentation](https://github.com/kicksideai/docs) · [KickSide](https://kickside.ai)
 

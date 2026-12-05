@@ -1,4 +1,9 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kicksideai/docs/main/getting-started/assets/brand/kickside-logo-dark.png">
+  <img src="https://raw.githubusercontent.com/kicksideai/docs/main/getting-started/assets/brand/kickside-logo-light.png" alt="KickSide" width="320">
+</picture>
+
 # PIM administration
 
 `kickside/pim-admin` configures PIM catalogs on **System → Catalogs**. It installs
@@ -20,7 +25,7 @@ shares that draft and review; history reads the existing catalog audit endpoint.
 Bind `kickside.pim.admin:ui_server` to the host HTTP service and
 `kickside.pim.admin:api_router` to an authenticated router with `token_auth` and
 `endpoint_firewall`. The bundle is served at `/kickside-pim-admin`. The settings
-tab uses `kickside.pim.admin:admin` for discovery. The optional
+tab uses `kickside.pim.admin.api:defaults.endpoint` for discovery. The optional
 `kickside.pim.admin.security:user_security_scope` binding defaults to platform
 Members. Its public `module_access` policy composes exact discovery, endpoint,
 and runtime grants for this module's entries; it grants no PIM catalog ACL.
@@ -41,8 +46,7 @@ make test-pg
 ```
 
 Use Wippy v0.3.60a or newer (`WIPPY=/path/to/wippy`). `test/.wippy.yaml` replaces
-`kickside/pim-admin` with this source and, until PIM is published, `kickside/pim`
-with the sibling `../../pim`. All platform dependencies remain published modules.
+`kickside/pim-admin` with this source and uses the local sibling PIM when testing both modules together. Platform dependencies resolve from Hub.
 The harness mounts real HTTP endpoints and resolves persisted users' installation
 scopes; it supplies no permissive policy to Members. SQLite runs start with a
 fresh file. The PostgreSQL target starts a fresh test container on an available
@@ -64,3 +68,7 @@ is registered in `.github/modules.json` for independent private publication.
 Catalog policy groups Retention and Proposals before a collapsed Advanced section
 for processing limits. Deployment-wide controls remain read-only in Advanced.
 Audit retention always expires: zero selects the 365-day default.
+
+License [KickSide Community License 1.0](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md).
+
+[Module documentation](docs/README.md) · [KickSide](https://kickside.ai)
