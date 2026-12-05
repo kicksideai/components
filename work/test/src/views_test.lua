@@ -21,6 +21,17 @@ local function define()
             test.eq(assert(err):details().code, "invalid_view")
         end)
 
+        extension_case("checks freshness before reading a saved plugin view type", function()
+            local admin = scoped.admin()
+            local board = scoped.board(admin, { key_prefix = fixture.fresh_prefix() }, "app.review_plugin:pack")
+            local views = assert(admin.call("list_views", {}, board.id)).views
+            test.eq(#views, 1)
+            local view = views[1]
+            assert(board.call("apply_schema", { declaration = { plugins = {} } }))
+            local _, err = admin.call("run_view", { view_id = view.view_id, token = "invalid-token" })
+            test.eq(assert(err):kind(), errors.INVALID)
+        end)
+
         test.it("runs an explicit board selection through the cross-board cursor", function()
             local owner, viewer = scoped.admin(), scoped.member()
             local anchor, source, other = scoped.board(owner), scoped.board(owner), scoped.board(owner)
