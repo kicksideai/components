@@ -60,7 +60,7 @@ end
 
 function M.list(request: domain.StageRunsRequest): (domain.StageRunsResult?, error?)
     return budget.run(request, function(context: types.ReadContext): (domain.StageRunsResult?, error?)
-        return access.with_snapshot(request.board_id, request.min_seq, function(tx: storage_types.Executor, board: domain.Board, _dialect: string): (domain.StageRunsResult?, error?)
+        return access.with_snapshot(request.board_id, request, function(tx: storage_types.Executor, board: domain.Board, _dialect: string): (domain.StageRunsResult?, error?)
             local item, err = item_view.find(tx, board, request.item)
             if err then return nil, err end
             if not item then return nil, errors.new({ kind = errors.NOT_FOUND, message = "item not found", details = { code = "item_not_found" } }) end

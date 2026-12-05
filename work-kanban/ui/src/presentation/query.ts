@@ -83,6 +83,7 @@ export interface WorkCommand {
   ops: WorkOperation[]
 }
 export interface ApplyResult {
+  token?: string
   as_of?: number
   seq?: number
   outcomes: { status: string, findings?: WorkFinding[], error?: WorkFinding }[]

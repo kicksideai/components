@@ -1,7 +1,7 @@
 import { defineComponent as V, shallowRef as E, ref as w, computed as S, watch as j, openBlock as a, createBlock as h, unref as s, withCtx as D, createElementBlock as d, createCommentVNode as v, createTextVNode as z, toDisplayString as p, createVNode as O, Fragment as B, createElementVNode as R, withModifiers as U, renderList as F, resolveDynamicComponent as I } from "vue";
 import x from "primevue/button";
 import J from "primevue/dialog";
-import { I as $, H as b } from "./kanban-page-CuW6hryi.js";
+import { I as $, H as b } from "./kanban-page-CWbAVII2.js";
 function H(e, k, c) {
   const n = {}, t = [];
   for (const o of c) {
@@ -131,4 +131,4 @@ const L = {
 export {
   W as default
 };
-//# sourceMappingURL=BacklogEditor-C3rojB4E.js.map
+//# sourceMappingURL=BacklogEditor-DVcybmFK.js.map

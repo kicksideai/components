@@ -13,7 +13,7 @@ local SIGNALS = {
 type Event = { type: string, external: { external_source: string, external_id: string } }
 
 type Request = { attachment: string, method: string, subject: string?, version: integer?, target: integer?,
-    external_id: string?, events: { Event }? }
+    external_id: string?, token: string?, events: { Event }? }
 
 local function run(input: Request): (unknown, error?)
     local definition, err = contract.get("kickside.core:threads")
@@ -50,10 +50,16 @@ local function run(input: Request): (unknown, error?)
         return threads:append_events({ thread_id = attachment, events = input.events,
             expect = input.subject and { subject = input.subject, version = input.version } or nil })
     elseif input.method == "catch_up" then
-        local caught, catch_err = threads:catch_up_projection({ thread_id = attachment, kind = KIND, target_seq = input.target,
-            deadline = time.now():add(5 * time.SECOND):format(time.RFC3339) })
-        if catch_err then return nil, catch_err :: error end
-        if caught and caught.done then return true, nil end
+        local deadline = time.now():add(5 * time.SECOND):format(time.RFC3339)
+        if input.token then
+            local result, err = threads:await_projection({ thread_id = attachment, kind = KIND, deadline = deadline, token = input.token })
+            if err then return nil, err :: error end
+            if result and result.covered then return true, nil end
+        else
+            local result, err = threads:catch_up_projection({ thread_id = attachment, kind = KIND, deadline = deadline, target_seq = input.target })
+            if err then return nil, err :: error end
+            if result and result.done then return true, nil end
+        end
         return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "Time's worklog projection is pending",
             details = { code = "time_projection_pending" } })
     end

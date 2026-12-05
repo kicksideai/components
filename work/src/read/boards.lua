@@ -30,13 +30,20 @@ function M.summarize(out: { domain.BoardSummary }, include_counts: boolean): err
         summaries[board.board_id] = board
     end
     local selected, read_err = database.with_db(function(db: storage.Database, dialect: string): ({ boards: { domain.Board }, dialect: string }?, error?)
-        local boards, err = board_repo.many(db, ids)
+        local boards, err, metadata = board_repo.many(db, ids)
         if not boards then return nil, err end
+        for _, board in ipairs(boards) do
+            local summary, meta = summaries[board.board_id], metadata and metadata[board.board_id]
+            summary.generation = board.generation
+            if meta then
+                summary.title, summary.description, summary.icon = meta.title, meta.description, meta.icon
+                summary.ui_app = meta.ui_app ~= "" and meta.ui_app or nil
+            end
+        end
         return { boards = boards, dialect = dialect }, nil
     end)
     if not selected then return read_err end
     local boards, dialect = selected.boards, selected.dialect
-    for _, board in ipairs(boards) do summaries[board.board_id].generation = board.generation end
     if not include_counts then return nil end
     local filters: { { board_id: string, condition: domain.Condition } } = {}
     local digests: { [string]: string } = {}

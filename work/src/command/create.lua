@@ -118,17 +118,18 @@ function M.create(input: domain.CreateRequest): (domain.CreateResult?, error?)
     local _, converge_err = client:ensure_thread({component_id=board_id,impl_id=consts.BOARD_IMPL,thread_class=consts.THREAD_CLASS})
     if converge_err then return nil,converge_err end
     local generation: integer? = nil
+    local token: string? = nil
     if input.pack then
-        local installed, perr = packs.apply({ board_id = board_id, pack = input.pack, version = input.version,
+        local installed, perr, pack_token = packs.apply({ board_id = board_id, pack = input.pack, version = input.version,
             starter = input.starter, plugin_configs = input.plugin_configs, expected_generation = 0, key = "create/" .. board_id, declaration = input.declaration, trace_context = input.trace_context })
         if perr or not installed then return nil, perr end
-        generation = installed.generation
+        generation, token = installed.generation, pack_token
     else
         local applied, serr = schema_commands.apply_schema({ trace_context = input.trace_context, board_id = board_id, declaration = initial, plugin_configs = input.plugin_configs, key = "create/" .. board_id })
         if serr or not applied then return nil, errors.wrap(serr or errors.new({ kind = errors.INTERNAL, retryable = false, message = "operation returned no result", details = { code = "internal" } }), "initial schema failed") end
-        generation = applied.generation
+        generation, token = applied.generation, applied.token
     end
-    local result: domain.CreateResult = { board_id = board_id, title = title, generation = generation, replayed = found == true }
+    local result: domain.CreateResult = { board_id = board_id, title = title, generation = generation, token = token, replayed = found == true }
     -- Absence of a result means initialization is still recoverable. Publish
     -- completion with the fingerprint, independently of expiring schema receipts.
     local current, read_context_err = service:get_access_context({component_id=board_id,access_mask=component.ACCESS.ADMIN,include_context=true})
@@ -136,7 +137,7 @@ function M.create(input: domain.CreateRequest): (domain.CreateResult?, error?)
     local current_err = envelope.error_of(current :: component_types.ServiceEnvelope,"get_access_context")
     if current_err then return nil,current_err end
     local completed_context = current :: component_types.AccessContextResult
-    local _, complete_err = component.update(board_id,{{type="PATCH_CONTEXT",payload={patch={work_creation=fingerprint,work_creation_result=result}}}},
+    local _, complete_err = component.update(board_id,{{type="PATCH_CONTEXT",payload={patch={work_creation=fingerprint,work_creation_result={board_id=board_id,title=title,generation=generation}}}}},
         {expected_revision=completed_context.context_revision})
     if complete_err then return nil,complete_err :: error end
     return result, nil

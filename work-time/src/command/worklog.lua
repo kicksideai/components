@@ -29,7 +29,7 @@ local OVER = "kickside.work.time.events:time.over_estimate"
 type Request = types.Create & types.Edit
 type Receipt = { event: { seq: integer, body: string }? }
 type Head = { subject_version: integer }
-type Appended = { max_seq: integer, duplicates: integer }
+type Appended = { token: string?, duplicates: integer }
 
 local function problem(kind: string, code: string, message: string): error
     return errors.new({ kind = kind, message = message, details = { code = code } })
@@ -217,7 +217,8 @@ local function run(raw: unknown, operation: string): (types.Result?, error?)
         return nil, item_changed()
     end
     if append_err or not result then return nil, append_err end
-    local _, projection_err = funcs.call(THREADS, { method = "catch_up", attachment = attachment, target = (result :: Appended).max_seq })
+    local token = (result :: Appended).token
+    local _, projection_err = funcs.call(THREADS, { method = "catch_up", attachment = attachment, token = token })
     if projection_err then return nil, projection_err end
     local output: types.Result = { id = entry.id, version = entry.version }
     if creating then output.replayed = false end
