@@ -135,6 +135,7 @@ local function define()
                 { code = "net_weight", type = "kickside.pim.types:number", index = "number", config = { scale = 3 } },
                 { code = "batch", type = "kickside.pim.types:identifier", unique = true } } } } } })
             test.is_nil(err)
+            if steps.query(h, { limit = 1 }).rebuilding then steps.rebuilt(h) end
             test.eq(steps.set(h, "RDG", "logistics.batch", "B1").outcome, "updated")
             test.eq(create(h, "OTHER", { { attr = "logistics.batch", value = "B1" } }).outcome, "conflict")
         end)

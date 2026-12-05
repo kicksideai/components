@@ -21,7 +21,6 @@ local trash_fixture = require("trash_fixture")
 local time = require("time")
 local faults = require("faults")
 local channel = require("channel")
-local process = require("process")
 
 type Map = { [string]: unknown }
 
@@ -178,14 +177,19 @@ local function media_cases()
             local version = steps.version(h, "ATTACH-ASSET")
             local patch = { items = { { product = { sku = "ATTACH-ASSET" }, expect_version = version, set = { media_value(asset) } } } }
             local now = time.now():unix() + 16 * 60
+            local at_reap = faults.hold(h.id, "pause_reap", reap_first)
+            local sweep = assert(funcs.new():async("app:retention_pass", {
+                now = now, policy = { maintenance_catalogs = 1 },
+                cursor = { catalog_id = h.id, inclusive = 1, product_after = "" },
+            }))
+            local finish_reap = at_reap()
             if reap_first then
-                local wait = faults.hold(h.id, "pause_append")
+                local at_edit = faults.hold(h.id, "pause_append")
                 local executor = funcs.new():with_actor(owner.actor):with_scope(owner.scope)
                 local editing = assert(executor:async("app:pim_call", { op = "apply", catalog_id = h.id, request = patch }))
-                local resume = wait()
-                retention.drain(now)
-                test.is_true(call(h, "settle", {}).done)
-                resume()
+                local finish_edit = at_edit()
+                finish_reap()
+                finish_edit()
                 local done = editing:response()
                 local selected = channel.select({ done:case_receive(), time.after("10s"):case_receive() })
                 test.eq(selected.channel, done)
@@ -193,35 +197,20 @@ local function media_cases()
                 test.is_nil(written)
                 test.eq(assert(err):details().subject, "assets_reap")
                 test.eq(err:details().code, "catalog_contention")
+                test.is_true(err:retryable())
                 test.eq(steps.version(h, "ATTACH-ASSET"), version)
             else
-                local topic = "pause_reap:" .. h.id
-                local listening = assert(process.listen(topic))
-                faults.arm(h.id, "pause_reap", nil, { pid = tostring(process.pid()), topic = topic })
-                local timeout = time.after("20s")
-                local cursor = nil
-                local sweep, signal
-                repeat
-                    sweep = assert(funcs.new():async("app:retention_pass", { now = now, cursor = cursor }))
-                    local done = sweep:response()
-                    signal = channel.select({ listening:case_receive(), done:case_receive(), timeout:case_receive() })
-                    if signal.channel == done then
-                        local result = assert(sweep:result()):data()
-                        assert(result.needs_continue, "retention found no pending reap")
-                        cursor = result.cursor
-                    end
-                until signal.channel == listening or signal.channel == timeout
-                process.unlisten(listening)
-                test.eq(signal.channel, listening)
                 local applied, err = h.call("apply", patch)
-                assert(process.send(signal.value, topic, true))
+                finish_reap()
                 test.is_nil(err)
                 outcome(applied.outcomes[1], "updated")
-                local done = sweep:response()
-                local finished = channel.select({ done:case_receive(), time.after("10s"):case_receive() })
-                test.eq(finished.channel, done)
-                assert(sweep:result())
-                retention.drain(now)
+            end
+            local done = sweep:response()
+            local selected = channel.select({ done:case_receive(), time.after("10s"):case_receive() })
+            test.eq(selected.channel, done)
+            assert(sweep:result())
+            test.is_true(call(h, "settle", {}).done)
+            if not reap_first then
                 test.eq(send_media(owner, "GET", "/uploads/" .. asset .. "/raw").body, PNG)
                 for _, event in ipairs(fixture.events(h)) do
                     test.is_false(event.type == "kickside.pim.events:assets.reaping")
