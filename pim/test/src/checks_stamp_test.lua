@@ -59,7 +59,7 @@ local function define()
             test.eq(#readiness(h), 0)
         end)
 
-        test.it("skips a checked append when the catalog head advances during evaluation", function()
+        test.it("skips a checked append when the product changes during evaluation", function()
             local h = setup()
             steps.checked(h)
             local current = assert(h.call("get_schema", {})).as_of

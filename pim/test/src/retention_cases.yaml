@@ -59,8 +59,10 @@ entries:
     source: file://archive_retention_test.lua
     method: run
     meta: {type: test, suite: b_retention, timeout: 300s}
-    modules: [time]
+    modules: [time, contract]
     imports:
+      faults: app:thread_faults_lib
+      member_scope: app:member_scope
       test: wippy.test:test
       fixture: app:fixture
       steps: app:steps

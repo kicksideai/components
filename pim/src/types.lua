@@ -206,6 +206,7 @@ type Compiled = {
 }
 type CatalogState = {
     catalog_id: string, generation: integer, applied_seq: integer, compiled: Compiled,
+    plugins_version: integer, assets_reap_version: integer, terms_version: integer, term_labels_version: integer,
     plugin_state: { [string]: PluginIntent }, plugin_after: string?, item_table: string, digest: string, layout_digest: string, rebuild_after: string?, rebuild_seq: integer?,
     rebuild_job: string?, rebuild_storage: RebuildStorage?, pending_columns: { string }, checks_rescan_after: string?,
     product_count: integer, item_count: integer, trashed_count: integer, tombstone_floor_seq: integer,
@@ -214,7 +215,7 @@ type Product = {
     product_id: string, sku: string, family: string, parent_id: string?, root_id: string, level: integer,
     is_item: integer, axis_key: string?, version: integer, status: string, state: string, state_at: string?,
     document: Document, source_seq: { [string]: integer }, created_seq: integer?, updated_seq: integer?,
-    release_id: string?, checks: CheckStamp?, check_due_seq: integer?,
+    release_id: string?, release_version: integer?, model_release_version: integer?, checks: CheckStamp?, check_due_seq: integer?,
 }
 type Lineage = { [integer]: Product }
 type Resolution = {
@@ -242,7 +243,7 @@ type CheckInput = { config: JsonObject, view: { [string]: ContextValues }, produ
 type CheckResult = { findings: { Finding } }
 type CheckFindings = { [string]: { Finding } }
 type CheckStamp = { generation: integer, findings: CheckFindings }
-type CheckedBody = CheckStamp & { product_id: string, version: integer }
+type CheckedBody = CheckStamp & { product_id: string, version: integer, check_due_seq: integer }
 
 -- Event bodies, one record per event family (spec 5.2). The writer adds actor,
 -- at and the receipt of an idempotent command. Receipts that need projected
@@ -260,6 +261,7 @@ type ProductBody = {
 type ProductPatchBody = ProductBody & { generation: integer, patch: { PatchStep } }
 type TermBody = {
     vocabulary: string, code: string, labels: { [string]: string }?, parent: string?, retired: boolean?, merged_into: string?, merge: Merge?,
+    revision: "terms" | "term_labels",
     actor: string?, at: string?, receipt: Receipt?,
 }
 type ReleaseBody = {
@@ -611,7 +613,9 @@ type ProjectionBody = { body: unknown }
 type ProjectionInput = { thread_id: string, range: ProjectionRange, events: { RawEvent }?, projection: ProjectionBody? }
 
 type ThreadHead = { event_count: integer }
-type ThreadExpect = { head: integer } | { subject: string, version: integer, head: integer? }
+type SubjectVersion = { subject: string, version: integer }
+type SubjectVersions = { [string]: integer }
+type ThreadExpect = { head: integer?, subject: string?, version: integer?, also: { SubjectVersion }? }
 type ThreadCatchUp = { done: boolean, last_seq: integer? }
 type ProjectionAddress = { thread_id: string, kind: string, projection_key: string?, cursor_key: string? }
 type ProjectionCursor = {
@@ -636,7 +640,7 @@ type ThreadsClient = {
     ensure_thread: (ThreadsClient, { [string]: unknown }) -> ({ thread_id: string }?, error?),
     catch_up_projection: (ThreadsClient, { thread_id: string, kind: string, projection_key: string, cursor_key: string,
         max_ticks: integer, deadline: string, target_seq: integer? }) -> (ThreadCatchUp?, error?),
-    append_events: (ThreadsClient, { thread_id: string, events: { Event }, expect: ThreadExpect? }) -> ({ max_seq: integer }?, error?),
+    append_events: (ThreadsClient, { thread_id: string, events: { Event }, expect: ThreadExpect? }) -> ({ max_seq: integer, duplicates: integer }?, error?),
     register_projection: (ThreadsClient, ProjectionRegistration) -> ({ projection_id: string }?, error?),
     remove_projection: (ThreadsClient, { thread_id: string, projection_id: string }) -> ({ projection_id: string }?, error?),
     retire_subjects: (ThreadsClient, { thread_id: string, subjects: { string } }) -> ({ thread_id: string, retired: integer }?, error?),
@@ -666,7 +670,8 @@ type TypeFunctionRequest = { config: JsonObject, values: { unknown } }
 type NormalizeResult = { results: { Normalized } }
 type ValidateResult = { results: { { findings: { TypeFinding } } } }
 type CommandResult = ApplyResult | SchemaResult | ProposeResult | DecideResult | { seq: integer?, as_of: integer?, replayed: boolean? }
-type Plan = { result: CommandResult, events: { Event }, receipt_after_fold: boolean? }
+type Plan = { result: CommandResult, events: { Event }, receipt_after_fold: boolean?,
+    subjects: SubjectVersions?, required_subject: SubjectVersion?, head_guard: boolean?, pinned: SubjectVersions? }
 
 return {
     LIMITS = LIMITS,
@@ -738,7 +743,7 @@ return {
     Job = Job, Lease = Lease, Completion = Completion, SelfCompleted = SelfCompleted, JobInput = JobInput, JobBatchResult = JobBatchResult,
     SettingsClient = SettingsClient, ContentInfo = ContentInfo, ContentProvider = ContentProvider,
     ProjectionBody = ProjectionBody, ProjectionInput = ProjectionInput, CommandResult = CommandResult, Plan = Plan,
-    ThreadsClient = ThreadsClient, ThreadExpect = ThreadExpect, ThreadHead = ThreadHead, ThreadCatchUp = ThreadCatchUp,
+    ThreadsClient = ThreadsClient, ThreadExpect = ThreadExpect, SubjectVersion = SubjectVersion, SubjectVersions = SubjectVersions, ThreadHead = ThreadHead, ThreadCatchUp = ThreadCatchUp,
     ProjectionAddress = ProjectionAddress, ProjectionCursor = ProjectionCursor, ProjectionPage = ProjectionPage,
     ProjectionRegistration = ProjectionRegistration,
     Reader = Reader, ItemQuery = ItemQuery, Target = Target, Resolver = Resolver,

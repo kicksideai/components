@@ -28,7 +28,7 @@ end
 
 function M.reap_assets(catalog_id: string, ids: { string }, head: integer): (boolean?, error?)
     local seq, err = writer.system(catalog_id, {
-        { type = consts.EVENTS.ASSETS_REAPING, subject = "assets", body = { ids = ids } },
+        { type = consts.EVENTS.ASSETS_REAPING, subject = "assets_reap", body = { ids = ids } },
     }, { head = head })
     if err and threads.mismatch(err, "head_mismatch") then return false, nil end
     if err then return nil, err end

@@ -1,10 +1,13 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Harness family check: an item's net weight must not exceed config.max (kg).
 local types = require("types")
+local faults = require("faults")
 
 local M = {}
 
 function M.run(input: types.CheckInput): { findings: { types.Finding } }
+    local pause = faults.take(input.product.product_id, { pause_release_check = true })
+    if pause then faults.rendezvous(assert(pause.request)) end
     local findings: { types.Finding } = {}
     local max = input.config.max
     for _, w in pairs(input.view["logistics.net_weight"] or {}) do

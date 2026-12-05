@@ -19,13 +19,12 @@ entries:
   - name: pipeline
     kind: library.lua
     meta:
-      comment: Command pipeline - idempotent receipts, append under the attempt's guard, rebuild on a lost race, read-your-writes.
+      comment: Command pipeline - idempotent receipts, guarded append and read-your-writes.
     source: file://pipeline.lua
     imports:
       command_types: kickside.pim.command:types
       clock: kickside.pim.persist:clock
       threads: kickside.pim.command:threads
-      read_threads: kickside.pim.read:threads
       failure: kickside.pim.domain:failure
       receipts: kickside.pim.command:receipts
       types: kickside.pim:types
@@ -74,7 +73,6 @@ entries:
       evaluate: kickside.pim.domain:evaluate
       types: kickside.pim:types
       failure: kickside.pim.domain:failure
-      clock: kickside.pim.persist:clock
 
   - name: item_state
     kind: library.lua
@@ -108,6 +106,7 @@ entries:
       references: kickside.pim.domain:references
       type_functions: kickside.pim.plugins:attribute_types
       links: kickside.pim.plugins:links
+      assets: kickside.pim.read:assets
       types: kickside.pim:types
       schema: kickside.pim.domain:compile
       values: kickside.pim.domain:values
@@ -176,6 +175,9 @@ entries:
     source: file://proposal_commands.lua
     modules: [uuid]
     imports:
+      clock: kickside.pim.persist:clock
+      database: kickside.pim.persist:db
+      product_repo: kickside.pim.persist:product_repo
       command_types: kickside.pim.command:types
       component: kickside.component:component
       consts: kickside.pim.domain:consts
@@ -241,9 +243,9 @@ entries:
       release_repo: kickside.pim.persist:release_repo
       execution_identity: kickside.execution:execution_identity
       links: kickside.pim.plugins:links
+      assets: kickside.pim.read:assets
       consts: kickside.pim.domain:consts
       jobs: kickside.core.jobs:jobs
-      database: kickside.pim.persist:db
       failure: kickside.pim.domain:failure
       release_job_repo: kickside.pim.persist:release_job_repo
       evaluate: kickside.pim.domain:evaluate

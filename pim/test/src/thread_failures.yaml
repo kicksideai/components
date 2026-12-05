@@ -35,6 +35,7 @@ entries:
           delete: kickside.core.threads:delete_method
           list: kickside.core.threads:list_method
           list_events: kickside.core.threads:list_events_method
+          get_subject_version: kickside.core.threads:get_subject_version_method
           retire_subjects: app:thread_retire_subjects
           prune_boundary: app:thread_prune_boundary
           find_event_by_external: kickside.core.threads:find_event_by_external_method
@@ -45,7 +46,9 @@ entries:
           list_classes: kickside.core.threads:list_classes_method
           register_projection: app:thread_register
           list_projections: kickside.core.threads:list_projections_method
+          get_projection_position: kickside.core.threads:get_projection_position_method
           get_projection_cursor: app:thread_cursor
+          catch_up_projection_position: kickside.core.threads:catch_up_projection_position_method
           catch_up_projection: app:thread_catch_up
           pause_projection: kickside.core.threads:pause_projection_method
           resume_projection: kickside.core.threads:resume_projection_method

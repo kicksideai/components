@@ -449,7 +449,14 @@ local function define()
                 end
                 local out, err = h.call("decide", { proposal_id = p.proposal_id, decision = "accept" })
                 test.is_nil(out)
+                if scenario.timing == "before append" then
+                    test.eq(assert(err):details().code, "catalog_contention")
+                    test.is_true(err:retryable())
+                    out, err = h.call("decide", { proposal_id = p.proposal_id, decision = "accept" })
+                    test.is_nil(out)
+                end
                 test.eq(assert(err):details().code, "schema_generation_conflict")
+                test.is_false(err:retryable())
                 test.eq(version(h, "RDG"), prior_version)
                 local listed = assert(h.call("list_proposals", {})) :: types.ProposalsResult
                 local stored = listed.proposals[1]

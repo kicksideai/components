@@ -126,6 +126,25 @@ it.each(['review', 'apply'])('shows a typed %s conflict and reloads only after c
   expect(w.find('[role=alert]').exists()).toBe(false)
   w.unmount()
 })
+it('keeps the draft and requires another review after catalog contention', async () => {
+  vi.mocked(pim.planSchema).mockResolvedValue({ generation: 1, class: 'cosmetic', changes: [], refused: [] })
+  vi.mocked(pim.applySchema).mockRejectedValueOnce(new ApiError({
+    error: 'catalog changed', kind: 'CONFLICT', details: { code: 'catalog_contention' }, retryable: true,
+  }, 'schema apply', 409))
+  const w = mount(SchemaBuilder, { props: { catalogId: 'cat' } }); await flushPromises()
+  await settingsTab(w, 'Fields')
+  w.getComponent(BuilderFields).props('draft').aspects![0].attributes![0].width = 'half'; await flushPromises()
+  await button(w, 'Review changes').trigger('click'); await flushPromises()
+  await button(w, 'Apply changes').trigger('click'); await flushPromises()
+  expect(w.get('[role=alert]').text()).toContain('Catalog data changed. Review your draft again.')
+  expect(w.get('[role=alert] code').text()).toBe('catalog_contention')
+  expect(w.getComponent(BuilderFields).props('draft').aspects![0].attributes![0].width).toBe('half')
+  expect(pim.schema).toHaveBeenCalledTimes(1)
+  await button(w, 'Review changes').trigger('click'); await flushPromises()
+  expect(pim.planSchema).toHaveBeenCalledTimes(2)
+  expect(pim.applySchema).toHaveBeenCalledTimes(1)
+  w.unmount()
+})
 it('shows a readable access denial and its typed error code', async () => {
   vi.mocked(pim.schema).mockRejectedValueOnce(new ApiError({ error: 'permission check failed', details: { code: 'catalog_access_denied' } }, 'schema', 403))
   const w = mount(SettingsApp); await flushPromises()

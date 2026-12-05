@@ -23,6 +23,7 @@ local function product_row(row: persist_types.Row): (types.Product?, error?)
         version = row.version :: integer, status = row.status :: string, state = row.state :: string, state_at = narrow.text(row.state_at),
         document = document, source_seq = source_seq, checks = row.checks :: types.CheckStamp?, check_due_seq = narrow.int(row.check_due_seq),
         created_seq = narrow.int(row.created_seq), updated_seq = narrow.int(row.updated_seq), release_id = narrow.text(row.release_id),
+        release_version = narrow.int(row.release_version), model_release_version = narrow.int(row.model_release_version),
     }, nil
 end
 
@@ -289,10 +290,17 @@ function M.page_by_family(ex: persist_types.Executor, catalog_id: string, family
 end
 
 function M.set_release(tx: persist_types.Executor, catalog_id: string, product_id: string, release_id: string): (boolean?, error?)
-    local _, err = tx:execute("UPDATE kickside_pim_product SET release_id = $1 WHERE catalog_id = $2 AND product_id = $3",
+    local _, err = tx:execute("UPDATE kickside_pim_product SET release_id = $1, release_version = release_version + 1 WHERE catalog_id = $2 AND product_id = $3",
         { release_id, catalog_id, product_id })
     if err then return nil, failure.coded(errors.wrap(err, "product release update failed"), "internal") end
     return true, nil
+end
+
+function M.advance_publication(tx: persist_types.Executor, catalog_id: string, product_id: string, model: boolean?): error?
+    local column = model and "model_release_version" or "release_version"
+    local _, err = tx:execute("UPDATE kickside_pim_product SET " .. column .. " = " .. column
+        .. " + 1 WHERE catalog_id = $1 AND product_id = $2", { catalog_id, product_id })
+    return err and failure.coded(err, "internal") or nil
 end
 
 local function rows_of(rows: { persist_types.Row }?, err: error?, what: string): ({ persist_types.Row }?, error?)

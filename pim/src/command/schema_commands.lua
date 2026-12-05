@@ -64,7 +64,8 @@ function M.configure_plugin(catalog_id: string, request: types.PluginConfigReque
         if err or not config then return nil, err end
         local intent=catalog.plugin_state[request.plugin]
         if not request.reset and intent and values.equal(intent.config,config) then return {result={class="unchanged"},events={}},nil end
-        return { result = {}, events = { { type = EV.PLUGIN_CONFIGURED, subject = "plugin:" .. request.plugin,
+        return { result = {}, subjects = { schema = catalog.generation, plugins = catalog.plugins_version },
+            events = { { type = EV.PLUGIN_CONFIGURED, subject = "plugins",
             body = { plugin = request.plugin, config = config } } } }, nil
     end)
 end
@@ -78,7 +79,8 @@ function M.rebuild_plugin(catalog_id: string, plugin: string, expected_seq: inte
         local intent = catalog.plugin_state[plugin]
         if expected_seq and (not intent or not intent.active or intent.seq ~= expected_seq) then return { result = {}, events = {} }, nil end
         if not intent or not intent.active then return nil, failure.plugin_inactive(plugin) end
-        return { result = {}, events = { { type = EV.PLUGIN_REBUILD, subject = "plugin:" .. plugin,
+        return { result = {}, subjects = { schema = catalog.generation, plugins = catalog.plugins_version },
+            events = { { type = EV.PLUGIN_REBUILD, subject = "plugins",
             body = { plugin = plugin, checks = check_revisions ~= nil or expected_seq == nil,
                 checks_only = projections == false or nil, check_revisions = check_revisions } } } }, nil
     end, nil, nil, expected_seq ~= nil)

@@ -772,18 +772,20 @@ local function schema_evolution()
         test.eq(get(h, "STALE").product.version, v + 1)
     end)
 
-    test.it("keeps concurrent writes when a schema apply replaces the physical index layout", function()
+    test.it("keeps writes after the caller resubmits against the winning index layout", function()
         local h = catalog()
         tree(h)
         local version = get(h, LEAF).product.version
-        local schema, serr = h.async("apply_schema", { expected_generation = 2, declaration = { aspects = {
+        local declaration = { expected_generation = 2, declaration = { aspects = {
             { namespace = "item", attributes = { { code = "spare", type = TYPE .. "text", index = "key" } } },
-        } } })
-        assert(schema, tostring(serr))
-        local write, werr = h.async("apply", { items = {
+        } } }
+        local changes = { items = {
             { product = { sku = LEAF }, expect_version = version, set = { { attr = "item.size", value = 43 } } },
             { product = { sku = ROOT }, expect_version = "any", set = { { attr = "item.spare", value = "racing write" } } },
-        } })
+        } }
+        local schema, serr = h.async("apply_schema", declaration)
+        assert(schema, tostring(serr))
+        local write, werr = h.async("apply", changes)
         assert(write, tostring(werr))
         for _, pending in ipairs({ schema, write }) do
             local deadline = time.after("30s")
@@ -791,15 +793,24 @@ local function schema_evolution()
             assert(ready.channel ~= deadline, "concurrent command timed out")
         end
         local schema_reply, schema_err = schema:result()
-        assert(schema_reply and not schema_err, tostring(schema_err))
         local write_reply, write_err = write:result()
-        assert(write_reply and not write_err, tostring(write_err))
-        test.eq(schema_reply:data().generation, 3)
-        local applied = write_reply:data() :: types.ApplyResult
+        if schema_err then
+            test.eq(schema_err:kind(), errors.CONFLICT)
+            test.eq(schema_err:details().code, "catalog_contention")
+            test.is_true(schema_err:retryable())
+        end
+        local schema_result = schema_reply and schema_reply:data() or assert(h.call("apply_schema", declaration))
+        test.eq(schema_result.generation, 3)
+        steps.rebuilt(h)
+        if write_err then
+            test.eq(write_err:kind(), errors.CONFLICT)
+            test.eq(write_err:details().code, "catalog_contention")
+            test.is_true(write_err:retryable())
+        end
+        local applied = (write_reply and write_reply:data() or assert(h.call("apply", changes))) :: types.ApplyResult
         test.is_true(applied.applied)
         outcome(applied.outcomes[1], "updated")
         outcome(applied.outcomes[2], "updated")
-        steps.rebuilt(h)
         test.eq(query(h, "item.spare", "eq", "racing write")[1].sku, LEAF)
         test.eq(query(h, "item.size", "eq", 43)[1].sku, LEAF)
         test.eq(get(h, LEAF).product.version, version + 1)

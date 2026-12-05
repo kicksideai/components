@@ -531,7 +531,7 @@
         "properties": {
           "catalog_id": {"$pim_ref": "catalog_id"},
           "declaration": {"$pim_ref": "declaration"},
-          "expected_generation": {"type": "integer", "description": "Current schema generation from PIMSchemaGet; omit to plan against the current generation without a concurrency check."},
+          "expected_generation": {"type": "integer", "description": "Schema generation from PIMSchemaGet. Omit to plan against the current generation."},
           "plugin_configs": {"type": "object", "additionalProperties": {"type": "object"}, "description": "Initial configuration keyed by plugin id for plugins activated by this command."}
         },
         "required": ["declaration"],
@@ -556,7 +556,7 @@
         "properties": {
           "catalog_id": {"$pim_ref": "catalog_id"},
           "declaration": {"$pim_ref": "declaration"},
-          "expected_generation": {"type": "integer", "description": "Current schema generation from PIMSchemaGet; omit to plan against the current generation without a concurrency check."},
+          "expected_generation": {"type": "integer", "description": "Schema generation from PIMSchemaGet. Omit to use the current generation and receive retryable catalog_contention if a guard changes."},
           "idempotency": {"$pim_ref": "idempotency"},
           "trace_context": {"$pim_ref": "trace_context"},
           "plugin_configs": {"type": "object", "additionalProperties": {"type": "object"}, "description": "Initial configuration keyed by plugin id for plugins activated by this command."}
@@ -1974,7 +1974,7 @@
     },
     "apply": {
       "alias": "PIMApply",
-      "description": "Create or change products, hierarchy and terms with catalog WRITE and applicable attribute access. Even when success is true, check applied, every outcome and each finding code before advancing (an atomic refusal applies none, and independent mode can refuse every item).",
+      "description": "Create or change products, hierarchy and terms with catalog WRITE using product versions from PIMGet or PIMQuery and the generation from PIMSchemaGet. Surface typed conflicts and refresh before resubmitting, and check applied, every outcome and each finding code even when success is true.",
       "scope": "state.write"
     },
     "propose": {
@@ -1989,7 +1989,7 @@
     },
     "release": {
       "alias": "PIMRelease",
-      "description": "Release ready items or queue model releases with catalog WRITE. Check every outcome and finding code even when success is true, then track queued requests with PIMModelReleaseGet and verify publication separately.",
+      "description": "Release ready items or queue model releases with catalog WRITE using the integer product versions from PIMGet or PIMQuery. Surface typed conflicts and check every outcome and finding code, then track queued requests with PIMModelReleaseGet and verify publication separately.",
       "scope": "state.write"
     },
     "withdraw": {
@@ -2015,7 +2015,7 @@
     },
     "apply_schema": {
       "alias": "PIMSchemaApply",
-      "description": "Apply a declaration reviewed with PIMSchemaPlan, replacing named entries, keeping omissions and destroying remove entries; requires catalog ADMIN and returns the new generation and change classification. Catalog id comes from the call, then trait context when omitted.",
+      "description": "Apply a declaration reviewed with PIMSchemaPlan as a catalog ADMIN and pass the draft’s expected_generation to detect stale schema. The tool returns the new generation and change classification or retryable catalog_contention if an unpinned guard changes.",
       "scope": "state.write"
     },
     "policy_defaults": {

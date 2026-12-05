@@ -7,6 +7,9 @@ local database = require("database")
 local catalog_repo = require("catalog_repo")
 local maintenance_repo = require("maintenance_repo")
 local time = require("time")
+local contract = require("contract")
+local member_scope = require("member_scope")
+local faults = require("faults")
 
 local DAY = retention.DAY
 
@@ -131,18 +134,35 @@ local function define()
             local now = time.now():unix()
             retention.drain(now + 6 * DAY)
             test.eq(#assert(h.call("list_proposals", {})).proposals, 2)
-            local function prune(before)
-                return assert(database.with_tx("prune proposals", function(tx)
-                    return maintenance_repo.prune_class(tx, h.id, "proposal", retention.at(before), 1)
+            local function page(before)
+                return assert(database.with_db(function(db)
+                    return maintenance_repo.expired_proposals(db, h.id, retention.at(before), 1)
                 end))
             end
-            test.eq(prune(now - DAY).removed, 0)
-            local page = prune(now + DAY)
-            test.eq(page.removed, 1)
-            test.is_true(page.more)
-            local kept = assert(h.call("list_proposals", {})).proposals
-            test.eq(#kept, 1)
-            test.is_true(kept[1].proposal_id == a.proposal_id or kept[1].proposal_id == b.proposal_id)
+            test.eq(#page(now - DAY), 0)
+            local first = page(now + DAY)
+            test.eq(#first, 1)
+            test.is_true(first[1] == a.proposal_id or first[1] == b.proposal_id)
+            local definition = assert(contract.get("kickside.core:threads")):with_actor(h.actor):with_scope(assert(member_scope.resolve(h.actor)))
+            local threads = assert(definition:open())
+            local function revision(id)
+                return assert(threads:find({ thread_id = h.id, subject = "proposal:" .. id })).subject_version
+            end
+            test.eq(revision(a.proposal_id), 1)
+            test.eq(revision(b.proposal_id), 1)
+            faults.arm(h.id, "retirement_reply")
+            local cursor, blocked
+            repeat
+                local out = retention.pass(now + 8 * DAY, nil, cursor)
+                cursor = out.cursor
+                for _, entry in ipairs(out.blocked or {}) do
+                    if entry.component_id == h.id then blocked = entry end
+                end
+            until blocked or not cursor
+            test.not_nil(blocked)
+            test.eq(#assert(h.call("list_proposals", {})).proposals, 2)
+            test.eq(revision(a.proposal_id), 0)
+            test.eq(revision(b.proposal_id), 0)
             retention.drain(now + 8 * DAY)
             test.eq(#assert(h.call("list_proposals", {})).proposals, 0)
             test.not_nil(assert(propose("third")).proposal_id)

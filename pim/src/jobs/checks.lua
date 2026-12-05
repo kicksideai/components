@@ -100,16 +100,19 @@ function M.batch(input: types.JobCatalogInput): (types.JobBatchResult?, error?)
     if not caught or not caught.done then return { done = false }, nil end
     local entries, catalog, load_err = database.with_snapshot(catalog_id, load)
     if load_err or not entries or not catalog then return nil, load_err end
-    local expected = math.max(catalog.applied_seq, caught.last_seq or 0)
     for _, entry in ipairs(entries) do
         if not budget.enough(deadline, 1000) then return { done = false }, nil end
+        local due_seq = entry.item.check_due_seq
+        if not due_seq then return nil, failure.corrupt("pending check has no due sequence") end
         local stamp, check_err = checks.interactive(catalog, entry.item, entry.lineage, deadline.ns)
         if check_err or not stamp then return nil, check_err end
+        local subjects: types.SubjectVersions = { schema = catalog.generation, plugins = catalog.plugins_version }
+        for _, product in pairs(entry.lineage) do subjects["p:" .. product.product_id] = product.version end
         local seq, stamp_err = checks.stamp(catalog_id, { product_id = entry.item.product_id,
-            version = entry.item.version, generation = stamp.generation, findings = stamp.findings }, expected, deadline)
+            version = entry.item.version, generation = stamp.generation, findings = stamp.findings,
+            check_due_seq = due_seq }, subjects, deadline)
         if stamp_err then return nil, stamp_err end
         if not seq then return { done = false }, nil end
-        expected = seq
     end
     if catalog.checks_rescan_after ~= nil and #entries < ROWS then
         local _, rescan_err = rescan(catalog_id)

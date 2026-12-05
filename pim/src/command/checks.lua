@@ -4,7 +4,6 @@ local evaluate = require("evaluate")
 local runner = require("runner")
 local types = require("types")
 local failure = require("failure")
-local clock = require("clock")
 local writer = require("writer")
 
 local M = {}
@@ -15,9 +14,9 @@ function M.interactive(catalog: types.CatalogState, item: types.Product, lineage
     return { generation = catalog.generation, findings = findings }, nil
 end
 
-function M.stamp(catalog_id: string, result: types.CheckedBody, head: integer, deadline: types.Deadline): (integer?, error?)
+function M.stamp(catalog_id: string, result: types.CheckedBody, subjects: types.SubjectVersions, deadline: types.Deadline): (integer?, error?)
     local seq, err = writer.system(catalog_id, { { type = consts.EVENTS.PRODUCT_CHECKED, body = result } },
-        { subject = "p:" .. result.product_id, version = result.version, head = head }, deadline)
+        writer.expect(subjects), deadline)
     if err and failure.commit_contention(err) then return nil, failure.retryable(err) end
     return seq, err
 end

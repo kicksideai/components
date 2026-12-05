@@ -460,7 +460,7 @@ local function define()
             changed_description(version(2), function()
                 test.eq(plugin(stale).lifecycle.state, "stale")
                 local head = assert(math.tointeger(call(stale, "get_catalog").last_event_seq))
-                local rebuilt = fixture.watch_thread(stale, "plugin:" .. PLUGIN, head)
+                local rebuilt = fixture.watch_thread(stale, "plugins", head)
                 local sweep = uuid.v4()
                 local job = assert(jobs.enqueue({ namespace = "pim", scope = "plugins_reconcile", key = sweep,
                     owner_locator = { kind = "installation", id = "kickside.pim" },

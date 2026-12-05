@@ -6,7 +6,7 @@ type Built = { patch: { types.PatchStep }, document: types.Document, unique: { [
 type PendingTerm = { merged_into: string?, labels: { [string]: string }, parent: string?, retired: boolean }
 type State = {
     db: persist_types.Executor, catalog: types.CatalogState, compiled: types.Compiled, catalog_id: string, actor: string,
-    source: types.Source?, deadline_ns: integer, products: { [string]: types.Product }, skus: { [string]: string },
+    source: types.Source?, deadline_ns: integer, subjects: types.SubjectVersions, head_guard: boolean, products: { [string]: types.Product }, skus: { [string]: string },
     freed: { [string]: boolean }, gone: { [string]: boolean }, uniques: { [string]: string }, released: { [string]: boolean }, axes: { [string]: string },
     vacated: { [string]: boolean }, stored_skus: { [string]: boolean }, siblings: { [string]: { [string]: string } },
         terms: { [string]: PendingTerm }, counted: { [string]: integer }, descendant_delta: { [string]: integer }, origin: types.Origin?, provenance: types.JsonObject?, proposal_id: string?,
@@ -21,10 +21,10 @@ type State = {
     refined: { [integer]: { [string]: types.Refined } },
 }
 type Prepared = { generation: integer?, refined: { [integer]: { [string]: types.Refined } }, links: { [string]: { [string]: boolean } } }
-type PlanResult = { outcomes: { types.Outcome }, events: { types.Event }, ok: boolean }
+type PlanResult = { outcomes: { types.Outcome }, events: { types.Event }, ok: boolean, subjects: types.SubjectVersions, head_guard: boolean, pinned: types.SubjectVersions }
 type Thread = { id: string, kind: string, source: string }
 type Attempt = { result: types.JsonObject, events: { types.Event }, expect: types.ThreadExpect?,
-    as_of: integer, catalog_seq: integer, receipt_after_fold: boolean? }
+    as_of: integer, catalog_seq: integer, receipt_after_fold: boolean?, pinned: types.SubjectVersions? }
 type PipelineBuild = (integer, types.Deadline) -> (Attempt?, error?)
 type Command = Callbacks & {
     client: types.ThreadsClient, thread: Thread, actor: string, deadline_ms: integer, deadline: types.Deadline?, fingerprint: unknown,
@@ -36,13 +36,13 @@ type Key = { marker: string, request_hash: string }
 type Read = (string) -> (types.Receipt?, integer?, error?)
 type SaveNoop = (string, string, types.JsonObject, types.ReceiptPosition, string) -> (boolean?, error?)
 type Callbacks = {
-    reserve: ((string, string, types.ReceiptPosition, string) -> (boolean?, error?))?,
+    reserve: ((string, string, string) -> (boolean?, error?))?,
     noop: SaveNoop?, receipt: Read?, receipt_requires_head: boolean?,
 }
 type Cover = (integer) -> (integer?, error?)
-type Planned = { outcomes: { types.Outcome }, events: { types.Event }, receipt_after_fold: boolean? }
+type Planned = { outcomes: { types.Outcome }, events: { types.Event }, receipt_after_fold: boolean?, subjects: types.SubjectVersions?, pinned: types.SubjectVersions? }
 type SchemaPlan = { generation: integer, class: string, changes: { types.SchemaChange }, refused: { types.SchemaChange },
-    event: types.Event? }
+    event: types.Event?, head_guard: boolean?, plugins_version: integer? }
 type Edit = (State, types.ApplyItem, types.Product) -> (types.Event?, types.Outcome?, error?)
 type WriterBuild = (persist_types.Executor, types.CatalogState, integer, types.Policy, integer) -> (types.Plan?, error?)
 

@@ -19,6 +19,9 @@ local command_types = require("command_types")
 
 local M = {}
 
+-- Core accepts a primary subject and up to 64 additional subjects.
+M.SUBJECT_LIMIT = 65
+
 function M.reconcile_plugins(catalog_id: string, current: types.CatalogState?): error?
     if not current then
         local err: error?
@@ -42,14 +45,32 @@ function M.actor_id(): string
     return (security.actor() :: security.Actor):id()
 end
 
--- run executes one command through the command pipeline under the
--- head guard, giving the planner the catalog, thread head and deployment policy.
+function M.expect(subjects: types.SubjectVersions?, head: integer?, head_guard: boolean?,
+    required: types.SubjectVersion?): types.ThreadExpect?
+    local guards: { types.SubjectVersion } = {}
+    for subject, version in pairs(subjects or {}) do
+        if not required or subject ~= required.subject then
+            guards[#guards + 1] = { subject = subject, version = version }
+        end
+    end
+    if subjects == nil or head_guard or #guards + (required and 1 or 0) > M.SUBJECT_LIMIT then
+        if required then return { head = head, subject = required.subject, version = required.version } end
+        return { head = head }
+    end
+    table.sort(guards, function(a, b) return a.subject < b.subject end)
+    local primary = required or table.remove(guards, 1)
+    if not primary then return nil end
+    return { subject = primary.subject, version = primary.version, also = #guards > 0 and guards or nil }
+end
+
+-- Plan against covered projection data and validate the read revisions at append.
 local function run(catalog_id: string, idempotency: types.Idempotency?, fingerprint: unknown, trace_context: types.TraceContext?,
-    build: command_types.WriterBuild, deadline: types.Deadline?, source: string?, lifecycle_batch: boolean?,
-    on_contention: ((error) -> error)?): (types.CommandResult?, error?)
+    build: command_types.WriterBuild, deadline: types.Deadline?, source: string?, lifecycle_batch: boolean?): (types.CommandResult?, error?)
     local base, oerr = defaults.read()
     if oerr or not base then return nil, oerr end
-    local current, rerr = database.with_db(function(db)
+    local dialect = ""
+    local current, rerr = database.with_db(function(db, engine)
+        dialect = engine
         return catalog_repo.get(db, catalog_id)
     end)
     if rerr then return nil, rerr end
@@ -62,15 +83,6 @@ local function run(catalog_id: string, idempotency: types.Idempotency?, fingerpr
     local c, cerr = threads.open()
     if not c then return nil, cerr end
     local actor = M.actor_id()
-    local function save_receipt(marker: string, hashed: string, position: types.ReceiptPosition, at: string,
-        result: types.JsonObject?): (boolean?, error?)
-        local days, days_err = database.receipt_days()
-        if days_err or not days then return nil, days_err end
-        return database.with_tx("command key reservation", function(tx, dialect)
-            if result then return receipt_repo.noop(tx, catalog_id, marker, hashed, result, position, at, days, dialect) end
-            return receipt_repo.reserve(tx, catalog_id, marker, hashed, position, at, days, dialect)
-        end)
-    end
     local out, err = pipeline.run({
         client = c, actor = actor, deadline_ms = operating.command_deadline_ms, deadline = deadline, fingerprint = fingerprint,
             trace_context = trace_context, idempotency = idempotency,
@@ -88,26 +100,33 @@ local function run(catalog_id: string, idempotency: types.Idempotency?, fingerpr
             if err or not stored then return nil, nil, err end
             return stored.receipt, stored.first_seq, nil
         end,
-        reserve = function(marker: string, hashed: string, position: types.ReceiptPosition, at: string)
-            return save_receipt(marker, hashed, position, at, nil)
+        reserve = function(marker: string, hashed: string, at: string)
+            local days, days_err = database.receipt_days()
+            if days_err or not days then return nil, days_err end
+            return database.with_tx("command key reservation", function(tx)
+                return receipt_repo.reserve(tx, catalog_id, marker, hashed, at, days)
+            end)
         end,
         noop = function(marker: string, hashed: string, result: types.JsonObject, position: types.ReceiptPosition, at: string)
-            return save_receipt(marker, hashed, position, at, result)
+            local days, days_err = database.receipt_days()
+            if days_err or not days then return nil, days_err end
+            return database.with_tx("command no-op receipt", function(tx, dialect)
+                return receipt_repo.noop(tx, catalog_id, marker, hashed, result, position, at, days, dialect)
+            end)
         end,
         thread = { id = catalog_id, kind = consts.PROJECTION_KIND, source = consts.EXTERNAL_SOURCE },
         build = function(last_seq: integer, until_at: types.Deadline): (command_types.Attempt?, error?)
-            return database.with_db(function(db): (command_types.Attempt?, error?)
-                local catalog, rerr = catalog_repo.get(db, catalog_id)
-                if rerr then return nil, rerr end
-                if not catalog then return nil, failure.catalog_not_initialized() end
-                local head=math.max(catalog.applied_seq,last_seq)
-                local plan,berr=build(db,catalog,head,base,until_at.ns)
-                if berr or not plan then return nil,berr end
-                return { result = plan.result :: types.JsonObject, events = plan.events, expect = { head = head },
-                    as_of = head, catalog_seq = catalog.applied_seq, receipt_after_fold = plan.receipt_after_fold }, nil
-            end)
+            return database.with_command_view(catalog_id, dialect,
+                function(db: persist_types.Executor, catalog: types.CatalogState): (command_types.Attempt?, error?)
+                    local head = math.max(catalog.applied_seq, last_seq)
+                    local plan, berr = build(db, catalog, head, base, until_at.ns)
+                    if berr or not plan then return nil, berr end
+                    return { result = plan.result :: types.JsonObject, events = plan.events,
+                        expect = M.expect(plan.subjects, head, plan.head_guard, plan.required_subject),
+                        as_of = head, catalog_seq = catalog.applied_seq, receipt_after_fold = plan.receipt_after_fold, pinned = plan.pinned }, nil
+                end)
         end,
-    }, on_contention)
+    })
     if err or not out then return nil, err end
     return out :: types.CommandResult, nil
 end
@@ -119,10 +138,10 @@ end
 
 function M.run_batch(catalog_id: string, idempotency: types.Idempotency?, fingerprint: unknown, trace_context: types.TraceContext?,
     build: command_types.WriterBuild, deadline: types.Deadline?, source: string?, lifecycle_batch: boolean?): (types.CommandResult?, error?)
-    return run(catalog_id, idempotency, fingerprint, trace_context, build, deadline, source, lifecycle_batch, failure.retryable)
+    return run(catalog_id, idempotency, fingerprint, trace_context, build, deadline, source, lifecycle_batch)
 end
 
-function M.system(catalog_id: string, events: { types.Event }, expect: types.ThreadExpect,
+function M.system(catalog_id: string, events: { types.Event }, expect: types.ThreadExpect?,
     deadline: types.Deadline?): (integer?, error?)
     if deadline then
         local access_err = M.require_access(catalog_id, component.ACCESS.WRITE)

@@ -10,7 +10,7 @@ local product_repo = require("product_repo")
 local term_repo = require("term_repo")
 local release_job_repo = require("release_job_repo")
 local jobs = require("jobs")
-local database = require("database")
+local assets = require("assets")
 local failure = require("failure")
 local evaluate = require("evaluate")
 local checks = require("checks")
@@ -26,6 +26,11 @@ local command_types = require("command_types")
 local M = {}
 
 local EV = consts.EVENTS
+
+-- A later lookup cannot refresh the guard for a release already planned.
+local function guard(subjects: types.SubjectVersions, subject: string, version: integer)
+    subjects[subject] = subjects[subject] or version
+end
 
 local function load(db: persist_types.Executor, catalog_id: string, ref: types.ProductRef?): (types.Product?, error?)
     if type(ref) ~= "table" then return nil, nil end
@@ -54,7 +59,7 @@ end
 -- link_targets asks each link kind's owner to describe the ids a snapshot
 -- carries, keyed kind:id; an id the owner no longer knows stays unlabelled.
 -- Nothing is embedded when the snapshot carries no link.
-local function link_targets(catalog: types.CatalogState, linked: { [string]: { [string]: boolean } }): ({ [string]: types.LinkTarget }?, error?)
+local function link_targets(db: persist_types.Executor, catalog: types.CatalogState, linked: { [string]: { [string]: boolean } }): ({ [string]: types.LinkTarget }?, error?)
     local kinds: { string } = {}
     for kind in pairs(linked) do kinds[#kinds + 1] = kind end
     if #kinds == 0 then return nil, nil end
@@ -64,7 +69,12 @@ local function link_targets(catalog: types.CatalogState, linked: { [string]: { [
         local ids: { string } = {}
         for id in pairs(linked[kind]) do ids[#ids + 1] = id end
         table.sort(ids)
-        local described, err = links.describe(kind, catalog.catalog_id, ids, (catalog.compiled.seam_owners or {})[kind])
+        local described, err
+        if kind == "asset" then
+            described, err = assets.describe(catalog.catalog_id, ids, db)
+        else
+            described, err = links.describe(kind, catalog.catalog_id, ids, (catalog.compiled.seam_owners or {})[kind])
+        end
         if err or not described then return nil, err end
         if kind == "asset" then
             for _, id in ipairs(ids) do
@@ -92,26 +102,26 @@ local function channel_problem(compiled: types.Compiled, channels: { unknown }?)
     return nil
 end
 
-local function active_request(catalog_id: string, model_id: string, version: integer): (persist_types.Reference?, error?)
-    return database.with_tx("model release lookup", function(tx): (persist_types.Reference?, error?)
-        local requests, err = release_job_repo.active(tx, catalog_id, model_id, version)
-        if err or not requests then return nil, err end
-        for _, request in ipairs(requests) do
-            local job_id = request.job_id :: string
-            local statuses, status_err = jobs.get_job_statuses_tx(tx, { job_id })
-            if status_err then return nil, failure.coded(status_err, "internal") end
-            local status = statuses and statuses[job_id]
-            if status == "pending" or status == "running" then return request, nil end
-        end
-        return nil, nil
-    end)
+local function active_request(db: persist_types.Executor, catalog_id: string, model_id: string, version: integer): (persist_types.Reference?, error?)
+    local requests, err = release_job_repo.active(db, catalog_id, model_id, version)
+    if err or not requests then return nil, err end
+    for _, request in ipairs(requests) do
+        local job_id = request.job_id :: string
+        local statuses, status_err = jobs.get_job_statuses({ job_id })
+        if status_err then return nil, failure.coded(status_err, "internal") end
+        local status = statuses and statuses[job_id]
+        if status == "pending" or status == "running" then return request, nil end
+    end
+    return nil, nil
 end
 
 function M.release(db: persist_types.Executor, catalog: types.CatalogState, request: types.ReleaseRequest, deadline_ns: integer): (command_types.Planned?, error?)
     local compiled = catalog.compiled
+    local subjects: types.SubjectVersions = { schema = catalog.generation }
     local outcomes: { types.Outcome } = {}
     local events: { types.Event } = {}
     local models: { [string]: persist_types.Reference } = {}
+    local pinned: types.SubjectVersions = {}
     local receipt_after_fold = false
     local published: { [string]: { [string]: { release_id: string, hash: string } } } = {}
     for index, item in ipairs(request.items) do
@@ -119,6 +129,11 @@ function M.release(db: persist_types.Executor, catalog: types.CatalogState, requ
         local expected = type(item.expect_version) == "number" and math.tointeger(item.expect_version) or nil
         local p, err = load(db, catalog.catalog_id, item.product)
         if err then return nil, err end
+        if p then
+            local subject = "p:" .. p.product_id
+            guard(subjects, subject, p.version)
+            if expected == p.version then pinned[subject] = expected end
+        end
         local problem = channel_problem(compiled, item.channels)
         if problem then
             outcome = { outcome = "invalid", product_id = p and p.product_id or nil, findings = { problem } }
@@ -134,17 +149,19 @@ function M.release(db: persist_types.Executor, catalog: types.CatalogState, requ
             outcome = { outcome = "conflict", product_id = p.product_id, version = p.version,
                 findings = { { code = "version_conflict", message = "product changed" } } }
         elseif p.is_item ~= 1 then
+            guard(subjects, "model-release:" .. p.product_id, p.model_release_version or 0)
             local model_key = p.product_id .. ":" .. p.version
             local job = models[model_key]
             if not job then
                 local jerr: error?
-                job, jerr = active_request(catalog.catalog_id, p.product_id, p.version)
+                job, jerr = active_request(db, catalog.catalog_id, p.product_id, p.version)
                 if jerr then return nil, jerr end
                 if not job then
                     local identity, ierr = execution_identity.capture()
                     if ierr or not identity then return nil, ierr :: error? end
                     local lineage, lineage_err = product_repo.lineage_versions(db, catalog.catalog_id, p)
                     if lineage_err or not lineage then return nil, lineage_err end
+                    for id, version in pairs(lineage) do guard(subjects, "p:" .. id, version) end
                     local request_id = uuid.v7() :: string
                     events[#events + 1] = { type = EV.MODEL_RELEASE_REQUESTED, subject = "model-release:" .. p.product_id,
                         body = { request_id = request_id, product_id = p.product_id, version = p.version, root = p.level == 0,
@@ -160,6 +177,8 @@ function M.release(db: persist_types.Executor, catalog: types.CatalogState, requ
         else
             local lineage, lerr = product_repo.lineage(db, catalog.catalog_id, p)
             if lerr or not lineage then return nil, lerr end
+            for _, product in pairs(lineage) do guard(subjects, "p:" .. product.product_id, product.version) end
+            if #((compiled.families[p.family] or {}).checks or {}) > 0 then subjects.plugins = catalog.plugins_version end
             local view_wide, check_err = evaluate.checks(compiled, p, lineage, checks.run, "release", deadline_ns)
             if check_err or not view_wide then return nil, check_err end
             local ready: { string } = {}
@@ -190,7 +209,12 @@ function M.release(db: persist_types.Executor, catalog: types.CatalogState, requ
                 local labels, terr = terms(db, catalog.catalog_id, refs)
                 if terr or not labels then return nil, terr end
                 snap.terms = labels
-                local described, lerr = link_targets(catalog, linked)
+                if next(refs) ~= nil then
+                    subjects.terms = catalog.terms_version
+                    subjects.term_labels = catalog.term_labels_version
+                end
+                if linked.asset then subjects.assets_reap = catalog.assets_reap_version end
+                local described, lerr = link_targets(db, catalog, linked)
                 if lerr then return nil, lerr end
                 snap.links = described
                 local text = values.canonical(snap)
@@ -199,6 +223,7 @@ function M.release(db: persist_types.Executor, catalog: types.CatalogState, requ
                 else
                     local digest = tostring(hash.sha256(text))
                     local current = published[p.product_id]
+                    guard(subjects, "r:" .. p.product_id, p.release_version or 0)
                     if not current then
                         local publications, perr = release_repo.published(db, catalog.catalog_id, p.product_id)
                         if perr or not publications then return nil, perr end
@@ -234,23 +259,26 @@ function M.release(db: persist_types.Executor, catalog: types.CatalogState, requ
         outcome.index = index
         outcomes[index] = outcome
     end
-    return { outcomes = outcomes, events = events, receipt_after_fold = receipt_after_fold }, nil
+    return { outcomes = outcomes, events = events, receipt_after_fold = receipt_after_fold, subjects = subjects, pinned = pinned }, nil
 end
 
 function M.withdraw(db: persist_types.Executor, catalog: types.CatalogState, request: types.ReleaseRequest): (command_types.Planned?, error?)
     local outcomes: { types.Outcome } = {}
     local events: { types.Event } = {}
     local publications: { [string]: { persist_types.Publication } } = {}
+    local subjects: types.SubjectVersions = { schema = catalog.generation }
     for index, item in ipairs(request.items) do
         local outcome: types.Outcome
         local p, err = load(db, catalog.catalog_id, item.product)
         if err then return nil, err end
+        if p then guard(subjects, "p:" .. p.product_id, p.version) end
         local problem = channel_problem(catalog.compiled, item.channels)
         if problem then
             outcome = { outcome = "invalid", product_id = p and p.product_id or nil, findings = { problem } }
         elseif not p then
             outcome = { outcome = "invalid", findings = { { message = "product not found" } } }
         else
+            guard(subjects, "r:" .. p.product_id, p.release_version or 0)
             local rows = publications[p.product_id]
             if not rows then
                 local loaded, derr = release_repo.publications(db, catalog.catalog_id, p.product_id)
@@ -279,7 +307,7 @@ function M.withdraw(db: persist_types.Executor, catalog: types.CatalogState, req
         outcome.index = index
         outcomes[index] = outcome
     end
-    return { outcomes = outcomes, events = events }, nil
+    return { outcomes = outcomes, events = events, subjects = subjects }, nil
 end
 
 return M

@@ -134,7 +134,13 @@ local function define()
             local result = assert(h.call("apply", { items = extra }))
             test.eq(#result.outcomes, 98)
             for _, outcome in ipairs(result.outcomes) do test.eq(outcome.outcome, "created") end
-            test.eq(#stale_after_page(h, "RDG-moss"), 100)
+            test.eq(#stale_after_page(h, "RDG-moss"), 29)
+            local model = assert(h.call("get", { product = { sku = "RDG-moss" } })).product
+            local queued = assert(h.call("release", { items = {
+                { product = { id = model.product_id }, expect_version = model.version, channels = { "web" } },
+            } })).outcomes[1]
+            test.eq(job_wait.settled(queued.job_id, 20).status, "done")
+            test.eq(#assert(h.call("list_publications", { channel = "web", limit = 200 })).items, 101)
         end)
 
         test.it("checks inherited versions at completion after the last page", function()

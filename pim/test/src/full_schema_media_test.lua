@@ -19,6 +19,8 @@ local database = require("database")
 local retention = require("retention")
 local trash_fixture = require("trash_fixture")
 local time = require("time")
+local faults = require("faults")
+local channel = require("channel")
 
 type Map = { [string]: unknown }
 
@@ -135,7 +137,7 @@ local function media_cases()
         outcome(create(h, "FIRST-REFERENCE", {media_value(asset)}), "created")
         test.eq(send_media(owner, "GET", "/uploads/" .. asset .. "/raw").body, PNG)
         local before = assert(h.call("get_catalog", {})).last_event_seq
-        local reaping = fixture.watch_thread(h, "assets", before)
+        local reaping = fixture.watch_thread(h, "assets_reap", before)
         outcome(edit(h, "FIRST-REFERENCE", {unset = {{attr = "item.packages"}}}), "updated")
         retention.drain(time.now():unix())
         local seq = reaping()
@@ -165,6 +167,58 @@ local function media_cases()
             test.is_false(event.type == "kickside.pim.events:assets.reaping")
         end
     end)
+
+    for _, reap_first in ipairs({ true, false }) do
+        test.it("commits only the winner of a planned attachment and reap, reap wins: " .. tostring(reap_first), function()
+            local owner = scoped.member()
+            local h = catalog(owner)
+            local asset = attach(h, upload(owner, "race.png", "image/png", PNG))
+            outcome(create(h, "ATTACH-ASSET"), "created")
+            local version = steps.version(h, "ATTACH-ASSET")
+            local patch = { items = { { product = { sku = "ATTACH-ASSET" }, expect_version = version, set = { media_value(asset) } } } }
+            local now = time.now():unix() + 16 * 60
+            local at_reap = faults.hold(h.id, "pause_reap", reap_first)
+            local sweep = assert(funcs.new():async("app:retention_pass", {
+                now = now, policy = { maintenance_catalogs = 1 },
+                cursor = { catalog_id = h.id, inclusive = 1, product_after = "" },
+            }))
+            local finish_reap = at_reap()
+            if reap_first then
+                local at_edit = faults.hold(h.id, "pause_append")
+                local executor = funcs.new():with_actor(owner.actor):with_scope(owner.scope)
+                local editing = assert(executor:async("app:pim_call", { op = "apply", catalog_id = h.id, request = patch }))
+                local finish_edit = at_edit()
+                finish_reap()
+                finish_edit()
+                local done = editing:response()
+                local selected = channel.select({ done:case_receive(), time.after("10s"):case_receive() })
+                test.eq(selected.channel, done)
+                local written, err = editing:result()
+                test.is_nil(written)
+                test.eq(assert(err):details().subject, "assets_reap")
+                test.eq(err:details().code, "catalog_contention")
+                test.is_true(err:retryable())
+                test.eq(steps.version(h, "ATTACH-ASSET"), version)
+            else
+                local applied, err = h.call("apply", patch)
+                finish_reap()
+                test.is_nil(err)
+                outcome(applied.outcomes[1], "updated")
+            end
+            local done = sweep:response()
+            local selected = channel.select({ done:case_receive(), time.after("10s"):case_receive() })
+            test.eq(selected.channel, done)
+            local swept = assert(sweep:result()):data()
+            test.eq(#swept.blocked, 0)
+            test.is_true(call(h, "settle", {}).done)
+            if not reap_first then
+                test.eq(send_media(owner, "GET", "/uploads/" .. asset .. "/raw").body, PNG)
+                for _, event in ipairs(fixture.events(h)) do
+                    test.is_false(event.type == "kickside.pim.events:assets.reaping")
+                end
+            end
+        end)
+    end
 
     test.it("adopts media through the catalog cursor while other cursors of the same kind are paused", function()
         local owner = scoped.member()
@@ -291,11 +345,17 @@ local function media_cases()
         test.is_true(deletion.cleanup_pending)
         test.is_false(deletion.deleted)
         test.eq(#assert(blocked.call("catalog_registrations", {})), 1)
-        retention.drain(time.now():unix() + 2 * retention.DAY)
+        local now = time.now():unix() + 2 * retention.DAY
+        local policy = { maintenance_catalogs = 1 }
+        local deleting_page = retention.pass(now, policy, { catalog_id = blocked.id, inclusive = 1, product_after = "" })
+        test.eq(deleting_page.catalogs, 0)
+        local healthy_page = retention.pass(now, policy, { catalog_id = healthy.id, inclusive = 1, product_after = "" })
+        test.eq(healthy_page.catalogs, 1)
         test.is_true(assert(healthy.call("settle", {})).done)
         test.eq(assert(trash_fixture.product(healthy, id)).state, "purged")
         test.eq(catalog_fixture.count_rows([[SELECT COUNT(*) AS n FROM kickside_pim_asset
-            WHERE catalog_id=$1 AND asset_id=$2]], { blocked.id, reservation.asset_id }), 1)
+            WHERE catalog_id=$1 AND asset_id=$2]], { blocked.id, reservation.asset_id }), 1,
+            "the sweep leaves the deleting catalog's reservation in place")
 
         local job = job_wait.settled(assert(deletion.job_id), 30)
         test.eq(job.status, "done", tostring(job.last_error))

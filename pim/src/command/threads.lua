@@ -21,14 +21,13 @@ function M.catch_up(client: types.ThreadsClient, thread_id: string, kind: string
 end
 
 function M.append(client: types.ThreadsClient, thread_id: string, events: { types.Event }, expect: types.ThreadExpect?,
-    reserve: (() -> (boolean?, error?))?): (integer?, error?)
+    reserve: (() -> (boolean?, error?))?): (integer?, error?, boolean?)
     local size_err = event_bounds.check(events)
     if size_err then return nil, size_err end
     if reserve then
         local reserved, err = reserve()
         if err then return nil, err end
-        if not reserved then return nil, errors.new({ kind = errors.CONFLICT, message = "projection moved",
-            details = { code = "projection_moved", reason = "head_mismatch" } }) end
+        if not reserved then return nil, nil end
     end
     local result, err = client:append_events({ thread_id = thread_id, events = events, expect = expect })
     if err then return nil, failure.coded(err, "append_failed") end
@@ -36,7 +35,7 @@ function M.append(client: types.ThreadsClient, thread_id: string, events: { type
     if not max_seq then
         return nil, errors.new({ kind = errors.INTERNAL, message = "append returned no max_seq", details = { code = "internal" } })
     end
-    return max_seq, nil
+    return max_seq, nil, result ~= nil and result.duplicates > 0
 end
 
 function M.mismatch(err: error, reason: string): boolean
