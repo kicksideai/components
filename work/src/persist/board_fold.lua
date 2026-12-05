@@ -99,10 +99,11 @@ function M.fold(tx: sql.Transaction, dialect: string, per: integer, board_id: st
                 err = meta_err
                 batch.rows = batch.rows + 1
             elseif event.type == EV.COMMAND_RECORDED then
-                if not event.body.receipt or not event.body.command_key or not event.subject or not event.subject_version then
+                local subject = event.subject :: string?
+                if not event.body.receipt or not event.body.command_key or not subject or not event.subject_version then
                     return nil, codec.corrupt("command receipt is incomplete")
                 end
-                command_versions[event.subject] = event.subject_version
+                command_versions[subject] = event.subject_version
                 versions_changed = true
             elseif event.type == consts.EVENTS.BULK_PROGRESS then
                 batch.rows = batch.rows + 1
