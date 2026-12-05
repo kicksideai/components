@@ -81,6 +81,8 @@ The platform MCP server expands static trait tools only; dynamic plugin contribu
 
 Use **Wait for PIM product** in a Flow to wait for a live product's status, field completeness for a channel or locale, or recorded channel publication state. Set the catalog and timeout in the Block config. Route `matched` to the next step, or carry the returned cursor into another invocation on `timed_out`. The same wait is available through `PIMWaitForProduct`.
 
+Catalog commands that append events return a Core write token. Pass it as `token` to the product, query, history, or wait call to read after that write.
+
 Inspect each release outcome. A `queued` model release supplies `request_id` and `job_id`. Read `PIMModelReleaseGet` with that `request_id` to see the last completed page and whether the scan finished, failed, or was cancelled.
 
 ```sh

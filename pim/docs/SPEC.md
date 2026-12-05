@@ -53,7 +53,7 @@ Namespaces in `kickside/pim`:
    when PIM appends. Independent product edits can both succeed. A lost
    guard follows the conflict rules in §5.2.
 3. **Read your writes.** A command returns after the projection covers its
-   append. Every read reports `as_of` and accepts `min_seq`.
+   append. Snapshot reads report `as_of`. Product, query, and history reads accept write tokens.
 4. **Stable meaning.** An attribute id never changes representation; equality,
    uniqueness and order come from built-in forms only.
 5. **Explicit absence.** A coordinate is `absent`, `cleared` or `provided`.
@@ -524,9 +524,9 @@ The catalog and authenticated actor scope each namespace and key. The actor
 participates in the event deduplication marker and request hash. Replay requires
 current catalog access. Before looking up a sourced command's receipt, PIM
 catches up to the sampled head and checks current permission to act as the source.
-A committed command waits for projection coverage through its last event. A
-replay of a stored receipt waits through the receipt's last event, or through
-its saved thread position for a no-op, and returns the original outcome. A
+A command that appends events awaits the Core write token for its last catalog
+event and returns the token with the result. A replay of a stored receipt waits
+through its saved position and returns the original outcome. A
 different request under the same scoped key returns `CONFLICT / idempotency_conflict`.
 
 After a guarded append conflicts, the command pipeline checks for a winning
@@ -1102,11 +1102,11 @@ and the number of live products with incompatible values. The compiler checks
 defaults, and restoring a trashed product checks its values against the active
 schema.
 
-Snapshot reads serve committed read-model state. A snapshot read naming a
-`min_seq` the projection has yet to reach answers `unavailable`
-(retryable, `details.code = projection_behind`) at once. Commands wait for
-coverage before they answer so callers can read their own writes.
-`wait_for_product` can wait for its sequence fence over projection notifications (§12).
+Snapshot reads serve committed read-model state. Pass the command's opaque
+`token` to `get`, `query`, or `list_history` to await coverage before the read
+opens its snapshot. If the projection cannot cover the token within five
+seconds, the read returns retryable `UNAVAILABLE / projection_behind`. The
+product wait uses its own timeout for token coverage and predicate matching (§12).
 
 HTTP follows the contract: reads are `GET` with query parameters (`/schema`,
 `/product`, `/history`, `/proposals`, `/releases`, `/releases/{release_id}`, `/model-releases/{request_id}`,
@@ -1148,13 +1148,13 @@ scopes, from validated scope declarations), values are bound, and the builder
 writes the dialect's placeholders. Scopes gate on the reader's access ([plugin scopes](PLUGINS.md#kicksidepimscope)).
 The catalog is the security unit: READ sees every item of the catalog.
 
-- `get({ product, context?, min_seq? })` — product identity and lineage, values resolved for the context with provenance, readiness, `release_id`, and `publications: [{ channel, release_id, state }]`
-- `query({ where?, text?, family?, status?, parent?, root?, ready?, published?, scopes?, sort?, limit?, after?, count?, min_seq? })` — live items by a filter tree over item-table columns and set membership, text, readiness, hierarchy (`parent`/`root`: a product ref; `root` must name a root product, and both combine), publication (`published: { channel }`) and scopes ([plugin scopes](PLUGINS.md#kicksidepimscope)); sorted on item-table columns; keyset pages (≤ 200); with `count: true`, `total` exact to 10,000 matches within the walk below, otherwise what it counted with `estimated: true`; a filtered query walks at most 200,000 rows per request and, stopping early, answers what it found with `incomplete: true` and `after` to continue from
+- `get({ product, context?, token? })` — product identity and lineage, values resolved for the context with provenance, readiness, `release_id`, and `publications: [{ channel, release_id, state }]`
+- `query({ where?, text?, family?, status?, parent?, root?, ready?, published?, scopes?, sort?, limit?, after?, count?, token? })` — live items by a filter tree over item-table columns and set membership, text, readiness, hierarchy (`parent`/`root`: a product ref; `root` must name a root product, and both combine), publication (`published: { channel }`) and scopes ([plugin scopes](PLUGINS.md#kicksidepimscope)); sorted on item-table columns; keyset pages (≤ 200); with `count: true`, `total` exact to 10,000 matches within the walk below, otherwise what it counted with `estimated: true`; a filtered query walks at most 200,000 rows per request and, stopping early, answers what it found with `incomplete: true` and `after` to continue from
 - `list_history({ product?, before?, limit? })` — change rows newest first (5.6)
 - `list_links({ kind, target, cursor?, limit? })` — products referencing a target, for every ref kind (`product`, `term`, `asset`, `component`, link kinds), from `ref(catalog_id, kind, target)`
 - `get_release({ release_id })` — the immutable snapshot, hash, version, generation and channels
 - `get_model_release({ request_id })` — queued model-release progress and status in the addressed catalog (§9)
-- `wait_for_product({ product, predicate, cursor?, min_seq?, timeout_ms? })` — a deadline-bound wait over a live product in the addressed catalog (§12)
+- `wait_for_product({ product, predicate, cursor?, token?, timeout_ms? })` — a deadline-bound wait over a live product in the addressed catalog (§12)
 - `list_releases({ product, before?, limit? })` — a product's immutable release snapshots and metadata, newest first
 - `get_schema({ generation? })` — the declaration and compiled public parts of the head (including an initially empty schema), or of a past generation; `plugins` reports per-catalog plugin status (§3)
 - `plugin_context({ catalog_id, plugin })` — contract-only READ; [active plugin context](PLUGINS.md#kicksidepimcatalog-for-plugin-services-and-workers)
@@ -1565,12 +1565,14 @@ READ access and resolve one live product by id or SKU. Supply one predicate from
 - `{ publication = { channel = "web", state = "published" } }` matches the
   recorded `published` or `withdrawn` state for the item and channel.
 
-The wait reads the current product at the committed catalog sequence and
-rechecks on Core projection cursor notifications. Each check reads one product
+The wait observes the Core projection before reading the current product. If
+the predicate misses, it awaits the observation token and reads again when
+the projection advances or resets, within the original deadline. Each check reads one product
 and the data for its predicate. Publication-only changes can wake the wait even
-when the product's version is unchanged. The wait accepts the change feed's
-`{ seq, product_id, expiry_floor? }` cursor and optional `min_seq` as sequence
-fences. It preserves the cursor's expiry floor. Each observation checks the
+when the product's version is unchanged. Pass a command's write token to wait
+for coverage before checking the predicate. The wait accepts the change feed's
+`{ seq, product_id, expiry_floor? }` cursor and preserves its expiry floor.
+Each observation checks the
 current snapshot, so an older cursor can resume across trimmed feed history.
 Use the returned cursor for another wait on the same product and catalog.
 
