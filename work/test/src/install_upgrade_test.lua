@@ -3,12 +3,18 @@ local sql = require("sql")
 local test = require("test")
 local scoped = require("scoped")
 local steps = require("steps")
+local migrations = require("migrations")
 
 local M = {}
 
 M.install = test.run_cases(function()
     test.describe("Work installation", function()
-        test.it("installs the released Work schema", function()
+        test.it("prepares the released Work schema with a partially installed column", function()
+            local result = migrations.setup("app:db"):rollback({
+                allowed_ids = { "kickside.work.migrations:02_command_versions" },
+            })
+            test.eq(result.status, "complete", result.error)
+            test.eq(result.migrations_reverted, 1)
             local db = assert(sql.get("app:db"))
             assert(db:query("SELECT board_id FROM kickside_work_board", {}))
             local _, missing_column = db:query("SELECT command_versions FROM kickside_work_board", {})

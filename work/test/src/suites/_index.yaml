@@ -30,6 +30,7 @@ entries:
   method: install
   modules: [sql]
   imports: &install_upgrade_imports
+    migrations: wippy.migration:runner
     test: wippy.test:test
     scoped: app:scoped
     steps: app:steps

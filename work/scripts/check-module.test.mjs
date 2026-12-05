@@ -183,10 +183,6 @@ end
 `)
   write('work/test/.wippy.yaml', `override:
   app:db:kind: db.sql.postgres
-profiles:
-  released-work-install:
-    disable:
-      entries.add: ['kickside.work.migrations:02_command_versions']
 `)
   write('work/test/src/public.yaml', `namespace: app
 entries:
