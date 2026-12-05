@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local board_repo = require("board_repo")
 local schema_repo = require("schema_repo")
+local receipt_repo = require("receipt_repo")
 local job_repo = require("job_repo")
 local plugin_lifecycle = require("plugin_lifecycle")
 local funcs = require("funcs")
@@ -121,7 +122,13 @@ function M.apply_schema(request: domain.SchemaRequest, frozen: types.SchemaPlan?
     local plan, perr = database.with_db(function(db): (types.SchemaPlan?, error?)
         local snapshot, err = M.current_schema(db, board_id, request.expected_generation)
         if not snapshot then return nil, err end
-        head = snapshot.board and snapshot.board.applied_seq or 0
+        if snapshot.board then
+            head = snapshot.board.applied_seq
+        else
+            local position, position_err = receipt_repo.before_schema(db, board_id)
+            if not position then return nil, position_err end
+            head = position
+        end
         if reviewed then
             if head ~= reviewed.head then return nil, failure.head_changed("Board head changed. Review the schema change again.") end
             return reviewed.plan(db, snapshot)

@@ -31,7 +31,7 @@ function M.many(db: storage.Executor, ids: { unknown }): ({ types.Board }?, erro
     local marks: { string } = {}
     for i = 1, #ids do marks[i] = "$" .. i end
     local rows, err = db:query([[SELECT b.*, m.title, m.description, m.icon, m.ui_app FROM kickside_work_board b
-        LEFT JOIN kickside_work_board_meta m ON m.board_id = b.board_id WHERE b.board_id IN (]] .. table.concat(marks, ",") .. ")", ids)
+        LEFT JOIN kickside_work_board_meta m ON m.board_id = b.board_id AND m.title <> '' WHERE b.board_id IN (]] .. table.concat(marks, ",") .. ")", ids)
     if err then return nil, err end
     for _, row in ipairs(rows or {}) do
         local board, decode_err = codec.board(row)
@@ -47,7 +47,7 @@ function M.many(db: storage.Executor, ids: { unknown }): ({ types.Board }?, erro
 end
 
 function M.get_meta(db: storage.Executor, board_id: string): (types.BoardMeta?, error?)
-    local rows, err = db:query("SELECT title, description, icon, ui_app, applied_seq FROM kickside_work_board_meta WHERE board_id = $1", { board_id })
+    local rows, err = db:query("SELECT title, description, icon, ui_app, applied_seq FROM kickside_work_board_meta WHERE board_id = $1 AND title <> ''", { board_id })
     if err then return nil, err end
     if not rows or not rows[1] then return nil, nil end
     local row, decode_err = codec.object(rows[1], { "title", "description", "icon", "ui_app" }, { "applied_seq" }, {})

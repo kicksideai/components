@@ -82,7 +82,8 @@ print(json.dumps(db.execute("SELECT name FROM sqlite_master WHERE type='table' A
 test('the forward migration initializes command versions on a board installed by 01', async () => {
   for (const engine of ['sqlite', 'postgres']) {
     const upgrade = await statements('02_command_versions', 'up', engine)
-    assert.deepEqual(upgrade, ["ALTER TABLE kickside_work_board ADD COLUMN command_versions text NOT NULL DEFAULT '{}'"])
+    assert.deepEqual(upgrade, ['board_meta', 'board'].map(table =>
+      `ALTER TABLE kickside_work_${table} ADD COLUMN command_versions text NOT NULL DEFAULT '{}'`))
   }
   const initial = await statements('01_work', 'up')
   const upgrade = await statements('02_command_versions', 'up')

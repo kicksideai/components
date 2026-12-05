@@ -58,9 +58,9 @@ function M.fold(tx: sql.Transaction, dialect: string, per: integer, board_id: st
     local board: types.Board? = loaded
     if err then return nil, err end
     local result: storage.FoldResult = { last_seq = to_seq }
-    local metadata, meta_err = board_repo.get_meta(tx, board_id)
-    if meta_err then return nil, meta_err end
-    local applied = math.max(board and board.applied_seq or 0, metadata and metadata.applied_seq or 0)
+    local applied, command_versions, position_err = receipt_repo.position(tx, board_id)
+    if position_err or not applied or not command_versions then return nil, position_err end
+    local started_with_schema = board ~= nil
     local batch: storage.FoldBatch = { per = per, cache = {}, dirty = {}, history = {}, rows = 0, written = {}, board_id = board_id, usage = {} }
     local parsed: { storage.FoldEvent } = {}
     local ids: { string } = {}
@@ -77,7 +77,7 @@ function M.fold(tx: sql.Transaction, dialect: string, per: integer, board_id: st
     local held, load_err = item_repo.many(tx, board_id, ids, per)
     if load_err then return nil, load_err end
     for _, item in ipairs(held or {}) do batch.cache[item.item_id] = item end
-    local command_versions: { [string]: integer }?
+    local versions_changed = false
     for _, event in ipairs(parsed) do
         if event and event.seq > applied then
             if event.trace_context or event.id then
@@ -102,12 +102,8 @@ function M.fold(tx: sql.Transaction, dialect: string, per: integer, board_id: st
                 if not event.body.receipt or not event.body.command_key or not event.subject or not event.subject_version then
                     return nil, codec.corrupt("command receipt is incomplete")
                 end
-                if not command_versions then
-                    local _, versions, version_err = receipt_repo.position(tx, board_id)
-                    if version_err or not versions then return nil, version_err end
-                    command_versions = versions
-                end
                 command_versions[event.subject] = event.subject_version
+                versions_changed = true
             elseif event.type == consts.EVENTS.BULK_PROGRESS then
                 batch.rows = batch.rows + 1
             elseif MOVE_EVENTS[event.type] and board then
@@ -184,8 +180,15 @@ function M.fold(tx: sql.Transaction, dialect: string, per: integer, board_id: st
             end
         end
     end
-    if not board then return result, nil end
-    if command_versions then
+    if not board then
+        if result.last_seq > applied then
+            local checkpoint_err = receipt_repo.checkpoint_before_schema(tx, board_id, result.last_seq,
+                versions_changed and command_versions or nil)
+            if checkpoint_err then return nil, checkpoint_err end
+        end
+        return result, nil
+    end
+    if versions_changed or (not started_with_schema and next(command_versions) ~= nil) then
         err = receipt_repo.versions(tx, board_id, command_versions)
         if err then return nil, err end
     end

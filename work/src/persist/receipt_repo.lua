@@ -6,7 +6,13 @@ local operations = require("operations")
 local M = {}
 
 function M.position(db: storage.Executor, board_id: string): (integer?, { [string]: integer }?, error?)
-    local rows, err = db:query("SELECT applied_seq, command_versions FROM kickside_work_board WHERE board_id = $1", { board_id })
+    local rows, err = db:query([[SELECT
+        CASE WHEN COALESCE(m.applied_seq, 0) > COALESCE(b.applied_seq, 0)
+            THEN m.applied_seq ELSE COALESCE(b.applied_seq, 0) END AS applied_seq,
+        COALESCE(b.command_versions, m.command_versions, '{}') AS command_versions
+        FROM (SELECT CAST($1 AS text) AS id) AS board
+        LEFT JOIN kickside_work_board b ON b.board_id = board.id
+        LEFT JOIN kickside_work_board_meta m ON m.board_id = board.id]], { board_id })
     if err then return nil, nil, err end
     if not rows or not rows[1] then return 0, {}, nil end
     local pos, pos_err = codec.need_int(rows[1], "applied_seq")
@@ -18,6 +24,25 @@ end
 function M.versions(tx: storage.Executor, board_id: string, versions: { [string]: integer }): error?
     local _, err = tx:execute("UPDATE kickside_work_board SET command_versions = $1 WHERE board_id = $2",
         { codec.encode(versions), board_id })
+    return err
+end
+
+function M.before_schema(db: storage.Executor, board_id: string): (integer?, error?)
+    local rows, err = db:query("SELECT applied_seq FROM kickside_work_board_meta WHERE board_id = $1", { board_id })
+    if err then return nil, err end
+    if not rows or not rows[1] then return 0, nil end
+    return codec.need_int(rows[1], "applied_seq")
+end
+
+function M.checkpoint_before_schema(tx: storage.Executor, board_id: string, seq: integer, versions: { [string]: integer }?): error?
+    if versions then
+        local _, err = tx:execute([[INSERT INTO kickside_work_board_meta (board_id, title, description, icon, applied_seq, command_versions)
+            VALUES ($1, '', '', '', $2, $3) ON CONFLICT (board_id) DO UPDATE
+            SET applied_seq = excluded.applied_seq, command_versions = excluded.command_versions]],
+            { board_id, seq, codec.encode(versions) })
+        return err
+    end
+    local _, err = tx:execute("UPDATE kickside_work_board_meta SET applied_seq = $2 WHERE board_id = $1 AND applied_seq < $2", { board_id, seq })
     return err
 end
 

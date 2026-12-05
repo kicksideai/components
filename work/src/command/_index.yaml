@@ -93,6 +93,7 @@ entries:
     plugin_lifecycle: kickside.work.command:plugin_lifecycle
     board_repo: kickside.work.persist:board_repo
     schema_repo: kickside.work.persist:schema_repo
+    receipt_repo: kickside.work.persist:receipt_repo
     job_repo: kickside.work.persist:job_repo
     jobs: kickside.core.jobs:jobs
     storage: kickside.work.persist:types

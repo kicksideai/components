@@ -6,9 +6,11 @@ end
 
 local function configure()
     up(function(db)
+        execute(db, "ALTER TABLE kickside_work_board_meta ADD COLUMN command_versions text NOT NULL DEFAULT '{}'")
         execute(db, "ALTER TABLE kickside_work_board ADD COLUMN command_versions text NOT NULL DEFAULT '{}'")
     end)
     down(function(db)
+        execute(db, "ALTER TABLE kickside_work_board_meta DROP COLUMN command_versions")
         execute(db, "ALTER TABLE kickside_work_board DROP COLUMN command_versions")
     end)
 end
