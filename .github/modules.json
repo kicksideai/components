@@ -267,19 +267,14 @@
       "module": "work-search",
       "type": "plugin",
       "visibility": "public",
-      "embed": [],
-      "targets": [
-        "setup",
-        "lint",
-        "test",
-        "test-pg"
-      ],
+      "embed": ["kickside.work.search:ui_fs"],
+      "targets": ["setup", "build", "typecheck", "test-ui", "check", "lint", "test", "test-pg", "verify", "structure", "release-check"],
       "harness": "test",
       "profiles": [
         "postgres"
       ],
       "pg_database": "kickside_test_work_search",
-      "extra_tests": []
+      "extra_tests": [["make", "typecheck"], ["make", "test-ui"], ["make", "check"]]
     },
     "work-templates": {
       "path": "work-templates",
@@ -313,14 +308,14 @@
       "module": "work-planning",
       "type": "plugin",
       "visibility": "public",
-      "embed": [],
-      "targets": [],
-      "harness": "../work/test",
+      "embed": ["kickside.work.planning:ui_fs"],
+      "targets": ["setup", "build", "typecheck", "test-ui", "check", "lint", "test", "test-pg", "verify", "structure", "release-check"],
+      "harness": "test",
       "profiles": [
         "postgres"
       ],
-      "pg_database": "kickside_test_work",
-      "extra_tests": []
+      "pg_database": "kickside_test_work_planning",
+      "extra_tests": [["make", "typecheck"], ["make", "test-ui"], ["make", "check"]]
     },
     "work-time": {
       "path": "work-time",
