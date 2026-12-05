@@ -9,7 +9,7 @@ local channel = require("channel")
 local types = require("types")
 local faults = require("faults")
 local process = require("process")
-local retention = require("retention")
+local funcs = require("funcs")
 
 type Map = { [string]: unknown }
 
@@ -155,41 +155,54 @@ local function define()
             assert(h.call("apply_schema", { declaration = { plugins = { { use = "app:seam_fixture" } }, families = { family } } }))
             fixture.boot(h)
             steps.rebuilt(h)
+            steps.checked(h)
             local first = steps.one(h, { product = { sku = "FOREGROUND" }, create = {} })
             local trash = steps.one(h, { product = { sku = "TRASH-CHECK" }, create = {} })
             test.eq(steps.one(h, { product = { id = trash.product_id }, expect_version = 1, delete = true }).outcome, "updated")
+            local version = first.version
+            local function edit_during(status: string, publish: () -> ())
+                faults.track_appends(h.id, "p:" .. first.product_id)
+                local at_edit = faults.hold(h.id, "pause_append")
+                local editing = assert(h.async("apply", { items = { {
+                    product = { id = first.product_id }, expect_version = version, status = status,
+                } } }))
+                local finish_edit = at_edit()
+                publish()
+                finish_edit()
+                local done = editing:response()
+                local selected = channel.select({ done:case_receive(), time.after("10s"):case_receive() })
+                test.eq(selected.channel, done)
+                local payload, err = editing:result()
+                test.is_nil(err)
+                version = version + 1
+                test.eq(assert(payload):data().outcomes[1].version, version)
+                test.eq(faults.append_count(h.id), 1)
+            end
 
-            local at_rebuild = faults.hold(h.id, "pause_rebuild")
+            local at_rebuild = faults.hold(h.id, "pause_rebuild", true)
             assert(h.call("apply_schema", { declaration = { aspects = { { namespace = "core", attributes = {
                 { code = "care", type = "kickside.pim.types:text", default = "Wipe.", index = "key" },
             } } } } }))
-            local finish_rebuild = at_rebuild()
-            faults.track_appends(h.id)
-            local at_edit = faults.hold(h.id, "pause_append")
-            local editing = assert(h.async("apply", { items = { {
-                product = { id = first.product_id }, expect_version = first.version, status = "draft",
-            } } }))
-            local finish_edit = at_edit()
-            finish_rebuild()
+            edit_during("draft", at_rebuild())
             steps.rebuilt(h)
-            test.eq(steps.set(h, "RDG", "core.care", "Check the descendants.").outcome, "updated")
             steps.checked(h)
-            retention.drain(time.now():unix() + 2 * 86400, { trash_days = 1 })
-            test.is_true(assert(h.call("settle", {})).done)
-            local count = faults.append_count(h.id)
-            finish_edit()
-            local done = editing:response()
+
+            local at_check = faults.hold(h.id, "pause_check", true)
+            test.eq(steps.set(h, "RDG", "core.care", "Check the descendants.").outcome, "updated")
+            edit_during("active", at_check())
+            steps.checked(h)
+
+            local at_purge = faults.hold(h.id, "pause_purge", true)
+            local sweeping = assert(funcs.new():async("app:retention_pass", { now = time.now():unix() + 2 * 86400,
+                policy = { trash_days = 1, maintenance_catalogs = 1 }, cursor = {
+                    catalog_id = h.id, inclusive = 1, product_after = "",
+                } }))
+            edit_during("archived", at_purge())
+            local done = sweeping:response()
             local selected = channel.select({ done:case_receive(), time.after("10s"):case_receive() })
             test.eq(selected.channel, done)
-            local payload, err = editing:result()
-            test.is_nil(err)
-            test.eq(assert(payload):data().outcomes[1].version, first.version + 1)
-            test.eq(faults.append_count(h.id), count)
-            local found: { [string]: boolean } = {}
-            for _, event in ipairs(fixture.events(h)) do found[event.type] = true end
-            test.is_true(found["kickside.pim.events:rebuild.completed"])
-            test.is_true(found["kickside.pim.events:product.checked"])
-            test.is_true(found["kickside.pim.events:product.purged"])
+            assert(sweeping:result())
+            test.eq(steps.version(h, "FOREGROUND"), first.version + 3)
         end)
 
         test.it("returns a typed conflict for a stale edit at the append", function()

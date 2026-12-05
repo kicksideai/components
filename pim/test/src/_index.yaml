@@ -1258,10 +1258,9 @@ entries:
     meta: { type: test, suite: kickside_pim, timeout: 600s, comment: "Races through the head check - one winner, no lost writes, exact counts." }
     source: file://concurrency_test.lua
     method: run
-    modules: [time, channel, process]
+    modules: [time, channel, process, funcs]
     imports:
       faults: app:thread_faults_lib
-      retention: app:retention_fixture
       test: wippy.test:test
       fixture: app:fixture
       steps: app:steps

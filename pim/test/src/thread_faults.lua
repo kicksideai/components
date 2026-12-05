@@ -48,44 +48,59 @@ function M.rendezvous(reply: types.JsonObject)
     assert(selected.channel == resume, "test did not release the fixture call")
 end
 
-function M.hold(id: string, mode: string): () -> (() -> ())
+function M.hold(id: string, mode: string, acknowledge: boolean?): () -> (() -> ())
     local process = require("process")
+    local time = require("time")
+    local channel = require("channel")
     local topic = mode .. ":" .. id
     local listening = assert(process.listen(topic))
-    M.arm(id, mode, nil, { pid = tostring(process.pid()), topic = topic })
+    local ack = acknowledge and assert(process.listen(topic .. ":appended")) or nil
+    M.arm(id, mode, nil, { pid = tostring(process.pid()), topic = topic, ack = acknowledge and topic .. ":appended" or nil })
     return function()
-        local timeout = require("time").after("30s")
-        local signal = require("channel").select({ listening:case_receive(), timeout:case_receive() })
+        local signal = channel.select({ listening:case_receive(), time.after("30s"):case_receive() })
         process.unlisten(listening)
         assert(signal.channel == listening, mode .. " did not reach the append barrier")
-        return function() assert(process.send(signal.value, topic, true)) end
+        return function()
+            assert(process.send(signal.value, topic, true))
+            if ack then
+                local done = channel.select({ ack:case_receive(), time.after("10s"):case_receive() })
+                process.unlisten(ack)
+                assert(done.channel == ack and done.value == true, mode .. " did not commit")
+            end
+        end
     end
 end
 
-function M.track_appends(id: string)
+function M.track_appends(id: string, subject: string?)
     local cache = assert(store.get("app:thread_faults"))
-    assert(cache:set(id .. ":appends", 0, 60))
+    assert(cache:set(id .. ":appends", { count = 0, subject = subject }, 60))
     cache:release()
 end
 
 function M.append_count(id: string): integer
     local cache = assert(store.get("app:thread_faults"))
-    local count = assert(cache:get(id .. ":appends"))
+    local record = assert(cache:get(id .. ":appends"))
     cache:release()
-    return count
+    return record.count
 end
 
 function M.append(input)
     local first = input.events[1]
     local cache = assert(store.get("app:thread_faults"))
-    local count = cache:get(input.thread_id .. ":appends")
-    if count ~= nil then assert(cache:set(input.thread_id .. ":appends", count + 1, 60)) end
+    local record = cache:get(input.thread_id .. ":appends")
+    if record and (not record.subject or (first and first.subject == record.subject)) then
+        record.count = record.count + 1
+        assert(cache:set(input.thread_id .. ":appends", record, 60))
+    end
     cache:release()
     local pause = M.take(input.thread_id, { pause_append = true,
         pause_reap = first and first.type == "kickside.pim.events:assets.reaping",
         pause_rebuild = first and first.type == "kickside.pim.events:rebuild.completed",
+        pause_check = first and first.type == "kickside.pim.events:product.checked",
+        pause_purge = first and first.type == "kickside.pim.events:product.purged",
     })
-    if pause then M.rendezvous(assert(pause.request)) end
+    local paused = pause and pause.request
+    if paused then M.rendezvous(paused) end
     if first and first.type == "kickside.pim.events:product.checked" then
         local fault = M.take(input.thread_id .. ":" .. first.body.product_id, { stale_check = true })
         if fault then
@@ -151,6 +166,7 @@ function M.append(input)
         assert(threads:pause_projection({ thread_id = input.thread_id, kind = "kickside.pim:catalog_model" }))
     end
     local out, err = threads:append_events(input)
+    if paused and paused.ack then assert(require("process").send(paused.pid, paused.ack, err == nil)) end
     if not err and lost_reply then
         return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "fixture lost the committed append response" })
     end
