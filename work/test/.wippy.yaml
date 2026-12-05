@@ -82,8 +82,7 @@ profiles:
   released-work-install:
     disable:
       entries.remove: ['app:work_released_install_test']
-    override:
-      kickside.work.migrations:02_command_versions:meta.type: work.test.inactive_migration
+      entries.add: ['kickside.work.migrations:02_command_versions']
   upgraded-work-install:
     disable:
       entries.remove: ['app:work_install_upgrade_test']
