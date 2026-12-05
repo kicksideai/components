@@ -259,6 +259,33 @@ local function define()
             test.eq(details.current_version, product.version + 1)
             test.eq(faults.append_count(h.id), 2)
         end)
+        for _, mode in ipairs({ "any", "upsert", "sequence" }) do
+            test.it("makes a lost product guard retryable for " .. mode, function()
+                local h = fixture.catalog()
+                fixture.boot(h)
+                if mode == "sequence" then
+                    assert(h.call("apply_schema", { declaration = { sources = {
+                        { id = "race", ordering = "sequence", writes = { "logistics" } },
+                    } } }))
+                end
+                local product = assert(steps.get(h, "RDG-moss-40")).product
+                local edit = { product = { sku = product.sku }, expect_version = "any",
+                    set = { { attr = "logistics.net_weight", value = 2 } } }
+                if mode == "upsert" then
+                    edit.create, edit.upsert, edit.expect_version = {}, true, nil
+                elseif mode == "sequence" then
+                    edit.seq, edit.expect_version = 1, nil
+                end
+                local request = { items = { edit }, source = mode == "sequence" and "race" or nil }
+                local loser, winner, err = across_append(h, { "apply", request }, weigh(product.sku, product.version, 3))
+                test.is_nil(err)
+                test.eq(winner.outcomes[1].version, product.version + 1)
+                contention(loser)
+                test.eq(assert(loser.err):details().subject, "p:" .. product.product_id)
+                test.eq(faults.append_count(h.id), 2)
+                test.eq(assert(h.call("apply", request)).outcomes[1].version, product.version + 2)
+            end)
+        end
     end)
     test.describe("structural append guards", function()
         for _, delete_first in ipairs({ false, true }) do
@@ -529,34 +556,33 @@ local function define()
     end)
 
     test.describe("schema changes under race", function()
-        test.it("refuses the second of two applies at one expected generation", function()
+        test.it("returns a typed schema conflict when the caller pins the generation", function()
             local h = fixture.catalog()
-            local results = together(h, {
-                { "apply_schema", { declaration = { vocabularies = { { code = "one" } } }, expected_generation = 1 } },
-                { "apply_schema", { declaration = { vocabularies = { { code = "two" } } }, expected_generation = 1 } } })
-            local ok, conflict = 0, 0
-            for _, r in ipairs(results) do
-                if r.err then
-                    test.eq(r.err:kind(), errors.CONFLICT)
-                    conflict = conflict + 1
-                else
-                    ok = ok + 1
-                end
-            end
-            test.eq(ok, 1)
-            test.eq(conflict, 1)
+            local first = { declaration = { vocabularies = { { code = "one" } } }, expected_generation = 1 }
+            local second = { declaration = { vocabularies = { { code = "two" } } }, expected_generation = 1 }
+            local loser, winner, err = across_append(h, { "apply_schema", first }, { "apply_schema", second })
+            test.is_nil(err)
+            test.eq(winner.generation, 2)
+            test.is_nil(loser.out)
+            local conflict = assert(loser.err)
+            test.eq(conflict:kind(), errors.CONFLICT)
+            test.is_false(conflict:retryable())
+            test.eq(conflict:details().code, "schema_generation_conflict")
+            test.eq(conflict:details().expected_generation, 1)
+            test.eq(conflict:details().generation, 2)
+            test.eq(faults.append_count(h.id), 2)
             test.eq(h.call("get_schema", {}).schema_generation, 2)
         end)
 
-        test.it("reports a stale schema plan when neither caller pins a generation", function()
+        test.it("makes a stale schema guard retryable when neither caller pins a generation", function()
             local h = fixture.catalog()
             local first = { declaration = { vocabularies = { { code = "one" } } } }
             local second = { declaration = { vocabularies = { { code = "two" } } } }
             local loser, winner, err = across_append(h, { "apply_schema", first }, { "apply_schema", second })
             test.is_nil(err)
             test.eq(winner.generation, 2)
-            test.is_nil(loser.out)
-            test.eq(assert(loser.err):details().code, "schema_generation_conflict")
+            contention(loser)
+            test.eq(assert(loser.err):details().subject, "schema")
             test.eq(faults.append_count(h.id), 2)
             test.eq(assert(h.call("apply_schema", first)).generation, 3)
             local schema = h.call("get_schema", {})

@@ -460,9 +460,10 @@ replay of a stored receipt waits through the receipt's last event, or through
 its saved thread position for a no-op, and returns the original outcome. A
 different request under the same scoped key returns `CONFLICT / idempotency_conflict`.
 
-On commit-time head or version contention, bounded workers return a retryable
-error to Jobs. The products sink marks these commit conflicts as retriable so
-Dataflow can redeliver the item.
+An append conflict on a caller-pinned product version or schema generation
+returns non-retryable `version_conflict` or `schema_generation_conflict`.
+Other lost guards return retryable `catalog_contention`. Jobs retry these
+conflicts, and the products sink marks them as retriable for Dataflow.
 
 Receipts expire after the catalog event-retention window (currently the catalog
 binding's 90 days); retention removes at most the shared bounded page budget. No-op responses retain an absent domain `seq` and report the

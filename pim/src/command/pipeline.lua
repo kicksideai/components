@@ -30,18 +30,20 @@ end
 
 local function contention(err: error, attempt: command_types.Attempt): error
     local details = err:details() or {}
-    if details.reason == "version_mismatch" then
-        if details.subject == "schema" then
+    local subject = details.subject
+    local pinned = attempt.pinned
+    local expected = pinned and type(subject) == "string" and pinned[subject] or nil
+    if details.reason == "version_mismatch" and expected ~= nil and expected == details.expected then
+        if subject == "schema" then
             return errors.new({ kind = errors.CONFLICT, retryable = false, message = "schema generation changed",
                 details = { code = "schema_generation_conflict", reason = details.reason,
-                    expected_generation = details.expected, generation = details.version }, cause = err })
+                    expected_generation = expected, generation = details.version }, cause = err })
         end
-        for _, outcome in ipairs((attempt.result.outcomes or {}) :: { types.Outcome }) do
-            if outcome.product_id and details.subject == "p:" .. outcome.product_id then
-                return errors.new({ kind = errors.CONFLICT, retryable = false, message = "product changed",
-                    details = { code = "version_conflict", reason = details.reason, product_id = outcome.product_id,
-                        expected_version = details.expected, current_version = details.version }, cause = err })
-            end
+        local product_id = (subject :: string):match("^p:(.+)$")
+        if product_id then
+            return errors.new({ kind = errors.CONFLICT, retryable = false, message = "product changed",
+                details = { code = "version_conflict", reason = details.reason, product_id = product_id,
+                    expected_version = expected, current_version = details.version }, cause = err })
         end
     end
     return errors.new({ kind = errors.CONFLICT, retryable = true,
@@ -51,7 +53,7 @@ local function contention(err: error, attempt: command_types.Attempt): error
             expected = details.expected } })
 end
 
-function M.run(c: command_types.Command, on_contention: ((error) -> error)?): (types.JsonObject?, error?)
+function M.run(c: command_types.Command): (types.JsonObject?, error?)
     local until_at = clock.deadline(c.deadline_ms)
     if c.deadline and c.deadline.ns < until_at.ns then until_at = c.deadline end
     local key, kerr = receipts.key(c.idempotency, c.actor, c.fingerprint)
@@ -133,8 +135,7 @@ function M.run(c: command_types.Command, on_contention: ((error) -> error)?): (t
                 if werr or winner then return winner, werr end
             end
             if not failure.commit_contention(aerr) then return nil, errors.wrap(aerr, "append failed") end
-            local conflict = contention(aerr, attempt)
-            return nil, on_contention and on_contention(conflict) or conflict
+            return nil, contention(aerr, attempt)
         else
             local as_of, derr = covered(c, until_at, max_seq :: integer)
             if derr or not as_of then return nil, derr end

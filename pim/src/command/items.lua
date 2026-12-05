@@ -383,6 +383,7 @@ function M.plan(db: persist_types.Executor, catalog: types.CatalogState, request
     local outcomes: { types.Outcome } = {}
     local events: { types.Event } = {}
     local ok = true
+    local pinned: types.SubjectVersions = { schema = request.expected_generation }
     for index, item in ipairs(request.items) do
         local event: types.Event?
         local outcome: types.Outcome?
@@ -438,6 +439,14 @@ function M.plan(db: persist_types.Executor, catalog: types.CatalogState, request
         local result: types.Outcome = outcome
         result.index = index
         outcomes[index] = result
+        if result.product_id and not item.upsert and not (st.source and st.source.ordering == "sequence") then
+            local version = item.expect_version
+            if type(version) == "number" then
+                local subject = "p:" .. result.product_id
+                local integer_version = math.tointeger(version)
+                if integer_version == st.subjects[subject] then pinned[subject] = integer_version end
+            end
+        end
         if event then
             events[#events + 1] = event
             if event.type == EV.PRODUCT_CREATED or event.type == EV.PRODUCT_RESTORED
@@ -447,7 +456,7 @@ function M.plan(db: persist_types.Executor, catalog: types.CatalogState, request
         end
         if result.outcome ~= "created" and result.outcome ~= "updated" and result.outcome ~= "unchanged" then ok = false end
     end
-    return { outcomes = outcomes, events = events, ok = ok, subjects = st.subjects, head_guard = st.head_guard }, nil
+    return { outcomes = outcomes, events = events, ok = ok, subjects = st.subjects, head_guard = st.head_guard, pinned = pinned }, nil
 end
 
 return M

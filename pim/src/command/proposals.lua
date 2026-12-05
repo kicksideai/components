@@ -27,9 +27,9 @@ function M.capture(db: persist_types.Executor, catalog: types.CatalogState, requ
         if err then return nil, err end
         if not p or p.state ~= "live" then return nil, invalid("item " .. i .. ": product not found") end
         if item.expect_version ~= nil and item.expect_version ~= p.version then
-            return nil, errors.new({ kind = errors.CONFLICT, message = "product changed",
+            return nil, errors.new({ kind = errors.CONFLICT, retryable = false, message = "product changed",
                 details = { code = "version_conflict", product_id = p.product_id, index = i,
-                    expect_version = item.expect_version, version = p.version } })
+                    expected_version = item.expect_version, current_version = p.version } })
         end
         for _, list in ipairs({ item.set or {}, item.clear or {}, item.unset or {} }) do
             for _, e in ipairs(list) do

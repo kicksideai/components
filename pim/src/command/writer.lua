@@ -63,8 +63,7 @@ end
 
 -- Plan against covered projection data and validate the read revisions at append.
 local function run(catalog_id: string, idempotency: types.Idempotency?, fingerprint: unknown, trace_context: types.TraceContext?,
-    build: command_types.WriterBuild, deadline: types.Deadline?, source: string?, lifecycle_batch: boolean?,
-    on_contention: ((error) -> error)?): (types.CommandResult?, error?)
+    build: command_types.WriterBuild, deadline: types.Deadline?, source: string?, lifecycle_batch: boolean?): (types.CommandResult?, error?)
     local base, oerr = defaults.read()
     if oerr or not base then return nil, oerr end
     local dialect = ""
@@ -122,10 +121,10 @@ local function run(catalog_id: string, idempotency: types.Idempotency?, fingerpr
                     if berr or not plan then return nil, berr end
                     return { result = plan.result :: types.JsonObject, events = plan.events,
                         expect = M.expect(plan.subjects, head, plan.head_guard, plan.required_subject),
-                        as_of = head, catalog_seq = catalog.applied_seq, receipt_after_fold = plan.receipt_after_fold }, nil
+                        as_of = head, catalog_seq = catalog.applied_seq, receipt_after_fold = plan.receipt_after_fold, pinned = plan.pinned }, nil
                 end)
         end,
-    }, on_contention)
+    })
     if err or not out then return nil, err end
     return out :: types.CommandResult, nil
 end
@@ -137,7 +136,7 @@ end
 
 function M.run_batch(catalog_id: string, idempotency: types.Idempotency?, fingerprint: unknown, trace_context: types.TraceContext?,
     build: command_types.WriterBuild, deadline: types.Deadline?, source: string?, lifecycle_batch: boolean?): (types.CommandResult?, error?)
-    return run(catalog_id, idempotency, fingerprint, trace_context, build, deadline, source, lifecycle_batch, failure.retryable)
+    return run(catalog_id, idempotency, fingerprint, trace_context, build, deadline, source, lifecycle_batch)
 end
 
 function M.system(catalog_id: string, events: { types.Event }, expect: types.ThreadExpect?,

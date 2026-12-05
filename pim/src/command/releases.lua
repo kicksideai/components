@@ -121,6 +121,7 @@ function M.release(db: persist_types.Executor, catalog: types.CatalogState, requ
     local outcomes: { types.Outcome } = {}
     local events: { types.Event } = {}
     local models: { [string]: persist_types.Reference } = {}
+    local pinned: types.SubjectVersions = {}
     local receipt_after_fold = false
     local published: { [string]: { [string]: { release_id: string, hash: string } } } = {}
     for index, item in ipairs(request.items) do
@@ -128,7 +129,11 @@ function M.release(db: persist_types.Executor, catalog: types.CatalogState, requ
         local expected = type(item.expect_version) == "number" and math.tointeger(item.expect_version) or nil
         local p, err = load(db, catalog.catalog_id, item.product)
         if err then return nil, err end
-        if p then guard(subjects, "p:" .. p.product_id, p.version) end
+        if p then
+            local subject = "p:" .. p.product_id
+            guard(subjects, subject, p.version)
+            if expected == p.version then pinned[subject] = expected end
+        end
         local problem = channel_problem(compiled, item.channels)
         if problem then
             outcome = { outcome = "invalid", product_id = p and p.product_id or nil, findings = { problem } }
@@ -254,7 +259,7 @@ function M.release(db: persist_types.Executor, catalog: types.CatalogState, requ
         outcome.index = index
         outcomes[index] = outcome
     end
-    return { outcomes = outcomes, events = events, receipt_after_fold = receipt_after_fold, subjects = subjects }, nil
+    return { outcomes = outcomes, events = events, receipt_after_fold = receipt_after_fold, subjects = subjects, pinned = pinned }, nil
 end
 
 function M.withdraw(db: persist_types.Executor, catalog: types.CatalogState, request: types.ReleaseRequest): (command_types.Planned?, error?)

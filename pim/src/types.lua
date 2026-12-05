@@ -671,7 +671,7 @@ type NormalizeResult = { results: { Normalized } }
 type ValidateResult = { results: { { findings: { TypeFinding } } } }
 type CommandResult = ApplyResult | SchemaResult | ProposeResult | DecideResult | { seq: integer?, as_of: integer?, replayed: boolean? }
 type Plan = { result: CommandResult, events: { Event }, receipt_after_fold: boolean?,
-    subjects: SubjectVersions?, required_subject: SubjectVersion?, head_guard: boolean? }
+    subjects: SubjectVersions?, required_subject: SubjectVersion?, head_guard: boolean?, pinned: SubjectVersions? }
 
 return {
     LIMITS = LIMITS,

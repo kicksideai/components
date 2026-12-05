@@ -26,7 +26,7 @@ local invalid = failure.invalid
 
 function M.require_generation(expected: integer?, generation: integer): error?
     if expected ~= nil and expected ~= generation then
-        return errors.new({ kind = errors.CONFLICT, message = "schema generation changed",
+        return errors.new({ kind = errors.CONFLICT, retryable = false, message = "schema generation changed",
             details = { code = "schema_generation_conflict", expected_generation = expected, generation = generation } })
     end
     return nil
@@ -212,7 +212,8 @@ function M.apply(db: persist_types.Executor, catalog: types.CatalogState?, catal
     end
     local result: types.SchemaResult = { generation = plan.generation, class = plan.class, changes = plan.changes }
     return { result = result, events = plan.event and { plan.event } or {},
-        subjects = catalog and { schema = catalog.generation } or nil, head_guard = plan.head_guard }, nil
+        subjects = catalog and { schema = catalog.generation } or nil, head_guard = plan.head_guard,
+        pinned = request.expected_generation and { schema = request.expected_generation } or nil }, nil
 end
 
 return M
