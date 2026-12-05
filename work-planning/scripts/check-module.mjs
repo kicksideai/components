@@ -19,7 +19,7 @@ const owned = new Map(entries.map(entry => [entry.id, entry]))
 const manifest = parse(read('wippy.yaml'))
 assert.equal(manifest.module, 'work-planning')
 assert.deepEqual(manifest.embed, ['kickside.work.planning:ui_fs'])
-for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'build-inputs/**', 'ui/node_modules/**', 'static/*.map']) assert(manifest.exclude.includes(pattern), pattern)
+for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'ui/build-inputs/**', 'ui/node_modules/**', 'static/*.map']) assert(manifest.exclude.includes(pattern), pattern)
 
 const uiServer = owned.get('kickside.work.planning:ui_server')
 assert.equal(uiServer.meta.value_kind, 'http.service')
@@ -59,6 +59,7 @@ for (const policy of entries.filter(entry => entry.kind === 'security.policy')) 
   assert(policy.policy.resources.every(id => owned.has(id) || !id.startsWith('kickside.work.planning')), policy.id)
 }
 
-const installed = JSON.parse(execFileSync(process.env.WIPPY || 'wippy', ['registry', 'list', '--ns', 'kickside.work.planning*', '--json'], { cwd: resolve(root, 'test'), encoding: 'utf8' }))
+const profile = process.env.WORKSPACE_PROFILE ? ['--profile', process.env.WORKSPACE_PROFILE] : []
+const installed = JSON.parse(execFileSync(process.env.WIPPY || 'wippy', ['registry', 'list', ...profile, '--ns', 'kickside.work.planning*', '--json'], { cwd: resolve(root, 'test'), encoding: 'utf8' }))
 assert.deepEqual(installed.map(entry => entry.id).sort(), entries.map(entry => entry.id).sort(), 'installed source is current')
 console.log(`Module checks passed: ${entries.length} entries, board panel ${panel.meta.tag_name}`)

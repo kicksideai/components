@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Work Planning
 
-Work Planning requires `kickside/work` 0.1.52 or newer for reads that stay
+Work Planning requires `kickside/work` 0.1.53 or newer for reads that stay
 consistent across index rebuilds. It also declares direct dependencies on
 `kickside/component` and `kickside/execution`.
 
@@ -60,7 +60,8 @@ with Planning active.
 Bind `kickside.work.planning:api_router` to the authenticated Work router to
 mount the Planning endpoints, including sprint preview and closure. Both call
 the Planning contract as the request actor and return the standard Work HTTP
-envelope.
+envelope. Bind `kickside.work.planning:ui_server` to the host HTTP service
+that serves the Sprints panel.
 
 - `POST /work/sprints/plan_close` accepts `board_id`, `sprint_id`, and optional
   `rollover_id`.
