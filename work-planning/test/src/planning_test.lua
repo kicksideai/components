@@ -185,8 +185,9 @@ local function define()
     test.describe("sprint close output", function()
         test.it("declares the Work write token in the strict close result", function()
             for _, id in ipairs({ SPRINTS, "kickside.work.planning.traits:close" }) do
-                local entry = assert(registry.get(id)).data
-                local output = entry.methods and assert(find(entry.methods, "close", "name")).output_schemas[1].definition
+                local entry = assert(registry.get(id))
+                local methods = entry.data.methods
+                local output = methods and assert(find(methods, "close", "name")).output_schemas[1].definition
                     or entry.meta.output_schema
                 test.not_nil(output:match('"token"%s*:%s*%b{}'), id)
             end
