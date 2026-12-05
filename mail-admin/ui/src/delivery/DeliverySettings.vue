@@ -20,9 +20,6 @@ import type { DeliveryStatus, LogMessage, TransportStatus } from '../types'
 import { chooseService, isConflict } from './api'
 import SettingsProvider, { type ProviderConfig } from './SettingsProvider.vue'
 
-// Mail's delivery block: the admitted services from Mail's delivery status, the chosen one's own settings directly
-// under the choice, every other installed service's settings in a collapsed section, and Mail's sender settings.
-// Each namespace renders through the platform settings card from the settings_ns that the service reports.
 const loading = ref(true), denied = ref(false)
 const error = ref('')
 const status = shallowRef<DeliveryStatus>()
@@ -89,8 +86,6 @@ async function choose(id: string | undefined) {
 
 const settingsOf = (item: TransportStatus): ProviderConfig =>
   ({ namespace: item.settings_ns, title: item.title, icon: item.icon, help: item.description })
-const serviceSettings = computed(() => selected.value && settingsOf(selected.value))
-// A collapsed service mounts its settings card only while open, so its settings are read when someone looks at them.
 const others = computed(() => transports.value.filter(item => item.id !== selected.value?.id))
 const expanded = reactive<Record<string, boolean>>({})
 const senderSettings: ProviderConfig = {
@@ -197,11 +192,12 @@ const testBlocked = computed(() => selected.value ? '' : 'Choose a service to se
         </SettingsItem>
       </SettingsGroup>
 
-      <SettingsProvider v-if="serviceSettings" :key="serviceSettings.namespace" :config="serviceSettings" />
+      <SettingsProvider v-if="selected" :key="selected.id + (selected.ui_component ?? '')"
+        :editor="selected.ui_component" :config="settingsOf(selected)" />
 
       <SettingsGroup v-if="others.length" :title="selected ? 'Other services' : 'Services'" class="mail-other-services">
         <Disclosure v-for="item in others" :key="item.id" v-model:open="expanded[item.id]" :label="item.title">
-          <SettingsProvider v-if="expanded[item.id]" :config="settingsOf(item)" />
+          <SettingsProvider v-if="expanded[item.id]" :key="item.id + (item.ui_component ?? '')" :editor="item.ui_component" :config="settingsOf(item)" />
         </Disclosure>
       </SettingsGroup>
 

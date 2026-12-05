@@ -9,7 +9,7 @@ local outbox = require("outbox")
 local settings = require("settings")
 local types = require("types")
 
-local function prepare(row: types.MessageRow, driver: types.TransportStatus, deadline: string): (types.TransportRequest?, error?)
+local function prepare(row: types.MessageRow, driver: types.TransportDetails, deadline: string): (types.TransportRequest?, error?)
     local stored, err = delivery.content(row)
     if err then return nil, err end
     local payload = stored :: types.DeliveryContent
@@ -38,7 +38,7 @@ local function prepare(row: types.MessageRow, driver: types.TransportStatus, dea
     return request :: types.TransportRequest?, nil
 end
 
-local function send(row: types.MessageRow, driver: types.TransportStatus, transport: types.Transport, lease: types.Lease, deadline: string):
+local function send(row: types.MessageRow, driver: types.TransportDetails, transport: types.Transport, lease: types.Lease, deadline: string):
     (types.TransportResult?, error?, boolean)
     local ready_err = config.transport_ready_error(driver)
     if ready_err then return nil, ready_err, true end

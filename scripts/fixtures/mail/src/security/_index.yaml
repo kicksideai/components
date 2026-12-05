@@ -23,7 +23,7 @@ entries:
   - name: unmanaged_overlay
     kind: security.policy
     policy:
-      resources: ["kickside.mail.other:*", "kickside.mail.mailgun.draft:*"]
+      resources: ["kickside.mail.other:*", "kickside.mail.driver_example.draft:*"]
       actions: [registry.overlay.create.template.jet]
       effect: allow
   - name: broad_overlay_action

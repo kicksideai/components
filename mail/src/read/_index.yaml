@@ -149,7 +149,7 @@ entries:
     kind: library.lua
     meta: {private: true}
     source: file://transports.lua
-    modules: [contract]
+    modules: [contract, registry]
     imports:
       types: kickside.mail:types
       config: kickside.mail.domain:config

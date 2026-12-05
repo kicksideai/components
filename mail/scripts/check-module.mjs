@@ -21,7 +21,26 @@ async function exists(path) {
 async function checkStructure() {
   const checker = resolve(root, '../scripts/check_structure.py')
   const args = ['-B', checker, root, '--greenfield', basename(root)]
-  const peers = ['../mail-admin', '../../providers/mail-resend', '../../providers/mail-sendgrid', '../../providers/mail-mailgun']
+  const providers = resolve(root, '../../providers')
+  const peers = ['../mail-admin']
+  if (await exists(providers)) {
+    const candidates = await readdir(providers, { withFileTypes: true })
+    const packages = (await Promise.all(candidates.filter(entry => entry.isDirectory() && !entry.name.startsWith('.'))
+      .map(async entry => {
+        const peer = resolve(providers, entry.name)
+        const index = resolve(peer, 'src/_index.yaml')
+        if (!await exists(index) || !await exists(resolve(peer, 'wippy.yaml'))) return undefined
+        return { peer, source: await readFile(index, 'utf8') }
+      }))).filter(Boolean)
+    const declarations = await parseYamlDocuments(packages.map(item => item.source))
+    for (const [index, declaration] of declarations.entries()) {
+      const driver = declaration?.entries?.some(entry => (
+        (entry.kind === 'contract.binding' && entry.contracts?.some(binding => binding.contract === 'kickside.mail:transport'))
+        || (entry.kind === 'registry.entry' && entry.meta?.type === 'kickside.mail.driver')
+      ))
+      if (driver) peers.push(packages[index].peer)
+    }
+  }
   for (const path of peers) {
     const peer = resolve(root, path)
     if (await exists(resolve(peer, 'wippy.yaml'))) args.push('--peer', peer)

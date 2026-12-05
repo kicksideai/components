@@ -64,18 +64,19 @@ the Liquid grammar over HTML highlights template expressions inside markup.
 ## Delivery settings
 
 `kickside.mail.admin:delivery_block` is Mail's one block in System → Settings →
-Integrations, rendered by `kickside-mail-delivery`. Drivers declare Settings
-definitions only and have no Settings entry of their own: the block claims
-`kickside.mail` and the first-party driver namespaces (`kickside.mail.resend`,
-`kickside.mail.sendgrid`, `kickside.mail.mailgun`) in `namespaces:` and passes
-the same list in `config`.
+Integrations, rendered by `kickside-mail-delivery`. Settings claims
+`kickside.mail` and each namespace published by a `kickside.mail.driver`
+descriptor, then passes the resolved namespaces in `config.namespaces`.
+Each driver uses the shared settings card or publishes its own editor tag.
+Mail Admin requires Mail 0.1.4 or later and
+Settings 0.3.20 or later for descriptor-based namespace claims.
 
 The block lists the transports Mail admits from `GET /api/v1/mail/delivery`,
 each with its readiness and setup issue, and switches the service from a
 dropdown: the block writes the `driver` key in the `kickside.mail` namespace
 through `PUT /api/v1/settings` with the `driver_revision` Mail reported, so a
 concurrent change is refused and read again. Directly under the choice, the
-chosen service's settings render from the `settings_ns` its status reports.
+chosen service's settings render in the published namespace.
 Every other admitted service has a collapsed section that renders its settings
 when opened, so a service can be set up before it is chosen. Mail's own
 `kickside.mail` settings (From address, From name, Reply-to, log retention)
@@ -84,9 +85,7 @@ follow. Each namespace renders through the platform's
 own Save, and shows a stored secret only as set. A test email goes to the
 signed-in administrator.
 
-The block renders every admitted transport from the delivery status, so a
-driver outside the claimed list shows its settings here too. Its namespace is
-unclaimed, so Settings also gives it a generated entry of its own.
+A driver without a descriptor renders its shared card in Mail and keeps its generated standalone Settings entry.
 
 The provider card saves its fields one by one and sends no revision, because
 Settings lists no per-setting revision; a refused field can leave the fields

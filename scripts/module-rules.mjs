@@ -12,7 +12,7 @@ export function run(command, args, options = {}, input) {
 }
 
 export async function parseYamlDocuments(sources) {
-  const result = await run('python3', ['-c', 'import json, sys, yaml; json.dump([yaml.safe_load(source) for source in json.load(sys.stdin)], sys.stdout)'], {}, JSON.stringify(sources))
+  const result = await run('python3', ['-c', 'import json, sys, yaml; json.dump([yaml.safe_load(source) for source in json.load(sys.stdin)], sys.stdout, default=lambda value: value.isoformat())'], {}, JSON.stringify(sources))
   return JSON.parse(result)
 }
 

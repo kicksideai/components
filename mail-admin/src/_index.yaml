@@ -8,11 +8,17 @@ entries:
     title: KickSide Mail administration
     description: The mail template library and delivery activity on the platform System surface.
 - name: dep.kickside.mail
-  version: '*'
+  version: '>=0.1.4'
   kind: ns.dependency
   meta:
-    description: The mail library, activity and delivery endpoints this administration reads and changes.
+    description: Provides the mail library, activity and delivery endpoints, including package-owned driver settings.
   component: kickside/mail
+- name: dep.kickside.settings
+  kind: ns.dependency
+  version: '>=0.3.20'
+  meta:
+    comment: Provides descriptor-based namespace claims for the Mail delivery block.
+  component: kickside/settings
 - name: ui_server
   kind: ns.requirement
   meta:
@@ -102,7 +108,7 @@ entries:
     icon: tabler:send
     description: Delivery settings for Mail in System Settings. Delivery administrators choose one of the
       services Mail admits, see whether it is ready, edit the settings of each installed service and Mail's
-      sender settings through the platform settings card, and send a test email to themselves.
+      sender settings, and send a test email to themselves.
   props:
     type: object
     properties:
@@ -120,8 +126,7 @@ entries:
   kind: registry.entry
   meta:
     type: kickside.settings:block
-    comment: The one Mail block in System Settings. It claims Mail's namespace and the first-party driver namespaces,
-      whose settings it shows inside the delivery section.
+    comment: Shows Mail and its installed drivers in one delivery section in System Settings.
   key: mail
   title: Mail
   icon: tabler:mail
@@ -130,12 +135,4 @@ entries:
   component_tag: kickside-mail-delivery
   namespaces:
   - kickside.mail
-  - kickside.mail.resend
-  - kickside.mail.sendgrid
-  - kickside.mail.mailgun
-  config:
-    namespaces:
-    - kickside.mail
-    - kickside.mail.resend
-    - kickside.mail.sendgrid
-    - kickside.mail.mailgun
+  select: { meta.type: kickside.mail.driver }

@@ -117,6 +117,10 @@ return {
             settings_ns = "app.mail_harness.second", ready = true, idempotent = false,
             max_recipients = 2, max_message_bytes = 100000}
     end,
+    status_refused = function()
+        return {title = "Refused", icon = "lucide:mail", description = "Transport awaiting admission.",
+            settings_ns = "app.mail_harness.refused", ready = true, idempotent = false}
+    end,
     status_capture = function()
         return {title = "Capture", icon = "lucide:mail", description = "Captures rendered messages for assertions.",
             settings_ns = "app.mail_harness.capture", ready = true, idempotent = true}

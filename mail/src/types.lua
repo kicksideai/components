@@ -220,9 +220,10 @@ type SettingsContract = {
 type SettingInput = {value: unknown}
 type SettingValidation = {valid: boolean, error: string?}
 type TransportReadiness = {ready: boolean, code: string?, reason: string?}
-type TransportStatus = TransportReadiness & {title: string, icon: string, description: string, settings_ns: string,
+type TransportDetails = TransportReadiness & {title: string, icon: string, description: string,
     max_recipients: integer?, max_message_bytes: integer?, idempotent: boolean}
-type AdmittedTransport = TransportStatus & {id: string}
+type TransportStatus = TransportDetails & {settings_ns: string}
+type AdmittedTransport = TransportStatus & {id: string, ui_component: string?}
 type DeliveryStatus = {driver: {id: string, label: string}?, configured: boolean, ready: boolean,
     transports: {AdmittedTransport}, from: Mailbox?, reply_to: string?, code: string?, reason: string?, driver_revision: integer}
 type DeliveryTestRequest = {}
@@ -326,7 +327,7 @@ return {
     Settings = Settings, ApiSettings = ApiSettings,
     SettingsResult = SettingsResult, SettingResult = SettingResult, SettingsContract = SettingsContract, SettingInput = SettingInput, SettingValidation = SettingValidation,
     DriverSelection = DriverSelection,
-    Mailer = Mailer, Transport = Transport, TransportStatus = TransportStatus, TransportReadiness = TransportReadiness, AdmittedTransport = AdmittedTransport, Users = Users, ContentInfo = ContentInfo, Content = Content, AttachmentInput = AttachmentInput,
+    Mailer = Mailer, Transport = Transport, TransportStatus = TransportStatus, TransportDetails = TransportDetails, TransportReadiness = TransportReadiness, AdmittedTransport = AdmittedTransport, Users = Users, ContentInfo = ContentInfo, Content = Content, AttachmentInput = AttachmentInput,
     ContentFailure = ContentFailure, ContentProvider = ContentProvider, SinkRequest = SinkRequest,
     RefusedBroadcast = RefusedBroadcast,
     SinkResult = SinkResult, SinkFailure = SinkFailure, WritableSink = WritableSink, Realtime = Realtime, DeliveryStatus = DeliveryStatus, TestSend = TestSend, HttpAuth = HttpAuth, HttpResponse = HttpResponse,

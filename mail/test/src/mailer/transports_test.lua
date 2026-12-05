@@ -29,10 +29,11 @@ local function probe(id: string)
     return true, nil
 end
 
-local function invoke(operation, message, group)
+local function invoke(operation, message, group, additional_policy)
     local groups = {"app:user", group or "app.mail_api:driver_only"}
     local actor = assert(security.new_actor("mail-harness-transport-caller", {security_groups = groups}))
     local scope = api_fixtures.role_scope(groups):with(assert(security.policy("app.mail_harness:caller")))
+    if additional_policy then scope = scope:with(assert(security.policy(additional_policy))) end
     local executor = assert(funcs.new():with_actor(actor):with_scope(scope))
     return executor:call("app.mail_harness:probe", {operation = operation, message = message})
 end
@@ -118,11 +119,138 @@ local function define_tests()
             test.is_false(status.idempotent)
         end)
 
+        test.it("keeps admitted status and ignores foreign descriptor claims", function()
+            local own_id = "app.mail_harness:second_descriptor"
+            local foreign_id = "app:foreign_descriptor"
+            local binding = "app.mail_harness:second"
+            local namespace = "app.mail_harness.second"
+            local function descriptor(id, editor)
+                return {id = id, kind = "registry.entry", meta = {type = "kickside.mail.driver"},
+                    data = {settings_ns = namespace, ui_component = editor}}
+            end
+            local function second(result)
+                for _, status in ipairs(result.transports) do
+                    if status.id == binding then return status end
+                end
+            end
+            local read_policy = "app.mail_harness:descriptor_probe"
+            apply({
+                descriptor(foreign_id, "foreign-editor"),
+                {id = read_policy, kind = "security.policy", meta = {private = true}, data = {
+                    policy = {resources = {own_id, foreign_id}, actions = {"registry.get", "registry.find"}, effect = "allow"},
+                }},
+            })
+            local foreign, foreign_err = invoke("delivery_status", nil, nil, read_policy)
+            apply({descriptor(own_id, "own-editor")})
+            local owned, owned_err = invoke("delivery_status", nil, nil, read_policy)
+            apply(nil, {foreign_id, own_id, read_policy})
+
+            test.is_nil(foreign_err)
+            local foreign_status = assert(second(foreign))
+            test.eq(namespace, foreign_status.settings_ns)
+            test.is_nil(foreign_status.ui_component)
+            test.is_nil(owned_err)
+            local owned_status = assert(second(owned))
+            test.eq(namespace, owned_status.settings_ns)
+            test.eq("own-editor", owned_status.ui_component)
+        end)
+
+        test.it("diagnoses duplicate and mismatched descriptors in the admitted package", function()
+            local first = "app.mail_harness:second_descriptor"
+            local duplicate = "app.mail_harness:duplicate_descriptor"
+            local mismatch = "app.mail_mismatch:descriptor"
+            local binding = "app.mail_mismatch:binding"
+            local policy = "app.mail_harness:descriptor_probe"
+            local namespace = "app.mail_harness.second"
+            local function descriptor(id, settings_ns)
+                return {id = id, kind = "registry.entry", meta = {type = "kickside.mail.driver"},
+                    data = {settings_ns = settings_ns, ui_component = " "}}
+            end
+            apply({
+                descriptor(first, namespace), descriptor(duplicate, namespace),
+                {id = policy, kind = "security.policy", meta = {private = true}, data = {
+                    policy = {resources = {first, duplicate, mismatch}, actions = {"registry.get", "registry.find"}, effect = "allow"},
+                }},
+            })
+            local result, conflict = invoke("delivery_status", nil, nil, policy)
+            apply(nil, {duplicate})
+            local valid, valid_err = invoke("delivery_status", nil, nil, policy)
+            apply({descriptor(mismatch, namespace), admission(binding),
+                {id = binding, kind = "contract.binding", meta = {}, data = {contracts = {{contract = CONTRACT,
+                    methods = {send = "app.mail_harness:send_second", status = "app.mail_harness:status_second"},
+                }}}}})
+            local invalid, invalid_err = invoke("delivery_status", nil, nil, policy)
+            apply(nil, {first, mismatch, binding, LATE_POLICY, policy})
+
+            test.is_nil(result)
+            test.eq(errors.CONFLICT, assert(conflict):kind())
+            test.eq(namespace, conflict:details().settings_ns)
+            test.is_nil(valid_err)
+            for _, status in ipairs(valid.transports) do
+                if status.settings_ns == namespace then test.is_nil(status.ui_component) end
+            end
+            test.is_nil(invalid)
+            test.eq(errors.INVALID, assert(invalid_err):kind())
+            test.eq("driver_settings_mismatch", invalid_err:details().code)
+            test.eq(mismatch, invalid_err:details().descriptor)
+        end)
+
+        test.it("ignores a metadata-only driver descriptor", function()
+            local id = "app.mail_harness:metadata_only_descriptor"
+            local policy = "app.mail_harness:metadata_only_probe"
+            apply({
+                {id = id, kind = "registry.entry", meta = {type = "kickside.mail.driver"}},
+                {id = policy, kind = "security.policy", meta = {private = true}, data = {
+                    policy = {resources = {id}, actions = {"registry.get", "registry.find"}, effect = "allow"},
+                }},
+            })
+            local result, err = invoke("delivery_status", nil, nil, policy)
+            apply(nil, {id, policy})
+
+            test.is_nil(err)
+            local settings_by_id = {}
+            for _, status in ipairs(result.transports) do settings_by_id[status.id] = status.settings_ns end
+            test.eq("app.mail_harness.first", settings_by_id[ADMITTED])
+            test.eq("app.mail_harness.second", settings_by_id["app.mail_harness:second"])
+        end)
+
         test.it("discovers refused bindings but excludes them from Mail status", function()
             test.is_true(implementations()[REFUSED])
             local found = catalog()
             test.not_nil(found[ADMITTED])
             test.is_nil(found[REFUSED])
+        end)
+
+        test.it("ignores a refused sibling's descriptor until its binding is admitted", function()
+            local id = "app.mail_harness:refused_descriptor"
+            local policy = "app.mail_harness:refused_discovery"
+            local namespace = "app.mail_harness.refused"
+            apply({
+                {id = id, kind = "registry.entry", meta = {type = "kickside.mail.driver"},
+                    data = {settings_ns = namespace, ui_component = "refused-editor"}},
+                {id = policy, kind = "security.policy", meta = {private = true}, data = {
+                    policy = {resources = {id}, actions = {"registry.get", "registry.find"}, effect = "allow"},
+                }},
+            })
+            local before, before_err = invoke("delivery_status", nil, nil, policy)
+            apply({admission(REFUSED)})
+            local after, after_err = invoke("delivery_status", nil, nil, policy)
+            apply(nil, {id, policy, LATE_POLICY})
+
+            test.is_nil(before_err)
+            test.is_nil(after_err)
+            local function by_id(result)
+                local found = {}
+                for _, status in ipairs(result.transports) do found[status.id] = status end
+                return found
+            end
+            local refused = by_id(before)
+            test.eq("app.mail_harness.first", refused[ADMITTED].settings_ns)
+            test.is_nil(refused[ADMITTED].ui_component)
+            test.is_nil(refused[REFUSED])
+            local admitted = by_id(after)
+            test.eq(namespace, admitted[REFUSED].settings_ns)
+            test.eq("refused-editor", admitted[REFUSED].ui_component)
         end)
 
         test.it("does not grant admission to a frame without the transports group", function()

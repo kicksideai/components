@@ -18,13 +18,13 @@ group('Product copy', () => {
   })
 
   it('gives a delivery administrator what the service said and what to change for each driver refusal', () => {
-    expect(deliveryFailure('credentials_invalid', 'Mailgun')).toEqual({ lead: 'Mailgun refused the credentials.', next: 'Check the API key in Settings → Mail, save, and send again.' })
-    expect(deliveryFailure('authorization_refused', 'SendGrid')?.lead).toBe('SendGrid refused to send for this account.')
-    expect(deliveryFailure('sender_or_recipient_not_allowed', 'Resend')?.next).toContain('Verify the From address’s domain with Resend')
-    expect(deliveryFailure('request_rejected', 'Resend')?.lead).toBe('Resend rejected the request.')
-    expect(deliveryFailure('quota_exhausted', 'Resend')?.lead).toBe('Resend reports the sending quota is used up.')
-    expect(deliveryFailure('message_rejected', 'Mailgun')?.lead).toBe('Mailgun rejected the message itself.')
-    expect(deliveryFailure('provider_unavailable', 'Mailgun')).toBeUndefined()
+    expect(deliveryFailure('credentials_invalid', 'Courier')).toEqual({ lead: 'Courier refused the credentials.', next: 'Check the API key in Settings → Mail, save, and send again.' })
+    expect(deliveryFailure('authorization_refused', 'Parcel')?.lead).toBe('Parcel refused to send for this account.')
+    expect(deliveryFailure('sender_or_recipient_not_allowed', 'Dispatch')?.next).toContain('Verify the From address’s domain with Dispatch')
+    expect(deliveryFailure('request_rejected', 'Dispatch')?.lead).toBe('Dispatch rejected the request.')
+    expect(deliveryFailure('quota_exhausted', 'Dispatch')?.lead).toBe('Dispatch reports the sending quota is used up.')
+    expect(deliveryFailure('message_rejected', 'Courier')?.lead).toBe('Courier rejected the message itself.')
+    expect(deliveryFailure('provider_unavailable', 'Courier')).toBeUndefined()
   })
 
   it('names every origin Mail records, and a workflow whose title could not be read by its kind', () => {
