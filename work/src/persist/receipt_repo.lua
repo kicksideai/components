@@ -16,8 +16,8 @@ function M.position(db: storage.Executor, board_id: string): (integer?, { [strin
 end
 
 function M.versions(tx: storage.Executor, board_id: string, versions: { [string]: integer }): error?
-    local _, err = tx:execute("UPDATE kickside_work_board SET command_versions = $2 WHERE board_id = $1",
-        { board_id, codec.encode(versions) })
+    local _, err = tx:execute("UPDATE kickside_work_board SET command_versions = $1 WHERE board_id = $2",
+        { codec.encode(versions), board_id })
     return err
 end
 

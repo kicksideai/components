@@ -9,6 +9,10 @@ entries:
   kind: ns.dependency
   component: kickside/work
   version: '>=0.1.52'
+- name: dep.core
+  kind: ns.dependency
+  component: kickside/core
+  version: '>=0.3.60'
 - name: dep.migration
   kind: ns.dependency
   component: wippy/migration
