@@ -54,6 +54,8 @@ const hostScoped = new Set(['work-admin'])
 // Hold and fault fixtures. Work has no public pause, sweep-at-instant or fault hook, and the runtime checks
 // process.send against a process id, so these exact references stay until a public way exists.
 const declaredFixtures = new Set([
+  // The released-install phase runs 01 before the harness enables the forward migration.
+  'work/test/.wippy.yaml: override of a private or production entry: kickside.work.migrations:02_command_versions:meta.type',
   // Scope resolver fixture that holds a bulk job delegates to the installed resolver.
   'work/test/src/bulk_move.yaml: private platform reference: kickside.users.binding:scope_resolver_func',
   // Sync fixture that holds a stage install delegates to the installed sync method.
