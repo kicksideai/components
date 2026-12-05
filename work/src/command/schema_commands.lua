@@ -109,11 +109,6 @@ function M.apply_schema(request: domain.SchemaRequest, frozen: types.SchemaPlan?
     local function replay(): (domain.SchemaResult?, error?)
         if not marker or not hashed then return nil, nil end
         local found, ferr = receipts.replay(board_id, marker)
-        if not ferr and not found then
-            local _, cerr = receipts.covered(board_id, until_at)
-            if cerr then return nil, cerr end
-            found, ferr = receipts.replay(board_id, marker)
-        end
         if ferr or not found then return nil, ferr end
         if found.receipt.request_hash ~= hashed then return nil, receipts.conflict_of() end
         local result = found.receipt.result :: domain.SchemaResult
@@ -122,21 +117,17 @@ function M.apply_schema(request: domain.SchemaRequest, frozen: types.SchemaPlan?
     end
     local stored, rerr = replay()
     if rerr or stored then return stored, rerr end
-    local last_seq, cu_err = receipts.covered(board_id, until_at)
-    if cu_err or not last_seq then return nil, cu_err end
     local head = 0
     local plan, perr = database.with_db(function(db): (types.SchemaPlan?, error?)
         local snapshot, err = M.current_schema(db, board_id, request.expected_generation)
         if not snapshot then return nil, err end
-        head = math.max(snapshot.board and snapshot.board.applied_seq or 0, last_seq)
+        head = snapshot.board and snapshot.board.applied_seq or 0
         if reviewed then
             if head ~= reviewed.head then return nil, failure.head_changed("Board head changed. Review the schema change again.") end
             return reviewed.plan(db, snapshot)
         end
         return schema_plan.plan(db, snapshot, board_id, request, frozen)
     end)
-    local stored, rerr = replay()
-    if rerr or stored then return stored, rerr end
     if perr or not plan then return nil, perr end
     if #plan.refused > 0 then
         return nil, failure.invalid("schema change reinterprets stored values", { code = "migration_required",
@@ -182,17 +173,23 @@ function M.apply_schema(request: domain.SchemaRequest, frozen: types.SchemaPlan?
         table.insert(writes, 1, receipt)
     end
     if claim then table.insert(writes, 1, claim) end
-    local max_seq, as_of, aerr = writer.commit(c, board_id, writes, until_at)
+    local max_seq, as_of, aerr, token = writer.commit(c, board_id, writes, until_at)
     if aerr then
         if max_seq then return nil, aerr end
-        local stored, rerr = replay()
-        if rerr or stored then return stored, rerr end
-        if threads.mismatch(aerr, "head_mismatch") then return nil, failure.head_changed("Board head changed. Review the schema change again.") end
         if plan.claim and threads.mismatch(aerr, "version_mismatch") then return nil, registry.taken(plan.compiled.key_prefix) end
+        if threads.mismatch(aerr, "head_mismatch") then
+            if marker and (aerr:details() or {}).token then
+                local wait_err = receipts.after_conflict(board_id, until_at, aerr)
+                if wait_err then return nil, wait_err end
+                local stored, rerr = replay()
+                if rerr or stored then return stored, rerr end
+            end
+            return nil, failure.head_changed("Board head changed. Review the schema change again.")
+        end
         return nil, errors.wrap(aerr, "board append failed")
     end
     result.seq = max_seq
-    result.as_of = as_of
+    result.as_of, result.token = as_of, token
     return result, nil
 end
 

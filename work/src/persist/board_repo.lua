@@ -24,19 +24,26 @@ function M.raise_floor(ex: storage.Executor, board_id: string, floor: integer): 
     return result ~= nil and result.rows_affected > 0, err
 end
 
-function M.many(db: storage.Executor, ids: { unknown }): ({ types.Board }?, error?)
+function M.many(db: storage.Executor, ids: { unknown }): ({ types.Board }?, error?, { [string]: types.BoardMeta }?)
     local boards: { types.Board } = {}
-    if #ids == 0 then return boards, nil end
+    local metadata: { [string]: types.BoardMeta } = {}
+    if #ids == 0 then return boards, nil, metadata end
     local marks: { string } = {}
     for i = 1, #ids do marks[i] = "$" .. i end
-    local rows, err = db:query("SELECT * FROM kickside_work_board WHERE board_id IN (" .. table.concat(marks, ",") .. ")", ids)
+    local rows, err = db:query([[SELECT b.*, m.title, m.description, m.icon, m.ui_app FROM kickside_work_board b
+        LEFT JOIN kickside_work_board_meta m ON m.board_id = b.board_id WHERE b.board_id IN (]] .. table.concat(marks, ",") .. ")", ids)
     if err then return nil, err end
     for _, row in ipairs(rows or {}) do
         local board, decode_err = codec.board(row)
         if decode_err or not board then return nil, decode_err end
         boards[#boards + 1] = board
+        if row.title ~= nil then
+            local meta, err = codec.object(row, { "title", "description", "icon", "ui_app" }, {}, {})
+            if err then return nil, err end
+            metadata[board.board_id] = meta :: types.BoardMeta
+        end
     end
-    return boards, nil
+    return boards, nil, metadata
 end
 
 function M.get_meta(db: storage.Executor, board_id: string): (types.BoardMeta?, error?)

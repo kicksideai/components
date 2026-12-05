@@ -193,7 +193,7 @@ entries:
       definition: '{"type":"object","properties":{"board_id":{"type":"string","minLength":1,"maxLength":255},"sprint_id":{"type":"string","minLength":1,"maxLength":255},"key":{"type":"string","minLength":1,"maxLength":255},"changes":{"type":"array","items":{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":255},"expected_version":{"type":"integer","minimum":1,"maximum":9007199254740991},"sprint_id":{"anyOf":[{"type":"string","minLength":1,"maxLength":255},{"type":"null"}],"description":"The sprint being planned. Null or an omitted assignment sends the item to the backlog."}},"required":["item","expected_version"],"additionalProperties":false},"minItems":1,"maxItems":200}},"required":["board_id","sprint_id","key","changes"],"additionalProperties":false}'
     output_schemas:
     - format: application/schema+json
-      definition: '{"type":"object","properties":{"outcomes":{"type":"array","items":{"type":"object"},"minItems":0,"maxItems":200},"applied":{"type":"boolean"},"seq":{"type":"integer","minimum":0},"as_of":{"type":"integer","minimum":0},"replayed":{"type":"boolean"}},"required":["outcomes","applied"],"additionalProperties":false}'
+      definition: '{"type":"object","properties":{"token":{"type":"string","description":"Opaque Work board freshness token returned by the write."},"outcomes":{"type":"array","items":{"type":"object"},"minItems":0,"maxItems":200},"applied":{"type":"boolean"},"seq":{"type":"integer","minimum":0},"as_of":{"type":"integer","minimum":0},"replayed":{"type":"boolean"}},"required":["outcomes","applied"],"additionalProperties":false}'
   - name: move_dates
     description: 'Move Planning dates'
     input_schemas:
@@ -201,7 +201,7 @@ entries:
       definition: '{"type":"object","properties":{"board_id":{"type":"string","minLength":1,"maxLength":255},"item":{"type":"string","minLength":1,"maxLength":255},"key":{"type":"string","minLength":1,"maxLength":255},"expected_version":{"type":"integer","minimum":1,"maximum":9007199254740991},"start":{"type":"string","minLength":10,"maxLength":30},"finish":{"type":"string","minLength":10,"maxLength":30}},"required":["board_id","item","key","expected_version","start","finish"],"additionalProperties":false}'
     output_schemas:
     - format: application/schema+json
-      definition: '{"type":"object","properties":{"outcomes":{"type":"array","items":{"type":"object"},"minItems":0,"maxItems":200},"applied":{"type":"boolean"},"seq":{"type":"integer","minimum":0},"as_of":{"type":"integer","minimum":0},"replayed":{"type":"boolean"}},"required":["outcomes","applied"],"additionalProperties":false}'
+      definition: '{"type":"object","properties":{"token":{"type":"string","description":"Opaque Work board freshness token returned by the write."},"outcomes":{"type":"array","items":{"type":"object"},"minItems":0,"maxItems":200},"applied":{"type":"boolean"},"seq":{"type":"integer","minimum":0},"as_of":{"type":"integer","minimum":0},"replayed":{"type":"boolean"}},"required":["outcomes","applied"],"additionalProperties":false}'
   - name: check_capacity
     description: 'Check sprint capacity'
     input_schemas:

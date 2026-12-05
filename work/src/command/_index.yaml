@@ -73,12 +73,8 @@ entries:
   meta:
     comment: Idempotency receipts, external identity of command events and the wait for the projection to cover an append.
   source: file://receipts.lua
-  modules:
-  - hash
-  - uuid
-  - security
+  modules: [hash, uuid, security]
   imports:
-    limits: kickside.work.settings:limits
     storage_types: kickside.work.persist:types
     repository: kickside.work.persist:receipt_repo
     read_threads: kickside.work.read:threads
@@ -530,8 +526,6 @@ entries:
     principals: kickside.work.read:principals
     prepare: kickside.work.command:prepare_context
     report: kickside.work.command:process_report
-    limits: kickside.work.settings:limits
-    receipts: kickside.work.command:receipts
     failure: kickside.work.domain:failure
     writer: kickside.work.command:writer
     outcomes: kickside.work.domain:outcomes

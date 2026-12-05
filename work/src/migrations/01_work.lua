@@ -40,6 +40,7 @@ local POSTGRES = {
         digest text NOT NULL,
         layout text,
         applied_seq bigint NOT NULL,
+        command_versions text NOT NULL DEFAULT '{}',
         counter bigint NOT NULL,
         tombstone_floor_seq bigint NOT NULL,
         retention_after text,

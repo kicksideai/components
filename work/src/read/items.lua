@@ -12,6 +12,7 @@ local fields = require("fields")
 local interval_repo = require("interval_repo")
 local interval_views = require("interval_views")
 local item_repo = require("item_repo")
+local board_repo = require("board_repo")
 local item_view = require("item_view")
 local json = require("json")
 local link_repo = require("link_repo")
@@ -53,15 +54,18 @@ local function get(request: domain.GetRequest, board_id: string, ref: domain.Ite
     local metadata, merr = boards.metadata(board_id, 1)
     if merr or not metadata then return nil, merr end
     local catalog: { [string]: domain.Field } = {}
-    local result, err = access.with_snapshot(board_id, request.min_seq, function(tx: storage_types.Executor, board: domain.Board, _dialect: string): (domain.GetResult?, error?)
+    local result, err = access.with_snapshot(board_id, request, function(tx: storage_types.Executor, board: domain.Board, _dialect: string): (domain.GetResult?, error?)
         catalog = peers.catalog(board)
+        local projected, meta_err = board_repo.get_meta(tx, board_id)
+        if meta_err then return nil, meta_err end
         local item, err = find(tx, board, ref)
         if err then return nil, err end
         if not item then return nil, not_found() end
         local view, verr = render(tx, board, item, true)
         if verr or not view then return nil, verr end
-        local out: domain.GetResult = { item = view, access = grants, title = metadata.title, description = metadata.description,
-            icon = metadata.icon }
+        local display = projected or metadata
+        local out: domain.GetResult = { item = view, access = grants, title = display.title, description = display.description,
+            icon = display.icon }
         local item_type = board.model.item_types[item.type]
         if grants.write and item.life == "live" and item_type and #item_type.fields > 0 then
             local edits: { [string]: domain.FieldEdit } = {}
@@ -174,7 +178,7 @@ local function get_time_in_state(request: domain.TimeInStateRequest, context: ty
     local unsupported = access.non_item(request)
     if unsupported then return nil, unsupported end
     local catalog: { [string]: domain.Field } = {}
-    local result, read_err = access.with_snapshot(request.board_id, request.min_seq, function(tx: storage_types.Executor, board: domain.Board, _dialect: string): (domain.TimeInStateResult?, error?)
+    local result, read_err = access.with_snapshot(request.board_id, request, function(tx: storage_types.Executor, board: domain.Board, _dialect: string): (domain.TimeInStateResult?, error?)
         catalog = peers.catalog(board)
         local item, err = find(tx, board, request.item)
         if err then return nil, err end

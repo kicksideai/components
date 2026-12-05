@@ -5,6 +5,22 @@ local codec = require("codec")
 local operations = require("operations")
 local M = {}
 
+function M.position(db: storage.Executor, board_id: string): (integer?, { [string]: integer }?, error?)
+    local rows, err = db:query("SELECT applied_seq, command_versions FROM kickside_work_board WHERE board_id = $1", { board_id })
+    if err then return nil, nil, err end
+    if not rows or not rows[1] then return 0, {}, nil end
+    local pos, pos_err = codec.need_int(rows[1], "applied_seq")
+    if pos_err then return nil, nil, pos_err end
+    local versions, decode_err = codec.stored(rows[1].command_versions, {} :: { [string]: integer })
+    return pos, versions, decode_err
+end
+
+function M.versions(tx: storage.Executor, board_id: string, versions: { [string]: integer }): error?
+    local _, err = tx:execute("UPDATE kickside_work_board SET command_versions = $2 WHERE board_id = $1",
+        { board_id, codec.encode(versions) })
+    return err
+end
+
 function M.get(db: storage.Executor, board_id: string, key: string, principal: string, boundary: integer): ({ receipt: domain.Receipt, seq: integer }?, error?)
     local rows, rerr = db:query("SELECT request_hash, principal, result, seq FROM kickside_work_receipt WHERE board_id = $1 AND command_key = $2 AND (seq > $3 OR "
         .. operations.PROTECTED_RECEIPT .. ")", { board_id, key, boundary })

@@ -825,9 +825,9 @@ local function define()
             test.eq(#assert(member.call("query", { scopes = { scope } }, h.id)).items, 0)
             test.eq(#assert(member.call("query", { min_seq = seq }, h.id)).items, 1)
             for _, read in ipairs({
-                { method = "query", request = { scopes = { scope }, min_seq = seq } },
-                { method = "count", request = { scopes = { scope }, min_seq = seq } },
-                { method = "query", request = { where = { match = item }, min_seq = seq } },
+                { method = "query", request = { scopes = { scope }, token = edit.token } },
+                { method = "count", request = { scopes = { scope }, token = edit.token } },
+                { method = "query", request = { where = { match = item }, token = edit.token } },
             }) do
                 local page, err = member.call(read.method, read.request, h.id)
                 test.is_nil(page)
@@ -835,13 +835,11 @@ local function define()
                 test.eq(err:kind(), errors.UNAVAILABLE)
                 test.is_true(err:retryable())
                 test.eq(err:details().code, "projection_pending")
-                test.eq(err:details().min_seq, seq)
-                test.eq(err:details().applied_seq, view(h).projections["app:item_fold"].last_seq)
             end
             assert(h.call("configure_plugin", { plugin = PLUGIN, config = {} }))
             ready(h, false)
             covered(h, PLUGIN, "app:item_fold", seq)
-            local page = assert(member.call("query", { scopes = { scope }, min_seq = seq }, h.id))
+            local page = assert(member.call("query", { scopes = { scope }, token = edit.token }, h.id))
             test.eq(#page.items, 1)
             test.eq(page.items[1].id, item)
             test.eq(page.items[1].values.title, "After")
@@ -852,8 +850,8 @@ local function define()
             test.is_nil(cursor)
             test.eq(assert(core_err):kind(), errors.PERMISSION_DENIED, steps.detail(core_err))
             test.eq(core_err:details().code, "thread_event_read_denied", steps.detail(core_err))
-            test.eq(assert(member.call("count", { scopes = { scope }, min_seq = seq }, h.id)).total, 1)
-            local matched = assert(member.call("query", { where = { match = item }, min_seq = seq }, h.id))
+            test.eq(assert(member.call("count", { scopes = { scope }, token = edit.token }, h.id)).total, 1)
+            local matched = assert(member.call("query", { where = { match = item }, token = edit.token }, h.id))
             test.eq(#matched.items, 1)
             test.eq(matched.items[1].id, item)
         end)
@@ -1080,12 +1078,9 @@ local function define_query_fence()
             ready(h, false)
             covered(h, PLUGIN, "app:item_fold", seq)
             local address = { thread_id = h.id, kind = "app:item_fold", projection_key = "kickside.work.plugin:" .. PLUGIN }
-            local function position(): Map
-                return assert(member.call("contract_request", {
-                    contract = "kickside.core:threads", method = "get_projection_position", value = address,
-                })) :: Map
-            end
-            local original = position()
+            local original = assert(member.call("contract_request", {
+                contract = "kickside.core:threads", method = "observe_projection", value = address,
+            }))
             local _, config = projection(h, address.kind)
             admission.arm(h.id, member.id, 0)
             local executor = assert(actors.executor(member.actor, member.scope):with_options({ retry = { max_attempts = 1 } }))
@@ -1099,15 +1094,17 @@ local function define_query_fence()
                     worker_ref = "func://app:plugin_projection_worker", worker_input_mode = "cursor_only",
                     worker_config = config.worker_config, reset = true, start_seq = seq },
             }))
-            local current = position()
-            test.is_true(current.id ~= original.id or current.generation ~= original.generation)
-            test.is_true(current.last_seq >= seq)
             local result, err = admission.finish(h.id, pending)
             test.is_nil(result, result and json.encode(result:data()) or steps.detail(err))
-            test.eq(assert(err):kind(), errors.UNAVAILABLE)
-            test.eq(err:details().code, "projection_pending")
-            test.eq(err:details().min_seq, seq)
-            test.is_nil(err:details().applied_seq)
+            test.eq(assert(err):kind(), errors.CONFLICT)
+            test.is_true(err:retryable())
+            test.eq(err:details().reason, "cursor_changed")
+            local covered, fence_err = member.call("contract_request", {
+                contract = "kickside.core:threads", method = "await_projection",
+                value = { thread_id = h.id, token = original.token },
+            })
+            test.is_nil(covered)
+            test.eq(assert(fence_err):details().reason, "cursor_changed")
         end)
     end)
 end

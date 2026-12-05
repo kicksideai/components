@@ -1,4 +1,5 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+local consts = require("consts")
 local contract = require("contract")
 local security = require("security")
 local types = require("types")
@@ -26,10 +27,29 @@ function M.prune_boundary(board_id: string): (integer?, error?)
     return boundary and boundary.max_pruned_seq, read_err
 end
 
-function M.projection_position(board_id: string, kind: string, projection_key: string?): (types.ProjectionPosition?, error?)
+function M.observe(board_id: string, kind: string, projection_key: string?): (string?, error?)
     local client, err = M.open()
-    if err or not client then return nil, err end
-    return client:get_projection_position({ thread_id = board_id, kind = kind, projection_key = projection_key })
+    if not client then return nil, err end
+    local observed, observe_err = client:observe_projection({ thread_id = board_id, kind = kind, projection_key = projection_key })
+    return observed and observed.token, observe_err
+end
+
+function M.await(board_id: string, token: string, deadline: string, kind: string?, projection_key: string?): (boolean?, error?)
+    local client, err = M.open()
+    if not client then return nil, err end
+    local result, await_err = client:await_projection({ thread_id = board_id, token = token, deadline = deadline,
+        kind = kind, projection_key = projection_key })
+    return result and result.covered, await_err
+end
+
+function M.cover(board_id: string, token: string, deadline: string, kind: string?, projection_key: string?): error?
+    local covered, err = M.await(board_id, token, deadline, kind or consts.PROJECTION_KIND, projection_key)
+    if err then return err end
+    if not covered then
+        return errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "projection has not covered the write",
+            details = { code = "projection_pending" } })
+    end
+    return nil
 end
 
 return M

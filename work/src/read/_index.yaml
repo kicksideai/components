@@ -40,6 +40,7 @@ entries:
     consts: kickside.work.domain:consts
     database: kickside.work.persist:db
     types: kickside.work.read:types
+    threads: kickside.work.read:threads
     principals: kickside.work.read:principals
     domain: kickside.work:types
 - name: placements
@@ -112,6 +113,7 @@ entries:
     fields: kickside.work.domain:fields
     interval_repo: kickside.work.persist:interval_repo
     interval_views: kickside.work.read:interval_views
+    board_repo: kickside.work.persist:board_repo
     item_repo: kickside.work.persist:item_repo
     link_repo: kickside.work.persist:link_repo
     peers: kickside.work.read:peers
@@ -232,8 +234,7 @@ entries:
 - name: query
   kind: library.lua
   source: file://query.lua
-  modules:
-  - security
+  modules: [security, time]
   imports:
     consts: kickside.work.domain:consts
     operands: kickside.work.plugins:operands
@@ -481,6 +482,7 @@ entries:
   source: file://threads.lua
   modules: [contract, security]
   imports:
+    consts: kickside.work.domain:consts
     types: kickside.work:types
 - name: wait
   kind: library.lua
@@ -495,7 +497,6 @@ entries:
     item_view: kickside.work.read:item_view
     threads: kickside.work.read:threads
     types: kickside.work.read:types
-    waiters: kickside.core.threads:cursor_waiters
 - name: board_meta
   kind: library.lua
   source: file://board_meta.lua

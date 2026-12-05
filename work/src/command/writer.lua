@@ -153,16 +153,16 @@ local function conflict_outcomes(outcomes: { domain.Outcome }, write: domain.Wri
     end
 end
 
-local function finish(ctx: types.ApplyContext, outcomes: { domain.Outcome }, applied: boolean, seq: integer?, replayed: boolean?): (domain.ApplyResult?, error?)
+local function finish(ctx: types.ApplyContext, outcomes: { domain.Outcome }, applied: boolean, seq: integer?, replayed: boolean?, token: string?): (domain.ApplyResult?, error?)
     local as_of = replayed and seq or nil
     if not as_of then
         local cu_err: error?
-        as_of, cu_err = receipts.covered(ctx.board_id, ctx.until_at, seq)
+        as_of, cu_err = receipts.position(ctx.board_id, ctx.until_at, token)
         if cu_err or not as_of then return nil, cu_err end
     end
     local kerr = fill_keys(ctx.board_id, outcomes, replayed)
     if kerr then return nil, kerr end
-    return { outcomes = outcomes, applied = applied, seq = seq, as_of = as_of, replayed = replayed }, nil
+    return { outcomes = outcomes, applied = applied, seq = seq, as_of = as_of, replayed = replayed, token = token }, nil
 end
 
 -- groups_of partitions op indices by the write group they join, in order of first appearance.
@@ -190,23 +190,21 @@ local function run_atomic(ctx: types.ApplyContext, plan: (types.PlanContext) -> 
         return nil, errors.new({ kind = errors.CONFLICT, message = "the command has no retained receipt",
             details = { code = "replay_unavailable" } })
     end
-    local last_seq, cu_err = receipts.covered(ctx.board_id, ctx.until_at)
-    if cu_err or not last_seq then return nil, cu_err end
-    if expected_head ~= nil and last_seq ~= expected_head then
-        local replay, replay_err = receipts.atomic_apply(ctx)
-        if replay_err then return nil, replay_err end
-        if replay then return finish(ctx, receipts.apply_outcomes(replay), true, replay.seq, true) end
-        return nil, failure.head_changed()
-    end
+    local last_seq, position_err = ctx.head, nil :: error?
+    if last_seq == nil then last_seq, position_err = receipts.position(ctx.board_id, ctx.until_at) end
+    if last_seq == nil then return nil, position_err end
+    if expected_head ~= nil and last_seq > expected_head then return nil, failure.head_changed() end
     local selected, plan_err = plan({ board_id = ctx.board_id, deadline = ctx.until_at, head = last_seq, keyed = ctx.base ~= nil, actor = ctx.actor, at = ctx.at })
     if plan_err or not selected then return nil, plan_err end
     local outcomes: { domain.Outcome } = selected.outcomes
-    local hit, recovery_err = receipts.atomic_apply(ctx)
-    if recovery_err then return nil, recovery_err end
-    if hit then return finish(ctx, receipts.apply_outcomes(hit), true, hit.seq, true) end
+    local writes: { domain.Write } = selected.writes
+    if ctx.base and (selected.refused or #writes == 0) and selected.as_of > last_seq then
+        local replay, err = receipts.atomic_apply(ctx)
+        if err then return nil, err end
+        if replay then return finish(ctx, receipts.apply_outcomes(replay), true, replay.seq, true) end
+    end
     if expected_head ~= nil and selected.as_of > expected_head then return nil, failure.head_changed() end
     if clock.passed(ctx.until_at, time.now()) then return nil, failure.busy() end
-    local writes: { domain.Write } = selected.writes
     if selected.refused then
         for _, outcome in ipairs(outcomes) do
             if outcome.status == "applied" or outcome.status == "unchanged" then roll_back(outcome) end
@@ -225,11 +223,15 @@ local function run_atomic(ctx: types.ApplyContext, plan: (types.PlanContext) -> 
         stamp(w, ctx, selected.audit)
     end
     receipts.seal_atomic(ctx, writes, outcomes)
-    local max_seq, aerr = threads.append(ctx.c, ctx.board_id, writes)
-    if not aerr then return finish(ctx, outcomes, true, max_seq, nil) end
-    local hit, ferr = receipts.atomic_apply(ctx)
-    if ferr then return nil, ferr end
-    if hit then return finish(ctx, receipts.apply_outcomes(hit), true, hit.seq, true) end
+    local max_seq, aerr, token = threads.append(ctx.c, ctx.board_id, writes)
+    if not aerr then return finish(ctx, outcomes, true, max_seq, nil, token) end
+    if ctx.base and threads.mismatch(aerr) and (aerr:details() or {}).token then
+        local wait_err = receipts.after_conflict(ctx.board_id, ctx.until_at, aerr)
+        if wait_err then return nil, wait_err end
+        local replay, err = receipts.atomic_apply(ctx)
+        if err then return nil, err end
+        if replay then return finish(ctx, receipts.apply_outcomes(replay), true, replay.seq, true) end
+    end
     if threads.mismatch(aerr, "head_mismatch") then return nil, failure.head_changed() end
     if not threads.mismatch(aerr, "version_mismatch") then return nil, errors.wrap(aerr, "board append failed") end
     local subject = (aerr:details() or {}).subject
@@ -253,6 +255,8 @@ local function run_independent(ctx: types.ApplyContext, plan: (types.PlanContext
     for i = 1, #keys do pending[i] = i end
     local outcomes: { domain.Outcome } = {}
     local last_append: integer? = nil
+    local last_token: string? = nil
+    local claim_token: string? = nil
     local replayed = false
     local wrote = false
     local function recover(): error?
@@ -278,13 +282,16 @@ local function run_independent(ctx: types.ApplyContext, plan: (types.PlanContext
     local recovery_err = recover()
     if recovery_err then return nil, recovery_err end
     if #pending == 0 then return finish(ctx, outcomes, replayed, last_append, replayed and true or nil) end
-    local last_seq, cu_err = receipts.covered(ctx.board_id, ctx.until_at)
-    if cu_err or not last_seq then return nil, cu_err end
+    local last_seq, position_err = ctx.head, nil :: error?
+    if last_seq == nil then last_seq, position_err = receipts.position(ctx.board_id, ctx.until_at) end
+    if last_seq == nil then return nil, position_err end
     local selected, plan_err = plan({ board_id = ctx.board_id, deadline = ctx.until_at, head = last_seq, keyed = ctx.base ~= nil, actor = ctx.actor, at = ctx.at, indices = pending })
     if plan_err or not selected then return nil, plan_err end
-    local recovery_err = recover()
-    if recovery_err then return nil, recovery_err end
-    if #pending == 0 then return finish(ctx, outcomes, replayed, last_append, replayed and true or nil) end
+    if ctx.base and selected.as_of > last_seq then
+        local err = recover()
+        if err then return nil, err end
+        if #pending == 0 then return finish(ctx, outcomes, replayed, last_append, true) end
+    end
     local remaining: { [integer]: boolean } = {}
     for _, i in ipairs(pending) do remaining[i] = true end
     local writes: { domain.Write } = {}
@@ -302,19 +309,36 @@ local function run_independent(ctx: types.ApplyContext, plan: (types.PlanContext
         local w_outcomes: { domain.Outcome } = {}
         for _, i in ipairs(w.ops) do w_outcomes[#w_outcomes + 1] = selected.outcomes[i] end
         stamp(w, ctx, selected.audit)
-        local batch, claimed = receipts.seal_group(ctx, w, w_outcomes, w.group == plan_rules.FREE)
-        local max_seq, aerr = threads.append(ctx.c, ctx.board_id, batch)
-        local committed = not aerr
-        if claimed and not aerr then ctx.claim_version = (ctx.claim_version :: integer) + 1 end
-        if aerr and ctx.base then
-            local order = groups_of(keys, w.ops)
-            local found, ferr = receipts.group_receipts(ctx, order)
-            if ferr then return nil, ferr end
-            if found and found[w.group] then
-                local hit = found[w.group]
-                w_outcomes = receipts.apply_outcomes(hit)
-                max_seq, aerr = hit.seq, nil
+        local hit: types.Durable?
+        if claim_token and w.group == plan_rules.FREE then
+            local err = read_threads.cover(ctx.board_id, claim_token, ctx.until_at.at)
+            if err then return nil, err end
+            local found, err = receipts.group_receipts(ctx, { w.group })
+            if err then return nil, err end
+            hit = found and found[w.group]
+            claim_token = nil
+        end
+        local max_seq, aerr, token
+        if not hit then
+            local batch, claimed = receipts.seal_group(ctx, w, w_outcomes, w.group == plan_rules.FREE)
+            max_seq, aerr, token = threads.append(ctx.c, ctx.board_id, batch)
+            if not aerr and token then
+                last_token = token
+                if claimed then claim_token = token end
             end
+            if aerr and ctx.base and threads.mismatch(aerr) and (aerr:details() or {}).token then
+                local err = receipts.after_conflict(ctx.board_id, ctx.until_at, aerr)
+                if err then return nil, err end
+                local found, err = receipts.group_receipts(ctx, { w.group })
+                if err then return nil, err end
+                hit = found and found[w.group]
+                claim_token = nil
+            end
+        end
+        local committed = not hit and not aerr
+        if hit then
+            w_outcomes = receipts.apply_outcomes(hit)
+            max_seq, aerr = hit.seq, nil
         end
         if not aerr then
             if ctx.base then ctx.claimed = true end
@@ -334,7 +358,7 @@ local function run_independent(ctx: types.ApplyContext, plan: (types.PlanContext
             end
         end
     end
-    return finish(ctx, outcomes, wrote or replayed, last_append, (replayed and not wrote) and true or nil)
+    return finish(ctx, outcomes, wrote or replayed, last_append, (replayed and not wrote) and true or nil, last_token)
 end
 
 function M.run(command: types.Command, plan: (types.PlanContext) -> (types.WritePlan?, error?)): (domain.ApplyResult?, error?)
@@ -375,11 +399,11 @@ function M.run(command: types.Command, plan: (types.PlanContext) -> (types.Write
     return run_atomic(ctx, plan)
 end
 
-function M.commit(client: domain.ThreadClient, board_id: string, writes: { domain.Write }, deadline: domain.Deadline): (integer?, integer?, error?)
-    local seq, err = threads.append(client, board_id, writes)
+function M.commit(client: domain.ThreadClient, board_id: string, writes: { domain.Write }, deadline: domain.Deadline): (integer?, integer?, error?, string?)
+    local seq, err, token = threads.append(client, board_id, writes)
     if err then return nil, nil, err end
-    local as_of, cover_err = receipts.covered(board_id, deadline, seq)
-    return seq, as_of, cover_err
+    local as_of, cover_err = receipts.position(board_id, deadline, token)
+    return seq, as_of, cover_err, token
 end
 
 -- A keyed phase carries a receipt. Snapshot checks fence their own head.
@@ -388,12 +412,10 @@ function M.system(board_id: string, key: string?, writes: { domain.Write }, resu
     if deadline_err or not until_at then return nil, deadline_err end
     if boundary and boundary.ns < until_at.ns then until_at = boundary end
     if key then
-        local head, cerr = receipts.covered(board_id, until_at)
-        if cerr then return nil, cerr end
-        local hit, herr = receipts.replay(board_id, key)
-        if herr then return nil, herr end
+        local hit, err, head, version = receipts.keyed(board_id, key, until_at)
+        if err then return nil, err end
         if hit then return hit.receipt.result, nil end
-        local claim = receipts.claim(board_id, key, receipts.request_hash(result), result, head :: integer)
+        local claim = receipts.claim(board_id, key, receipts.request_hash(result), result, not version and head or nil, version)
         table.insert(writes, 1, claim)
     end
     for _, write in ipairs(writes) do
@@ -406,8 +428,8 @@ function M.system(board_id: string, key: string?, writes: { domain.Write }, resu
     local seq, _, aerr = M.commit(c, board_id, writes, until_at)
     if aerr then
         if seq or not key then return nil, aerr end
-        local _, uerr = receipts.covered(board_id, until_at)
-        if uerr then return nil, uerr end
+        local wait_err = receipts.after_conflict(board_id, until_at, aerr)
+        if wait_err then return nil, wait_err end
         local replayed, rerr = receipts.replay(board_id, key)
         if rerr then return nil, rerr end
         if replayed then return replayed.receipt.result, nil end

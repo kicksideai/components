@@ -8,7 +8,6 @@ local item_view = require("item_view")
 local threads = require("threads")
 local time = require("time")
 local types = require("types")
-local waiters = require("waiters")
 
 local M = {}
 
@@ -40,48 +39,32 @@ local function projection_unavailable(): error
         details = { code = "work_wait_projection_unavailable" }, retryable = true })
 end
 
-local function await_change(waiter: table, observed: integer): (integer?, error?)
-    while true do
-        local notice, timed_out, err = waiters.wait_until_reached(waiter)
-        if err or timed_out then return nil, err end
-        local update = notice :: { status: string, last_seq: integer? }
-        if update.status ~= "active" then return nil, projection_unavailable() end
-        if update.last_seq and update.last_seq > observed then return update.last_seq, nil end
-    end
-end
-
 local function follow(ctx: types.WaitContext): (types.WaitMatch?, error?)
-    local cursor, cursor_err = threads.projection_position(ctx.board_id, consts.PROJECTION_KIND)
-    if cursor_err and not errors.is(cursor_err, errors.NOT_FOUND) then return nil, cursor_err end
-    if not cursor or cursor.status ~= "active" then return nil, projection_unavailable() end
-
-    local observed = (ctx.cursor :: domain.ChangesCursor).seq
-    while not clock.passed(ctx.deadline, time.now()) do
-        local ms = math.max(1, math.ceil((ctx.deadline.ns - time.now():unix_nano()) / time.MILLISECOND))
-        -- Register before the point read so a concurrent commit is read here or wakes the waiter.
-        local waiter, listen_err = waiters.begin_wait(cursor.id, observed + 1, ms)
-        if listen_err or not waiter then return nil, listen_err end
-        local item, read_err = check_item(ctx)
-        local next_seq: integer?, wait_err: error? = (ctx.cursor :: domain.ChangesCursor).seq, nil
-        if not item and not read_err and (next_seq :: integer) <= observed then
-            next_seq, wait_err = await_change(waiter, observed)
+    repeat
+        local token, observe_err = threads.observe(ctx.board_id, consts.PROJECTION_KIND)
+        if not token then
+            if errors.is(observe_err, errors.NOT_FOUND) then return nil, projection_unavailable() end
+            return nil, observe_err
         end
-        waiters.close_wait(waiter)
+        local item, read_err = check_item(ctx)
         if item or read_err then return item, read_err end
-        if wait_err or not next_seq then return nil, wait_err end
-        observed = next_seq
-    end
+        local _, wait_err = threads.await(ctx.board_id, token, ctx.deadline.at)
+        local reason = wait_err and (wait_err:details() or {}).reason
+        if reason == "cursor_inactive" then return nil, projection_unavailable() end
+        if wait_err and reason ~= "cursor_changed" then return nil, wait_err end
+    until clock.passed(ctx.deadline, time.now())
     return nil, nil
 end
 
 function M.wait(board_id: string, id: string, state: string, timeout_ms: integer): (types.WaitResult?, error?)
     local deadline = clock.deadline(timeout_ms, time.now())
     local ctx: types.WaitContext = { board_id = board_id, item = id, state = state, budget = { deadline = deadline.at }, deadline = deadline }
-    local item, read_err = check_item(ctx)
-    if read_err then return nil, read_err end
-    if not item then item, read_err = follow(ctx) end
-    if read_err and not (read_err:kind() == errors.TIMEOUT and clock.passed(deadline, time.now())) then return nil, read_err end
-    local cursor = ctx.cursor :: domain.ChangesCursor
+    local item, read_err = follow(ctx)
+    if read_err and (not ctx.cursor or read_err:kind() ~= errors.TIMEOUT or not clock.passed(deadline, time.now())) then
+        return nil, read_err
+    end
+    if not ctx.cursor then return nil, read_err end
+    local cursor = ctx.cursor
     local floor, floor_err = threads.prune_boundary(board_id)
     if floor_err or not floor then return nil, floor_err end
     cursor.floor = math.max(cursor.floor or 0, floor)

@@ -147,7 +147,7 @@ local function define()
             test.is_nil(last[1].expect.also)
         end)
 
-        test.it("passes five groups from a Bulk chunk across a disjoint append", function()
+        test.it("retries a Bulk chunk after a disjoint append invalidates its first claim", function()
             local h = board()
             operations.gate(h, true)
             local disjoint = steps.create(h, "task")
@@ -170,12 +170,16 @@ local function define()
             local status = operations.finished(h, started.bulk_id)
             test.eq(status.status, "done")
             test.eq(status.applied, 5, "bulk terminal result " .. require("json").encode(status))
-            test.eq(#probe.calls(h.id), 6)
-            for _, item in ipairs(ids) do
+            local calls = probe.calls(h.id)
+            test.eq(#calls, 7)
+            test.not_nil(calls[2].writes[1].expect.head)
+            for index, item in ipairs(ids) do
                 local guarded = expectations(h, item)
-                test.eq(#guarded, 1)
-                test.eq(guarded[1].also.version, 1)
-                test.is_nil(guarded[1].head)
+                test.eq(#guarded, index == 1 and 2 or 1)
+                for _, expect in ipairs(guarded) do
+                    test.eq(expect.also.version, 1)
+                    test.is_nil(expect.head)
+                end
             end
         end)
     end)

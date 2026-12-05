@@ -29,6 +29,7 @@ local operands = require("operands")
 local scopes = require("scopes")
 local scope_types = require("scope_types")
 local threads = require("threads")
+local time = require("time")
 local component = require("component")
 
 local failure = require("failure")
@@ -43,8 +44,8 @@ local function includes(list: { string }?, name: string): boolean
 end
 local QUERY_KEYS: { [string]: boolean } = { budget = true, include = true, group_by = true, sub_group_by = true, group_after = true,
     group_limit = true, measures = true, board_id = true, where = true, scopes = true, order = true, after = true, limit = true,
-    min_seq = true, include_trashed = true, require_complete = true }
-local COUNT_KEYS: { [string]: boolean } = { budget = true, board_id = true, where = true, scopes = true, min_seq = true, include_trashed = true }
+    min_seq = true, token = true, include_trashed = true, require_complete = true }
+local COUNT_KEYS: { [string]: boolean } = { budget = true, board_id = true, where = true, scopes = true, min_seq = true, token = true, include_trashed = true }
 local BULK_SCAN_LIMIT = 200000
 
 local function validate(request: domain.QueryRequest, counted: boolean): error?
@@ -120,17 +121,6 @@ local function search_reader(board: domain.Board, grants: { [string]: boolean }?
         allows = function(level: string): boolean return level == "read" or (grants ~= nil and grants[level] == true) end }
 end
 
-local function projection_fence(board_id: string, projection: domain.ScopeProjection, wanted: integer): (types.ProjectionPosition?, error?)
-    local cursor, err = threads.projection_position(board_id, projection.kind, consts.PLUGIN_PROJECTION_KEY_PREFIX .. projection.plugin)
-    if err and not errors.is(err, errors.NOT_FOUND) then return nil, err end
-    local applied = cursor and cursor.last_seq or 0
-    if applied < wanted then
-        return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "Plugin projection has not reached the required position",
-            details = { code = "projection_pending", min_seq = wanted, applied_seq = applied } })
-    end
-    return cursor, nil
-end
-
 local function selection_incomplete(): error
     return errors.new({ kind = errors.CONFLICT, message = "The selection could not be proven complete.",
         details = { code = "selection_incomplete" } })
@@ -176,24 +166,29 @@ local function with_query_snapshot<T: domain.ReadStamp>(request: domain.QueryReq
     local search_ids: domain.SearchResults? = nil
     local scope_pages: { scope_types.ScopePages } = {}
     local selected: domain.Board? = nil
-    local wanted = request.min_seq or 0
-    local positions: { types.ScopePosition } = {}
+    local observations: { [string]: string } = {}
     local prepare: types.SnapshotPreparation? = nil
     local requested = request.scopes or {}
     if next(matches) ~= nil or #requested > 0 then
-        prepare = function(board: domain.Board): error?
+        prepare = function(board: domain.Board, deadline: domain.Deadline): error?
             selected = board
             local reader = search_reader(board, grants)
-            if wanted > 0 then
-                reader.scope_fence = function(projection: domain.ScopeProjection): error?
-                    for _, position in ipairs(positions) do
-                        if position.projection.plugin == projection.plugin and position.projection.kind == projection.kind then return nil end
+            reader.scope_fence = function(projection: domain.ScopeProjection): error?
+                local key = consts.PLUGIN_PROJECTION_KEY_PREFIX .. projection.plugin
+                local address = key .. "/" .. projection.kind
+                if observations[address] then return nil end
+                local token, err = threads.observe(board.board_id, projection.kind, key)
+                if not token then return err end
+                observations[address] = token
+                if request.token ~= nil then
+                    local err = threads.cover(board.board_id, request.token, deadline.at, projection.kind, key)
+                    if err and (err:details() or {}).reason == "cursor_inactive" then
+                        return errors.new({ kind = errors.UNAVAILABLE, retryable = true,
+                            message = "Plugin projection has not covered the write", details = { code = "projection_pending" } })
                     end
-                    local cursor, err = projection_fence(board.board_id, projection, wanted)
-                    if err or not cursor then return err end
-                    positions[#positions + 1] = { projection = projection, cursor = cursor }
-                    return nil
+                    return err
                 end
+                return nil
             end
             local remaining = context and context.scope_remaining or scopes.VERIFICATION_LIMIT
             local allowance = context and context.allowance
@@ -214,7 +209,7 @@ local function with_query_snapshot<T: domain.ReadStamp>(request: domain.QueryReq
             return nil
         end
     end
-    local result, err = access.with_snapshot(request.board_id, request.min_seq, function(tx: storage_types.Executor, board: domain.Board, dialect: string): (T?, error?)
+    local result, err = access.with_snapshot(request.board_id, request, function(tx: storage_types.Executor, board: domain.Board, dialect: string): (T?, error?)
         if selected and (selected.applied_seq ~= board.applied_seq or selected.generation ~= board.generation) then
             return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "Work changed while resolving candidates",
                 details = { code = search_ids and "search_snapshot_changed" or "scope_snapshot_changed" } })
@@ -228,13 +223,10 @@ local function with_query_snapshot<T: domain.ReadStamp>(request: domain.QueryReq
         return fn(tx, board, dialect, search_ids, scope_ids)
     end, context, request.budget, request.where, required_access, prepare)
     if err or not result then return nil, err end
-    for _, position in ipairs(positions) do
-        local cursor, err = projection_fence(request.board_id, position.projection, wanted)
-        if err then return nil, err end
-        if not cursor or cursor.id ~= position.cursor.id or cursor.generation ~= position.cursor.generation then
-            return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "Plugin projection changed during the read",
-                details = { code = "projection_pending", min_seq = wanted } })
-        end
+    for _, token in pairs(observations) do
+        local _, fence_err = threads.await(request.board_id, token, time.now():format(time.RFC3339))
+        -- Core checks the cursor identity before reporting that it is paused.
+        if fence_err and (fence_err:details() or {}).reason ~= "cursor_inactive" then return nil, fence_err end
     end
     return result, nil
 end
@@ -409,7 +401,7 @@ local function complete(tx: storage_types.Executor, board: domain.Board, dialect
     local visibility = board.compiled.visibility
     if not visibility or (visibility.bypass == "admin" and board.caller and board.caller.admin) then return nil end
     local selection: domain.QueryRequest = { board_id = board.board_id, where = request.where, scopes = request.scopes,
-        include_trashed = request.include_trashed, min_seq = request.min_seq }
+        include_trashed = request.include_trashed, min_seq = request.min_seq, token = request.token }
     local expected: integer? = nil
     local refusal = scope_ids and selection_incomplete or restricted
     for _, unfiltered in ipairs({ true, false }) do

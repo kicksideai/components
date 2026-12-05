@@ -62,13 +62,14 @@ entries:
       - apply_schema
       - append_event
       - append_events
+      - await_projection
+      - observe_projection
       - attached
       - bulk
       - bulk_status
       - broadcast
       - cancel_bulk
       - catch_up_projection
-      - catch_up_projection_position
       - complete
       - configure_plugin
       - count

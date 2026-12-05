@@ -384,6 +384,10 @@
     "apply_result": {
       "type": "object",
       "properties": {
+        "token": {
+          "type": "string",
+          "description": "Opaque Work board freshness token returned by the write."
+        },
         "outcomes": {
           "type": "array",
           "items": {

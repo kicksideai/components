@@ -47,7 +47,7 @@ function M.decode(raw: storage.RawEvent): (storage.FoldEvent?, error?)
     if type(body) ~= "table" then return nil, codec.corrupt("event " .. seq .. " (" .. t .. ") has a malformed body") end
     -- Work is the only writer of these event types (declared outputs of its
     -- binding); each body has the shape its planner built.
-    return { id = raw.id, trace_context = raw.trace_context, seq = seq, type = t, body = body :: types.EventBody }, nil
+    return { id = raw.id, subject = raw.subject, subject_version = codec.int(raw.subject_version), trace_context = raw.trace_context, seq = seq, type = t, body = body :: types.EventBody }, nil
 end
 
 -- fold(tx, dialect, board_id, events, to_seq, row_budget) folds one prefetched
@@ -77,6 +77,7 @@ function M.fold(tx: sql.Transaction, dialect: string, per: integer, board_id: st
     local held, load_err = item_repo.many(tx, board_id, ids, per)
     if load_err then return nil, load_err end
     for _, item in ipairs(held or {}) do batch.cache[item.item_id] = item end
+    local command_versions: { [string]: integer }?
     for _, event in ipairs(parsed) do
         if event and event.seq > applied then
             if event.trace_context or event.id then
@@ -98,7 +99,15 @@ function M.fold(tx: sql.Transaction, dialect: string, per: integer, board_id: st
                 err = meta_err
                 batch.rows = batch.rows + 1
             elseif event.type == EV.COMMAND_RECORDED then
-                if not event.body.receipt or not event.body.command_key then return nil, codec.corrupt("command receipt is incomplete") end
+                if not event.body.receipt or not event.body.command_key or not event.subject or not event.subject_version then
+                    return nil, codec.corrupt("command receipt is incomplete")
+                end
+                if not command_versions then
+                    local _, versions, version_err = receipt_repo.position(tx, board_id)
+                    if version_err or not versions then return nil, version_err end
+                    command_versions = versions
+                end
+                command_versions[event.subject] = event.subject_version
             elseif event.type == consts.EVENTS.BULK_PROGRESS then
                 batch.rows = batch.rows + 1
             elseif MOVE_EVENTS[event.type] and board then
@@ -176,6 +185,10 @@ function M.fold(tx: sql.Transaction, dialect: string, per: integer, board_id: st
         end
     end
     if not board then return result, nil end
+    if command_versions then
+        err = receipt_repo.versions(tx, board_id, command_versions)
+        if err then return nil, err end
+    end
     err = fold_batch.flush(tx, batch)
     if not err then err = fold_process.flush_checkpoints(tx, batch) end
     if not err and fold_rollup.filtered(board) then err = index_rows.changed(tx, board, applied, result.last_seq, per) end

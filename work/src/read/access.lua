@@ -14,6 +14,7 @@ local memberships = require("memberships")
 local domain = require("domain")
 
 local budget = require("budget")
+local threads = require("threads")
 local M = {}
 
 function M.describe(raw: unknown): (domain.BoardAccess?, error?)
@@ -103,7 +104,11 @@ end
 
 -- with_snapshot runs fn for an admitted caller inside one read transaction over
 -- the board. Context carries the selection's admission and live caller authority.
-function M.with_snapshot<T: domain.ReadStamp>(board_id: string, min_seq: integer?, fn: types.Snapshot<T>, context: types.ReadContext?, asked: domain.ReadBudget?, where: unknown?, required_access: integer?, prepare: types.SnapshotPreparation?): (T?, error?)
+function M.with_snapshot<T: domain.ReadStamp>(board_id: string, freshness: types.Freshness | integer?, fn: types.Snapshot<T>, context: types.ReadContext?, asked: domain.ReadBudget?, where: unknown?, required_access: integer?, prepare: types.SnapshotPreparation?): (T?, error?)
+    local min_seq: integer?
+    local token: string?
+    if type(freshness) == "table" then min_seq, token = freshness.min_seq, freshness.token
+    else min_seq = freshness end
     local allowance = context and context.allowance
     if not allowance then
         local started, allowance_err = budget.start(asked)
@@ -113,6 +118,10 @@ function M.with_snapshot<T: domain.ReadStamp>(board_id: string, min_seq: integer
     local aerr: error? = nil
     if required_access or not context or not context.admitted[board_id] then aerr = M.admit(board_id, required_access) end
     if aerr then return nil, aerr end
+    if token ~= nil then
+        local err = threads.cover(board_id, token, allowance.deadline.at)
+        if err then return nil, err end
+    end
     local deadline_err = not (context and context.partial) and budget.check(allowance)
     if deadline_err then return nil, deadline_err end
     local exhausted, partial = false, nil :: T?
@@ -144,7 +153,7 @@ function M.with_snapshot<T: domain.ReadStamp>(board_id: string, min_seq: integer
     if err or not admitted then return nil, err end
     if exhausted then return partial, nil end
     if prepare then
-        local err = prepare(admitted)
+        local err = prepare(admitted, allowance.deadline)
         if err then return nil, err end
     end
     return snapshot(board_id, min_seq, fn, allowance, context and context.partial, admitted)
