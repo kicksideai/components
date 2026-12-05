@@ -67,6 +67,5 @@ check the same board and attachment permissions as HTTP.
 The cross-plugin provider policies (`sprint_reference_providers`, `estimate_fields_providers`) stay declared when the other plugin is not installed, because the runtime rejects a missing provider group before the caller can handle its absence.
 Work Time returns sprint reference authorization errors from worklog writes and sprint reports.
 
-In the components workspace, `make setup` installs the test harness’s locked
-Hub dependencies. Run `make lockrefresh` to resolve new versions. A standalone
-`make setup` resolves its dependencies from Hub.
+Run `make setup` to install the locked Hub dependencies and `make lockrefresh`
+to resolve new versions. The harness loads sibling modules from source.

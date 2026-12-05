@@ -59,7 +59,6 @@ for (const policy of entries.filter(entry => entry.kind === 'security.policy')) 
   assert(policy.policy.resources.every(id => owned.has(id) || !id.startsWith('kickside.work.planning')), policy.id)
 }
 
-const profile = process.env.WORKSPACE_PROFILE ? ['--profile', process.env.WORKSPACE_PROFILE] : []
-const installed = JSON.parse(execFileSync(process.env.WIPPY || 'wippy', ['registry', 'list', ...profile, '--ns', 'kickside.work.planning*', '--json'], { cwd: resolve(root, 'test'), encoding: 'utf8' }))
+const installed = JSON.parse(execFileSync(process.env.WIPPY || 'wippy', ['registry', 'list', '--ns', 'kickside.work.planning*', '--json'], { cwd: resolve(root, 'test'), encoding: 'utf8' }))
 assert.deepEqual(installed.map(entry => entry.id).sort(), entries.map(entry => entry.id).sort(), 'installed source is current')
 console.log(`Module checks passed: ${entries.length} entries, board panel ${panel.meta.tag_name}`)

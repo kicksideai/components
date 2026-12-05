@@ -12,6 +12,13 @@ registry:
 workspace:
   replacements:
     kickside/work-kanban: ..
+    kickside/work-search: ../../work-search
+    kickside/work-time: ../../work-time
+    kickside/work-planning: ../../work-planning
+    kickside/work: ../../work
+    kickside/agent-onboarding: ../../agent-onboarding
+    kickside/sso: ../../sso
+    kickside/dashboard: ../../dashboard
 vars:
   pg_host: localhost
   pg_port: 5434
@@ -19,16 +26,6 @@ vars:
   pg_username: kickside
   pg_password: kickside
 profiles:
-  local-workspace:
-    workspace:
-      replacements:
-        kickside/work-search: ../../work-search
-        kickside/work-time: ../../work-time
-        kickside/work-planning: ../../work-planning
-        kickside/work: ../../work
-        kickside/agent-onboarding: ../../agent-onboarding
-        kickside/sso: ../../sso
-        kickside/dashboard: ../../dashboard
   postgres:
     override:
       app:db:kind: db.sql.postgres

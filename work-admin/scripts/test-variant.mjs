@@ -12,9 +12,6 @@ if (!['published', 'custom-scope'].includes(variant)) throw new Error('Expected 
 
 const readYaml = path => parse(readFileSync(path, 'utf8'))
 const config = readYaml(join(test, '.wippy.yaml'))
-const workspace = process.env.WORKSPACE_PROFILE
-if (workspace) Object.assign(config.workspace.replacements, config.profiles[workspace].workspace.replacements)
-delete config.profiles['local-workspace']
 const work = 'kickside/work'
 const hostPath = join('src', '_index.yaml')
 if (variant === 'published') {

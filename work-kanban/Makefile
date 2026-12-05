@@ -1,11 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 WIPPY ?= wippy
 MODULE := work-kanban
-SIBLING_INDEXES := ../work-search/src/_index.yaml ../work-time/src/_index.yaml ../work-planning/src/_index.yaml ../work/src/_index.yaml ../agent-onboarding/src/_index.yaml ../sso/src/_index.yaml ../dashboard/src/_index.yaml
-ifeq ($(words $(wildcard $(SIBLING_INDEXES))),$(words $(SIBLING_INDEXES)))
-WORKSPACE_PROFILE := local-workspace
-endif
-WORKSPACE_ARGS := $(if $(WORKSPACE_PROFILE),--profile $(WORKSPACE_PROFILE))
 VERSION ?= $(or $(shell cat version.txt 2>/dev/null),$(patsubst $(MODULE)-v%,%,$(shell git tag --merged HEAD --list "$(MODULE)-v*" --sort=-version:refname 2>/dev/null | head -n 1)),0.1.0)
 WIPPY_ARGS ?=
 WORK_KANBAN_PG_PORT ?= 5434
@@ -14,7 +9,7 @@ SHELL := bash
 
 .PHONY: setup ui-kit ui-setup ui-lock build typecheck ui-test test-ui test-browser lint test test-pg structure pack pack-public check verify
 setup: ui-setup
-	cd test && $(WIPPY) update $(WORKSPACE_ARGS)
+	cd test && $(WIPPY) update
 
 ui-kit:
 	cd ui/build-inputs && if [[ -f wippy.lock ]]; then $(WIPPY) install; else $(WIPPY) update; fi
@@ -44,27 +39,23 @@ test-browser:
 	npm --prefix ui test -- --dir ../test/browser --maxWorkers 1
 
 lint:
-	cd test && $(WIPPY) lint $(WORKSPACE_ARGS) --ns kickside.work.kanban --ns 'kickside.work.kanban.*' $(WIPPY_ARGS)
+	cd test && $(WIPPY) lint --ns kickside.work.kanban --ns 'kickside.work.kanban.*' $(WIPPY_ARGS)
 
 test:
-	cd test && WIPPY="$(WIPPY)" ./run.sh $(WORKSPACE_ARGS) $(WIPPY_ARGS)
+	cd test && WIPPY="$(WIPPY)" ./run.sh $(WIPPY_ARGS)
 
 test-pg:
 	$(MAKE) test WIPPY_ARGS="--profile postgres --set vars.pg_port=$(WORK_KANBAN_PG_PORT) $(WIPPY_ARGS)"
 
 structure:
-ifeq ($(words $(wildcard ../work/Makefile ../scripts/check_structure.py)),2)
 	$(MAKE) -C ../work structure STRUCTURE_MODULE=$(MODULE)
-else
-	$(MAKE) check
-endif
 
 check:
 	node scripts/check-module.mjs
 	node --test test/package.test.mjs
 
 pack: build
-	cd test && $(WIPPY) pack $(WORKSPACE_ARGS) --module kickside/work-kanban --embed kickside.work.kanban:ui_fs .wippy/work-kanban.wapp
+	cd test && $(WIPPY) pack --module kickside/work-kanban --embed kickside.work.kanban:ui_fs .wippy/work-kanban.wapp
 
 pack-public: build
 	mkdir -p .wippy/pack
@@ -73,7 +64,7 @@ pack-public: build
 verify: setup build typecheck ui-test lint test check pack structure
 
 lockrefresh:
-	cd test && "$(WIPPY)" update $(WORKSPACE_ARGS)
+	cd test && "$(WIPPY)" update
 
 dev: ui-setup
 	npm --prefix ui run dev
