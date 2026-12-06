@@ -4,6 +4,8 @@ local fixture = require("fixture")
 local steps = require("steps")
 local funcs = require("funcs")
 local json = require("json")
+local jobs = require("jobs")
+local time = require("time")
 local scoped = require("scoped")
 local stage_fixture = require("stage_fixture")
 
@@ -204,6 +206,36 @@ local function define()
         end)
     end)
     test.describe("stage timeout", function()
+        test.it("discards a pending stage timer when deleting its board", function()
+            local d = transition_process()
+            d.processes[1].states[1].run.timeout = "PT5S"
+            local h = fixture.board({ declaration = d })
+            local item = steps.create(h, "task")
+            local stage = steps.call(h, "list_stage_runs", { item = { id = item } }).stage_runs[1]
+            local due = assert(time.parse(time.RFC3339, stage.started_at :: string)):add(5 * time.SECOND)
+            local owner = { kind = "thread", id = h.id }
+            local timer_id = steps.board_job(owner, "kickside.work.jobs:process")
+            local timer = assert(jobs.get_job(timer_id))
+            test.eq(timer.status, "pending")
+            test.eq(timer.attempts, 0)
+
+            local deletion = steps.call(h, "delete", {})
+            local deletion_id = deletion.job_id :: string
+            steps.wait_for_job(deletion_id, function(job): boolean return job.status == "done" end)
+            steps.deleted(h.id, nil, deletion_id)
+            local now = time.now()
+            test.is_true(now:unix_nano() < due:unix_nano(), "board deletion completes before the stage deadline")
+
+            local remaining, err = jobs.get_job(timer_id)
+            if remaining then
+                steps.wait_for_slot(timer_id)
+                remaining, err = jobs.get_job(timer_id)
+            end
+            test.is_nil(err)
+            test.is_nil(remaining, remaining and "stage timer settled as " .. remaining.status or nil)
+            test.eq(#assert(jobs.list_job_runs({ h.id }, { job_id = timer_id })), 0)
+            test.eq(steps.count_rows("kickside_work_stage_run", h.id), 0)
+        end)
         test.it("fails a silent attempt and applies its failure route", function()
             local d = transition_process()
             d.policy = { stage_timeout = "P1D" }
@@ -430,7 +462,8 @@ local function define()
             d.processes[1].states[1].run.timeout = "PT2S"
             local h = fixture.board({ declaration = d })
             local id = steps.create(h, "task")
-            local slot = steps.board_job(h.id, "kickside.work.jobs:process")
+            local owner = { kind = "thread", id = h.id }
+            local slot = steps.board_job(owner, "kickside.work.jobs:process")
             report(h, id, 1, "passed")
             steps.wait_for_job(slot, function(job): boolean
                 return job.status == "done" or job.status == "dead" or job.status == "cancelled"
