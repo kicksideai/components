@@ -17,7 +17,7 @@ type Write = { thread_id: string, events: {domain.Event}, expect: {version: inte
 local M = {}
 
 local function real(): (domain.ThreadClient?, error?)
-    local definition, err = contract.get("kickside.core:threads")
+    local definition, err = contract.get("app:threads_fixture")
     if err or not definition then return nil, err end
     local client, open_err = definition:open("app:real_threads")
     return client :: domain.ThreadClient?, open_err
@@ -90,45 +90,43 @@ function M.append_events(input: domain.ThreadRequest): (unknown, error?)
     if injected then return nil, injected end
     local observed, observe_err = schema_guard.interleave(client, board_id)
     if not observed then return nil, observe_err end
-    local held = receipt.hold(client :: receipt.ProjectionControl, board_id, writes)
+    local held, retrying_receipt = receipt.hold(client :: receipt.ProjectionControl, board_id, writes)
     local out, append_err = observed:append_events(input)
-    if held and append_err then assert(not receipt.cover(client :: receipt.ProjectionControl, board_id, nil)) end
+    if append_err and (held or retrying_receipt) then
+        assert(not receipt.release(client :: receipt.ProjectionControl, board_id))
+    end
     if not append_err and out then
         if migration then authorization.arm_migration_failure(board_id) end
-        local top = 0
-        for _, result in ipairs((out :: {writes: {{thread_id: string, max_seq: integer}}}).writes) do
-            if result.thread_id == board_id then top = math.max(top, result.max_seq) end
+        local top, token = 0, nil :: string?
+        for _, result in ipairs((out :: {writes: {{thread_id: string, max_seq: integer, token: string?}}}).writes) do
+            if result.thread_id == board_id and result.max_seq > top then top, token = result.max_seq, result.token end
         end
-        if bulk_chunk then bulk.record_page_seq(board_id, top) end
+        if bulk_chunk and token then bulk.record_page_token(board_id, token) end
     end
     return out, append_err
 end
 
-local function catch_up(input: domain.ThreadRequest, position_only: boolean): (unknown, error?)
+function M.catch_up_projection(input: domain.ThreadRequest): (unknown, error?)
     local client, err = real()
-    if err or not client then return nil, err end
-    local receipt_err = receipt.cover(client :: receipt.ProjectionControl, input.thread_id :: string, input.target_seq)
-    if receipt_err then return nil, receipt_err end
-    local out, catch_err
-    if position_only then out, catch_err = client:catch_up_projection_position(input)
-    else out, catch_err = client:catch_up_projection(input) end
+    if not client then return nil, err end
+    local out, catch_err = client:catch_up_projection(input)
     if catch_err or not out then return out, catch_err end
-    if input.target_seq ~= nil then
-        local bulk_err = bulk.after_cover(input.thread_id :: string, input.target_seq :: integer)
-        if bulk_err then return nil, bulk_err end
-        return out, nil
-    end
+    if input.target_seq ~= nil then return out, nil end
     local wait_err = reindex.wait(input.thread_id :: string)
     if wait_err then return nil, wait_err end
     return out, nil
 end
 
-function M.catch_up_projection(input: domain.ThreadRequest): (unknown, error?)
-    return catch_up(input, false)
-end
-
-function M.catch_up_projection_position(input: domain.ThreadRequest): (unknown, error?)
-    return catch_up(input, true)
+function M.await_projection(input: domain.ThreadRequest): (unknown, error?)
+    local client, err = real()
+    if not client then return nil, err end
+    local board_id = input.thread_id :: string
+    local token = input.token :: string
+    local out, await_err = client:await_projection(input)
+    if await_err or not out or not out.covered then return out, await_err end
+    local bulk_err = bulk.after_cover(board_id, token)
+    if bulk_err then return nil, bulk_err end
+    return out, nil
 end
 
 return M

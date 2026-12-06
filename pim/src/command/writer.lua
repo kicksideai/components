@@ -162,24 +162,22 @@ function M.system(catalog_id: string, events: { types.Event }, expect: types.Thr
     end
     local client, open_err = threads.open()
     if open_err or not client then return nil, open_err end
-    local seq, err = threads.append(client, catalog_id, events, expect)
+    local seq, err, token = threads.append(client, catalog_id, events, expect)
     if err then return nil, failure.coded(err, "append_failed") end
     if not deadline or not seq then return seq, nil end
-    local caught, catch_err = threads.catch_up(client, catalog_id, consts.PROJECTION_KIND, deadline, seq)
-    if catch_err then return nil, failure.coded(catch_err, "projection_behind") end
-    if not caught or not caught.done then
-        return nil, failure.projection_behind("the projection did not reach the system event")
-    end
+    if not token then return nil, failure.corrupt("check append returned no write token") end
+    local cover_err = threads.cover(client, catalog_id, token, deadline)
+    if cover_err then return nil, cover_err end
     return seq, nil
 end
 
 -- Only the registration winner can append the prepared first schema.
-function M.commit_initial_schema(client: types.ThreadsClient, catalog_id: string, plan: types.Plan, deadline: types.Deadline?): error?
+function M.commit_initial_schema(client: types.ThreadsClient, catalog_id: string, plan: types.Plan, deadline: types.Deadline?): (string?, error?)
     local access_err = M.require_access(catalog_id, component.ACCESS.ADMIN)
-    if access_err then return access_err end
+    if access_err then return nil, access_err end
     local operating, err = defaults.read()
-    if err or not operating then return err end
-    local _, commit_err = pipeline.run({
+    if err or not operating then return nil, err end
+    local result, commit_err = pipeline.run({
         client = client, actor = M.actor_id(), deadline_ms = operating.command_deadline_ms, deadline = deadline,
         thread = { id = catalog_id, kind = consts.PROJECTION_KIND, source = consts.EXTERNAL_SOURCE },
         build = function(head: integer): (command_types.Attempt?, error?)
@@ -187,7 +185,7 @@ function M.commit_initial_schema(client: types.ThreadsClient, catalog_id: string
             return { result = plan.result :: types.JsonObject, events = plan.events, expect = { head = 0 }, as_of = 0, catalog_seq = 0 }, nil
         end,
     })
-    return commit_err
+    return result and (result.token :: string?), commit_err
 end
 
 return M

@@ -14,7 +14,7 @@ local M = {}
 
 local with_snapshot = access.with_snapshot
 
--- history(catalog_id, { product?, before?, limit?, min_seq? }) pages the change
+-- history(catalog_id, { product?, before?, limit?, token? }) pages the change
 -- history newest first (spec 5.6). `before` is the `next` cursor of the previous
 -- page; history outlives event retention because it reads the change rows.
 function M.history(catalog_id: string, request: types.HistoryRequest?): (types.HistoryResult?, error?)
@@ -77,7 +77,7 @@ function M.history(catalog_id: string, request: types.HistoryRequest?): (types.H
                 source = r.source, origin = r.origin, at = r.at }
         end
         return { entries = entries, next = page.next_cursor }, nil
-    end, q.min_seq)
+    end, q.token)
 end
 
 -- proposals(catalog_id, { status?, limit? }) lists proposals for review.

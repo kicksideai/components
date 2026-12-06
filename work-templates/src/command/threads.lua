@@ -89,10 +89,19 @@ local function run(input: types.ThreadRequest): (unknown, error?)
         end
     end
     if append_err or not appended then return nil, append_err end
-    local receipt = appended :: { max_seq: integer, duplicates: integer }
-    local caught, catch_err = catch_up(threads, id, receipt.max_seq, deadline)
-    if catch_err then return nil, catch_err end
-    if event ~= PUBLISHED then return caught, nil end
+    local receipt = appended :: { max_seq: integer, duplicates: integer, token: string? }
+    if receipt.token then
+        local result, err = threads:await_projection({ thread_id = id, kind = CATALOG, token = receipt.token, deadline = deadline })
+        if err then return nil, err end
+        if not result or not result.covered then
+            return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "Templates catalog projection is pending",
+                details = { code = "template_projection_pending" } })
+        end
+    else
+        local _, cover_err = catch_up(threads, id, receipt.max_seq, deadline)
+        if cover_err then return nil, cover_err end
+    end
+    if event ~= PUBLISHED then return true, nil end
     if input.external_id and receipt.duplicates > 0 then
         local previous, replay_err = published_record(threads, id, input.external_id)
         if previous or replay_err then return previous, replay_err end

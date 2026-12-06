@@ -111,9 +111,9 @@ let active = true
 onScopeDispose(() => { active = false })
 
 let live: ReturnType<typeof createCoordinator> | undefined
-function invalidate(seq?: number, revalidate = false) {
+function invalidate(seq?: number, revalidate = false, token?: string) {
   const notify = props.invalidate ?? live?.invalidate
-  notify?.(seq, revalidate)
+  notify?.(seq, revalidate, token)
 }
 defineExpose({ refresh: pages.refresh, boardSummary })
 watch(() => props.board.board_id, (id, _, onCleanup) => {
@@ -266,7 +266,7 @@ async function write(request: WorkCommand) {
     if (!active || props.board.board_id !== board) return
     uncertain.value = undefined
     editor.value = undefined
-    invalidate(result.seq ?? result.as_of)
+    invalidate(result.seq ?? result.as_of, false, result.token)
     return result
   } catch (failure) {
     if (!active || props.board.board_id !== board) return

@@ -57,7 +57,7 @@ function M.propose(catalog_id: string, request: types.ProposeRequest): (types.Pr
         end, nil, request.source)
     if err or not out then return nil, err end
     local recorded = out :: types.ProposeResult
-    return { proposal_id = recorded.proposal_id, status = recorded.status }, nil
+    return { proposal_id = recorded.proposal_id, status = recorded.status, token = recorded.token }, nil
 end
 
 local function get_proposal(db: persist_types.Executor, catalog_id: string, id: string, days: integer):
@@ -183,7 +183,9 @@ function M.decide(catalog_id: string, request: types.DecideRequest): (types.Deci
             return proposal, perr
         end)
         if read_err or not recorded then return nil, read_err end
-        return proposals.decision(recorded), nil
+        local result = proposals.decision(recorded)
+        result.token = out.token
+        return result, nil
     end
     local recorded = out :: types.DecideResult
     return { proposal_id = id, status = recorded.status, result = recorded.result }, nil

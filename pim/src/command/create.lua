@@ -109,9 +109,9 @@ function M.create(input: types.CreateRequest): (types.CreateResult?, error?)
     local _, terr=threads.ensure(client,{component_id=catalog_id,impl_id=consts.CATALOG_IMPL,thread_class=consts.THREAD_CLASS})
     if terr then return nil,terr end
 
-    local commit_err = writer.commit_initial_schema(client, catalog_id, plan)
+    local token, commit_err = writer.commit_initial_schema(client, catalog_id, plan)
     if commit_err then return nil, failure.coded(commit_err, "catalog_initialize_failed") end
-    return { catalog_id = catalog_id, title = title, generation = 1, replayed = false }, nil
+    return { catalog_id = catalog_id, title = title, generation = 1, replayed = false, token = token }, nil
 end
 
 return M

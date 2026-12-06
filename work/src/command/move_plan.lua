@@ -161,7 +161,7 @@ end
 function M.prepare(plan: domain.MovePlan, operation_id: string?): ({ domain.Write }?, error?)
     local deadline, deadline_err = limits.deadline("command_deadline_ms")
     if deadline_err or not deadline then return nil, deadline_err end
-    local covered, cerr = receipts.covered(plan.to_board, deadline)
+    local covered, cerr = receipts.position(plan.to_board, deadline)
     if cerr or not covered then return nil, cerr end
     local ops: { domain.Op } = {}
     for _, item in ipairs(plan.items) do
@@ -189,7 +189,7 @@ function M.plan(request: domain.MoveRequest): (domain.MovePlan?, error?)
     if request.board_id == request.to_board then return nil, errors.new({ kind = errors.INVALID, message = "move requires different boards", details = { code = "move_same_board" } }) end
     local deadline, deadline_err = limits.deadline("command_deadline_ms")
     if deadline_err or not deadline then return nil, deadline_err end
-    local covered, cerr = receipts.covered(request.board_id, deadline)
+    local covered, cerr = receipts.position(request.board_id, deadline)
     if cerr or not covered then return nil, cerr end
     local pair, read_err = database.with_db(function(db): ({ source: domain.Board, target: domain.Board }?, error?)
         local source, serr = board_repo.get(db, request.board_id)

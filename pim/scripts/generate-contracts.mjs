@@ -105,7 +105,7 @@ const blocks = {
     method: 'query',
     titles: { where: 'Filter', text: 'Text', family: 'Family', status: 'Status', ready: 'Readiness', sort: 'Sort',
       count: 'Count matches', limit: 'Page size', after: 'After', published: 'Published on channel', scopes: 'Plugin scopes',
-      min_seq: 'Read after sequence', columns: 'Columns' },
+      token: 'Write token', columns: 'Columns' },
   },
   apply: {
     method: 'apply',
@@ -155,7 +155,11 @@ ${Object.keys(limits).map(name => `    ${name} = ${limit(name)},`).join('\n')}
 }`)
 
 const proposed = contracts.propose.input.properties
-const proposalResult = contracts.propose.output
+const eventResult = (schema) => {
+  const result = structuredClone(schema)
+  delete result.properties.token
+  return result
+}
 const proposalItems = structuredClone(proposed.items)
 delete proposalItems.items.properties.expect_version
 proposalItems.description = 'Value or status edits stored with the captured product ids.'
@@ -179,7 +183,7 @@ const submitted = {
     receipt: {
       type: 'object', additionalProperties: false, required: ['marker', 'request_hash', 'result', 'event_count', 'noop'],
       properties: {
-        marker: { type: 'string' }, request_hash: { type: 'string' }, result: proposalResult,
+        marker: { type: 'string' }, request_hash: { type: 'string' }, result: eventResult(contracts.propose.output),
         event_count: { type: 'integer', const: 1 }, noop: { type: 'boolean', const: false },
       },
     },
@@ -191,7 +195,7 @@ const decided = {
     ...proposalFields,
     decision: contracts.decide.input.properties.decision,
     status: { type: 'string', enum: [...contracts.decide.output.properties.status.enum].sort() },
-    result: contracts.apply.output,
+    result: eventResult(contracts.apply.output),
   },
 }
 await outputBlock('src/events/_index.yaml', '  #', 'proposal events', `  - name: proposal.submitted

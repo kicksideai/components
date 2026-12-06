@@ -29,8 +29,8 @@ modules:
       version: 0.3.13
       hash: a13d0a4d5f949d6d75aeaaf2fa9d14b25fb95acdaca31d03df56ff193ed4ac57
     - name: kickside/core
-      version: 0.3.58
-      hash: 89dec314f29f1a77eb1b0a95965e27f83d33596385e8a6951294a9c7d87236aa
+      version: 0.3.60
+      hash: 47c10f589992d8249e61378ef147d0159af3baa3726b35c89cb18514153b040e
     - name: kickside/doc2md
       version: 0.8.24
       hash: 7cc8af30e6cdbba2f40a77ac2115891311bb91c4227b4c0892dc0be03b29ab72

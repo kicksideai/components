@@ -15,7 +15,7 @@ import type { BoardOption, BoardSchema } from '../work/types'
 import { createFields, initialIssueType, issueTypes, needsParent, parentQuery } from './model'
 
 const props = defineProps<{ board: BoardOption; schema: BoardSchema; work: IssueWork }>()
-const emit = defineEmits<{ created: [id: string, sequence?: number]; denied: [problem: unknown] }>()
+const emit = defineEmits<{ created: [id: string, sequence?: number, token?: string]; denied: [problem: unknown] }>()
 const id = useId()
 const open = defineModel<boolean>('visible', { required: true })
 const busy = ref(false)
@@ -96,7 +96,7 @@ async function create() {
     open.value = false
     draft.value = {}
     chooseType(initialIssueType(schema.value)?.id)
-    if (item) emit('created', item, result.seq ?? result.as_of)
+    if (item) emit('created', item, result.seq ?? result.as_of, result.token)
   } catch (problem) {
     if (board !== props.board.board_id) return
     error.value = problem

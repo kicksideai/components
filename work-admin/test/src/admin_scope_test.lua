@@ -11,6 +11,9 @@ local function cases()
         test.it("binds helper endpoints, function calls and discovery to the host-selected group", function()
             local owner, member, outsider = session.admin(), session.member(), session.outsider()
             local expected = assert(registry.get("app:admin_scope_expectation")).data.members_have_access
+            local access = assert(registry.get("kickside.work.admin.security:module_access"))
+            test.eq(#access.data.groups, 1)
+            test.eq(access.data.groups[1], expected and "kickside.security.groups:members" or "app.security:work_admin")
             local created = owner.post("/work/boards", {
                 title = "Host-scoped board", declaration = fixture.declaration(), idempotency_key = uuid.v4(),
             })

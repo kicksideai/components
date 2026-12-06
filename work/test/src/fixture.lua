@@ -173,11 +173,24 @@ local function create(actor: security.Actor, policy: string?, declaration: unkno
     return created :: { [string]: unknown }
 end
 
+function M.bind_threads()
+    local entry = assert(registry.get("kickside.core:threads_binding"))
+    local methods = entry.data.contracts[1].methods
+    if methods.append_events == "app:fixture_append_events" then return end
+    for _, method in ipairs({ "append_events", "retire_subjects", "catch_up_projection", "await_projection" }) do
+        methods[method] = "app:fixture_" .. method
+    end
+    local changes = assert(registry.snapshot()):changes()
+    changes:update(entry)
+    assert(changes:apply())
+end
+
 -- board(opts?) creates a board through the contract's create method as a fresh work administrator,
 -- or as opts.actor; returns a handle whose call(op, request) runs as that actor. A bare board's first
 -- generation declares only its key prefix. A board of a given actor routes apply_schema through a
 -- work administrator it grants full board access.
 function M.board(opts: { bare: boolean?, declaration: unknown?, actor: security.Actor?, policy: string?, tools: boolean? }?): Handle
+    M.bind_threads()
     local tools = opts and opts.tools and "app.security:work_tools" or nil
     local actor = opts and opts.actor or actors.user(true, tools)
     local prefix = M.fresh_prefix()
@@ -198,7 +211,6 @@ function M.board(opts: { bare: boolean?, declaration: unknown?, actor: security.
     end
     return h
 end
-
 -- workflow_board creates a board with the workflow declaration under a fresh prefix.
 function M.workflow_board(): Handle
     return M.board({ declaration = M.workflow(M.fresh_prefix()) })

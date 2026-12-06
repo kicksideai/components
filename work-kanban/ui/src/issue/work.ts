@@ -5,11 +5,12 @@ import type { Detail, ItemPage, Operation, WriteResult } from './types'
 
 export type IssueWork = Pick<WorkClient, 'boardRead'>
 
-export function readIssue(work: IssueWork, board: string, id: string, transitions = false, minSeq?: number) {
+export function readIssue(work: IssueWork, board: string, id: string, transitions = false, minSeq?: number, token?: string) {
   return work.boardRead<Detail>(board, 'get', {
     item: { id },
     ...(transitions ? { include: ['transitions'] } : {}),
     ...(minSeq === undefined ? {} : { min_seq: minSeq }),
+    ...(token ? { token } : {}),
   })
 }
 

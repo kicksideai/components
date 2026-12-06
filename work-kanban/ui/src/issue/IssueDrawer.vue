@@ -32,7 +32,7 @@ const props = defineProps<{
   initialIssue?: (board: string, issue: string, writable: boolean, minSeq?: number) => ReturnType<typeof readIssue> | undefined;
 }>()
 const emit = defineEmits<{
-  close: []; open: [id: string, board?: string]; copy: []; changed: [sequence?: number]; denied: [problem: unknown]; moveFinished: [];
+  close: []; open: [id: string, board?: string]; copy: []; changed: [sequence?: number, revalidate?: boolean, token?: string]; denied: [problem: unknown]; moveFinished: [];
   fullPage: [value: boolean];
 }>()
 const selected = shallowRef<Detail>()
@@ -138,7 +138,7 @@ async function loadParent(parentId?: string) {
   }
 }
 
-async function load(minSeq?: number, first = false) {
+async function load(minSeq?: number, first = false, token?: string) {
   const issue = props.issue
   if (!issue) return
   const current = begin()
@@ -148,7 +148,7 @@ async function load(minSeq?: number, first = false) {
     const board = props.board.board_id
     const writable = props.board.access.write
     const initial = first ? props.initialIssue?.(board, issue, writable, minSeq) : undefined
-    const detail = await (initial ?? readIssue(props.work, board, issue, writable, minSeq))
+    const detail = await (initial ?? readIssue(props.work, board, issue, writable, minSeq, token))
     if (!current()) return
     selected.value = detail
     if (!detail.access.write && !uncertain.value) {
@@ -315,9 +315,9 @@ async function submit(ops: Operation[], onSuccess?: () => void, retry = false): 
     const seq = result.seq ?? result.as_of
     if (props.issue === target) {
       action.success?.()
-      await load(seq)
+      await load(seq, false, result.token)
     }
-    emit('changed', seq)
+    emit('changed', seq, false, result.token)
     return true
   } catch (error) {
     problem = error

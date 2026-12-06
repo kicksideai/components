@@ -26,7 +26,7 @@ local function list_links(request: domain.LinksRequest, context: types.ReadConte
         if verr then return nil, verr end
         if not visible then return nil, errors.new({ kind = errors.NOT_FOUND, message = "item not found", details = { code = "item_not_found" } }) end
     end
-    local out, err = access.with_snapshot(request.board_id, request.min_seq, function(tx: storage_types.Executor, board: domain.Board, _dialect: string): (domain.LinksResult?, error?)
+    local out, err = access.with_snapshot(request.board_id, request, function(tx: storage_types.Executor, board: domain.Board, _dialect: string): (domain.LinksResult?, error?)
         local item: domain.Item? = nil
         if request.item then
             local found, ferr = item_view.find(tx, board, request.item)
@@ -119,7 +119,7 @@ local function list_comments(request: domain.CommentsRequest, context: types.Rea
         end
         after = { created_at = cursor.created_at, comment_id = cursor.comment_id }
     end
-    return access.with_snapshot(request.board_id, request.min_seq, function(tx: storage_types.Executor, board: domain.Board, _dialect: string): (domain.CommentsResult?, error?)
+    return access.with_snapshot(request.board_id, request, function(tx: storage_types.Executor, board: domain.Board, _dialect: string): (domain.CommentsResult?, error?)
         local item, ierr = item_view.find(tx, board, request.item)
         if ierr then return nil, ierr end
         if not item then return nil, errors.new({ kind = errors.NOT_FOUND, message = "item not found", details = { code = "item_not_found" } }) end

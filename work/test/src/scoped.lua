@@ -67,6 +67,7 @@ end
 -- board creates a board through the contract as the session and returns a handle whose calls run as the session.
 -- The first schema is the given declaration, the reference declaration when omitted.
 function M.board(session: Session, declaration: Json?, pack: string?): fixture.Handle
+    fixture.bind_threads()
     local prefix = fixture.fresh_prefix()
     local first = declaration or fixture.declaration(prefix)
     if declaration then prefix = declaration.key_prefix :: string end

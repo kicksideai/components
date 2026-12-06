@@ -56,9 +56,9 @@ function M.authentication_required(message: string?): error
     return errors.new({ kind = errors.PERMISSION_DENIED, message = message or "authentication required", details = { code = "authentication_required" } })
 end
 
-function M.projection_behind(message: string, applied_seq: integer?): error
+function M.projection_behind(message: string): error
     return errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = message,
-        details = { code = "projection_behind", applied_seq = applied_seq } })
+        details = { code = "projection_behind" } })
 end
 
 return M

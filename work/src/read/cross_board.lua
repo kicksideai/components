@@ -283,6 +283,7 @@ end
 
 function M.query(request: domain.QueryRequest, columns: { string }?): (domain.QueryResult?, error?)
     if request.boards ~= nil then
+        if request.token ~= nil then return nil, invalid("token requires one board") end
         if request.require_complete then return nil, invalid("require_complete needs a single board_id") end
         return run(request, columns)
     end
