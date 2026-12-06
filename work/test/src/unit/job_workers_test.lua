@@ -16,22 +16,31 @@ return { run = test.run_cases(function()
             test.eq(result.record.status, "completed")
         end)
 
-        test.it("registers each board-slot worker with its own method on the shared source", function()
-            local slot_methods = { migrate = true, rebalance = true, recompute = true, reindex = true, plugins = true }
+        test.it("registers board-slot and process workers with their own methods on shared sources", function()
+            local shared_methods = {
+                migrate = "board_slot",
+                rebalance = "board_slot",
+                recompute = "board_slot",
+                reindex = "board_slot",
+                plugins = "board_slot",
+                process = "process",
+                advance = "process",
+            }
             local workers = assert(registry.find({ [".ns"] = "kickside.work.jobs", ["meta.type"] = "kickside.core.jobs.worker" }))
-            local slot_source
+            local sources = {}
             for _, worker in ipairs(workers) do
                 local name = worker.id:match(":(.+)$")
-                if slot_methods[name] then
+                local source_group = shared_methods[name]
+                if source_group then
                     test.eq(worker.data.method, name, worker.id)
-                    slot_source = slot_source or assert(worker.data.source)
-                    test.eq(worker.data.source, slot_source, worker.id)
-                    slot_methods[name] = nil
+                    sources[source_group] = sources[source_group] or assert(worker.data.source)
+                    test.eq(worker.data.source, sources[source_group], worker.id)
+                    shared_methods[name] = nil
                 else
                     test.eq(worker.data.method, "run", worker.id)
                 end
             end
-            test.is_nil(next(slot_methods))
+            test.is_nil(next(shared_methods))
         end)
     end)
 end) }
