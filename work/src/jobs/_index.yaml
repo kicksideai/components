@@ -198,32 +198,8 @@ entries:
   meta:
     private: true
     type: kickside.core.jobs.worker
-  source: |
-    return { run = require("process_worker").process }
-  method: run
-  imports: &process_worker_imports
-    process_worker: kickside.work.jobs:process_worker
-  security:
-    policies:
-    - kickside.work.security:database_config
-    - kickside.work.security:process_defer
-- name: advance
-  kind: function.lua
-  meta:
-    private: true
-    type: kickside.core.jobs.worker
-  source: |
-    return { run = require("process_worker").advance }
-  method: run
-  imports: *process_worker_imports
-  security:
-    policies:
-    - kickside.work.security:database_config
-    - kickside.work.security:advance_defer
-- name: process_worker
-  kind: library.lua
-  meta: {private: true}
   source: file://process.lua
+  method: process
   modules: [time]
   imports: &process_imports
     job_types: kickside.core.jobs:types
@@ -247,6 +223,23 @@ entries:
     deadline: kickside.work.command:deadline
     clock: kickside.work.domain:clock
     types: kickside.work.jobs:types
+  security:
+    policies:
+    - kickside.work.security:database_config
+    - kickside.work.security:process_defer
+- name: advance
+  kind: function.lua
+  meta:
+    private: true
+    type: kickside.core.jobs.worker
+  source: file://process.lua
+  method: advance
+  modules: [time]
+  imports: *process_imports
+  security:
+    policies:
+    - kickside.work.security:database_config
+    - kickside.work.security:advance_defer
 - name: process_batch
   kind: function.lua
   meta:
