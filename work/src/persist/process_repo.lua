@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local canonical_json = require("canonical_json")
+local json = require("json")
 local sql = require("sql")
 local storage = require("storage")
 local types = require("types")
@@ -46,7 +47,7 @@ function M.report_run(tx: storage.Executor, board_id: string, item_id: string, b
     trace: types.TraceContext?): (boolean, error?)
     local outputs: unknown = sql.NULL
     if body.outputs ~= nil then
-        local encoded, err = canonical_json.encode(canonical_json.object(body.outputs))
+        local encoded, err = json.encode(canonical_json.object(body.outputs))
         if err then return false, err end
         outputs = encoded
     end

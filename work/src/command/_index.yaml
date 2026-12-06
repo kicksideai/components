@@ -311,6 +311,7 @@ entries:
 - name: process_report
   kind: library.lua
   source: file://process_report.lua
+  modules: [json]
   imports:
     plan_rules: kickside.work.domain:plans
     canonical_json: kickside.contract:canonical_json

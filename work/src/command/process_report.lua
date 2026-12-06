@@ -2,6 +2,7 @@
 local plan_rules = require("plan_rules")
 local consts = require("consts")
 local canonical_json = require("canonical_json")
+local json = require("json")
 local process_repo = require("process_repo")
 local flow = require("flow")
 local process = require("process")
@@ -26,7 +27,7 @@ end
 
 local function validate_outputs(outputs: domain.JsonObject?): error?
     if outputs == nil then return nil end
-    local encoded, err = canonical_json.encode(canonical_json.object(outputs))
+    local encoded, err = json.encode(canonical_json.object(outputs))
     if err then return err end
     if encoded and #encoded > consts.LIMITS.stage_outputs then
         return errors.new({ kind = errors.INVALID, message = "stage outputs exceed 64 KiB",

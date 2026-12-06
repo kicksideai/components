@@ -86,7 +86,7 @@ entries:
 - name: process_repo
   kind: library.lua
   source: file://process_repo.lua
-  modules: [sql]
+  modules: [json, sql]
   imports:
     canonical_json: kickside.contract:canonical_json
     storage: kickside.work.persist:types
