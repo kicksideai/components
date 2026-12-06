@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
-local codec = require("codec")
+local canonical_json = require("canonical_json")
+local json = require("json")
 local sql = require("sql")
 local storage = require("storage")
 local types = require("types")
@@ -44,12 +45,18 @@ end
 
 function M.report_run(tx: storage.Executor, board_id: string, item_id: string, body: types.EventBody, progress: unknown,
     trace: types.TraceContext?): (boolean, error?)
+    local outputs: unknown = sql.NULL
+    if body.outputs ~= nil then
+        local encoded, err = json.encode(canonical_json.object(body.outputs))
+        if err then return false, err end
+        outputs = encoded
+    end
     local _, err = tx:execute([[INSERT INTO kickside_work_stage_run (board_id,item_id,visit,attempt,state,started,finished,outcome,outputs,progress,flow_run)
         VALUES ($1,$2,$3,$4,$5,$6,$6,$7,$8,$9,$10)
         ON CONFLICT (board_id,item_id,visit,attempt) DO UPDATE SET finished=excluded.finished,outcome=excluded.outcome,
             outputs=excluded.outputs,progress=COALESCE(excluded.progress,kickside_work_stage_run.progress),flow_run=excluded.flow_run]],
         { board_id, item_id, body.visit, body.attempt, body.state, body.at, body.outcome,
-            codec.encode(body.outputs), progress, trace and trace.run_id or sql.NULL })
+            outputs, progress, trace and trace.run_id or sql.NULL })
     return err == nil, err
 end
 

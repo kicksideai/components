@@ -311,6 +311,7 @@ entries:
 - name: process_report
   kind: library.lua
   source: file://process_report.lua
+  modules: [json]
   imports:
     plan_rules: kickside.work.domain:plans
     canonical_json: kickside.contract:canonical_json
@@ -318,7 +319,6 @@ entries:
     flow: kickside.work.domain:flow
     process_repo: kickside.work.persist:process_repo
     consts: kickside.work.domain:consts
-    values: kickside.work.domain:values
     prepare_context: kickside.work.command:prepare_context
     process_context: kickside.work.command:process_context
     types: kickside.work.command:types

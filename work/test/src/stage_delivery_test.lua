@@ -303,8 +303,75 @@ local function define()
                 local expected=status=="completed" and "done" or status=="cancelled" and "canceled" or "failed"
                 test.eq(assert(h.call("get",{item={id=e.item}})).item.state,expected)
                 test.eq(reports(h,e.item),1)
+                local run = steps.call(h, "list_stage_runs", { item = { id = e.item } }).stage_runs[1]
+                test.is_nil(run.outputs)
             end)
         end
+        test.it("stores the completed Flow output map and acknowledges redelivery after commit", function()
+            local h, entry, ref = setup()
+            local input = envelope(entry, ref, "completed")
+            input.outputs = json.decode('{"result":{"object":{},"list":[],"nested":[0,false,{"value":"answer"}]}}')
+            local ack, err = actor(h, { op = "complete", envelope = input })
+            assert(ack, steps.detail(err))
+            test.is_true(ack.acknowledged)
+            local item = { id = entry.item }
+            local runs = steps.call(h, "list_stage_runs", { item = item }).stage_runs
+            test.eq(#runs, 1)
+            test.eq(runs[1].outcome, "passed")
+            test.eq(runs[1].flow_run, input.run_id)
+            test.eq(json.encode(runs[1].outputs.result.object), "{}")
+            test.eq(json.encode(runs[1].outputs.result.list), "[]")
+            test.eq(json.encode(runs[1].outputs.result.nested), '[0,false,{"value":"answer"}]')
+            test.eq(steps.get(h, entry.item).item.state, "done")
+            local count = #steps.events(h)
+            test.is_true(assert(actor(h, { op = "complete", envelope = input })).acknowledged)
+            test.eq(#steps.events(h), count)
+        end)
+        test.it("accepts the stage output limit and applies the configured retry policy above it", function()
+            for _, case in ipairs({
+                { oversized = false, backoff = "PT1H" },
+                { oversized = true, backoff = "PT1H" },
+                { oversized = true },
+            }) do
+                local oversized = case.oversized
+                local h, entry, ref = setup({ backoff = case.backoff })
+                local input = envelope(entry, ref, "completed")
+                input.outputs = { result = string.rep("x", 65536 - #'{"result":""}' + (oversized and 1 or 0)) }
+                local ack, err = actor(h, { op = "complete", envelope = input })
+                assert(ack, steps.detail(err))
+                test.is_true(ack.acknowledged)
+                local runs = steps.call(h, "list_stage_runs", { item = { id = entry.item } }).stage_runs
+                test.eq(#runs, 1)
+                test.eq(runs[1].flow_run, input.run_id)
+                test.eq(runs[1].outcome, oversized and "failed" or "passed")
+                test.eq(runs[1].outputs.error, oversized and "stage_outputs_limit" or nil)
+                test.eq(runs[1].outputs.result, not oversized and input.outputs.result or nil)
+                local state = steps.get(h, entry.item).item.state
+                if oversized and case.backoff then
+                    local finished = assert(time.parse(time.RFC3339, runs[1].finished_at))
+                    test.eq(runs[1].retry_at, finished:utc():add(time.HOUR):format("2006-01-02T15:04:05.000000000Z"))
+                    test.eq(state, "build")
+                else
+                    test.is_nil(runs[1].retry_at)
+                    test.eq(state, oversized and "failed" or "done")
+                end
+                local count = #steps.events(h)
+                test.is_true(assert(actor(h, { op = "complete", envelope = input })).acknowledged)
+                test.eq(#steps.events(h), count)
+            end
+        end)
+        test.it("rejects malformed Flow outputs before settling the attempt", function()
+            local h, entry, ref = setup()
+            local input = envelope(entry, ref, "completed")
+            for _, invalid in ipairs({ '{}', '[]', '[1]', '"result"' }) do
+                input.outputs = json.decode(invalid)
+                local ack, err = actor(h, { op = "complete", envelope = input })
+                test.is_nil(ack)
+                test.not_nil(err)
+                test.eq(err:kind(), errors.INVALID)
+            end
+            test.eq(reports(h, entry.item), 0)
+        end)
         test.it("recovers a crash before report and acknowledges duplicates without another append",function()
             local h,e,ref=setup()
             test.eq(reports(h,e.item),0)
@@ -587,6 +654,14 @@ local function define()
             steps.wait_for("real run completion",function() return reports(h,e.item)==1 end)
             test.eq(rows.scalar("SELECT COUNT(*) AS n FROM workflow_runs WHERE workflow_id=$1",{ref.id}),1)
             test.eq(assert(h.call("get",{item={id=e.item}})).item.state,"done")
+            local runs = steps.call(h, "list_stage_runs", { item = { id = e.item } }).stage_runs
+            test.eq(#runs, 1)
+            test.eq(runs[1].outcome, "passed")
+            test.eq(runs[1].flow_run, one.dest_ref.run_id)
+            test.eq(runs[1].outputs.result.answer, 42)
+            test.eq(json.encode(runs[1].outputs.result.object), "{}")
+            test.eq(json.encode(runs[1].outputs.result.list), "[]")
+            test.eq(json.encode(runs[1].outputs.result.values), "[1,null,3]")
         end)
         test.it("routes a real launcher-driven crash immediately without waiting for the stage timeout",function()
             local h, entry = setup({ real = true, crash = true })

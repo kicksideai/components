@@ -194,7 +194,7 @@ entries:
 
 - name: dep.kickside.workflows
   kind: ns.dependency
-  version: '*'
+  version: '>=0.2.29'
   component: kickside/workflows
 - name: dep.kickside.sync
   kind: ns.dependency
