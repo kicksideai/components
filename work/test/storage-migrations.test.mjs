@@ -43,17 +43,20 @@ function statements(name, direction, engine, present) {
   return migrationStatements(`migrations/${name}.lua`, direction, engine, present)
 }
 
-test('Work targets the initial schema and the forward command-version migration', async () => {
+test('Work retains the released migration IDs and binds every migration to the target database', async () => {
   const [work, migrations] = await parseYamlDocuments(await Promise.all([
     readFile(resolve(root, 'src/_index.yaml'), 'utf8'),
     readFile(resolve(root, 'src/migrations/_index.yaml'), 'utf8'),
   ]))
-  assert.deepEqual(migrations.entries.map(entry => entry.name), ['01_work', '02_command_versions'])
+  const ids = migrations.entries.filter(entry => entry.meta?.type === 'migration')
+    .map(entry => migrations.namespace + ':' + entry.name)
+  for (const released of ['kickside.work.migrations:01_work', 'kickside.work.migrations:02_command_versions']) {
+    assert.ok(ids.includes(released), `Missing released migration ${released}`)
+  }
   const db = work.entries.find(entry => entry.name === 'target_db')
-  assert.deepEqual(db.targets.filter(target => target.entry.startsWith(migrations.namespace + ':')), [
-    { entry: migrations.namespace + ':01_work', path: '.meta.target_db' },
-    { entry: migrations.namespace + ':02_command_versions', path: '.meta.target_db' },
-  ])
+  const targets = db.targets.filter(target => target.entry.startsWith(migrations.namespace + ':'))
+  for (const target of targets) assert.equal(target.path, '.meta.target_db', target.entry)
+  assert.deepEqual(targets.map(target => target.entry).sort(), ids.sort())
 })
 
 test('Work creates and drops the final schema with an empty retention position', async () => {

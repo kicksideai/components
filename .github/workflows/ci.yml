@@ -666,6 +666,9 @@ jobs:
       run: |
         python3 -B scripts/test_check_structure.py
         make structure-mail-platform
+    - name: Check released PIM and Work migrations
+      if: ${{ matrix.module == 'pim' && matrix.engine == 'sqlite' }}
+      run: python3 -B scripts/check_released_migrations.py pim work
     - name: Require PIM structure conformance
       if: ${{ matrix.module == 'pim' && matrix.engine == 'sqlite' }}
       env:
@@ -673,7 +676,7 @@ jobs:
       run: |
         python3 -B scripts/test_check_structure.py
         make -C pim structure plugin-structure
-        python3 -B scripts/check_structure.py pim --greenfield pim --peer pim-admin --platform "$STRUCTURE_PLATFORM"
+        python3 -B scripts/check_structure.py pim --peer pim-admin --platform "$STRUCTURE_PLATFORM"
         python3 -B scripts/check_structure.py pim/test/plugins/example-shelf --peer pim --greenfield example-shelf --platform "$STRUCTURE_PLATFORM"
         python3 -B scripts/check_structure.py pim/test/plugins/third-plugin --peer pim --greenfield third-plugin --platform "$STRUCTURE_PLATFORM"
         python3 -B scripts/check_structure.py pim/test/plugins/cap-consumer --peer pim --peer pim/test/plugins/cap-provider --platform "$STRUCTURE_PLATFORM"

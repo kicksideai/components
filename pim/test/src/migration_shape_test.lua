@@ -70,19 +70,17 @@ end
 
 local function define()
     test.describe("initial catalog schema", function()
-        test.it("registers the initial catalog migration on the application database", function()
+        test.it("registers the initial migration and targets the application database for every PIM migration", function()
             local entries = assert(registry.find({ ["meta.type"] = "migration" }))
-            local targets = {}
-            local count = 0
+            local found_initial = false
             for _, entry in ipairs(entries) do
                 local id = tostring(entry.id)
-                if id:match("^kickside.pim.migrations:") then
-                    count = count + 1
-                    targets[id] = entry.meta.target_db
+                if id:match("^kickside%.pim%.migrations:") then
+                    test.eq(entry.meta.target_db, "app:db", id)
+                    if id == INITIAL then found_initial = true end
                 end
             end
-            test.eq(count, 1)
-            test.eq(targets[INITIAL], "app:db")
+            test.eq(found_initial, true, INITIAL)
         end)
         test.it("creates the complete catalog schema in the initial migration", function()
             local live = assert(database.open())
