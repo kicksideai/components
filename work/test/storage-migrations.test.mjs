@@ -9,9 +9,19 @@ import { parseYamlDocuments, run } from '../../scripts/module-rules.mjs'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const capture = `
 local direction, engine = arg[2], arg[3]
-local db = { execute = function(_, statement)
-    io.write(statement, "\\0"); return {}, nil
-end }
+local db = {
+    query = function(_, statement)
+        local table_name = statement:match("table_info%(([^%)]+)%)") or statement:match("table_name = '([^']+)'")
+        assert(table_name, statement)
+        for i = 4, #arg do
+            if arg[i] == table_name then return { { name = "command_versions" } }, nil end
+        end
+        return {}, nil
+    end,
+    execute = function(_, statement)
+        io.write(statement, "\\0"); return {}, nil
+    end,
+}
 package.preload.migration = function()
     return { define = function(fn)
         migration = function(_, body) body() end
@@ -24,13 +34,13 @@ end
 dofile(arg[1])
 `
 
-async function migrationStatements(source, direction, engine = 'sqlite') {
-  const result = await run('lua', ['-', resolve(root, 'src', source), direction, engine], {}, capture)
+async function migrationStatements(source, direction, engine = 'sqlite', present = []) {
+  const result = await run('lua', ['-', resolve(root, 'src', source), direction, engine, ...present], {}, capture)
   return result.split('\0').filter(Boolean)
 }
 
-function statements(name, direction, engine) {
-  return migrationStatements(`migrations/${name}.lua`, direction, engine)
+function statements(name, direction, engine, present) {
+  return migrationStatements(`migrations/${name}.lua`, direction, engine, present)
 }
 
 test('Work targets the initial schema and the forward command-version migration', async () => {
@@ -77,6 +87,17 @@ for sql in down: db.execute(sql)
 print(json.dumps(db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'kickside_work_%'").fetchall()))
 `], {}, JSON.stringify([up, down]))
   assert.deepEqual(JSON.parse(result), [])
+})
+
+test('the forward migration skips installed columns on partial and repeated runs', async () => {
+  for (const engine of ['sqlite', 'postgres']) {
+    const present = ['kickside_work_board_meta']
+    assert.deepEqual(await statements('02_command_versions', 'up', engine, present), [
+      "ALTER TABLE kickside_work_board ADD COLUMN command_versions text NOT NULL DEFAULT '{}'",
+    ])
+    present.push('kickside_work_board')
+    assert.deepEqual(await statements('02_command_versions', 'up', engine, present), [])
+  }
 })
 
 test('the forward migration initializes command versions on a board installed by 01', async () => {

@@ -9,9 +9,9 @@ entries:
     type: kickside.core.jobs.worker
     comment: Follow-migration job - moves items to the current definition of their process under the board's execution identity.
   source: file://board_slot.lua
-  modules: [time]
   method: migrate
-  imports:
+  modules: [time]
+  imports: &board_slot_imports
     limits: kickside.work.settings:limits
     slots: kickside.work.jobs:slots
     jobs: kickside.core.jobs:jobs
@@ -51,18 +51,9 @@ entries:
     type: kickside.core.jobs.worker
     comment: Bounded rank rebalance under the board execution identity.
   source: file://board_slot.lua
-  modules: [time]
   method: rebalance
-  imports:
-    limits: kickside.work.settings:limits
-    slots: kickside.work.jobs:slots
-    jobs: kickside.core.jobs:jobs
-    component: kickside.component:component
-    execution_identity: kickside.execution:execution_identity
-    clock: kickside.work.domain:clock
-    failures: kickside.work.jobs:failures
-    types: kickside.work.jobs:types
-    domain: kickside.work:types
+  modules: [time]
+  imports: *board_slot_imports
   security:
     policies:
     - kickside.work.security:database_config
@@ -105,18 +96,9 @@ entries:
     type: kickside.core.jobs.worker
     comment: Bounded rollup recompute under the board execution identity.
   source: file://board_slot.lua
-  modules: [time]
   method: recompute
-  imports:
-    limits: kickside.work.settings:limits
-    slots: kickside.work.jobs:slots
-    jobs: kickside.core.jobs:jobs
-    component: kickside.component:component
-    execution_identity: kickside.execution:execution_identity
-    clock: kickside.work.domain:clock
-    failures: kickside.work.jobs:failures
-    types: kickside.work.jobs:types
-    domain: kickside.work:types
+  modules: [time]
+  imports: *board_slot_imports
   security:
     policies:
     - kickside.work.security:database_config
@@ -161,18 +143,9 @@ entries:
     type: kickside.core.jobs.worker
     comment: Bounded index backfill under the board execution identity.
   source: file://board_slot.lua
-  modules: [time]
   method: reindex
-  imports:
-    limits: kickside.work.settings:limits
-    slots: kickside.work.jobs:slots
-    jobs: kickside.core.jobs:jobs
-    component: kickside.component:component
-    execution_identity: kickside.execution:execution_identity
-    clock: kickside.work.domain:clock
-    failures: kickside.work.jobs:failures
-    types: kickside.work.jobs:types
-    domain: kickside.work:types
+  modules: [time]
+  imports: *board_slot_imports
   security:
     policies:
     - kickside.work.security:database_config
@@ -226,8 +199,8 @@ entries:
     private: true
     type: kickside.core.jobs.worker
   source: file://process.lua
-  modules: [time]
   method: process
+  modules: [time]
   imports: &process_imports
     job_types: kickside.core.jobs:types
     storage: kickside.work.persist:types
@@ -260,8 +233,8 @@ entries:
     private: true
     type: kickside.core.jobs.worker
   source: file://process.lua
-  modules: [time]
   method: advance
+  modules: [time]
   imports: *process_imports
   security:
     policies:
@@ -429,18 +402,9 @@ entries:
     type: kickside.core.jobs.worker
     comment: Converges desired plugin resources in leased bounded batches under the board identity.
   source: file://board_slot.lua
-  modules: [time]
   method: plugins
-  imports:
-    limits: kickside.work.settings:limits
-    slots: kickside.work.jobs:slots
-    jobs: kickside.core.jobs:jobs
-    component: kickside.component:component
-    execution_identity: kickside.execution:execution_identity
-    clock: kickside.work.domain:clock
-    failures: kickside.work.jobs:failures
-    types: kickside.work.jobs:types
-    domain: kickside.work:types
+  modules: [time]
+  imports: *board_slot_imports
   security:
     policies:
     - kickside.work.security:database_config
@@ -514,24 +478,6 @@ entries:
     retention: kickside.work.persist:retention_repo
     storage: kickside.work.persist:types
     threads: kickside.work.command:threads
-- name: plugin_projections
-  kind: function.lua
-  source: file://plugins.lua
-  method: run
-  security:
-    policies: [kickside.work.security:database_config, kickside.work.security:plugin_job_declaration]
-  modules: &plugin_batch_modules [uuid, time]
-  imports: &plugin_batch_imports
-    clock: kickside.work.domain:clock
-    component: kickside.component:component
-    database: kickside.work.persist:db
-    deadline: kickside.work.command:deadline
-    jobs: kickside.core.jobs:jobs
-    lifecycle_command: kickside.work.command:plugin_lifecycle
-    limits: kickside.work.settings:limits
-    plugin_rows: kickside.work.persist:plugin_repo
-    plugins: kickside.work.read:plugins
-    types: kickside.work:types
 - name: plugins_batch
   kind: function.lua
   meta: {private: true}
@@ -547,8 +493,18 @@ entries:
     - kickside.component:attachment_seal_access
   source: file://plugins.lua
   method: batch
-  modules: *plugin_batch_modules
-  imports: *plugin_batch_imports
+  modules: &plugin_batch_modules [uuid, time]
+  imports: &plugin_batch_imports
+    clock: kickside.work.domain:clock
+    component: kickside.component:component
+    database: kickside.work.persist:db
+    deadline: kickside.work.command:deadline
+    jobs: kickside.core.jobs:jobs
+    lifecycle_command: kickside.work.command:plugin_lifecycle
+    limits: kickside.work.settings:limits
+    plugin_rows: kickside.work.persist:plugin_repo
+    plugins: kickside.work.read:plugins
+    types: kickside.work:types
 - name: plugins_boot
   kind: function.lua
   meta: { private: true, type: bootloader, requires: [wippy.migration:migration_bootloader] }
@@ -560,7 +516,7 @@ entries:
   kind: function.lua
   meta: {private: true, type: kickside.core.jobs.worker}
   source: file://plugins.lua
-  method: reconcile
+  method: run
   modules: *plugin_batch_modules
   imports: *plugin_batch_imports
   security:
