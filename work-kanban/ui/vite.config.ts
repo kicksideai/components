@@ -18,7 +18,6 @@ export default defineConfig({
     'process.env': '{}',
   },
   build: {
-    sourcemap: true,
     target: 'es2022',
     lib: { entry, name: 'KicksideWorkKanban', formats: ['es'], fileName: 'index' },
     rollupOptions: {

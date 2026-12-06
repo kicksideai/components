@@ -19,4 +19,3 @@ const l = { class: "kanban-status-value" }, c = ["data-status-tone"], p = /* @__
 export {
   p as _
 };
-//# sourceMappingURL=IssueStatus.vue_vue_type_script_setup_true_lang-DZZTxN0f.js.map
