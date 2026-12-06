@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.5](https://github.com/kicksideai/components/compare/mail-admin-v0.1.4...mail-admin-v0.1.5) (2026-12-06)
+
+
+### Bug Fixes
+
+* **mail-admin:** omit source maps from the embedded component ([#551](https://github.com/kicksideai/components/issues/551)) ([c2cf4ad](https://github.com/kicksideai/components/commit/c2cf4ad3bb9ba55926f6f4b6df1f7dae36c88cb8))
+
 ## [0.1.4](https://github.com/kicksideai/components/compare/mail-admin-v0.1.3...mail-admin-v0.1.4) (2026-12-06)
 
 

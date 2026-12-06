@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.2](https://github.com/kicksideai/components/compare/pim-v0.2.1...pim-v0.2.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* **pim:** align token results and back off incomplete rebuild retries ([#559](https://github.com/kicksideai/components/issues/559)) ([0a55e3c](https://github.com/kicksideai/components/commit/0a55e3c3ab89fd43b630719c0ac8f4a530a6af96))
+* **pim:** use effective schema permissions in catalog settings ([#554](https://github.com/kicksideai/components/issues/554)) ([f66b22e](https://github.com/kicksideai/components/commit/f66b22ebb91e9f23f39b97f98e59e14308a5b7ee))
+
 ## [0.2.1](https://github.com/kicksideai/components/compare/pim-v0.2.0...pim-v0.2.1) (2026-12-06)
 
 
