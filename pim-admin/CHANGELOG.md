@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/kicksideai/components/compare/pim-admin-v0.2.0...pim-admin-v0.2.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **pim:** align catalog access and standalone module checks ([#550](https://github.com/kicksideai/components/issues/550)) ([065cc36](https://github.com/kicksideai/components/commit/065cc36d3c5f52a2527f7eb7abca3b986e725e7c))
+
 ## [0.2.0](https://github.com/kicksideai/components/compare/pim-admin-v0.1.29...pim-admin-v0.2.0) (2026-12-05)
 
 
