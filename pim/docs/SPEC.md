@@ -1132,9 +1132,11 @@ query and requires an explicit ID when deletion leaves that page inconclusive.
 Catalog creation validates the first schema before registering, so a
 validation rejection leaves the creation key available for a corrected request.
 `get_schema`, including a past generation, requires
-current READ and reports current caller access. The shell consumes these
-booleans directly: ADMIN controls Settings, Form layout and schema mutation
-controls; WRITE controls product creation and editing. A refresh that removes
+current READ and reports current caller access. The schema HTTP response also
+returns `data.can_edit_schema`. It requires catalog ADMIN and permission to
+access and call both the schema plan and apply operations. PIM Admin uses it
+for declaration and form layout editing. WRITE controls product creation and
+editing. A refresh that removes
 WRITE closes an open product creation dialog; restoring WRITE does not reopen
 it. Catalog counts use
 "1 catalog" and "N catalogs" for every other count.

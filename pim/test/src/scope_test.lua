@@ -93,6 +93,22 @@ local function define()
             end
         end
 
+        test.it("reports schema editing for the caller and the addressed catalog", function()
+            local h = catalog()
+            local member, manager = scoped.member(), scoped.admin()
+            grant(h, member, ADMIN)
+            grant(h, manager, READ)
+            local function schema(caller: scoped.Session): Map
+                return data(caller.invoke(h.id, "get_schema", {}), "get_schema")
+            end
+            local member_view = schema(member)
+            test.eq((member_view.access :: types.CatalogAccess).admin, true)
+            test.eq(member_view.can_edit_schema, false)
+            test.eq(schema(manager).can_edit_schema, false)
+            grant(h, manager, ADMIN)
+            test.eq(schema(manager).can_edit_schema, true)
+        end)
+
         test.it("lists only the catalogs the member reads", function()
             local h = catalog()
             local caller = scoped.member()

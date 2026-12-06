@@ -9,7 +9,6 @@ local contract = require("contract")
 local http_client = require("http_client")
 local funcs = require("funcs")
 local gateway = require("gateway")
-local settings_fixture = require("settings_fixture")
 
 local function catalog(owner: session.Session): string
     local response = owner.post("/pim/catalogs", { title = "Administration", idempotency_key = uuid.v4(),
@@ -17,6 +16,12 @@ local function catalog(owner: session.Session): string
             families = { { code = "apparel", aspects = { "core" } } }, vocabularies = { { code = "colors" } } } })
     test.eq(response.status, 200, json.encode(response.body))
     return response.body.data.catalog_id :: string
+end
+local function grant_catalog_admin(member: session.Session): string
+    local owner = session.admin()
+    local id = catalog(owner)
+    assert(owner.call("grant", { subject_id = member.id, mask = 9 }, id))
+    return id
 end
 local function path(id: string, suffix: string): string return "/pim/catalogs/" .. id .. suffix end
 local function names(id: string): string return "/pim-admin/catalogs/" .. id .. "/principal_labels" end
@@ -319,23 +324,24 @@ local function cases()
             test.eq(inherited.body.data.audit_days, 365, "zero resolves to the effective 365-day default")
         end)
         test.it("returns an HTTP error envelope when deployment policy defaults are unavailable", function()
-            local owner = session.admin()
-            local id = catalog(owner)
-            settings_fixture.arm(owner.id, "unavailable")
-            local reply = owner.get("/pim-admin/catalogs/" .. id .. "/policy_defaults")
-            test.eq(reply.status, 503)
+            local admin = session.member(nil, "app:settings_cache_unavailable")
+            local id = grant_catalog_admin(admin)
+            local reply = admin.get("/pim-admin/catalogs/" .. id .. "/policy_defaults")
+            test.eq(reply.status, 503, json.encode(reply.body))
             test.is_false(reply.body.success)
             test.not_nil(reply.body.error)
+            test.eq(reply.body.details.code, "settings_unavailable")
+            test.eq(reply.body.details.namespace, "kickside.pim")
         end)
 
         test.it("does not read a Settings key hidden from a catalog administrator", function()
-            local owner = session.admin()
-            local id = catalog(owner)
-            settings_fixture.arm(owner.id, "hidden")
-            local result, err = owner.call("policy_defaults", {}, id)
+            local admin = session.member("app:without_audit_days")
+            local id = grant_catalog_admin(admin)
+            local result, err = admin.call("policy_defaults", {}, id)
             test.is_nil(result)
             test.eq(assert(err):kind(), errors.UNAVAILABLE)
             test.eq(assert(err):details().code, "settings_unavailable")
+            test.eq(err:details().key, "audit_days")
         end)
 
         test.it("exposes built-in configuration and reviews a configured Quantity", function()

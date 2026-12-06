@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
-import type { Declaration, RemoveDecl, PluginConfigs, AttributeDecl } from './types'
+import type { Declaration, RemoveDecl, PluginConfigs, AttributeDecl, SchemaView } from './types'
+
+export function canEditSchema(schema: SchemaView | null): boolean {
+  return schema?.access.admin === true && schema.can_edit_schema === true
+}
 
 export function coordinateKey(code: string, scope: string[], context: Record<string, string>): string {
   return code + '|' + JSON.stringify(Object.fromEntries([...scope].sort().map(d => [d, context[d] ?? '*'])))

@@ -14,7 +14,7 @@ import LayoutEditor from '../LayoutEditor.vue'
 import HistoryPanel from '../HistoryPanel.vue'
 import SettingsSectionHead from '@kickside/ui-kit/SettingsSectionHead.vue'
 import SettingsDraftActions from '@kickside/ui-kit/SettingsDraftActions.vue'
-import { clone } from '../../state'
+import { canEditSchema, clone } from '../../state'
 // Schema edits are reviewed and applied together; vocabulary terms save immediately.
 import { computed, provide, nextTick, onUnmounted, ref, useId, watch, type ComponentPublicInstance } from 'vue'
 import { host, on } from '@wippy-fe/proxy'
@@ -196,6 +196,7 @@ const stale = ref(false)
 const errorPanel = ref<ComponentPublicInstance | null>(null)
 const busy = ref(false)
 const editable = computed(() => schema.value?.access.admin === true)
+const canChangeSchema = computed(() => canEditSchema(schema.value))
 const plan = ref<SchemaPlan | null>(null)
 const showReview = ref(false)
 const acknowledgeRemoval = ref(false)
@@ -306,6 +307,7 @@ watch(() => props.catalogId, () => { reviews.begin(); busy.value = false; stale.
 
 const removals = computed(() => Object.values(reconcileRemovals(draft.value, removed.value)).reduce((n, list) => n + (list?.length ?? 0), 0))
 const schemaDirty = computed(() => !!schema.value && (JSON.stringify(draft.value) !== JSON.stringify(schema.value.declaration) || removals.value > 0 || Object.keys(initialConfigs.value).length > 0))
+const canReviewDraft = computed(() => editable.value && (!schemaDirty.value || canChangeSchema.value))
 const dirty = computed(() => pluginDraftInvalid.value || schemaDirty.value || Object.keys(pluginConfigs.value).length > 0)
 watch(dirty, value => emit('dirty-changed', value), { immediate: true })
 const families = computed(() => draft.value.families?.filter(family => family.code !== 'generic') ?? [])
@@ -452,7 +454,7 @@ async function reloadSettings() {
 }
 
 async function review() {
-  if (!schema.value || !dirty.value || !valid.value || stale.value || busy.value) return
+  if (!schema.value || !canReviewDraft.value || !dirty.value || !valid.value || stale.value || busy.value) return
   if (pluginDraftInvalid.value && section.value !== 'Plugins') {
     selectSection('Plugins')
     await nextTick()
@@ -491,7 +493,7 @@ async function review() {
 }
 
 async function apply() {
-  if (!schema.value || !dirty.value || !canApply.value || !reviewed.value) return
+  if (!schema.value || !canReviewDraft.value || !dirty.value || !canApply.value || !reviewed.value) return
   const id = props.catalogId, generation = reviews.begin()
   const snapshot = reviewed.value
   const current = () => id === props.catalogId && reviews.current(generation)
@@ -578,7 +580,7 @@ function remove(kind: keyof RemoveDecl, id: string) {
         <section ref="content" class="kx-main-scroll" :aria-label="view" tabindex="-1">
           <SettingsSectionHead v-if="schema && options" :title="view" :description="questions[view]">
             <template v-if="editable && dirty" #actions>
-              <SettingsDraftActions :busy="busy" :review-disabled="!valid || stale"
+              <SettingsDraftActions :busy="busy" :review-disabled="!canReviewDraft || !valid || stale"
                 @discard="discard" @review="review" />
             </template>
           </SettingsSectionHead>
@@ -670,7 +672,7 @@ function remove(kind: keyof RemoveDecl, id: string) {
                       <Button type="button" label="Open application settings" severity="secondary" outlined @click="openDefaults" />
                     </div>
                   </template>
-                  <BuilderDeclaration v-else :draft="draft" :readonly="!editable" @replace="draft = $event" @validity="valid = $event; closeReview()" />
+                  <BuilderDeclaration v-else :draft="draft" :readonly="!canChangeSchema" @replace="draft = $event" @validity="valid = $event; closeReview()" />
                 </div>
               </NativeDialog>
             </fieldset>
@@ -726,7 +728,7 @@ function remove(kind: keyof RemoveDecl, id: string) {
                 </div>
                 <footer class="dialog-actions pim-ia-dialog-actions">
                   <Button type="button" label="Back to editing" severity="secondary" outlined :disabled="busy" @click="closeReview" />
-                  <Button v-if="schema?.access.admin && plan.class !== 'refused'" :disabled="!dirty || busy || !canApply" :loading="busy" @click="apply">
+                  <Button v-if="canReviewDraft && plan.class !== 'refused'" :disabled="!dirty || busy || !canApply" :loading="busy" @click="apply">
                     {{ view === 'Form layout' ? 'Apply layout' : 'Apply changes' }}
                   </Button>
                 </footer>

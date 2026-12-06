@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
-import { setList } from '../../state'
+import { canEditSchema, setList } from '../../state'
 import AddSchemaCode from './AddSchemaCode.vue'
 import DefinitionList from '../../shared/DefinitionList.vue'
 import DefinitionRow from '../../shared/DefinitionRow.vue'
@@ -22,7 +22,7 @@ const settingsPrefix = useId()
 function fieldId(id: string, field: string): string {
   return settingsPrefix + '-' + id + '-' + field
 }
-const canEdit = computed(() => props.schema.access.admin)
+const canEdit = computed(() => canEditSchema(props.schema))
 const channels = computed(() => props.draft.channels ?? [])
 const sources = computed(() => props.draft.sources ?? [])
 const requirementLabels = computed(() => {
@@ -111,7 +111,7 @@ function removeSource(s: SourceDecl) {
           <div class="pim-f pim-w-half" role="group" :aria-labelledby="fieldId(s.id, 'people')" :aria-describedby="fieldId(s.id, 'people-help')">
             <div class="pim-f-label"><label :id="fieldId(s.id, 'people')">People and service accounts</label></div>
             <p :id="fieldId(s.id, 'people-help')" class="muted small pim-axis-help">If you leave this empty, anyone who can write to the catalog can use this source.</p>
-            <PrincipalList v-if="canEdit" :catalog-id="catalogId" :model-value="s.principals ?? []" @update:model-value="setList(s, 'principals', $event)" />
+            <PrincipalList v-if="schema.access.admin" :disabled="!canEdit" :catalog-id="catalogId" :model-value="s.principals ?? []" @update:model-value="setList(s, 'principals', $event)" />
             <span v-else>{{ accountSummary(s) }}</span>
           </div>
           <div class="pim-f pim-w-half">

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
+import { canEditSchema } from '../../state'
 import AddSchemaCode from './AddSchemaCode.vue'
 import DefinitionList from '../../shared/DefinitionList.vue'
 import DefinitionRow from '../../shared/DefinitionRow.vue'
@@ -14,7 +15,7 @@ import ChipPicker from './ChipPicker.vue'
 
 const props = defineProps<{ draft: Declaration; schema: SchemaView }>()
 const emit = defineEmits<{ remove: [kind: keyof RemoveDecl, id: string] }>()
-const canEdit = computed(() => props.schema.access.admin)
+const canEdit = computed(() => canEditSchema(props.schema))
 const dims = computed(() => props.draft.dimensions ?? [])
 const dimensionPrefix = useId()
 function fieldId(dimension: DimensionDecl, field: string): string {
