@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.10](https://github.com/kicksideai/components/compare/work-kanban-v0.1.9...work-kanban-v0.1.10) (2026-12-06)
+
+
+### Bug Fixes
+
+* **work-kanban:** omit source maps from the production component ([#556](https://github.com/kicksideai/components/issues/556)) ([fb7c270](https://github.com/kicksideai/components/commit/fb7c2705de6a1a6d012297bd2801ee99311d1eaf))
+
 ## [0.1.9](https://github.com/kicksideai/components/compare/work-kanban-v0.1.8...work-kanban-v0.1.9) (2026-12-06)
 
 

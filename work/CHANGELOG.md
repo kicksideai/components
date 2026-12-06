@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.64](https://github.com/kicksideai/components/compare/work-v0.1.63...work-v0.1.64) (2026-12-06)
+
+
+### Bug Fixes
+
+* **work:** reap stage timers with their board thread ([#567](https://github.com/kicksideai/components/issues/567)) ([66d588b](https://github.com/kicksideai/components/commit/66d588b2a67c8371331e0564747f0fd45264cf7b))
+
 ## [0.1.63](https://github.com/kicksideai/components/compare/work-v0.1.62...work-v0.1.63) (2026-12-06)
 
 

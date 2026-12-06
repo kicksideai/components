@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.2](https://github.com/kicksideai/components/compare/pim-admin-v0.2.1...pim-admin-v0.2.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* **pim-admin:** omit source maps from embedded UI assets ([#552](https://github.com/kicksideai/components/issues/552)) ([c4450a7](https://github.com/kicksideai/components/commit/c4450a7a7b53ed37ddb163b5758a7b3eeca3ab1c))
+* **pim:** use effective schema permissions in catalog settings ([#554](https://github.com/kicksideai/components/issues/554)) ([f66b22e](https://github.com/kicksideai/components/commit/f66b22ebb91e9f23f39b97f98e59e14308a5b7ee))
+
 ## [0.2.1](https://github.com/kicksideai/components/compare/pim-admin-v0.2.0...pim-admin-v0.2.1) (2026-12-06)
 
 

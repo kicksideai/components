@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.23](https://github.com/kicksideai/components/compare/work-planning-v0.1.22...work-planning-v0.1.23) (2026-12-06)
+
+
+### Bug Fixes
+
+* **work-plugins:** omit source maps from embedded production assets ([#557](https://github.com/kicksideai/components/issues/557)) ([c06c58e](https://github.com/kicksideai/components/commit/c06c58e743fe8a2996cf233d4b62ddafdde27378))
+
 ## [0.1.22](https://github.com/kicksideai/components/compare/work-planning-v0.1.21...work-planning-v0.1.22) (2026-12-06)
 
 
