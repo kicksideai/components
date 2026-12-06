@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.65](https://github.com/kicksideai/components/compare/work-v0.1.64...work-v0.1.65) (2026-12-06)
+
+
+### Features
+
+* **work:** record workflow completion outputs ([#570](https://github.com/kicksideai/components/issues/570)) ([bcc72bf](https://github.com/kicksideai/components/commit/bcc72bf04a162f11adf780b92d7bcd6191f540e7))
+
 ## [0.1.64](https://github.com/kicksideai/components/compare/work-v0.1.63...work-v0.1.64) (2026-12-06)
 
 
