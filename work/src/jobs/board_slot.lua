@@ -9,9 +9,10 @@ local failures = require("failures")
 local types = require("types")
 local domain = require("domain")
 local limits = require("limits")
+local slots = require("slots")
 local M = {}
 
-function M.run(input: types.SlotInput, config: types.Slot): (types.MigrationResult?, error?)
+local function run(input: types.SlotInput, config: types.Slot): (types.MigrationResult?, error?)
     local settings, settings_err = limits.read()
     if settings_err or not settings then return nil, settings_err end
     local job, board_id = input.job, input.payload and input.payload.board_id
@@ -82,6 +83,26 @@ function M.run(input: types.SlotInput, config: types.Slot): (types.MigrationResu
     local completion, err = jobs.complete(job.id, lease, { rearm = clock.timestamp(time.now()) })
     if err then return nil, err end
     return { ok = true, self_completed = true, completion = completion }, nil
+end
+
+function M.migrate(input: types.SlotInput): (types.MigrationResult?, error?)
+    return run(input, slots.migration)
+end
+
+function M.rebalance(input: types.SlotInput): (types.MigrationResult?, error?)
+    return run(input, slots.rebalance)
+end
+
+function M.recompute(input: types.SlotInput): (types.MigrationResult?, error?)
+    return run(input, slots.recompute)
+end
+
+function M.reindex(input: types.SlotInput): (types.MigrationResult?, error?)
+    return run(input, slots.reindex)
+end
+
+function M.plugins(input: types.SlotInput): (types.MigrationResult?, error?)
+    return run(input, slots.plugins)
 end
 
 return M

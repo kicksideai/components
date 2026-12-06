@@ -8,14 +8,19 @@ entries:
     private: true
     type: kickside.core.jobs.worker
     comment: Follow-migration job - moves items to the current definition of their process under the board's execution identity.
-  source: |
-    local board_slot = require("board_slot")
-    local slots = require("slots")
-    return { run = function(input) return board_slot.run(input, slots.migration) end }
-  method: run
-  imports:
-    board_slot: kickside.work.jobs:board_slot
+  source: file://board_slot.lua
+  method: migrate
+  modules: [time]
+  imports: &board_slot_imports
+    limits: kickside.work.settings:limits
     slots: kickside.work.jobs:slots
+    jobs: kickside.core.jobs:jobs
+    component: kickside.component:component
+    execution_identity: kickside.execution:execution_identity
+    clock: kickside.work.domain:clock
+    failures: kickside.work.jobs:failures
+    types: kickside.work.jobs:types
+    domain: kickside.work:types
   security:
     policies:
     - kickside.work.security:database_config
@@ -45,14 +50,10 @@ entries:
     private: true
     type: kickside.core.jobs.worker
     comment: Bounded rank rebalance under the board execution identity.
-  source: |
-    local board_slot = require("board_slot")
-    local slots = require("slots")
-    return { run = function(input) return board_slot.run(input, slots.rebalance) end }
-  method: run
-  imports:
-    board_slot: kickside.work.jobs:board_slot
-    slots: kickside.work.jobs:slots
+  source: file://board_slot.lua
+  method: rebalance
+  modules: [time]
+  imports: *board_slot_imports
   security:
     policies:
     - kickside.work.security:database_config
@@ -94,14 +95,10 @@ entries:
     private: true
     type: kickside.core.jobs.worker
     comment: Bounded rollup recompute under the board execution identity.
-  source: |
-    local board_slot = require("board_slot")
-    local slots = require("slots")
-    return { run = function(input) return board_slot.run(input, slots.recompute) end }
-  method: run
-  imports:
-    board_slot: kickside.work.jobs:board_slot
-    slots: kickside.work.jobs:slots
+  source: file://board_slot.lua
+  method: recompute
+  modules: [time]
+  imports: *board_slot_imports
   security:
     policies:
     - kickside.work.security:database_config
@@ -145,14 +142,10 @@ entries:
     private: true
     type: kickside.core.jobs.worker
     comment: Bounded index backfill under the board execution identity.
-  source: |
-    local board_slot = require("board_slot")
-    local slots = require("slots")
-    return { run = function(input) return board_slot.run(input, slots.reindex) end }
-  method: run
-  imports:
-    board_slot: kickside.work.jobs:board_slot
-    slots: kickside.work.jobs:slots
+  source: file://board_slot.lua
+  method: reindex
+  modules: [time]
+  imports: *board_slot_imports
   security:
     policies:
     - kickside.work.security:database_config
@@ -415,14 +408,10 @@ entries:
     private: true
     type: kickside.core.jobs.worker
     comment: Converges desired plugin resources in leased bounded batches under the board identity.
-  source: |
-    local board_slot = require("board_slot")
-    local slots = require("slots")
-    return { run = function(input) return board_slot.run(input, slots.plugins) end }
-  method: run
-  imports:
-    board_slot: kickside.work.jobs:board_slot
-    slots: kickside.work.jobs:slots
+  source: file://board_slot.lua
+  method: plugins
+  modules: [time]
+  imports: *board_slot_imports
   security:
     policies:
     - kickside.work.security:database_config
@@ -430,20 +419,6 @@ entries:
     - kickside.work.security:board_meta_write
     - kickside.work.security:board_kind_update
     - kickside.work.security:runtime_meta_call
-- name: board_slot
-  kind: library.lua
-  meta: {private: true}
-  source: file://board_slot.lua
-  modules: [time]
-  imports:
-    limits: kickside.work.settings:limits
-    jobs: kickside.core.jobs:jobs
-    component: kickside.component:component
-    execution_identity: kickside.execution:execution_identity
-    clock: kickside.work.domain:clock
-    failures: kickside.work.jobs:failures
-    types: kickside.work.jobs:types
-    domain: kickside.work:types
 - name: slots
   kind: library.lua
   source: file://slots.lua

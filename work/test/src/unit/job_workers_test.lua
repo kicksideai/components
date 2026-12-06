@@ -16,12 +16,22 @@ return { run = test.run_cases(function()
             test.eq(result.record.status, "completed")
         end)
 
-        test.it("exposes the handbook entry method on every job worker", function()
+        test.it("registers each board-slot worker with its own method on the shared source", function()
+            local slot_methods = { migrate = true, rebalance = true, recompute = true, reindex = true, plugins = true }
             local workers = assert(registry.find({ [".ns"] = "kickside.work.jobs", ["meta.type"] = "kickside.core.jobs.worker" }))
-            test.is_true(#workers > 0)
+            local slot_source
             for _, worker in ipairs(workers) do
-                test.eq(worker.data.method, "run", worker.id)
+                local name = worker.id:match(":(.+)$")
+                if slot_methods[name] then
+                    test.eq(worker.data.method, name, worker.id)
+                    slot_source = slot_source or assert(worker.data.source)
+                    test.eq(worker.data.source, slot_source, worker.id)
+                    slot_methods[name] = nil
+                else
+                    test.eq(worker.data.method, "run", worker.id)
+                end
             end
+            test.is_nil(next(slot_methods))
         end)
     end)
 end) }
