@@ -42,7 +42,7 @@ function M.run(input: types.Input): (unknown, error?)
         if clock.passed(until_at, time.now()) then break end
         local valid, lerr = jobs.lease_valid(input.job.id, { token = input.job.lease_token, execution_seq = input.job.execution_seq })
         if lerr then return nil, lerr end
-        if not valid then return { self_completed = true }, nil end
+        if not valid then return { ok = true, self_completed = true }, nil end
         local out, err = owner(input.payload)
         if err or not out then return nil, err end
         local selected, ierr = identity.from_row(out.actor_id, out.actor_context)
@@ -62,10 +62,10 @@ function M.run(input: types.Input): (unknown, error?)
             if rerr then return nil, rerr end
             return nil, batch_err
         end
-        if done then return { record = { status = "completed" } }, nil end
+        if done then return { ok = true, record = { status = "completed" } }, nil end
     end
     local completion, err = jobs.complete(input.job.id, { token = input.job.lease_token, execution_seq = input.job.execution_seq }, { rearm = clock.timestamp(time.now()) })
     if err then return nil, err end
-    return { self_completed = true, completion = completion }, nil
+    return { ok = true, self_completed = true, completion = completion }, nil
 end
 return M

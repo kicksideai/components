@@ -10,7 +10,7 @@ local jobs = require("jobs")
 local operations = require("operations")
 local plugin_lifecycle = require("plugin_lifecycle")
 local M = {}
-function M.apply(request: work_types.PackRequest): (work_types.PackResult?, error?)
+function M.apply(request: work_types.PackRequest): (work_types.PackResult?, error?, string?)
     local aerr = writer.require_access(request.board_id, writer.admin_access())
     if aerr then return nil, aerr end
     if not request.key or request.key == "" then return nil, failure.invalid("pack key is required") end
@@ -57,6 +57,6 @@ function M.apply(request: work_types.PackRequest): (work_types.PackResult?, erro
     local current, rerr = operation_commands.get(request.board_id, owner.operation_id, nil, nil)
     if rerr or not current then return nil, rerr end
     local plan = current.data.plan :: operations.StoredPackPlan
-    return { operation_id = current.operation_id, job_id = current.job_id, status = current.status, generation = plan.generation, replayed = replayed or nil }, nil
+    return { operation_id = current.operation_id, job_id = current.job_id, status = current.status, generation = plan.generation, replayed = replayed or nil }, nil, current.data.token :: string?
 end
 return M

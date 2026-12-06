@@ -66,6 +66,7 @@ entries:
     principals: kickside.work.read:principals
     identifiers: kickside.work.domain:identifiers
     rules: kickside.work.domain:access_rules
+    job_types: kickside.core.jobs:types
     plan_rules: kickside.work.domain:plans
     plugin_lifecycle: kickside.work.command:plugin_lifecycle
 - name: receipts
@@ -73,12 +74,8 @@ entries:
   meta:
     comment: Idempotency receipts, external identity of command events and the wait for the projection to cover an append.
   source: file://receipts.lua
-  modules:
-  - hash
-  - uuid
-  - security
+  modules: [hash, uuid, security]
   imports:
-    limits: kickside.work.settings:limits
     storage_types: kickside.work.persist:types
     repository: kickside.work.persist:receipt_repo
     read_threads: kickside.work.read:threads
@@ -96,6 +93,7 @@ entries:
     plugin_lifecycle: kickside.work.command:plugin_lifecycle
     board_repo: kickside.work.persist:board_repo
     schema_repo: kickside.work.persist:schema_repo
+    receipt_repo: kickside.work.persist:receipt_repo
     job_repo: kickside.work.persist:job_repo
     jobs: kickside.core.jobs:jobs
     storage: kickside.work.persist:types
@@ -521,6 +519,9 @@ entries:
     stage_binding: kickside.work.command:launcher_ownership
     job_types: kickside.core.jobs:types
     threads: kickside.work.command:threads
+    read_threads: kickside.work.read:threads
+    consts: kickside.work.domain:consts
+    limits: kickside.work.settings:limits
     board_repo: kickside.work.persist:board_repo
     values: kickside.work.domain:values
     identifiers: kickside.work.domain:identifiers
@@ -530,8 +531,6 @@ entries:
     principals: kickside.work.read:principals
     prepare: kickside.work.command:prepare_context
     report: kickside.work.command:process_report
-    limits: kickside.work.settings:limits
-    receipts: kickside.work.command:receipts
     failure: kickside.work.domain:failure
     writer: kickside.work.command:writer
     outcomes: kickside.work.domain:outcomes

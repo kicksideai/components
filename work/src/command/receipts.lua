@@ -4,7 +4,6 @@
 local storage_types = require("storage_types")
 local hash = require("hash")
 local consts = require("consts")
-local limits = require("limits")
 local values = require("values")
 local domain = require("domain")
 local types = require("types")
@@ -24,15 +23,26 @@ function M.trace(raw: domain.TraceContext?, kind: string): (domain.TraceContext?
     return context :: domain.TraceContext, nil
 end
 
-function M.replay(board_id: string, key: string, boundary: integer?): (types.Durable?, error?)
-    if boundary == nil then
-        local err: error?
-        boundary, err = read_threads.prune_boundary(board_id)
-        if boundary == nil then return nil, err end
-    end
+function M.replay(board_id: string, key: string): (types.Durable?, error?)
+    local boundary, err = read_threads.prune_boundary(board_id)
+    if boundary == nil then return nil, err end
     return database.with_db(function(db: storage_types.Database): (types.Durable?, error?)
         return repository.get(db, board_id, key, (security.actor() :: security.Actor):id(), boundary)
     end)
+end
+
+function M.keyed(board_id: string, key: string, deadline: domain.Deadline): (types.Durable?, error?, integer?, integer?)
+    local boundary, err = read_threads.prune_boundary(board_id)
+    if boundary == nil then return nil, err end
+    local position, err = database.with_snapshot(deadline, function(db)
+        local head, versions, pos_err = repository.position(db, board_id)
+        if pos_err or not versions then return nil, pos_err end
+        local hit, read_err = repository.get(db, board_id, key, (security.actor() :: security.Actor):id(), boundary)
+        if read_err then return nil, read_err end
+        return { hit = hit, head = head, version = versions[M.subject(key)] }, nil
+    end)
+    if not position then return nil, err end
+    return position.hit, nil, position.head, position.version
 end
 
 function M.subject(key: string): string
@@ -40,7 +50,7 @@ function M.subject(key: string): string
     return "command:" .. tostring(hash.sha256(key)):sub(1, 2)
 end
 
-function M.claim(board_id: string, key: string, hashed: string, result: domain.JsonObject, head: integer?, version: integer?): domain.Write
+function M.claim(key: string, hashed: string, result: domain.JsonObject, head: integer?, version: integer?): domain.Write
     return { group = "command", events = { { type = consts.EVENTS.COMMAND_RECORDED,
         subject = M.subject(key), body = { command_key = key, receipt = { request_hash = hashed, result = result } } } },
         ops = {}, expect_head = head, expect_subject = version and M.subject(key) or nil, expect_version = version }
@@ -50,23 +60,21 @@ function M.request_hash(value: unknown): string
     return tostring(hash.sha256(values.canonical(value)))
 end
 
--- version reads the claim-shard append guard.
-function M.version(board_id: string, key: string): (integer?, error?)
-    local client, err = read_threads.open()
-    if err or not client then return nil, err end
-    return client:get_subject_version({ thread_id = board_id, subject = M.subject(key) })
+function M.position(board_id: string, deadline: domain.Deadline, token: string?): (integer?, error?)
+    if token then
+        local err = read_threads.cover(board_id, token, deadline.at)
+        if err then return nil, err end
+    end
+    return database.with_db(function(db)
+        local head, _, err = repository.position(db, board_id)
+        return head, err
+    end)
 end
 
--- covered waits for a committed sequence, or for the sampled head if omitted.
-function M.covered(board_id: string, deadline: domain.Deadline, target_seq: integer?): (integer?, error?)
-    local client, err = read_threads.open()
-    if err or not client then return nil, err end
-    local settings, settings_err = limits.read()
-    if settings_err or not settings then return nil, settings_err end
-    local position, catch_err = client:catch_up_projection_position({ thread_id = board_id, kind = consts.PROJECTION_KIND,
-        target_seq = target_seq, deadline = deadline.at, max_ticks = settings.projection_catchup_ticks })
-    if catch_err then return nil, errors.wrap(catch_err, "projection catch-up failed") end
-    return position and position.last_seq, nil
+function M.after_conflict(board_id: string, deadline: domain.Deadline, conflict: error): error?
+    local token = (conflict:details() or {}).token
+    if not errors.is(conflict, errors.CONFLICT) or type(token) ~= "string" then return conflict end
+    return read_threads.cover(board_id, token, deadline.at)
 end
 
 function M.conflict_of(): error
@@ -105,60 +113,54 @@ function M.apply_hash(request: domain.ApplyRequest, mode: string, ops: { domain.
         expected_head = request.expected_head, expected_generation = request.expected_generation })
 end
 
-local function read_claim(ctx: types.ApplyContext, key: string): (types.Durable?, error?)
-    local command, err = M.replay(ctx.board_id, key, ctx.prune_boundary)
+local function read_claim(db: storage_types.Executor, ctx: types.ApplyContext, key: string): (types.Durable?, error?)
+    local command, err = repository.get(db, ctx.board_id, key, ctx.actor, ctx.prune_boundary :: integer)
     if err then return nil, err end
     if command and command.receipt.request_hash ~= ctx.command.fingerprint then return nil, M.conflict_of() end
     return command, nil
 end
 
+local function guard(db: storage_types.Executor, ctx: types.ApplyContext, key: string): error?
+    local head, versions, err = repository.position(db, ctx.board_id)
+    if err or not versions then return err end
+    ctx.head, ctx.claim_version = head, versions[M.subject(key)]
+    return nil
+end
+
 function M.atomic_apply(ctx: types.ApplyContext): (types.Durable?, error?)
     local key = ctx.base
     if not key then return nil, nil end
-    local version, version_err = M.version(ctx.board_id, key)
-    if version_err or not version then return nil, version_err end
-    ctx.claim_version = version
-    local command, err = read_claim(ctx, key)
-    if err or command then return command, err end
-    local _, cover_err = M.covered(ctx.board_id, ctx.until_at)
-    if cover_err then return nil, cover_err end
-    return read_claim(ctx, key)
-end
-
--- Independent commands leave one receipt per committed group.
-local function read_groups(ctx: types.ApplyContext, key: string, groups: { string }): ({ [string]: types.Durable }?, boolean, error?)
-    local found: { [string]: types.Durable } = {}
-    local command, err = read_claim(ctx, key)
-    if err then return nil, false, err end
-    ctx.claimed = command ~= nil
-    if not command then return found, false, nil end
-    ctx.generation = command.receipt.result.generation :: string
-    local complete = true
-    for _, group in ipairs(groups) do
-        local hit, ferr = M.replay(ctx.board_id, key .. "/" .. ctx.generation .. "/" .. group, ctx.prune_boundary)
-        if ferr then return nil, false, ferr end
-        if hit then found[group] = hit else complete = false end
-    end
-    return found, complete, nil
+    return database.with_snapshot(ctx.until_at, function(db)
+        local err = guard(db, ctx, key)
+        if err then return nil, err end
+        return read_claim(db, ctx, key)
+    end)
 end
 
 function M.group_receipts(ctx: types.ApplyContext, groups: { string }): ({ [string]: types.Durable }?, error?)
     local key = ctx.base
     if not key then return {}, nil end
-    local version, version_err = M.version(ctx.board_id, key)
-    if version_err or not version then return nil, version_err end
-    ctx.claim_version = version
-    local found, complete, err = read_groups(ctx, key, groups)
-    if err or complete then return found, err end
-    -- Cover commits that could have advanced the shard before we sampled its guard.
-    local _, cover_err = M.covered(ctx.board_id, ctx.until_at)
-    if cover_err then return nil, cover_err end
-    local covered, _, read_err = read_groups(ctx, key, groups)
-    return covered, read_err
+    return database.with_snapshot(ctx.until_at, function(db): ({ [string]: types.Durable }?, error?)
+        local err = guard(db, ctx, key)
+        if err then return nil, err end
+        local command, read_err = read_claim(db, ctx, key)
+        if read_err then return nil, read_err end
+        ctx.claimed = command ~= nil
+        local found: { [string]: types.Durable } = {}
+        if not command then return found, nil end
+        ctx.generation = command.receipt.result.generation :: string
+        for _, group in ipairs(groups) do
+            local hit, err = repository.get(db, ctx.board_id, key .. "/" .. ctx.generation .. "/" .. group,
+                ctx.actor, ctx.prune_boundary :: integer)
+            if err then return nil, err end
+            found[group] = hit
+        end
+        return found, nil
+    end)
 end
 
 local function claim_write(ctx: types.ApplyContext, result: domain.JsonObject): domain.Write
-    local write = M.claim(ctx.board_id, ctx.base :: string, ctx.command.fingerprint :: string, result, nil, ctx.claim_version)
+    local write = M.claim(ctx.base :: string, ctx.command.fingerprint :: string, result, not ctx.claim_version and ctx.head or nil, ctx.claim_version)
     M.decorate(write.events[1], ctx.actor, ctx.at, ctx.command.source, ctx.command.origin, ctx.command.trace_context)
     return write
 end

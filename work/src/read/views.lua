@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local access = require("access")
+local budget = require("budget")
 local component = require("component")
 local catalog = require("catalog")
 local contract = require("contract")
@@ -13,6 +14,7 @@ local registry_values = require("registry_values")
 local schema = require("schema")
 local shape = require("shape")
 local storage_types = require("storage_types")
+local threads = require("threads")
 
 local M = {}
 local KIND = "kickside.work.binding:view"
@@ -54,7 +56,7 @@ local function validate_fields(view: domain.View, model: domain.Model, requires:
     return nil
 end
 
-local function view_type(board_id: string, id: string, proposed: domain.Compiled?): (domain.JsonObject?, error?)
+local function view_type(board_id: string, id: string, proposed: domain.Compiled?, read_budget: domain.ReadBudget?): (domain.JsonObject?, error?)
     local matches, err = registry.find({ [".kind"] = "registry.entry", ["meta.type"] = "kickside.work.ui.view", ["meta.id"] = id })
     if err then return nil, err end
     if matches and #matches > 0 then
@@ -75,7 +77,7 @@ local function view_type(board_id: string, id: string, proposed: domain.Compiled
     if not compiled then
         local snapshot, read_err = access.with_snapshot(board_id, nil, function(_tx: storage_types.Executor, board: domain.Board, _dialect: string): (domain.Compiled?, error?)
             return board.compiled, nil
-        end)
+        end, nil, read_budget)
         if read_err or not snapshot then return nil, read_err end
         compiled = snapshot
     end
@@ -130,7 +132,18 @@ function M.run(request: domain.RunViewRequest): (domain.QueryResult?, error?)
     local view = context.view
     local aerr = access.admit(context.board_id)
     if aerr then return nil, aerr end
-    local meta, merr = view_type(context.board_id, view.type)
+    if view.boards and (request.min_seq ~= nil or request.token ~= nil) then
+        return nil, failure.invalid("freshness requires a single-board view", { code = "invalid_view" })
+    end
+    local read_budget: domain.ReadBudget? = nil
+    if request.token then
+        local allowance, err = budget.start()
+        if not allowance then return nil, err end
+        local wait_err = threads.cover(context.board_id, request.token, allowance.deadline.at)
+        if wait_err then return nil, wait_err end
+        read_budget = { deadline = allowance.deadline.at }
+    end
+    local meta, merr = view_type(context.board_id, view.type, nil, read_budget)
     if merr then return nil, merr end
     if not meta then
         local serr = selection_error(view)
@@ -138,15 +151,13 @@ function M.run(request: domain.RunViewRequest): (domain.QueryResult?, error?)
         return nil, errors.new({ kind = errors.UNAVAILABLE, message = "saved view type is unavailable",
             details = { code = "view_type_unavailable", view_type = view.type } })
     end
-    if view.boards and request.min_seq ~= nil then
-        return nil, failure.invalid("min_seq requires a single-board view", { code = "invalid_view" })
-    end
     -- The top-level item cursor continues the flat page of a grouped view.
     local grouped = request.after == nil
     local result, qerr = cross_board.query({ group_by = grouped and view.group_by or nil, sub_group_by = grouped and view.sub_group_by or nil,
         board_id = context.board_id, where = view.where, order = view.order, scopes = view.scopes, boards = view.boards,
         limit = request.limit, after = request.after, cross_after = request.cross_after, group_after = request.group_after,
-        group_limit = request.group_limit, measures = request.measures, min_seq = request.min_seq }, view.columns or {})
+        group_limit = request.group_limit, measures = request.measures, min_seq = request.min_seq,
+        token = request.token, budget = read_budget }, view.columns or {})
     if view.boards and qerr and qerr:kind() == errors.PERMISSION_DENIED then return nil, view_denied() end
     return result, qerr
 end

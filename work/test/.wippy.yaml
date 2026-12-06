@@ -38,38 +38,6 @@ override:
         revoke_subtree: kickside.component.binding:revoke_subtree_func
         list_access: kickside.component.binding:list_access_func
         adopt: kickside.component.binding:adopt_component_func
-  kickside.core:threads_binding:contracts:
-  - contract: kickside.core:threads
-    default: true
-    methods:
-      create: kickside.core.threads:create_method
-      ensure_thread: kickside.core.threads:ensure_thread_method
-      emit: kickside.core.threads:emit_method
-      purge: kickside.core.threads:purge_method
-      upsert: kickside.core.threads:upsert_method
-      update: kickside.core.threads:update_method
-      delete: kickside.core.threads:delete_method
-      list: kickside.core.threads:list_method
-      list_events: kickside.core.threads:list_events_method
-      retire_subjects: app:fixture_retire_subjects
-      prune_boundary: kickside.core.threads:prune_boundary_method
-      find_event_by_external: kickside.core.threads:find_event_by_external_method
-      append_events: app:fixture_append_events
-      append_event: kickside.core.threads:append_event_method
-      list_children: kickside.core.threads:list_children_method
-      list_edges: kickside.core.threads:list_edges_method
-      list_classes: kickside.core.threads:list_classes_method
-      register_projection: kickside.core.threads:register_projection_method
-      list_projections: kickside.core.threads:list_projections_method
-      get_projection_cursor: kickside.core.threads:get_projection_cursor_method
-      get_projection_position: kickside.core.threads:get_projection_position_method
-      get_subject_version: kickside.core.threads:get_subject_version_method
-      find: kickside.core.threads:find_method
-      catch_up_projection: app:fixture_catch_up_projection
-      catch_up_projection_position: app:fixture_catch_up_projection_position
-      pause_projection: kickside.core.threads:pause_projection_method
-      resume_projection: kickside.core.threads:resume_projection_method
-      remove_projection: kickside.core.threads:remove_projection_method
   kickside.workflows:run:contracts:
   - contract: kickside.data:writable
     methods:
@@ -103,7 +71,7 @@ workspace:
     kickside/sso: ../../sso
     kickside/dashboard: ../../dashboard
 disable:
-  entries: ['app:bare_work_test']
+  entries: ['app:bare_work_test', 'app:work_released_install_test', 'app:work_install_upgrade_test']
 vars:
   pg_host: localhost
   pg_port: 5434
@@ -111,6 +79,12 @@ vars:
   pg_username: kickside
   pg_password: kickside
 profiles:
+  released-work-install:
+    disable:
+      entries.remove: ['app:work_released_install_test']
+  upgraded-work-install:
+    disable:
+      entries.remove: ['app:work_install_upgrade_test']
   bare:
     disable:
       entries.remove: ['app:bare_work_test']

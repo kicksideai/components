@@ -200,20 +200,20 @@ function M.converge(board_id: string, row: types.PluginState, settings: types.Op
     return (progress.registered or 0) >= #projections, nil
 end
 
-function M.rebuild(request: local_types.PluginRebuild): ({ seq: integer? }?, error?)
+function M.rebuild(request: local_types.PluginRebuild): ({ seq: integer?, token: string? }?, error?)
     local board_id = request.board_id
     local _, aerr = component.validate_access(board_id, component.ACCESS.ADMIN)
     if aerr then return nil, aerr end
     local client, err = read_threads.open()
     if err or not client then return nil, err end
     local subject = "plugin:" .. request.plugin
-    local seq, serr = threads.append(client, board_id, { { group = subject, ops = {},
+    local seq, serr, token = threads.append(client, board_id, { { group = subject, ops = {},
         expect_subject = "schema", expect_version = request.schema_version, events = { {
             type = consts.EVENTS.PLUGIN_REBUILD, subject = subject, trace_context = request.trace_context,
             body = { plugin = request.plugin },
         } } } })
     if serr then return nil, serr end
-    return { seq = seq }, nil
+    return { seq = seq, token = token }, nil
 end
 
 return M

@@ -6,10 +6,10 @@ local component = require("component")
 local execution_identity = require("execution_identity")
 local clock = require("clock")
 local failures = require("failures")
-local slots = require("slots")
 local types = require("types")
 local domain = require("domain")
 local limits = require("limits")
+local slots = require("slots")
 local M = {}
 
 local function run(input: types.SlotInput, config: types.Slot): (types.MigrationResult?, error?)
@@ -47,7 +47,7 @@ local function run(input: types.SlotInput, config: types.Slot): (types.Migration
             -- Retention can remove completed rebuild demand before publication retries.
             local publish_err = failures.publish(board_id)
             if publish_err then return nil, publish_err end
-            return {}, nil
+            return { ok = true, record = { status = "completed" } }, nil
         end
     end
     local rerr = failures.status(board_id, job.id, "running", nil)
@@ -56,7 +56,7 @@ local function run(input: types.SlotInput, config: types.Slot): (types.Migration
     for _ = 1, settings[config.batches] do
         local valid, lerr = jobs.lease_valid(job.id, lease)
         if lerr then return nil, lerr end
-        if not valid then return { self_completed = true }, nil end
+        if not valid then return { ok = true, self_completed = true }, nil end
         local out, berr = execution_identity.run_as(identity, config.batch_id,
             { board_id = board_id, deadline = job.deadline, trace_context = input.payload and input.payload.trace_context },
             { deferred_owner = config.owner, execution_root = board_id })
@@ -71,24 +71,38 @@ local function run(input: types.SlotInput, config: types.Slot): (types.Migration
             end
             local werr = failures.status(board_id, job.id, "done", nil)
             if werr then return nil, werr end
-            return { migrated = true }, nil
+            return { ok = true, migrated = true, record = { status = "completed" } }, nil
         elseif not migration and batch.done then
             if config.kind == "rebalance" then
                 local werr = failures.status(board_id, job.id, "done", nil)
                 if werr then return nil, werr end
             end
-            return {}, nil
+            return { ok = true, record = { status = "completed" } }, nil
         end
     end
     local completion, err = jobs.complete(job.id, lease, { rearm = clock.timestamp(time.now()) })
     if err then return nil, err end
-    return { self_completed = true, completion = completion }, nil
+    return { ok = true, self_completed = true, completion = completion }, nil
 end
 
-function M.migrate(input: types.SlotInput): (types.MigrationResult?, error?) return run(input, slots.migration) end
-function M.rebalance(input: types.SlotInput): (types.MigrationResult?, error?) return run(input, slots.rebalance) end
-function M.recompute(input: types.SlotInput): (types.MigrationResult?, error?) return run(input, slots.recompute) end
-function M.reindex(input: types.SlotInput): (types.MigrationResult?, error?) return run(input, slots.reindex) end
-function M.plugins(input: types.SlotInput): (types.MigrationResult?, error?) return run(input, slots.plugins) end
+function M.migrate(input: types.SlotInput): (types.MigrationResult?, error?)
+    return run(input, slots.migration)
+end
+
+function M.rebalance(input: types.SlotInput): (types.MigrationResult?, error?)
+    return run(input, slots.rebalance)
+end
+
+function M.recompute(input: types.SlotInput): (types.MigrationResult?, error?)
+    return run(input, slots.recompute)
+end
+
+function M.reindex(input: types.SlotInput): (types.MigrationResult?, error?)
+    return run(input, slots.reindex)
+end
+
+function M.plugins(input: types.SlotInput): (types.MigrationResult?, error?)
+    return run(input, slots.plugins)
+end
 
 return M

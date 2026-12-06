@@ -181,7 +181,9 @@ return state or notice:receive()
   time.after("50ms"):receive()
 end
 `)
-  write('work/test/.wippy.yaml', 'override:\n  app:db:kind: db.sql.postgres\n')
+  write('work/test/.wippy.yaml', `override:
+  app:db:kind: db.sql.postgres
+`)
   write('work/test/src/public.yaml', `namespace: app
 entries:
 - name: fixture

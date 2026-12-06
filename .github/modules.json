@@ -217,12 +217,17 @@
       "embed": [],
       "targets": [
         "setup",
+        "lockrefresh",
         "lint",
         "typecheck",
-        "check-module",
+        "check",
         "test",
         "test-pg",
-        "verify"
+        "postgres-up",
+        "postgres-down",
+        "verify",
+        "release-check",
+        "publish"
       ],
       "harness": "test",
       "profiles": [

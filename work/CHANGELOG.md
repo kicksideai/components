@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.63](https://github.com/kicksideai/components/compare/work-v0.1.62...work-v0.1.63) (2026-12-06)
+
+
+### Bug Fixes
+
+* **work:** align module packaging and runtime contracts ([#561](https://github.com/kicksideai/components/issues/561)) ([70e68cc](https://github.com/kicksideai/components/commit/70e68cccce69c1b91ad48f5cffbae830bbc1b7c4))
+
+## [0.1.62](https://github.com/kicksideai/components/compare/work-v0.1.61...work-v0.1.62) (2026-12-06)
+
+
+### Bug Fixes
+
+* **work:** use Core freshness tokens for projection reads ([#547](https://github.com/kicksideai/components/issues/547)) ([4b0926c](https://github.com/kicksideai/components/commit/4b0926c1fcc98dbb75e7ae93a39ed770a126816e))
+
 ## [0.1.61](https://github.com/kicksideai/components/compare/work-v0.1.60...work-v0.1.61) (2026-12-04)
 
 

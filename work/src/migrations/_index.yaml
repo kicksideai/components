@@ -15,3 +15,16 @@ entries:
   imports:
     migration: wippy.migration:migration
   method: migrate
+- name: 02_command_versions
+  kind: function.lua
+  meta:
+    type: migration
+    tags:
+    - work
+    - board
+    comment: Folded versions of Work command subjects.
+    timestamp: '2026-12-05T00:00:00Z'
+  source: file://02_command_versions.lua
+  imports:
+    migration: wippy.migration:migration
+  method: migrate

@@ -130,8 +130,7 @@ for (const { module, files, sources } of registrySources) {
   const registries = await parseYamlDocuments(sources.filter((_, index) => /\.ya?ml$/.test(files[index])))
   const entries = registries.flatMap(registry => registry.entries ?? [])
   const declared = entries.filter(entry => entry.meta?.intent === 'module_access')
-  // Security's members composition grants every module_access policy to all members, so a module whose
-  // access the host assigns to a group of its choice names the policy and leaves the intent out.
+  // Members composition selects module_access intent even when the host binds another group.
   const policies = hostScoped.has(module) ? entries.filter(entry => entry.name === 'module_access') : declared
   if (hostScoped.has(module) && declared.length !== 0) {
     report(`${module}/src: host-scoped access declares no module_access intent while members composition ignores the host group`)
@@ -155,6 +154,8 @@ for (const { module, files, sources } of registrySources) {
     const lua = file.endsWith('.lua')
     if (lua && productionLua.has(source)) report(`${path}: copied production Lua`)
     if (path.startsWith('work/test/plugins/')) continue
+    // These suites validate synthetic registry entries and disposable database schemas.
+    if (path === 'work/test/module-layout.test.mjs' || path === 'work/test/storage-migrations.test.mjs') continue
     if (/\/(?:round\d+|fire-)[^/]*\.(?:lua|ya?ml)$/.test(path)) report(`${path}: lane label in harness filename`)
     const polls = lua && /\btime\.ticker\s*\(|\btime\.after\(\s*["']\d+ms["']\s*\)\s*:receive\(/g
     const pollCount = polls ? [...source.matchAll(polls)].length : 0
@@ -218,7 +219,7 @@ if (process.argv.includes('--conformance')) {
   process.exit(0)
 }
 
-const identity = { organization: 'kickside', module: 'work', namespace: 'kickside.work' }
+const { identity } = JSON.parse(await readFile(resolve(root, '.kickside-module.json'), 'utf8'))
 const yamlFiles = (await walk(resolve(root, 'src'))).filter(path => /\.ya?ml$/.test(path))
 const documents = await parseYamlDocuments(await Promise.all([
   readFile(resolve(root, 'wippy.yaml'), 'utf8'),

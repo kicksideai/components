@@ -46,30 +46,31 @@ function M.configure_plugin(request: domain.ConfigureRequest): (domain.Configure
             plugin_configs = { [request.plugin] = config }, trace_context = trace_context,
         })
         if err or not applied then return nil, err end
-        return { attachment_id = snapshot.plugin.attachment_id, as_of = applied.as_of, seq = applied.seq }, nil
+        return { attachment_id = snapshot.plugin.attachment_id, as_of = applied.as_of, seq = applied.seq, token = applied.token }, nil
     end
     local deadline, deadline_err = limits.deadline("command_deadline_ms")
     if deadline_err or not deadline then return nil, deadline_err end
     local reconcile_err = plugin_lifecycle.reconcile(request.board_id)
     if reconcile_err then return nil, reconcile_err end
     local selected = snapshot.plugin
-    local seq, err
+    local seq, err, token
     if config == nil then
         local result, rerr = funcs.call("kickside.work.command:plugin_rebuild", { board_id = request.board_id,
             plugin = request.plugin, schema_version = snapshot.schema_version, trace_context = trace_context })
         if rerr then return nil, rerr end
-        seq = (result :: { seq: integer }).seq
+        local written = result :: { seq: integer, token: string? }
+        seq, token = written.seq, written.token
     else
         local client, oerr = read_threads.open()
         if oerr or not client then return nil, oerr end
         local event: domain.Event = { trace_context = trace_context, type = consts.EVENTS.PLUGIN_CONFIGURED, subject = "plugin:" .. request.plugin,
             body = { plugin = request.plugin, config = config, attachment = selected.attachment_id,
                 actor = writer.actor_id(), at = writer.stamp_now(), source = "api" } }
-        seq, err = threads.append(client, request.board_id, { { group = event.subject, events = { event }, ops = {}, expect_subject = "schema", expect_version = snapshot.schema_version } })
+        seq, err, token = threads.append(client, request.board_id, { { group = event.subject, events = { event }, ops = {}, expect_subject = "schema", expect_version = snapshot.schema_version } })
     end
     if err then return nil, err end
-    local as_of, perr = receipts.covered(request.board_id, deadline, seq)
+    local as_of, perr = receipts.position(request.board_id, deadline, token)
     if perr then return nil, perr end
-    return { attachment_id = selected.attachment_id, as_of = as_of, seq = seq }, nil
+    return { attachment_id = selected.attachment_id, as_of = as_of, seq = seq, token = token }, nil
 end
 return M

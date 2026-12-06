@@ -99,9 +99,9 @@ M.update = with_catalog("update", function(id: string, request: types.UpdateRequ
     return ui_app.update(id, request.ui_app)
 end)
 M.adopt_asset = with_catalog("adopt_asset", function(id: string, request: { upload_id: string }): (types.JsonObject?, error?)
-    local version, err = assets.adopt(id, request.upload_id)
+    local version, err, token = assets.adopt(id, request.upload_id)
     if err or not version then return nil, err end
-    return { asset = { ref = { "asset", version } } }, nil
+    return { asset = { ref = { "asset", version } }, token = token }, nil
 end)
 
 return M

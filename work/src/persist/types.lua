@@ -18,8 +18,8 @@ type ChangeRow = {
     seq: integer, n: integer, subject: string, kind: string, field_id: integer?, before: domain.Json, after: domain.Json, actor: string,
     source: string?, origin: domain.JsonObject?, at: string,
 }
-type RawEvent = { id: string?, trace_context: domain.TraceContext?, seq: unknown, type: string, body: unknown }
-type FoldEvent = { id: string?, trace_context: domain.TraceContext?, seq: integer, type: string, body: domain.EventBody }
+type RawEvent = { id: string?, subject: string?, subject_version: unknown, trace_context: domain.TraceContext?, seq: unknown, type: string, body: unknown }
+type FoldEvent = { id: string?, subject: string?, subject_version: integer?, trace_context: domain.TraceContext?, seq: integer, type: string, body: domain.EventBody }
 type FoldResult = { plugin_job: string?, last_seq: integer, reindex_job: string?, migration_job: string?, rebalance_job: string?, recompute_job: string? }
 type StageCheckpoint = { item_id: string, visit: integer, attempt: integer, progress: unknown }
 type FoldBatch = { per: integer, trace_context: domain.TraceContext?,

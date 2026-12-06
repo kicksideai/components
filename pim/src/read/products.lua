@@ -96,7 +96,7 @@ function M.get(catalog_id: string, request: types.GetRequest): (types.GetResult?
             root_id = p.root_id, level = p.level, is_item = p.is_item == 1, version = p.version, status = p.status },
             values = view, readiness = ready,
             release_id = p.release_id, publications = publications }, nil
-    end, request and request.min_seq)
+    end, request and request.token)
 end
 
 -- anchor reads the live product a hierarchy filter names.
@@ -191,6 +191,8 @@ function M.query(catalog_id: string, request: types.QueryRequest?): (types.Query
         after = query_position(q.after)
         if not after then return nil, failure.invalid("after must be a PIMQuery continuation") end
     end
+    local cover_err = access.await_write(catalog_id, q.token)
+    if cover_err then return nil, cover_err end
     local candidates: { persist_types.Candidates } = {}
     local stamp: { as_of: integer, generation: integer }? = nil
     local requested = q.scopes or {}
@@ -198,7 +200,7 @@ function M.query(catalog_id: string, request: types.QueryRequest?): (types.Query
         -- Release the host read connection before calling the plugin.
         local view, view_err = with_snapshot(caller, function(_tx: persist_types.Executor, catalog: types.CatalogState, _dialect: string): (read_types.ScopeView?, error?)
             return { compiled = catalog.compiled }, nil
-        end, q.min_seq)
+        end)
         if view_err or not view then return nil, view_err end
         local compiled = view.compiled
         local seams, scope_err = plugins.seams()
@@ -329,7 +331,7 @@ function M.query(catalog_id: string, request: types.QueryRequest?): (types.Query
         end
         return { items = out, after = next_token,
             total = total, estimated = estimated, incomplete = stopped ~= nil or nil }, nil
-    end, q.min_seq)
+    end)
 end
 
 -- explain(catalog_id, { product, attr, context? }) shows how a value resolved:

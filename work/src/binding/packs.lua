@@ -21,7 +21,8 @@ end
 function M.pack_apply(input: unknown): (types.PackResult?, error?)
     local err = requests.parse("pack_apply", input)
     if err then return nil, err end
-    return packs.apply(input :: types.PackRequest)
+    local result, apply_err = packs.apply(input :: types.PackRequest)
+    return result, apply_err
 end
 function M.fleet(input: unknown): (types.PackFleet?, error?)
     local err = requests.parse("list", input, "kickside.work:packs")
