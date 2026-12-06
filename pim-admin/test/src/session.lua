@@ -86,8 +86,9 @@ function M.admin(): Session
     return open(actor, members(actor))
 end
 
-function M.member(without: string?): Session
-    local actor = actors.member((uuid.v4()))
+-- HTTP sessions resolve persisted groups; a local deny policy applies to direct calls.
+function M.member(without: string?, group_id: string?): Session
+    local actor = actors.member((uuid.v4()), group_id)
     local scope = members(actor)
     if without then scope = scope:with(assert(security.policy(without))) end
     return open(actor, scope)

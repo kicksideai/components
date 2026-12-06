@@ -123,11 +123,3 @@ entries:
     meta: {type: kickside.security.group_composition}
     group_id: app.security:pim_admin
     policies: [kickside.pim.security:module_management]
-
-  - name: fixture_settings
-    kind: security.policy
-    groups: [app.security:user]
-    policy:
-      resources: [app:fixture_settings]
-      actions: [contract.open, contract.call]
-      effect: allow

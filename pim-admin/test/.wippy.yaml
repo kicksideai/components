@@ -9,16 +9,6 @@ registry:
   - security.scope
   enable_history: true
   history_type: memory
-override:
-  kickside.settings:settings_binding:contracts:
-    - contract: kickside.settings:settings
-      default: false
-      methods:
-        get: kickside.settings:get
-        set: kickside.settings:set
-        unset: kickside.settings:unset
-        list: kickside.settings:list
-        get_namespace: kickside.settings:get_namespace
 workspace:
   replacements:
     kickside/pim-admin: ..

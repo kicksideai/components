@@ -21,8 +21,10 @@ end
 
 -- member persists a user of the platform Members group, which carries no
 -- permissive harness policy.
-function M.member(id: string): security.Actor
-    return persist(id, { M.PLATFORM_MEMBERS })
+function M.member(id: string, group_id: string?): security.Actor
+    local groups = { M.PLATFORM_MEMBERS }
+    if group_id then groups[#groups + 1] = group_id end
+    return persist(id, groups)
 end
 
 -- outsider persists a user of no group.
