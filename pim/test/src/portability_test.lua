@@ -230,7 +230,20 @@ local function define()
             assert(db:execute("INSERT INTO pim_test_plugin_fields (owner_id, code, type, idx) VALUES ($1, 'weight', 'kickside.pim.types:number', 'number')", { src.id }))
             db:release()
             test.is_nil((select(2, src.call("apply_schema", { declaration = { plugins = { { use = "app:dynamic_plugin" } } } }))))
-            local set = src.call("apply", { items = { { product = { sku = "DYN-1" }, create = {}, set = { { attr = "dynamic.weight", value = "12" } } } } })
+            local request = { items = { { product = { sku = "DYN-1" }, create = {},
+                set = { { attr = "dynamic.weight", value = "12" } } } } }
+            local set, write_err = src.call("apply", request)
+            if write_err then
+                -- The rebuild can advance the populated catalog's head before this create appends.
+                local details = write_err:details() or {}
+                local diagnostic = "create DYN-1: " .. tostring(write_err) .. " " .. (json.encode(details) or "")
+                test.eq(write_err:kind(), errors.CONFLICT, diagnostic)
+                test.is_true(write_err:retryable(), diagnostic)
+                test.eq(details.code, "catalog_contention", diagnostic)
+                test.eq(details.reason, "head_mismatch", diagnostic)
+                set, write_err = src.call("apply", request)
+            end
+            assert(not write_err and set, "create DYN-1: " .. tostring(write_err))
             test.eq(set.outcomes[1].outcome, "created", json.encode(set))
             local path = "export-" .. uuid.v4()
             test.eq(src.call("portable", { method = "export", args = { storage_id = "app:exports", path = path } }).success, true)
