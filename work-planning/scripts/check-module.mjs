@@ -20,6 +20,11 @@ const manifest = parse(read('wippy.yaml'))
 assert.equal(manifest.module, 'work-planning')
 assert.deepEqual(manifest.embed, ['kickside.work.planning:ui_fs'])
 for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'ui/build-inputs/**', 'ui/node_modules/**', 'static/*.map']) assert(manifest.exclude.includes(pattern), pattern)
+const assets = walk(resolve(root, 'static'))
+assert.deepEqual(assets.filter(path => path.endsWith('.map')), [])
+for (const path of assets.filter(path => /\.(?:js|css)$/.test(path))) {
+  assert.doesNotMatch(readFileSync(path, 'utf8'), /(?:\/\/[#@]|\/\*[#@])\s*sourceMappingURL\s*=/, path)
+}
 
 const uiServer = owned.get('kickside.work.planning:ui_server')
 assert.equal(uiServer.meta.value_kind, 'http.service')
