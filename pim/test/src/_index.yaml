@@ -3959,28 +3959,16 @@ entries:
   - name: settings_failure_fixture
     kind: library.lua
     source: file://settings_failure_fixture.lua
-    modules: [contract, security, store]
+    modules: [funcs, security, store]
     imports: {faults: app:thread_faults_lib}
 
   - name: settings_fixture_get_namespace
     kind: function.lua
     source: file://settings_failure_fixture.lua
     method: get_namespace
-    modules: [contract, security, store]
+    modules: [funcs, security, store]
     imports: {faults: app:thread_faults_lib}
     security: {policies: [app:settings_fault_store, app:thread_fault_store]}
-
-  - name: fixture_settings
-    kind: contract.binding
-    contracts:
-      - contract: kickside.settings:settings
-        default: true
-        methods:
-          get: kickside.settings:get
-          set: kickside.settings:set
-          unset: kickside.settings:unset
-          list: kickside.settings:list
-          get_namespace: app:settings_fixture_get_namespace
 
   - name: settings_errors_test
     kind: function.lua
@@ -4262,6 +4250,7 @@ entries:
       - name: append_events
       - name: register_projection
       - name: get_projection_cursor
+      - name: catch_up_projection
       - name: await_projection
       - name: pause_projection
 
@@ -4277,6 +4266,7 @@ entries:
           append_events: kickside.core.threads:append_events_method
           register_projection: kickside.core.threads:register_projection_method
           get_projection_cursor: kickside.core.threads:get_projection_cursor_method
+          catch_up_projection: kickside.core.threads:catch_up_projection_method
           await_projection: kickside.core.threads:await_projection_method
           pause_projection: kickside.core.threads:pause_projection_method
 
@@ -4314,6 +4304,14 @@ entries:
     kind: function.lua
     source: file://thread_faults.lua
     method: find
+    modules: *thread_modules
+    imports: *thread_imports
+    security: {policies: [app:thread_fault_store, app:native_threads_open]}
+
+  - name: thread_catch_up
+    kind: function.lua
+    source: file://thread_faults.lua
+    method: catch_up
     modules: *thread_modules
     imports: *thread_imports
     security: {policies: [app:thread_fault_store, app:native_threads_open]}

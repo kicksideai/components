@@ -1,5 +1,5 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
-local contract = require("contract")
+local funcs = require("funcs")
 local security = require("security")
 local store = require("store")
 local faults = require("faults")
@@ -46,8 +46,7 @@ function M.get_namespace(input)
         return nil, errors.new({ kind = errors.PERMISSION_DENIED, retryable = false, message = "fixture settings refused",
             details = { code = "settings_access_denied", marker = "kept" } })
     end
-    local settings = assert(assert(contract.get("kickside.settings:settings")):open("kickside.settings:settings_binding"))
-    local result, err = settings:get_namespace(input)
+    local result, err = funcs.call("kickside.settings:get_namespace", input)
     if not err and result.success and mode == "bad_value" then result.values.audit_days = "many" end
     return result, err
 end

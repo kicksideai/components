@@ -93,7 +93,7 @@ function M.decide(catalog_id: string, request: types.DecideRequest): (types.Deci
     if access_err then return nil, access_err end
     local id = request.proposal_id
     local days: integer?
-    local attempted: types.ApplyResult?
+    local attempted: types.RecordedApplyResult?
     local settling = false
     local out, err = writer.run(catalog_id, nil, nil, request.trace_context,
         function(db: persist_types.Executor, catalog: types.CatalogState, _head: integer, settings: types.Policy, deadline_ns: integer): (types.Plan?, error?)
@@ -111,7 +111,7 @@ function M.decide(catalog_id: string, request: types.DecideRequest): (types.Deci
             if conflict then return nil, conflict end
             local planned, aerr = items.plan(db, catalog, proposals.accept_request(proposal), writer.actor_id(), settings, deadline_ns, nil, true)
             if aerr or not planned then return nil, aerr end
-            local applied: types.ApplyResult = { outcomes = planned.outcomes, applied = planned.ok }
+            local applied: types.RecordedApplyResult = { outcomes = planned.outcomes, applied = planned.ok }
             if planned.ok then attempted = applied end
             result.status, result.result = proposals.settled(applied), applied
             if result.status == "conflict" and proposal.status == "conflict" and proposal.result

@@ -195,7 +195,7 @@ const decided = {
     ...proposalFields,
     decision: contracts.decide.input.properties.decision,
     status: { type: 'string', enum: [...contracts.decide.output.properties.status.enum].sort() },
-    result: eventResult(contracts.apply.output),
+    result: expand(definitions.recorded_apply_result),
   },
 }
 await outputBlock('src/events/_index.yaml', '  #', 'proposal events', `  - name: proposal.submitted

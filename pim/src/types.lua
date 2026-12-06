@@ -279,7 +279,7 @@ type ProposalSubmittedBody = { proposal_id: string, generation: integer, base: {
     source: string?, origin: Origin?, provenance: JsonObject?, actor: string?, at: string?, receipt: ProposalReceipt? }
 type DecisionStatus = "accepted" | "rejected" | "conflict" | "failed"
 type ProposalStatus = "pending" | DecisionStatus
-type ProposalDecidedBody = { proposal_id: string, decision: "accept" | "reject", status: DecisionStatus, result: ApplyResult?,
+type ProposalDecidedBody = { proposal_id: string, decision: "accept" | "reject", status: DecisionStatus, result: RecordedApplyResult?,
     actor: string?, at: string? }
 type AssetReserveBody = { asset_id: string, lease_until: string, actor: string?, at: string?, receipt: Receipt? }
 type AssetReapBody = { ids: {string}, actor: string?, at: string?, receipt: Receipt? }
@@ -341,7 +341,8 @@ type ApplyItem = {
 type Idempotency = { namespace: string, key: string }
 type ApplyRequest = { items: { ApplyItem }, mode: string?, source: string?, expected_generation: integer?, origin: Origin?, provenance: JsonObject?, approval_item_id: string?, idempotency: Idempotency?,
     import: boolean?, trace_context: TraceContext? }
-type ApplyResult = { outcomes: { Outcome }, applied: boolean, seq: integer?, as_of: integer?, replayed: boolean?, token: string? }
+type RecordedApplyResult = { outcomes: { Outcome }, applied: boolean, seq: integer?, as_of: integer?, replayed: boolean? }
+type ApplyResult = RecordedApplyResult & { token: string? }
 type SchemaRequest = { plugin_configs: { [string]: JsonObject }?, declaration: Declaration, expected_generation: integer?, idempotency: Idempotency?, trace_context: TraceContext? }
 type SchemaResult = { generation: integer, class: string, changes: { SchemaChange }, seq: integer?, as_of: integer?, replayed: boolean?, token: string? }
 type SchemaPlanResult = { generation: integer, class: string, changes: { SchemaChange }, refused: { SchemaChange }, migration: string? }
@@ -355,11 +356,11 @@ type ProposeRequest = { items: { ProposeItem }, source: string?, expected_genera
 type Proposal = {
     proposal_id: string, source: string?, origin: JsonObject, provenance: JsonObject?, items: { CapturedProposalItem }, base: { [string]: integer },
     generation: integer,
-    status: ProposalStatus, result: ApplyResult?, created_by: string, created_at: string, decided_by: string?, decided_at: string?,
+    status: ProposalStatus, result: RecordedApplyResult?, created_by: string, created_at: string, decided_by: string?, decided_at: string?,
 }
 type ProposeResult = { proposal_id: string, status: "pending", token: string? }
 type DecideRequest = { proposal_id: string, decision: string, trace_context: TraceContext? }
-type DecideResult = { proposal_id: string, status: DecisionStatus, result: ApplyResult?, token: string? }
+type DecideResult = { proposal_id: string, status: DecisionStatus, result: RecordedApplyResult?, token: string? }
 type RebuildResult = { rebuilding: boolean }
 -- Read contracts (spec 7). Every read result carries the projection position it
 -- describes.
@@ -510,11 +511,12 @@ type CatalogSummary = { access: CatalogAccess, catalog_id: string, title: string
 type ListRequest = { limit: integer?, after: integer?, text: string?, admin_only: boolean?, ui_app: string? }
 type ListResult = { catalogs: { CatalogSummary },after:integer? }
 
+type AdoptAssetResult = { asset: Ref, token: string? }
 type CatalogRequest<T> = T & { catalog_id: string? }
 type CatalogRef = { catalog_id: string }
 type CatalogMethod<Request, Result> = (Catalog, Request) -> (Result?, error?)
 type Catalog = {
-    adopt_asset: CatalogMethod<CatalogRequest<{ upload_id: string }>, { asset: Ref, token: string? }>,
+    adopt_asset: CatalogMethod<CatalogRequest<{ upload_id: string }>, AdoptAssetResult>,
     create: CatalogMethod<CreateRequest, CreateResult>,
     list: CatalogMethod<ListRequest, ListResult>,
     update: CatalogMethod<UpdateRequest, UpdateResult>,
@@ -707,6 +709,7 @@ return {
     Outcome = Outcome, OutcomeStatus = OutcomeStatus, ColumnValue = ColumnValue, ProductRef = ProductRef,
     ValueEntry = ValueEntry, CreateSpec = CreateSpec, TermRef = TermRef, ExpectVersion = ExpectVersion,
     ApplyItem = ApplyItem, Idempotency = Idempotency, ApplyRequest = ApplyRequest, ApplyResult = ApplyResult,
+    RecordedApplyResult = RecordedApplyResult, AdoptAssetResult = AdoptAssetResult,
     SchemaRequest = SchemaRequest, SchemaResult = SchemaResult, SchemaPlanResult = SchemaPlanResult,
     ReleaseItem = ReleaseItem, ReleaseRequest = ReleaseRequest, ProposeItem = ProposeItem, CapturedProposalItem = CapturedProposalItem,
     ProposeRequest = ProposeRequest, Proposal = Proposal,

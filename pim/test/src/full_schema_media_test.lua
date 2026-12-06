@@ -107,9 +107,10 @@ local function upload(session: scoped.Session, filename: string, mime: string, b
 end
 
 local function attach(h: fixture.Handle, id: string): string
-    local asset = call(h, "adopt_asset", {upload_id = id}).asset :: types.Ref
-    test.eq(asset.ref[1], "asset")
-    return asset.ref[2]
+    local adopted = call(h, "adopt_asset", {upload_id = id}) :: types.AdoptAssetResult
+    test.eq(adopted.asset.ref[1], "asset")
+    test.eq(type(adopted.token), "string")
+    return adopted.asset.ref[2]
 end
 
 local function media_value(id: string): types.ValueEntry

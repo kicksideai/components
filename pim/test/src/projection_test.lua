@@ -188,6 +188,58 @@ local function define()
     end)
 
     test.describe("rebuild completion", function()
+        local function retry_completion(incomplete: boolean, expected_error: string)
+            local h = fixture.catalog()
+            fixture.boot(h)
+            local completion = "kickside.pim.events:rebuild.completed"
+            faults.track_appends(h.id, nil, completion)
+            local waiting = faults.hold(h.id, "pause_rebuild")
+            local schema = assert(h.call("apply_schema", { declaration = { aspects = { { namespace = "core", attributes = {
+                { code = "care", type = "kickside.pim.types:text", default = "Wipe clean.", index = "key" },
+            } } } } }))
+            local append = waiting()
+            faults.arm(h.id, "receipt_append_reply", nil, { incomplete_catch_up = incomplete })
+            append()
+
+            local queued = assert(jobs.list_owner_jobs({ kind = "component", id = h.id },
+                { job_type = "kickside.pim.jobs:rebuild" }, 1))
+            local job_id = assert(queued[1]).id
+            local deadline = time.now():add(30 * time.SECOND)
+            local job, attempts
+            repeat
+                job = assert(jobs.get_job(job_id))
+                attempts = faults.append_count(h.id)
+                if attempts > 2 or (attempts == 2 and job.execution_seq >= 2 and job.status == "pending") then break end
+                time.after("25ms"):receive()
+            until not time.now():before(deadline)
+            local rebuilding = assert(h.call("query", {})).rebuilding
+            assert(h.call("resume_plugin_projection", { kind = "kickside.pim:catalog_model" }))
+            settle(h)
+
+            test.eq(attempts, 2, "completion append attempts before the projection resumes")
+            test.eq(job.status, "pending")
+            test.not_nil(job.scheduled_at)
+            test.not_nil(tostring(job.last_error):find(expected_error, 1, true), tostring(job.last_error))
+            test.is_true(rebuilding)
+            local completed = 0
+            for _, event in ipairs(fixture.events(h)) do
+                if event.type == completion then
+                    test.eq(event.body.rebuild_seq, schema.seq)
+                    completed = completed + 1
+                end
+            end
+            test.eq(completed, 1)
+            test.eq(#h.call("query", { where = { field = "core.care", op = "eq", value = "Wipe clean." } }).items, 6)
+        end
+
+        test.it("stops retrying the last page when the completion event is already stored", function()
+            retry_completion(false, "projection cursor is not active")
+        end)
+
+        test.it("backs off when the completion position is still uncovered", function()
+            retry_completion(true, "the projection has not reached the required position")
+        end)
+
         test.it("folds one completion fact and publishes ready metadata from the projection hook", function()
             local h = fixture.catalog()
             fixture.boot(h)

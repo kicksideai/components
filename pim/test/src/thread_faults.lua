@@ -169,6 +169,9 @@ function M.append(input)
     local out, err = threads:append_events(input)
     if paused and paused.ack then assert(require("process").send(paused.pid, paused.ack, err == nil)) end
     if not err and lost_reply then
+        if lost_reply.request and lost_reply.request.incomplete_catch_up then
+            M.arm(input.thread_id, "catch_up")
+        end
         return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "fixture lost the committed append response" })
     end
     if not err and first and first.type == "kickside.pim.events:product.released" then
@@ -223,6 +226,13 @@ function M.find(input)
         change(input.thread_id, assert(fault.declaration))
     end
     return native():find(input)
+end
+
+function M.catch_up(input)
+    if M.take(input.thread_id, { catch_up = true }) then
+        return { done = false }, nil
+    end
+    return native():catch_up_projection(input)
 end
 
 function M.await(input)

@@ -32,7 +32,7 @@ end
 -- settled maps an accepted proposal's apply result to its final status:
 -- accepted when applied, conflict when only stale versions stopped it (the
 -- proposal can be decided again), failed when an item is refused outright.
-function M.settled(applied: types.ApplyResult): types.DecisionStatus
+function M.settled(applied: types.RecordedApplyResult): types.DecisionStatus
     if applied.applied then return "accepted" end
     for _, o in ipairs(applied.outcomes) do
         local kind = o.outcome

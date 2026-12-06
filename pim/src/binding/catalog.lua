@@ -98,7 +98,7 @@ M.list_releases = with_catalog("list_releases", release_reads.releases)
 M.update = with_catalog("update", function(id: string, request: types.UpdateRequest): (types.UpdateResult?, error?)
     return ui_app.update(id, request.ui_app)
 end)
-M.adopt_asset = with_catalog("adopt_asset", function(id: string, request: { upload_id: string }): (types.JsonObject?, error?)
+M.adopt_asset = with_catalog("adopt_asset", function(id: string, request: { upload_id: string }): (types.AdoptAssetResult?, error?)
     local version, err, token = assets.adopt(id, request.upload_id)
     if err or not version then return nil, err end
     return { asset = { ref = { "asset", version } }, token = token }, nil
