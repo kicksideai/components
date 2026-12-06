@@ -22,7 +22,7 @@ local statements = {
         mode TEXT NOT NULL)]],
     [[CREATE INDEX work_deferred_gate_principal ON work_deferred_gate (principal_id)]],
     [[CREATE TABLE work_bulk_page_gate (board_id TEXT PRIMARY KEY, arrived INTEGER NOT NULL, released INTEGER NOT NULL,
-        interrupt INTEGER NOT NULL, seq BIGINT)]],
+        interrupt INTEGER NOT NULL, token TEXT)]],
     [[CREATE TABLE work_bulk_progress_gate (board_id TEXT PRIMARY KEY, arrived INTEGER NOT NULL, released INTEGER NOT NULL)]],
     [[CREATE TABLE work_test_pack_pause (board_id TEXT PRIMARY KEY, value TEXT NOT NULL)]],
 }

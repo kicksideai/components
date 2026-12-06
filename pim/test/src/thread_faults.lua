@@ -30,7 +30,7 @@ function M.take(id: string, modes: { [string]: boolean }): Fault?
 end
 
 local function native(): types.ThreadsClient
-    return assert(assert(contract.get("kickside.core:threads")):open("kickside.core:threads_binding")) :: types.ThreadsClient
+    return assert(assert(contract.get("app:native_thread_methods")):open("app:native_threads")) :: types.ThreadsClient
 end
 
 local function change(id: string, declaration: types.JsonObject)
@@ -176,7 +176,7 @@ function M.append(input)
         if pause then M.rendezvous(assert(pause.request)) end
     end
     if not err and fault and fault.mode == "acknowledgement" then
-        M.arm(input.thread_id, "catch_up")
+        M.arm(input.thread_id, "await_pending")
     end
     return out, err
 end
@@ -225,11 +225,16 @@ function M.find(input)
     return native():find(input)
 end
 
-function M.catch_up(input)
-    if M.take(input.thread_id, { catch_up = true }) then
-        return { done = false }, nil
+function M.await(input)
+    local pending = M.take(input.thread_id, { await_pending = true })
+    if pending then
+        local delay = pending.request and pending.request.delay
+        if delay then require("time").sleep(delay) end
+        return { covered = false }, nil
     end
-    return native():catch_up_projection(input)
+    local paused = M.take(input.thread_id, { pause_await = true })
+    if paused and paused.request then M.rendezvous(paused.request) end
+    return native():await_projection(input)
 end
 
 function M.cursor(input)

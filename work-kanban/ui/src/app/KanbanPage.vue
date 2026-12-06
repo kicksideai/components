@@ -117,12 +117,12 @@ function prefetchIssue(item: string) {
 }
 onScopeDispose(cancelPrefetch)
 watch(() => route.value?.tab, cancelPrefetch)
-function prepareIssue(item: string, target = board.value?.board_id) {
+function prepareIssue(item: string, target = board.value?.board_id, token?: string) {
   if (!target || target !== board.value?.board_id) return
   const writable = board.value.access.write
-  if (issueRead?.board === target && issueRead.issue === item
+  if (!token && issueRead?.board === target && issueRead.issue === item
       && issueRead.writable === writable && issueRead.sequence === sequence.value) return
-  const result = readIssue(work, target, item, writable, sequence.value)
+  const result = readIssue(work, target, item, writable, sequence.value, token)
   const read = { board: target, issue: item, writable, sequence: sequence.value, result }
   issueRead = read
   void result.catch(() => { if (issueRead === read) issueRead = undefined })
@@ -225,8 +225,8 @@ useHostVisibilityRefresh(() => {
   revealed = true
 })
 
-function invalidate(seq?: number, revalidate = false) {
-  live?.invalidate(seq, revalidate)
+function invalidate(seq?: number, revalidate = false, token?: string) {
+  live?.invalidate(seq, revalidate, token)
 }
 function refresh() {
   if (live) invalidate(undefined, true)
@@ -243,8 +243,9 @@ function drawerSummary(issue: Issue) {
   const { id, key, type, state, version } = issue
   return { id, key, type, state, version, values: { title: title(issue) } }
 }
-function createdIssue(id: string, seq?: number) {
-  invalidate(seq)
+function createdIssue(id: string, seq?: number, token?: string) {
+  invalidate(seq, false, token)
+  prepareIssue(id, board.value?.board_id, token)
   openIssue(id)
 }
 function openCreate() {

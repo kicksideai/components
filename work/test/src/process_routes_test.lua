@@ -402,7 +402,7 @@ local function define()
             test.eq(facts(h, second, "kickside.work.events:stage.reported"), 1)
         end)
 
-        test.it("recovers the final atomic sequence after a post-append catch-up timeout", function()
+        test.it("recovers the final atomic sequence when Core reports a paused projection", function()
             local h = fixture.board({ declaration = declaration() })
             local first, second = start(h), start(h)
             local input = { key = receipt_probe.key, origin = { fixture = receipt_probe.key }, ops = {
@@ -411,7 +411,8 @@ local function define()
             } }
             local out, err = h.call("apply", input)
             test.is_nil(out)
-            test.eq(assert(err):details().code, "fixture_ack_lost")
+            test.eq(assert(err):kind(), errors.CONFLICT)
+            test.eq(err:details().reason, "cursor_inactive")
             local events = steps.events(h)
             local top = events[#events].seq
             local cursor = steps.call(h, "contract_request", { contract = "kickside.core:threads", method = "get_projection_cursor",

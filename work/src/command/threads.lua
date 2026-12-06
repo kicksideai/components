@@ -60,7 +60,7 @@ function M.check_event(event: types.Event): error?
     return nil
 end
 
-function M.append(c: types.ThreadClient, board_id: string, writes: { types.Write }): (integer?, error?)
+function M.append(c: types.ThreadClient, board_id: string, writes: { types.Write }): (integer?, error?, string?)
     local list: { { [string]: unknown } } = {}
     local heads: { [string]: integer } = {}
     for _, write in ipairs(writes) do
@@ -68,10 +68,14 @@ function M.append(c: types.ThreadClient, board_id: string, writes: { types.Write
             local err = M.check_event(event)
             if err then return nil, err end
         end
-        if write.expect_head ~= nil then heads[write.thread_id or board_id] = write.expect_head end
+        if write.expect_head ~= nil and write.group ~= "command" then
+            local thread = write.thread_id or board_id
+            heads[thread] = math.min(heads[thread] or write.expect_head, write.expect_head)
+        end
     end
     local fenced: { [string]: { [string]: unknown } } = {}
     local advances: { [string]: { [string]: integer } } = {}
+    local pending: { [string]: integer } = {}
     local schema_checked: { [string]: boolean } = {}
     for _, write in ipairs(writes) do
         local thread = write.thread_id or board_id
@@ -101,8 +105,16 @@ function M.append(c: types.ThreadClient, board_id: string, writes: { types.Write
             local versions = advances[thread]
             for _, batch in ipairs(batches) do
                 local expect: { [string]: unknown } = {}
-                if batch.subject and batch.version ~= nil then
-                    expect.subject, expect.version = batch.subject, batch.version + (versions[batch.subject] or 0)
+                if write.group == "command" and write.expect_head ~= nil then
+                    -- Core checks this batch after the earlier writes in the same transaction.
+                    expect.head = write.expect_head + (pending[thread] or 0)
+                elseif batch.subject and batch.version ~= nil then
+                    local version = batch.version + (versions[batch.subject] or 0)
+                    if write.group == "command" then
+                        expect.subjects = { { subject = batch.subject, version = version } }
+                    else
+                        expect.subject, expect.version = batch.subject, version
+                    end
                     if write.expect_schema_version ~= nil and not schema_checked[thread] and batch.subject == write.expect_subject then
                         -- Named transitions share the snapshot and are newly planned events.
                         -- Keyed attempts stamp fresh delivery identities after checking receipts.
@@ -111,6 +123,7 @@ function M.append(c: types.ThreadClient, board_id: string, writes: { types.Write
                     end
                 end
                 for _, event in ipairs(batch.events) do versions[event.subject] = (versions[event.subject] or 0) + 1 end
+                pending[thread] = (pending[thread] or 0) + #batch.events
                 list[#list + 1] = { thread_id = thread, events = batch.events, expect = next(expect) and expect or nil }
             end
             if write.expect_schema_version ~= nil and not schema_checked[thread] then
@@ -120,12 +133,15 @@ function M.append(c: types.ThreadClient, board_id: string, writes: { types.Write
     end
     local out, err = c:append_events({ writes = list })
     if err then return nil, err end
-    local appended = (out :: { writes: { { thread_id: string, max_seq: integer } } }).writes
-    local top = 0
+    local appended = (out :: { writes: { { thread_id: string, max_seq: integer, token: string? } } }).writes
+    local top, token_seq, token = 0, 0, nil :: string?
     for _, write in ipairs(appended) do
-        if write.thread_id == board_id and write.max_seq > top then top = write.max_seq end
+        if write.thread_id == board_id then
+            if write.max_seq > top then top = write.max_seq end
+            if write.token and write.max_seq > token_seq then token, token_seq = write.token, write.max_seq end
+        end
     end
-    return top, nil
+    return top, nil, token
 end
 
 return M

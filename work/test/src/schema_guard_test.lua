@@ -170,13 +170,22 @@ local function define()
             local status = operations.finished(h, started.bulk_id)
             test.eq(status.status, "done")
             test.eq(status.applied, 5, "bulk terminal result " .. require("json").encode(status))
-            test.eq(#probe.calls(h.id), 6)
+            local calls = probe.calls(h.id)
+            test.eq(#calls, 7)
+            test.not_nil(calls[2].writes[1].expect.head)
+            local retried = 0
             for _, item in ipairs(ids) do
                 local guarded = expectations(h, item)
-                test.eq(#guarded, 1)
+                test.is_true(#guarded == 1 or #guarded == 2)
+                if #guarded == 2 then
+                    retried = retried + 1
+                    test.eq(guarded[2].also.version, 1)
+                    test.is_nil(guarded[2].head)
+                end
                 test.eq(guarded[1].also.version, 1)
                 test.is_nil(guarded[1].head)
             end
+            test.eq(retried, 1)
         end)
     end)
 end

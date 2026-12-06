@@ -9,9 +9,19 @@ import { parseYamlDocuments, run } from '../../scripts/module-rules.mjs'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const capture = `
 local direction, engine = arg[2], arg[3]
-local db = { execute = function(_, statement)
-    io.write(statement, "\\0"); return {}, nil
-end }
+local db = {
+    query = function(_, statement)
+        local table_name = statement:match("table_info%(([^%)]+)%)") or statement:match("table_name = '([^']+)'")
+        assert(table_name, statement)
+        for i = 4, #arg do
+            if arg[i] == table_name then return { { name = "command_versions" } }, nil end
+        end
+        return {}, nil
+    end,
+    execute = function(_, statement)
+        io.write(statement, "\\0"); return {}, nil
+    end,
+}
 package.preload.migration = function()
     return { define = function(fn)
         migration = function(_, body) body() end
@@ -24,30 +34,32 @@ end
 dofile(arg[1])
 `
 
-async function migrationStatements(source, direction, engine = 'sqlite') {
-  const result = await run('lua', ['-', resolve(root, 'src', source), direction, engine], {}, capture)
+async function migrationStatements(source, direction, engine = 'sqlite', present = []) {
+  const result = await run('lua', ['-', resolve(root, 'src', source), direction, engine, ...present], {}, capture)
   return result.split('\0').filter(Boolean)
 }
 
-function statements(name, direction, engine) {
-  return migrationStatements(`migrations/${name}.lua`, direction, engine)
+function statements(name, direction, engine, present) {
+  return migrationStatements(`migrations/${name}.lua`, direction, engine, present)
 }
 
-test('Work registers and targets a single numbered migration', async () => {
+test('Work targets the initial schema and the forward command-version migration', async () => {
   const [work, migrations] = await parseYamlDocuments(await Promise.all([
     readFile(resolve(root, 'src/_index.yaml'), 'utf8'),
     readFile(resolve(root, 'src/migrations/_index.yaml'), 'utf8'),
   ]))
-  assert.deepEqual(migrations.entries.map(entry => entry.name), ['01_work'])
+  assert.deepEqual(migrations.entries.map(entry => entry.name), ['01_work', '02_command_versions'])
   const db = work.entries.find(entry => entry.name === 'target_db')
   assert.deepEqual(db.targets.filter(target => target.entry.startsWith(migrations.namespace + ':')), [
     { entry: migrations.namespace + ':01_work', path: '.meta.target_db' },
+    { entry: migrations.namespace + ':02_command_versions', path: '.meta.target_db' },
   ])
 })
 
 test('Work creates and drops the final schema with an empty retention position', async () => {
   for (const engine of ['sqlite', 'postgres']) {
     const up = await statements('01_work', 'up', engine)
+    assert.doesNotMatch(up.join('\n'), /command_versions/i)
     assert.doesNotMatch(up.join('\n'), /\b(?:INSERT INTO|ALTER TABLE|IF NOT EXISTS|PRAGMA|snapshot_seq)\b/i)
     for (const ddl of [
       "ui_app text NOT NULL DEFAULT ''",
@@ -75,6 +87,38 @@ for sql in down: db.execute(sql)
 print(json.dumps(db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'kickside_work_%'").fetchall()))
 `], {}, JSON.stringify([up, down]))
   assert.deepEqual(JSON.parse(result), [])
+})
+
+test('the forward migration skips installed columns on partial and repeated runs', async () => {
+  for (const engine of ['sqlite', 'postgres']) {
+    const present = ['kickside_work_board_meta']
+    assert.deepEqual(await statements('02_command_versions', 'up', engine, present), [
+      "ALTER TABLE kickside_work_board ADD COLUMN command_versions text NOT NULL DEFAULT '{}'",
+    ])
+    present.push('kickside_work_board')
+    assert.deepEqual(await statements('02_command_versions', 'up', engine, present), [])
+  }
+})
+
+test('the forward migration initializes command versions on a board installed by 01', async () => {
+  for (const engine of ['sqlite', 'postgres']) {
+    const upgrade = await statements('02_command_versions', 'up', engine)
+    assert.deepEqual(upgrade, ['board_meta', 'board'].map(table =>
+      `ALTER TABLE kickside_work_${table} ADD COLUMN command_versions text NOT NULL DEFAULT '{}'`))
+  }
+  const initial = await statements('01_work', 'up')
+  const upgrade = await statements('02_command_versions', 'up')
+  await run('python3', ['-c', `
+import json, sqlite3, sys
+initial, upgrade = json.load(sys.stdin)
+db = sqlite3.connect(':memory:')
+for sql in initial: db.execute(sql)
+db.execute("""INSERT INTO kickside_work_board
+  (board_id,key_prefix,generation,schema_version,compiled,digest,applied_seq,counter,tombstone_floor_seq,created_at,updated_at)
+  VALUES ('board','WORK',1,1,'{}','digest',10,0,0,'2026','2026')""")
+for sql in upgrade: db.execute(sql)
+assert db.execute("SELECT applied_seq, command_versions FROM kickside_work_board WHERE board_id = 'board'").fetchone() == (10, '{}')
+`], {}, JSON.stringify([initial, upgrade]))
 })
 
 test('purged comments and incoming board links have bounded ordered seeks on a populated board', async () => {

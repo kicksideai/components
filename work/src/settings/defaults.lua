@@ -2,13 +2,14 @@
 -- Application defaults come from the settings contract; board values override them.
 local contract = require("contract")
 local policy = require("policy")
+local security = require("security")
 local types = require("types")
 local M = {}
 function M.namespace(namespace: string): (types.JsonObject?, error?)
     local definition, err = contract.get("kickside.settings:settings")
     if err then return nil, err end
     if not definition then return nil, errors.new({ details = { code = "contract_unavailable" },  kind = errors.UNAVAILABLE, message = "settings contract unavailable" }) end
-    local client, oerr = definition:open()
+    local client, oerr = definition:with_actor(security.actor()):with_scope(security.scope()):open()
     if oerr or not client then return nil, oerr end
     local result, rerr = client:get_namespace({ namespace = namespace })
     if rerr then return nil, rerr :: error end

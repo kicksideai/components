@@ -14,7 +14,7 @@ class a extends n {
     };
   }
   static get vueConfig() {
-    return e(() => import("./kanban-page-BolByZ6_.js").then((r) => r.L).then((r) => r.config), { surface: "page", loading: "Loading…", failed: "Could not load Kanban. Reload the page to try again.", timeout: 3e4 });
+    return e(() => import("./kanban-page-_4JoqgzL.js").then((r) => r.L).then((r) => r.config), { surface: "page", loading: "Loading…", failed: "Could not load Kanban. Reload the page to try again.", timeout: 3e4 });
   }
 }
 async function x() {

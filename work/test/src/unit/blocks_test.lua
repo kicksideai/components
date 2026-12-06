@@ -60,16 +60,13 @@ local function define()
             local job_id = full.cursor.job_id
             steps.wait_for_slot(job_id)
             local before = assert(jobs.get_job(job_id))
-            local position = assert(reader.call("contract_request", {
-                contract = "kickside.core:threads", method = "get_projection_position", value = address,
+            local observed = assert(reader.call("contract_request", {
+                contract = "kickside.core:threads", method = "observe_projection", value = address,
             }))
-            test.eq(position.last_seq, result.cursor.seq)
-            test.eq(position.status, "active")
-            test.not_nil(position.id)
-            test.not_nil(position.generation)
+            test.eq(type(observed.token), "string")
             local keys = 0
-            for _ in pairs(position) do keys = keys + 1 end
-            test.eq(keys, 4)
+            for _ in pairs(observed) do keys = keys + 1 end
+            test.eq(keys, 1)
             local after = assert(jobs.get_job(job_id))
             test.eq(after.status, before.status)
             test.eq(after.scheduled_at, before.scheduled_at)
@@ -77,15 +74,16 @@ local function define()
 
             local outsider = scoped.member()
             local denied, read_err = outsider.call("contract_request", {
-                contract = "kickside.core:threads", method = "get_projection_position", value = address,
+                contract = "kickside.core:threads", method = "observe_projection", value = address,
             })
             test.is_nil(denied)
             test.eq(read_err:kind(), errors.PERMISSION_DENIED)
-            local woken, wake_err = reader.call("contract_request", {
-                contract = "kickside.core:threads", method = "catch_up_projection_position", value = address,
+            local covered, await_err = writer.call("contract_request", {
+                contract = "kickside.core:threads", method = "await_projection",
+                value = { thread_id = h.id, token = observed.token },
             })
-            test.is_nil(woken)
-            test.eq(wake_err:kind(), errors.PERMISSION_DENIED)
+            test.is_nil(covered)
+            test.eq(await_err:kind(), errors.PERMISSION_DENIED)
         end)
     end)
 end

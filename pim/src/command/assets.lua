@@ -22,7 +22,7 @@ function M.reserve(catalog_id: string, version_id: string, lease: string): (type
     end)
 end
 
-function M.adopt(catalog_id: string, upload_id: string): (string?, error?)
+function M.adopt(catalog_id: string, upload_id: string): (string?, error?, string?)
     local version = uuid.v7()
     local lease = clock.offset(15 * 60)
     local reserved, reserve_err = M.reserve(catalog_id, version, lease)
@@ -40,7 +40,7 @@ function M.adopt(catalog_id: string, upload_id: string): (string?, error?)
         return asset_repo.adopted(tx, catalog_id, version)
     end)
     if finish_err then return nil, finish_err end
-    return version, nil
+    return version, nil, reserved.token
 end
 
 return M

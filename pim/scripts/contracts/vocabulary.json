@@ -88,6 +88,8 @@
       "generation": {"type": "integer", "description": "Schema generation associated with this result."},
       "rebuilding": {"type": "boolean", "description": "Whether the catalog has a materialized view rebuild pending."}
     },
+    "read_write_token": {"type": "string", "minLength": 1, "description": "Opaque write token returned by a command in this catalog. The read waits for the projection to cover it."},
+    "write_token": {"type": "string", "minLength": 1, "description": "Opaque Core token for the last catalog write in this command. Omitted when the command writes no events."},
     "query_token": {"type": "string", "minLength": 1, "description": "Opaque PIMQuery continuation to pass unchanged as after with the same query."},
     "discovery_cursor": {"type": "integer", "minimum": 0},
     "page": {
@@ -214,7 +216,8 @@
         "applied": {"type": "boolean", "description": "Atomic mode commits only when all items succeed; independent mode reports true even when every item is refused."},
         "seq": {"type": "integer", "description": "Sequence at which this command completes."},
         "as_of": {"type": "integer", "description": "Applied catalog sequence represented by this answer."},
-        "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."}
+        "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."},
+        "token": {"$pim_ref": "write_token"}
       }
     },
     "apply_outcome": {
@@ -288,7 +291,7 @@
       },
       "output": {
         "type":"object","required":["asset"],"additionalProperties":false,
-        "properties":{"asset":{"type":"object","description":"Catalog-owned reference to write to a media field.","required":["ref"],"properties":{"ref":{"type":"array","description":"Two entries containing the asset kind and immutable upload version ID.","minItems":2,"maxItems":2,"items":{"type":"string"}}}}}
+        "properties":{"asset":{"type":"object","description":"Catalog-owned reference to write to a media field.","required":["ref"],"properties":{"ref":{"type":"array","description":"Two entries containing the asset kind and immutable upload version ID.","minItems":2,"maxItems":2,"items":{"type":"string"}}}}, "token": {"$pim_ref": "write_token"}}
       }
     },
     "create": {
@@ -314,7 +317,8 @@
           "catalog_id": {"type": "string", "description": "Created catalog component id for subsequent catalog calls."},
           "title": {"type": "string", "description": "Catalog display title."},
           "generation": {"type": "integer", "description": "Schema generation associated with this result."},
-          "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."}
+          "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."},
+          "token": {"$pim_ref": "write_token"}
         }
       }
     },
@@ -573,7 +577,8 @@
           "changes": {"type": "array", "items": {"type": "object"}, "description": "Schema changes with their classifications."},
           "seq": {"type": "integer", "description": "Sequence at which this command completes."},
           "as_of": {"type": "integer", "description": "Applied catalog sequence represented by this answer."},
-          "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."}
+          "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."},
+          "token": {"$pim_ref": "write_token"}
         }
       }
     },
@@ -593,7 +598,8 @@
         "type": "object",
         "properties": {
           "seq": {"type": "integer", "description": "Sequence of the configuration or reset event."},
-          "as_of": {"type": "integer", "description": "Applied catalog sequence represented by this answer."}
+          "as_of": {"type": "integer", "description": "Applied catalog sequence represented by this answer."},
+          "token": {"$pim_ref": "write_token"}
         }
       }
     },
@@ -661,10 +667,7 @@
             "additionalProperties": {"type": "string"},
             "description": "Dimension-to-member map from PIMSchemaGet, such as {\"locale\":\"en\"}; omit dimensions to resolve their wildcard values."
           },
-          "min_seq": {
-            "type": "integer",
-            "description": "Minimum applied catalog sequence required for this read; omit for the current projection, or receive projection_behind if it lags."
-          }
+          "token": {"$pim_ref": "read_write_token"}
         },
         "required": ["product"],
         "additionalProperties": false
@@ -762,10 +765,7 @@
               "additionalProperties": false
             }
           },
-          "min_seq": {
-            "type": "integer",
-            "description": "Minimum applied catalog sequence required for this read; omit for the current projection, or receive projection_behind if it lags."
-          },
+          "token": {"$pim_ref": "read_write_token"},
           "columns": {
             "type": "array",
             "items": {"type": "string"},
@@ -872,10 +872,7 @@
           "product": {"$pim_ref": "product_ref"},
           "before": {"$pim_ref": "history_cursor"},
           "limit": {"$pim_ref": "page"},
-          "min_seq": {
-            "type": "integer",
-            "description": "Minimum applied catalog sequence required for this read; omit for the current projection, or receive projection_behind if it lags."
-          }
+          "token": {"$pim_ref": "read_write_token"}
         },
         "additionalProperties": false
       },
@@ -1125,7 +1122,8 @@
         "required": ["proposal_id", "status"],
         "properties": {
           "proposal_id": {"type": "string", "description": "Stored proposal id to pass to PIMDecide."},
-          "status": {"type": "string", "description": "Status when the proposal was submitted. PIMProposals returns the current status.", "enum": ["pending"]}
+          "status": {"type": "string", "description": "Status when the proposal was submitted. PIMProposals returns the current status.", "enum": ["pending"]},
+          "token": {"$pim_ref": "write_token"}
         }
       }
     },
@@ -1152,7 +1150,8 @@
         "properties": {
           "proposal_id": {"type": "string", "description": "Stored proposal id to pass to PIMDecide."},
           "status": {"type": "string", "description": "Current proposal status.", "enum": ["accepted", "rejected", "conflict", "failed"]},
-          "result": {"$pim_ref": "apply_result", "description": "Per-item application result, present when acceptance was attempted."}
+          "result": {"$pim_ref": "apply_result", "description": "Per-item application result, present when acceptance was attempted."},
+          "token": {"$pim_ref": "write_token"}
         }
       }
     },
@@ -1236,7 +1235,8 @@
           "applied": {"type": "boolean", "description": "Whether any release, model release request or withdrawal event is appended."},
           "seq": {"type": "integer", "description": "Sequence at which this command completes."},
           "as_of": {"type": "integer", "description": "Applied catalog sequence represented by this answer."},
-          "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."}
+          "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."},
+          "token": {"$pim_ref": "write_token"}
         }
       }
     },
@@ -1275,7 +1275,8 @@
           "applied": {"type": "boolean", "description": "Whether any release, model release request or withdrawal event is appended."},
           "seq": {"type": "integer", "description": "Sequence at which this command completes."},
           "as_of": {"type": "integer", "description": "Applied catalog sequence represented by this answer."},
-          "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."}
+          "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."},
+          "token": {"$pim_ref": "write_token"}
         }
       }
     },
@@ -1618,11 +1619,7 @@
             "$pim_ref": "changes_cursor",
             "description": "Resume position for this wait in the same catalog. Pass a returned cursor or a PIMChanges continuation. The sequence is a lower bound for matching current product state."
           },
-          "min_seq": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Only match at or after this applied catalog sequence."
-          },
+          "token": {"$pim_ref": "read_write_token"},
           "timeout_ms": {
             "type": "integer",
             "minimum": 1,

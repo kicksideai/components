@@ -40,7 +40,7 @@ local function list_history(request: domain.HistoryRequest, context: types.ReadC
     local before_seq, before_n, cerr = cursor_of(request.before)
     if cerr then return nil, cerr end
     local catalog: { [string]: domain.Field } = {}
-    local result, read_err = access.with_snapshot(request.board_id, request.min_seq, function(tx: storage_types.Executor, board: domain.Board, _dialect: string): (domain.HistoryResult?, error?)
+    local result, read_err = access.with_snapshot(request.board_id, request, function(tx: storage_types.Executor, board: domain.Board, _dialect: string): (domain.HistoryResult?, error?)
         local subject: string? = nil
         if request.item then
             local item, err = item_view.find(tx, board, request.item)

@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 organization: kickside
 module: work
-type: plugin
 description: Work tracking for KickSide - boards of typed items with a per-board log, per-item concurrency, change history and a projected read model.
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components
@@ -12,8 +11,6 @@ keywords:
 exclude_meta:
   type:
   - test
-  - test_helper
-  - test_support
 exclude:
 - wippy.lock
 - app:**
@@ -21,5 +18,7 @@ exclude:
 - app.env:**
 - test/**
 - test:**
+- scripts/**
+- contract-sources/**
 - .wippy/**
 - .wippy:**
