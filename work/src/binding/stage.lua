@@ -16,7 +16,7 @@ function M.complete(input: unknown): ({ acknowledged: boolean }?, error?)
     if ctx.get("component_id") ~= token.board_id then return nil, failure.invalid("completion token targets another board", { code = "stage_token_board_mismatch" }) end
     local outcome = OUTCOMES[envelope.status]
     if not outcome then return nil, failure.invalid("terminal status required") end
-    local _, finish_err = stages.finish(token, outcome, envelope.run_id)
+    local _, finish_err = stages.finish(token, outcome, envelope.run_id, envelope.outputs)
     if finish_err then return nil, finish_err end
     return { acknowledged = true }, nil
 end

@@ -44,7 +44,8 @@ function M.token(value: unknown): (types.Token?, error?)
     return token, nil
 end
 
-function M.finish(token: types.Token, outcome: string, run_id: string?, rejection: boolean?): (types.WorkflowResult?, error?)
+function M.finish(token: types.Token, outcome: string, run_id: string?, outputs: domain.JsonObject?,
+    rejection: boolean?): (types.WorkflowResult?, error?)
     local denied = writer.require_access(token.board_id, writer.write_access())
     if denied then return nil, denied end
     local receipt, principal_err = component.get_identity_receipt(token.board_id)
@@ -58,7 +59,7 @@ function M.finish(token: types.Token, outcome: string, run_id: string?, rejectio
     local result, err = apply_ops.apply({ board_id = token.board_id, source = rejection and "flow_launch_rejected" or "flow_completion",
         trace_context = run_id and { trace_id = "workflow:" .. run_id, run_id = run_id } or nil,
         ops = { { op = "report", completion = true, item = token.item, visit = token.visit, attempt = token.attempt,
-            outcome = outcome, outputs = rejection and { error = "flow_launch_rejected" } or nil } } })
+            outcome = outcome, outputs = outputs } } })
     if err then
         if err:kind() == errors.CONFLICT and (err:details() or {}).code == "head_changed" then
             return nil, job_types.error_with_retryable(err, true)
@@ -155,7 +156,7 @@ function M.launch(req: types.LaunchRequest): types.WorkflowResult
     if not result then return pending("run admission returned no acknowledgement") end
     if result.success or (result.error and result.error.retriable) then return result :: types.WorkflowResult end
     if not result.error or result.error.retriable ~= false then return pending("run admission returned no definite refusal") end
-    local closed, cerr = M.finish(token, "failed", nil, true)
+    local closed, cerr = M.finish(token, "failed", nil, { error = "flow_launch_rejected" }, true)
     if cerr then return data_error.failure(cerr) :: types.WorkflowResult end
     return closed :: types.WorkflowResult
 end

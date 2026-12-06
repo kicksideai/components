@@ -3,7 +3,6 @@ local plan_rules = require("plan_rules")
 local consts = require("consts")
 local canonical_json = require("canonical_json")
 local process_repo = require("process_repo")
-local values = require("values")
 local flow = require("flow")
 local process = require("process")
 local M = require("prepare_context")
@@ -21,6 +20,17 @@ function H.validate(op: domain.Op, keyed: boolean): domain.Finding?
         end
     elseif not consts.STAGE_OUTCOMES[op.outcome :: string] then
         return plan_rules.finding("stage_outcome_invalid", "outcome is passed, failed or canceled")
+    end
+    return nil
+end
+
+local function validate_outputs(outputs: domain.JsonObject?): error?
+    if outputs == nil then return nil end
+    local encoded, err = canonical_json.encode(canonical_json.object(outputs))
+    if err then return err end
+    if encoded and #encoded > consts.LIMITS.stage_outputs then
+        return errors.new({ kind = errors.INVALID, message = "stage outputs exceed 64 KiB",
+            details = { code = consts.STAGE_OUTPUTS_LIMIT } })
     end
     return nil
 end
@@ -54,7 +64,8 @@ function H.plan(ctx: types.PrepareContext, op: domain.Op): domain.OpPlan
         item.version = item.version + 1
         return done(ctx, item, group, { event })
     end
-    if #values.canonical(op.outputs or {}) > consts.LIMITS.stage_outputs then return plan_rules.invalid("stage_outputs_limit", "stage outputs exceed 64 KB") end
+    local output_err = validate_outputs(op.outputs)
+    if output_err then return plan_rules.failed(output_err) end
     return H.finish(ctx, target, op, {})
 end
 
@@ -80,17 +91,25 @@ end
 function H.complete(ctx: types.PrepareContext, op: domain.Op): domain.OpPlan
     local target, refusal = H.current(ctx, op)
     if not target then return refusal :: domain.OpPlan end
-    return H.finish(ctx, target, op, {})
+    local err = validate_outputs(op.outputs)
+    if not err then return H.finish(ctx, target, op, {}) end
+    if (err:details() or {}).code ~= consts.STAGE_OUTPUTS_LIMIT then return plan_rules.failed(err) end
+    local failed: domain.Op = { op = "report", attempt = op.attempt, outcome = "failed",
+        outputs = { error = consts.STAGE_OUTPUTS_LIMIT } }
+    return H.finish(ctx, target, failed, {}, { plan_rules.finding(consts.STAGE_OUTPUTS_LIMIT, err:message()) })
 end
 
-function H.finish(ctx: types.PrepareContext, target: types.ProcessTarget, op: domain.Op, events: { domain.Event }): domain.OpPlan
+function H.finish(ctx: types.PrepareContext, target: types.ProcessTarget, op: domain.Op, events: { domain.Event },
+    findings: { domain.Finding }?): domain.OpPlan
     local item: domain.StateItem = target.item
     local p: domain.Process = target.definition
     local state: domain.State = target.state
-    events[#events + 1] = flow.report(item, op.outcome :: string, op.outputs, op.progress)
+    local report = flow.report(item, op.outcome :: string, op.outputs, op.progress)
+    report.body.findings = findings
+    events[#events + 1] = report
     item.version = item.version + 1
     local run = state.run :: domain.Stage
-    if item.life == "trashed" or process.retry_delay(state, item.work, op.attempt :: integer, op.outcome :: string) then
+    if item.life == "trashed" or process.retry_delay(state, item.work, op.attempt :: integer, op.outcome :: string, findings) then
         return done(ctx, item, plan_rules.item_group(item.item_id), events)
     end
     local id = op.outcome == "failed" and run.on_fail or op.outcome
