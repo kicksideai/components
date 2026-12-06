@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.1](https://github.com/kicksideai/components/compare/pim-v0.2.0...pim-v0.2.1) (2026-12-06)
+
+
+### ⚠ BREAKING CHANGES
+
+* **pim:** use Core freshness tokens for catalog reads ([#558](https://github.com/kicksideai/components/issues/558))
+
+### Bug Fixes
+
+* **pim:** align catalog access and standalone module checks ([#550](https://github.com/kicksideai/components/issues/550)) ([065cc36](https://github.com/kicksideai/components/commit/065cc36d3c5f52a2527f7eb7abca3b986e725e7c))
+* **pim:** use Core freshness tokens for catalog reads ([#558](https://github.com/kicksideai/components/issues/558)) ([b29ec57](https://github.com/kicksideai/components/commit/b29ec57224aecf55d7fb3f0e133188c8cad25301))
+
 ## [0.2.0](https://github.com/kicksideai/components/compare/pim-v0.1.32...pim-v0.2.0) (2026-12-05)
 
 
