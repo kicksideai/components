@@ -2,6 +2,16 @@
 version: '1.0'
 namespace: app
 entries:
+- name: board_position_test
+  kind: function.lua
+  meta: {type: test, suite: kickside_work}
+  source: file://board_position_test.lua
+  method: run
+  modules: [sql]
+  imports:
+    board_fold: kickside.work.persist:board_fold
+    receipt_repo: kickside.work.persist:receipt_repo
+    test: wippy.test:test
 - name: cursor_key_test
   kind: function.lua
   meta: {type: test, suite: work_cursor_key}

@@ -21,6 +21,7 @@ assert.equal(manifest.organization, 'kickside')
 assert.equal(manifest.module, 'mail-admin')
 assert.equal(manifest.version, undefined)
 assert.deepEqual(manifest.embed, ['kickside.mail.admin:ui_fs'])
+assert.deepEqual(walk(resolve(root, 'static')).filter(path => path.endsWith('.map')), [], 'source maps in embedded Mail Admin assets')
 for (const pattern of ['test/**', 'test:**', 'wippy.lock', 'ui/build-inputs/**', 'ui/src/**/*.spec.ts', 'ui/src/**/*.spec.tsx', 'ui/src/**/*.test.ts', 'ui/node_modules/**', 'static/*.map']) assert(manifest.exclude.includes(pattern), pattern)
 
 assert.equal(entries.filter(entry => entry.kind === 'ns.definition').length, 1)

@@ -119,6 +119,25 @@ local function define()
             test.eq(assert(steps.get(h,id)).item.values.title,"After")
         end)
 
+        test.it("retries the first independent claim after a disjoint item write", function()
+            local h = fixture.board()
+            local a, b, other = steps.create(h, "task"), steps.create(h, "task"), steps.create(h, "task")
+            schema_guard.arm(h.id, { method = "apply", request = {
+                ops = { { op = "set", item = other, values = { title = "Competing" } } },
+            } })
+            local request = { mode = "independent", key = "first-independent-claim", ops = {
+                { op = "set", item = a, expect_version = 1, values = { title = "First" } },
+                { op = "set", item = b, expect_version = 1, values = { title = "Second" } },
+            } }
+            local result, err = h.call("apply", request)
+            assert(result, steps.detail(err))
+            test.eq(result.outcomes[1].status, "applied")
+            test.eq(result.outcomes[2].status, "applied")
+            test.is_true(assert(h.call("apply", request)).replayed)
+            test.eq(steps.version(h, a), 2)
+            test.eq(steps.version(h, b), 2)
+        end)
+
         test.it("keeps failed visibility backfill admission after diagnostics expire", function()
             local d = declaration()
             local visibility = d.visibility

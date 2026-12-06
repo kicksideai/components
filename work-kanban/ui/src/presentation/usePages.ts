@@ -218,7 +218,7 @@ export function usePages(options: Options) {
     void refresh({ minSeq, revalidate: false })
   }
 
-  async function refresh({ minSeq, revalidate }: Invalidation = { revalidate: false }, targetPage?: number) {
+  async function refresh({ minSeq, revalidate, token }: Invalidation = { revalidate: false }, targetPage?: number) {
     invalidatedThrough = Math.max(invalidatedThrough, minSeq ?? 0)
     if (revalidate) {
       tabPages.clear()
@@ -255,16 +255,17 @@ export function usePages(options: Options) {
       views.set(key, view)
       const query = queryFor(view, selected)
       const min_seq = fence(minSeq)
+      const freshness = token ? { min_seq, token } : { min_seq }
       const prefetched = initial && !selected.length ? await initial.page : undefined
       if (!current()) return
-      const firstPage = prefetched && prefetched.as_of >= (min_seq ?? 0) ? prefetched : undefined
+      const firstPage = !token && prefetched && prefetched.as_of >= (min_seq ?? 0) ? prefetched : undefined
       if (kind === 'backlog') {
         const pageIndex = targetPage ?? backlogIndex.value
         const after = anchors.value[pageIndex]
         const limit = backlogPageSize
         const page = requireComplete(firstPage ?? (selected.length || view.view.group_by
-          ? await options.work.boardRead<QueryPage>(board.board_id, 'query', { ...query, limit, after, min_seq })
-          : await options.work.runView<QueryPage>(view.view_id, { limit, after, min_seq })))
+          ? await options.work.boardRead<QueryPage>(board.board_id, 'query', { ...query, limit, after, ...freshness })
+          : await options.work.runView<QueryPage>(view.view_id, { limit, after, ...freshness })))
         if (!current()) return
         backlog.value = page
         backlogIndex.value = pageIndex
@@ -279,10 +280,10 @@ export function usePages(options: Options) {
           ? and(query.where, { field: 'state', op: 'in', value: visibleColumns.map(column => column.state) })
           : query.where
         const limit = Math.min(groupedPageLimit, Math.max(boardFirstPageSize, ...visibleColumns.map(column => column.items.length)))
-        const grouped = { ...query, where, group_by: 'state', sub_group_by: subgroup, limit, min_seq }
+        const grouped = { ...query, where, group_by: 'state', sub_group_by: subgroup, limit, ...freshness }
         let page = firstPage ?? (targeted || selected.length
           ? await options.work.boardRead<QueryPage>(board.board_id, 'query', grouped)
-          : await options.work.runView<QueryPage>(view.view_id, { limit, min_seq }))
+          : await options.work.runView<QueryPage>(view.view_id, { limit, ...freshness }))
         if (!current()) return
         const limited = !!subgroup && (page.group_limited === true || !!page.group_after)
         if (limited) {
@@ -310,7 +311,7 @@ export function usePages(options: Options) {
             const start = base.findIndex(item => item.id === edge.cursor.id) + 1 || edge.row
             const size = Math.min(2 * columnPageSize, prior.items.length - edge.row)
             const window = requireComplete(await options.work.boardRead<QueryPage>(board.board_id, 'query',
-              bucketQuery(query, { ...column, after: edge.cursor }, min_seq, size)))
+              { ...bucketQuery(query, { ...column, after: edge.cursor }, min_seq, size), ...freshness }))
             const items = mergeRows([...base.slice(0, start), ...(window.items ?? [])], base.slice(start + size), column.count)
             const cursor = start + size >= base.length ? window.after : prior.after
             return { ...column, items, after: items.length < column.count ? cursor : undefined }

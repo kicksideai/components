@@ -13,6 +13,10 @@ entries:
   kind: ns.dependency
   component: kickside/search-index
   version: '>=0.1.4'
+- name: dep.core
+  kind: ns.dependency
+  component: kickside/core
+  version: '>=0.3.57'
 - name: dep.migration
   kind: ns.dependency
   component: wippy/migration

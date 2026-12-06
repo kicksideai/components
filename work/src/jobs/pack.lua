@@ -32,11 +32,13 @@ function M.batch(owner: work_types.OperationRow): (boolean?, error?)
         if aerr then return nil, aerr end
         local step = owner.processed
         local err: error? = nil
+        local token: string?
         if step == 0 then
             local applied, aerr = schema_commands.apply_schema({ board_id = owner.board_id, declaration = plan.declaration,
                 expected_generation = owner.data.expected_generation :: integer, key = "pack/" .. owner.operation_id,
                 source = "pack", plugin_configs = plan.plugin_configs, trace_context = owner.data.trace_context, pack = { id = plan.pack, version = plan.version, digest = plan.digest, base = plan.base } } :: work_types.SchemaRequest, plan.prepared, owner.deadline)
             if aerr or not applied then return nil, aerr end
+            token = applied.token
         elseif step <= #plan.views then
             local entry = plan.views[step]
             local id, ierr = identifiers.resource(owner.board_id, "view", entry.id)
@@ -93,11 +95,13 @@ function M.batch(owner: work_types.OperationRow): (boolean?, error?)
                     end
                     return nil, errors.new({ kind = errors.INVALID, message = "pack starter items are refused", details = { code = "pack_starter_refused", outcomes = applied.outcomes } })
                 end
+                token = applied.token
             end
         end
         if err then return nil, err end
         owner.processed = step + 1
-        local uerr = operation_commands.update(owner, owner.processed == total and "done" or "running", nil)
+        if token then owner.data.token = token end
+        local uerr = operation_commands.update(owner, owner.processed == total and "done" or "running", nil, token ~= nil)
         if uerr then return nil, uerr end
     end
     return owner.processed == total, nil

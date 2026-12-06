@@ -478,6 +478,17 @@ local function define()
             test.eq(schema(admin, created.board_id).key_prefix, prefix)
             test.eq(assert(admin.call("count", {}, created.board_id)).total, 0)
         end)
+        test.it("returns a token for the last packed board write with and without starter items", function()
+            local admin = scoped.admin()
+            for _, starter in ipairs({ false, true }) do
+                local created = assert(admin.call("create", { idempotency_key = uuid.v4(), title = "Packed with freshness",
+                    pack = PACK, starter = starter }))
+                track(admin, created.board_id)
+                test.eq(type(created.token), "string")
+                local count = assert(admin.call("count", { token = created.token }, created.board_id))
+                test.eq(count.total, starter and 2 or 0)
+            end
+        end)
         extension_case("activates required plugins and installs a pipeline gate and automated stage", function()
             local admin = scoped.admin()
             local id = empty(admin)

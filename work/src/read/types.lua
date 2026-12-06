@@ -7,8 +7,6 @@ type PluginSelection = domain.ReadStamp & { state: domain.PluginState }
 type PluginFeedToken = { projection_id: string, start_seq: integer, bootstrapping: boolean, cursor: domain.ChangesCursor? }
 type ProjectionRegistration = { projection: { id: string, body: string | domain.JsonObject }, cursor: { job_id: string?, last_seq: integer, status: string, last_error: unknown? } }
 type ProjectionRequest = { board_id: string, kind: string, projection_key: string? }
-type ProjectionPosition = domain.ProjectionPosition
-type ScopePosition = { projection: domain.ScopeProjection, cursor: ProjectionPosition }
 type WaitMatch = { id: string, state: string, version: integer }
 type WaitObservation = domain.ReadStamp & { cursor: domain.ChangesCursor, item: WaitMatch? }
 type WaitResult = { status: string, cursor: domain.ChangesCursor, item: WaitMatch? }
@@ -30,7 +28,8 @@ type PrincipalResult = domain.AccessCaller | boolean
 type ReadContext = { scope_remaining: integer?, partial: boolean?, allowance: ReadAllowance?, admitted: { [string]: boolean }, holders: { [string]: boolean }, caller: domain.AccessCaller? }
 type PageCheck = (domain.Board) -> error?
 type Snapshot<T> = (storage.Executor, domain.Board, string) -> (T?, error?)
-type SnapshotPreparation = (domain.Board) -> error?
+type SnapshotPreparation = (domain.Board, domain.Deadline) -> error?
+type Freshness = { min_seq: integer?, token: string? }
 type Redactor = (string, unknown) -> (unknown, error?)
 type TransitionCandidate = { item: domain.Item, root: domain.Item, transition: domain.Transition, region: string? }
 type TransitionGroup = { candidates: { TransitionCandidate }, items: { domain.Item }, where: unknown, require: { string },
@@ -39,14 +38,14 @@ type TransitionGroup = { candidates: { TransitionCandidate }, items: { domain.It
 type ScopeSelection = { ids: { string }, all: { string }, incomplete: boolean }
 
 return {
-    OptionSelection = OptionSelection, ScopeSelection = ScopeSelection, ScopePosition = ScopePosition,
-    ProjectionRequest = ProjectionRequest, ProjectionPosition = ProjectionPosition,
+    OptionSelection = OptionSelection, ScopeSelection = ScopeSelection,
+    ProjectionRequest = ProjectionRequest,
     WaitMatch = WaitMatch, WaitObservation = WaitObservation, WaitResult = WaitResult, WaitContext = WaitContext,
     PluginSelection = PluginSelection, PluginFeedToken = PluginFeedToken,
     ProjectionRegistration = ProjectionRegistration, ProjectionBody = ProjectionBody, ReferenceOrder = ReferenceOrder,
     BoardAdmission = BoardAdmission, CrossAdmission = CrossAdmission, QueryPage = QueryPage,
     ReadAllowance = ReadAllowance, GroupPosition = GroupPosition, GroupBucket = GroupBucket, GroupPage = GroupPage,
     CrossCandidate = CrossCandidate, PrincipalResult = PrincipalResult, ReadContext = ReadContext,
-    PageCheck = PageCheck, Snapshot = Snapshot, SnapshotPreparation = SnapshotPreparation, Redactor = Redactor,
+    PageCheck = PageCheck, Snapshot = Snapshot, SnapshotPreparation = SnapshotPreparation, Freshness = Freshness, Redactor = Redactor,
     TransitionCandidate = TransitionCandidate, TransitionGroup = TransitionGroup,
 }

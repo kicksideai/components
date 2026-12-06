@@ -2,6 +2,14 @@
 version: '1.0'
 namespace: app
 entries:
+- name: job_workers_test
+  kind: function.lua
+  meta: {type: test, suite: kickside_work}
+  source: file://../unit/job_workers_test.lua
+  method: run
+  modules: [funcs, registry, uuid]
+  imports:
+    test: wippy.test:test
 - name: board_startup_test
   kind: function.lua
   meta:
@@ -15,6 +23,24 @@ entries:
     fixture: app:fixture
     scoped: app:scoped
     steps: app:steps
+- name: work_released_install_test
+  kind: function.lua
+  meta: {type: test, suite: work_install}
+  source: file://../install_upgrade_test.lua
+  method: install
+  modules: [sql]
+  imports: &install_upgrade_imports
+    migrations: wippy.migration:runner
+    test: wippy.test:test
+    scoped: app:scoped
+    steps: app:steps
+- name: work_install_upgrade_test
+  kind: function.lua
+  meta: {type: test, suite: work_install}
+  source: file://../install_upgrade_test.lua
+  method: upgrade
+  modules: [sql]
+  imports: *install_upgrade_imports
 - name: board_test
   kind: function.lua
   meta:
@@ -28,6 +54,8 @@ entries:
   - json
   - registry
   imports:
+    identifiers: kickside.work.domain:identifiers
+    schema_guard_probe: app:schema_guard_probe
     test: wippy.test:test
     fixture: app:fixture
     scoped: app:scoped

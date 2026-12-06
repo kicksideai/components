@@ -85,13 +85,19 @@ local function define()
             end
         end)
 
+        test.it("lists plugin projections through Core without an unused Work helper", function()
+            test.is_nil(registry.get("kickside.work.jobs:plugin_projections"))
+        end)
+
         test.it("reserves board metadata, stage setup and plugin reconciliation for their service frames", function()
             local policy = assert(security.policy("kickside.work.security:module_runtime"))
             local actor = security.new_actor("work-member", {})
             test.eq(policy:evaluate(actor, "component.runtime_meta.write", "00000000-0000-4000-8000-000000000000",
                 { impl_id = "kickside.work.binding:board" }), "undefined")
-            test.eq(policy:evaluate(actor, "threads.projection_position.wake", "work.board"), "undefined")
-            test.eq(policy:evaluate(actor, "threads.subject_version.read", "work.board"), "undefined")
+            -- Coverage uses the token and the platform policy, independent of Work's runtime grants.
+            for _, method in ipairs({ "await_projection", "observe_projection" }) do
+                test.eq(policy:evaluate(actor, "contract.call", method), "undefined")
+            end
             for _, id in ipairs({
                 "kickside.work.command:stage_binding",
                 "kickside.work.command:stage_binding_preflight", "kickside.work.command:stage_binding_selected",

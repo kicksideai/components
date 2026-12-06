@@ -42,6 +42,8 @@ entries:
       - apply_schema
       - append_event
       - append_events
+      - await_projection
+      - observe_projection
       - attached
       - bulk
       - bulk_status

@@ -112,6 +112,7 @@ entries:
   source: file://defaults.lua
   modules:
   - contract
+  - security
   imports:
     policy: kickside.work.domain:policy
     types: kickside.work:types

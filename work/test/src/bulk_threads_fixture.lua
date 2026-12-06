@@ -92,16 +92,16 @@ function M.after_progress(board_id: string, event: domain.Event)
     db:release()
 end
 
-function M.record_page_seq(board_id: string, seq: integer)
+function M.record_page_token(board_id: string, token: string)
     local db = assert(sql.get("app:db"))
-    assert(db:execute("UPDATE work_bulk_page_gate SET seq = $1 WHERE board_id = $2 AND arrived = 0", { seq, board_id }))
+    assert(db:execute("UPDATE work_bulk_page_gate SET token = $1 WHERE board_id = $2 AND arrived = 0", { token, board_id }))
     db:release()
 end
 
-function M.after_cover(board_id: string, seq: integer): error?
+function M.after_cover(board_id: string, token: string): error?
     local db = assert(sql.get("app:db"))
     local rows = assert(db:query([[UPDATE work_bulk_page_gate SET arrived = 1
-        WHERE board_id = $1 AND seq = $2 AND arrived = 0 RETURNING interrupt]], { board_id, seq }))
+        WHERE board_id = $1 AND token = $2 AND arrived = 0 RETURNING interrupt]], { board_id, token }))
     db:release()
     if not rows[1] then return nil end
     M.arrived()
