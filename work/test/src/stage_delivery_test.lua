@@ -327,9 +327,14 @@ local function define()
             test.is_true(assert(actor(h, { op = "complete", envelope = input })).acknowledged)
             test.eq(#steps.events(h), count)
         end)
-        test.it("accepts the stage output limit and commits an oversized completion as failed", function()
-            for _, oversized in ipairs({ false, true }) do
-                local h, entry, ref = setup({ retry = true, backoff = "PT1H" })
+        test.it("accepts the stage output limit and applies the configured retry policy above it", function()
+            for _, case in ipairs({
+                { oversized = false, backoff = "PT1H" },
+                { oversized = true, backoff = "PT1H" },
+                { oversized = true },
+            }) do
+                local oversized = case.oversized
+                local h, entry, ref = setup({ backoff = case.backoff })
                 local input = envelope(entry, ref, "completed")
                 input.outputs = { result = string.rep("x", 65536 - #'{"result":""}' + (oversized and 1 or 0)) }
                 local ack, err = actor(h, { op = "complete", envelope = input })
@@ -341,8 +346,15 @@ local function define()
                 test.eq(runs[1].outcome, oversized and "failed" or "passed")
                 test.eq(runs[1].outputs.error, oversized and "stage_outputs_limit" or nil)
                 test.eq(runs[1].outputs.result, not oversized and input.outputs.result or nil)
-                test.is_nil(runs[1].retry_at)
-                test.eq(steps.get(h, entry.item).item.state, oversized and "failed" or "done")
+                local state = steps.get(h, entry.item).item.state
+                if oversized and case.backoff then
+                    local finished = assert(time.parse(time.RFC3339, runs[1].finished_at))
+                    test.eq(runs[1].retry_at, finished:utc():add(time.HOUR):format("2006-01-02T15:04:05.000000000Z"))
+                    test.eq(state, "build")
+                else
+                    test.is_nil(runs[1].retry_at)
+                    test.eq(state, oversized and "failed" or "done")
+                end
                 local count = #steps.events(h)
                 test.is_true(assert(actor(h, { op = "complete", envelope = input })).acknowledged)
                 test.eq(#steps.events(h), count)

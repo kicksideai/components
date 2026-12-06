@@ -96,20 +96,17 @@ function H.complete(ctx: types.PrepareContext, op: domain.Op): domain.OpPlan
     if (err:details() or {}).code ~= consts.STAGE_OUTPUTS_LIMIT then return plan_rules.failed(err) end
     local failed: domain.Op = { op = "report", attempt = op.attempt, outcome = "failed",
         outputs = { error = consts.STAGE_OUTPUTS_LIMIT } }
-    return H.finish(ctx, target, failed, {}, { plan_rules.finding(consts.STAGE_OUTPUTS_LIMIT, err:message()) })
+    return H.finish(ctx, target, failed, {})
 end
 
-function H.finish(ctx: types.PrepareContext, target: types.ProcessTarget, op: domain.Op, events: { domain.Event },
-    findings: { domain.Finding }?): domain.OpPlan
+function H.finish(ctx: types.PrepareContext, target: types.ProcessTarget, op: domain.Op, events: { domain.Event }): domain.OpPlan
     local item: domain.StateItem = target.item
     local p: domain.Process = target.definition
     local state: domain.State = target.state
-    local report = flow.report(item, op.outcome :: string, op.outputs, op.progress)
-    report.body.findings = findings
-    events[#events + 1] = report
+    events[#events + 1] = flow.report(item, op.outcome :: string, op.outputs, op.progress)
     item.version = item.version + 1
     local run = state.run :: domain.Stage
-    if item.life == "trashed" or process.retry_delay(state, item.work, op.attempt :: integer, op.outcome :: string, findings) then
+    if item.life == "trashed" or process.retry_delay(state, item.work, op.attempt :: integer, op.outcome :: string) then
         return done(ctx, item, plan_rules.item_group(item.item_id), events)
     end
     local id = op.outcome == "failed" and run.on_fail or op.outcome
