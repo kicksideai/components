@@ -375,7 +375,11 @@ M.named_refusal = transitions.named_refusal
 M.leaving = transitions.leaving
 M.people = transitions.people
 
-function M.retry_delay(state: types.State, work: types.ProcessData, attempt: integer, outcome: string): string?
+function M.retry_delay(state: types.State, work: types.ProcessData, attempt: integer, outcome: string,
+    findings: { types.Finding }?): string?
+    for _, finding in ipairs(findings or {}) do
+        if finding.code == consts.STAGE_OUTPUTS_LIMIT then return nil end
+    end
     local retry = state.run and state.run.retry
     -- Only an admitted attempt can retry. Visit exhaustion can emit a report without an entry.
     if outcome == "failed" and work.attempt == attempt and retry and attempt < retry.max then

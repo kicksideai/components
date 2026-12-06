@@ -152,7 +152,7 @@ function M.apply(tx: sql.Transaction, dialect: string, board: types.Board, event
         if perr then return perr end
         local state = process.state_of(p :: types.Process, item.state) :: types.State
         local attempt = body.attempt :: integer
-        local backoff = process.retry_delay(state, work, attempt, body.outcome :: string)
+        local backoff = process.retry_delay(state, work, attempt, body.outcome :: string, body.findings)
         if not err and backoff then
             local deadline, derr = durations.after(body.at :: string, backoff)
             if derr or not deadline then return derr end

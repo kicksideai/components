@@ -318,7 +318,6 @@ entries:
     flow: kickside.work.domain:flow
     process_repo: kickside.work.persist:process_repo
     consts: kickside.work.domain:consts
-    values: kickside.work.domain:values
     prepare_context: kickside.work.command:prepare_context
     process_context: kickside.work.command:process_context
     types: kickside.work.command:types

@@ -68,7 +68,7 @@ type StageBindingRequest = { board_id: string, compiled: domain.Compiled, instal
 type Token = { board_id: string, item: string, visit: integer, attempt: integer }
 type StageEntry = { board_id: string?, item: string?, visit: integer?, attempt: integer? }
 type Completion = { token: Token, run_id: string, dataflow_id: string, flow_ref: domain.FlowRef, status: string,
-    started_at: string?, ended_at: string, error: { code: string, message: string }? }
+    started_at: string?, ended_at: string, outputs: domain.JsonObject?, error: { code: string, message: string }? }
 type LaunchRequest = { config: { board_id: string?, flow_ref: domain.FlowRef?, completion: { component_id: string, token_fields: { string } }? }?,
     input: StageEntry?, sink_op: string?, automation_ref: { kind: string, id: string, revision: integer }?,
     origin: string?, identity_key: string?, idempotency_key: string?, trace_context: domain.TraceContext? }
