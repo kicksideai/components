@@ -24,6 +24,16 @@ harnesses only; use the module targets for the complete checks. Keep regenerated
 tracked `static/` bundles with their `ui/` source. Consult each harness for its
 database profiles and exercise PostgreSQL when relevant to persistence changes.
 
+### PIM and Work upgrades
+
+PIM 0.2.2 and Work 0.1.64 are the first supported installation baselines.
+Keep released migrations intact. Add a forward migration when existing data or
+schema needs to change. For subsequent releases, verify both a fresh install
+and an in-place update from a populated supported release on SQLite and
+PostgreSQL. Install the published package before populating the upgrade fixture.
+After updating, exercise the same records through the module, including pending
+work where applicable.
+
 ## Pull requests
 
 Create a focused branch and submit a GitHub pull request to this repository.
