@@ -17,7 +17,7 @@ local function schedule(tx: sql.Transaction, dialect: string, board: types.Board
     local visit = item.work.visit or item.visit
     local key = "t:" .. item.item_id .. ":" .. item.state .. ":" .. visit .. ":" .. timer
     local _, err = jobs.enqueue_tx(tx, dialect, { namespace = "kickside.work", scope = board.board_id, key = key,
-        owner_locator = { kind = "component", id = board.board_id }, job_type = consts.PROCESS_JOB,
+        owner_locator = { kind = "thread", id = board.board_id }, job_type = consts.PROCESS_JOB,
         immutable_payload = { board_id = board.board_id, item = item.item_id, state = item.state,
             visit = visit, timer = timer, attempt = attempt },
         scheduled_at = deadline, trace_context = trace_context })

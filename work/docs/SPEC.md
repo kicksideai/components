@@ -15,6 +15,8 @@ A UI module registers a `registry.entry` with `meta.type: kickside.work.ui.app`,
 
 Work jobs report successful runs to Core Jobs after their domain work commits. Retained slots use Core Jobs to park, rearm, or settle their leases.
 
+The board's primary thread owns its process timers. When board deletion reaps the thread, Core Jobs discards pending timers and removes their run history.
+
 ## Plugin extensions
 
 Use the plugin guide for discovery, schema and field ownership, configuration and lifecycle, projections, and the consumer slot protocol. [Building a Work plugin](PLUGINS.md)

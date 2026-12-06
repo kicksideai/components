@@ -201,9 +201,10 @@ function M.wait_for_slot(id: string)
     end)
 end
 
-function M.board_job(board_id: string, job_type: string): string
-    local found = assert(jobs.list_owner_jobs({ kind = "component", id = board_id }, { job_type = job_type }, 1))
-    return assert(found[1], "missing " .. job_type .. " job for " .. board_id).id
+function M.board_job(board: string | { kind: string, id: string }, job_type: string): string
+    local owner = type(board) == "string" and { kind = "component", id = board } or board
+    local found = assert(jobs.list_owner_jobs(owner, { job_type = job_type }, 1))
+    return assert(found[1], "missing " .. job_type .. " job for " .. owner.id).id
 end
 
 function M.plugins_settled(h: fixture.Handle)
@@ -223,8 +224,9 @@ function M.migrated(h: fixture.Handle)
 end
 
 function M.process_jobs(h: fixture.Handle, accepted: { [string]: boolean }): { Map }
-    local enrolled = assert(jobs.get_job(M.board_job(h.id, "kickside.work.jobs:process")))
-    local found, err = jobs.list_owner_jobs({ kind = "component", id = h.id }, { job_type = enrolled.job_type })
+    local owner = { kind = "thread", id = h.id }
+    local enrolled = assert(jobs.get_job(M.board_job(owner, "kickside.work.jobs:process")))
+    local found, err = jobs.list_owner_jobs(owner, { job_type = enrolled.job_type })
     assert(found, M.detail(err))
     local matching: { Map } = {}
     for _, job in ipairs(found) do
