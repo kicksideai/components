@@ -11,6 +11,10 @@ A UI module registers a `registry.entry` with `meta.type: kickside.work.ui.app`,
 
 `GET /work/packs` returns the caller-visible pack catalog and `data.can_create_board`. The flag requires both access to `POST /work/boards` and `work.board.create` on `kickside.work.binding:board`. The Work administration policy grants both. The flag describes the caller's root board creation capability. Pack readiness, selected version and creation inputs are checked by the create command. To create from a pack without sample items, pass its exact ID and version, `starter: false`, an idempotency key, and `declaration.key_prefix` if supplied. Replay the same request and key after an uncertain result.
 
+## Background workers
+
+Work jobs report successful runs to Core Jobs after their domain work commits. Retained slots use Core Jobs to park, rearm, or settle their leases.
+
 ## Plugin extensions
 
 Use the plugin guide for discovery, schema and field ownership, configuration and lifecycle, projections, and the consumer slot protocol. [Building a Work plugin](PLUGINS.md)
@@ -25,6 +29,10 @@ Renaming a saved view requires its personal owner or board ADMIN. Saving a defin
 - Single-board groups use `group_after`. Keep the board, viewer, generation, selection and grouping. Send `group_limit` and `measures` on the first grouped request and subsequent group pages.
 - Items within a group or subgroup use that bucket's `after` cursor. Run a flat query filtered to the bucket using the same item order.
 - Cross-board flat items use `cross_after`. Keep the original selection, viewer authority, filters and sort. Restart without the cursor if the selection, authority or schema invalidates it.
+
+Pass a command's opaque `token` to a read on the same board to wait for the write before opening the snapshot.
+When the projection cannot cover the write before the read deadline, Work returns a retryable pending error.
+A replay can return the recorded result without a new token.
 
 Pass each returned cursor unchanged and use one continuation mode per request. Single-board queries support up to three sort keys, nulls last, and `min_seq` as a minimum committed sequence. Group pages follow the group keys with missing keys last. `group_limit` defaults to 200 and accepts 1 through 200. Two-level pages spend that limit on subgroups. A parent that spans pages repeats with its full count and measures. Each call reads a committed snapshot and reports `as_of`. A read waiting on a needed index omits groups and `group_after`. Inspect `reindexing` before using the result.
 

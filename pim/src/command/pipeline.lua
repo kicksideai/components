@@ -18,14 +18,8 @@ local function covered(c: command_types.Command, deadline: types.Deadline, targe
         if not head then return nil, failure.catalog_not_initialized() end
         target = head.event_count
     end
-    local caught, err = threads.catch_up(c.client, c.thread.id, c.thread.kind, deadline, target)
-    if err or not caught then return nil, err end
-    local last_seq = caught.last_seq
-    if not caught.done or not last_seq then
-        local position = target_seq and "the target sequence" or "the thread head"
-        return nil, failure.projection_behind("the projection did not reach " .. position)
-    end
-    return last_seq, nil
+    local seq, err = threads.catch_up(c.client, c.thread.id, c.thread.kind, deadline, target)
+    return seq, err or (not seq and failure.projection_behind("the projection has not reached the required position") or nil)
 end
 
 local function contention(err: error, attempt: command_types.Attempt): error
@@ -37,20 +31,20 @@ local function contention(err: error, attempt: command_types.Attempt): error
         if subject == "schema" then
             return errors.new({ kind = errors.CONFLICT, retryable = false, message = "schema generation changed",
                 details = { code = "schema_generation_conflict", reason = details.reason,
-                    expected_generation = expected, generation = details.version }, cause = err })
+                    expected_generation = expected, generation = details.version, token = details.token }, cause = err })
         end
         local product_id = (subject :: string):match("^p:(.+)$")
         if product_id then
             return errors.new({ kind = errors.CONFLICT, retryable = false, message = "product changed",
                 details = { code = "version_conflict", reason = details.reason, product_id = product_id,
-                    expected_version = expected, current_version = details.version }, cause = err })
+                    expected_version = expected, current_version = details.version, token = details.token }, cause = err })
         end
     end
     return errors.new({ kind = errors.CONFLICT, retryable = true,
         message = "catalog changed while preparing the command", cause = err,
         details = { code = "catalog_contention", reason = details.reason, head = details.head,
             expected_head = details.expected_head, subject = details.subject, version = details.version,
-            expected = details.expected } })
+            expected = details.expected, token = details.token } })
 end
 
 function M.run(c: command_types.Command): (types.JsonObject?, error?)
@@ -97,51 +91,60 @@ function M.run(c: command_types.Command): (types.JsonObject?, error?)
         if werr or winner then return winner, werr end
         return nil, errors.new({ kind = errors.CONFLICT, retryable = true, message = "catalog changed while recording the command",
             details = { code = "catalog_contention", reason = "head_mismatch" } })
-    else
-        local at = clock.now()
-        for _, event in ipairs(events) do
-            local body = event.body :: types.JsonObject
-            body.actor = c.actor
-            body.at = at
-        end
-        if key then receipts.mark(events, key, c.thread.source, attempt.result, attempt.receipt_after_fold) end
-        if c.trace_context then
-            for _, event in ipairs(events) do event.trace_context = c.trace_context end
-        end
-        local reserve = c.reserve
-        local before_append: (() -> (boolean?, error?))? = nil
-        if key and reserve then
-            before_append = function(): (boolean?, error?)
-                return reserve(key.marker, key.request_hash, at)
-            end
-        end
-        local max_seq, aerr, duplicate = threads.append(c.client, c.thread.id, events, attempt.expect, before_append)
-        if key and (duplicate or (not max_seq and not aerr)) then
-            local as_of: integer?
-            if max_seq then
-                local cerr: error?
-                as_of, cerr = cover(max_seq)
-                if cerr then return nil, cerr end
-            end
-            local winner, werr = receipts.replay(key, c.receipt, as_of, cover)
-            if werr or winner then return winner, werr end
-            return nil, failure.corrupt("committed command receipt is missing")
-        end
-        if aerr then
-            if key and aerr:kind() == errors.CONFLICT and (aerr:details() or {}).code ~= "idempotency_conflict" then
-                local as_of, herr = covered(c, until_at)
-                if herr or not as_of then return nil, herr end
-                local winner, werr = receipts.replay(key, c.receipt, as_of, cover)
-                if werr or winner then return winner, werr end
-            end
-            if not failure.commit_contention(aerr) then return nil, errors.wrap(aerr, "append failed") end
-            return nil, contention(aerr, attempt)
-        else
-            local as_of, derr = covered(c, until_at, max_seq :: integer)
-            if derr or not as_of then return nil, derr end
-            return receipts.finish(key, c.receipt, attempt.result, max_seq, as_of, attempt.receipt_after_fold, cover)
+    end
+    local at = clock.now()
+    for _, event in ipairs(events) do
+        local body = event.body :: types.JsonObject
+        body.actor = c.actor
+        body.at = at
+        event.trace_context = c.trace_context or event.trace_context
+    end
+    if key then receipts.mark(events, key, c.thread.source, attempt.result, attempt.receipt_after_fold) end
+    local reserve = c.reserve
+    local before_append: (() -> (boolean?, error?))? = nil
+    if key and reserve then
+        before_append = function(): (boolean?, error?)
+            return reserve(key.marker, key.request_hash, at)
         end
     end
+    local max_seq, aerr, token, duplicate = threads.append(c.client, c.thread.id, events, attempt.expect, before_append)
+    if key and (duplicate or (not max_seq and not aerr)) then
+        local as_of: integer?
+        if max_seq then
+            local cerr: error?
+            as_of, cerr = cover(max_seq)
+            if cerr then return nil, cerr end
+        end
+        local winner, werr = receipts.replay(key, c.receipt, as_of, cover)
+        if werr or winner then return winner, werr end
+        return nil, failure.corrupt("committed command receipt is missing")
+    end
+    if aerr then
+        local details = aerr:details() or {}
+        if key and type(details.token) == "string" then
+            local cover_err = threads.cover(c.client, c.thread.id, details.token, until_at)
+            if cover_err then return nil, cover_err end
+            local winner, werr = receipts.replay(key, c.receipt, details.head :: integer?, cover)
+            if werr or winner then return winner, werr end
+        elseif key and details.reason == "event_subject_mismatch" then
+            local head, cover_err = covered(c, until_at)
+            if cover_err then return nil, cover_err end
+            local winner, werr = receipts.replay(key, c.receipt, head, cover)
+            if werr or winner then return winner, werr end
+        end
+        if not failure.commit_contention(aerr) then return nil, errors.wrap(aerr, "append failed") end
+        return nil, contention(aerr, attempt)
+    end
+    local as_of, cover_err = max_seq, nil :: error?
+    if token then
+        cover_err = threads.cover(c.client, c.thread.id, token, until_at)
+    else
+        as_of, cover_err = cover(max_seq :: integer)
+    end
+    if cover_err or not as_of then return nil, cover_err end
+    local result, err = receipts.finish(key, c.receipt, attempt.result, max_seq, as_of, attempt.receipt_after_fold, cover)
+    if result then result.token = token end
+    return result, err
 end
 
 return M

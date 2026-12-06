@@ -249,7 +249,7 @@ local function batch(client: types.ThreadsClient, catalog_id: string, storage: f
         else
             local plan, plan_err = schema_commands.prepare_initial_schema(catalog_id, command)
             if plan_err or not plan then return nil, plan_err end
-            local commit_err = writer.commit_initial_schema(client, catalog_id, plan, deadline)
+            local _, commit_err = writer.commit_initial_schema(client, catalog_id, plan, deadline)
             if commit_err then return nil, errors.wrap(commit_err, "commit imported catalog schema") end
         end
     elseif frozen.method=="items" then

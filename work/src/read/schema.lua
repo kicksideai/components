@@ -30,7 +30,7 @@ local function get_schema(request: domain.SchemaGetRequest, context: types.ReadC
     end
     local settings, serr = defaults.read()
     if serr or not settings then return nil, serr end
-    local result, err = access.with_snapshot(request.board_id, nil, function(tx: storage_types.Executor, board: domain.Board, _dialect: string): (domain.SchemaView?, error?)
+    local result, err = access.with_snapshot(request.board_id, request, function(tx: storage_types.Executor, board: domain.Board, _dialect: string): (domain.SchemaView?, error?)
         local generation = request.generation or board.generation
         local row, err = schema_repo.generation(tx, board.board_id, generation)
         if err then return nil, err end

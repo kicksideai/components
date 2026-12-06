@@ -37,6 +37,8 @@ entries:
     policy:
       resources:
         - append_events
+        - await_projection
+        - observe_projection
         - apply
         - apply_schema
         - attached

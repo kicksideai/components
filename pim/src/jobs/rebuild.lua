@@ -108,13 +108,15 @@ function M.batch(input: types.JobCatalogInput): (types.JobBatchResult?, error?)
     if progress.completed_seq then
         local client, open_err = threads.open()
         if open_err or not client then return nil, open_err end
-        local seq, append_err = threads.append(client, input.catalog_id, { {
+        local seq, append_err, token = threads.append(client, input.catalog_id, { {
             type = consts.EVENTS.REBUILD_COMPLETED, body = { rebuild_seq = progress.completed_seq },
             external = { external_source = "pim.rebuild", external_id = tostring(progress.completed_seq) },
         } })
         if append_err or not seq then return nil, append_err end
-        local _, catch_err = threads.catch_up(client, input.catalog_id, consts.PROJECTION_KIND, deadline, seq)
-        if catch_err then return nil, catch_err end
+        if token then
+            local cover_err = threads.cover(client, input.catalog_id, token, deadline)
+            if cover_err then return nil, cover_err end
+        end
     end
     return { done = progress.done }, nil
 end

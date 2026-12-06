@@ -44,7 +44,7 @@ type WritePlan = {
 }
 type ApplyContext = {
     command: Command, actor: string, at: string, c: domain.ThreadClient, board_id: string,
-    claimed: boolean?, claim_version: integer?, prune_boundary: integer?, generation: string, base: string?, until_at: domain.Deadline,
+    claimed: boolean?, claim_version: integer?, head: integer?, prune_boundary: integer?, generation: string, base: string?, until_at: domain.Deadline,
 }
 type ConfigureSelection = { schema_version: integer, as_of: integer?, generation: integer?, plugin: domain.PluginState }
 type PluginProjectionConfig = { config: domain.JsonObject, input: string, start_seq: integer, revision: integer }

@@ -150,12 +150,12 @@ local function define()
             test.is_nil(hidden)
             test.eq(read_err:details().code, "item_not_found")
             local address = { thread_id = h.id, kind = "kickside.work:board_model" }
-            local position = assert(reader.call("contract_request", {
-                contract = "kickside.core:threads", method = "get_projection_position", value = address,
+            local observation = assert(reader.call("contract_request", {
+                contract = "kickside.core:threads", method = "observe_projection", value = address,
             }))
-            test.is_nil(position.body)
-            test.is_nil(position.state)
-            test.is_nil(position.last_error)
+            test.is_nil(observation.body)
+            test.is_nil(observation.state)
+            test.is_nil(observation.last_error)
             local raw, events_err = reader.call("events", {}, h.id)
             test.is_nil(raw)
             test.eq(events_err:kind(), errors.PERMISSION_DENIED)

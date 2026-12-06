@@ -101,10 +101,6 @@ function M.finish(db: storage.Executor, board_id: string, row: domain.PluginStat
             blocked and 1 or 0, row.described_digest, board_id, row.plugin, row.revision, row.stored_progress })
 end
 
-function M.reset(tx: storage.Executor, board_id: string): (unknown?, error?)
-    return tx:execute([[UPDATE kickside_work_plugin SET applied_revision = 0, cleanup_blocked = 0, progress = '{}', lifecycle = '{"state":"pending"}' WHERE board_id = $1]], { board_id })
-end
-
 local function enqueue(tx: sql.Transaction, dialect: string, board_id: string): (string?, error?)
     local job, jerr = jobs.enqueue_tx(tx, dialect, { namespace = "kickside.work", scope = "plugins", key = board_id,
         owner_locator = { kind = "component", id = board_id }, slot = true, demand = true,

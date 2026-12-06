@@ -1,27 +1,24 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
-local clock = require("clock")
 local event_bounds = require("event_bounds")
 local failure = require("failure")
 local narrow = require("narrow")
 local read_threads = require("read_threads")
 local types = require("types")
 
-local M = { open = read_threads.open }
+local M = { open = read_threads.open, cover = read_threads.cover }
 
-function M.catch_up(client: types.ThreadsClient, thread_id: string, kind: string, deadline: types.Deadline, target_seq: integer?): (types.ThreadCatchUp?, error?)
+function M.catch_up(client: types.ThreadsClient, thread_id: string, kind: string, deadline: types.Deadline, target_seq: integer): (integer?, error?)
     local result, err = client:catch_up_projection({ thread_id = thread_id, kind = kind,
         projection_key = "default", cursor_key = "default", max_ticks = 1000, deadline = deadline.at, target_seq = target_seq })
     if err then return nil, failure.coded(err, "projection_catch_up_failed") end
-    local done = result ~= nil and result.done == true
-    local last_seq = result and narrow.int(result.last_seq)
-    if done and not last_seq then
-        return nil, errors.new({ kind = errors.INTERNAL, message = "catch-up reported no last_seq", details = { code = "internal" } })
-    end
-    return { done = done, last_seq = last_seq }, nil
+    if not result or not result.done then return nil, nil end
+    local seq = narrow.int(result.last_seq)
+    if not seq then return nil, failure.corrupt("catch-up reported no last_seq") end
+    return seq, nil
 end
 
 function M.append(client: types.ThreadsClient, thread_id: string, events: { types.Event }, expect: types.ThreadExpect?,
-    reserve: (() -> (boolean?, error?))?): (integer?, error?, boolean?)
+    reserve: (() -> (boolean?, error?))?): (integer?, error?, string?, boolean?)
     local size_err = event_bounds.check(events)
     if size_err then return nil, size_err end
     if reserve then
@@ -35,7 +32,7 @@ function M.append(client: types.ThreadsClient, thread_id: string, events: { type
     if not max_seq then
         return nil, errors.new({ kind = errors.INTERNAL, message = "append returned no max_seq", details = { code = "internal" } })
     end
-    return max_seq, nil, result ~= nil and result.duplicates > 0
+    return max_seq, nil, result and result.token, result ~= nil and result.duplicates > 0
 end
 
 function M.mismatch(err: error, reason: string): boolean

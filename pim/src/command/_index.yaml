@@ -11,7 +11,6 @@ entries:
     imports:
       failure: kickside.pim.domain:failure
       narrow: kickside.pim.domain:narrow
-      clock: kickside.pim.persist:clock
       read_threads: kickside.pim.read:threads
       types: kickside.pim:types
       event_bounds: kickside.pim.domain:event_bounds
