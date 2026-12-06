@@ -3959,28 +3959,16 @@ entries:
   - name: settings_failure_fixture
     kind: library.lua
     source: file://settings_failure_fixture.lua
-    modules: [contract, security, store]
+    modules: [funcs, security, store]
     imports: {faults: app:thread_faults_lib}
 
   - name: settings_fixture_get_namespace
     kind: function.lua
     source: file://settings_failure_fixture.lua
     method: get_namespace
-    modules: [contract, security, store]
+    modules: [funcs, security, store]
     imports: {faults: app:thread_faults_lib}
     security: {policies: [app:settings_fault_store, app:thread_fault_store]}
-
-  - name: fixture_settings
-    kind: contract.binding
-    contracts:
-      - contract: kickside.settings:settings
-        default: true
-        methods:
-          get: kickside.settings:get
-          set: kickside.settings:set
-          unset: kickside.settings:unset
-          list: kickside.settings:list
-          get_namespace: app:settings_fixture_get_namespace
 
   - name: settings_errors_test
     kind: function.lua

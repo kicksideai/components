@@ -139,6 +139,6 @@ entries:
     kind: security.policy
     groups: [app.security:user]
     policy:
-      resources: [app:fixture_threads, app:fixture_settings]
+      resources: [app:fixture_threads]
       actions: [contract.open, contract.call]
       effect: allow

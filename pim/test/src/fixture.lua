@@ -69,26 +69,46 @@ M.DECLARATION = {
     },
 }
 
-function M.bind_threads()
-    local entry = assert(registry.get("kickside.core:threads_binding"))
-    local methods = entry.data.contracts[1].methods
-    if methods.append_events == "app:thread_append" then return end
-    for name, target in pairs({
-        ensure_thread = "thread_ensure",
-        find = "thread_find",
-        retire_subjects = "thread_retire_subjects",
-        prune_boundary = "thread_prune_boundary",
-        append_events = "thread_append",
-        register_projection = "thread_register",
-        get_projection_cursor = "thread_cursor",
-        catch_up_projection = "thread_catch_up",
-        await_projection = "thread_await",
-    }) do
-        methods[name] = "app:" .. target
+function M.bind_fixtures()
+    -- Concurrent catalog setup can install these methods from the same registry version.
+    for attempt = 1, 3 do
+        local snapshot = assert(registry.snapshot())
+        local threads = assert(snapshot:get("kickside.core:threads_binding"))
+        local settings = assert(snapshot:get("kickside.settings:settings_binding"))
+        local methods = threads.data.contracts[1].methods
+        local reads = settings.data.contracts[1].methods
+        if methods.append_events == "app:thread_append" and reads.get_namespace == "app:settings_fixture_get_namespace" then return end
+        local changes = snapshot:changes()
+        if methods.append_events ~= "app:thread_append" then
+            for name, target in pairs({
+                ensure_thread = "thread_ensure",
+                find = "thread_find",
+                retire_subjects = "thread_retire_subjects",
+                prune_boundary = "thread_prune_boundary",
+                append_events = "thread_append",
+                register_projection = "thread_register",
+                get_projection_cursor = "thread_cursor",
+                catch_up_projection = "thread_catch_up",
+                await_projection = "thread_await",
+            }) do
+                methods[name] = "app:" .. target
+            end
+            changes:update(threads)
+        end
+        if reads.get_namespace ~= "app:settings_fixture_get_namespace" then
+            assert(reads.get_namespace == "kickside.settings:get_namespace", "unexpected native Settings namespace reader")
+            reads.get_namespace = "app:settings_fixture_get_namespace"
+            changes:update(settings)
+        end
+        local applied, err = changes:apply()
+        if applied then return end
+        local rejected = assert(err, "fixture binding update returned no registry version")
+        local details = rejected:details() or {}
+        if attempt == 3 or rejected:kind() ~= errors.CONFLICT or not rejected:retryable()
+            or details.plan_version == nil or details.current_version == nil then
+            error(rejected)
+        end
     end
-    local changes = assert(registry.snapshot()):changes()
-    changes:update(entry)
-    assert(changes:apply())
 end
 
 -- catalog(opts?) creates a catalog through the contract's create method as a
@@ -116,7 +136,7 @@ local function member_executor(actor: security.Actor): funcs.Executor
 end
 
 function M.catalog(opts: { bare: boolean?, tools: boolean?, admin: boolean? }?): Handle
-    M.bind_threads()
+    M.bind_fixtures()
     local provision = opts and opts.admin and actors.admin or actors.member
     local actor = provision(uuid.v4(), opts and opts.tools)
     local executor = member_executor(actor)
