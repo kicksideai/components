@@ -1,8 +1,8 @@
-import { u, P as k } from "./wc-runtime-B1KVFPvU.js";
+import { u, P as k } from "./wc-runtime-DvT3xAp0.js";
 import { defineComponent as f, ref as n, openBlock as o, createElementBlock as t, createElementVNode as l, createVNode as c, unref as s, createTextVNode as m } from "vue";
 import { host as g } from "@wippy-fe/proxy";
 import d from "primevue/button";
-import { e as v } from "./mount-C9N_HIz0.js";
+import { e as v } from "./mount-BIPmh404.js";
 const y = {
   class: "work-stack work-pane",
   "aria-label": "Work application defaults"
@@ -49,4 +49,3 @@ const y = {
 export {
   E as config
 };
-//# sourceMappingURL=defaults-config-mArEuPV7.js.map
