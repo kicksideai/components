@@ -37,8 +37,7 @@ entries:
   kind: ns.requirement
   meta:
     value_kind: security.scope
-    comment: Group that can load the Mail administration bundle. The System tab appears only
-      for callers that can read the mail library.
+    comment: Group that can load the Mail administration bundle.
   default: kickside.security.groups:members
   targets:
   - entry: kickside.mail.admin.security:module_access

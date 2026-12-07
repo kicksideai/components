@@ -44,7 +44,7 @@ const tab = owned.get('kickside.mail.admin:settings_tab')
 assert.equal(tab.meta.type, 'ui.settings_tab')
 assert.equal(tab.key, 'mail')
 assert.equal(tab.component_tag, 'kickside-mail-admin')
-assert.equal(tab.access, 'kickside.mail.api:library_list.endpoint')
+assert.equal(tab.access, 'kickside.mail:client')
 
 const view = owned.get('kickside.mail.admin:admin')
 assert.equal(view.meta.tag_name, tab.component_tag)

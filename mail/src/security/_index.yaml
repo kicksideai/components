@@ -573,6 +573,7 @@ entries:
     groups: []
     policy:
       resources:
+        - kickside.mail:client
         - kickside.mail.api:library_list.endpoint
         - kickside.mail.api:library_get.endpoint
         - kickside.mail.api:library_asset_content.endpoint
@@ -594,6 +595,7 @@ entries:
     groups: []
     policy:
       resources:
+        - kickside.mail:client
         - kickside.mail.api:activity_list.endpoint
         - kickside.mail.api:activity_get.endpoint
         - kickside.mail.api:activity_resend.endpoint

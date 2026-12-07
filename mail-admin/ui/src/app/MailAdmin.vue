@@ -4,7 +4,6 @@ import { host } from '@wippy-fe/proxy'
 import { useHostVisibilityRefresh } from '@wippy-fe/webcomponent-vue'
 import { computed, provide, ref, shallowRef, watch } from 'vue'
 import SettingsRail, { type SettingsRailGroup, type SettingsRailItem } from '@kickside/ui-kit/SettingsRail.vue'
-import SettingsSectionHead from '@kickside/ui-kit/SettingsSectionHead.vue'
 import { latestRequest } from '@kickside/ui-kit/latestRequest'
 import { access, delivery as deliveryApi } from '../api'
 import { mailContextKey, type CreateIntent } from '../context'
@@ -125,14 +124,18 @@ const sectionIcons: Record<ResourceSection, (kind: string) => string> = {
   history: () => 'tabler:history',
 }
 
-const showActivity = computed(() => !!capabilities.value?.administer_delivery)
+const showLibrary = computed(() => capabilities.value?.edit_library === true)
+const showActivity = computed(() => capabilities.value?.administer_delivery === true)
+watch([current, showLibrary, showActivity], ([route, libraryAllowed, activityAllowed]) => {
+  if (!libraryAllowed && activityAllowed && route.name !== 'activity') void go({ name: 'activity' })
+})
 const libraryGroups = computed<SettingsRailGroup[]>(() => [
-  { heading: 'Library', items: [
+  ...(showLibrary.value ? [{ heading: 'Library', items: [
     { value: 'messages', label: 'Messages', icon: kindIcons.message },
     { value: 'bases', label: 'Base templates', icon: kindIcons.base },
     { value: 'parts', label: 'Parts', icon: kindIcons.part },
     { value: 'assets', label: 'Images', icon: kindIcons.asset },
-  ] },
+  ] }] : []),
   ...(showActivity.value ? [{ heading: 'Delivery', items: [{ value: 'activity', label: 'Activity', icon: 'tabler:activity' }] }] : []),
 ])
 const allResources: SettingsRailItem = { value: 'all', label: 'All resources', icon: 'tabler:table' }
@@ -142,7 +145,7 @@ const openTitle = ref('')
 watch(() => pathOf(current.value), () => { openTitle.value = '' })
 const resourceRail = computed(() => {
   const route = current.value
-  if (route.name !== 'resource') return undefined
+  if (!showLibrary.value || route.name !== 'resource') return undefined
   return {
     leading: { value: 'all', label: 'All ' + kindPlurals[route.kind].toLowerCase(), icon: 'tabler:table' },
     groups: [{ heading: openTitle.value || ' ', items: sectionsFor(route.kind).map(section => ({
@@ -176,26 +179,27 @@ watch(() => pathOf(current.value), () => { main.value?.scrollTo({ top: 0 }) })
   <main class="kx-shell kx-settings-shell mail-admin">
     <SettingsRail label="Mail sections" title="Mail" :value="railValue"
       :groups="resourceRail ? resourceRail.groups : libraryGroups"
-      :leading-item="resourceRail ? resourceRail.leading : allResources" @update:value="selectRail">
+      :leading-item="resourceRail?.leading ?? (showLibrary ? allResources : undefined)" @update:value="selectRail">
     </SettingsRail>
     <div class="kx-main">
       <div ref="main" class="kx-main-scroll mail-main" :class="{ 'mail-main-wide': current.name === 'resource' && current.section === 'content' }">
         <p v-if="accessError" class="kx-notice warn mail-block" role="alert">{{ accessError }}</p>
         <p v-if="lookupError" class="kx-notice warn mail-block" role="alert">{{ lookupError }}</p>
-        <ResourcePage v-if="current.name === 'resource'" :key="current.kind + '/' + current.resource"
-          :kind="current.kind" :name="current.resource" :section="current.section" />
-        <template v-else-if="current.name === 'activity'">
+        <template v-if="current.name === 'activity'">
           <ActivityPage v-if="showActivity" :message="current.message" :template="current.template" />
-          <template v-else-if="capabilities">
-            <SettingsSectionHead title="Activity" description="" />
-            <p class="kx-notice warn mail-block" role="alert">Ask an administrator to grant you access to mail delivery.</p>
-          </template>
+          <p v-else-if="capabilities" class="kx-notice warn mail-block" role="alert">Ask an administrator to grant you access to mail delivery.</p>
         </template>
-        <AssetsPage v-else-if="current.section === 'assets'" :asset="current.asset" />
-        <LibraryPage v-else :section="current.section" />
+        <template v-else-if="showLibrary">
+          <ResourcePage v-if="current.name === 'resource'" :key="current.kind + '/' + current.resource"
+            :kind="current.kind" :name="current.resource" :section="current.section" />
+          <AssetsPage v-else-if="current.section === 'assets'" :asset="current.asset" />
+          <LibraryPage v-else :section="current.section" />
+        </template>
       </div>
     </div>
-    <CreateResource :visible="creating" :intent="createIntent" @close="creating = false" />
-    <UploadAsset :visible="uploading" @close="uploading = false" />
+    <template v-if="showLibrary">
+      <CreateResource :visible="creating" :intent="createIntent" @close="creating = false" />
+      <UploadAsset :visible="uploading" @close="uploading = false" />
+    </template>
   </main>
 </template>

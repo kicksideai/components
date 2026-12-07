@@ -95,7 +95,7 @@ entries:
   order: 42
   render: component
   component_tag: kickside-mail-admin
-  access: kickside.mail.api:library_list.endpoint
+  access: kickside.mail:client
 - name: delivery
   kind: registry.entry
   meta:

@@ -24,7 +24,7 @@ import ResourcePicker from '../library/ResourcePicker.vue'
 import MessageDrawer from './MessageDrawer.vue'
 
 const props = defineProps<{ message?: string; template?: string }>()
-const { library, go } = useMail()
+const { library, go, capabilities } = useMail()
 
 type StatusFilter = 'all' | MessageStatus
 const status = ref<StatusFilter>('all')
@@ -118,7 +118,7 @@ const health = computed(() => failedToday.value ? `${plural(failedToday.value, '
 
 function templateTitle(name: string | undefined): string | undefined {
   if (!name) return '—'
-  return library.title('message', name)
+  return capabilities.value?.edit_library ? library.title('message', name) : name
 }
 function openMessage(item: LogMessage) {
   go({ name: 'activity', message: item.message_id })
@@ -143,7 +143,7 @@ function closeMessage() {
 
     <div class="mail-toolbar">
       <SelectButton v-model="status" :options="statuses" option-label="label" option-value="value" :allow-empty="false" aria-label="Status" />
-      <ResourcePicker v-model="template" kind="message" label="Message" class="mail-filter" placeholder="All messages" show-clear />
+      <ResourcePicker v-if="capabilities?.edit_library" v-model="template" kind="message" label="Message" class="mail-filter" placeholder="All messages" show-clear />
       <Select v-model="period" :options="periods" option-label="label" option-value="value" append-to="self" aria-label="Period" class="mail-filter" />
       <IconField class="mail-search">
         <InputIcon><Icon icon="tabler:search" aria-hidden="true" /></InputIcon>

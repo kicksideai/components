@@ -9,6 +9,7 @@ registry:
   - security.scope
 workspace:
   replacements:
+    kickside/mail: ../../mail
     kickside/mail-admin: ..
 vars:
   pg_host: localhost
