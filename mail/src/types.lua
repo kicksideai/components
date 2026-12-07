@@ -97,7 +97,7 @@ type Resource = {
     kind: string, name: string, title: string, description: string, html: string, text: string,
     base: string?, subject: string?, schema: VariableSchema, samples: JsonObject,
     asset: Asset?, original: OriginalSource?, state: string, origin: string?, origin_label: string?, revision: integer, author: string?, created_at: integer?, updated_at: integer?, used_by: UsedBy?,
-    archived: boolean?, seq: integer?, projected: boolean?, committed: boolean?,
+    archived: boolean?, seq: integer?, projected: boolean?, committed: boolean?, token: string?,
 }
 type ResourceFilter = {kind: string?, state: string?, base: string?, q: string?, names: {string}?}
 type RecentSender = {sender: string, origin: Origin?, count: integer}
@@ -120,7 +120,7 @@ type LibraryHistoryRequest = ResourceKey & {limit: integer?, cursor: string?}
 type LibraryRevisionRequest = ResourceKey & {seq: integer}
 type LibraryHistoryPage = {items: {HistoryItem}, next_cursor: string?, library_seq: integer}
 type LibraryAssetRequest = {name: string, revision: integer?}
-type LibrarySaveResult = {items: {Resource}?, seq: integer?, projected: boolean?, committed: boolean?}
+type LibrarySaveResult = {items: {Resource}?, seq: integer?, projected: boolean?, committed: boolean?, token: string?}
 type LibraryWriteOptions = {preview_id: string?, command_id: string?, identity_op: string?, command_hash: string?}
 type DraftRequest = {attachments: {AttachmentRef}?, resource: ResourceContent?, resources: {ResourceEdit}?, message: string, vars: JsonObject?}
 type ResourceSave = {resources: {ResourceEdit}, note: string?, preview_id: string?, command_id: string?}
@@ -130,7 +130,7 @@ type PreviewWarning = {code: string, message: string, bytes: integer, threshold_
 type DraftPreview = {subject: string?, html: string?, text: string?, errors: {DraftIssue},
     dependent_messages: {string}, preview_id: string?, inline_assets: InlineAssets?, warnings: {PreviewWarning}?, library_assets: {AssetRef}?}
 type LibraryPageRequest = ResourceFilter & {limit: integer?, cursor: string?}
-type LibraryRowSummary = ResourceKey & {state: string, revision: integer, seq: integer?, committed: boolean?, projected: boolean?, used_by: {messages: integer?, recent_sources: integer?}?}
+type LibraryRowSummary = ResourceKey & {state: string, revision: integer, seq: integer?, committed: boolean?, projected: boolean?, token: string?, used_by: {messages: integer?, recent_sources: integer?}?}
 type LibraryListRow = LibraryRowSummary & {
     title: string, description: string, origin: string?, origin_label: string?,
     base: string?, author: string?, updated_at: integer?, asset: Asset?,
@@ -161,7 +161,7 @@ type ThreadEvent = {seq: integer, subject: string, body: string, subject_version
 type ThreadHead = {event_count: integer, subject_version: integer?}
 type ThreadExpect = {head: integer, subject: string?, version: integer?}
 type LibraryEvent = {type: string, body: LibraryEventBody, subject: string, external: ThreadExternal?}
-type ThreadAppend = {duplicates: integer, max_seq: integer}
+type ThreadAppend = {inserted: integer, duplicates: integer, max_seq: integer, token: string?}
 type LibraryThreads = {
     find: (LibraryThreads, {thread_id: string, subject: string?}) -> (ThreadHead?, error?),
     find_event_by_external: (LibraryThreads, ThreadLookup) -> ({event: ThreadEvent?}?, error?),
@@ -169,6 +169,8 @@ type LibraryThreads = {
         ({events: {ThreadEvent}, max_pruned_seq: integer, source_gap: boolean?}?, error?),
     prune_boundary: (LibraryThreads, {thread_id: string}) -> ({max_pruned_seq: integer}?, error?),
     append_events: (LibraryThreads, {thread_id: string, expect: ThreadExpect, events: {LibraryEvent}}) -> (ThreadAppend?, error?),
+    await_projection: (LibraryThreads, {thread_id: string, kind: string, token: string, deadline: string}) ->
+        ({covered: boolean}?, error?),
     catch_up_projection: (LibraryThreads, {thread_id: string, kind: string, target_seq: integer, deadline: string}) ->
         ({done: boolean}?, error?),
 }

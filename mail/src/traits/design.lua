@@ -26,7 +26,7 @@ end
 
 local function summary(item: types.Resource): types.LibraryRowSummary
     return {kind = item.kind, name = item.name, revision = item.revision, state = item.state,
-        seq = item.seq, committed = item.committed, projected = item.projected}
+        seq = item.seq, committed = item.committed, projected = item.projected, token = item.token}
 end
 
 local function write_result(item: types.Resource?, err: error?): (types.Record | types.LibraryRowSummary | nil, error?)
@@ -76,7 +76,7 @@ function M.save(input: types.ResourceSave): (unknown, error?)
         for i, item in ipairs(receipt.items) do rows[i] = summary(item) end
     end
     return {items = receipt.items and rows or nil, seq = receipt.seq,
-        committed = receipt.committed, projected = receipt.projected}, nil
+        committed = receipt.committed, projected = receipt.projected, token = receipt.token}, nil
 end
 
 function M.create(input: types.ResourceCreate): (unknown, error?)
@@ -93,7 +93,7 @@ function M.asset_add(input: types.AssetWrite): (unknown, error?)
     local saved = item :: types.Resource
     if saved.projected == false then return summary(saved), nil end
     return {kind = saved.kind, name = saved.name, state = saved.state, revision = saved.revision,
-        seq = saved.seq, committed = saved.committed, projected = saved.projected,
+        seq = saved.seq, committed = saved.committed, projected = saved.projected, token = saved.token,
         messages = saved.used_by and saved.used_by.messages or {}}, nil
 end
 

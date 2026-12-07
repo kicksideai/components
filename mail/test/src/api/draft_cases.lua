@@ -103,10 +103,10 @@ local function register(support)
             snapshot(item.revision + 1, invalid_html), snapshot(item.revision + 2, item.html),
         }})
         assert(receipt, tostring(err))
-        local projection, catch_err = threads:catch_up_projection({thread_id = thread,
-            kind = "kickside.mail:library_tables", target_seq = receipt.max_seq,
+        local projection, wait_err = threads:await_projection({thread_id = thread,
+            kind = "kickside.mail:library_tables", token = receipt.token,
             deadline = time.now():add(5 * time.SECOND):format(time.RFC3339)})
-        assert(projection and projection.done, tostring(catch_err or (projection or {}).reason))
+        assert(projection and projection.covered, tostring(wait_err))
         local published = assert(library_fixtures.boot())
         assert(published.status == "success", published.message)
         library_fixtures.await_current_live()
@@ -273,9 +273,11 @@ local function register(support)
         local result = data(editor, "POST", "/library/save", batch)
         library_fixtures.await_live(result.seq)
         test.eq(2, #result.items)
+        test.eq("string", type(result.token), "Batch response includes its write token")
         copy.expected_revision = copy.revision
         copy.title = "New copy name"
         local single = update(editor, copy)
+        test.eq("string", type(single.token), "Single edit response includes its write token")
         local moved = revision_write(editor, "base", result.items[1], {base = "plain"})
         local revisions = data(editor, "GET", name .. "/history")
         test.eq(3, #revisions.items)

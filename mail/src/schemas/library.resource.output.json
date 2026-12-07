@@ -24,6 +24,10 @@
     }
   ],
   "properties": {
+    "token": {
+      "type": "string",
+      "description": "Opaque Core freshness token for a new library write."
+    },
     "seq": {
       "type": "integer",
       "minimum": 1

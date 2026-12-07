@@ -106,10 +106,10 @@ local function cases()
             test.eq(1, result.inserted)
             local seq = result.max_seq
             first = first or seq
-            local receipt, catch_err = threads:catch_up_projection({thread_id = THREAD, kind = KIND, target_seq = seq,
+            local receipt, wait_err = threads:await_projection({thread_id = THREAD, kind = KIND, token = result.token,
                 deadline = time.now():add(assert(time.parse_duration("10s"))):format(time.RFC3339)})
-            assert(receipt, tostring(catch_err))
-            test.eq(true, receipt.done, tostring(receipt.error or receipt.reason))
+            assert(receipt, tostring(wait_err))
+            test.is_true(receipt.covered)
             local mark = watermark()
             test.eq(seq, mark.projected_seq)
             if template_changed then last_template = seq end

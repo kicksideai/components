@@ -89,11 +89,12 @@ local function register(support)
         test.is_false(replaced.projected)
         test.eq(initial.revision, before.revision)
         test.eq(initial.bytes, before.bytes)
-        local folded = assert(threads:catch_up_projection({
-            thread_id = projection.thread_id, kind = projection.kind, target_seq = replaced.seq,
+        test.eq("string", type(replaced.token))
+        local folded = assert(threads:await_projection({
+            thread_id = projection.thread_id, kind = projection.kind, token = replaced.token,
             deadline = time.now():add(5 * time.SECOND):format(time.RFC3339),
         }))
-        test.is_true(folded.done)
+        test.is_true(folded.covered)
         local projected = call("get", image)
         test.eq(replaced.seq, projected.seq)
         test.eq(0, #projected.used_by.messages)

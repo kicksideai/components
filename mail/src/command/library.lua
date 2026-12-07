@@ -76,16 +76,10 @@ local function asset_event(tx: database.Transaction, operation: string, edit: ty
 end
 
 local function result(threads_api: types.LibraryThreads, operation: string, requested: {types.LibraryEdit},
-    seq: integer, deadline: string): (types.LibrarySaveResult?, error?)
-    local complete, err = threads.catch_up(seq, deadline)
-    if err and not err:retryable() and not errors.is(err, errors.CONFLICT) then return nil, err end
+    seq: integer, complete: boolean, token: string?): (types.LibrarySaveResult?, error?)
+    local receipt: types.LibrarySaveResult = {seq = seq, projected = complete, committed = true, token = token}
     if not complete then
-        local mark, mark_err = database.with_db(live_repo.get)
-        if mark_err then return nil, mark_err end
-        if mark.projected_seq < seq then
-            logger:warn("Mail library write is committed and awaiting projection", {seq = seq, error = tostring(err)})
-            return {seq = seq, projected = false, committed = true}, nil
-        end
+        return receipt, nil
     end
     local notify_err = notify.nudge()
     if notify_err then
@@ -93,7 +87,7 @@ local function result(threads_api: types.LibraryThreads, operation: string, requ
             code = "mail_notification_failed", committed = true, seq = seq,
         })
     end
-    local receipt: types.LibrarySaveResult = {seq = seq, projected = true, committed = true, items = {}}
+    receipt.items = {}
     if operation == "delete" then return receipt, nil end
     local items, read_err = database.with_db(function(ex: database.Executor): ({[integer]: types.Resource}?, error?)
         local rows: {[integer]: types.Resource} = {}
@@ -129,6 +123,22 @@ local function result(threads_api: types.LibraryThreads, operation: string, requ
     return receipt, nil
 end
 
+local function replay_result(api: types.LibraryThreads, operation: string, edits: {types.LibraryEdit},
+    seq: integer, deadline: string): (types.LibrarySaveResult?, error?)
+    -- Exact replay has the committed sequence but no append token.
+    local complete, err = threads.catch_up(seq, deadline)
+    if err and not err:retryable() and not errors.is(err, errors.CONFLICT) then return nil, err end
+    if not complete then
+        local mark, mark_err = database.with_db(live_repo.get)
+        if mark_err then return nil, mark_err end
+        complete = mark.projected_seq >= seq
+        if not complete then
+            logger:warn("Mail library write is committed and awaiting projection", {seq = seq, error = tostring(err)})
+        end
+    end
+    return result(api, operation, edits, seq, complete)
+end
+
 local function conflict(threads_api: types.LibraryThreads, err: error, edits: {types.LibraryEdit}, batch: {types.LibraryEvent}): error
     local reason = (err:details() or {}).reason
     if reason ~= "head_mismatch" and reason ~= "version_mismatch" then return err end
@@ -143,8 +153,12 @@ local function conflict(threads_api: types.LibraryThreads, err: error, edits: {t
 end
 
 local function single(saved: types.LibrarySaveResult): (types.Resource?, error?)
-    if not saved.items then return {seq = saved.seq, projected = saved.projected, committed = true} :: types.Resource, nil end
-    return saved.items[1], nil
+    if not saved.items then
+        return {seq = saved.seq, projected = saved.projected, committed = true, token = saved.token} :: types.Resource, nil
+    end
+    local item = saved.items[1]
+    item.token = saved.token
+    return item, nil
 end
 
 function M.replay_asset(key: types.ResourceKey, operation: string, command_id: string, signature: string): (types.Resource?, error?)
@@ -154,7 +168,7 @@ function M.replay_asset(key: types.ResourceKey, operation: string, command_id: s
     if open_err then return nil, open_err end
     local seq, err = threads.replay(api :: types.LibraryThreads, author :: string, operation, command_id, events.ASSET_ADDED, signature, 1)
     if err or not seq then return nil, err end
-    local saved, result_err = result(api :: types.LibraryThreads, operation, {{key = key}}, seq, threads.wait_deadline())
+    local saved, result_err = replay_result(api :: types.LibraryThreads, operation, {{key = key}}, seq, threads.wait_deadline())
     if result_err then return nil, result_err end
     return single(saved :: types.LibrarySaveResult)
 end
@@ -195,13 +209,14 @@ function M.apply(operation: string, edits: {types.LibraryEdit}, opts: types.Libr
     if opts.command_id then
         local seq, replay_err = replay()
         if replay_err then return nil, replay_err end
-        if seq then return result(api, operation, edits, seq, deadline) end
+        if seq then return replay_result(api, operation, edits, seq, deadline) end
     end
     local cursor, head_err = thread_events.head(api)
     if head_err then return nil, head_err end
     local mark, mark_err = database.with_db(live_repo.get)
     if mark_err then return nil, mark_err end
     if mark.projected_seq < cursor.event_count then
+        -- Planning needs the sampled head even when this caller has no append token.
         local ready, catch_err = threads.catch_up(cursor.event_count, deadline)
         if catch_err and not errors.is(catch_err, errors.CONFLICT) then return nil, catch_err end
         if not ready then return nil, edit_rules.catching_up(cursor.event_count, mark.projected_seq :: integer) end
@@ -240,7 +255,7 @@ function M.apply(operation: string, edits: {types.LibraryEdit}, opts: types.Libr
         if not err or batch[1].body.asset or errors.is(err, errors.CONFLICT) or details.cause ~= nil then
             local seq, replay_err = replay()
             if replay_err then return nil, replay_err end
-            if seq then return result(api, operation, edits, seq, deadline) end
+            if seq then return replay_result(api, operation, edits, seq, deadline) end
         end
         if err then
             local upload = batch[1].body.asset
@@ -252,8 +267,19 @@ function M.apply(operation: string, edits: {types.LibraryEdit}, opts: types.Libr
             end
             return nil, conflict(api, err, edits, batch)
         end
+        if receipt.inserted == 0 then
+            return replay_result(api, operation, edits, receipt.max_seq, deadline)
+        end
     end
-    return result(api, operation, edits, receipt.max_seq :: integer, deadline)
+    local write_token = receipt.token
+    local coverage, wait_err = api:await_projection({
+        thread_id = thread_events.library_thread_id(), kind = "kickside.mail:library_tables",
+        token = write_token :: string, deadline = deadline,
+    })
+    if wait_err and (not errors.is(wait_err, errors.CONFLICT) or (wait_err:details() or {}).reason ~= "cursor_inactive") then
+        return nil, wait_err
+    end
+    return result(api, operation, edits, receipt.max_seq, coverage ~= nil and coverage.covered, write_token)
 end
 
 function M.one(edit: types.LibraryEdit, operation: string, opts: types.LibraryWriteOptions?): (types.Resource?, error?)
