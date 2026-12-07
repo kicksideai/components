@@ -61,6 +61,57 @@ end
 
 local function define()
     test.describe("archive and proposal retention", function()
+        test.it("drains abandoned import maps and work across pages, including before catalog initialization", function()
+            local abandoned = fixture.catalog({ bare = true })
+            local active = fixture.catalog({ bare = true })
+            local complete = fixture.catalog({ bare = true })
+            local uninitialized = "import-without-catalog"
+            test.eq(steps.one(abandoned, { product = { sku = "IMPORTED" }, create = {} }).outcome, "created")
+            local now = time.now():unix() + 60
+            local budget = 20
+            local count = budget + 1
+            assert(database.with_tx("import retention fixtures", function(tx)
+                for _, id in ipairs({ abandoned.id, uninitialized, active.id, complete.id }) do
+                    if id == complete.id then
+                        assert(tx:execute([[INSERT INTO kickside_pim_import_work
+                            (catalog_id, request_id, position, done, completed_at) VALUES ($1, 'request', '{}', 1, $2)]],
+                            { id, retention.at(now) }))
+                    else
+                        local expires = id == active.id and now + DAY or now - 1
+                        assert(tx:execute([[INSERT INTO kickside_pim_import_work
+                            (catalog_id, request_id, position, done, expires_at) VALUES ($1, 'request', '{}', 0, $2)]],
+                            { id, expires * 1000 }))
+                    end
+                    for i = 1, (id == abandoned.id and count or 1) do
+                        assert(tx:execute([[INSERT INTO kickside_pim_import_map
+                            (catalog_id, old_id, new_id, sku, refs) VALUES ($1, $2, 'new', 'sku', '[]')]], { id, "old-" .. i }))
+                    end
+                end
+                return true, nil
+            end))
+            local function rows(id, kind)
+                return #assert(database.with_db(function(db)
+                    return db:query("SELECT catalog_id FROM kickside_pim_import_" .. kind .. " WHERE catalog_id=$1", { id })
+                end))
+            end
+            local limit = { maintenance_rows = budget }
+            local before = retention.pass(now - 2, limit)
+            test.eq(before.deadline_ms, (now - 1) * 1000)
+            test.eq(rows(abandoned.id, "map"), count)
+            local first = retention.pass(now, limit)
+            test.is_true(rows(abandoned.id, "map") < count and rows(abandoned.id, "map") > 0)
+            test.is_true(first.needs_continue)
+            test.eq(rows(abandoned.id, "work"), 1)
+            retention.drain(now, limit)
+            for _, kind in ipairs({ "map", "work" }) do
+                test.eq(rows(abandoned.id, kind), 0)
+                test.eq(rows(uninitialized, kind), 0)
+                test.eq(rows(active.id, kind), 1)
+                test.eq(rows(complete.id, kind), 1)
+            end
+            test.not_nil(assert(steps.get(abandoned, "IMPORTED")).product)
+        end)
+
         test.it("seeks past a protected release and keeps its generation", function()
             local f = release_fixture()
             local h = f.handle

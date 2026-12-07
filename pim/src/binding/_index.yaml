@@ -659,6 +659,7 @@ entries:
         - kickside.pim.security:tools_catalog
         - kickside.pim.security:item_output_publish
         - kickside.pim.security:schema_output_publish
+        - kickside.core.retention:notify_access
     imports: *portable_imports
 
   - name: trait_build

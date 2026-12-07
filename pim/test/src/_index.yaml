@@ -2194,7 +2194,7 @@ entries:
     meta: { type: test, suite: a_initial_schema, timeout: 300s }
     source: file://migration_shape_test.lua
     method: run
-    modules: [funcs, registry, sql]
+    modules: [funcs, registry, sql, time]
     imports:
       database_shape: app:database_shape
       test: wippy.test:test

@@ -162,7 +162,7 @@ entries:
     default: 180
     schema: { type: integer, minimum: 1, maximum: 3650 }
     validate_func: kickside.pim.settings:validate
-    title: Completed import retention (days)
+    title: Import retention and resume window (days)
     category: Products
     order: 80
     description: "Allowed range 1–3650; deployment default 180."
