@@ -110,6 +110,7 @@ const storageTestImports = new Map(Object.entries({
   'test/src/_index.yaml:archive_retention_test': ['catalog_repo', 'maintenance_repo'],
   'test/src/_index.yaml:spec_contracts_test': ['receipt_repo'],
   'test/src/_index.yaml:subject_retirement_test': ['maintenance_repo'],
+  'test/src/_index.yaml:workload_upgrade_test': ['merge_repo', 'release_job_repo'],
 }))
 const harnessRoot = resolve(root, 'test')
 const harnessFiles = await walk(harnessRoot, true)
