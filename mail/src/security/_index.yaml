@@ -108,7 +108,7 @@ entries:
     meta: {private: true}
     policy:
       resources: [kickside.core:threads, kickside.core:threads_binding, find, find_event_by_external, append_events,
-        list_events, await_projection, catch_up_projection]
+        list_events, observe_projection, await_projection]
       actions: [contract.get, contract.open, contract.call]
       effect: allow
   - name: library_history_threads
@@ -165,7 +165,7 @@ entries:
     meta: {private: true}
     groups: []
     policy:
-      resources: [kickside.mail.command:catch_up]
+      resources: [kickside.mail.command:observe_head]
       actions: [funcs.call]
       effect: allow
   - name: core_consumer

@@ -123,20 +123,44 @@ local function result(threads_api: types.LibraryThreads, operation: string, requ
     return receipt, nil
 end
 
+local function projection_conflict(err: error?, reason: string): boolean
+    return err ~= nil and errors.is(err, errors.CONFLICT) and (err:details() or {}).reason == reason
+end
+
+local function verify_observation(api: types.LibraryThreads, token: string): error?
+    -- The watermark already covers our sequence even if the observed head is newer.
+    local _, err = threads.await_projection(api, token, time.now():format(time.RFC3339))
+    if projection_conflict(err, "cursor_inactive") then return nil end
+    return err
+end
+
 local function replay_result(api: types.LibraryThreads, operation: string, edits: {types.LibraryEdit},
     seq: integer, deadline: string): (types.LibrarySaveResult?, error?)
-    -- Exact replay has the committed sequence but no append token.
-    local complete, err = threads.catch_up(seq, deadline)
+    local mark, mark_err = database.with_db(live_repo.get)
+    if mark_err then return nil, mark_err end
+    if mark.projected_seq >= seq then return result(api, operation, edits, seq, true) end
+
+    -- Observing after receipt verification includes the replayed sequence.
+    local observation, err = threads.observe_head()
+    local complete: boolean?
+    if not err then complete, err = threads.await_projection(api, observation :: string, deadline) end
+    if projection_conflict(err, "cursor_changed") then return nil, err end
     if err and not err:retryable() and not errors.is(err, errors.CONFLICT) then return nil, err end
     if not complete then
-        local mark, mark_err = database.with_db(live_repo.get)
+        mark, mark_err = database.with_db(live_repo.get)
         if mark_err then return nil, mark_err end
-        complete = mark.projected_seq >= seq
-        if not complete then
+        if mark.projected_seq < seq then
             logger:warn("Mail library write is committed and awaiting projection", {seq = seq, error = tostring(err)})
+            return result(api, operation, edits, seq, false)
         end
     end
-    return result(api, operation, edits, seq, complete)
+    local saved, result_err = result(api, operation, edits, seq, true)
+    if result_err then return nil, result_err end
+    if observation then
+        local verify_err = verify_observation(api, observation)
+        if verify_err then return nil, verify_err end
+    end
+    return saved, nil
 end
 
 local function conflict(threads_api: types.LibraryThreads, err: error, edits: {types.LibraryEdit}, batch: {types.LibraryEvent}): error
@@ -159,6 +183,15 @@ local function single(saved: types.LibrarySaveResult): (types.Resource?, error?)
     local item = saved.items[1]
     item.token = saved.token
     return item, nil
+end
+
+local function release_asset_hold(batch: {types.LibraryEvent}, token: string): error?
+    local upload = batch[1].body.asset
+    if not upload then return nil end
+    local _, err = database.with_tx(function(tx: database.Transaction): (boolean?, error?)
+        return asset_file_repo.release_hold(tx, upload.upload_id, token)
+    end)
+    return err
 end
 
 function M.replay_asset(key: types.ResourceKey, operation: string, command_id: string, signature: string): (types.Resource?, error?)
@@ -215,11 +248,25 @@ function M.apply(operation: string, edits: {types.LibraryEdit}, opts: types.Libr
     if head_err then return nil, head_err end
     local mark, mark_err = database.with_db(live_repo.get)
     if mark_err then return nil, mark_err end
+    local observation: string?
     if mark.projected_seq < cursor.event_count then
-        -- Planning needs the sampled head even when this caller has no append token.
-        local ready, catch_err = threads.catch_up(cursor.event_count, deadline)
-        if catch_err and not errors.is(catch_err, errors.CONFLICT) then return nil, catch_err end
-        if not ready then return nil, edit_rules.catching_up(cursor.event_count, mark.projected_seq :: integer) end
+        -- The observed head includes the head sampled for this plan.
+        local observe_err
+        observation, observe_err = threads.observe_head()
+        if observe_err then return nil, observe_err end
+        local ready, wait_err = threads.await_projection(api, observation :: string, deadline)
+        if projection_conflict(wait_err, "cursor_inactive") then
+            return nil, edit_rules.catching_up(cursor.event_count, mark.projected_seq)
+        end
+        if wait_err then return nil, wait_err end
+        if not ready then
+            mark, mark_err = database.with_db(live_repo.get)
+            if mark_err then return nil, mark_err end
+            if mark.projected_seq < cursor.event_count then
+                return nil, errors.new({kind = errors.UNAVAILABLE, retryable = true,
+                    message = "projection catch-up reached the caller's deadline before the cursor reached the target sequence"})
+            end
+        end
     end
     local source: types.Resource?
     if operation == "restore" then
@@ -247,6 +294,12 @@ function M.apply(operation: string, edits: {types.LibraryEdit}, opts: types.Libr
         return edit_ops.plan(tx, operation, edits, opts, author, signature :: string, cursor.event_count, source, versions :: {[string]: integer})
     end)
     if plan_err then return nil, plan_err end
+    if observation then
+        local verify_err = verify_observation(api, observation)
+        if verify_err then
+            return nil, release_asset_hold(batch, token) or verify_err
+        end
+    end
     local expect: types.ThreadExpect = {head = cursor.event_count}
     if #batch == 1 then expect.subject, expect.version = batch[1].subject, batch[1].body.revision - 1 end
     local receipt, err = threads.append(api, author, identity_op, command_id :: string, expect, batch)
@@ -258,11 +311,8 @@ function M.apply(operation: string, edits: {types.LibraryEdit}, opts: types.Libr
             if seq then return replay_result(api, operation, edits, seq, deadline) end
         end
         if err then
-            local upload = batch[1].body.asset
-            if upload and details.cause == nil then
-                local _, release_err = database.with_tx(function(tx: database.Transaction): (boolean?, error?)
-                    return asset_file_repo.release_hold(tx, upload.upload_id, token)
-                end)
+            if details.cause == nil then
+                local release_err = release_asset_hold(batch, token)
                 if release_err then return nil, release_err end
             end
             return nil, conflict(api, err, edits, batch)
@@ -272,14 +322,11 @@ function M.apply(operation: string, edits: {types.LibraryEdit}, opts: types.Libr
         end
     end
     local write_token = receipt.token
-    local coverage, wait_err = api:await_projection({
-        thread_id = thread_events.library_thread_id(), kind = "kickside.mail:library_tables",
-        token = write_token :: string, deadline = deadline,
-    })
-    if wait_err and (not errors.is(wait_err, errors.CONFLICT) or (wait_err:details() or {}).reason ~= "cursor_inactive") then
+    local covered, wait_err = threads.await_projection(api, write_token :: string, deadline)
+    if wait_err and not projection_conflict(wait_err, "cursor_inactive") then
         return nil, wait_err
     end
-    return result(api, operation, edits, receipt.max_seq, coverage ~= nil and coverage.covered, write_token)
+    return result(api, operation, edits, receipt.max_seq, covered == true, write_token)
 end
 
 function M.one(edit: types.LibraryEdit, operation: string, opts: types.LibraryWriteOptions?): (types.Resource?, error?)
