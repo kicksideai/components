@@ -5,10 +5,12 @@ local registry = require("registry")
 local database = require("database")
 local funcs = require("funcs")
 local sql = require("sql")
+local time = require("time")
 local release_job_repo = require("release_job_repo")
 local maintenance_repo = require("maintenance_repo")
 
 local INITIAL = "kickside.pim.migrations:01_catalog"
+local IMPORT_EXPIRY = "kickside.pim.migrations:02_import_expiry"
 
 local function migrate(id, direction, applied)
     local result = assert(funcs.call(id, { database_id = "app:migration_db", id = id, direction = direction }))
@@ -132,6 +134,31 @@ local function define()
             test.is_true(lineage_column(db))
             test.is_true(indexes_stale_jobs(db))
             assert(db:release())
+        end)
+        test.it("gives existing unfinished imports a resume window on upgrade", function()
+            local live = assert(database.open())
+            local postgres = live:type() == "postgres"
+            if postgres then assert(live:execute("CREATE SCHEMA pim_migration")) end
+            assert(live:release())
+            migrate(INITIAL, "up", 1)
+            local db = assert(sql.get("app:migration_db"))
+            assert(db:execute([[INSERT INTO kickside_pim_import_work
+                (catalog_id, request_id, position, done) VALUES ('active', 'a', '{}', 0), ('complete', 'c', '{}', 1)]]))
+            assert(db:release())
+            local before = time.now():unix_nano() // 1000000
+            migrate(IMPORT_EXPIRY, "up", 1)
+            db = assert(sql.get("app:migration_db"))
+            local rows = assert(db:query([[SELECT catalog_id, expires_at FROM kickside_pim_import_work
+                WHERE expires_at IS NOT NULL ORDER BY catalog_id]]))
+            assert(db:release())
+            test.eq(#rows, 1)
+            test.eq(rows[1].catalog_id, "active")
+            test.is_true(tonumber(rows[1].expires_at) >= before + 180 * 86400000)
+            if postgres then
+                live = assert(database.open())
+                assert(live:execute("DROP SCHEMA pim_migration CASCADE"))
+                assert(live:release())
+            end
         end)
         test.it("accepts release request events without lineage pins", function()
             local schema = assert(registry.get("kickside.pim.events:model.release_requested")).data.schema

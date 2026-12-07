@@ -16,6 +16,13 @@ function M.get(tx:persist_types.Executor,catalog_id:string,lock:string?): (types
     if not rows or not rows[1] then return nil, nil end
     local row,derr=codec.decode_row(rows[1],{catalog_id="text",request_id="text",position="json",batch="json?",done="int"})
     if derr or not row then return nil, derr end
+    if row.done == 0 then
+        local expires_at, expiry_err = codec.need_int(row, "expires_at")
+        if expiry_err then return nil, expiry_err end
+        row.expires_at = expires_at
+    else
+        row.expires_at = nil
+    end
     local batch = row.batch :: { method: unknown, request: unknown, mappings: unknown, next: unknown }?
     if batch then
         if type(batch.request) ~= "table" or type(batch.mappings) ~= "table" or type(batch.next) ~= "table"
@@ -32,9 +39,16 @@ function M.get(tx:persist_types.Executor,catalog_id:string,lock:string?): (types
 end
 function M.insert(tx: persist_types.Executor, work: types.ImportWork): (boolean?, error?)
     local _, err = tx:execute([[INSERT INTO kickside_pim_import_work
-        (catalog_id, request_id, position, batch, done) VALUES ($1, $2, $3, $4, $5)]],
+        (catalog_id, request_id, position, batch, done, expires_at) VALUES ($1, $2, $3, $4, $5, $6)]],
         { work.catalog_id, work.request_id, values.canonical(work.position),
-            work.batch and values.canonical(work.batch) or sql.NULL, work.done })
+            work.batch and values.canonical(work.batch) or sql.NULL, work.done, work.expires_at or sql.NULL })
+    if err then return nil, failure.coded(err, "internal") end
+    return true, nil
+end
+
+function M.extend(tx: persist_types.Executor, catalog_id: string, expires_at: integer): (boolean?, error?)
+    local _, err = tx:execute("UPDATE kickside_pim_import_work SET expires_at=$1 WHERE catalog_id=$2",
+        { expires_at, catalog_id })
     if err then return nil, failure.coded(err, "internal") end
     return true, nil
 end

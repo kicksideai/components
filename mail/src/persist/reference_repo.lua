@@ -11,6 +11,21 @@ function M.delete_from(tx: database.Transaction, from: types.ResourceKey): (bool
     return true, nil
 end
 
+function M.prune_archived(tx: database.Transaction, limit: integer): (integer?, error?)
+    local result, err = tx:execute([[DELETE FROM kickside_mail_library_reference
+        WHERE (from_kind,from_name,to_kind,to_name) IN (
+            SELECT r.from_kind,r.from_name,r.to_kind,r.to_name
+            FROM kickside_mail_library_reference r
+            WHERE r.from_kind='message' AND EXISTS (
+                SELECT 1 FROM kickside_mail_library l
+                WHERE l.kind=r.from_kind AND l.name=r.from_name AND l.archived=TRUE
+            )
+            ORDER BY r.from_kind,r.from_name,r.to_kind,r.to_name LIMIT $1
+        )]], {limit})
+    if err then return nil, err end
+    return result.rows_affected, nil
+end
+
 function M.replace(tx: database.Transaction, from: types.ResourceKey, refs: {types.ResourceKey}): (boolean?, error?)
     local _, delete_err = M.delete_from(tx, from)
     if delete_err then return nil, delete_err end

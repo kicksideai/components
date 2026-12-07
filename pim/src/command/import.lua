@@ -23,9 +23,10 @@ local component=require("component")
 local failure=require("failure")
 local error_envelope=require("error_envelope")
 local writer = require("writer")
+local retention_notifier = require("retention_notifier")
 local M={}
 
-local function admit(catalog_id: string, storage: fs.FS, base: string, request_id: string): (boolean?, error?)
+local function admit(catalog_id: string, storage: fs.FS, base: string, request_id: string, import_days: integer): (boolean?, error?)
     local decoded, decode_err = input.object(storage, base .. "schema.json")
     if decode_err or not decoded then return nil, decode_err end
     local declaration = decoded :: types.Declaration
@@ -48,9 +49,19 @@ local function admit(catalog_id: string, storage: fs.FS, base: string, request_i
         if fence_err then return nil, fence_err end
         local prior, prior_err = import_repo.get(tx, catalog_id, dialect)
         if prior_err then return nil, prior_err end
+        local now = clock.millis()
+        local expires_at = now + import_days * 86400000
         if prior then
             if prior.request_id ~= request_id then return nil, failure.invalid("catalog already has another import", { code = "import_conflict" }) end
-            return true, nil
+            if prior.done == 1 then return false, nil end
+            local previous_expiry = prior.expires_at
+            if not previous_expiry then return nil, failure.corrupt("unfinished import has no expiry", "expires_at") end
+            if previous_expiry <= now then return nil, failure.invalid("catalog import has expired", { code = "import_conflict" }) end
+            if expires_at > previous_expiry then
+                local _, err = import_repo.extend(tx, catalog_id, expires_at)
+                if err then return nil, err end
+            end
+            return false, nil
         end
         local populated, product_err = product_repo.populated(tx, catalog_id)
         if product_err then return nil, product_err end
@@ -60,7 +71,7 @@ local function admit(catalog_id: string, storage: fs.FS, base: string, request_i
             idempotency = { namespace = "import", key = request_id .. ":schema" } }, mappings = {},
             next = { phase = "terms", file = 1, offset = 1, after = "" } }
         local work: types.ImportWork = { catalog_id = catalog_id, request_id = request_id,
-            position = position, batch = frozen :: types.FrozenImport?, done = 0 }
+            position = position, batch = frozen :: types.FrozenImport?, done = 0, expires_at = expires_at }
         return import_repo.insert(tx, work)
     end)
 end
@@ -307,8 +318,12 @@ function M.run(catalog_id: string, storage: fs.FS, args: types.PortableArgs): (t
     local base = args.path .. "/data/"
     local request_id, hash_err = hash.sha256(catalog_id .. "\0" .. args.storage_id .. "\0" .. args.path)
     if hash_err or not request_id then return nil, hash_err end
-    local _, admission_err = admit(catalog_id, storage, base, request_id)
+    local admitted, admission_err = admit(catalog_id, storage, base, request_id, operating.import_days)
     if admission_err then return nil, admission_err end
+    if admitted then
+        local _, notify_err = retention_notifier.notify({ kind = "owner_eligibility_changed" })
+        if notify_err then return nil, notify_err end
+    end
 
     while not clock.passed(deadline) do
         local done, batch_err = batch(client, catalog_id, storage, base, deadline)

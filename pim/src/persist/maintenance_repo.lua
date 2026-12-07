@@ -43,13 +43,18 @@ function M.prune_tombstones(tx: persist_types.Executor, catalog_id: string, tomb
 end
 
 function M.global_deadline(db: persist_types.Executor, now: string): (integer?, error?)
+    local imports, import_err = db:query([[SELECT expires_at FROM kickside_pim_import_work
+        WHERE done=0 AND expires_at IS NOT NULL ORDER BY expires_at,catalog_id LIMIT 1]])
+    if import_err then return nil, failure.coded(import_err, "internal") end
+    local import_deadline = imports[1] and tonumber(imports[1].expires_at) :: integer?
     local rows, err = db:query("SELECT expires_at FROM kickside_pim_receipt WHERE expires_at >= $1 ORDER BY expires_at LIMIT 1", { now })
     if err then return nil, failure.coded(err, "internal") end
-    if not rows or not rows[1] then return nil, nil end
+    if not rows or not rows[1] then return import_deadline, nil end
     local instant, perr = time.parse(time.RFC3339, rows[1].expires_at :: string)
     if perr then return nil, failure.coded(perr, "internal") end
     if not instant then return nil, failure.corrupt("receipt expiry has no timestamp") end
-    return instant:unix_nano() // 1000000 + 1000, nil
+    local receipt_deadline = instant:unix_nano() // 1000000 + 1000
+    return import_deadline and math.min(import_deadline, receipt_deadline) or receipt_deadline, nil
 end
 
 
@@ -246,6 +251,31 @@ local function delete_page(tx: persist_types.Executor, name: string, keys: strin
         if derr then return nil, failure.coded(errors.wrap(derr, "cleanup page delete " .. name), "internal") end
     end
     return { removed = n, more = n == limit }, nil
+end
+
+function M.prune_abandoned_imports(tx: persist_types.Executor, dialect: string, now_ms: integer,
+    limit: integer): (persist_types.DeletePage?, error?)
+    -- Admission locks the same row before extending its expiry.
+    local lock = dialect == sql.type.POSTGRES and " FOR UPDATE" or ""
+    local rows, err = tx:query([[SELECT catalog_id FROM kickside_pim_import_work
+        WHERE done=0 AND expires_at IS NOT NULL AND expires_at<=$1
+        ORDER BY expires_at,catalog_id LIMIT $2]] .. lock, { now_ms, limit })
+    if err then return nil, failure.coded(err, "internal") end
+    if #rows == 0 then return { removed = 0, more = false }, nil end
+    local ids: persist_types.SqlParams = {}
+    local marks: { string } = {}
+    for i, row in ipairs(rows) do
+        ids[i], marks[i] = row.catalog_id, "$" .. i
+    end
+    local selected = "catalog_id IN (" .. table.concat(marks, ",") .. ")"
+    local maps, map_err = delete_page(tx, "kickside_pim_import_map", "catalog_id, old_id", selected, ids, limit)
+    if map_err or not maps then return nil, map_err end
+    if maps.more then return maps, nil end
+    local empty = selected .. [[ AND NOT EXISTS (SELECT 1 FROM kickside_pim_import_map m
+        WHERE m.catalog_id=kickside_pim_import_work.catalog_id)]]
+    local work, work_err = delete_page(tx, "kickside_pim_import_work", "catalog_id", empty, ids, limit - maps.removed)
+    if work_err or not work then return nil, work_err end
+    return { removed = maps.removed + work.removed, more = work.more or #rows == limit }, nil
 end
 
 function M.expired_proposals(tx: persist_types.Executor, catalog_id: string, cutoff: string, limit: integer): ({ string }?, error?)

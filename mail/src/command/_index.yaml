@@ -170,6 +170,7 @@ entries:
       jobs: kickside.core.jobs:jobs
       policy: kickside.mail.domain:policy
       outbox: kickside.mail.command:outbox
+      reference_repo: kickside.mail.persist:reference_repo
   - name: outbox
     kind: library.lua
     meta: { private: true }

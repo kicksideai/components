@@ -218,13 +218,17 @@ function M.sweep(db: persist_types.Database, base: types.Policy, now: time.Time,
         return receipt_repo.expire_orphans(tx, global_share, now_at)
     end, db)
     if expire_err or not expired then return nil, false, nil, { success = false, error = expire_err } end
-    local expire_more = expired == global_share
+    local imports, import_err = database.with_tx("abandoned import expiry", function(tx, dialect)
+        return maintenance_repo.prune_abandoned_imports(tx, dialect, instant // 1000000, global_share)
+    end, db)
+    if import_err or not imports then return nil, false, nil, { success = false, error = import_err } end
+    local expire_more = expired == global_share or imports.more
     local global_deadline, deadline_err = maintenance_repo.global_deadline(db, now_at)
     if deadline_err then return nil, false, nil, { success = false, error = deadline_err } end
     local page, scan_err = maintenance_repo.catalogs(db, db:type(), position, catalogs + 1)
     if scan_err or not page then return nil, false, nil, { success = false, error = scan_err } end
-    local spent = expired
-    local deleted = expired
+    local spent = expired + imports.removed
+    local deleted = spent
     local visited = 0
     local blocked: { jobs_types.BlockedCatalog } = {}
     local ids: { string } = {}

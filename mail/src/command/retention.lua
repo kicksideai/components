@@ -11,6 +11,7 @@ local repo = require("message_repo")
 local funcs = require("funcs")
 local upload_refs = require("upload_ref_repo")
 local history = require("history_repo")
+local references = require("reference_repo")
 local live_repo = require("live_repo")
 local thread_events = require("thread_events")
 
@@ -122,6 +123,12 @@ function M.sweep(now: integer, retention_ms: integer, input: types.OwnerInput): 
         return history.prune_below(tx, seq, policy.BATCH)
     end)
     if history_err then return nil, history_err end
+    local refs_deleted, refs_err = database.with_tx(function(tx: database.Transaction, dialect: string): (integer?, error?)
+        local _, lock_err = live_repo.lock_existing(tx, dialect)
+        if lock_err then return nil, lock_err end
+        return references.prune_archived(tx, policy.BATCH)
+    end)
+    if refs_err then return nil, refs_err end
     local preview_expiry, preview_err = prune_previews(now // 1000)
     if preview_err then return nil, preview_err end
     local result, sweep_err = prune_messages(now, retention_ms, preview_expiry)
@@ -136,10 +143,10 @@ function M.sweep(now: integer, retention_ms: integer, input: types.OwnerInput): 
     if asset_err then return nil, asset_err end
     local report = result :: types.OwnerResult
     report.deadline_ms = earlier(report.deadline_ms, asset_due)
-    report.needs_continue = report.needs_continue or history_deleted == policy.BATCH
+    report.needs_continue = report.needs_continue or history_deleted == policy.BATCH or refs_deleted == policy.BATCH
         or (collected or 0) + #blocked == policy.BATCH or (asset_due ~= nil and asset_due <= now)
     report.blocked = blocked
-    report.deleted = (report.deleted or 0) + (collected or 0) + (history_deleted or 0)
+    report.deleted = (report.deleted or 0) + (collected or 0) + (history_deleted or 0) + (refs_deleted or 0)
     return report, nil
 end
 

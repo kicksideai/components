@@ -6,6 +6,7 @@ local sql = require("sql")
 local fixtures = require("fixtures")
 local api_fixtures = require("api_fixtures")
 local prune = require("prune")
+local policy = require("policy")
 
 local function register(support)
     local test = support.test
@@ -92,6 +93,57 @@ local function register(support)
         test.is_nil(value)
         test.eq(errors.NOT_FOUND, err:kind())
         test.eq("mail_revision_pruned", err:details().code)
+    end)
+
+    test.it("drains archived message references in pages and keeps readable templates", function()
+        local base = own(candidate("base", "retention-reference-base",
+            "{{ block body() }}{{ end }}", "{{ block body() }}{{ end }}"))
+        assert(call("create", base))
+        local function message(name)
+            local item = own(candidate("message", name, "{{ block body() }}Body{{ end }}",
+                "{{ block body() }}Body{{ end }}"))
+            item.subject, item.base = "Subject", base.name
+            return assert(call("create", item))
+        end
+        local active = message("retention-reference-live")
+        local entry = message("retention-reference-archived")
+        assert(call("delete", {kind = entry.kind, name = entry.name, expected_revision = entry.revision}))
+
+        local function count(db, item)
+            return #assert(db:query([[SELECT to_name FROM kickside_mail_library_reference
+                WHERE from_kind='message' AND from_name=$1]], {item.name}))
+        end
+        local db = assert(sql.get("app:db"))
+        local archived_refs = count(db, entry)
+        for i = 1, policy.BATCH + 1 do
+            assert(db:execute([[INSERT INTO kickside_mail_library_reference
+                (from_kind,from_name,to_kind,to_name) VALUES ('message',$1,'part',$2)]], {entry.name, "retention-part-" .. i}))
+        end
+        local backlog = count(db, entry)
+        assert(db:release())
+
+        local function sweep()
+            local result = assert(funcs.call(fixtures.retention_id(), {}))
+            assert(result.success, result.error)
+            return result
+        end
+        local first = sweep()
+        db = assert(sql.get("app:db"))
+        local remaining = count(db, entry)
+        assert(db:release())
+        test.is_true(remaining < backlog and remaining > 0)
+        test.is_true(first.needs_continue)
+        sweep()
+        db = assert(sql.get("app:db"))
+        local drained, live = count(db, entry), count(db, active)
+        assert(db:release())
+        test.eq(0, drained)
+        test.eq(1, live)
+        test.eq(0, archived_refs)
+        local visible = assert(call("get", entry))
+        test.is_true(visible.archived)
+        test.eq(entry.html, visible.html)
+        test.eq(active.revision, assert(call("get", active)).revision)
     end)
 
     test.it("retains every unpruned event, including reset and restore", function()

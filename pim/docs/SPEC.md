@@ -833,7 +833,7 @@ the settings UI):
 - `import_days`
   - **Type** — int, 1–3650
   - **Default** — 180
-  - **Meaning** — Completed import retention (days)
+  - **Meaning** — Completed import retention and unfinished import resume window (days)
 - `pending_creation_days`
   - **Type** — int, 1–3650
   - **Default** — 90
@@ -1708,6 +1708,11 @@ from acceptance). This replay window includes successful no-ops, whose receipt
 is their only stored row and which append no event.
 Completed model-release and import work retain their terminal replay state for
 180 days; bounded retention drains ID maps before removing import work.
+An unfinished import can resume within its configured import window. An
+accepted retry extends that window. After expiry, Core retention drains the
+import's ID map and checkpoint, even if the catalog never initializes.
+Imported products stay in the catalog. Unfinished imports present at upgrade
+receive the default 180-day resume window from migration time.
 Proposals expire after 30 days, including pending proposals.
 
 - Command retried after timeout within the receipt replay window — idempotency key returns the stored receipt

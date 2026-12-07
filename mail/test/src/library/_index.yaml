@@ -173,6 +173,7 @@ entries:
     source: file://history_cases.lua
     modules: [contract, funcs, security, sql]
     imports:
+      policy: kickside.mail.domain:policy
       fixtures: app.mail_library_harness:fixtures
       prune: kickside.core.retention:prune
       api_fixtures: app.mail_api:fixtures
