@@ -16,6 +16,7 @@ type Map = { [string]: unknown }
 type Call = (string, Map, string?) -> (unknown, error?)
 local PLUGIN = "kickside.work.search:plugin"
 local PROJECTION = "kickside.work.search:items"
+local PROJECTION_KEY = "kickside.work.plugin:" .. PLUGIN
 local TEXT = "kickside.work.search:text"
 local KEY = "kickside.work.search:key"
 
@@ -92,7 +93,7 @@ local function await_search(call: Call, id: string): Map
     test.eq(context.lifecycle.state, "ready", json.encode(context.lifecycle))
     local deadline = time.now():utc():add(30 * time.SECOND):format(time.RFC3339NANO)
     local observed = checked(call("observe_projection", {
-        thread_id = id, kind = PROJECTION, through = "head",
+        thread_id = id, kind = PROJECTION, projection_key = PROJECTION_KEY, through = "head",
     }, id))
     local caught, err = call("await_projection", {
         thread_id = id, token = observed.token, deadline = deadline,
@@ -382,7 +383,9 @@ local function define()
             local first = apply(admin, id, { op = "create", type = "issue", values = { title = "Quartz" } }).item
             local second = apply(admin, id, { op = "create", type = "issue", values = { title = "Quartz" } }).item
             indexed(admin, id, "quartz", 2)
-            local position = checked(admin("get_projection_cursor", { thread_id = id, kind = PROJECTION }, id))
+            local position = checked(admin("get_projection_cursor", {
+                thread_id = id, kind = PROJECTION, projection_key = PROJECTION_KEY,
+            }, id))
             local cursor = { thread_id = id, cursor_id = position.cursor.id }
             checked(admin("pause_projection", cursor))
             apply(admin, id, { op = "set", item = first, values = { title = "Agate" } })

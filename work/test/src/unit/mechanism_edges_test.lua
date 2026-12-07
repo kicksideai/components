@@ -266,8 +266,11 @@ local function define()
             test.is_nil(err)
             test.eq(seq, 4)
         end)
-        test.it("rejects a head observation without a token", function()
-            local c = client({ observe_projection = function() return {}, nil end })
+        test.it("rejects a head wait without a coverage status", function()
+            local c = client({
+                observe_projection = function() return { token = "observed-head" }, nil end,
+                await_projection = function() return {}, nil end,
+            })
             local _, err = threads.await_head(c, "t", "k", clock.deadline(100, time.now()))
             test.eq((err :: error):kind(), errors.INTERNAL)
         end)

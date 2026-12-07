@@ -136,10 +136,11 @@ function M.projection(board: fixture.Handle, kind: string): Map
 end
 
 function M.await_head(board: fixture.Handle, kind: string): Map
-    local deadline = time.now():utc():add(60 * time.SECOND)
     local cursor = M.projection(board, kind)
+    local deadline = time.now():utc():add(60 * time.SECOND)
     local observation = M.call(board, "observe_projection", {
-        thread_id = board.id, kind = kind, cursor_key = cursor.cursor_key, through = "head",
+        thread_id = board.id, kind = kind, projection_key = cursor.projection_key,
+        cursor_key = cursor.cursor_key, through = "head",
     })
     local request = { thread_id = board.id, token = observation.token, deadline = deadline:format(time.RFC3339NANO) }
     repeat

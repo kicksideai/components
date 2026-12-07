@@ -260,15 +260,19 @@ local function define()
             local event, err = admin.call("find_event_by_external", receipt)
             assert(event and event.event, steps.detail(err))
             test.eq(json.decode(event.event.body).entry_id, created.id)
+            local denied, failure = writer.call("find_event_by_external", receipt)
+            test.is_nil(denied)
+            test.eq(assert(failure):kind(), errors.PERMISSION_DENIED)
+
+            local write_only = scoped.member()
+            assert(admin.call("grant", { subject_id = write_only.id, mask = 2 }, attachment))
             local observation = assert(admin.call("observe_projection", args))
             local wait = { thread_id = attachment, token = observation.token }
             test.is_true(assert(admin.call("await_projection", wait)).covered)
-            for _, probe in ipairs({
-                { "observe_projection", args }, { "await_projection", wait }, { "find_event_by_external", receipt },
-            }) do
-                local denied, failure = writer.call(probe[1], probe[2])
-                test.is_nil(denied)
-                test.eq(assert(failure):kind(), errors.PERMISSION_DENIED)
+            for _, probe in ipairs({ { "observe_projection", args }, { "await_projection", wait } }) do
+                local result, probe_err = write_only.call(probe[1], probe[2])
+                test.is_nil(result)
+                test.eq(assert(probe_err):kind(), errors.PERMISSION_DENIED)
             end
 
             assert(board.call("revoke", { subject_id = writer.id }))
