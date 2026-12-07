@@ -8,6 +8,7 @@ local sql = require("sql")
 local clock = require("clock")
 local fixture = require("fixture")
 local items = require("items")
+local jobs = require("jobs")
 local operation_steps = require("operation_steps")
 local operations = require("operations")
 local receipts = require("receipts")
@@ -75,6 +76,96 @@ local function define()
                 board.actor:id(), context, {})))
             assert(tx:rollback())
             db:release()
+        end)
+
+        test.it("drains an operation backlog across bounded owner visits", function()
+            local board = fixture.board()
+            local db = assert(sql.get("app:db"))
+            local tx = assert(db:begin())
+            local now = time.now()
+            local near_expiry = now:add(-365 * 24 * time.HOUR + 10 * time.MINUTE)
+            local expired = assert(json.encode({ captured_at = clock.timestamp(near_expiry) }))
+            local live = uuid.v4()
+            for i = 1, 9 do
+                local id = uuid.v4()
+                assert(operations.insert(tx, board.id, id, "bulk", "expired-" .. i, "old", board.actor:id(), expired, {}))
+                assert(operations.cancel(tx, board.id, id))
+            end
+            local future = now:add(20 * time.MINUTE)
+            local retained = assert(json.encode({ captured_at = clock.timestamp(now) }))
+            assert(operations.insert(tx, board.id, live, "bulk", "live", "live", board.actor:id(), retained, {}))
+            assert(operations.cancel(tx, board.id, live))
+            assert(tx:commit())
+            db:release()
+
+            local previous, pages, largest_page = 10, 0, 0
+            steps.retention_sweep(function(): boolean
+                local count = steps.count_rows("kickside_work_operation", board.id)
+                if count < previous then
+                    pages = pages + 1
+                    largest_page = math.max(largest_page, previous - count)
+                    previous = count
+                end
+                return count == 1
+            end, function() return steps.retention_run(future) end)
+            test.is_true(pages > 1, "the backlog exceeds one owner pass")
+            test.is_true(largest_page > 1, "an owner pass retires more than one operation")
+            local check = assert(sql.get("app:db"))
+            test.not_nil(assert(operations.get(check, check:type(), board.id, live)))
+            check:release()
+        end)
+
+        test.it("releases expired dead, cancelled and missing job owners and their receipts", function()
+            local board = fixture.board()
+            local db = assert(sql.get("app:db"))
+            local tx = assert(db:begin())
+            local now = time.now()
+            local at = clock.timestamp(now)
+            local current = assert(json.encode({ captured_at = at }))
+            local actor = board.actor:id()
+            local owners = {}
+            for _, status in ipairs({ "dead", "cancelled", "missing", "parked" }) do
+                local id = uuid.v4()
+                assert(operations.insert(tx, board.id, id, "bulk", status, "hash", actor, current, {}))
+                local key = "bulk/" .. id .. "/page"
+                assert(receipts.record(tx, board.id, key, "hash", actor, at, {}, 1))
+                local job_id = uuid.v4()
+                if status ~= "missing" then
+                    local job = assert(jobs.enqueue_tx(tx, db:type(), { namespace = "kickside.work", scope = board.id,
+                        key = "bulk:" .. id, owner_locator = { kind = "component", id = board.id },
+                        job_type = "app:retention_backlog_worker", slot = status ~= "dead", parked = status ~= "dead",
+                        immutable_payload = { board_id = board.id, operation_id = id } }))
+                    job_id = job.id :: string
+                end
+                assert(operations.set_job(tx, board.id, id, job_id))
+                owners[status] = { id = id, job_id = job_id, key = key }
+            end
+            assert(tx:commit())
+            db:release()
+            assert(jobs.cancel(owners.cancelled.job_id))
+            test.eq(assert(jobs.get_job_statuses({ owners.cancelled.job_id }))[owners.cancelled.job_id], "cancelled")
+            assert(jobs.nudge_workers())
+            steps.wait_for_job(owners.dead.job_id, function(job): boolean return job.status == "dead" end)
+
+            local future = now:add(366 * 24 * time.HOUR)
+            steps.retention_sweep(function(): boolean
+                return steps.count_rows("kickside_work_operation", board.id) == 1
+            end, function() return steps.retention_run(future) end)
+            local check = assert(sql.get("app:db"))
+            local prune = assert(check:begin())
+            local old = clock.timestamp(future)
+            local cuts = { trash = old, tombstone = old, audit = old, interval = old }
+            assert(retention.prune_page(prune, check:type(), board.id, 100, nil, cuts, 1))
+            test.is_nil(receipts.get(prune, board.id, owners.dead.key, actor, 0))
+            test.is_nil(receipts.get(prune, board.id, owners.cancelled.key, actor, 0))
+            test.is_nil(receipts.get(prune, board.id, owners.missing.key, actor, 0))
+            test.eq(assert(receipts.get(prune, board.id, owners.parked.key, actor, 1)).seq, 1)
+            test.eq(assert(operations.get(prune, check:type(), board.id, owners.parked.id)).status, "pending")
+            assert(prune:commit())
+            check:release()
+            local statuses = assert(jobs.get_job_statuses({ owners.cancelled.job_id, owners.parked.job_id }))
+            test.is_nil(statuses[owners.cancelled.job_id])
+            test.eq(statuses[owners.parked.job_id], "pending")
         end)
 
         test.it("holds an expired operation key until the retention owner releases it", function()

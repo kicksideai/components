@@ -25,25 +25,28 @@ local function retain(db: storage.Database, client: domain.ThreadClient, board_i
     expired: { domain.Row }, state: domain.RetentionVisit, at: string): (types.BoardPage?, error?)
     local purged, err = maintenance.purge_items(client, board_id, expired, at)
     if err or not purged then return nil, err end
-    local spent = #expired
-    if limit - spent < SLOT_BUDGET then return { removed = purged, spent = spent, after = after }, nil end
-    if after == "" or after:sub(1, 11) == "operations:" then
-        local operation_after = after:sub(12)
-        local retired, rerr, next_after = cleanup.retire_operation(db, board_id, state.cutoffs.audit, operation_after)
+    local spent, removed = #expired, purged
+    while after == "" or after:sub(1, 11) == "operations:" do
+        if limit - spent < SLOT_BUDGET then return { removed = removed, spent = spent, after = after }, nil end
+        local cursor = after:sub(12)
+        local retired, rerr, next_after = cleanup.retire_operation(db, board_id, state.cutoffs.audit, cursor)
         if rerr then return nil, rerr end
-        if next_after then
-            return { removed = purged + (retired and 1 or 0), spent = spent + (retired and SLOT_BUDGET or 2),
-                after = "operations:" .. next_after }, nil
+        if not next_after then
+            after = ""
+            break
         end
-        after = ""
+        spent = spent + SLOT_BUDGET
+        if retired then removed = removed + 1 end
+        after = "operations:" .. next_after
     end
+    if limit - spent < SLOT_BUDGET then return { removed = removed, spent = spent, after = after }, nil end
     local pruned, perr = cleanup.prune(db, board_id, limit - spent, after, state.cutoffs, state.boundary)
     if perr or not pruned then return nil, perr end
     spent = spent + (pruned.spent or pruned.removed)
     local continuation: string? = nil
     if pruned.more then continuation = pruned.cursor or ""
     elseif spent > (pruned.examined or 0) then continuation = "" end
-    return { removed = purged + pruned.removed, spent = spent, after = continuation }, nil
+    return { removed = removed + pruned.removed, spent = spent, after = continuation }, nil
 end
 
 local function visit(db: storage.Database, client: domain.ThreadClient, state: domain.RetentionVisit, limit: integer,

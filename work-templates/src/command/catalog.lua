@@ -6,6 +6,7 @@ local db = require("db")
 local envelope = require("envelope")
 local funcs = require("funcs")
 local hash = require("hash")
+local notifier = require("notifier")
 local presets = require("presets")
 local repo = require("repo")
 local requests = require("requests")
@@ -180,6 +181,14 @@ function M.instantiate(input: types.Instantiate, channel: string, replay_only: b
         local claimed, claim_err = db.with_db(function(handle) return requests.claim(handle, board_id, actor_id, key, encoded, now) end)
         if claim_err then return nil, sourced(claim_err, "template_request_claim_failed") end
         if claimed then
+            local _, notify_err = notifier.notify({ kind = "owner_eligibility_changed" })
+            if notify_err then
+                local _, release_err = db.with_db(function(handle) return requests.release(handle, board_id, actor_id, key, now) end)
+                if release_err then
+                    notify_err = envelope.wrap_secondary(release_err, notify_err, "Release template claim")
+                end
+                return nil, sourced(notify_err, "template_retention_notify_failed")
+            end
             lease = now
         else
             previous, err = stored()

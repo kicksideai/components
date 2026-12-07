@@ -15,6 +15,17 @@ entries:
   imports:
     migration: wippy.migration:migration
   method: migrate
+- name: 03_operation_retention
+  kind: function.lua
+  meta:
+    type: migration
+    tags: [work, board]
+    comment: Index unresolved operations by age and board.
+    timestamp: '2026-12-06T00:00:00Z'
+  source: file://03_operation_retention.lua
+  imports:
+    migration: wippy.migration:migration
+  method: migrate
 - name: 02_command_versions
   kind: function.lua
   meta:

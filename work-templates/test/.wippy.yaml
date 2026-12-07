@@ -34,3 +34,11 @@ profiles:
       app:db:options.sslmode: disable
       app:db:pool.max_open: 16
       app:db:pool.max_idle: 8
+      app:templates_upgrade_db:kind: db.sql.postgres
+      app:templates_upgrade_db:host: ${pg_host}
+      app:templates_upgrade_db:port: ${pg_port}
+      app:templates_upgrade_db:database: ${pg_database}
+      app:templates_upgrade_db:username: ${pg_username}
+      app:templates_upgrade_db:password: ${pg_password}
+      app:templates_upgrade_db:options.sslmode: disable
+      app:templates_upgrade_db:options.search_path: templates_upgrade_test

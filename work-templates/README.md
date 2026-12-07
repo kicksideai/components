@@ -31,8 +31,13 @@ kind and any supplied details.
 
 A request records the Work command it issues. If a transient Work failure
 leaves the command uncommitted, callers and Automation can retry it immediately
-with the same key. A committed command replays its result while Work retains
-its receipt. After the receipt is pruned, a replay is refused with
+with the same key. A new claim wakes Core retention so it can schedule
+expiry even when Work commits no write. The retention owner expires
+uncommitted requests at the claim deadline, including released requests on
+detached boards. On upgrade, an uncommitted request without a claim receives
+a one-minute lease from the migration time. A committed command replays its
+result while Work retains its receipt, including after plugin detach. After
+the receipt is pruned, a replay is refused with
 `template_replay_unavailable`. Templates
 reads Work only through `kickside.work:client` and the plugin feed, and keeps
 its own rows keyed by the exact Work attachment id. Disabling the plugin on a

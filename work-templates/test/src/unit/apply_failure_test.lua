@@ -46,6 +46,24 @@ return { run = test.run_cases(function()
             test.eq(steps.call(h, "count", {}).total, 1)
         end)
 
+        test.it("wakes Core retention when Work apply makes no write", function()
+            local session = scoped.admin()
+            local h = scoped.board(session)
+            activate(h)
+            local template = publish(h, "Expiring request")
+            local result = assert(fail_apply(session, "app:fail_template_instantiate", {
+                check_retention_wake = true, value = {
+                    board_id = h.id, template_id = "weekly", version = template.version, key = "wake-on-claim",
+                },
+            }))
+            test.eq(result.code, "work_apply_unavailable")
+            test.is_true(result.woke)
+            test.eq(steps.call(h, "count", {}).total, 0)
+            local created = assert(instantiate(h, template, "wake-on-claim"))
+            test.is_true(created.applied)
+            test.eq(steps.call(h, "count", {}).total, 1)
+        end)
+
         test.it("replays a committed Work apply after a transient response failure", function()
             local session = scoped.admin()
             local h = scoped.board(session)

@@ -6,7 +6,9 @@ local codec = require("codec")
 local M = {}
 
 M.TERMINAL = "status IN ('done', 'cancelled', 'failed')"
-M.RETIRABLE = M.TERMINAL .. " AND NOT (kind = 'move' AND EXISTS (SELECT 1 FROM kickside_work_item i WHERE i.board_id = kickside_work_operation.board_id AND i.move_id = kickside_work_operation.operation_id))"
+M.UNRESOLVED = "status IN ('pending', 'running')"
+local UNPINNED = "NOT (kind = 'move' AND EXISTS (SELECT 1 FROM kickside_work_item i WHERE i.board_id = kickside_work_operation.board_id AND i.move_id = kickside_work_operation.operation_id))"
+M.RETIRABLE = M.TERMINAL .. " AND " .. UNPINNED
 
 -- Phase receipts remain authoritative until their durable owner can retire.
 M.PROTECTED_RECEIPT = "EXISTS (SELECT 1 FROM kickside_work_operation WHERE operation_id = CASE " ..
@@ -22,16 +24,24 @@ function M.at(dialect: string): string
     return "(substr(" .. captured .. ", 1, 19) || '.000000000Z')"
 end
 
--- The age expression is an index key, but SQLite cannot seek it in a row
--- tuple. Equal-age and later-age seeks each inspect at most one candidate.
+-- SQLite cannot seek the age expression in a row tuple, so each status class
+-- bounds its equal-age and later-age seeks independently.
 local function selection(dialect: string, continuing: boolean): string
-    local at=M.at(dialect)
-    local head="SELECT *, " .. at .. " AS retention_at FROM kickside_work_operation WHERE board_id=$1 AND " .. M.TERMINAL .. " AND " .. at .. "<$2"
-    local candidates=head .. " ORDER BY " .. at .. ",operation_id LIMIT 1"
-    if continuing then
-        candidates="SELECT * FROM (SELECT * FROM (" .. head .. " AND " .. at .. "=$3 AND operation_id>$4 ORDER BY operation_id LIMIT 1) same_age UNION ALL SELECT * FROM (" .. head .. " AND " .. at .. ">$3 ORDER BY " .. at .. ",operation_id LIMIT 1) later_age) candidates ORDER BY retention_at,operation_id LIMIT 1"
+    local at = M.at(dialect)
+    local candidates: { string } = {}
+    for _, filter in ipairs({ M.TERMINAL, M.UNRESOLVED }) do
+        local head = "SELECT board_id, operation_id, kind, key, job_id, status, " .. at ..
+            " AS retention_at FROM kickside_work_operation WHERE board_id=$1 AND " .. filter .. " AND " .. at .. "<$2"
+        local order = " ORDER BY " .. at .. ", operation_id LIMIT 1"
+        if continuing then
+            candidates[#candidates + 1] = "SELECT * FROM (" .. head .. " AND " .. at ..
+                "=$3 AND operation_id>$4 ORDER BY operation_id LIMIT 1) same_age"
+            head = head .. " AND " .. at .. ">$3"
+        end
+        candidates[#candidates + 1] = "SELECT * FROM (" .. head .. order .. ") by_age"
     end
-    return "SELECT kickside_work_operation.*, CASE WHEN " .. M.RETIRABLE .. " THEN 1 ELSE 0 END AS eligible FROM (" .. candidates .. ") kickside_work_operation"
+    return "SELECT kickside_work_operation.*, CASE WHEN " .. UNPINNED .. " THEN 1 ELSE 0 END AS eligible FROM (" ..
+        table.concat(candidates, " UNION ALL ") .. " ORDER BY retention_at, operation_id LIMIT 1) kickside_work_operation"
 end
 
 function M.get(db: storage.Executor, dialect: string, board_id: string, id: string?, kind: string?, key: string?, before: string?): (work_types.OperationRow?, error?)
@@ -115,6 +125,14 @@ function M.delete_retirable(db: storage.Executor, dialect: string, board_id: str
     local rows, err = db:query("DELETE FROM kickside_work_operation WHERE board_id = $1 AND operation_id = $2 AND " ..
         M.RETIRABLE .. " AND " .. M.at(dialect) .. " < $3 RETURNING operation_id", { board_id, id, before })
     return rows ~= nil and rows[1] ~= nil, err
+end
+
+function M.settle_missing_outcome(db: storage.Executor, board_id: string, id: string, job_id: string, status: string?): error?
+    local code = status and "operation_job_" .. status or "operation_job_missing"
+    local _, err = db:execute([[UPDATE kickside_work_operation SET status = $1, error_code = COALESCE(error_code, $2)
+        WHERE board_id = $3 AND operation_id = $4 AND job_id = $5 AND ]] .. M.UNRESOLVED,
+        { status == "cancelled" and "cancelled" or "failed", code, board_id, id, job_id })
+    return err
 end
 
 return M

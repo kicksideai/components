@@ -12,6 +12,9 @@ entries:
   meta:
     comment: Test database; the postgres profile replaces it.
   file: ./.wippy/work-templates-test.sqlite
+- name: templates_upgrade_db
+  kind: db.sql.sqlite
+  file: ':memory:'
 - name: env_storage
   kind: env.storage.file
   meta:
@@ -303,6 +306,15 @@ entries:
   modules: [contract, security, funcs]
   imports:
     component: kickside.component:component
+- name: templates_install_upgrade_test
+  kind: function.lua
+  meta: {type: test, suite: work_templates_install}
+  source: file://install_upgrade_test.lua
+  method: run
+  modules: [funcs, sql, time]
+  imports:
+    test: wippy.test:test
+    requests: kickside.work.templates.persist:request_repo
 - name: templates_test
   kind: function.lua
   meta: {type: test, suite: work_templates}

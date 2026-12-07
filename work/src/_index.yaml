@@ -53,6 +53,8 @@ entries:
     path: .meta.target_db
   - entry: kickside.work.migrations:02_command_versions
     path: .meta.target_db
+  - entry: kickside.work.migrations:03_operation_retention
+    path: .meta.target_db
   - entry: kickside.work.persist:config
     path: .meta.db_id
   - entry: kickside.work.security:plugin_feed_db

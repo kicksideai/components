@@ -441,6 +441,7 @@ local function age_classes(dialect: string): { { name: string, column: string, w
         { name = "kickside_work_interval", column = "ended_at", window = "interval", filter = "ended_at IS NOT NULL" },
         { name = "kickside_work_generation", column = "applied_at", window = "audit" },
         { name = "kickside_work_operation", column = operation_expiry.at(dialect), window = "audit", filter = operation_expiry.TERMINAL },
+        { name = "kickside_work_operation", column = operation_expiry.at(dialect), window = "audit", filter = operation_expiry.UNRESOLVED },
         { name = "kickside_work_approval", column = "at", window = "audit" },
         { name = "kickside_work_stage_run", column = "COALESCE(finished, started)", window = "audit" },
         { name = "kickside_work_job", column = "failed_at", window = "audit", filter = "status = 'failed'" },

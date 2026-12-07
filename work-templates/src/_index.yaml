@@ -35,6 +35,7 @@ entries:
   targets:
   - {entry: 'kickside.work.templates:db_config', path: .meta.db_id}
   - {entry: 'kickside.work.templates.migrations:01_templates', path: .meta.target_db}
+  - {entry: 'kickside.work.templates.migrations:02_request_expiry', path: .meta.target_db}
   - {entry: 'kickside.work.templates.security:db_access', path: .policy.resources}
 - name: api_router
   kind: ns.requirement
