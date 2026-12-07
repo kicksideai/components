@@ -83,32 +83,33 @@ local function define()
             local db = assert(sql.get("app:db"))
             local tx = assert(db:begin())
             local now = time.now()
-            local current = assert(json.encode({ captured_at = clock.timestamp(now) }))
+            local near_expiry = now:add(-365 * 24 * time.HOUR + 10 * time.MINUTE)
+            local expired = assert(json.encode({ captured_at = clock.timestamp(near_expiry) }))
             local live = uuid.v4()
             for i = 1, 9 do
                 local id = uuid.v4()
-                assert(operations.insert(tx, board.id, id, "bulk", "expired-" .. i, "old", board.actor:id(), current, {}))
+                assert(operations.insert(tx, board.id, id, "bulk", "expired-" .. i, "old", board.actor:id(), expired, {}))
                 assert(operations.cancel(tx, board.id, id))
             end
-            local future = now:add(366 * 24 * time.HOUR)
-            local retained = assert(json.encode({ captured_at = clock.timestamp(future) }))
+            local future = now:add(20 * time.MINUTE)
+            local retained = assert(json.encode({ captured_at = clock.timestamp(now) }))
             assert(operations.insert(tx, board.id, live, "bulk", "live", "live", board.actor:id(), retained, {}))
             assert(operations.cancel(tx, board.id, live))
             assert(tx:commit())
             db:release()
 
-            local previous = 10
-            local pages = 0
+            local previous, pages, largest_page = 10, 0, 0
             steps.retention_sweep(function(): boolean
                 local count = steps.count_rows("kickside_work_operation", board.id)
                 if count < previous then
                     pages = pages + 1
-                    if pages == 1 then test.is_true(previous - count > 1) end
+                    largest_page = math.max(largest_page, previous - count)
                     previous = count
                 end
                 return count == 1
             end, function() return steps.retention_run(future) end)
-            test.is_true(pages > 1)
+            test.is_true(pages > 1, "the backlog exceeds one owner pass")
+            test.is_true(largest_page > 1, "an owner pass retires more than one operation")
             local check = assert(sql.get("app:db"))
             test.not_nil(assert(operations.get(check, check:type(), board.id, live)))
             check:release()
