@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.8](https://github.com/kicksideai/components/compare/mail-v0.1.7...mail-v0.1.8) (2026-12-07)
+
+
+### Bug Fixes
+
+* honor Mail and Catalogs administration permissions ([#581](https://github.com/kicksideai/components/issues/581)) ([91661cd](https://github.com/kicksideai/components/commit/91661cdd5afef777c1c4ed889ae43b2208ed0ce9))
+* **mail:** use head observations for projection coverage ([#583](https://github.com/kicksideai/components/issues/583)) ([87ff45d](https://github.com/kicksideai/components/commit/87ff45dd8f698424f92a730041ecb214c35689d4))
+* preserve durable component jobs across credential changes ([#582](https://github.com/kicksideai/components/issues/582)) ([816a432](https://github.com/kicksideai/components/commit/816a4328988b96856522e67bb345f0f5f419c18f))
+
 ## [0.1.7](https://github.com/kicksideai/components/compare/mail-v0.1.6...mail-v0.1.7) (2026-12-07)
 
 

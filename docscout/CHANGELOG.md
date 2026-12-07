@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.21](https://github.com/kicksideai/components/compare/docscout-v0.1.20...docscout-v0.1.21) (2026-12-07)
+
+
+### Bug Fixes
+
+* preserve durable component jobs across credential changes ([#582](https://github.com/kicksideai/components/issues/582)) ([816a432](https://github.com/kicksideai/components/commit/816a4328988b96856522e67bb345f0f5f419c18f))
+
 ## [0.1.20](https://github.com/kicksideai/components/compare/docscout-v0.1.19...docscout-v0.1.20) (2026-11-26)
 
 
