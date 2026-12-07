@@ -36,7 +36,7 @@ local function wait_for(h: fixture.Handle, parked: boolean): Map
     fixture.await_plugin_job(h, 3)
     local plugin = view(h)
     assert(plugin.lifecycle.state == "ready", json.encode(plugin.lifecycle))
-    local caught, err = h.call("settle", { kind = KIND, projection_key = "kickside.pim.plugin:" .. PLUGIN, max_ticks = 2 })
+    local caught, err = h.call("settle", { kind = KIND, projection_key = "kickside.pim.plugin:" .. PLUGIN, deadline_ms = 3000 })
     if parked then
         test.is_nil(caught)
         test.eq(assert(err):kind(), errors.CONFLICT)
