@@ -73,7 +73,8 @@ entries:
   source: file://service.lua
   method: instantiate
   imports: *service_imports
-  security: {policies: [kickside.work.templates.security:db_access, kickside.work.templates.security:db_config_access, kickside.work.templates.security:threads_call]}
+  security: {policies: [kickside.work.templates.security:db_access, kickside.work.templates.security:db_config_access,
+    kickside.work.templates.security:threads_call, kickside.core.retention:notify_access]}
 - name: write
   kind: function.lua
   meta: {private: true}
@@ -88,4 +89,4 @@ entries:
     canonical: kickside.contract:canonical_json
     envelope: kickside.contract:error_envelope
   security: {policies: [kickside.work.templates.security:db_access, kickside.work.templates.security:db_config_access,
-    kickside.work.templates.security:threads_call]}
+    kickside.work.templates.security:threads_call, kickside.core.retention:notify_access]}
