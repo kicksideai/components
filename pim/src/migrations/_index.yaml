@@ -26,3 +26,21 @@ entries:
     imports:
       migration: wippy.migration:migration
     method: migrate
+
+  - name: 03_merge_authority
+    kind: function.lua
+    meta: {type: migration, timestamp: "2026-12-07T14:00:03Z"}
+    source: file://03_merge_authority.lua
+    method: migrate
+    imports:
+      migration: wippy.migration:migration
+      legacy_workload: kickside.execution:legacy_workload
+
+  - name: 04_release_authority
+    kind: function.lua
+    meta: {type: migration, timestamp: "2026-12-07T14:00:04Z"}
+    source: file://04_release_authority.lua
+    method: migrate
+    imports:
+      migration: wippy.migration:migration
+      legacy_workload: kickside.execution:legacy_workload
