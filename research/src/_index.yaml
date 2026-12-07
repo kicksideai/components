@@ -205,7 +205,7 @@ entries:
     component: kickside/contract
 
   - name: dep.kickside.core
-    version: '*'
+    version: '>=0.3.64'
     kind: ns.dependency
     meta:
       comment: Research lifecycle, event append/read, projection, and status use canonical Core threads.

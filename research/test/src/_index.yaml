@@ -173,7 +173,7 @@ entries:
 
   - name: dep.kickside.core
     kind: ns.dependency
-    version: '*'
+    version: '>=0.3.64'
     component: kickside/core
     parameters:
     - name: kickside.core:target_db
@@ -427,8 +427,10 @@ entries:
       comment: compiled research Dataflow graph -- agent and deliver error edges both reach deliver_error; meta reaches both terminals.
     source: file://request_graph_test_proxy.lua
     method: run
+    modules: [contract, crypto, funcs, security]
     imports:
       test: wippy.test:test
+      repo: kickside.research:repo
       research_request: kickside.research:request_func
       flow: userspace.dataflow.flow:flow
       compiler: userspace.dataflow.flow:compiler
