@@ -52,6 +52,12 @@ entries:
 - name: without_admin_view
   kind: security.policy
   policy:
+    resources: [kickside.pim.admin:admin]
+    actions: [access]
+    effect: deny
+- name: without_policy_defaults
+  kind: security.policy
+  policy:
     resources: [kickside.pim.admin.api:defaults.endpoint]
     actions: [access]
     effect: deny

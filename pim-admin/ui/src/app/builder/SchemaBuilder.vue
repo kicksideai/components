@@ -328,16 +328,16 @@ const overview = computed(() => [
       ...(typeof productCount.value === 'number' ? [count(productCount.value, 'product')] : []),
       count(families.value.length, 'family', 'families'), count(fieldCount.value + contributedFields.value, 'field'),
     ].join(' · '),
-    detail: families.value.map(family => humanize(family.code)).join(', ') || 'Create a family for products that share the same fields.' },
+    detail: families.value.map(family => humanize(family.code)).join(', ') || (canChangeSchema.value ? 'Create a family for products that share the same fields.' : '') },
   { section: 'Values' as const, label: 'Allowed values', icon: 'tabler:list-details',
     summary: [count(draft.value.dimensions?.length ?? 0, 'dimension'), count(draft.value.vocabularies?.length ?? 0, 'vocabulary', 'vocabularies')].join(' · '),
-    detail: draft.value.dimensions?.map(dimension => humanize(dimension.name)).join(', ') || 'Add dimensions when values vary by language, region or another context.' },
+    detail: draft.value.dimensions?.map(dimension => humanize(dimension.name)).join(', ') || (canChangeSchema.value ? 'Add dimensions when values vary by language, region or another context.' : '') },
   { section: 'Channels' as const, label: 'Publishing and imports', icon: 'tabler:arrows-exchange',
     summary: [count(channels.value.length, 'channel'), count(sources.value.length, 'source')].join(' · '),
-    detail: 'Publish products to channels and control incoming updates through sources.' },
+    detail: 'Channels define where products are published. Sources define where updates come from.' },
   { section: 'Plugins' as const, label: 'Catalog tools', icon: 'tabler:puzzle',
     summary: count(activePlugins.value.length, 'plugin') + ' enabled',
-    detail: activePlugins.value.map(plugin => humanLabel(plugin.title, 'Catalog plugin')).join(', ') || 'Open Plugins to see which tools you can enable.' },
+    detail: activePlugins.value.map(plugin => humanLabel(plugin.title, 'Catalog plugin')).join(', ') || (canChangeSchema.value ? 'Open Plugins to see which tools you can enable.' : '') },
 ])
 const questions: Record<string, string> = {
   Overview: navigation.General.question,
@@ -614,21 +614,21 @@ function remove(kind: keyof RemoveDecl, id: string) {
                         <h3 class="kx-card-name">{{ card.label }}</h3>
                         <p class="kx-card-meta">{{ card.summary }}</p>
                       </div>
-                      <p class="kx-card-desc">{{ card.detail }}</p>
+                      <p v-if="card.detail" class="kx-card-desc">{{ card.detail }}</p>
                       <div class="pim-overview-actions">
                         <Button type="button" text class="pim-overview-action" @click="selectSection(card.section)">
-                          {{ card.section === 'Products' ? (setupEmpty ? 'Set up products' : 'View families') : 'View ' + card.section.toLowerCase() }}
+                          {{ card.section === 'Products' ? (setupEmpty && canChangeSchema ? 'Set up products' : 'View families') : 'View ' + card.section.toLowerCase() }}
                           <Icon icon="tabler:arrow-right" aria-hidden="true" />
                         </Button>
                         <Button v-if="card.section === 'Channels'" type="button" text class="pim-overview-action" @click="selectSection('Channels', 'Sources')">
-                          Manage sources
+                          {{ canChangeSchema ? 'Manage sources' : 'View sources' }}
                           <Icon icon="tabler:arrow-right" aria-hidden="true" />
                         </Button>
                       </div>
                     </section>
                   </div>
                   <Disclosure label="Advanced"><div class="pim-advanced-actions">
-                    <div class="pim-ia-action">
+                    <div v-if="editable" class="pim-ia-action">
                       <div><h3>Application defaults</h3><p>Review the audit, retention and processing settings this catalog inherits.</p></div>
                       <Button label="View defaults" severity="secondary" outlined @click="openAdvanced('defaults')" />
                     </div>

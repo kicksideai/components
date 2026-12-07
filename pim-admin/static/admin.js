@@ -7,7 +7,7 @@ class e extends i {
     return { propsSchema: r, containerClasses: ["pim-mount"], hostCssKeys: ["themeConfigUrl", "primeVueCssUrl"], inlineCss: n };
   }
   static get vueConfig() {
-    return o(() => import("./admin-config-CwgQkFI2.js").then((t) => t.config), { surface: "page", loading: "Loading…", failed: "Could not load Catalogs administration. Reload the page to try again.", timeout: 3e4 });
+    return o(() => import("./admin-config-Csu5HBze.js").then((t) => t.config), { surface: "page", loading: "Loading…", failed: "Could not load Catalogs administration. Reload the page to try again.", timeout: 3e4 });
   }
 }
 async function u() {

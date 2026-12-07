@@ -44,7 +44,7 @@ const tab = owned.get('kickside.mail.admin:settings_tab')
 assert.equal(tab.meta.type, 'ui.settings_tab')
 assert.equal(tab.key, 'mail')
 assert.equal(tab.component_tag, 'kickside-mail-admin')
-assert.equal(tab.access, 'kickside.mail.api:library_list.endpoint')
+assert.equal(tab.access, 'kickside.mail:client')
 
 const view = owned.get('kickside.mail.admin:admin')
 assert.equal(view.meta.tag_name, tab.component_tag)
@@ -69,7 +69,7 @@ const ui = JSON.parse(read('ui/package.json'))
 assert.equal(ui.wippy.tagName, tab.component_tag)
 
 const harness = parse(read('test/.wippy.yaml'))
-assert.deepEqual(harness.workspace.replacements, { 'kickside/mail-admin': '..' })
+assert.deepEqual(harness.workspace.replacements, { 'kickside/mail': '../../mail', 'kickside/mail-admin': '..' })
 
 const installed = JSON.parse(execFileSync(process.env.WIPPY || 'wippy', ['registry', 'list', '--ns', 'kickside.mail.admin*', '--json'], { cwd: resolve(root, 'test'), encoding: 'utf8' }))
 assert.deepEqual(installed.map(entry => entry.id).sort(), entries.map(entry => entry.id).sort(), 'installed source is current')

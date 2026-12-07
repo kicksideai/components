@@ -87,4 +87,5 @@ local function settings(driver, address)
     end
 end
 
-return {session = session, create_user = create_user, role_scope = role_scope, settings = settings, update_user = update_user}
+return {session = session, create_user = create_user, role_scope = role_scope, settings = settings,
+    update_user = update_user, users_admin_token = users_admin_token}

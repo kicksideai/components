@@ -19,6 +19,7 @@ entries:
     kind: function.lua
     meta: { comment: "GET /pim/catalogs - the catalogs the caller can read." }
     source: file://list.lua
+    modules: [security]
     method: handler
     imports: &catalog_endpoint_imports
       access: kickside.pim.api:access

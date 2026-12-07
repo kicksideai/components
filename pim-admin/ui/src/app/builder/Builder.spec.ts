@@ -229,6 +229,18 @@ it('applies the reviewed declaration and keeps only failed active configuration 
   w.unmount()
 })
 
+it('offers read-only catalog views without setup or administration prompts', async () => {
+  vi.mocked(pim.schema).mockResolvedValue({
+    ...structuredClone(schema), declaration: {}, attributes: {}, can_edit_schema: false,
+    access: { read: true, write: false, admin: false },
+  })
+  const w = mount(SchemaBuilder, { props: { catalogId: 'readable', embedded: true } })
+  await flushPromises()
+  expect(w.text()).toContain('View families')
+  expect(w.text()).not.toMatch(/Set up products|Create a family|Manage sources|View defaults/)
+  w.unmount()
+})
+
 it('opens an empty catalog in the schema editor and applies its first definitions', async () => {
   const empty = { ...structuredClone(schema), declaration: {}, attributes: {} }
   vi.mocked(pim.schema).mockResolvedValue(empty)

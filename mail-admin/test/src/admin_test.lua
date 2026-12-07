@@ -11,7 +11,7 @@ local uuid = require("uuid")
 local test = require("test")
 local identity = require("identity")
 
-local TAB_ACCESS = "kickside.mail.api:library_list.endpoint"
+local TAB_ACCESS = "kickside.mail:client"
 
 local function gateway(path: string): string
     local state = assert(system.supervisor.state("app:gateway"))
@@ -77,7 +77,6 @@ local function cases()
             test.eq(tab.data.render, "component")
             test.eq(tab.data.component_tag, "kickside-mail-admin")
             test.eq(tab.data.access, TAB_ACCESS)
-            test.eq("http.endpoint", assert(registry.get(TAB_ACCESS)).kind, "the tab access names Mail's library list endpoint")
 
             local view = assert(registry.get("kickside.mail.admin:admin"))
             test.eq(view.meta.type, "view.component")
@@ -104,12 +103,12 @@ local function cases()
             test.eq(policy.meta.intent, "module_access")
         end)
 
-        test.it("lets members load the bundle and shows the tab only to library editors", function()
+        test.it("shows Mail to either management role and keeps their endpoints independent", function()
             local actor, scope = member({"app:user"})
             test.is_true(allows(actor, scope, "access", "kickside.mail.admin:admin"))
             test.is_true(allows(actor, scope, "access", "kickside.mail.admin:ui_static"))
             test.is_true(allows(actor, scope, "registry.get", "kickside.mail.admin:settings_tab"))
-            test.is_false(allows(actor, scope, "access", TAB_ACCESS), "a member without Edit mail library has no Mail tab")
+            test.is_false(allows(actor, scope, "access", TAB_ACCESS), "a member without either capability has no Mail tab")
 
             local editor, editor_scope = member({"app:editor", "app:user"})
             test.is_true(allows(editor, editor_scope, "access", TAB_ACCESS), "an editor sees the Mail tab")
@@ -119,6 +118,13 @@ local function cases()
             local status, body = get(signed_in({"app:editor", "app:user"}), "/mail/library?limit=1")
             test.eq(200, status)
             test.not_nil((body.data :: {[string]: unknown}).items)
+
+            local operator, operator_scope = member({"app:delivery", "app:user"})
+            test.is_true(allows(operator, operator_scope, "access", TAB_ACCESS), "a delivery administrator sees the Mail tab")
+            test.is_false(allows(operator, operator_scope, "access", "kickside.mail.api:library_list.endpoint"))
+            local token = signed_in({"app:delivery", "app:user"})
+            test.eq(200, (get(token, "/mail/activity")))
+            test.eq(403, (get(token, "/mail/library")))
         end)
 
         test.it("folds the unfamiliar driver's settings into Mail for a delegated Settings admin", function()

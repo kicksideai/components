@@ -97,9 +97,10 @@ async function copyLink() {
 
 const templateTitle = computed(() => {
   const name = message.value?.template
-  return name ? library.title('message', name) : ''
+  if (!name) return ''
+  return capabilities.value?.edit_library ? library.title('message', name) : name
 })
-const templateExists = computed(() => !!message.value?.template && library.exists('message', message.value.template) === true)
+const templateExists = computed(() => capabilities.value?.edit_library && !!message.value?.template && library.exists('message', message.value.template) === true)
 const timeline = computed(() => {
   const item = message.value
   if (!item) return []

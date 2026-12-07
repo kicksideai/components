@@ -216,6 +216,26 @@ entries:
       - kickside.security.security:module_access
       - app.mail_api:users_scope_catalog
       - app.mail_api:users_scope_context
+      - app.mail_api:role_editor_access
+      - app.mail_api:role_editor_registry
+  - name: role_editor_access
+    kind: security.policy
+    policy:
+      resources: [kickside.security.api:list_scopes.endpoint]
+      actions: [access]
+      effect: allow
+  - name: role_editor_registry
+    kind: security.policy
+    policy:
+      resources:
+        - app.mail_api:outside
+        - app.mail_api:outside_policy
+        - kickside.mail.security:asset_service
+        - kickside.mail.security:jobs_consumer
+        - kickside.mail.security:core_consumer
+        - kickside.mail.security:local_publisher
+      actions: [registry.get, registry.find]
+      effect: allow
   - name: users_scope_catalog
     kind: security.policy
     policy:

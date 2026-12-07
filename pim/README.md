@@ -147,6 +147,9 @@ shown read-only in Catalog Policy. Blank overrides inherit deployment settings.
 titles. Use `admin_only` to require both read and administration access, and
 `ui_app` to select catalogs bound to a specific registered UI app.
 Pass the same filters with each continuation.
+The HTTP directory response includes `can_create_catalog` and
+`can_manage_defaults` for the signed-in caller. Each catalog row includes its own
+effective access.
 `get_catalog` and `GET /pim/catalogs/{id}/summary` resolve one exact readable
 catalog independently of discovery pages.
 

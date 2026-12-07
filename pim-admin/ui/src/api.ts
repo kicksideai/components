@@ -21,7 +21,9 @@ function resumePluginProjection(id: string, plugin: string, kind: string): Promi
 
 export const pim = {
   catalogSummary: (id: string) => get<CatalogRow>(`${BASE}/${encodeURIComponent(id)}/summary`, 'catalog summary'),
-  listCatalogs: (after?: number, text?: string) => get<{ catalogs: CatalogRow[]; after?: number }>(BASE, 'catalog list', {
+  listCatalogs: (after?: number, text?: string) => get<{
+    catalogs: CatalogRow[]; after?: number; can_create_catalog?: boolean; can_manage_defaults?: boolean
+  }>(BASE, 'catalog list', {
     admin_only: 'true',
     ...(after == null ? {} : { after: String(after) }),
     ...(text ? { text } : {}),
