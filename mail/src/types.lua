@@ -171,8 +171,8 @@ type LibraryThreads = {
     append_events: (LibraryThreads, {thread_id: string, expect: ThreadExpect, events: {LibraryEvent}}) -> (ThreadAppend?, error?),
     await_projection: (LibraryThreads, {thread_id: string, kind: string, token: string, deadline: string}) ->
         ({covered: boolean}?, error?),
-    catch_up_projection: (LibraryThreads, {thread_id: string, kind: string, target_seq: integer, deadline: string}) ->
-        ({done: boolean}?, error?),
+    observe_projection: (LibraryThreads, {thread_id: string, kind: string, through: "head"}) ->
+        ({token: string}?, error?),
 }
 type PrefetchedLibraryEvent = {type: string, body: LibraryEventBody, seq: integer, created_at: string}
 type ProjectionInput = {thread_id: string, range: {from_seq: integer, to_seq: integer}, events: {PrefetchedLibraryEvent}}

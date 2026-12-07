@@ -36,10 +36,10 @@ entries:
       events: kickside.mail.domain:events
       types: kickside.mail:types
       thread_events: kickside.mail.read:thread_events
-  - name: catch_up
+  - name: observe_head
     kind: function.lua
-    meta: {private: true, comment: "Deprecated. Wait for a known sequence without an append token."}
-    source: file://catch_up.lua
+    meta: {private: true}
+    source: file://observe_head.lua
     method: run
     imports:
       types: kickside.mail:types
@@ -49,7 +49,7 @@ entries:
         - kickside.mail.security:mail_db
         - kickside.mail.security:library_threads
         - kickside.mail.security:library_threads_caller
-      groups: [kickside.mail.security:core_consumer, kickside.mail.security:jobs_consumer]
+      groups: [kickside.mail.security:core_consumer]
   - name: live
     kind: library.lua
     meta: {private: true}

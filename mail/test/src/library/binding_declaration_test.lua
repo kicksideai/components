@@ -149,7 +149,7 @@ local function cases()
         end
     end)
 
-    test.it("limits the public Core composition to one private projection waiter", function()
+    test.it("limits the public Core composition to one private head observer", function()
         local id = "kickside.mail.security:core_consumer"
         local composition = assert(registry.get(id .. "_composition"))
         test.eq(id, composition.data.group_id)
