@@ -83,6 +83,28 @@ end
 
 return { run = test.run_cases(function()
     test.describe("Evaluations", function()
+        test.it("finishes an admitted evaluation after its setup credential disappears", function()
+            local who = member()
+            local id, eval_id, case_id = field_eval(who, {"total"}, {total = 1250})
+            local db = assert(sql.get("app:db"))
+            assert(db:execute([[CREATE TABLE IF NOT EXISTS kickside_mcp_credentials
+                (credential_id TEXT PRIMARY KEY,actor_id TEXT NOT NULL,whitelist_json TEXT NOT NULL)]]))
+            local row = assert(db:query("SELECT actor_context FROM kickside_docscout_evals WHERE id=$1",{eval_id}))[1]
+            local prior = assert(json.decode(row.actor_context))
+            prior.credential_id = uuid.v7()
+            assert(db:execute("UPDATE kickside_docscout_evals SET actor_context=$1 WHERE id=$2",
+                {assert(json.encode(prior)),eval_id}))
+            db:release()
+            local upgrade = assert(funcs.call("kickside.docscout.migrations:06_evaluation_authority",
+                {database_id = "app:db", id = uuid.v7()}))
+            test.eq(upgrade.status,"complete",tostring(upgrade.error))
+            local result, err = attempt(id,eval_id,case_id,1)
+            test.is_nil(err,tostring(err))
+            test.not_nil(result)
+            local evaluation = assert(call(who,{op = "get_eval", id = id, eval_id = eval_id})).evaluation
+            test.eq(evaluation.results[1].status,"completed")
+            test.eq(evaluation.metrics[1].accuracy,1)
+        end)
         for _, status in ipairs({ "partial", "failed" }) do
             test.it("persists failed-field scores and causes for " .. status .. " extraction", function()
                 local who = member()

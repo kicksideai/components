@@ -52,7 +52,7 @@ function M.start(id: string): (any?, error?)
         local case_err = config.validate_expected(snapshot.config.fields :: { any }, case.expected)
         if case_err then return nil, invalid("Case " .. case.upload_name .. " no longer matches the fields: " .. tostring(case_err) .. ". Update or remove it.") end
     end
-    local identity, capture_err = execution_identity.capture()
+    local identity, capture_err = execution_identity.capture_workload()
     if capture_err then return nil, capture_err end
     local row, row_err = execution_identity.to_row(identity)
     if row_err then return nil, row_err end
