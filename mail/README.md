@@ -8,6 +8,8 @@ Mail sends email from an installation-managed address through an installed deliv
 
 Library edits append to the component thread. History follows the 365-day event
 retention window. The library sync job publishes committed templates on its worker node.
+Archived messages remain readable by name. Archiving removes their dependency
+references, and Core retention drains any remaining references in batches.
 Sends and send previews use the live template set on the current node. If the selected
 template revision is still publishing, retryable `mail_library_publishing` tells callers
 to retry after publication.

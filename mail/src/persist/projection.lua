@@ -58,7 +58,7 @@ local function apply(tx: db.Transaction, event: types.PrefetchedLibraryEvent): (
     if reason then return nil, reason end
     if effect.refs then
         _, reason = references.replace(tx, key, effect.refs)
-    elseif effect.delete then
+    elseif effect.archive or effect.delete then
         _, reason = references.delete_from(tx, key)
     end
     if reason then return nil, reason end
