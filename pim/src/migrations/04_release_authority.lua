@@ -15,6 +15,8 @@ return require("migration").define(function()
                 up(function(tx, after)
                     return legacy.restore_rows(tx, dialect, after, rows)
                 end, "batch")
+                -- Keep the migrated identities when rolling back this data-only step.
+                down(function() end)
             end)
         end
     end)

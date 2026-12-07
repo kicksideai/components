@@ -95,9 +95,11 @@ return { run = test.run_cases(function()
             assert(db:execute("UPDATE kickside_docscout_evals SET actor_context=$1 WHERE id=$2",
                 {assert(json.encode(prior)),eval_id}))
             db:release()
-            local upgrade = assert(funcs.call("kickside.docscout.migrations:06_evaluation_authority",
-                {database_id = "app:db", id = uuid.v7()}))
-            test.eq(upgrade.status,"complete",tostring(upgrade.error))
+            for _, direction in ipairs({"up", "down"}) do
+                local upgrade = assert(funcs.call("kickside.docscout.migrations:06_evaluation_authority",
+                    {database_id = "app:db", id = uuid.v7(), direction = direction}))
+                test.eq(upgrade.status,"complete",tostring(upgrade.error))
+            end
             local result, err = attempt(id,eval_id,case_id,1)
             test.is_nil(err,tostring(err))
             test.not_nil(result)

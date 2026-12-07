@@ -23,9 +23,11 @@ return {run = test.run_cases(function()
                 VALUES ($1,'req','model',1,1,$2,$3,'product-99','queued')]],{catalog,prior,job}))
             db:release()
             for _, migration in ipairs({"03_merge_authority","04_release_authority"}) do
-                local result = assert(funcs.call("kickside.pim.migrations:" .. migration,
-                    {database_id = "app:db", id = uuid.v7()}))
-                test.eq(result.status, "complete", tostring(result.error))
+                for _, direction in ipairs({"up", "down"}) do
+                    local result = assert(funcs.call("kickside.pim.migrations:" .. migration,
+                        {database_id = "app:db", id = uuid.v7(), direction = direction}))
+                    test.eq(result.status, "complete", tostring(result.error))
+                end
             end
             db = assert(sql.get("app:db"))
             local merges = assert(db:query("SELECT identity,into_code FROM kickside_pim_merge WHERE catalog_id=$1",{catalog}))

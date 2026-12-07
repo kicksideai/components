@@ -28,9 +28,9 @@ return {run = test.run_cases(function()
             end
             assert(tx:commit())
             db:release()
-            for pass = 1, 2 do
+            for _, direction in ipairs({"up", "down", "up"}) do
                 local result = assert(funcs.call("kickside.work.migrations:04_operation_authority",
-                    {database_id = "app:db", id = uuid.v7()}))
+                    {database_id = "app:db", id = uuid.v7(), direction = direction}))
                 test.eq(result.status, "complete", tostring(result.error))
                 db = assert(sql.get("app:db"))
                 local rows = assert(db:query([[SELECT * FROM kickside_work_operation WHERE board_id IN ($1,$2)]], boards))

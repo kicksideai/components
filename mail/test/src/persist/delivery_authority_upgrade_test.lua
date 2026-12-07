@@ -39,9 +39,11 @@ return {run = test.run_cases(function()
                     {id,now,now+3600000,member.id,assert(json.encode(prior)),held.id}))
                 return held,nil
             end))
-            local migration = assert(funcs.call("kickside.mail.migrations:02_delivery_authority",
-                {database_id="app:db",id=ledger}))
-            test.eq(migration.status,"complete",tostring(migration.error))
+            for _, direction in ipairs({"up", "down"}) do
+                local migration = assert(funcs.call("kickside.mail.migrations:02_delivery_authority",
+                    {database_id="app:db",id=ledger,direction=direction}))
+                test.eq(migration.status,"complete",tostring(migration.error))
+            end
             test.is_true(assert(jobs.wake_job(job.id, {control=true})).woken)
             local delivered = delivery_wait.terminal(function() return library.mailer(sender,"get_message",id) end,"25s")
             test.eq(delivered.status,"sent",tostring(delivered.last_error))
