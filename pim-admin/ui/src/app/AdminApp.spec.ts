@@ -38,6 +38,19 @@ it('selects only administrative catalogs into the embedded settings component', 
   expect(w.findAll('a')).toHaveLength(0)
   w.unmount()
 })
+it.each([
+  { can_create_catalog: false, can_manage_defaults: false },
+  { can_create_catalog: true, can_manage_defaults: false },
+  { can_create_catalog: false, can_manage_defaults: true },
+])('shows directory actions only for the returned capabilities %j', async capabilities => {
+  vi.mocked(pim.listCatalogs).mockResolvedValue({ catalogs: [row('Read only', false)], ...capabilities })
+  const w = mount(AdminApp); await flushPromises()
+  expect(w.find('[aria-label="Create catalog"]').exists()).toBe(capabilities.can_create_catalog)
+  expect(w.find('[aria-label="Application defaults"]').exists()).toBe(capabilities.can_manage_defaults)
+  expect(w.text().includes('Create a catalog to set up')).toBe(capabilities.can_create_catalog)
+  expect(w.find('kickside-pim-catalog-settings').exists()).toBe(false)
+  w.unmount()
+})
 it('paginates and searches the administration rail', async () => {
   const w = mount(AdminApp); await flushPromises()
   vi.mocked(pim.listCatalogs).mockResolvedValue({ catalogs: [row('Hardware')] })

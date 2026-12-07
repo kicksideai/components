@@ -25,7 +25,9 @@ shares that draft and review; history reads the existing catalog audit endpoint.
 Bind `kickside.pim.admin:ui_server` to the host HTTP service and
 `kickside.pim.admin:api_router` to an authenticated router with `token_auth` and
 `endpoint_firewall`. The bundle is served at `/kickside-pim-admin`. The settings
-tab uses `kickside.pim.admin.api:defaults.endpoint` for discovery. The optional
+tab uses the `kickside.pim.admin:admin` component permission for discovery. The
+directory shows catalogs the caller can administer and uses the catalog API's
+caller capabilities for the Create catalog and Application defaults actions. The optional
 `kickside.pim.admin.security:user_security_scope` binding defaults to platform
 Members. Its public `module_access` policy composes exact discovery, endpoint,
 and runtime grants for this module's entries; it grants no PIM catalog ACL.
@@ -36,8 +38,8 @@ verify catalog schema read access and catalog ADMIN access:
 - `POST /pim-admin/catalogs/{id}/principal_labels` resolves at most 200 user/group references through the directory contract, with a 4 MiB request body limit.
 - `GET /pim-admin/catalogs/{id}/policy_defaults` and the `PIMPolicyDefaults` administration tool use the catalog contract's `policy_defaults` method. It requires catalog READ and ADMIN and reads the caller-visible PIM namespace through Settings. The result describes deployment defaults independently of catalog overrides.
 
-Install and authorize `kickside/pim` separately; readers and writers cannot apply
-schemas or configure plugins.
+Install a `kickside/pim` release that supplies the catalog directory capabilities.
+Readers and writers cannot apply schemas or configure plugins.
 
 ```sh
 make setup build typecheck test-ui
