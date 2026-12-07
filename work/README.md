@@ -205,6 +205,10 @@ Indexed lists keep the original order and repeated values in the item document. 
 
 The functional harness uses the installed settings defaults of 2000 ms for reads and 5000 ms for commands. Large setup populations use separate bounded commands. Work reads defaults through the public Settings contract with the caller’s actor and scope. Budget tests use the same contract and an earlier caller deadline. Realtime tests subscribe before reading committed state. A single bounded Jobs status wait covers work with no public completion notice.
 
+Operation retention uses each board visit's remaining cleanup budget to retire
+multiple expired operations and their Core Jobs slots. It continues from the
+operation cursor when the budget is exhausted.
+
 ### Harness retention coverage
 
 The installed Core sweeper processes trash created by board commands. The harness checks the public board outcome after a committed policy change and drains more than three configured batches. Repository cases use command-created rows and explicit time or sequence cutoffs. The same Work sweep that Core invokes accepts a supplied instant in cutoff tests. The harness waits on board notices and uses the public Jobs status for a returned job ID when there is no notice.

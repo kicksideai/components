@@ -77,6 +77,42 @@ local function define()
             db:release()
         end)
 
+        test.it("drains an operation backlog across bounded owner visits", function()
+            local board = fixture.board()
+            local db = assert(sql.get("app:db"))
+            local tx = assert(db:begin())
+            local now = time.now()
+            local current = assert(json.encode({ captured_at = clock.timestamp(now) }))
+            local live = uuid.v4()
+            for i = 1, 9 do
+                local id = uuid.v4()
+                assert(operations.insert(tx, board.id, id, "bulk", "expired-" .. i, "old", board.actor:id(), current, {}))
+                assert(operations.cancel(tx, board.id, id))
+            end
+            local future = now:add(366 * 24 * time.HOUR)
+            local retained = assert(json.encode({ captured_at = clock.timestamp(future) }))
+            assert(operations.insert(tx, board.id, live, "bulk", "live", "live", board.actor:id(), retained, {}))
+            assert(operations.cancel(tx, board.id, live))
+            assert(tx:commit())
+            db:release()
+
+            local previous = 10
+            local pages = 0
+            steps.retention_sweep(function(): boolean
+                local count = steps.count_rows("kickside_work_operation", board.id)
+                if count < previous then
+                    pages = pages + 1
+                    if pages == 1 then test.is_true(previous - count > 1) end
+                    previous = count
+                end
+                return count == 1
+            end, function() return steps.retention_run(future) end)
+            test.is_true(pages > 1)
+            local check = assert(sql.get("app:db"))
+            test.not_nil(assert(operations.get(check, check:type(), board.id, live)))
+            check:release()
+        end)
+
         test.it("holds an expired operation key until the retention owner releases it", function()
             local board = fixture.board()
             local key = "retained-operation-key"

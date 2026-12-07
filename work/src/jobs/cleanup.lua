@@ -92,7 +92,8 @@ function M.retire_operation(db: storage.Database, board_id: string, before: stri
     local subject = (row.kind :: string) .. ":" .. id
     local _, perr = jobs.purge_slot({ namespace = "kickside.work", scope = board_id, key = subject })
     if perr then
-        if (perr:details() or {}).cleanup_pending then return true, nil, after end
+        local details = perr:details() or {}
+        if details.cleanup_pending then return false, nil, details.needs_continue and after or next_after end
         return nil, perr
     end
     local retirement_err = threads.retire(board_id, { subject })
