@@ -722,7 +722,7 @@ causes a gap, and the consumer resyncs from cursor zero.
 
 Jobs carry no identity. Jobs that append events (`release_model`,
 `term_merge`, `import`) store the requesting actor's captured identity
-(`execution_identity.capture()` → row) on a PIM job row; the worker resolves
+(`execution_identity.capture_workload()` → row) on a PIM job row; the worker resolves
 it with `kickside.execution.defer` on its exact worker entry and issues
 ordinary commands as that actor. `rebuild` runs as the catalog identity and appends a
 completion fact for the sequence that scheduled the build. The projection switches

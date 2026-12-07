@@ -82,6 +82,10 @@ entries:
         path: .meta.target_db
       - entry: kickside.pim.migrations:02_import_expiry
         path: .meta.target_db
+      - entry: kickside.pim.migrations:03_merge_authority
+        path: .meta.target_db
+      - entry: kickside.pim.migrations:04_release_authority
+        path: .meta.target_db
       - entry: kickside.pim.persist:config
         path: .meta.db_id
       - entry: kickside.pim.security:retention_db_access

@@ -157,7 +157,7 @@ function M.release(db: persist_types.Executor, catalog: types.CatalogState, requ
                 job, jerr = active_request(db, catalog.catalog_id, p.product_id, p.version)
                 if jerr then return nil, jerr end
                 if not job then
-                    local identity, ierr = execution_identity.capture()
+                    local identity, ierr = execution_identity.capture_workload()
                     if ierr or not identity then return nil, ierr :: error? end
                     local lineage, lineage_err = product_repo.lineage_versions(db, catalog.catalog_id, p)
                     if lineage_err or not lineage then return nil, lineage_err end

@@ -4368,3 +4368,11 @@ entries:
     modules: *thread_modules
     imports: *thread_imports
     security: {policies: [app:thread_fault_store, app:native_threads_open]}
+
+  - name: workload_upgrade_test
+    kind: function.lua
+    meta: {type: test, suite: kickside_pim}
+    source: file://workload_upgrade_test.lua
+    method: run
+    modules: [sql, json, funcs, uuid]
+    imports: {test: wippy.test:test}

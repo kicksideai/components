@@ -1,0 +1,45 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+local test = require("test")
+local sql = require("sql")
+local json = require("json")
+local funcs = require("funcs")
+local uuid = require("uuid")
+
+return {run = test.run_cases(function()
+    test.describe("PIM outstanding workload upgrade", function()
+        test.it("restores a merge and an unfinished model release at its current scan position", function()
+            local catalog, owner, job = uuid.v7(), uuid.v7(), uuid.v7()
+            local actor = {kind = "user", id = owner}
+            local prior = assert(json.encode({version = 2, principal = actor, authorized_by = actor,
+                credential_id = uuid.v7(), captured_at = "2024-01-15T09:30:00Z"}))
+            local db = assert(sql.get("app:db"))
+            assert(db:execute([[CREATE TABLE IF NOT EXISTS kickside_mcp_credentials
+                (credential_id TEXT PRIMARY KEY,actor_id TEXT NOT NULL,whitelist_json TEXT NOT NULL)]]))
+            assert(db:execute([[INSERT INTO kickside_pim_merge
+                (catalog_id,vocabulary,from_code,into_code,identity,requested_by,created_at)
+                VALUES ($1,'colors','red','rouge',$2,$3,'2024-01-15T09:30:00Z')]],{catalog,prior,owner}))
+            assert(db:execute([[INSERT INTO kickside_pim_release_job
+                (catalog_id,request_id,model_id,version,root,identity,job_id,after_product,status)
+                VALUES ($1,'req','model',1,1,$2,$3,'product-99','queued')]],{catalog,prior,job}))
+            db:release()
+            for _, migration in ipairs({"03_merge_authority","04_release_authority"}) do
+                local result = assert(funcs.call("kickside.pim.migrations:" .. migration,
+                    {database_id = "app:db", id = uuid.v7()}))
+                test.eq(result.status, "complete", tostring(result.error))
+            end
+            db = assert(sql.get("app:db"))
+            local merges = assert(db:query("SELECT identity,into_code FROM kickside_pim_merge WHERE catalog_id=$1",{catalog}))
+            local releases = assert(db:query("SELECT identity,job_id,after_product FROM kickside_pim_release_job WHERE catalog_id=$1",{catalog}))
+            db:release()
+            for _, row in ipairs({merges[1],releases[1]}) do
+                local restored = assert(json.decode(row.identity))
+                test.eq(restored.principal.id, owner)
+                test.eq(restored.authorized_by.id, owner)
+                test.is_nil(restored.credential_id)
+            end
+            test.eq(merges[1].into_code,"rouge")
+            test.eq(releases[1].job_id,job)
+            test.eq(releases[1].after_product,"product-99")
+        end)
+    end)
+end)}

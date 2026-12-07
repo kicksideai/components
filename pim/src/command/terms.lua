@@ -149,7 +149,7 @@ function M.plan_merge(st: command_types.State, item: types.ApplyItem, edit: comm
     end
     local deferred = math.max(total - math.min(#order, inline), 0)
     if deferred > 0 then
-        local identity, cerr = execution_identity.capture()
+        local identity, cerr = execution_identity.capture_workload()
         if cerr or not identity then return nil, nil, cerr :: error? end
         local intent: types.Merge = { catalog_id = st.catalog_id, vocabulary = m.vocabulary, from = m.from, into = m.into,
             identity = identity :: types.JsonObject, source = st.source and st.source.id or nil, requested_by = st.actor, created_at = clock.now() }
