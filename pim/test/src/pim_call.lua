@@ -94,9 +94,13 @@ function M.run(input: unknown): (unknown, error?)
     end
     if op == "projection_padding" then
         local client = open("kickside.core:threads")
+        -- These cursors pad the listing without replaying the catalog history.
+        local head, head_err = invoke(client, "find", { thread_id = id })
+        if head_err or not head then return nil, head_err end
         for n=1,200 do
             local _,err=invoke(client,"register_projection",{thread_id=id,kind=string.format("aaa:padding_%03d",n),
-                worker_ref="func://app:plugin_projection_worker",worker_input_mode="prefetch_events",start_seq=0,events={input={{type="app:padding"}}}})
+                worker_ref="func://app:plugin_projection_worker",worker_input_mode="prefetch_events",
+                start_seq=head.event_count,events={input={{type="app:padding"}}}})
             if err then return nil,err end
         end
         return true,nil
