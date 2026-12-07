@@ -298,7 +298,7 @@ entries:
     source: file://projection.lua
     method: run
     security:
-      policies: [kickside.pim.security:catalog_registry, kickside.pim.security:projection_events]
+      policies: [kickside.pim.security:catalog_registry, kickside.pim.security:projection_events, kickside.pim.security:legacy_projection_bindings]
     imports:
       catalog_fold: kickside.pim.persist:catalog_fold
       database: kickside.pim.persist:db

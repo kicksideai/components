@@ -162,8 +162,16 @@ function M.append(input)
     end
     local threads = native()
     local lost_reply = M.take(input.thread_id, { receipt_append_reply = true })
-    if lost_reply or (first and first.type == "kickside.pim.events:model.release_requested"
-        and M.take(input.thread_id, { pause_projection_on_release = true })) then
+    local release_pause = first and first.type == "kickside.pim.events:model.release_requested"
+        and M.take(input.thread_id, { pause_projection_on_release = true })
+    if release_pause and release_pause.request then
+        -- Seed the historical event format before the real thread append.
+        local encoded = type(first.body) == "string"
+        local body = encoded and assert(json.decode(first.body)) or first.body
+        body.identity.credential_id = assert(release_pause.request.setup_key)
+        first.body = encoded and assert(json.encode(body)) or body
+    end
+    if lost_reply or release_pause then
         assert(threads:pause_projection({ thread_id = input.thread_id, kind = "kickside.pim:catalog_model" }))
     end
     local out, err = threads:append_events(input)
