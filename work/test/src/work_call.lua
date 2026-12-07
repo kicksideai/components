@@ -121,7 +121,10 @@ function M.run(input: unknown): (unknown, error?)
     if op == "settle" then
         local threads, err = open("kickside.core:threads")
         if not threads then return nil, err end
-        return invoke(threads, "catch_up_projection", { thread_id = id, kind = "kickside.work:board_model", max_ticks = 1000 })
+        local kind = "kickside.work:board_model"
+        local observed, observe_err = threads:observe_projection({ thread_id = id, kind = kind, through = "head" })
+        if observe_err or not observed then return nil, observe_err end
+        return threads:await_projection({ thread_id = id, kind = kind, token = (observed :: { token: string }).token })
     end
     if op == "events" then
         local threads, err = open("kickside.core:threads")

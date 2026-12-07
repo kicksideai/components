@@ -22,8 +22,8 @@ function M.batch(request: types.RecomputeRequest): (types.RecomputeResult?, erro
     if deadline_err or not until_at then return nil, deadline_err end
     local client, open_err = read_threads.open()
     if not client then return nil, open_err end
-    local caught, catch_err = threads.catch_up(client, board_id, consts.PROJECTION_KIND, until_at, settings.projection_catchup_ticks)
-    if catch_err or not caught or not caught.done then
+    local covered, catch_err = threads.await_head(client, board_id, consts.PROJECTION_KIND, until_at)
+    if catch_err or not covered then
         return nil, catch_err or errors.new({ kind = errors.UNAVAILABLE, retryable = true,
             details = { code = "contract_unavailable" }, message = "reindex waits for the projection" })
     end

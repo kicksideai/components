@@ -168,46 +168,13 @@ its component. Inbox publishes summary counts from a declared post-commit
 callback through its scoped publisher. Each effect uses the authority required
 by its destination. [Channel responder](https://github.com/kicksideai/kickside/blob/channel-v0.2.15/platform/channel/src/responder/responder_projection.lua) · [Inbox fold and callback](https://github.com/kicksideai/kickside/blob/inbox-v0.1.79/platform/inbox/src/persist/_index.yaml)
 
-A durable writer that needs projection acknowledgment can call
-`catch_up_projection({ thread_id = id, kind = kind, deadline = deadline })`.
-Pass `target_seq` to wait for a committed sequence. The default is the thread
-head sampled at entry, and a target above that head returns InvalidArgument.
-`deadline` is an RFC3339 instant; pass the enclosing job or round's work deadline
-so the blocking wait ends within its execution ceiling. The wait wakes the
-projection slot and observes its cursor; it does not execute the projection in
-the caller. Core's projection slot job declares `meta.job_class: awaited` for
-reserved worker capacity. Read endpoints continue to read committed state.
-
-### Fold a framework-created component's primary thread
-
-For a component created by your module without a stored user execution
-identity, declare the fold in the kind's `meta.projections` with
-`input_mode: prefetch_events`. Mark its function worker as private and
-component-owned.
-
-```yaml
-kind: function.lua
-meta:
-  type: projection.worker
-  private: true
-  component_owned: true
-```
-
-The kind, worker and worker policies must belong to the same installed module.
-Core validates the framework-created component's declaration when it attaches
-the primary projection. On dispatch it matches the thread, projection and cursor
-keys, worker, event filter, configuration and debounce settings. It delivers
-the assigned range under an isolated actor with an empty caller scope. Give
-the worker a service-only policy for any SQL resource or owner function it
-uses. For example, a fold can update its own tables and return `body` and
-`last_seq`. Access to another component, publishing an event or contacting
-an external service requires its own authorized path.
-
-This mode supports function workers that return a fold without returned
-event appends or a `post_commit_ref`. If the same kind also has user-owned
-instances, Core checks the marked worker against the same installed declaration
-and uses the stored execution identity and its current credential restrictions
-for access to the source.
+A durable writer that needs projection acknowledgment can pass the append
+result's write token to `await_projection`. To wait for a sampled thread head,
+call `observe_projection` with `through = "head"`, then await its token.
+Pass the enclosing job or round's RFC3339 work deadline and check `covered`
+before reading. Core caps each await at 30 seconds. Await observes committed
+cursor progress, and write tokens can expedite the projection's Jobs slot.
+Core's slot declares `meta.job_class: awaited` for reserved worker capacity.
 
 ## Reads, retention, and realtime
 

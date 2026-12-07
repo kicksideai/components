@@ -37,22 +37,19 @@ local function create(h: fixture.Handle, title: string, risk: integer): string
     return steps.create(h, "change", { title = title, risk = risk })
 end
 
-local function settled(h: fixture.Handle, seq: integer, kind: string?, ready: boolean?): integer
+local function settled(h: fixture.Handle, seq: integer, kind: string?, ready: boolean?): boolean
     local expected = kind or REGISTER
     local deadline = time.now():utc():add(60 * time.SECOND)
     steps.plugins_settled(h)
     local registered = active(h)
     if ready then test.eq(registered.lifecycle.state, "ready") end
     test.is_nil(assert(registered.projections[expected]).error)
-    local caught = call(h, "contract_request", {
-        contract = "kickside.core:threads", method = "catch_up_projection",
-        value = { thread_id = h.id, kind = expected, projection_key = "kickside.work.plugin:" .. PLUGIN,
-            target_seq = seq, max_ticks = 40, deadline = deadline:format("2006-01-02T15:04:05.000000000Z") },
-    })
-    test.is_true(caught.done)
+    local result, err = steps.await_projection(h, expected, "kickside.work.plugin:" .. PLUGIN, deadline)
+    local covered = assert(result, steps.detail(err)).covered == true
+    test.is_true(covered)
     local p = active(h).projections[expected]
     test.is_true(not p.parked and not p.bootstrapping and p.last_seq >= seq)
-    return caught.ticks :: integer
+    return covered
 end
 
 local function body(h: fixture.Handle, kind: string): Map
@@ -118,7 +115,7 @@ local function define()
             local id = create(h, "Replace the load balancer", 4)
             local seq = call(h, "get", { item = { id = id } }).as_of :: integer
             settled(h, seq)
-            test.eq(settled(h, seq), 0)
+            test.is_true(settled(h, seq))
             settled(h, seq, AUDIT)
             test.eq(body(h, AUDIT).created, 1)
             test.eq(call(h, "query", { where = operand({ value = 4 }) }).items[1].id, id)

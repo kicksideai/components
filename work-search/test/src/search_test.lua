@@ -90,16 +90,19 @@ local function await_search(call: Call, id: string): Map
         context = checked(call("plugin_context", { plugin = PLUGIN }, id))
     end
     test.eq(context.lifecycle.state, "ready", json.encode(context.lifecycle))
-    local caught, err = call("catch_up_projection", {
-        thread_id = id, kind = PROJECTION, target_seq = context.as_of,
-        deadline = time.now():utc():add(30 * time.SECOND):format(time.RFC3339NANO), max_ticks = 1000,
+    local deadline = time.now():utc():add(30 * time.SECOND):format(time.RFC3339NANO)
+    local observed = checked(call("observe_projection", {
+        thread_id = id, kind = PROJECTION, through = "head",
+    }, id))
+    local caught, err = call("await_projection", {
+        thread_id = id, token = observed.token, deadline = deadline,
     }, id)
     if err then
         local current = checked(call("plugin_context", { plugin = PLUGIN }, id))
         error(tostring(err) .. ": " .. json.encode(current.projections[PROJECTION]), 0)
     end
     local result = checked(caught)
-    test.is_true(result.done)
+    test.is_true(result.covered)
     return result
 end
 
@@ -275,7 +278,7 @@ local function define()
             checked(admin("apply_schema", { declaration = { plugins = { { use = PLUGIN } }, scopes = { TEXT } } }, id))
             test.eq(indexed(admin, id, "magenta", 1)[1].id, issue)
             test.eq(indexed(admin, id, "silvertail", 1)[1].id, issue)
-            test.eq(await_search(admin, id).ticks, 0, "a committed Search cursor needs no new notice")
+            test.is_true(await_search(admin, id).covered, "the committed Search cursor covers the observed head")
 
             apply(admin, id, { op = "set", item = issue, values = { title = "Scarlet" } })
             test.eq(indexed(admin, id, "scarlet", 1)[1].id, issue)
@@ -379,7 +382,8 @@ local function define()
             local first = apply(admin, id, { op = "create", type = "issue", values = { title = "Quartz" } }).item
             local second = apply(admin, id, { op = "create", type = "issue", values = { title = "Quartz" } }).item
             indexed(admin, id, "quartz", 2)
-            local cursor = { thread_id = id, cursor_id = await_search(admin, id).cursor_id }
+            local position = checked(admin("get_projection_cursor", { thread_id = id, kind = PROJECTION }, id))
+            local cursor = { thread_id = id, cursor_id = position.cursor.id }
             checked(admin("pause_projection", cursor))
             apply(admin, id, { op = "set", item = first, values = { title = "Agate" } })
             local items = assert(find(admin, id, "quartz"))

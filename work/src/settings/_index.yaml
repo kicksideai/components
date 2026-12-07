@@ -493,26 +493,6 @@ entries:
   scope: global
   editable: true
   visible: true
-- name: projection_catchup_ticks
-  kind: registry.entry
-  meta:
-    type: kickside.settings:definition
-  namespace: kickside.work
-  key: projection_catchup_ticks
-  value_type: int
-  default: 1000
-  validate_func: kickside.work.settings:validate
-  schema:
-    type: integer
-    minimum: 1
-    maximum: 100000
-  title: Projection catchup ticks
-  description: Work projection catchup ticks; valid range 1..100000.
-  category: Work
-  order: 250
-  scope: global
-  editable: true
-  visible: true
 - name: cleanup_batch
   kind: registry.entry
   meta:

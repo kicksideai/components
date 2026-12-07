@@ -106,17 +106,6 @@ function M.append_events(input: domain.ThreadRequest): (unknown, error?)
     return out, append_err
 end
 
-function M.catch_up_projection(input: domain.ThreadRequest): (unknown, error?)
-    local client, err = real()
-    if not client then return nil, err end
-    local out, catch_err = client:catch_up_projection(input)
-    if catch_err or not out then return out, catch_err end
-    if input.target_seq ~= nil then return out, nil end
-    local wait_err = reindex.wait(input.thread_id :: string)
-    if wait_err then return nil, wait_err end
-    return out, nil
-end
-
 function M.await_projection(input: domain.ThreadRequest): (unknown, error?)
     local client, err = real()
     if not client then return nil, err end
@@ -124,6 +113,8 @@ function M.await_projection(input: domain.ThreadRequest): (unknown, error?)
     local token = input.token :: string
     local out, await_err = client:await_projection(input)
     if await_err or not out or not out.covered then return out, await_err end
+    local wait_err = reindex.wait(board_id)
+    if wait_err then return nil, wait_err end
     local bulk_err = bulk.after_cover(board_id, token)
     if bulk_err then return nil, bulk_err end
     return out, nil

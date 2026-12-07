@@ -42,7 +42,6 @@ entries:
         - apply
         - apply_schema
         - attached
-        - catch_up_projection
         - count
         - create
         - delete

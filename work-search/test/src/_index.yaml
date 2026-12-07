@@ -143,7 +143,7 @@ entries:
     value: app:processes
 - name: dep.core
   kind: ns.dependency
-  version: '*'
+  version: '>=0.3.64'
   component: kickside/core
   parameters:
   - name: kickside.core:target_db

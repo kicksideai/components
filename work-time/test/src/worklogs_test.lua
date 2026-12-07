@@ -254,13 +254,18 @@ local function define()
             test.is_true(run(writer, "create", input).replayed)
             test.eq(direct(board, item).direct_minutes, 15)
 
-            local args = { thread_id = attachment, kind = "kickside.work.time:worklogs" }
+            local args = { thread_id = attachment, kind = "kickside.work.time:worklogs", through = "head" }
             local receipt = { thread_id = attachment, event_type = "kickside.work.time.events:worklog.created",
                 external_source = "kickside.work.time", external_id = "create/" .. writer.id .. "/first-create" }
             local event, err = admin.call("find_event_by_external", receipt)
             assert(event and event.event, steps.detail(err))
             test.eq(json.decode(event.event.body).entry_id, created.id)
-            for _, probe in ipairs({ { "catch_up_projection", args }, { "find_event_by_external", receipt } }) do
+            local observation = assert(admin.call("observe_projection", args))
+            local wait = { thread_id = attachment, token = observation.token }
+            test.is_true(assert(admin.call("await_projection", wait)).covered)
+            for _, probe in ipairs({
+                { "observe_projection", args }, { "await_projection", wait }, { "find_event_by_external", receipt },
+            }) do
                 local denied, failure = writer.call(probe[1], probe[2])
                 test.is_nil(denied)
                 test.eq(assert(failure):kind(), errors.PERMISSION_DENIED)

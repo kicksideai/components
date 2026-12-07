@@ -98,14 +98,10 @@ local function plugin_view(h: fixture.Handle, id: string, method: string): Map
     error("plugin is missing: " .. id)
 end
 
-local function covered(h: fixture.Handle, plugin: string, kind: string, seq: integer?, deadline: time.Time?): Map
-    local result, err = h.call("contract_request", {
-        contract = "kickside.core:threads", method = "catch_up_projection",
-        value = { thread_id = h.id, kind = kind, projection_key = "kickside.work.plugin:" .. plugin,
-            target_seq = seq, max_ticks = 40,
-            deadline = deadline and deadline:format("2006-01-02T15:04:05.000000000Z") },
-    })
-    assert(result and result.done, steps.detail(err))
+local function covered(h: fixture.Handle, plugin: string, kind: string, deadline: time.Time?, token: string?): Map
+    local result, err = steps.await_projection(h, kind, "kickside.work.plugin:" .. plugin,
+        deadline or time.now():add(60 * time.SECOND), token)
+    assert(result and result.covered, steps.detail(err))
     return result :: Map
 end
 
@@ -122,7 +118,7 @@ local function ready(h: fixture.Handle, parked: boolean): Map
             test.not_nil(err)
         end
     else
-        covered(h, PLUGIN, kind, nil, deadline)
+        covered(h, PLUGIN, kind, deadline)
     end
     local state = view(h).projections[kind]
     test.eq(state.parked, parked)
@@ -290,8 +286,7 @@ local function define()
             local reply = admin.http("POST", path, { plugin = PLUGIN })
             test.eq(reply.status, 200, reply.raw)
             test.eq(reply.body.data.attachment_id, view(h).attachment_id)
-            local seq = reply.body.data.seq :: integer
-            covered(h, PLUGIN, "app:item_fold", seq)
+            covered(h, PLUGIN, "app:item_fold", nil, assert(reply.body.data.token))
             local after, body = projection(h, "app:item_fold")
             test.eq(after, id)
             test.eq(body.worker_config.config.marker, "saved")
@@ -361,7 +356,7 @@ local function define()
             local deadline = time.now():utc():add(60 * time.SECOND)
             steps.plugins_settled(h)
             test.eq(plugin_view(h, plugin, "get_schema").lifecycle.state, "ready")
-            covered(h, plugin, kind, applied.seq, deadline)
+            covered(h, plugin, kind, deadline, assert(applied.token))
             local id, body = projection(h, kind)
             local patches = body.patches or {}
             test.eq(#patches, 2)
@@ -384,7 +379,7 @@ local function define()
             updated_projection(h, "app:item_fold", 1, function() activate(h, true, { marker = "lifecycle-proof" }) end)
             local state = view(h)
             test.eq(rows(h)[1].marker, "lifecycle-proof")
-            test.eq(covered(h, PLUGIN, "app:item_fold", state.projections["app:item_fold"].last_seq).ticks, 0)
+            test.is_true(covered(h, PLUGIN, "app:item_fold").covered)
 
             settle_lifecycle(h, function() steps.call(h, "configure_plugin", { plugin = PLUGIN }) end)
             test.eq(view(h).lifecycle.state, "ready")
@@ -488,7 +483,7 @@ local function define()
             local item = steps.create(h, "task", { title = "before convergence" })
             ready(h, false)
             local configured = assert(h.call("configure_plugin", { plugin = PLUGIN, config = {} }))
-            covered(h, PLUGIN, "app:item_fold", configured.seq)
+            covered(h, PLUGIN, "app:item_fold", nil, assert(configured.token))
             local before = ready(h, false)
             local _, body = projection(h, "app:item_fold")
             test.is_true(body.worker_config.start_seq < configured.seq)
@@ -513,19 +508,17 @@ local function define()
             steps.create(h, "task", { title = "before subscription" })
             assert(h.call("apply_schema", { declaration = { plugins = { { use = plugin } } } }))
             local item = steps.create(h, "task", { title = "selected" })
-            local seq = assert(steps.get(h, item)).item.updated_seq
             local deadline = time.now():utc():add(60 * time.SECOND)
             steps.plugins_settled(h)
             test.eq(plugin_view(h, plugin, "get_schema").lifecycle.state, "ready")
-            covered(h, plugin, kind, seq, deadline)
+            covered(h, plugin, kind, deadline)
             local _, body = projection(h, kind)
             test.eq(body.meta.worker_input_mode, "prefetch_events")
             test.eq(body.observed_mode, "prefetch_events")
             test.eq(#body.delivered, 1)
             test.eq(body.delivered[1], "kickside.work.events:item.created")
             steps.one(h, { op = "set", item = item, values = { title = "unselected" } })
-            local later = assert(steps.get(h, item)).item.updated_seq
-            covered(h, plugin, kind, later)
+            covered(h, plugin, kind)
             local _, after = projection(h, kind)
             test.eq(#after.delivered, 1)
             test.eq(after.delivered[1], body.delivered[1])
@@ -718,7 +711,7 @@ local function define()
             local applied = assert(h.call("apply_schema", { declaration = { fields = { { code = "note", form = "text" } } } }))
             local configured = assert(h.call("configure_plugin", { plugin = PLUGIN, config = {} }))
             test.is_true(configured.seq > applied.seq)
-            covered(h, PLUGIN, "app:item_fold", configured.seq)
+            covered(h, PLUGIN, "app:item_fold", nil, assert(configured.token))
             local after = view(h).projections["app:item_fold"]
             test.is_true(after.last_seq >= before.last_seq)
             test.eq(view(h).projections["app:item_fold"].last_seq, after.last_seq)
@@ -767,7 +760,7 @@ local function define()
             local visible = assert(holder.call("get", { item = { id = item } }, h.id))
             test.eq(visible.item.values.estimate, 50)
             steps.one(h, { op = "comment", item = public, body = "Advance the state feed" })
-            covered(h, PLUGIN, "app:item_fold", visible.as_of)
+            covered(h, PLUGIN, "app:item_fold")
 
             local request = { scopes = scopes, min_seq = visible.as_of }
             local matches = assert(holder.call("query", request, h.id)).items
@@ -785,7 +778,7 @@ local function define()
             local item = steps.create(h, "task", { title = "Verified scope item" })
             local later = steps.create(h, "task", { title = "Later scope item" })
             ready(h, false)
-            covered(h, PLUGIN, "app:item_fold", assert(steps.get(h, later)).as_of)
+            covered(h, PLUGIN, "app:item_fold")
             local scopes = { { id = "app:fold_scope", where = { marker = { eq = "verification_budget" } } } }
             local second_match = item > later and item or later
             local page = assert(h.call("query", {
@@ -836,7 +829,7 @@ local function define()
             end
             assert(h.call("configure_plugin", { plugin = PLUGIN, config = {} }))
             ready(h, false)
-            covered(h, PLUGIN, "app:item_fold", seq)
+            covered(h, PLUGIN, "app:item_fold", nil, assert(edit.token))
             local page = assert(member.call("query", { scopes = { scope }, token = edit.token }, h.id))
             test.eq(#page.items, 1)
             test.eq(page.items[1].id, item)
@@ -1104,7 +1097,7 @@ local function define_query_fence()
             local item = steps.create(h, "task", { title = "Projection fence" })
             local seq = assert(steps.get(h, item)).as_of
             ready(h, false)
-            covered(h, PLUGIN, "app:item_fold", seq)
+            covered(h, PLUGIN, "app:item_fold")
             local address = { thread_id = h.id, kind = "app:item_fold", projection_key = "kickside.work.plugin:" .. PLUGIN }
             local original = assert(member.call("contract_request", {
                 contract = "kickside.core:threads", method = "observe_projection", value = address,

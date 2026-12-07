@@ -478,7 +478,6 @@ entries:
     consts: kickside.work.domain:consts
     failure: kickside.work.domain:failure
     read_threads: kickside.work.read:threads
-    codec: kickside.work.persist:codec
     types: kickside.work:types
 - name: prefix_registry
   kind: library.lua

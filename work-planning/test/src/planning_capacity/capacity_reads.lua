@@ -23,7 +23,7 @@ local function define()
             local h = board(scoped.admin())
             steps.create(h, "sprint", { planning_name = "Sprint" })
             caught_up(h)
-            test.eq(caught_up(h), 0)
+            test.is_true(caught_up(h))
         end)
 
         test.it("reads committed Planning attachment state before waiting for a public notice", function()
