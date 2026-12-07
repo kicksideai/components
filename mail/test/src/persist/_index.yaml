@@ -29,3 +29,16 @@ entries:
       fixtures: app.mail_library_harness:fixtures
       api_fixtures: app.mail_api:fixtures
       delivery_wait: app.mail_harness:delivery_wait
+  - name: delivery_authority_upgrade_test
+    kind: function.lua
+    meta: {type: test, suite: mail_persist}
+    source: file://delivery_authority_upgrade_test.lua
+    method: run
+    modules: [funcs, json, time, uuid]
+    imports:
+      test: wippy.test:test
+      jobs: kickside.core.jobs:jobs
+      database: kickside.mail.persist:db
+      library: app.mail_library_harness:fixtures
+      api: app.mail_api:fixtures
+      delivery_wait: app.mail_harness:delivery_wait
