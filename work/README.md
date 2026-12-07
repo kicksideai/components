@@ -207,7 +207,10 @@ The functional harness uses the installed settings defaults of 2000 ms for reads
 
 Operation retention uses each board visit's remaining cleanup budget to retire
 multiple expired operations and their Core Jobs slots. It continues from the
-operation cursor when the budget is exhausted.
+operation cursor when the budget is exhausted. At the audit cutoff, Work reads
+the native job status for unresolved operations. A terminal or missing job
+settles an operation without a recorded outcome. Pending or running jobs and
+moves with live item reservations retain their operation and phase receipts.
 
 ### Harness retention coverage
 

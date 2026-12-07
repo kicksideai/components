@@ -55,10 +55,19 @@ entries:
     fixture: app:fixture
     operation_steps: app:operation_steps
     items: kickside.work.persist:item_repo
+    jobs: kickside.core.jobs:jobs
     operations: kickside.work.persist:operation_repo
     receipts: kickside.work.persist:receipt_repo
     retention: kickside.work.persist:retention_repo
     steps: app:steps
+- name: retention_backlog_worker
+  kind: function.lua
+  method: run
+  source: |
+    local function run(): (nil, error)
+        return nil, errors.new({ kind = errors.INVALID, retryable = false, message = "Retention fixture fails" })
+    end
+    return { run = run }
 - name: retention_at
   kind: function.lua
   source: file://retention_at.lua
