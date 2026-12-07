@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.67](https://github.com/kicksideai/components/compare/work-v0.1.66...work-v0.1.67) (2026-12-07)
+
+
+### Bug Fixes
+
+* preserve durable component jobs across credential changes ([#582](https://github.com/kicksideai/components/issues/582)) ([816a432](https://github.com/kicksideai/components/commit/816a4328988b96856522e67bb345f0f5f419c18f))
+
 ## [0.1.66](https://github.com/kicksideai/components/compare/work-v0.1.65...work-v0.1.66) (2026-12-07)
 
 

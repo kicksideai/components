@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.6](https://github.com/kicksideai/components/compare/mail-admin-v0.1.5...mail-admin-v0.1.6) (2026-12-07)
+
+
+### Bug Fixes
+
+* honor Mail and Catalogs administration permissions ([#581](https://github.com/kicksideai/components/issues/581)) ([91661cd](https://github.com/kicksideai/components/commit/91661cdd5afef777c1c4ed889ae43b2208ed0ce9))
+
 ## [0.1.5](https://github.com/kicksideai/components/compare/mail-admin-v0.1.4...mail-admin-v0.1.5) (2026-12-06)
 
 

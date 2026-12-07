@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.3](https://github.com/kicksideai/components/compare/pim-admin-v0.2.2...pim-admin-v0.2.3) (2026-12-07)
+
+
+### Bug Fixes
+
+* honor Mail and Catalogs administration permissions ([#581](https://github.com/kicksideai/components/issues/581)) ([91661cd](https://github.com/kicksideai/components/commit/91661cdd5afef777c1c4ed889ae43b2208ed0ce9))
+
 ## [0.2.2](https://github.com/kicksideai/components/compare/pim-admin-v0.2.1...pim-admin-v0.2.2) (2026-12-06)
 
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.4](https://github.com/kicksideai/components/compare/pim-v0.2.3...pim-v0.2.4) (2026-12-07)
+
+
+### Bug Fixes
+
+* honor Mail and Catalogs administration permissions ([#581](https://github.com/kicksideai/components/issues/581)) ([91661cd](https://github.com/kicksideai/components/commit/91661cdd5afef777c1c4ed889ae43b2208ed0ce9))
+* preserve durable component jobs across credential changes ([#582](https://github.com/kicksideai/components/issues/582)) ([816a432](https://github.com/kicksideai/components/commit/816a4328988b96856522e67bb345f0f5f419c18f))
+
 ## [0.2.3](https://github.com/kicksideai/components/compare/pim-v0.2.2...pim-v0.2.3) (2026-12-07)
 
 
