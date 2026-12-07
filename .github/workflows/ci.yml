@@ -665,6 +665,7 @@ jobs:
       if: ${{ matrix.module == 'mail' && matrix.engine == 'sqlite' }}
       run: |
         python3 -B scripts/test_check_structure.py
+        python3 -B scripts/check_released_migrations.py mail
         make structure-mail-platform
     - name: Check released PIM and Work migrations
       if: ${{ matrix.module == 'pim' && matrix.engine == 'sqlite' }}

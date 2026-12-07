@@ -2,7 +2,7 @@
 import { checkDependencies, checkEndpoints, parseYamlDocuments, run } from '../../scripts/module-rules.mjs'
 import { spawnSync } from 'node:child_process'
 import { access, readFile, readdir, stat } from 'node:fs/promises'
-import { basename, dirname, extname, relative, resolve, sep } from 'node:path'
+import { dirname, extname, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -20,7 +20,7 @@ async function exists(path) {
 
 async function checkStructure() {
   const checker = resolve(root, '../scripts/check_structure.py')
-  const args = ['-B', checker, root, '--greenfield', basename(root)]
+  const args = ['-B', checker, root]
   const providers = resolve(root, '../../providers')
   const peers = ['../mail-admin']
   if (await exists(providers)) {
