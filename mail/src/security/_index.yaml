@@ -155,6 +155,7 @@ entries:
       effect: allow
   - name: jobs_consumer
     kind: security.scope
+    meta: {service_only: true}
   - name: jobs_consumer_composition
     kind: registry.entry
     meta: {type: kickside.security.group_composition}
@@ -170,6 +171,7 @@ entries:
       effect: allow
   - name: core_consumer
     kind: security.scope
+    meta: {service_only: true}
   - name: core_consumer_composition
     kind: registry.entry
     meta: {type: kickside.security.group_composition}
@@ -317,6 +319,7 @@ entries:
         - {field: meta.impl_id, operator: eq, value: "kickside.mail.binding:library"}
   - name: asset_service
     kind: security.scope
+    meta: {service_only: true}
   - name: asset_service_composition
     kind: registry.entry
     meta: {type: kickside.security.group_composition}
@@ -488,6 +491,7 @@ entries:
       effect: allow
   - name: local_publisher
     kind: security.scope
+    meta: {service_only: true}
   - name: live_marker_read
     kind: security.policy
     meta: {private: true}

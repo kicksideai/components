@@ -13,6 +13,8 @@ If the app installs its own default implementation of `kickside.contract:realtim
 
 Assign **Send mail** to groups that may send messages. **Edit mail library** grants access to list, inspect, preview, and edit library resources. Assign **Administer mail delivery** to administrators who manage the Mail settings through the platform Settings surface. The installed driver has a separate administration capability. Mailer contract callers can read their own delivery log. The Activity HTTP endpoints require delivery administration. Assign **Read all mail delivery logs** to groups that need to read messages from all senders.
 
+Mail's asset, job, Core and publishing scopes are reserved for service identities.
+
 ## Settings
 
 With Mail Admin installed, open **Settings → Integrations → Mail** to choose an admitted delivery service and set the From address. Without Mail Admin, the generated **Mail** section edits the sender and retention settings; the driver setting is hidden from the generic form and is written through the Settings contract. The display name and default Reply-To address are optional. A message can supply its own Reply-To address. The installation’s configured From applies to every message.

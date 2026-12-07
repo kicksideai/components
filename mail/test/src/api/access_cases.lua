@@ -51,6 +51,28 @@ local function register(support)
 
     end)
 
+    test.it("excludes Mail service scopes from both human role catalogs", function()
+        local admin = {token = support.users_admin_token()}
+        local service_ids = {
+            ["kickside.mail.security:asset_service"] = true,
+            ["kickside.mail.security:jobs_consumer"] = true,
+            ["kickside.mail.security:core_consumer"] = true,
+            ["kickside.mail.security:local_publisher"] = true,
+        }
+        for _, path in ipairs({"/users/assignable-scopes", "/security/scopes?view=permissions"}) do
+            local status, result, raw = request(admin, "GET", path, nil, nil, "/api")
+            test.eq(200, status, raw)
+            test.is_true(result.success)
+            test.is_true(#result.scopes > 0, path)
+            for _, scope in ipairs(result.scopes) do
+                test.is_nil(service_ids[scope.id], path .. " offers " .. scope.id)
+            end
+        end
+        for id in pairs(service_ids) do
+            test.is_true(assert(registry.get(id)).meta.service_only, id)
+        end
+    end)
+
     test.it("opens the library contract from a foreign caller with the editor capability", function()
         local editor = session("editor")
         local executor = assert(funcs.new():with_actor(editor.actor):with_scope(editor.scope))

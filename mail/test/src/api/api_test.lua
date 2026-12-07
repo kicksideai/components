@@ -145,6 +145,7 @@ return {run = test.run_cases(function()
             revision_write = revision_write,
             failed = failed,
             settings = settings,
+            users_admin_token = fixtures.users_admin_token,
         }
         access_cases.register(cases)
         library_cases.register(cases)
