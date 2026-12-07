@@ -9,7 +9,7 @@ PLATFORM_SOURCE ?= ../kickside
 .PHONY: list build lint test publish structure-mail-platform
 
 structure-mail-platform:
-	python3 -B scripts/check_structure.py mail --greenfield mail --peer mail-admin --platform "$(PLATFORM_SOURCE)/core" --platform "$(PLATFORM_SOURCE)/platform"
+	python3 -B scripts/check_structure.py mail --peer mail-admin --platform "$(PLATFORM_SOURCE)/core" --platform "$(PLATFORM_SOURCE)/platform"
 	python3 -B scripts/check_structure.py mail-admin --peer mail --platform "$(PLATFORM_SOURCE)/core" --platform "$(PLATFORM_SOURCE)/platform"
 
 list:

@@ -68,18 +68,21 @@ end
 
 return {run = test.run_cases(function()
     test.describe("Mail schema", function()
-        test.it("installs one Mail schema migration for the configured database", function()
+        test.it("targets the configured database for schema and delivery upgrades", function()
             local migrations = {}
             for _, entry in ipairs(assert(registry.find({[".meta.type"] = "migration"}))) do
                 if entry.id:match("^kickside%.mail%.migrations:") then
                     migrations[#migrations + 1] = entry
                 end
             end
-            test.eq(#migrations, 1)
+            table.sort(migrations,function(a,b) return a.id < b.id end)
+            test.eq(#migrations, 2)
             test.eq(migrations[1].id, "kickside.mail.migrations:01_mail")
             local config = assert(registry.get("kickside.mail:db_config"))
             test.eq(config.meta.db_id, "app:db")
+            test.eq(migrations[2].id, "kickside.mail.migrations:02_delivery_authority")
             test.eq(migrations[1].meta.target_db, config.meta.db_id)
+            test.eq(migrations[2].meta.target_db, config.meta.db_id)
         end)
 
         test.it("creates the prefixed Mail tables, indexes and constraints in the bound database", function()

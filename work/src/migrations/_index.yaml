@@ -39,3 +39,12 @@ entries:
   imports:
     migration: wippy.migration:migration
   method: migrate
+
+- name: 04_operation_authority
+  kind: function.lua
+  meta: {type: migration, timestamp: "2026-12-07T14:00:04Z"}
+  source: file://04_operation_authority.lua
+  method: migrate
+  imports:
+    migration: wippy.migration:migration
+    legacy_workload: kickside.execution:legacy_workload

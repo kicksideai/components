@@ -68,7 +68,7 @@ entries:
 - name: dep.kickside.execution
   kind: ns.dependency
   component: kickside/execution
-  version: '*'
+  version: ">=0.2.11"
 - name: dep.wippy.dataflow
   kind: ns.dependency
   component: wippy/dataflow
@@ -102,6 +102,8 @@ entries:
   - entry: kickside.docscout.migrations:04_evaluation_runs
     path: .meta.target_db
   - entry: kickside.docscout.migrations:05_chunk_offsets
+    path: .meta.target_db
+  - entry: kickside.docscout.migrations:06_evaluation_authority
     path: .meta.target_db
   - entry: kickside.docscout.security:system_db_access
     path: .policy.resources

@@ -39,7 +39,7 @@ entries:
     component: kickside/contract
 
   - name: dep.kickside.execution
-    version: "*"
+    version: ">=0.2.12"
     kind: ns.dependency
     meta:
       comment: Resolves the catalog execution identity the rebuild job runs under.
@@ -81,6 +81,10 @@ entries:
       - entry: kickside.pim.migrations:01_catalog
         path: .meta.target_db
       - entry: kickside.pim.migrations:02_import_expiry
+        path: .meta.target_db
+      - entry: kickside.pim.migrations:03_merge_authority
+        path: .meta.target_db
+      - entry: kickside.pim.migrations:04_release_authority
         path: .meta.target_db
       - entry: kickside.pim.persist:config
         path: .meta.db_id

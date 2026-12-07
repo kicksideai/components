@@ -149,6 +149,33 @@ local function define()
             test.eq(#stale_after_page(h, "RDG"), 3)
         end)
 
+        test.it("publishes a model from a pre-upgrade event after its setup key is gone", function()
+            local h = fixture.catalog()
+            fixture.boot(h)
+            local model = assert(h.call("get", {product = {sku = "RDG-moss"}})).product
+            local key = uuid.v7()
+            local db = assert(database.open())
+            assert(db:execute([[CREATE TABLE IF NOT EXISTS kickside_mcp_credentials
+                (credential_id TEXT PRIMARY KEY,actor_id TEXT NOT NULL,whitelist_json TEXT NOT NULL)]]))
+            db:release()
+            faults.arm(h.id, "pause_projection_on_release", nil, {setup_key = key})
+            local queued, err = h.call("release", {items = {{product = {id = model.product_id},
+                expect_version = model.version, channels = {"web"}}}})
+            test.is_nil(queued)
+            test.not_nil(err)
+            local events = fixture.events(h)
+            local request = events[#events]
+            test.eq(request.body.identity.credential_id, key)
+            local result = assert(funcs.call("kickside.pim.migrations:04_release_authority",
+                {database_id = "app:db", id = uuid.v7()}))
+            test.eq(result.status, "complete", tostring(result.error))
+            assert(h.call("resume_plugin_projection", {kind = "kickside.pim:catalog_model"}))
+            test.is_true(assert(h.call("settle", {})).done)
+            local stored = assert(h.call("get_model_release", {request_id = request.body.request_id}))
+            test.eq(job_wait.settled(stored.job_id, 20).status, "done")
+            test.eq(#assert(h.call("list_publications", {channel = "web", limit = 200})).items, 3)
+        end)
+
         test.it("refuses the queued model release when its requester loses WRITE", function()
             local h = fixture.catalog()
             fixture.boot(h)
