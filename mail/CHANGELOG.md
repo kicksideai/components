@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.7](https://github.com/kicksideai/components/compare/mail-v0.1.6...mail-v0.1.7) (2026-12-07)
+
+
+### Bug Fixes
+
+* **mail:** acknowledge fresh writes with Core tokens ([#578](https://github.com/kicksideai/components/issues/578)) ([7e0d349](https://github.com/kicksideai/components/commit/7e0d34996b586778ca5ee4d35b28966baa45e5cc))
+
 ## [0.1.6](https://github.com/kicksideai/components/compare/mail-v0.1.5...mail-v0.1.6) (2026-12-07)
 
 
