@@ -117,11 +117,7 @@ local function ready(h: fixture.Handle, parked: boolean): Map
     if parked then
         local current = view(h).projections[kind]
         if not current.parked then
-            local result, err = h.call("contract_request", {
-                contract = "kickside.core:threads", method = "catch_up_projection",
-                value = { thread_id = h.id, kind = kind, projection_key = "kickside.work.plugin:" .. PLUGIN, max_ticks = 40,
-                    deadline = deadline:format("2006-01-02T15:04:05.000000000Z") },
-            })
+            local result, err = steps.await_projection(h, kind, "kickside.work.plugin:" .. PLUGIN, deadline)
             test.is_nil(result)
             test.not_nil(err)
         end
@@ -176,9 +172,9 @@ local function define()
                 local _, body = projection(h, kind)
                 return body.worker_config.revision == revision
             end)
-            local caught = steps.call(h, "contract_request", { contract = "kickside.core:threads", method = "catch_up_projection",
-                value = { thread_id = h.id, kind = kind, projection_key = "kickside.work.plugin:" .. PLUGIN } })
-            test.is_true(caught.done)
+            local result, err = steps.await_projection(h, kind, "kickside.work.plugin:" .. PLUGIN,
+                time.now():add(30 * time.SECOND))
+            test.is_true(assert(result, steps.detail(err)).covered)
             local state = view(h).projections[kind]
             test.is_false(state.bootstrapping)
             test.is_true(state.last_seq > 0)

@@ -36,6 +36,29 @@ function M.call(h: fixture.Handle, method: string, input: unknown): Map
     return out :: Map
 end
 
+function M.await_projection(h: fixture.Handle, kind: string, projection_key: string, deadline: time.Time,
+    token: string?): (Map?, error?)
+    if not token then
+        local observed, err = h.call("contract_request", {
+            contract = "kickside.core:threads", method = "observe_projection",
+            value = { thread_id = h.id, kind = kind, projection_key = projection_key, through = "head" },
+        })
+        if err or not observed then return nil, err end
+        token = (observed :: Map).token :: string
+    end
+    local request = { thread_id = h.id, kind = kind, projection_key = projection_key, token = token,
+        deadline = deadline:format(time.RFC3339NANO) }
+    repeat
+        local result, err = h.call("contract_request", {
+            contract = "kickside.core:threads", method = "await_projection", value = request,
+        })
+        if err or not result then return nil, err end
+        if (result :: Map).covered then return result :: Map, nil end
+        -- Core caps each await at 30 seconds. Keep waiting on the sampled position.
+    until not time.now():before(deadline)
+    return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "projection is still pending" })
+end
+
 function M.purge(h: fixture.Handle, id: string)
     local now = time.now():add(15 * 24 * time.HOUR)
     local seq = 0

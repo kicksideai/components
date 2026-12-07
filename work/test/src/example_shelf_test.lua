@@ -7,6 +7,7 @@ local registry = require("registry")
 local contract = require("contract")
 local http_client = require("http_client")
 local gateway = require("gateway")
+local time = require("time")
 
 type Map = steps.Map
 local PLUGIN = "example.shelf:plugin"
@@ -25,17 +26,14 @@ local function enable(board: fixture.Handle)
     } })
 end
 
-local function catch_up(board: fixture.Handle): Map
+local function covered_context(board: fixture.Handle): Map
     steps.plugins_settled(board)
     local context = steps.call(board, "plugin_context", { plugin = PLUGIN })
     test.eq(context.lifecycle.state, "ready")
     test.not_nil(context.projections[PROJECTION])
-    local caught = steps.call(board, "contract_request", {
-        contract = "kickside.core:threads", method = "catch_up_projection",
-        value = { thread_id = board.id, kind = PROJECTION, projection_key = "kickside.work.plugin:" .. PLUGIN,
-            target_seq = context.as_of, max_ticks = 40 },
-    })
-    test.is_true(caught.done)
+    local result, err = steps.await_projection(board, PROJECTION, "kickside.work.plugin:" .. PLUGIN,
+        time.now():add(60 * time.SECOND))
+    test.is_true(assert(result, steps.detail(err)).covered)
     return context
 end
 
@@ -68,16 +66,16 @@ local function define()
             test.eq(steps.one(board, { op = "set", item = shelved, values = { shelf_label = "North" } }).status, "applied")
             test.eq(steps.one(board, { op = "transition", item = shelved, transition = "shelve" }).status, "applied")
 
-            local context = catch_up(board)
+            local context = covered_context(board)
             local query = { scopes = { { id = SCOPE } }, min_seq = context.as_of }
             local selection = steps.call(board, "query", query)
             test.eq(#selection.items, 1)
             test.eq(selection.items[1].id, shelved)
             test.eq(steps.one(board, { op = "delete", item = shelved }).status, "applied")
-            catch_up(board)
+            covered_context(board)
             test.eq(#steps.call(board, "query", query).items, 0)
             test.eq(steps.one(board, { op = "restore", item = shelved }).status, "applied")
-            catch_up(board)
+            covered_context(board)
             test.eq(steps.call(board, "query", query).items[1].id, shelved)
             test.eq(assert(steps.get(board, ordinary)).item.state, "open")
 
@@ -108,7 +106,7 @@ local function define()
             local board = scoped.board(owner)
             enable(board)
             assert(board.call("grant", { subject_id = reader.id, mask = 1 }))
-            local context = catch_up(board)
+            local context = covered_context(board)
             test.not_nil(context.attachment_id)
             local item = steps.create(board, "task", { title = "Spare cables", shelf_label = "North" })
             local other_board = scoped.board(owner)

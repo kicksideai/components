@@ -189,16 +189,13 @@ local function define()
                 local result, err = h.call("query", { where = operand({ mode = mode }) })
                 test.is_nil(result); test.not_nil(err)
             end
-            local core = steps.create(h, "task", { title = "Core still writes" })
-            local seq = call(h, "get", { item = { id = core } }).as_of :: integer
+            local core = assert(steps.apply(h, { { op = "create", type = "task", values = { title = "Core still writes" } } }))
+            assert(core.outcomes[1].status == "applied", json.encode(core.outcomes[1]))
             steps.plugins_settled(h)
             test.eq(call(h, "plugin_context", { plugin = "app:folding_plugin" }).lifecycle.state, "ready")
-            local caught = call(h, "contract_request", {
-                contract = "kickside.core:threads", method = "catch_up_projection",
-                value = { thread_id = h.id, kind = "app:item_fold", projection_key = "kickside.work.plugin:app:folding_plugin",
-                    target_seq = seq, max_ticks = 40 },
-            })
-            test.is_true(caught.done)
+            local result, err = steps.await_projection(h, "app:item_fold", "kickside.work.plugin:app:folding_plugin",
+                time.now():add(60 * time.SECOND), assert(core.token))
+            test.is_true(assert(result, steps.detail(err)).covered)
             test.eq(#call(h, "query", {}).items, 3)
         end)
 
@@ -458,13 +455,9 @@ local function define()
             local old = body(h, REGISTER)
             local crash = assert(steps.apply(h, { { op = "set", item = item, values = { risk = 6, title = "Crash after write" } } }))
             test.eq(crash.outcomes[1].status, "applied")
-            local seq = call(h, "get", { item = { id = item } }).as_of :: integer
             local deadline = time.now():utc():add(60 * time.SECOND)
-            local caught, catch_err = h.call("contract_request", {
-                contract = "kickside.core:threads", method = "catch_up_projection",
-                value = { thread_id = h.id, kind = REGISTER, projection_key = "kickside.work.plugin:" .. PLUGIN,
-                    target_seq = seq, max_ticks = 40, deadline = deadline:format("2006-01-02T15:04:05.000000000Z") },
-            })
+            local caught, catch_err = steps.await_projection(h, REGISTER, "kickside.work.plugin:" .. PLUGIN,
+                deadline, assert(crash.token))
             test.is_nil(caught)
             test.not_nil(catch_err)
             test.is_true(active(h).projections[REGISTER].parked)

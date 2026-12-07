@@ -12,8 +12,8 @@ local SIGNALS = {
 
 type Event = { type: string, external: { external_source: string, external_id: string } }
 
-type Request = { attachment: string, method: string, subject: string?, version: integer?, target: integer?,
-    external_id: string?, token: string?, events: { Event }? }
+type Request = { attachment: string, method: string, subject: string?, version: integer?, deadline: string?,
+    external_id: string?, token: string?, min_seq: integer?, events: { Event }? }
 
 local function run(input: Request): (unknown, error?)
     local definition, err = contract.get("kickside.core:threads")
@@ -49,16 +49,38 @@ local function run(input: Request): (unknown, error?)
         end
         return threads:append_events({ thread_id = attachment, events = input.events,
             expect = input.subject and { subject = input.subject, version = input.version } or nil })
-    elseif input.method == "catch_up" then
-        local deadline = time.now():add(5 * time.SECOND):format(time.RFC3339)
-        if input.token then
-            local result, err = threads:await_projection({ thread_id = attachment, kind = KIND, deadline = deadline, token = input.token })
-            if err then return nil, err :: error end
-            if result and result.covered then return true, nil end
-        else
-            local result, err = threads:catch_up_projection({ thread_id = attachment, kind = KIND, deadline = deadline, target_seq = input.target })
-            if err then return nil, err :: error end
-            if result and result.done then return true, nil end
+    elseif input.method == "await_coverage" then
+        local deadline = input.deadline or time.now():add(5 * time.SECOND):format(time.RFC3339)
+        local address = { thread_id = attachment, kind = KIND }
+        local token = input.token
+        if not token then
+            -- Commands require an active ledger even when its head is already covered.
+            local position, cursor_err = threads:get_projection_cursor(address)
+            if cursor_err or not position then return nil, cursor_err end
+            if position.cursor.status ~= "active" then
+                return nil, errors.new({ kind = errors.CONFLICT, message = "projection cursor is not active" })
+            end
+            local observed, observe_err = threads:observe_projection({ thread_id = attachment, kind = KIND, through = "head" })
+            if observe_err or not observed then return nil, observe_err end
+            token = observed.token
+        end
+        local result, err = threads:await_projection({ thread_id = attachment, kind = KIND, deadline = deadline, token = token })
+        if err then return nil, err :: error end
+        if result and result.covered then return token, nil end
+        if input.min_seq then
+            -- The verified replay can be covered while newer worklogs are still pending.
+            local position, cursor_err = threads:get_projection_cursor(address)
+            if cursor_err or not position then return nil, cursor_err end
+            if position.cursor.last_seq >= input.min_seq then
+                local verified, verify_err = threads:await_projection({ thread_id = attachment, token = token,
+                    deadline = time.now():format(time.RFC3339NANO) })
+                return verified and token or nil, verify_err
+            end
+        end
+        if not input.token then
+            local target = input.min_seq and "the target sequence" or "the thread head"
+            return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = true,
+                message = "projection catch-up reached the caller's deadline before the cursor reached " .. target })
         end
         return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "Time's worklog projection is pending",
             details = { code = "time_projection_pending" } })
