@@ -19,10 +19,11 @@ function M.get(ex: db.Executor, board: string, actor: string, key: string): (Sto
 end
 
 function M.claim(ex: db.Executor, board: string, actor: string, key: string, request: string, now: integer): (boolean?, error?)
-    local result, err = ex:execute([[INSERT INTO kickside_work_templates_request (board_id, actor_id, key, request, claimed_at)
-        VALUES ($1,$2,$3,$4,$5) ON CONFLICT (board_id, actor_id, key) DO UPDATE SET claimed_at = excluded.claimed_at
+    local result, err = ex:execute([[INSERT INTO kickside_work_templates_request (board_id, actor_id, key, request, claimed_at, expires_at)
+        VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (board_id, actor_id, key) DO UPDATE SET
+        claimed_at = excluded.claimed_at, expires_at = excluded.expires_at
         WHERE kickside_work_templates_request.seq IS NULL AND kickside_work_templates_request.claimed_at IS NULL
-        AND kickside_work_templates_request.request = excluded.request]], { board, actor, key, request, now })
+        AND kickside_work_templates_request.request = excluded.request]], { board, actor, key, request, now, now + CLAIM_LEASE_MS })
     return result and result.rows_affected == 1, err
 end
 
@@ -75,17 +76,17 @@ end
 
 function M.retire_claims(ex: db.Executor, now: integer, limit: integer): (integer?, error?)
     local result, err = ex:execute([[DELETE FROM kickside_work_templates_request
-        WHERE seq IS NULL AND claimed_at <= $1 AND (board_id, actor_id, key) IN (
+        WHERE seq IS NULL AND expires_at <= $1 AND (board_id, actor_id, key) IN (
             SELECT board_id, actor_id, key FROM kickside_work_templates_request
-            WHERE seq IS NULL AND claimed_at <= $1 ORDER BY claimed_at, board_id, actor_id, key LIMIT $2)]],
-        { now - CLAIM_LEASE_MS, limit })
+            WHERE seq IS NULL AND expires_at <= $1 ORDER BY expires_at, board_id, actor_id, key LIMIT $2)]],
+        { now, limit })
     return result and result.rows_affected, err
 end
 
 function M.next_claim_deadline(ex: db.Executor): (integer?, error?)
-    local rows, err = ex:query([[SELECT claimed_at FROM kickside_work_templates_request
-        WHERE seq IS NULL AND claimed_at IS NOT NULL ORDER BY claimed_at LIMIT 1]])
-    return rows and rows[1] and (rows[1].claimed_at :: integer) + CLAIM_LEASE_MS, err
+    local rows, err = ex:query([[SELECT expires_at FROM kickside_work_templates_request
+        WHERE seq IS NULL ORDER BY expires_at LIMIT 1]])
+    return rows and rows[1] and rows[1].expires_at :: integer?, err
 end
 
 return M

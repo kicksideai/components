@@ -620,6 +620,33 @@ return { run = test.run_cases(function()
             assert(db:release())
         end)
 
+        test.it("drains released requests in pages and preserves active claims and receipts", function()
+            local h = scoped.board(scoped.admin())
+            activate(h)
+            local preset = publish(h, "Retained request")
+            local applied = assert(instantiate(h, preset, "committed"))
+            local db = assert(sql.get("app:db"))
+            local tx = assert(db:begin())
+            local actor = h.actor:id()
+            local now = time.now():unix_nano() // 1000000
+            local expired = now - 120000
+            for i = 1, 251 do
+                local key = "released-" .. i
+                test.is_true(assert(requests.claim(tx, h.id, actor, key, "{}", expired)))
+                test.is_true(assert(requests.release(tx, h.id, actor, key, expired)))
+            end
+            test.is_true(assert(requests.claim(tx, h.id, actor, "active", "{}", now)))
+            test.eq(assert(requests.retire_claims(tx, now, 250)), 250)
+            test.eq(assert(requests.retire_claims(tx, now, 250)), 1)
+            test.eq(assert(requests.retire_claims(tx, now, 250)), 0)
+            test.not_nil(assert(requests.get(tx, h.id, actor, "active")))
+            assert(tx:commit())
+            assert(db:release())
+            local replay = assert(instantiate(h, preset, "committed"))
+            test.is_true(replay.replayed)
+            test.eq(replay.seq, applied.seq)
+        end)
+
         test.it("expires archived versions, emits complete publication facts, and drops versions on plugin teardown", function()
             local h = scoped.board(scoped.admin())
             local attachment = activate(h)
