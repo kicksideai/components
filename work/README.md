@@ -148,6 +148,46 @@ Query-driven `bulk` freezes the matching item ids in one admitted snapshot and r
 
 Automated states may declare `run.flow_ref: { kind: flow, id, version }`; `run.stage` remains a label. The reference names one exact published version. Compilation rejects malformed references and unknown reference fields. Schema plan/apply, including pack preparation and frozen pack execution, require board ADMIN and Flow READ for both the schema caller and the board's stored execution principal. Workflows checks the published version and the Start schema against `board_id, item, state, visit, attempt` at launch. No input mapping is supported. Planning creates no launcher. Apply calls the selected Sync installer before appending a bound schema, with one deterministic board-child ID and constant configuration. Installer refusals leave the schema unapplied. The board service’s `delete` method verifies the owned launcher’s identity, parent and constant configuration, requests its removal, and returns typed retryable `stage_launcher_delete_pending` until that child disappears; it then requests board deletion. Core refuses direct board deletion while live children remain. Teardown is a lifecycle contract method without an agent tool or HTTP endpoint. Unbound declarations do not provision or reconfigure a launcher.
 
+### Drive an agent task from a Work stage
+
+Use Work 0.1.65 or newer, Workflows 0.2.29 or newer, and Autocode 0.1.30.
+The schema caller needs board ADMIN. Both the caller and the board's stored execution
+principal need Flow READ. Set up a usable Autocode account or profile for the task.
+
+1. Configure Workflow Start with required strings `board_id`, `item`, `state` and
+   required integers `visit`, `attempt`. Connect Start to Autocode's **Coding agent
+   task** Block. Set its prompt and workspace, then choose a profile or set the agent,
+   account, and image. Connect `then` (`succeeded`) to Finish with the task result.
+   Connect `else` and `failed` to Error.
+2. Publish the Workflow and copy its ID and published version. Use them in an
+   automated state in your board's process, then plan and apply the schema.
+   `on_pass` and `on_fail` name non-automatic transitions out of `coding`.
+
+   ```yaml
+   id: coding
+   category: started
+   kind: automated
+   run:
+     stage: coding
+     flow_ref: { kind: flow, id: YOUR_WORKFLOW_ID, version: 1 }
+     timeout: PT90S
+     on_pass: done
+     on_fail: blocked
+   ```
+
+   For retries, set `run.retry.max` to the total number of attempts and
+   `run.retry.backoff` to an ISO 8601 duration. Work takes `on_fail` after retries end.
+3. Move an item into `coding`. Work emits `stage.entered`, and the board's owned
+   launcher starts the pinned Workflow. Completion records `outcome` and any named
+   `outputs` on the attempt. Outputs above 64 KiB of canonical JSON fail the attempt
+   with `outputs.error` set to `stage_outputs_limit`. Read the attempt with
+   `WorkListStageRuns`. On success, `outputs.result` holds the task result.
+   The `flow_run` field identifies the Workflow run.
+
+Follow the [Workflow rebinding rules](#workflow-rebinding) before changing the reference.
+
+### Workflow rebinding
+
 Initial and retry `stage.entered` events for bound states freeze that reference and the complete Work envelope. Unbound stages emit stage events without a Flow reference. Pinned processes retain their recorded reference on retry; future items use the new binding. Rebinding requires stopping new entries, draining existing attempts and deliveries, pausing the launcher, saving bindings, then resuming entries. Historical entries are not backfilled. Idle bindings do not pin Flows against deletion. Workflows rechecks availability at launch.
 
 The owned launcher consumes new entries independently of board reports and timers. Its adapter resolves the attempt by the owned board, item, visit and attempt. The adapter waits for the Work projection to reach the committed head before acknowledging an unbound or obsolete entry. Delivery stays retryable while the projection is behind or its unfinished visit is retained in trash. Automation redelivers the same attempt after restore. A current attempt launches only if its projected entry has a frozen Flow binding. The adapter passes only `board_id,item,state,visit,attempt` to that Flow, and hashes `(board,item,visit,attempt)` as its downstream idempotency key across delivery generations. It validates the owned Automation identity in the execution frame and preserves that delivery’s Automation origin and reference. The stage entry fold stores the exact Flow version and state with the current attempt. A follow migration can update the item’s process generation while the entered envelope stays fixed. The Workflows sink resolves admission and replay. A definite sink refusal finishes the attempt as `failed` with `outputs.error = flow_launch_rejected`. Native provider failures retain their kind and retryability. An ambiguous acknowledgement leaves the attempt pending for Workflows recovery and completion.
