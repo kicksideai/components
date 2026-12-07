@@ -381,6 +381,7 @@ entries:
     source: file://merge_repo.lua
     modules: [sql]
     imports:
+      workload_identity: kickside.pim.persist:workload_identity
       failure: kickside.pim.domain:failure
       narrow: kickside.pim.domain:narrow
       values: kickside.pim.domain:values
@@ -416,6 +417,7 @@ entries:
     source: file://release_job_repo.lua
     modules: [sql]
     imports:
+      workload_identity: kickside.pim.persist:workload_identity
       narrow: kickside.pim.domain:narrow
       jobs: kickside.core.jobs:jobs
       clock: kickside.pim.persist:clock
@@ -449,3 +451,13 @@ entries:
     source: file://clock.lua
     modules: [time]
     imports: { types: kickside.pim:types }
+
+  - name: workload_identity
+    kind: library.lua
+    source: file://workload_identity.lua
+    imports:
+      db: kickside.pim.persist:db
+      legacy_workload: kickside.execution:legacy_workload
+      persist_types: kickside.pim.persist:types
+      types: kickside.pim:types
+      values: kickside.pim.domain:values

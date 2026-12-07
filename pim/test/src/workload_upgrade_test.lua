@@ -41,5 +41,30 @@ return {run = test.run_cases(function()
             test.eq(releases[1].job_id,job)
             test.eq(releases[1].after_product,"product-99")
         end)
+        test.it("restores historical event identities when release and merge intents first reach storage", function()
+            local catalog, owner, credential = uuid.v7(), uuid.v7(), uuid.v7()
+            local actor = {kind = "user", id = owner}
+            local prior = {version = 2, principal = actor, authorized_by = actor,
+                credential_id = credential, captured_at = "2024-05-01T00:00:00Z"}
+            local db = assert(sql.get("app:db"))
+            assert(db:execute([[CREATE TABLE IF NOT EXISTS kickside_mcp_credentials
+                (credential_id TEXT PRIMARY KEY,actor_id TEXT NOT NULL,whitelist_json TEXT NOT NULL)]]))
+            local tx = assert(db:begin())
+            local releases, merges = require("release_job_repo"), require("merge_repo")
+            assert(releases.insert(tx, catalog, {request_id = "late-release", product_id = "model",
+                version = 1, root = true, identity = prior}, uuid.v7()))
+            assert(merges.record(tx, {catalog_id = catalog, vocabulary = "color", from = "red",
+                into = "rouge", identity = prior, requested_by = owner, created_at = prior.captured_at}))
+            assert(tx:commit())
+            local release = assert(releases.get(db, catalog, "late-release"))
+            local merge = assert(merges.get(db, catalog, "color", "red"))
+            db:release()
+            for _, row in ipairs({release, merge}) do
+                test.eq(row.identity.principal.id, owner)
+                test.eq(row.identity.authorized_by.id, owner)
+                test.is_nil(row.identity.credential_id)
+            end
+            test.eq(prior.credential_id, credential)
+        end)
     end)
 end)}
