@@ -47,7 +47,7 @@ end
 
 -- The owner and leased job commit together.
 function M.create(board_id: string, kind: string, key: string, hashed: string, data: work_types.Row, parked: boolean?): (work_types.OperationRow?, error?)
-    local captured, ierr = identity.capture()
+    local captured, ierr = identity.capture_workload()
     if ierr then return nil, ierr :: error end
     local encoded, eerr = identity.to_row(captured)
     if eerr or not encoded then return nil, eerr :: error? end
