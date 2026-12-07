@@ -69,7 +69,7 @@ const ui = JSON.parse(read('ui/package.json'))
 assert.equal(ui.wippy.tagName, tab.component_tag)
 
 const harness = parse(read('test/.wippy.yaml'))
-assert.deepEqual(harness.workspace.replacements, { 'kickside/mail-admin': '..' })
+assert.deepEqual(harness.workspace.replacements, { 'kickside/mail': '../../mail', 'kickside/mail-admin': '..' })
 
 const installed = JSON.parse(execFileSync(process.env.WIPPY || 'wippy', ['registry', 'list', '--ns', 'kickside.mail.admin*', '--json'], { cwd: resolve(root, 'test'), encoding: 'utf8' }))
 assert.deepEqual(installed.map(entry => entry.id).sort(), entries.map(entry => entry.id).sort(), 'installed source is current')
