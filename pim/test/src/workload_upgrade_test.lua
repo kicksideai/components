@@ -52,11 +52,17 @@ return {run = test.run_cases(function()
                 (credential_id TEXT PRIMARY KEY,actor_id TEXT NOT NULL,whitelist_json TEXT NOT NULL)]]))
             local placement = assert(db:query("SELECT CAST(path AS text) AS path FROM kickside_components WHERE component_id=$1", {catalog}))[1]
             assert(db:execute("INSERT INTO kickside_mcp_credentials (credential_id,actor_id,whitelist_json) VALUES ($1,$2,$3)",
-                {credential, owner, assert(json.encode({catalog}))}))
-            local tx = assert(db:begin())
+                {credential, uuid.v7(), assert(json.encode({catalog}))}))
             local releases, merges = require("release_job_repo"), require("merge_repo")
-            assert(releases.insert(tx, catalog, {request_id = "late-release", product_id = "model",
-                version = 1, root = true, identity = prior}, uuid.v7()))
+            local body = {request_id = "late-release", product_id = "model", version = 1, root = true, identity = prior}
+            local tx = assert(db:begin())
+            local recorded, restore_err = releases.insert(tx, catalog, body, uuid.v7())
+            test.is_nil(recorded)
+            test.is_true(errors.is(restore_err, errors.PERMISSION_DENIED), tostring(restore_err))
+            assert(tx:rollback())
+            assert(db:execute("UPDATE kickside_mcp_credentials SET actor_id=$1 WHERE credential_id=$2", {owner, credential}))
+            tx = assert(db:begin())
+            assert(releases.insert(tx, catalog, body, uuid.v7()))
             assert(merges.record(tx, {catalog_id = catalog, vocabulary = "color", from = "red",
                 into = "rouge", identity = prior, requested_by = owner, created_at = prior.captured_at}))
             assert(tx:commit())

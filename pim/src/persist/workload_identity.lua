@@ -10,13 +10,10 @@ local function encode(tx: persist_types.Executor, prior: types.JsonObject): (str
     if prior.credential_id == nil then return values.canonical(prior), nil end
     local id, err = db.db_id()
     if err then return nil, err end
-    local ok, restored = pcall(function() return legacy.page(tx, id)(prior) end)
-    if not ok then
-        local cause: unknown = restored
-        if type(cause) == "userdata" then
-            return nil, errors.wrap(cause :: error, "failed to restore catalog event workload authority")
-        end
-        return nil, errors.wrap(tostring(cause), "failed to restore catalog event workload authority")
+    local restore = legacy.checked_page(tx, id)
+    local restored, restore_err = restore(prior)
+    if restore_err then
+        return nil, errors.wrap(restore_err, "failed to restore catalog event workload authority")
     end
     return values.canonical(restored), nil
 end
