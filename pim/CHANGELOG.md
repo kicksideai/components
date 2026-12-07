@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.3](https://github.com/kicksideai/components/compare/pim-v0.2.2...pim-v0.2.3) (2026-12-07)
+
+
+### Bug Fixes
+
+* **mail,pim:** reap archived references and abandoned imports ([#575](https://github.com/kicksideai/components/issues/575)) ([7ee883a](https://github.com/kicksideai/components/commit/7ee883abb4719ff808c75ff93aa6a3b08884c62f))
+
 ## [0.2.2](https://github.com/kicksideai/components/compare/pim-v0.2.1...pim-v0.2.2) (2026-12-06)
 
 

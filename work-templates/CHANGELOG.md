@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.5](https://github.com/kicksideai/components/compare/work-templates-v0.1.4...work-templates-v0.1.5) (2026-12-07)
+
+
+### Bug Fixes
+
+* **work:** drain expired operations and template requests ([#576](https://github.com/kicksideai/components/issues/576)) ([478633c](https://github.com/kicksideai/components/commit/478633cbb27a1c6650fcf518f4cbc908d4d733ba))
+
 ## [0.1.4](https://github.com/kicksideai/components/compare/work-templates-v0.1.3...work-templates-v0.1.4) (2026-12-06)
 
 

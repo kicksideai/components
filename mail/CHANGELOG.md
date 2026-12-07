@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.6](https://github.com/kicksideai/components/compare/mail-v0.1.5...mail-v0.1.6) (2026-12-07)
+
+
+### Bug Fixes
+
+* **mail,pim:** reap archived references and abandoned imports ([#575](https://github.com/kicksideai/components/issues/575)) ([7ee883a](https://github.com/kicksideai/components/commit/7ee883abb4719ff808c75ff93aa6a3b08884c62f))
+
 ## [0.1.5](https://github.com/kicksideai/components/compare/mail-v0.1.4...mail-v0.1.5) (2026-12-06)
 
 
