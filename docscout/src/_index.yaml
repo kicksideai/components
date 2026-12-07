@@ -68,7 +68,7 @@ entries:
 - name: dep.kickside.execution
   kind: ns.dependency
   component: kickside/execution
-  version: '*'
+  version: ">=0.2.11"
 - name: dep.wippy.dataflow
   kind: ns.dependency
   component: wippy/dataflow

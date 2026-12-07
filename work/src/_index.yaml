@@ -26,7 +26,7 @@ entries:
     comment: Follow-migration jobs and projection cancellation notifications used by Core 0.3.22.
   component: kickside/jobs
 - name: dep.kickside.execution
-  version: '*'
+  version: ">=0.2.11"
   kind: ns.dependency
   meta:
     comment: Resolves the board execution identity the migration job runs under.

@@ -39,7 +39,7 @@ entries:
     component: kickside/contract
 
   - name: dep.kickside.execution
-    version: "*"
+    version: ">=0.2.11"
     kind: ns.dependency
     meta:
       comment: Resolves the catalog execution identity the rebuild job runs under.
