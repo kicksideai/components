@@ -12,7 +12,7 @@ entries:
     component: kickside/component
   - name: dep.core
     kind: ns.dependency
-    version: "*"
+    version: ">=0.3.62"
     component: kickside/core
   - name: dep.views
     kind: ns.dependency

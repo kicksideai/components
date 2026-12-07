@@ -38,7 +38,7 @@ entries:
       thread_events: kickside.mail.read:thread_events
   - name: catch_up
     kind: function.lua
-    meta: {private: true, comment: Wait for this library's projection under the editing caller.}
+    meta: {private: true, comment: "Deprecated. Wait for a known sequence without an append token."}
     source: file://catch_up.lua
     method: run
     imports:

@@ -109,11 +109,12 @@ local function register(support, race_only)
         test.is_true(saved.committed)
         test.is_false(saved.projected)
         state.resume_projection()
-        local folded = assert(threads:catch_up_projection({
-            thread_id = projection.thread_id, kind = projection.kind, target_seq = saved.seq,
+        test.eq("string", type(saved.token))
+        local folded = assert(threads:await_projection({
+            thread_id = projection.thread_id, kind = projection.kind, token = saved.token,
             deadline = time.now():add(5 * time.SECOND):format(time.RFC3339),
         }))
-        test.is_true(folded.done)
+        test.is_true(folded.covered)
         test.is_true(kept)
         local current = call("get", {kind = "asset", name = restore.name})
         test.eq(first.asset.upload_id, current.asset.upload_id)

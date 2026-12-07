@@ -199,6 +199,11 @@ History pages list one item per retained event in descending sequence order. Req
 
 Mail broadcasts topic-only `mail.library` and `mail.activity` invalidations after writes commit. Subscribers read the affected view through the API using their own access. A refusal or missing realtime binding leaves the write successful. The publication job records a reported refusal in its completed run result as a native error envelope, preserving the kind, message, retry policy and details. Broadcast transport and internal errors, retention notice failures, and Jobs wake failures reach the caller or job after the write commits.
 
+New writes that return a receipt include an opaque Core freshness `token`.
+The token covers the append on `kickside.mail:library_tables` and can be
+passed to Core's `await_projection` for the library thread. Exact replays
+return the existing receipt fields without a new token.
+
 ## Library images
 
 Add a named image from your completed Uploads file with **Edit mail library** or the `MailAssetAdd` tool. Mail supports PNG, JPEG, and GIF images up to 1 MiB. Mail gets the media type and byte size from Uploads. Only the person who uploaded the source can adopt it into the library. Bind `kickside.mail:library_editor_grant` to the host editor group with `subject_type: group` and `access_mask: 3`.

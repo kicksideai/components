@@ -59,6 +59,7 @@ end
 
 local function read_written(executor, resource, receipt)
     test.is_true(receipt.committed)
+    test.eq("string", type(receipt.token))
     local current = ok(executor, "library_read", resource)
     test.eq(receipt.seq, current.seq)
     return current
@@ -164,6 +165,7 @@ return {run = test.run_cases(function()
             test.not_nil(preview.text)
             local saved = ok(editor, "library_save", {resources = drafts, preview_id = preview.preview_id, note = "Brand refresh"})
             test.eq(3, #saved.items)
+            test.eq("string", type(saved.token))
             for _, row in ipairs(saved.items) do
                 test.eq("customized", ok(editor, "library_read", row).state)
                 local history = ok(editor, "library_history", key(row.kind, row.name))

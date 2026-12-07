@@ -417,6 +417,7 @@ entries:
           - *refusal_required
         properties:
           seq: &write_seq {type: integer, minimum: 1}
+          token: &write_token {type: string, description: Opaque Core freshness token for a new library write.}
           committed: &write_committed {const: true}
           projected: &write_projected {type: boolean}
           items: {type: array, items: *resource_summary}
@@ -462,6 +463,7 @@ entries:
           - *refusal_required
         properties:
           seq: *write_seq
+          token: *write_token
           committed: *write_committed
           projected: *write_projected
           <<: *summary_fields
@@ -509,6 +511,7 @@ entries:
         properties:
           <<: *summary_fields
           messages: *message_names
+          token: *write_token
           success: *refused
           code: *text
           error: *text

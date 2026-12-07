@@ -348,7 +348,7 @@ entries:
   - name: fixture_threads
     kind: security.policy
     policy:
-      resources: [kickside.core:threads, kickside.core:threads_binding, find, append_events, catch_up_projection,
+      resources: [kickside.core:threads, kickside.core:threads_binding, find, append_events, await_projection,
         pause_projection, resume_projection, find_event_by_external, list_events, get_access_context]
       actions: [contract.get, contract.open, contract.call]
       effect: allow
