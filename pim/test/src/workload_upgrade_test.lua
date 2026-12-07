@@ -41,14 +41,18 @@ return {run = test.run_cases(function()
             test.eq(releases[1].job_id,job)
             test.eq(releases[1].after_product,"product-99")
         end)
-        test.it("restores historical event identities when release and merge intents first reach storage", function()
-            local catalog, owner, credential = uuid.v7(), uuid.v7(), uuid.v7()
+        test.it("preserves the admitted subtree when historical release and merge intents reach storage", function()
+            local h = require("fixture").catalog()
+            local catalog, owner, credential = h.id, h.actor:id(), uuid.v7()
             local actor = {kind = "user", id = owner}
             local prior = {version = 2, principal = actor, authorized_by = actor,
                 credential_id = credential, captured_at = "2024-05-01T00:00:00Z"}
             local db = assert(sql.get("app:db"))
             assert(db:execute([[CREATE TABLE IF NOT EXISTS kickside_mcp_credentials
                 (credential_id TEXT PRIMARY KEY,actor_id TEXT NOT NULL,whitelist_json TEXT NOT NULL)]]))
+            local placement = assert(db:query("SELECT CAST(path AS text) AS path FROM kickside_components WHERE component_id=$1", {catalog}))[1]
+            assert(db:execute("INSERT INTO kickside_mcp_credentials (credential_id,actor_id,whitelist_json) VALUES ($1,$2,$3)",
+                {credential, owner, assert(json.encode({catalog}))}))
             local tx = assert(db:begin())
             local releases, merges = require("release_job_repo"), require("merge_repo")
             assert(releases.insert(tx, catalog, {request_id = "late-release", product_id = "model",
@@ -56,6 +60,7 @@ return {run = test.run_cases(function()
             assert(merges.record(tx, {catalog_id = catalog, vocabulary = "color", from = "red",
                 into = "rouge", identity = prior, requested_by = owner, created_at = prior.captured_at}))
             assert(tx:commit())
+            assert(db:execute("DELETE FROM kickside_mcp_credentials WHERE credential_id=$1", {credential}))
             local release = assert(releases.get(db, catalog, "late-release"))
             local merge = assert(merges.get(db, catalog, "color", "red"))
             db:release()
@@ -63,6 +68,9 @@ return {run = test.run_cases(function()
                 test.eq(row.identity.principal.id, owner)
                 test.eq(row.identity.authorized_by.id, owner)
                 test.is_nil(row.identity.credential_id)
+                test.eq(row.identity.workload_scope.kind, "mcp")
+                test.eq(#row.identity.workload_scope.prefixes, 1)
+                test.eq(row.identity.workload_scope.prefixes[1], placement.path)
             end
             test.eq(prior.credential_id, credential)
         end)

@@ -4377,5 +4377,6 @@ entries:
     modules: [sql, json, funcs, uuid]
     imports:
       test: wippy.test:test
+      fixture: app:fixture
       release_job_repo: kickside.pim.persist:release_job_repo
       merge_repo: kickside.pim.persist:merge_repo
