@@ -34,7 +34,7 @@ test-bare:
 	cd test && WIPPY="$(WIPPY)" ./run.sh --profile bare $(TEST_ARGS)
 
 structure:
-	python3 -B ../scripts/check_structure.py "../$(STRUCTURE_MODULE)" $(if $(filter-out work,$(STRUCTURE_MODULE)),--greenfield "$(STRUCTURE_MODULE)") \
+	python3 -B ../scripts/check_structure.py "../$(STRUCTURE_MODULE)" $(if $(filter-out work work-templates,$(STRUCTURE_MODULE)),--greenfield "$(STRUCTURE_MODULE)") \
 		$(foreach peer,$(STRUCTURE_PEERS),--peer "../$(peer)") $(STRUCTURE_PLATFORM_ARGS)
 
 check-plugin-docs:

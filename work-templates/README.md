@@ -34,7 +34,8 @@ leaves the command uncommitted, callers and Automation can retry it immediately
 with the same key. A new claim wakes Core retention so it can schedule
 expiry even when Work commits no write. The retention owner expires
 uncommitted requests at the claim deadline, including released requests on
-detached boards. A committed command replays its
+detached boards. On upgrade, an uncommitted request without a claim receives
+a one-minute lease from the migration time. A committed command replays its
 result while Work retains its receipt, including after plugin detach. After
 the receipt is pruned, a replay is refused with
 `template_replay_unavailable`. Templates
