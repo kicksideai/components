@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.69](https://github.com/kicksideai/components/compare/work-v0.1.68...work-v0.1.69) (2026-12-08)
+
+
+### Bug Fixes
+
+* **work:** keep access projection conflicts retryable ([#593](https://github.com/kicksideai/components/issues/593)) ([92f1a41](https://github.com/kicksideai/components/commit/92f1a4150408ce10ad4c68f31a4ca32a1d788258))
+
 ## [0.1.68](https://github.com/kicksideai/components/compare/work-v0.1.67...work-v0.1.68) (2026-12-08)
 
 
