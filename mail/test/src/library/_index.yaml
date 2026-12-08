@@ -151,7 +151,7 @@ entries:
   - name: deny_library_wait
     kind: security.policy
     policy:
-      resources: [catch_up_projection]
+      resources: [observe_projection]
       actions: [contract.call]
       effect: deny
   - name: deny_library_append

@@ -6,9 +6,10 @@ entries:
   - name: threads
     kind: library.lua
     meta:
-      comment: Writes and catches up catalog threads under the caller's scope.
+      comment: Writes catalog threads and awaits projection coverage under the caller's scope.
     source: file://threads.lua
     imports:
+      clock: kickside.pim.persist:clock
       failure: kickside.pim.domain:failure
       narrow: kickside.pim.domain:narrow
       read_threads: kickside.pim.read:threads

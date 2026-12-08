@@ -11,7 +11,6 @@ import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
 import ListRail from '@kickside/ui-kit/ListRail.vue'
 import EmptyState from '@kickside/ui-kit/EmptyState.vue'
-import SettingsDirectoryActions from '@kickside/ui-kit/SettingsDirectoryActions.vue'
 import AdminError from '../shared/AdminError.vue'
 import { presentError } from '../shared/transport'
 import { Icon } from '@iconify/vue'
@@ -103,6 +102,7 @@ function createCatalog() {
 const catalogMetaId = useId()
 const catalogs = ref<CatalogRow[]>()
 const directoryCount = ref<number>()
+const canCreateCatalog = ref(false), canManageDefaults = ref(false)
 function dirtyChanged(event: Event) { dirty.value = (event as CustomEvent<{ dirty: boolean }>).detail.dirty }
 
 const search = ref('')
@@ -121,6 +121,8 @@ async function load(after?: number, text = query.value || undefined) {
   try {
     const page = await pim.listCatalogs(after, text)
     if (!reads.current(generation)) return
+    canCreateCatalog.value = page.can_create_catalog === true
+    canManageDefaults.value = page.can_manage_defaults === true
     const admins = page.catalogs.filter(c => c.access.admin)
     catalogs.value = after == null ? admins : [...(catalogs.value ?? []), ...admins]
     next.value = page.after
@@ -169,8 +171,13 @@ onUnmounted(() => { unsubscribe(); clearTimeout(searchTimer); reads.begin() })
 <template>
   <main class="kx-shell kx-settings-shell pim-system" :class="{ 'pim-catalog-selected': selected && ready }">
     <ListRail v-if="!selected || !ready" settings class="pim-catalog-picker" title="Catalogs" :count="directoryCount ?? catalogs?.length">
-      <template #actions>
-        <SettingsDirectoryActions create-label="Create catalog" @create="createCatalog" @defaults="host.navigate('/system/settings')" />
+      <template v-if="canCreateCatalog || canManageDefaults" #actions>
+        <Button v-if="canCreateCatalog" type="button" text aria-label="Create catalog" title="Create catalog" @click="createCatalog">
+          <template #icon><Icon icon="tabler:plus" aria-hidden="true" /></template>
+        </Button>
+        <Button v-if="canManageDefaults" type="button" text aria-label="Application defaults" title="Application defaults" @click="host.navigate('/system/settings')">
+          <template #icon><Icon icon="tabler:settings" aria-hidden="true" /></template>
+        </Button>
       </template>
       <template #toolbar>
         <div ref="searchField" class="picker-search">
@@ -207,9 +214,11 @@ onUnmounted(() => { unsubscribe(); clearTimeout(searchTimer); reads.begin() })
       <p v-else-if="selected && loadingSettings" class="kx-loading" role="status">Loading catalog settings…</p>
       <p v-else-if="selected" class="kx-err" role="alert">Catalog settings are unavailable.<Button label="Back to catalogs" severity="secondary" text @click="backToCatalogs" /><Button label="Retry" severity="secondary" outlined @click="loadSettings" /></p>
       <EmptyState v-else-if="catalogs && !failed" icon="tabler:adjustments"
-        :title="directoryCount === 0 ? 'No catalogs yet' : 'Choose a catalog'"
-        :hint="directoryCount === 0 ? 'Create a catalog to set up families, fields, channels and access.' : 'Select a catalog to manage its families, fields, channels and access.'" />
+        :title="directoryCount === 0 ? (canCreateCatalog ? 'No catalogs yet' : 'No catalogs available to administer') : 'Choose a catalog'"
+        :hint="directoryCount === 0
+          ? (canCreateCatalog ? 'Create a catalog to set up families, fields, channels and access.' : undefined)
+          : 'Select a catalog to manage its families, fields, channels and access.'" />
     </section>
-    <CreateCatalog :visible="creating" @close="creating = false" @created="created" />
+    <CreateCatalog v-if="canCreateCatalog" :visible="creating" @close="creating = false" @created="created" />
   </main>
 </template>

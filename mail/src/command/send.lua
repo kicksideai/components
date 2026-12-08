@@ -121,7 +121,7 @@ local function setup_error(issue: error): error
 end
 
 local function admit(input: types.SendRequest, rendered: types.Rendered?, resend_of: string?): (types.SendResult?, error?)
-    local execution, capture_err = identity.capture()
+    local execution, capture_err = identity.capture_workload()
     if capture_err then return nil, capture_err :: error end
     local actor_row, actor_err = identity.to_row(execution)
     if actor_err then return nil, actor_err :: error end

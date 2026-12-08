@@ -198,7 +198,7 @@ local function define()
                 { code = "care", type = "kickside.pim.types:text", default = "Wipe clean.", index = "key" },
             } } } } }))
             local append = waiting()
-            faults.arm(h.id, "receipt_append_reply", nil, { incomplete_catch_up = incomplete })
+            faults.arm(h.id, "receipt_append_reply", nil, { incomplete_coverage = incomplete })
             append()
 
             local queued = assert(jobs.list_owner_jobs({ kind = "component", id = h.id },

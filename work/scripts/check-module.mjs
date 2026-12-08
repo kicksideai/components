@@ -74,6 +74,8 @@ const declaredFixtures = new Set([
   'work-admin/test/.wippy.yaml: private Work reference: kickside.work.command:migration',
   // The Templates upgrade test seeds its isolated database before applying the new migration.
   'work-templates/test/src/install_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_templates_request',
+  // Seed pre-upgrade operation rows for the migration's composite-key cutover.
+  'work/test/src/operation_authority_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_operation',
 ])
 const usedFixtures = new Set()
 function fixture(path, message, token) {

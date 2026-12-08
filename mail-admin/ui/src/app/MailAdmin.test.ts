@@ -88,6 +88,20 @@ describe('Mail administration shell', () => {
     wrapper.unmount()
   })
 
+  it.each(['', 'messages/notice/content', 'assets/logo'])('opens only Activity for a delivery administrator at %j', async route => {
+    serve([
+      get('/api/v1/mail/capabilities', () => ok({ send: false, edit_library: false, administer_delivery: true })),
+      get('/api/v1/mail/delivery', () => ok({ configured: true })),
+      get('/api/v1/mail/activity', () => ok({ items: [], total: 0 })),
+    ])
+    const wrapper = await open(route)
+    expect(railLabels(wrapper)).toEqual(['Activity'])
+    expect(wrapper.emitted('navigate')).toEqual([['activity']])
+    expect(wrapper.text()).toContain('0 messages')
+    expect(calls('get').some(([path]) => path.startsWith('/api/v1/mail/library'))).toBe(false)
+    wrapper.unmount()
+  })
+
   it('reads one page of the library on mount and on return to the page, and shows more on request', async () => {
     serve([
       get('/api/v1/mail/capabilities', () => ok(capabilities)),

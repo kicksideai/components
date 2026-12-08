@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Model release intent and scan position survive worker interruptions.
 local codec = require("codec")
+local workload_identity = require("workload_identity")
 local types = require("types")
 local narrow = require("narrow")
 local persist_types = require("persist_types")
@@ -61,10 +62,12 @@ end
 
 function M.insert(tx: persist_types.Executor, catalog_id: string, body: types.ModelReleaseBody, job_id: string,
     trace: types.TraceContext?): (boolean?, error?)
+    local authority, authority_err = workload_identity.encode(tx, body.identity)
+    if authority_err then return nil, authority_err end
     local _, err = tx:execute([[INSERT INTO kickside_pim_release_job
         (catalog_id, request_id, model_id, version, root, identity, channels, job_id, after_product, status, trace_context, created_at, lineage)
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, '', 'queued', $9, $10, $11)]],
-        { catalog_id, body.request_id, body.product_id, body.version, body.root and 1 or 0, values.canonical(body.identity),
+        { catalog_id, body.request_id, body.product_id, body.version, body.root and 1 or 0, authority,
             body.channels and values.canonical(body.channels) or sql.NULL, job_id,
             trace and values.canonical(trace) or sql.NULL, clock.now(), body.lineage and values.canonical(body.lineage) or "{}" })
     if err then return nil, failure.coded(err, "internal") end

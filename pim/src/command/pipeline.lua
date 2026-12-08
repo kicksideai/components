@@ -10,7 +10,7 @@ local command_types = require("command_types")
 local M = {}
 
 -- Missing the requested projection position is a retryable unavailability.
-local function covered(c: command_types.Command, deadline: types.Deadline, target_seq: integer?): (integer?, error?)
+local function covered(c: command_types.Command, deadline: types.Deadline, target_seq: integer?): (integer?, error?, string?)
     local target = target_seq
     if target == nil then
         local head, err = c.client:find({ thread_id = c.thread.id })
@@ -18,8 +18,15 @@ local function covered(c: command_types.Command, deadline: types.Deadline, targe
         if not head then return nil, failure.catalog_not_initialized() end
         target = head.event_count
     end
-    local seq, err = threads.catch_up(c.client, c.thread.id, c.thread.kind, deadline, target)
-    return seq, err or (not seq and failure.projection_behind("the projection has not reached the required position") or nil)
+    local token, err = threads.await_head(c.client, c.thread.id, c.thread.kind, deadline)
+    if err then return nil, err end
+    if token then
+        local position, read_err = c.client:get_projection_cursor({ thread_id = c.thread.id, kind = c.thread.kind })
+        local verify_err = threads.verify_head(c.client, c.thread.id, token)
+        if verify_err or read_err then return nil, verify_err or read_err end
+        if position and position.cursor.last_seq >= target then return position.cursor.last_seq, nil, token end
+    end
+    return nil, failure.projection_behind("the projection has not reached the required position")
 end
 
 local function contention(err: error, attempt: command_types.Attempt): error
@@ -59,13 +66,20 @@ function M.run(c: command_types.Command): (types.JsonObject?, error?)
         local replayed, rerr = receipts.replay(key, c.receipt, nil, cover)
         if rerr or replayed then return replayed, rerr end
     end
-    local last_seq, cerr = covered(c, until_at)
-    if cerr or not last_seq then return nil, cerr end
+    local last_seq, cerr, head_token = covered(c, until_at)
+    if cerr or not last_seq or not head_token then return nil, cerr end
     if key then
         local replayed, rerr = receipts.replay(key, c.receipt, last_seq, cover)
-        if rerr or replayed then return replayed, rerr end
+        if rerr then return nil, rerr end
+        if replayed then
+            local verify_err = threads.verify_head(c.client, c.thread.id, head_token)
+            if verify_err then return nil, verify_err end
+            return replayed, nil
+        end
     end
     local attempt, berr = c.build(last_seq, until_at)
+    local verify_err = threads.verify_head(c.client, c.thread.id, head_token)
+    if verify_err then return nil, verify_err end
     if berr or not attempt then
         if key then
             -- A winner can fold after the lookup and change the planner's inputs.
@@ -112,7 +126,12 @@ function M.run(c: command_types.Command): (types.JsonObject?, error?)
         local as_of: integer?
         if max_seq then
             local cerr: error?
-            as_of, cerr = cover(max_seq)
+            if token then
+                cerr = threads.cover(c.client, c.thread.id, token, until_at)
+                as_of = max_seq
+            else
+                as_of, cerr = cover(max_seq)
+            end
             if cerr then return nil, cerr end
         end
         local winner, werr = receipts.replay(key, c.receipt, as_of, cover)
@@ -135,12 +154,9 @@ function M.run(c: command_types.Command): (types.JsonObject?, error?)
         if not failure.commit_contention(aerr) then return nil, errors.wrap(aerr, "append failed") end
         return nil, contention(aerr, attempt)
     end
-    local as_of, cover_err = max_seq, nil :: error?
-    if token then
-        cover_err = threads.cover(c.client, c.thread.id, token, until_at)
-    else
-        as_of, cover_err = cover(max_seq :: integer)
-    end
+    local as_of = max_seq
+    if not token then return nil, failure.corrupt("command append returned no write token") end
+    local cover_err = threads.cover(c.client, c.thread.id, token, until_at)
     if cover_err or not as_of then return nil, cover_err end
     local result, err = receipts.finish(key, c.receipt, attempt.result, max_seq, as_of, attempt.receipt_after_fold, cover)
     if result then result.token = token end

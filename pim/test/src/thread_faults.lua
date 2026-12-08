@@ -162,15 +162,23 @@ function M.append(input)
     end
     local threads = native()
     local lost_reply = M.take(input.thread_id, { receipt_append_reply = true })
-    if lost_reply or (first and first.type == "kickside.pim.events:model.release_requested"
-        and M.take(input.thread_id, { pause_projection_on_release = true })) then
+    local release_pause = first and first.type == "kickside.pim.events:model.release_requested"
+        and M.take(input.thread_id, { pause_projection_on_release = true })
+    if release_pause and release_pause.request then
+        -- Seed the historical event format before the real thread append.
+        local encoded = type(first.body) == "string"
+        local body = encoded and assert(json.decode(first.body)) or first.body
+        body.identity.credential_id = assert(release_pause.request.setup_key)
+        first.body = encoded and assert(json.encode(body)) or body
+    end
+    if lost_reply or release_pause then
         assert(threads:pause_projection({ thread_id = input.thread_id, kind = "kickside.pim:catalog_model" }))
     end
     local out, err = threads:append_events(input)
     if paused and paused.ack then assert(require("process").send(paused.pid, paused.ack, err == nil)) end
     if not err and lost_reply then
-        if lost_reply.request and lost_reply.request.incomplete_catch_up then
-            M.arm(input.thread_id, "catch_up")
+        if lost_reply.request and lost_reply.request.incomplete_coverage then
+            M.arm(input.thread_id, "await_pending")
         end
         return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "fixture lost the committed append response" })
     end
@@ -226,13 +234,6 @@ function M.find(input)
         change(input.thread_id, assert(fault.declaration))
     end
     return native():find(input)
-end
-
-function M.catch_up(input)
-    if M.take(input.thread_id, { catch_up = true }) then
-        return { done = false }, nil
-    end
-    return native():catch_up_projection(input)
 end
 
 function M.await(input)

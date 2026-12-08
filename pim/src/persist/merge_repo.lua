@@ -4,6 +4,7 @@ local sql = require("sql")
 local narrow = require("narrow")
 local values = require("values")
 local codec = require("codec")
+local workload_identity = require("workload_identity")
 local types = require("types")
 local persist_types = require("persist_types")
 
@@ -13,12 +14,14 @@ local M = {}
 
 -- Each retired term has at most one pending merge.
 function M.record(db: persist_types.Executor, m: types.Merge): (boolean?, error?)
+    local authority, authority_err = workload_identity.encode(db, m.identity)
+    if authority_err then return nil, authority_err end
     local _, derr = db:execute("DELETE FROM kickside_pim_merge WHERE catalog_id = $1 AND vocabulary = $2 AND from_code = $3",
         { m.catalog_id, m.vocabulary, m.from })
     if derr then return nil, failure.coded(errors.wrap(derr, "merge row replace failed"), "internal") end
     local _, err = db:execute([[INSERT INTO kickside_pim_merge (catalog_id, vocabulary, from_code, into_code, identity, source, requested_by, created_at,trace_context)
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8,$9)]],
-        { m.catalog_id, m.vocabulary, m.from, m.into, values.canonical(m.identity), m.source or sql.NULL, m.requested_by, m.created_at, m.trace_context and values.canonical(m.trace_context) or sql.NULL })
+        { m.catalog_id, m.vocabulary, m.from, m.into, authority, m.source or sql.NULL, m.requested_by, m.created_at, m.trace_context and values.canonical(m.trace_context) or sql.NULL })
     if err then return nil, failure.coded(errors.wrap(err, "merge row write failed"), "internal") end
     return true, nil
 end

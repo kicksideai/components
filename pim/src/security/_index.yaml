@@ -301,6 +301,14 @@ entries:
       actions: [registry.get]
       effect: allow
 
+  - name: legacy_projection_bindings
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources: [kickside.mcp:db_config, kickside.component:db_config]
+      actions: [registry.get]
+      effect: allow
+
   - name: projection_events
     kind: security.policy
     meta: { private: true, service_only: true }

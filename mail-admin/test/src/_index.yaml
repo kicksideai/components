@@ -60,7 +60,6 @@ entries:
     group_id: app:delivery
     policies:
       - kickside.mail.security:driver_admin
-      - kickside.mail.security:log_admin
       - kickside.mail.admin.security:module_access
   - name: settings_admin
     kind: security.scope

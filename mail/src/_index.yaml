@@ -12,7 +12,7 @@ entries:
     component: kickside/component
   - name: dep.core
     kind: ns.dependency
-    version: ">=0.3.62"
+    version: ">=0.3.64"
     component: kickside/core
   - name: dep.views
     kind: ns.dependency
@@ -40,7 +40,7 @@ entries:
     component: kickside/jobs
   - name: dep.execution
     kind: ns.dependency
-    version: "*"
+    version: ">=0.2.11"
     component: kickside/execution
   - name: dep.users
     kind: ns.dependency
@@ -52,6 +52,7 @@ entries:
     targets:
       - { entry: kickside.mail:db_config, path: ".meta.db_id" }
       - { entry: kickside.mail.migrations:01_mail, path: ".meta.target_db" }
+      - { entry: kickside.mail.migrations:02_delivery_authority, path: ".meta.target_db" }
       - { entry: kickside.mail.security:mail_db, path: ".policy.resources" }
       - { entry: kickside.mail.security:projection_db, path: ".policy.resources" }
   - name: library_editor_grant

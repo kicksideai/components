@@ -108,7 +108,7 @@ entries:
     meta: {private: true}
     policy:
       resources: [kickside.core:threads, kickside.core:threads_binding, find, find_event_by_external, append_events,
-        list_events, await_projection, catch_up_projection]
+        list_events, observe_projection, await_projection]
       actions: [contract.get, contract.open, contract.call]
       effect: allow
   - name: library_history_threads
@@ -155,6 +155,7 @@ entries:
       effect: allow
   - name: jobs_consumer
     kind: security.scope
+    meta: {service_only: true}
   - name: jobs_consumer_composition
     kind: registry.entry
     meta: {type: kickside.security.group_composition}
@@ -165,11 +166,12 @@ entries:
     meta: {private: true}
     groups: []
     policy:
-      resources: [kickside.mail.command:catch_up]
+      resources: [kickside.mail.command:observe_head]
       actions: [funcs.call]
       effect: allow
   - name: core_consumer
     kind: security.scope
+    meta: {service_only: true}
   - name: core_consumer_composition
     kind: registry.entry
     meta: {type: kickside.security.group_composition}
@@ -317,6 +319,7 @@ entries:
         - {field: meta.impl_id, operator: eq, value: "kickside.mail.binding:library"}
   - name: asset_service
     kind: security.scope
+    meta: {service_only: true}
   - name: asset_service_composition
     kind: registry.entry
     meta: {type: kickside.security.group_composition}
@@ -488,6 +491,7 @@ entries:
       effect: allow
   - name: local_publisher
     kind: security.scope
+    meta: {service_only: true}
   - name: live_marker_read
     kind: security.policy
     meta: {private: true}
@@ -573,6 +577,7 @@ entries:
     groups: []
     policy:
       resources:
+        - kickside.mail:client
         - kickside.mail.api:library_list.endpoint
         - kickside.mail.api:library_get.endpoint
         - kickside.mail.api:library_asset_content.endpoint
@@ -594,6 +599,7 @@ entries:
     groups: []
     policy:
       resources:
+        - kickside.mail:client
         - kickside.mail.api:activity_list.endpoint
         - kickside.mail.api:activity_get.endpoint
         - kickside.mail.api:activity_resend.endpoint

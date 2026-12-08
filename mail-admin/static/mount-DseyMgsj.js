@@ -5,7 +5,7 @@ import { Icon as y } from "@iconify/vue";
 import L from "primevue/button";
 import we from "primevue/select";
 import K from "primevue/tag";
-import { I as Se, J as Ce, A as Te, u as Me, z as De, _ as Ee, h as Ie, H as Q, i as Ne, d as V, t as Re, D as Be, g as X } from "./navigation-DC1TuBvs.js";
+import { I as Se, J as Ce, A as Te, u as Me, z as De, _ as Ee, h as Ie, H as Q, i as Ne, d as V, t as Re, D as Be, g as X } from "./navigation-CXEuq3bk.js";
 const Le = ["aria-labelledby"], Ve = {
   key: 0,
   class: "kx-settings-group-head"

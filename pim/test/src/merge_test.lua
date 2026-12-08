@@ -148,6 +148,8 @@ local function define()
             family.checks = { { check = "app:actor_check", reads = { "core.category" }, enforce = "write" } }
             local _, err = h.call("apply_schema", { declaration = { plugins = { { use = "app:seam_fixture" } }, families = { family } } })
             test.is_nil(err)
+            steps.rebuilt(h)
+            steps.checked(h)
             local before = assert(h.call("query", {})).as_of
             local out = assert(merge(h, "categories", "hiking", "footwear"))
             test.eq(out.outcome, "invalid")

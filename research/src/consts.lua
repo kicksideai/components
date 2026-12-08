@@ -50,7 +50,7 @@ M.STATUS = {
 -- kickside.core seams the component reads + writes through.
 M.THREADS_UPSERT = "kickside.core.threads:upsert_method"
 M.THREADS_APPEND_EVENT = "kickside.core.threads:append_event_method"
-M.THREADS_CATCH_UP_PROJECTION = "kickside.core.threads:catch_up_projection_method"
+M.THREADS_AWAIT_PROJECTION = "kickside.core.threads:await_projection_method"
 M.THREADS_LIST_EVENTS = "kickside.core.threads:list_events_method"
 M.THREADS_LIST = "kickside.core.threads:list_method"
 M.THREADS_LIST_PROJECTIONS = "kickside.core.threads:list_projections_method"

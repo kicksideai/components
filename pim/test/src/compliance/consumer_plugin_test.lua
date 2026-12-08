@@ -141,7 +141,7 @@ end
 
 local function settle(h: fixture.Handle, kind: string)
     ready(h, kind)
-    local result = call(h, "settle", { kind = kind, projection_key = KEY, max_ticks = 40 })
+    local result = call(h, "settle", { kind = kind, projection_key = KEY, deadline_ms = 60000 })
     test.is_true(result.done)
 end
 

@@ -47,10 +47,18 @@ function M.wait_deadline(): string
     return time.now():add(5 * time.SECOND):format(time.RFC3339)
 end
 
-function M.catch_up(target: integer, deadline: string): (boolean?, error?)
-    if target == 0 then return true, nil end
-    local done, err = funcs.call("kickside.mail.command:catch_up", {target = target, deadline = deadline})
-    return done :: boolean?, err
+function M.observe_head(): (string?, error?)
+    local token, err = funcs.call("kickside.mail.command:observe_head")
+    return token :: string?, err
+end
+
+function M.await_projection(threads: types.LibraryThreads, token: string, deadline: string): (boolean?, error?)
+    local coverage, err = threads:await_projection({
+        thread_id = thread_events.library_thread_id(), kind = "kickside.mail:library_tables",
+        token = token, deadline = deadline,
+    })
+    if err then return nil, err end
+    return coverage.covered, nil
 end
 
 return M

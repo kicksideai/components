@@ -1,4 +1,5 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+local clock = require("clock")
 local event_bounds = require("event_bounds")
 local failure = require("failure")
 local narrow = require("narrow")
@@ -7,14 +8,30 @@ local types = require("types")
 
 local M = { open = read_threads.open, cover = read_threads.cover }
 
-function M.catch_up(client: types.ThreadsClient, thread_id: string, kind: string, deadline: types.Deadline, target_seq: integer): (integer?, error?)
-    local result, err = client:catch_up_projection({ thread_id = thread_id, kind = kind,
-        projection_key = "default", cursor_key = "default", max_ticks = 1000, deadline = deadline.at, target_seq = target_seq })
+function M.await_head(client: types.ThreadsClient, thread_id: string, kind: string, deadline: types.Deadline): (string?, error?)
+    local observation, err = client:observe_projection({ thread_id = thread_id, kind = kind, through = "head" })
     if err then return nil, failure.coded(err, "projection_catch_up_failed") end
-    if not result or not result.done then return nil, nil end
-    local seq = narrow.int(result.last_seq)
-    if not seq then return nil, failure.corrupt("catch-up reported no last_seq") end
-    return seq, nil
+    if not observation then return nil, failure.corrupt("projection observation returned no token") end
+    if not clock.passed(deadline) then
+        local result, wait_err = client:await_projection({
+            thread_id = thread_id, token = observation.token, deadline = deadline.at,
+        })
+        if wait_err then return nil, failure.coded(wait_err, "projection_catch_up_failed") end
+        if result and result.covered then return observation.token, nil end
+    end
+    if clock.passed(deadline) then
+        return nil, failure.coded(errors.new({ kind = errors.UNAVAILABLE, retryable = true,
+            message = "projection catch-up reached the caller's deadline before the cursor reached the target sequence" }),
+            "projection_catch_up_failed")
+    end
+    return nil, nil
+end
+
+function M.verify_head(client: types.ThreadsClient, thread_id: string, token: string): error?
+    local result, err = client:await_projection({ thread_id = thread_id, token = token, deadline = clock.deadline(0).at })
+    if err then return failure.coded(err, "projection_catch_up_failed") end
+    if result and result.covered then return nil end
+    return failure.projection_behind("the projection has not reached the required position")
 end
 
 function M.append(client: types.ThreadsClient, thread_id: string, events: { types.Event }, expect: types.ThreadExpect?,
