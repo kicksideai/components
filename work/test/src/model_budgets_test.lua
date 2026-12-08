@@ -9,11 +9,6 @@ local function define()
     test.describe("bounded reads", function()
         test.it("refuses an event whose dependency fan-out exceeds 5000 items before append", function()
             local declaration = fixture.declaration(fixture.fresh_prefix())
-            local task = declaration.item_types[3]
-            task.fields[#task.fields + 1] = "largest_estimate"
-            local fields = declaration.fields :: { Map }
-            fields[#fields + 1] = { code = "largest_estimate", type = "rollup", form = "int", of = "children", fn = "max", field = "estimate",
-                where = { children = true, q = "some", where = { children = true, q = "some" } } }
             local h = fixture.board({ declaration = declaration })
             local left, right = steps.create(h, "task"), steps.create(h, "task")
             local branches: { Map } = {}
@@ -24,6 +19,17 @@ local function define()
                 leaves[i] = { op = "create", type = "task", parent = parents[(i - 1) // 99 + 1].item }
             end
             steps.apply_batches(h, leaves)
+
+            -- Enable the rollup once the trees exist so their construction does not repeatedly recompute it.
+            local task = declaration.item_types[3]
+            task.fields[#task.fields + 1] = "largest_estimate"
+            steps.call(h, "apply_schema", { declaration = { item_types = { task }, fields = {
+                { code = "largest_estimate", type = "rollup", form = "int", of = "children", fn = "max", field = "estimate",
+                    where = { children = true, q = "some", where = { children = true, q = "some" } } },
+            } } })
+            steps.wait_for_job(steps.board_job(h.id, "kickside.work.jobs:recompute"), function(job): boolean
+                return job.status == "pending" and job.scheduled_at == nil and job.last_error == nil
+            end)
 
             -- Linking the roots would touch both trees in one event.
             local before = assert(h.call("get_schema", {})).as_of :: integer
