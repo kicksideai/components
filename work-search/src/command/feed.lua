@@ -46,6 +46,10 @@ local function run(input: types.ProjectionRequest): (types.ProjectionResult?, er
     local board, open_err = board_client.board()
     if open_err or not board then return nil, open_err end
     local schema, err = board:get_schema({ board_id = id })
+    -- Keep the Search worker eligible after a schema transition invalidates this read.
+    if err and (err:details() or {}).code == "access_projection_changed" then
+        return nil, pending("search_projection_changed", err:message())
+    end
     if err or not schema then return nil, err end
     local scope = text.configured(schema.declaration.scopes or {})
     local state, load_err = db.with_db(function(ex: db.Executor): (types.State?, error?)
