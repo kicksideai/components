@@ -16,7 +16,8 @@ local function run(input: Input): (unknown, error?)
     if input.op == "components" then
         return component.query({ component_ids = { assert(input.board_id) }, limit = 1 })
     end
-    if input.op == "catch_up_projection" or input.op == "pause_projection" or input.op == "resume_projection" then
+    if input.op == "observe_projection" or input.op == "await_projection" or input.op == "get_projection_cursor"
+        or input.op == "pause_projection" or input.op == "resume_projection" then
         local threads = assert(assert(contract.get("kickside.core:threads")):open())
         return threads[input.op](threads, request)
     end

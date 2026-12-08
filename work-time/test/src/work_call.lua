@@ -48,8 +48,9 @@ local function run(input: Map): (unknown, error?)
     if op == "resume_projection" then
         return open("kickside.core:threads"):resume_projection(request)
     end
-    if op == "catch_up_projection" then
-        return open("kickside.core:threads"):catch_up_projection(request)
+    if op == "observe_projection" or op == "await_projection" then
+        local threads = open("kickside.core:threads")
+        return threads[op](threads, request)
     end
     if op == "ensure_thread" then
         return open("kickside.core:threads"):ensure_thread(request)

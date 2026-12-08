@@ -177,7 +177,7 @@ function M.bind_threads()
     local entry = assert(registry.get("kickside.core:threads_binding"))
     local methods = entry.data.contracts[1].methods
     if methods.append_events == "app:fixture_append_events" then return end
-    for _, method in ipairs({ "append_events", "retire_subjects", "catch_up_projection", "await_projection" }) do
+    for _, method in ipairs({ "append_events", "retire_subjects", "await_projection" }) do
         methods[method] = "app:fixture_" .. method
     end
     local changes = assert(registry.snapshot()):changes()

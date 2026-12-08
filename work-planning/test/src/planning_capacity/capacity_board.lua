@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Planning capacity boards: a Planning-enabled board, capacity rows and the capacity projection catch-up.
 local test = require("test")
+local time = require("time")
 local fixture = require("fixture")
 local scoped = require("scoped")
 local steps = require("steps")
@@ -53,7 +54,7 @@ function M.capacity(h, sprint, unit, rows)
     return assert(state.attachment_id)
 end
 
-function M.caught_up(h): integer
+function M.caught_up(h): boolean
     local target = steps.ready(h).as_of
     local listed = steps.call(h, "contract_request", {
         contract = "kickside.core:threads", method = "list_projections", value = { thread_id = h.id },
@@ -62,15 +63,23 @@ function M.caught_up(h): integer
     for _, projection in ipairs(listed.projections) do
         if projection.kind == PROJECTION then key = projection.projection_key end
     end
-    local result = steps.call(h, "contract_request", {
-        contract = "kickside.core:threads", method = "catch_up_projection",
-        value = { thread_id = h.id, kind = PROJECTION, projection_key = assert(key), target_seq = target, max_ticks = 40 },
+    local deadline = time.now():add(60 * time.SECOND)
+    local observation = steps.call(h, "contract_request", {
+        contract = "kickside.core:threads", method = "observe_projection",
+        value = { thread_id = h.id, kind = PROJECTION, projection_key = assert(key), through = "head" },
     })
-    test.is_true(result.done)
+    local request = { thread_id = h.id, token = observation.token, deadline = deadline:format(time.RFC3339NANO) }
+    local result
+    repeat
+        result = steps.call(h, "contract_request", {
+            contract = "kickside.core:threads", method = "await_projection", value = request,
+        })
+    until result.covered or not time.now():before(deadline)
+    test.is_true(result.covered)
     local cursor = steps.ready(h).projections[PROJECTION]
     test.is_false(cursor.bootstrapping)
     test.is_true(cursor.last_seq >= target)
-    return result.ticks
+    return result.covered == true
 end
 
 return M

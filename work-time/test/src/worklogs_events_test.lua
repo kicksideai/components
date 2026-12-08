@@ -187,7 +187,7 @@ local function define()
             }
             local page = steps.call(attached, "events", {}).events
             test.eq(page[#page - 1].type, EVENTS .. "worklog.deleted")
-            test.eq(steps.catch_up(attached, "kickside.work.time:worklogs", page[#page].seq).ticks, 0)
+            test.is_true(steps.await_head(attached, "kickside.work.time:worklogs").covered)
             local total = steps.call(board, "time.totals", { item = item })
             test.eq(total.entry_count, 1)
             test.eq(total.direct_minutes, 30)

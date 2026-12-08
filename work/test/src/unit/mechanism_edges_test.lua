@@ -266,14 +266,32 @@ local function define()
             test.is_nil(err)
             test.eq(seq, 4)
         end)
-        test.it("reports a catch-up that finished without a position", function()
-            local _, err = threads.catch_up(client({ catch_up_projection = function(_s: unknown, _r: unknown): (unknown, error?) return { done = true }, nil end }), "t", "k", clock.deadline(100, time.now()), 1000)
+        test.it("rejects a head wait without a coverage status", function()
+            local c = client({
+                observe_projection = function() return { token = "observed-head" }, nil end,
+                await_projection = function() return {}, nil end,
+            })
+            local _, err = threads.await_head(c, "t", "k", clock.deadline(100, time.now()))
             test.eq((err :: error):kind(), errors.INTERNAL)
         end)
-        test.it("reports an unfinished catch-up without an error", function()
-            local out, err = threads.catch_up(client({ catch_up_projection = function(_s: unknown, _r: unknown): (unknown, error?) return { done = false }, nil end }), "t", "k", clock.deadline(100, time.now()), 1000)
+        test.it("reports pending head coverage without an error", function()
+            local deadline = clock.deadline(100, time.now())
+            local c = client({
+                observe_projection = function(_self: unknown, input: Map)
+                    test.eq(input.thread_id, "t")
+                    test.eq(input.kind, "k")
+                    test.eq(input.through, "head")
+                    return { token = "observed-head" }, nil
+                end,
+                await_projection = function(_self: unknown, input: Map)
+                    test.eq(input.token, "observed-head")
+                    test.eq(input.deadline, deadline.at)
+                    return { covered = false }, nil
+                end,
+            })
+            local covered, err = threads.await_head(c, "t", "k", deadline)
             test.is_nil(err)
-            test.is_false((out :: types.CatchUp).done)
+            test.is_false(covered)
         end)
         test.it("recognizes only conflicts of the named reason", function()
             local conflict = errors.new({ kind = errors.CONFLICT, message = "x", details = { reason = "head_mismatch" } })

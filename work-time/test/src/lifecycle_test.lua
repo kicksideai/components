@@ -74,13 +74,13 @@ local function log(actor: scoped.Session, board: fixture.Handle, item: string, k
     return out
 end
 
-local function caught_up(board: fixture.Handle, min_seq: integer): integer
-    local result = steps.catch_up(board, PROJECTION, min_seq)
-    test.is_true(result.done)
+local function caught_up(board: fixture.Handle, min_seq: integer): boolean
+    local result = steps.await_head(board, PROJECTION)
+    test.is_true(result.covered)
     local state = steps.call(board, "plugin_context", { plugin = PLUGIN }).projections[PROJECTION]
     assert(state and not state.parked, tostring(state and state.error))
     test.is_true(state.last_seq >= min_seq and not state.bootstrapping)
-    return result.ticks :: integer
+    return result.covered == true
 end
 
 local function estimate_events(admin: scoped.Session, attachment: string): { Map }
@@ -108,8 +108,8 @@ local function purge(board: fixture.Handle, item: string)
         local page = steps.call(board, "events", { event_type = "kickside.work.events:item.purged" })
         for _, event in ipairs(page.events) do
             if assert(json.decode(event.body)).item == item then
-                local caught = steps.catch_up(board, "kickside.work:board_model", event.seq)
-                test.is_true(caught.done)
+                local caught = steps.await_head(board, "kickside.work:board_model")
+                test.is_true(caught.covered)
                 return true
             end
         end
@@ -136,9 +136,9 @@ local function define()
             local board = setup(scoped.admin())
             steps.create(board, "task")
             local target = steps.call(board, "get_schema", {}).as_of
-            local committed = steps.catch_up(board, PROJECTION, target)
-            test.is_true(committed.done)
-            test.eq(caught_up(board, target), 0)
+            local committed = steps.await_head(board, PROJECTION)
+            test.is_true(committed.covered)
+            test.is_true(caught_up(board, target))
         end)
         test.it("reads an already-ready Time attachment without a job notice", function()
             local board, attachment = setup(scoped.admin())

@@ -105,14 +105,12 @@ function M.launch(req: types.LaunchRequest): types.WorkflowResult
     if owned ~= true then return launcher_denied() end
     local deadline, err = limits.deadline("command_deadline_ms")
     if not deadline then return data_error.failure(err :: error) :: types.WorkflowResult end
-    local settings, err = limits.read()
-    if not settings then return data_error.failure(err :: error) :: types.WorkflowResult end
     local client, err = read_threads.open()
     if not client then return data_error.failure(err :: error) :: types.WorkflowResult end
-    local covered, err = threads.catch_up(client, board_id, consts.PROJECTION_KIND, deadline, settings.projection_catchup_ticks)
+    local covered, err = threads.await_head(client, board_id, consts.PROJECTION_KIND, deadline)
     if err and errors.is(err, errors.CONFLICT) then err = job_types.error_with_retryable(err, true) end
     if err then return data_error.failure(err) :: types.WorkflowResult end
-    if not covered or not covered.done then return pending("the board projection is pending") end
+    if not covered then return pending("the board projection is pending") end
     local entry = req.input or {}
     if entry.board_id ~= nil and entry.board_id ~= board_id then
         return data_error.failure(failure.invalid("stage entry targets another board")) :: types.WorkflowResult

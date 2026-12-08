@@ -7,6 +7,7 @@ entries:
   meta:
     comment: Planning-enabled capacity boards, capacity rows and the capacity projection catch-up.
   source: file://capacity_board.lua
+  modules: [time]
   imports:
     test: wippy.test:test
     fixture: app:fixture

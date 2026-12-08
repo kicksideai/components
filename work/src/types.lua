@@ -37,15 +37,12 @@ type ThreadClient = {
     ensure_thread: (self: ThreadClient, request: ThreadRequest) -> (unknown, error?),
     observe_projection: (self: ThreadClient, request: ThreadRequest) -> ({ token: string }?, error?),
     await_projection: (self: ThreadClient, request: ThreadRequest) -> ({ covered: boolean }?, error?),
-    catch_up_projection: (self: ThreadClient, request: ThreadRequest) -> (unknown, error?),
     list_projections: (self: ThreadClient, request: ThreadRequest) -> (unknown, error?),
     register_projection: (self: ThreadClient, request: ThreadRequest) -> (unknown, error?),
     remove_projection: (self: ThreadClient, request: ThreadRequest) -> (unknown, error?),
     get_projection_cursor: (self: ThreadClient, request: ThreadRequest) -> (unknown, error?),
     append_events: (self: ThreadClient, request: ThreadRequest) -> (unknown, error?),
 }
--- last_seq is the cursor position once done; it is set only once done.
-type CatchUp = { done: boolean, last_seq: integer? }
 -- ThreadExpect is the append guard: the thread head or one subject's version.
 type ThreadExpect = { head: integer } | { subject: string, version: integer }
 
@@ -192,7 +189,7 @@ type ProcessDecl = {
     id: string, name: string?, states: { StateDecl }, initial: string?, transitions: { TransitionDecl }?, migration: string?,
     map: { [string]: string }?,
 }
-type OperationalLimits = { storage_batch: integer, plugin_projection_batch: integer, plugin_discovery_batch: integer, projection_catchup_ticks: integer, cleanup_batch: integer,  rebuild_batch: integer, rebuild_batches_per_run: integer, migration_batch: integer, migration_batches_per_run: integer, rebalance_batch: integer, rebalance_batches_per_run: integer, pack_steps_per_run: integer, operation_batches_per_run: integer, plugin_batch: integer, plugin_batches_per_run: integer, command_deadline_ms: integer, read_deadline_ms: integer, retention_batch: integer, bulk_batch_items: integer, bulk_batch_ops: integer }
+type OperationalLimits = { storage_batch: integer, plugin_projection_batch: integer, plugin_discovery_batch: integer, cleanup_batch: integer,  rebuild_batch: integer, rebuild_batches_per_run: integer, migration_batch: integer, migration_batches_per_run: integer, rebalance_batch: integer, rebalance_batches_per_run: integer, pack_steps_per_run: integer, operation_batches_per_run: integer, plugin_batch: integer, plugin_batches_per_run: integer, command_deadline_ms: integer, read_deadline_ms: integer, retention_batch: integer, bulk_batch_items: integer, bulk_batch_ops: integer }
 type PolicyDecl = { stage_timeout: string?, stage_max_visits: integer?, comments_per_item: integer?, wip: Wip?, audit: string?, audit_days: integer?, trash_days: integer?, tombstone_days: integer?, interval_days: integer? }
 type PluginOwners = { [string]: { [string]: string } }
 type PluginDecl = { schema: PluginSchema?, use: string, attachment_kind: string?, attachment_id: string? }
@@ -571,7 +568,7 @@ return {
     Json = Json, JsonObject = JsonObject, CommandError = CommandError, Row = Row, Dec = Dec, Quantity = Quantity,
     Ref = Ref, Record = Record, Scalar = Scalar, Value = Value, FieldConfig = FieldConfig, MemberSpec = MemberSpec,
     ValueShape = ValueShape, Deadline = Deadline, ThreadRequest = ThreadRequest, ThreadClient = ThreadClient,
-    CatchUp = CatchUp, ThreadExpect = ThreadExpect, ColumnValue = ColumnValue, LayoutColumn = LayoutColumn,
+    ThreadExpect = ThreadExpect, ColumnValue = ColumnValue, LayoutColumn = LayoutColumn,
     Layout = Layout, SystemColumn = SystemColumn, GeneratedNames = GeneratedNames, GeneratedTable = GeneratedTable,
     IndexRow = IndexRow, SearchMatch = SearchMatch, SearchResults = SearchResults, PredicateHooks = PredicateHooks, Reader = Reader, Where = Where,
     Sort = Sort, Cursor = Cursor, Measure = Measure, Memberships = Memberships,

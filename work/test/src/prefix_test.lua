@@ -77,7 +77,7 @@ local function define()
                 for _, h in ipairs({ a, b }) do
                     local caught, err = h.call("settle", {})
                     test.is_nil(err, steps.detail(err))
-                    test.is_true((caught :: Map).done == true, "projection caught up")
+                    test.is_true((caught :: Map).covered == true, "projection caught up")
                 end
             end
         end)

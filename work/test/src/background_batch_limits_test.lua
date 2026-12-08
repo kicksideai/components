@@ -113,7 +113,7 @@ local function define()
         end)
         test.it("validates install throughput controls and preserves defaults",function()
             local h=fixture.board();held=h
-            local bounds={storage_batch={100,1,1000},plugin_projection_batch={20,1,100},plugin_discovery_batch={200,1,200},projection_catchup_ticks={1000,1,100000},cleanup_batch={100,1,5000},plugin_batch={20,1,100},plugin_batches_per_run={1,1,100},rebuild_batch={500,1,500},rebuild_batches_per_run={20,1,100},migration_batch={500,1,500},migration_batches_per_run={20,1,100},rebalance_batch={500,1,500},rebalance_batches_per_run={20,1,100},pack_steps_per_run={20,1,100},operation_batches_per_run={20,1,100}}
+            local bounds={storage_batch={100,1,1000},plugin_projection_batch={20,1,100},plugin_discovery_batch={200,1,200},cleanup_batch={100,1,5000},plugin_batch={20,1,100},plugin_batches_per_run={1,1,100},rebuild_batch={500,1,500},rebuild_batches_per_run={20,1,100},migration_batch={500,1,500},migration_batches_per_run={20,1,100},rebalance_batch={500,1,500},rebalance_batches_per_run={20,1,100},pack_steps_per_run={20,1,100},operation_batches_per_run={20,1,100}}
             for key,rule in pairs(bounds) do
                 for _,value in ipairs({rule[2]-1,rule[3]+1,1.5}) do
                     local out,err=h.call("set_setting",{namespace="kickside.work",key=key,value=value})

@@ -55,8 +55,8 @@ function M.batch(request: types.RebalanceRequest): (types.RebalanceResult?, erro
     if deadline_err or not until_at then return nil, deadline_err end
     local c, cerr = read_threads.open()
     if not c then return nil, cerr end
-    local caught, uerr = threads.catch_up(c, board_id, consts.PROJECTION_KIND, until_at, settings.projection_catchup_ticks)
-    if uerr or not caught or not caught.done then
+    local covered, uerr = threads.await_head(c, board_id, consts.PROJECTION_KIND, until_at)
+    if uerr or not covered then
         return nil, uerr or errors.new({ details = { code = "contract_unavailable" },  kind = errors.UNAVAILABLE, retryable = true, message = "rebalance waits for the projection" })
     end
     local state, read_err = database.with_db(function(db): (storage_types.RebalanceState?, error?)

@@ -1,25 +1,23 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local read_threads = require("read_threads")
-local codec = require("codec")
 local types = require("types")
 local json = require("json")
 local consts = require("consts")
 local failure = require("failure")
 local M = {}
 
-local function field(v: unknown, name: string): unknown
-    if type(v) ~= "table" then return nil end
-    return (v :: { [string]: unknown })[name]
-end
-
--- catch_up waits for the target sequence, defaulting to the head sampled by Core.
-function M.catch_up(c: types.ThreadClient, thread_id: string, kind: string, deadline: types.Deadline, max_ticks: integer, target_seq: integer?): (types.CatchUp?, error?)
-    local result, err = c:catch_up_projection({ thread_id = thread_id, kind = kind, max_ticks = max_ticks, deadline = deadline.at, target_seq = target_seq })
+function M.await_head(c: types.ThreadClient, thread_id: string, kind: string, deadline: types.Deadline): (boolean?, error?)
+    local observed, err = c:observe_projection({ thread_id = thread_id, kind = kind, through = "head" })
     if err then return nil, errors.wrap(err, "projection catch-up failed") end
-    local done = field(result, "done") == true
-    local last_seq = codec.int(field(result, "last_seq"))
-    if done and not last_seq then return nil, errors.new({ details = { code = "row_corrupt" }, kind = errors.INTERNAL, message = "catch-up reported no last_seq" }) end
-    return { done = done, last_seq = last_seq }, nil
+    if not observed or type(observed.token) ~= "string" then
+        return nil, errors.new({ kind = errors.INTERNAL, message = "projection observation returned no token" })
+    end
+    local result, wait_err = c:await_projection({ thread_id = thread_id, kind = kind, token = observed.token, deadline = deadline.at })
+    if wait_err then return nil, errors.wrap(wait_err, "projection catch-up failed") end
+    if not result or type(result.covered) ~= "boolean" then
+        return nil, errors.new({ kind = errors.INTERNAL, message = "projection wait returned no coverage status" })
+    end
+    return result.covered, nil
 end
 
 -- mismatch reports whether err is the expect conflict named by reason

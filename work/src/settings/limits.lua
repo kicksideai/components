@@ -9,7 +9,6 @@ M.KEYS = {
     storage_batch = true,
     plugin_projection_batch = true,
     plugin_discovery_batch = true,
-    projection_catchup_ticks = true,
     cleanup_batch = true,
     rebuild_batch = true,
     rebuild_batches_per_run = true,

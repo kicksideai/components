@@ -56,8 +56,8 @@ local function replay(attachment: string, key: string, digest: string): (types.R
     if fact.request_hash ~= digest then
         return nil, problem(errors.CONFLICT, "worklog_key_conflict", "Replay key already belongs to another worklog request")
     end
-    local _, catch_err = funcs.call(THREADS, { method = "catch_up", attachment = attachment, target = event.seq })
-    if catch_err then return nil, catch_err end
+    local covered, cover_err = funcs.call(THREADS, { method = "await_coverage", attachment = attachment, min_seq = event.seq })
+    if cover_err or not covered then return nil, cover_err end
     return { id = fact.entry_id, version = 1, replayed = true }, nil
 end
 
@@ -95,7 +95,7 @@ local function run(raw: unknown, operation: string): (types.Result?, error?)
         end
         local found, err = read_entry()
         if errors.is(err, errors.NOT_FOUND) then
-            local _, pending = funcs.call(THREADS, { method = "catch_up", attachment = attachment })
+            local _, pending = funcs.call(THREADS, { method = "await_coverage", attachment = attachment })
             if pending then return nil, pending end
             found, err = read_entry()
         end
@@ -130,8 +130,8 @@ local function run(raw: unknown, operation: string): (types.Result?, error?)
     end
 
     -- Fold through the sampled subject version before reading totals.
-    local _, catch_err = funcs.call(THREADS, { method = "catch_up", attachment = attachment })
-    if catch_err then return nil, catch_err end
+    local planning_token, cover_err = funcs.call(THREADS, { method = "await_coverage", attachment = attachment })
+    if cover_err or not planning_token then return nil, cover_err end
 
     local original = item.values[estimate.ORIGINAL]
     local total, total_err = storage.with_db(function(db: storage.DB): (aggregate_repo.Total?, error?)
@@ -149,6 +149,9 @@ local function run(raw: unknown, operation: string): (types.Result?, error?)
         end)
     end)
     if total_err or not total then return nil, total_err end
+    local _, verify_err = funcs.call(THREADS, { method = "await_coverage", attachment = attachment,
+        token = planning_token, deadline = time.now():format(time.RFC3339NANO) })
+    if verify_err then return nil, verify_err end
     if prior then
         if not context.access.admin and person ~= prior.person_id then
             return nil, problem(errors.PERMISSION_DENIED, "worklog_author_required", "Only the author or a board ADMIN can change this worklog")
@@ -218,7 +221,7 @@ local function run(raw: unknown, operation: string): (types.Result?, error?)
     end
     if append_err or not result then return nil, append_err end
     local token = (result :: Appended).token
-    local _, projection_err = funcs.call(THREADS, { method = "catch_up", attachment = attachment, token = token })
+    local _, projection_err = funcs.call(THREADS, { method = "await_coverage", attachment = attachment, token = token })
     if projection_err then return nil, projection_err end
     local output: types.Result = { id = entry.id, version = entry.version }
     if creating then output.replayed = false end

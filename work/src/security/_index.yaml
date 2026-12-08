@@ -680,7 +680,6 @@ entries:
     - kickside.work.settings:plugin_batches_per_run
     - kickside.work.settings:plugin_projection_batch
     - kickside.work.settings:plugin_discovery_batch
-    - kickside.work.settings:projection_catchup_ticks
     - kickside.work.settings:cleanup_batch
     - kickside.work.settings:storage_batch
     - kickside.work.sink:items

@@ -168,13 +168,23 @@ local function define()
             test.eq(point.item.values.title, "Writer target")
             test.is_true(point.as_of >= seq)
 
-            local progress, core_err = writer.call("contract_request", {
-                contract = "kickside.core:threads", method = "catch_up_projection",
-                value = { thread_id = h.id, kind = "kickside.work:board_model", target_seq = seq },
+            local write_only = scoped.member()
+            assert(h.call("grant", { subject_id = write_only.id, mask = 2 }))
+            local address = { thread_id = h.id, kind = "kickside.work:board_model", through = "head" }
+            local observation = steps.call(h, "contract_request", {
+                contract = "kickside.core:threads", method = "observe_projection", value = address,
             })
-            test.is_nil(progress)
-            test.eq(assert(core_err):kind(), errors.PERMISSION_DENIED, steps.detail(core_err))
-            test.eq(core_err:details().code, "thread_event_read_denied", steps.detail(core_err))
+            for _, probe in ipairs({
+                { method = "observe_projection", value = address },
+                { method = "await_projection", value = { thread_id = h.id, token = observation.token } },
+            }) do
+                local progress, core_err = write_only.call("contract_request", {
+                    contract = "kickside.core:threads", method = probe.method, value = probe.value,
+                })
+                test.is_nil(progress)
+                test.eq(assert(core_err):kind(), errors.PERMISSION_DENIED, steps.detail(core_err))
+                test.eq(core_err:details().code, "thread_event_read_denied", steps.detail(core_err))
+            end
         end)
         test.it("publishes board metadata from one projected board event", function()
             local admin = scoped.admin()

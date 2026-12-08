@@ -135,13 +135,19 @@ function M.projection(board: fixture.Handle, kind: string): Map
     error("missing projection " .. kind, 0)
 end
 
-function M.catch_up(board: fixture.Handle, kind: string, target: integer): Map
+function M.await_head(board: fixture.Handle, kind: string): Map
     local cursor = M.projection(board, kind)
-    return M.call(board, "catch_up_projection", {
-        thread_id = board.id, kind = kind, cursor_key = cursor.cursor_key,
-        target_seq = target, deadline = time.now():utc():add(60 * time.SECOND):format(time.RFC3339),
-        max_ticks = 1000,
+    local deadline = time.now():utc():add(60 * time.SECOND)
+    local observation = M.call(board, "observe_projection", {
+        thread_id = board.id, kind = kind, projection_key = cursor.projection_key,
+        cursor_key = cursor.cursor_key, through = "head",
     })
+    local request = { thread_id = board.id, token = observation.token, deadline = deadline:format(time.RFC3339NANO) }
+    repeat
+        local result = M.call(board, "await_projection", request)
+        if result.covered then return result end
+    until not time.now():before(deadline)
+    error("projection did not cover the observed head", 0)
 end
 
 -- apply runs one command and returns its result.
