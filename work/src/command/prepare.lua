@@ -20,7 +20,7 @@ local principals = require("principals")
 local memberships = require("memberships")
 local failure = require("failure")
 local references = require("references")
-local consts = require("consts")
+local limits = require("limits")
 local M = {}
 
 local function referenced_items(op: domain.Op): { string }
@@ -61,6 +61,7 @@ function M.read(db: storage_types.Database, board_id: string, ops: { domain.Op }
     local approval_groups: { string } = {}
     local proposed: { unknown } = { ops }
     local models: { [integer]: { [string]: domain.Model } } = {}
+    local storage_batch: integer?
     local function canonical(value: domain.Value, field: domain.Field)
         for _, member in ipairs(values.members(fields.shape(field), value)) do
             local target = (member :: domain.Ref).ref[2]:match("^([^/]+)/")
@@ -86,7 +87,12 @@ function M.read(db: storage_types.Database, board_id: string, ops: { domain.Op }
                 end
             end
         end
-        local loaded, read_err = item_repo.many(db, board_id, ids, consts.LIMITS.ops)
+        if #ids > 1 then
+            local operational, err = limits.read()
+            if err or not operational then return nil, err end
+            storage_batch = operational.storage_batch
+        end
+        local loaded, read_err = item_repo.many(db, board_id, ids, storage_batch or 1)
         if read_err or not loaded then return nil, read_err end
         local by_id: { [string]: domain.Item } = {}
         for _, item in ipairs(loaded) do by_id[item.item_id] = item end
@@ -180,6 +186,7 @@ function M.read(db: storage_types.Database, board_id: string, ops: { domain.Op }
         local board, board_err = M.board(tx, board_id, admitted, settings, dialect, generation)
         if board_err or not board then return nil, board_err end
         local ctx = prepare_context.context(tx, board, actor, at, dialect)
+        ctx.rollup_admission.storage_batch = storage_batch
         ctx.keyed = keyed
         ctx.transition_authority = authority
         ctx.access = access
