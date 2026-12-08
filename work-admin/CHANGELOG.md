@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.37](https://github.com/kicksideai/components/compare/work-admin-v0.1.36...work-admin-v0.1.37) (2026-12-08)
+
+
+### Bug Fixes
+
+* **work-admin:** require the Work release on projection coverage tokens ([#591](https://github.com/kicksideai/components/issues/591)) ([29a95e6](https://github.com/kicksideai/components/commit/29a95e69c8e4eb76f52c1dc1e5287cb24d333549))
+
 ## [0.1.36](https://github.com/kicksideai/components/compare/work-admin-v0.1.35...work-admin-v0.1.36) (2026-12-06)
 
 
