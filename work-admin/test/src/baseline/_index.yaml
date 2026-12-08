@@ -49,6 +49,7 @@ entries:
       - bulk_status
       - broadcast
       - cancel_bulk
+      - catch_up_projection
       - complete
       - configure_plugin
       - count
