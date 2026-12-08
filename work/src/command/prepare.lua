@@ -20,7 +20,15 @@ local principals = require("principals")
 local memberships = require("memberships")
 local failure = require("failure")
 local references = require("references")
+local consts = require("consts")
 local M = {}
+
+local function referenced_items(op: domain.Op): { string }
+    local ids: { string } = {}
+    if op.item then ids[#ids + 1] = op.item end
+    if type(op.parent) == "string" then ids[#ids + 1] = op.parent end
+    return ids
+end
 
 function M.board(tx: storage_types.Executor, board_id: string, admitted: domain.Board?, settings: domain.Policy, dialect: string, generation: integer?): (domain.Board?, error?)
     local board, err = board_repo.get(tx, board_id)
@@ -68,6 +76,20 @@ function M.read(db: storage_types.Database, board_id: string, ops: { domain.Op }
         end
     end
     if admitted then
+        local ids: { string } = {}
+        local seen: { [string]: boolean } = {}
+        for _, i in ipairs(indices) do
+            for _, id in ipairs(referenced_items(ops[i])) do
+                if not seen[id] then
+                    seen[id] = true
+                    ids[#ids + 1] = id
+                end
+            end
+        end
+        local loaded, read_err = item_repo.many(db, board_id, ids, consts.LIMITS.ops)
+        if read_err or not loaded then return nil, read_err end
+        local by_id: { [string]: domain.Item } = {}
+        for _, item in ipairs(loaded) do by_id[item.item_id] = item end
         for _, i in ipairs(indices) do
             local op = ops[i]
             for code, raw in pairs(op.values or {}) do
@@ -77,12 +99,8 @@ function M.read(db: storage_types.Database, board_id: string, ops: { domain.Op }
                     if not err and value ~= nil then canonical(value, field) end
                 end
             end
-            local referenced: { string } = {}
-            if op.item then referenced[#referenced + 1] = op.item end
-            if type(op.parent) == "string" then referenced[#referenced + 1] = op.parent end
-            for _, id in ipairs(referenced) do
-                local item, err = item_repo.get(db, board_id, id :: string)
-                if err then return nil, err end
+            for _, id in ipairs(referenced_items(op)) do
+                local item = by_id[id]
                 if item then
                     proposed[#proposed + 1] = item.document
                     local model = admitted.model

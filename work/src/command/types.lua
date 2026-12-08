@@ -25,7 +25,8 @@ type PrepareContext = {
     auto: domain.AutoBudget, principal: domain.PrincipalDecl?, principal_error: error?,
     db: storage.Executor, dialect: string, board: domain.Board, items: { [string]: domain.Item }, base: { [string]: integer },
     peer_boards: { [string]: domain.Board }?, peer_errors: { [string]: error }?,
-    comments: { [string]: domain.CommentRow }, comment_base: { [string]: integer }, links: { [string]: boolean },
+    comments: { [string]: domain.CommentRow }, comment_base: { [string]: integer }, comment_counts: { [string]: integer }, links: { [string]: boolean },
+    rollup_admission: { storage_batch: integer? },
     head_guard: integer?, child_delta: { [string]: integer }, moves: { storage.PathMove }, access: { [string]: boolean }, actor: string, now: string,
 }
 type Durable = { receipt: domain.Receipt, seq: integer }

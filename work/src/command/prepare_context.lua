@@ -112,7 +112,7 @@ function M.context(db: storage_types.Executor, board: domain.Board, actor: strin
     local principal, principal_err = identity.principal_of_key(actor)
     return { principal = principal :: domain.PrincipalDecl?, principal_error = principal_err :: error?,
         auto = { steps = 0, chain = {} }, db = db, dialect = dialect, board = board, items = {}, base = {}, child_delta = {},
-        comments = {}, comment_base = {}, links = {}, moves = {}, access = {}, actor = actor, now = now }
+        comments = {}, comment_base = {}, comment_counts = {}, links = {}, rollup_admission = {}, moves = {}, access = {}, actor = actor, now = now }
 end
 
 
@@ -124,6 +124,7 @@ end
 
 function M.fork(ctx: types.PrepareContext): types.PrepareContext
     local out = copy(ctx)
+    -- Forks share the snapshot's base comment counts and rollup settings, and keep their own deltas.
     out.auto = { steps = ctx.auto.steps, chain = copy(ctx.auto.chain) }
     out.items = {}
     for id, item in pairs(ctx.items) do out.items[id] = flow.copy(item) end

@@ -50,10 +50,15 @@ local function plan_comment(ctx: types.PrepareContext, op: domain.Op): domain.Op
         if op.expect_comment_version ~= nil then
             return plan_rules.invalid("comment_required", "expect_comment_version requires a comment to edit or delete", "comment")
         end
-        local count, count_err = comment_repo.count_live(ctx.db, ctx.board.board_id, item.item_id)
-        if count_err then return plan_rules.failed(count_err) end
+        local count = ctx.comment_counts[item.item_id]
+        if count == nil then
+            local projected, err = comment_repo.count_live(ctx.db, ctx.board.board_id, item.item_id)
+            if err then return plan_rules.failed(err) end
+            count = projected :: integer
+            ctx.comment_counts[item.item_id] = count
+        end
         local slot = "comments:" .. item.item_id
-        if (count :: integer) + (ctx.child_delta[slot] or 0) >= (ctx.board.compiled.policy.comments_per_item :: integer) then
+        if count + (ctx.child_delta[slot] or 0) >= (ctx.board.compiled.policy.comments_per_item :: integer) then
             return plan_rules.invalid("comments_limit", "an item holds at most " .. ctx.board.compiled.policy.comments_per_item .. " live comments")
         end
         ctx.head_guard = ctx.board.applied_seq

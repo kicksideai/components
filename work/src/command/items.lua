@@ -162,9 +162,14 @@ local function admit_rollups(work: types.PrepareContext, plan: domain.OpPlan): d
             if event.body.previous then seeds[event.body.previous] = 1 end
             affected[#affected + 1] = seeds
         end
-        local settings, err = limits.read()
-        if not settings then return plan_rules.failed(err :: error) end
-        local _, err = graph_repo.admit(work.db, work.dialect, work.board, affected, consts.LIMITS.fold_rows, work.links, settings.storage_batch)
+        local storage_batch = work.rollup_admission.storage_batch
+        if not storage_batch then
+            local settings, err = limits.read()
+            if not settings then return plan_rules.failed(err :: error) end
+            storage_batch = settings.storage_batch
+            work.rollup_admission.storage_batch = storage_batch
+        end
+        local _, err = graph_repo.admit(work.db, work.dialect, work.board, affected, consts.LIMITS.fold_rows, work.links, storage_batch)
         if err then return plan_rules.failed(err) end
     end
     return plan

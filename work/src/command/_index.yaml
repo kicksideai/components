@@ -195,6 +195,7 @@ entries:
     types: kickside.work.command:types
     policy: kickside.work.domain:policy
     references: kickside.work.command:references
+    consts: kickside.work.domain:consts
 - name: configure
   kind: library.lua
   source: file://configure.lua
