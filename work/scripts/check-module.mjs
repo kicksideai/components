@@ -72,6 +72,10 @@ const declaredFixtures = new Set([
   // Parked-migration case injects a fault into the migration command.
   'work-admin/test/.wippy.yaml: override of a private or production entry: kickside.work.command:migration:imports.component',
   'work-admin/test/.wippy.yaml: private Work reference: kickside.work.command:migration',
+  // The Work test host paces dependency workers through their host policy settings.
+  'work/test/.wippy.yaml: override of a private or production entry: kickside.workflows:policy:meta.launch.completion_check.initial',
+  'work/test/.wippy.yaml: override of a private or production entry: kickside.core.jobs:policy:meta.slot_retry.retry_after_ms',
+  'work/test/.wippy.yaml: override of a private or production entry: kickside.automation:policy:meta.delivery.retry_after_ms',
   // The Templates upgrade test seeds its isolated database before applying the new migration.
   'work-templates/test/src/install_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_templates_request',
   // Seed pre-upgrade operation rows for the migration's composite-key cutover.

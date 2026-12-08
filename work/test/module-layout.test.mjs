@@ -68,7 +68,12 @@ test('executes the installed Work sources without harness copies', async () => {
 test('leaves installed Work settings and private entries intact', async () => {
   const { parseYamlDocuments } = await import(rulesPath)
   const [config] = await parseYamlDocuments([await readFile(resolve(root, 'test/.wippy.yaml'), 'utf8')])
-  assert.deepEqual(Object.keys(config.override).filter(key => !key.endsWith(':contracts')), [])
+  const nonContractOverrides = Object.keys(config.override).filter(key => !key.endsWith(':contracts')).sort()
+  assert.deepEqual(nonContractOverrides, [
+    'kickside.automation:policy:meta.delivery.retry_after_ms',
+    'kickside.core.jobs:policy:meta.slot_retry.retry_after_ms',
+    'kickside.workflows:policy:meta.launch.completion_check.initial',
+  ])
 })
 
 test('retention uses the owner callback without a subscriber or notification authority', async () => {

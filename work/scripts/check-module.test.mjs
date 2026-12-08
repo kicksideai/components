@@ -183,6 +183,9 @@ end
 `)
   write('work/test/.wippy.yaml', `override:
   app:db:kind: db.sql.postgres
+  kickside.workflows:policy:meta.launch.completion_check.initial: 1s
+  kickside.core.jobs:policy:meta.slot_retry.retry_after_ms: 1000
+  kickside.automation:policy:meta.delivery.retry_after_ms: 1000
 `)
   write('work/test/src/public.yaml', `namespace: app
 entries:
