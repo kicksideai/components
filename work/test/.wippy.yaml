@@ -10,6 +10,10 @@ registry:
   enable_history: true
   history_type: memory
 override:
+  # Integration tests exercise the real retry and completion workers on a shorter schedule.
+  kickside.workflows:policy:meta.launch.completion_check.initial: 1s
+  kickside.core.jobs:policy:meta.slot_retry.retry_after_ms: 1000
+  kickside.automation:policy:meta.delivery.retry_after_ms: 1000
   kickside.users:scope_resolver_binding:contracts:
   - contract: kickside.contract:scope_resolver
     default: true

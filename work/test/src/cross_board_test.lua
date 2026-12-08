@@ -8,6 +8,31 @@ local steps = require("steps")
 local component = require("component")
 
 local function define()
+    local fleet: { admin: scoped.Session, member: scoped.Session, first: string }?
+    local function readable_fleet()
+        if fleet then return fleet end
+        local admin, member = scoped.admin(), scoped.member()
+        local first: string? = nil
+        for i = 1, 50 do
+            local d = fixture.declaration(fixture.fresh_prefix())
+            if i % 2 == 0 then
+                d.fields[#d.fields + 1] = { code = "level", form = "text", index = "key" }
+                d.item_types[3].fields[#d.item_types[3].fields + 1] = "level"
+                d.visibility = { field = "level", levels = { { id = "internal", holders = { { group = "app.security:work_admin" } } } } }
+            end
+            local h = scoped.board(admin, d)
+            first = first or h.id
+            assert(h.call("grant", { subject_id = member.id, mask = 1 }))
+            local ops = { { op = "create", type = "task", values = { estimate = i } } }
+            if i % 2 == 0 then
+                ops[2] = { op = "create", type = "task", values = { level = "internal", estimate = i } }
+            end
+            steps.apply_batches(h, ops)
+        end
+        fleet = { admin = admin, member = member, first = assert(first) }
+        return fleet
+    end
+
     test.describe("cross-board query", function()
         test.it("links from a higher board head to a lower target head in atomic and independent commands", function()
             local owner = scoped.admin()
@@ -163,23 +188,9 @@ local function define()
             test.eq(#mismatch.body.details.boards, 2)
         end)
         test.it("reads all 50 boards through HTTP within a 50-candidate budget", function()
-            local admin, member = scoped.admin(), scoped.member()
-            local first
-            for i = 1, 50 do
-                local d = fixture.declaration(fixture.fresh_prefix())
-                if i % 2 == 0 then
-                    d.fields[#d.fields + 1] = { code = "level", form = "text", index = "key" }
-                    d.item_types[3].fields[#d.item_types[3].fields + 1] = "level"
-                    d.visibility = { field = "level", levels = { { id = "internal", holders = { { group = "app.security:work_admin" } } } } }
-                end
-                local h = scoped.board(admin, d)
-                first = first or h.id
-                assert(h.call("grant", { subject_id = member.id, mask = 1 }))
-                steps.create(h, "task", { estimate = i })
-                if i % 2 == 0 then steps.create(h, "task", { level = "internal", estimate = i }) end
-            end
+            local boards = readable_fleet()
             local function read(rows: integer)
-                local response = member.http("POST", "/" .. first .. "/query", {
+                local response = boards.member.http("POST", "/" .. boards.first .. "/query", {
                     boards = "readable", order = { field = "estimate" }, limit = 100, budget = { rows = rows },
                 })
                 test.eq(response.status, 200, tostring(response.body.message))
@@ -274,14 +285,11 @@ local function define()
         end)
 
         test.it("caps the actor-scoped readable listing at 50 work boards", function()
-            local admin, member = scoped.admin(), scoped.member()
-            local first = nil
-            for _ = 1, 51 do
-                local h = scoped.board(admin)
-                first = first or h.id
-                assert(h.call("grant", { subject_id = member.id, mask = 1 }))
-            end
-            local response = member.http("POST", "/" .. first .. "/query", { boards = "readable" })
+            local boards = readable_fleet()
+            local extra = scoped.board(boards.admin)
+            assert(extra.call("grant", { subject_id = boards.member.id, mask = 1 }))
+            local response = boards.member.http("POST", "/" .. boards.first .. "/query", { boards = "readable" })
+            assert(extra.call("revoke", { subject_id = boards.member.id }))
             test.eq(response.status, 400)
             test.eq(response.body.details.cap, 50)
         end)
