@@ -248,7 +248,7 @@ local function define()
             test.is_nil(response.body.data)
         end)
 
-        test.it("refuses a digest change during principal resolution on both read paths", function()
+        test.it("returns a retryable conflict when the digest changes during read admission", function()
             local owner, reader = scoped.admin(), scoped.member()
             for _, cross in ipairs({ false, true }) do
                 local d = fixture.declaration(fixture.fresh_prefix())
@@ -269,6 +269,7 @@ local function define()
                 test.is_nil(result)
                 test.eq(assert(err):kind(), errors.UNAVAILABLE)
                 test.eq(err:details().code, "access_projection_changed")
+                test.is_true(err:retryable())
             end
         end)
 

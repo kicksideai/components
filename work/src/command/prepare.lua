@@ -27,7 +27,7 @@ function M.board(tx: storage_types.Executor, board_id: string, admitted: domain.
     if err or not board then return nil, err end
     if generation ~= nil and generation ~= board.generation then return nil, failure.generation_changed(board.generation) end
     if not admitted or admitted.digest ~= board.digest then
-        return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = false, message = "board access rules changed during prepare", details = { code = "access_projection_changed" } })
+        return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "board access rules changed during prepare", details = { code = "access_projection_changed" } })
     end
     local effective, eerr = policy.effective(settings :: domain.JsonObject, board.compiled.policy_overrides)
     if eerr or not effective then return nil, eerr end
