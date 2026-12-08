@@ -29,7 +29,7 @@ function R.target(raw: unknown, board_id: string): (domain.Target?, domain.OpPla
 end
 
 local function access_changed(): domain.OpPlan
-    return plan_rules.failed(errors.new({ kind = errors.UNAVAILABLE, message = "target board rules changed", details = { code = "access_projection_changed" } }))
+    return plan_rules.failed(errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "target board rules changed", details = { code = "access_projection_changed" } }))
 end
 
 -- All local and cross-board references use the command's admitted peer snapshots.

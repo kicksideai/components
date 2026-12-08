@@ -73,7 +73,7 @@ function M.summarize(out: { domain.BoardSummary }, include_counts: boolean): err
         local id, ierr = codec.need(row, "board_id")
         if ierr or not id then return ierr end
         if row.digest ~= digests[id] then
-            return errors.new({ kind = errors.UNAVAILABLE, retryable = false, message = "board access rules changed during discovery", details = { code = "access_projection_changed" } })
+            return errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "board access rules changed during discovery", details = { code = "access_projection_changed" } })
         end
         for _, key in ipairs({ "item_count", "open_count", "completed_count", "trashed_count" }) do
             local count, err = codec.need_int(row, key)

@@ -37,6 +37,8 @@ Board list entries and item get/explain results include independent `access: {re
 
 Reads return committed snapshots. An authorized reference to a component of another kind returns `NOT_FOUND` with code `board_not_found`. A `min_seq` beyond the snapshot returns a retryable `UNAVAILABLE` error with code `projection_pending`. Deferred workers resolve the stored board identity and bound projection waits by the enclosing job deadline. Core Jobs retries workers that lose an append race against another writer. Retention reports each blocked prefix and continues processing the batch.
 
+If board access rules change after admission, Work returns retryable `UNAVAILABLE/access_projection_changed`. A fresh request checks access again against the current rules.
+
 Schema plan and apply retain the existing visibility rule when `visibility` is omitted. Send `remove: { visibility: true }` to clear it as a reviewed semantic change. A declaration can either set or remove the rule in one request. Pack upgrades retain their separate visibility-removal refusal.
 
 Write acknowledgement waits for the board projection to cover Core's write token. Independent apply returns the token of its latest committed group. A keyed command checks its projected receipt and guards a new claim with the folded command subject version. An unfolded shard takes its first guard from the projected board head. On a guard conflict, Work waits for Core's conflict token and checks the receipt again.

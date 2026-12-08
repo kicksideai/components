@@ -61,7 +61,7 @@ function M.non_item(request: unknown): error?
 end
 
 function M.changed(): error
-    return errors.new({ kind = errors.UNAVAILABLE, retryable = false, message = "board access rules changed during the read",
+    return errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "board access rules changed during the read",
         details = { code = "access_projection_changed" } })
 end
 
