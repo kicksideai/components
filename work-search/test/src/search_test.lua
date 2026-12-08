@@ -84,7 +84,7 @@ local function await_attachment(id: string)
     await_job(assert(slots[1], "missing board attachment lifecycle job").id)
 end
 
-local function await_search(call: Call, id: string): Map
+local function await_search(call: Call, id: string, write_token: string?): Map
     local context = checked(call("plugin_context", { plugin = PLUGIN }, id))
     if context.lifecycle.state == "pending" then
         await_attachment(id)
@@ -92,11 +92,15 @@ local function await_search(call: Call, id: string): Map
     end
     test.eq(context.lifecycle.state, "ready", json.encode(context.lifecycle))
     local deadline = time.now():utc():add(30 * time.SECOND):format(time.RFC3339NANO)
-    local observed = checked(call("observe_projection", {
-        thread_id = id, kind = PROJECTION, projection_key = PROJECTION_KEY, through = "head",
-    }, id))
+    local token = write_token
+    if not token then
+        local observed = checked(call("observe_projection", {
+            thread_id = id, kind = PROJECTION, projection_key = PROJECTION_KEY, through = "head",
+        }, id))
+        token = observed.token :: string
+    end
     local caught, err = call("await_projection", {
-        thread_id = id, token = observed.token, deadline = deadline,
+        thread_id = id, kind = PROJECTION, projection_key = PROJECTION_KEY, token = token, deadline = deadline,
     }, id)
     if err then
         local current = checked(call("plugin_context", { plugin = PLUGIN }, id))
@@ -259,11 +263,12 @@ local function define()
             local item = checked(admin("get", { item = { id = issue } }, id)).item
             local request = { declaration = { scopes = { KEY, TEXT } } }
             checked(admin("plan_schema", request, id))
-            checked(admin("apply_schema", request, id))
+            local applied = checked(admin("apply_schema", request, id))
             local schema = checked(admin("get_schema", {}, id))
             test.eq(#schema.declaration.scopes, 2)
 
-            await_search(admin, id)
+            -- A write token lets Core expedite the Search cursor if it backed off during adoption.
+            await_search(admin, id, assert(applied.token, "schema apply returned no write token") :: string)
             for _, query in ipairs({ (item.key :: string):lower(), "cinnabar", "vermilion" }) do
                 local matches = assert(find(admin, id, query))
                 test.eq(#matches, 1, query)
