@@ -619,8 +619,8 @@ type ThreadHead = { event_count: integer }
 type SubjectVersion = { subject: string, version: integer }
 type SubjectVersions = { [string]: integer }
 type ThreadExpect = { head: integer?, subject: string?, version: integer?, also: { SubjectVersion }? }
-type ThreadCatchUp = { done: boolean, last_seq: integer? }
 type ProjectionAddress = { thread_id: string, kind: string, projection_key: string?, cursor_key: string? }
+type ProjectionObservation = { thread_id: string, kind: string, through: string?, projection_key: string?, cursor_key: string? }
 type ProjectionCursor = {
     projection: { id: string, body: string | JsonObject },
     cursor: { id: string, last_seq: integer, status: string, last_error: string? },
@@ -637,14 +637,12 @@ type ProjectionRegistration = {
 type ThreadsClient = {
     find: (ThreadsClient, { thread_id: string }) -> (ThreadHead?, error?),
     get_projection_cursor: (ThreadsClient, ProjectionAddress) -> (ProjectionCursor?, error?),
-    observe_projection: (ThreadsClient, ProjectionAddress) -> ({ token: string }?, error?),
+    observe_projection: (ThreadsClient, ProjectionObservation) -> ({ token: string }?, error?),
     await_projection: (ThreadsClient, { thread_id: string, token: string, deadline: string, kind: string? }) -> ({ covered: boolean }?, error?),
     list_projections: (ThreadsClient, { thread_id: string, limit: integer, projections_cursor: string? }) -> (ProjectionPage?, error?),
     prune_boundary: (ThreadsClient, { thread_id: string }) -> ({ max_pruned_seq: integer }?, error?),
     create: (ThreadsClient, { [string]: unknown }) -> ({ thread_id: string }?, error?),
     ensure_thread: (ThreadsClient, { [string]: unknown }) -> ({ thread_id: string }?, error?),
-    catch_up_projection: (ThreadsClient, { thread_id: string, kind: string, projection_key: string, cursor_key: string,
-        max_ticks: integer, deadline: string, target_seq: integer? }) -> (ThreadCatchUp?, error?),
     append_events: (ThreadsClient, { thread_id: string, events: { Event }, expect: ThreadExpect? }) -> ({ max_seq: integer, duplicates: integer, token: string? }?, error?),
     register_projection: (ThreadsClient, ProjectionRegistration) -> ({ projection_id: string }?, error?),
     remove_projection: (ThreadsClient, { thread_id: string, projection_id: string }) -> ({ projection_id: string }?, error?),
@@ -749,7 +747,7 @@ return {
     Job = Job, Lease = Lease, Completion = Completion, SelfCompleted = SelfCompleted, JobInput = JobInput, JobBatchResult = JobBatchResult,
     SettingsClient = SettingsClient, ContentInfo = ContentInfo, ContentProvider = ContentProvider,
     ProjectionBody = ProjectionBody, ProjectionInput = ProjectionInput, CommandResult = CommandResult, Plan = Plan,
-    ThreadsClient = ThreadsClient, ThreadExpect = ThreadExpect, SubjectVersion = SubjectVersion, SubjectVersions = SubjectVersions, ThreadHead = ThreadHead, ThreadCatchUp = ThreadCatchUp,
+    ThreadsClient = ThreadsClient, ThreadExpect = ThreadExpect, SubjectVersion = SubjectVersion, SubjectVersions = SubjectVersions, ThreadHead = ThreadHead,
     ProjectionAddress = ProjectionAddress, ProjectionCursor = ProjectionCursor, ProjectionPage = ProjectionPage,
     ProjectionRegistration = ProjectionRegistration,
     Reader = Reader, ItemQuery = ItemQuery, Target = Target, Resolver = Resolver,

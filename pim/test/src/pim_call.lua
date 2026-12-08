@@ -6,6 +6,7 @@ local contract = require("contract")
 local security = require("security")
 local funcs = require("funcs")
 local component = require("component")
+local time = require("time")
 
 local catalog_client = require("catalog_client")
 local jobs = require("jobs")
@@ -55,10 +56,31 @@ function M.run(input: unknown): (unknown, error?)
     if op == "settle" then
         -- Settle the selected projection at the thread head.
         local threads = open("kickside.core:threads")
-        return invoke(threads, "catch_up_projection", {
-            thread_id = id, kind = req.kind or "kickside.pim:catalog_model", projection_key = req.projection_key,
-            max_ticks = req.max_ticks or 1000,
+        local address = { thread_id = id, kind = req.kind or "kickside.pim:catalog_model",
+            projection_key = req.projection_key, cursor_key = req.cursor_key }
+        local head, head_err = invoke(threads, "find", { thread_id = id })
+        if head_err or not head then return nil, head_err end
+        local observation, observe_err = invoke(threads, "observe_projection", {
+            thread_id = id, kind = address.kind, projection_key = address.projection_key,
+            cursor_key = address.cursor_key, through = "head",
         })
+        if observe_err then return nil, observe_err end
+        local deadline = req.deadline_ms and time.now():add(req.deadline_ms * time.MILLISECOND):utc()
+            :format("2006-01-02T15:04:05.999999999Z07:00")
+        local coverage, wait_err = invoke(threads, "await_projection", {
+            thread_id = id, token = observation.token, deadline = deadline,
+        })
+        if wait_err then return nil, wait_err end
+        if not coverage.covered then
+            return nil, errors.new({ kind = errors.INTERNAL, retryable = true, message = "projection did not reach the thread head within the wait bound" })
+        end
+        local position, read_err = invoke(threads, "get_projection_cursor", address)
+        if read_err then return nil, read_err end
+        local confirmed, verify_err = invoke(threads, "await_projection", {
+            thread_id = id, token = observation.token, deadline = time.now():utc():format(time.RFC3339),
+        })
+        if verify_err then return nil, verify_err end
+        return { done = confirmed.covered, last_seq = position.cursor.last_seq, event_count = head.event_count }, nil
     end
     if op == "register_catalog_projection" then
         return invoke(open("kickside.core:threads"), "register_projection", {
@@ -72,9 +94,13 @@ function M.run(input: unknown): (unknown, error?)
     end
     if op == "projection_padding" then
         local client = open("kickside.core:threads")
+        -- These cursors pad the listing without replaying the catalog history.
+        local head, head_err = invoke(client, "find", { thread_id = id })
+        if head_err or not head then return nil, head_err end
         for n=1,200 do
             local _,err=invoke(client,"register_projection",{thread_id=id,kind=string.format("aaa:padding_%03d",n),
-                worker_ref="func://app:plugin_projection_worker",worker_input_mode="prefetch_events",start_seq=0,events={input={{type="app:padding"}}}})
+                worker_ref="func://app:plugin_projection_worker",worker_input_mode="prefetch_events",
+                start_seq=head.event_count,events={input={{type="app:padding"}}}})
             if err then return nil,err end
         end
         return true,nil

@@ -18,7 +18,7 @@ entries:
     component: kickside/component
 
   - name: dep.kickside.core
-    version: ">=0.3.60"
+    version: ">=0.3.64"
     kind: ns.dependency
     meta:
       comment: Catalog threads, subject expectations, projection freshness tokens, retention and Unicode case folding.

@@ -13,7 +13,7 @@ modules:
     - name: kickside/contract
       version: 0.0.0
     - name: kickside/core
-      version: 0.0.0
+      version: 0.3.64
     - name: kickside/doc2md
       version: 0.8.21
     - name: kickside/execution

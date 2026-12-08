@@ -108,7 +108,7 @@ function M.batch(input: types.JobCatalogInput): (types.JobBatchResult?, error?)
     if progress.completed_seq then
         local client, open_err = threads.open()
         if open_err or not client then return nil, open_err end
-        local seq, append_err, token = threads.append(client, input.catalog_id, { {
+        local seq, append_err, token, duplicate = threads.append(client, input.catalog_id, { {
             type = consts.EVENTS.REBUILD_COMPLETED, body = { rebuild_seq = progress.completed_seq },
             external = { external_source = "pim.rebuild", external_id = tostring(progress.completed_seq) },
         } })
@@ -116,10 +116,12 @@ function M.batch(input: types.JobCatalogInput): (types.JobBatchResult?, error?)
         local cover_err: error?
         if token then
             cover_err = threads.cover(client, input.catalog_id, token, deadline)
+        elseif duplicate then
+            -- The committed duplicate is part of the head observed after the append reply.
+            local covered, wait_err = threads.await_head(client, input.catalog_id, consts.PROJECTION_KIND, deadline)
+            cover_err = wait_err or (not covered and failure.projection_behind("the projection has not reached the required position") or nil)
         else
-            -- A duplicate already has a sequence but no new write token.
-            local covered, catch_err = threads.catch_up(client, input.catalog_id, consts.PROJECTION_KIND, deadline, seq)
-            cover_err = catch_err or (not covered and failure.projection_behind("the projection has not reached the required position") or nil)
+            cover_err = failure.corrupt("rebuild append returned no write token")
         end
         if cover_err then return nil, cover_err end
     end

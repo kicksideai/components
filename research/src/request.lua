@@ -21,7 +21,7 @@ local M = {}
 
 -- Append a thread event under the caller; used for the request and for a failed
 -- start (so a run that never launches still shows as failed in the folded log).
-local function append_event(exec: any, thread_id: string, etype: string, role: string, body: any, text: string): (number?, string?)
+local function append_event(exec: any, thread_id: string, etype: string, role: string, body: any, text: string): (string?, string?)
     local appended, aerr = exec:call(consts.THREADS_APPEND_EVENT, {
         thread_id = thread_id,
         event = {
@@ -34,7 +34,7 @@ local function append_event(exec: any, thread_id: string, etype: string, role: s
     if aerr then return nil, tostring(aerr) end
     local seq = type(appended) == "table" and tonumber(appended.max_seq) or nil
     if not seq or seq < 1 then return nil, "thread append returns no committed sequence" end
-    return seq, nil
+    return appended.token, nil
 end
 
 local trim = require("trim_text").trim
@@ -127,19 +127,22 @@ function M.request(input: any): (any, string?)
 
     -- 2. Append the request event (prompt + ambient ctx + agent_id). This is the
     -- run's genesis event -- the projection reads it as RUNNING until a terminal.
-    local request_seq, aerr = append_event(exec, thread_id, consts.EVENT.REQUEST, "user",
+    local token, aerr = append_event(exec, thread_id, consts.EVENT.REQUEST, "user",
         { research_id = research_id, prompt = prompt, ctx = ctx, agent_id = agent_id, actor_id = actor_id }, prompt)
     if aerr then return { ok = false, thread_id = thread_id }, "could not append research request: " .. aerr end
 
-    local projected, projection_err = exec:call(consts.THREADS_CATCH_UP_PROJECTION, {
-        thread_id = thread_id,
-        kind = consts.PROJECTION_KIND,
-    })
+    local projected, projection_err
+    if type(token) == "string" then
+        projected, projection_err = exec:call(consts.THREADS_AWAIT_PROJECTION, {
+            thread_id = thread_id,
+            kind = consts.PROJECTION_KIND,
+            token = token,
+        })
+    end
     if projection_err then
         return { ok = false, thread_id = thread_id, research_id = research_id }, "research request projection failed: " .. tostring(projection_err)
     end
-    local last_seq = type(projected) == "table" and tonumber(projected.last_seq) or nil
-    if not last_seq or not request_seq or last_seq < request_seq then
+    if type(projected) ~= "table" or projected.covered ~= true then
         return { ok = false, thread_id = thread_id, research_id = research_id }, "research request projection does not reach the committed event"
     end
 

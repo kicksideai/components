@@ -95,11 +95,13 @@ function M.batch(input: types.JobCatalogInput): (types.JobBatchResult?, error?)
     if open_err or not client then return nil, open_err end
     local head, head_err = client:find({ thread_id = catalog_id })
     if head_err or not head then return nil, head_err or failure.catalog_not_initialized() end
-    local caught, catch_err = threads.catch_up(client, catalog_id, consts.PROJECTION_KIND, deadline, head.event_count)
-    if catch_err then return nil, failure.coded(catch_err, "projection_behind") end
-    if not caught then return { done = false }, nil end
+    local token, wait_err = threads.await_head(client, catalog_id, consts.PROJECTION_KIND, deadline)
+    if wait_err then return nil, failure.coded(wait_err, "projection_behind") end
+    if not token then return { done = false }, nil end
     local entries, catalog, load_err = database.with_snapshot(catalog_id, load)
     if load_err or not entries or not catalog then return nil, load_err end
+    local verify_err = threads.verify_head(client, catalog_id, token)
+    if verify_err then return nil, failure.coded(verify_err, "projection_behind") end
     for _, entry in ipairs(entries) do
         if not budget.enough(deadline, 1000) then return { done = false }, nil end
         local due_seq = entry.item.check_due_seq
