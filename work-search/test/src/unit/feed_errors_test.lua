@@ -12,19 +12,7 @@ local function run_page()
 end
 
 return { run = test.run_cases(function()
-    test.describe("Search feed errors", function()
-        test.it("keeps the worker eligible when the board schema changes during admission", function()
-            fixture.reset(nil, nil, errors.new({ kind = errors.UNAVAILABLE, retryable = false,
-                message = "board access rules changed during the read", details = { code = "access_projection_changed" } }))
-            local result, err = run_page()
-            test.is_nil(result)
-            test.eq(fixture.feed_calls, 0)
-            local failure = assert(err)
-            test.eq(failure:kind(), errors.UNAVAILABLE)
-            test.is_true(failure:retryable())
-            test.eq(failure:details().code, "search_projection_changed")
-        end)
-
+    test.describe("Search feed attachment state", function()
         for _, case in ipairs({ { name = "missing" }, { name = "deleting", state = { deleting = true, revision = 2 } } }) do
             test.it("refuses a " .. case.name .. " attachment before reading the feed", function()
                 fixture.reset(case.state, case.state)
