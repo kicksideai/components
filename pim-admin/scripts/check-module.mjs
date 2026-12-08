@@ -90,7 +90,7 @@ assert.deepEqual(entries.filter(entry => entry.meta?.type === 'view.component').
 assert.equal(entries.filter(entry => entry.meta?.type === 'ui.nav_item').length, 0)
 const tab = owned.get('kickside.pim.admin:settings_tab')
 assert.equal(tab.component_tag, 'kickside-pim-admin')
-assert.equal(tab.access, 'kickside.pim.admin:admin')
+assert.equal(tab.access, 'kickside.pim.api:create.endpoint')
 for (const view of entries.filter(entry => entry.meta?.type === 'view.component')) {
   assert.equal(view.meta.base_path, 'kickside-pim-admin')
   assert(view.meta.announced && view.meta.auto_register)
