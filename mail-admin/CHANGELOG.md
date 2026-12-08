@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.7](https://github.com/kicksideai/components/compare/mail-admin-v0.1.6...mail-admin-v0.1.7) (2026-12-08)
+
+
+### Bug Fixes
+
+* **mail-admin:** require the Mail release that grants tab discovery ([#588](https://github.com/kicksideai/components/issues/588)) ([241fe3e](https://github.com/kicksideai/components/commit/241fe3ede28d7e1513793a95b2a2eb0b76be0c0d))
+
 ## [0.1.6](https://github.com/kicksideai/components/compare/mail-admin-v0.1.5...mail-admin-v0.1.6) (2026-12-07)
 
 

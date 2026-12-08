@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.7](https://github.com/kicksideai/components/compare/work-time-v0.1.6...work-time-v0.1.7) (2026-12-08)
+
+
+### Bug Fixes
+
+* migrate projection waits to coverage tokens ([#584](https://github.com/kicksideai/components/issues/584)) ([385b774](https://github.com/kicksideai/components/commit/385b7744b941268b3d52e5fac77facf83659693c))
+
 ## [0.1.6](https://github.com/kicksideai/components/compare/work-time-v0.1.5...work-time-v0.1.6) (2026-12-06)
 
 

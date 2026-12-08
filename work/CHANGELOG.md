@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.68](https://github.com/kicksideai/components/compare/work-v0.1.67...work-v0.1.68) (2026-12-08)
+
+
+### Bug Fixes
+
+* migrate projection waits to coverage tokens ([#584](https://github.com/kicksideai/components/issues/584)) ([385b774](https://github.com/kicksideai/components/commit/385b7744b941268b3d52e5fac77facf83659693c))
+
 ## [0.1.67](https://github.com/kicksideai/components/compare/work-v0.1.66...work-v0.1.67) (2026-12-07)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.4](https://github.com/kicksideai/components/compare/pim-admin-v0.2.3...pim-admin-v0.2.4) (2026-12-08)
+
+
+### Bug Fixes
+
+* **pim-admin:** restrict the Catalogs System tab to PIM managers ([#589](https://github.com/kicksideai/components/issues/589)) ([53557ef](https://github.com/kicksideai/components/commit/53557ef38216928ca248eadce9d6c6dbdae00301))
+
 ## [0.2.3](https://github.com/kicksideai/components/compare/pim-admin-v0.2.2...pim-admin-v0.2.3) (2026-12-07)
 
 

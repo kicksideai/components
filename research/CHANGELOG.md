@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.29](https://github.com/kicksideai/components/compare/research-v0.1.28...research-v0.1.29) (2026-12-08)
+
+
+### Bug Fixes
+
+* migrate projection callers to coverage tokens ([#585](https://github.com/kicksideai/components/issues/585)) ([60df1aa](https://github.com/kicksideai/components/commit/60df1aac4a4d77e370c8f01da33afee15ba0e19c))
+
 ## [0.1.28](https://github.com/kicksideai/components/compare/research-v0.1.27...research-v0.1.28) (2026-11-19)
 
 

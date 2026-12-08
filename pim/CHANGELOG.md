@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.5](https://github.com/kicksideai/components/compare/pim-v0.2.4...pim-v0.2.5) (2026-12-08)
+
+
+### Bug Fixes
+
+* migrate projection callers to coverage tokens ([#585](https://github.com/kicksideai/components/issues/585)) ([60df1aa](https://github.com/kicksideai/components/commit/60df1aac4a4d77e370c8f01da33afee15ba0e19c))
+
 ## [0.2.4](https://github.com/kicksideai/components/compare/pim-v0.2.3...pim-v0.2.4) (2026-12-07)
 
 
