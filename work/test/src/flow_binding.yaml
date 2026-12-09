@@ -37,8 +37,9 @@ entries:
   kind: function.lua
   source: file://flow_binding_block.lua
   method: run
-  modules: [ctx, time]
+  modules: [channel, ctx, process, time]
   imports:
+    probe: app:stage_delivery_probe
     rows: app:rows
 - name: binding_block
   kind: registry.entry

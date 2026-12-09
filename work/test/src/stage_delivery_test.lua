@@ -35,7 +35,8 @@ local function setup(opts)
         p.states[2].run.timeout = "PT1M"
         for _, state in ipairs({ "review", "verify" }) do
             p.states[#p.states + 1] = { id = state, category = "started", kind = "automated",
-                run = { stage = state, flow_ref = ref, on_pass = "passed" } }
+                run = { stage = state, flow_ref = ref, on_pass = "passed" },
+                timers = state == "review" and { { id = "sla", after = "PT7S", ["then"] = { emit = "sla.breached" } } } or nil }
             p.transitions[#p.transitions + 1] = { id = state, from = { "ready" }, to = state }
             table.insert(p.transitions[2].from, state)
         end
@@ -107,13 +108,10 @@ local function timer_due(h, entry)
     return (work.timer_due or {})["$stage:" .. entry.attempt]
 end
 
-local function poll(what, check)
-    local deadline = time.now():add(40 * time.SECOND)
-    repeat
-        if check() then return end
-        time.sleep("100ms")
-    until not time.now():before(deadline)
-    error("timed out waiting for " .. what)
+local function wait_launcher(launcher, check)
+    local owner = { kind = "automation", id = launcher }
+    local round = assert(assert(jobs.list_owner_jobs(owner, { job_type = "kickside.automation:round" }, 1))[1])
+    steps.wait_for_job(round.id, check, "40s")
 end
 
 local function wake_flows(launcher)
@@ -124,6 +122,14 @@ local function wake_flows(launcher)
         WHERE r.trigger_id = $1 AND a.owner_epoch IS NULL AND a.desired_active]], { launcher })) do
         assert(require("process").send("dataflow.overseer", "dataflow.activation.changed",
             { dataflow_id = active.dataflow_id, generation = active.generation }))
+    end
+end
+
+local function release_flows(h, launcher)
+    assert(actor(h, { op = "hold_runs", hold = false }))
+    for _, active in ipairs(rows.query([[SELECT p.mode AS pid FROM workflow_runs r
+        JOIN work_delivery_probe p ON p.board_id = r.dataflow_id WHERE r.trigger_id = $1]], { launcher })) do
+        process.send(active.pid, "work.fixture.release_run", {})
     end
 end
 
@@ -151,11 +157,11 @@ local function bounded_drain(cap)
     test.eq(#entries, 8)
     assert(actor(h, { op = "hold_runs", hold = true }))
     assert(binding(h, { op = "resume_launcher" }))
-    poll("one durable capacity wait and running engines", function()
+    wait_launcher(launcher, function(job)
         wake_flows(launcher)
         local engines = 0
         for _, run in ipairs(runs()) do if run.engine_status == "running" then engines = engines + 1 end end
-        return #waiting() == 1 and engines == cap
+        return job.status == "pending" and #waiting() == 1 and engines == cap
     end)
     local blocked = waiting()[1]
     test.eq(blocked.attempts, 0)
@@ -170,18 +176,23 @@ local function bounded_drain(cap)
     assert(binding(h, { op = "resume_launcher" }))
     assert(binding(other, { op = "resume_launcher" }))
     local other_launcher = assert(binding(other, { op = "launcher_id" }))
-    poll("the second board to complete with the first still full", function()
+    wait_launcher(other_launcher, function()
         wake_flows(other_launcher)
         return reports(other, other_entry.item) == 1
     end)
     local head = entries[cap + 1]
-    time.sleep("7s")
+    steps.wait_for("the waiting entry's business timer beyond its stage timeout", function()
+        for _, fact in ipairs(stage_facts(h, "timer.fired")) do
+            if fact.item == head.item and fact.timer == "sla" then return true end
+        end
+        return false
+    end, time.now():add(25 * time.SECOND))
     test.eq(waiting()[1].item_key, blocked.item_key)
     test.eq(#runs(), cap)
     test.eq(reports(h, head.item), 0)
     test.is_nil(timer_due(h, head))
-    assert(actor(h, { op = "hold_runs", hold = false }))
-    poll("the stage backlog to complete", function()
+    release_flows(h, launcher)
+    wait_launcher(launcher, function()
         wake_flows(launcher)
         local active, engines = 0, 0
         for _, run in ipairs(runs()) do
@@ -212,7 +223,7 @@ local function bounded()
             local h, entry = setup()
             local original = assert(binding(h, { op = "launcher" }))
             local function drive()
-                return rows.query("SELECT event_seq, revision FROM kickside_automation_drive WHERE automation_id = $1 AND drive_key = 'main'",
+                return rows.query("SELECT event_seq, revision, pin_generation FROM kickside_automation_drive WHERE automation_id = $1 AND drive_key = 'main'",
                     { original.id })[1]
             end
             local original_cursor = drive().event_seq
@@ -227,7 +238,7 @@ local function bounded()
             for _, invalid in ipairs({ -1, 10001, 0.5, "1", false }) do
                 local result, err = h.call("apply_schema", { declaration = { policy = { stage_max_active_runs = invalid } } })
                 test.is_nil(result)
-                test.is_true(err:details().code == "invalid_shape" or err:details().code == "invalid_policy")
+                test.eq(err:details().code, "invalid_shape")
             end
             local writer, user = fixture.user(h, "admin", "app:stage_fixture_calls")
             assert(h.call("grant", { subject_id = user, mask = 3 }))
@@ -235,8 +246,9 @@ local function bounded()
             test.is_nil(result)
             test.eq(denied:kind(), errors.PERMISSION_DENIED)
             assert(binding(h, { op = "resume_launcher" }))
-            poll("the zero-cap launcher to drain before cutover", function() return drive().event_seq > original_cursor end)
-            local cursor, revision = drive().event_seq, drive().revision
+            wait_launcher(original.id, function(job) return job.status == "pending" and drive().event_seq > original_cursor end)
+            local drained = drive()
+            local revision = drained.revision
             for _, cap in ipairs({ 1, 10000, 0 }) do
                 assert(h.call("apply_schema", { declaration = { policy = { stage_max_active_runs = cap } } }))
                 local configured = assert(binding(h, { op = "launcher" }))
@@ -250,10 +262,8 @@ local function bounded()
                     test.eq(policy.max_unresolved, 1)
                 end
                 local current = drive()
-                test.is_true(current.event_seq >= cursor)
-                local pin = rows.query("SELECT cursor_seq FROM kickside_retention_pin WHERE thread_id = $1 AND consumer_key = $2",
-                    { h.id, "drive:" .. original.id .. ":main" })[1]
-                test.is_true(pin.cursor_seq >= cursor)
+                test.is_true(current.event_seq >= drained.event_seq)
+                test.eq(current.pin_generation, drained.pin_generation)
                 if cap == 10000 then test.eq(current.revision, revision) end
                 revision = current.revision
             end
@@ -288,8 +298,8 @@ local function bounded()
             test.eq(timer_due(h, entry), expected)
             local stage = steps.call(h, "list_stage_runs", { item = { id = entry.item } }).stage_runs[1]
             test.eq(stage.progress.step, 1)
-            assert(actor(h, { op = "hold_runs", hold = false }))
-            poll("the replayed run to finish", function()
+            release_flows(h, launcher)
+            wait_launcher(launcher, function()
                 wake_flows(launcher)
                 return reports(h, entry.item) == 1
             end)
