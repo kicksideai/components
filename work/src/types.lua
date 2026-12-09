@@ -190,7 +190,7 @@ type ProcessDecl = {
     map: { [string]: string }?,
 }
 type OperationalLimits = { storage_batch: integer, plugin_projection_batch: integer, plugin_discovery_batch: integer, cleanup_batch: integer,  rebuild_batch: integer, rebuild_batches_per_run: integer, migration_batch: integer, migration_batches_per_run: integer, rebalance_batch: integer, rebalance_batches_per_run: integer, pack_steps_per_run: integer, operation_batches_per_run: integer, plugin_batch: integer, plugin_batches_per_run: integer, command_deadline_ms: integer, read_deadline_ms: integer, retention_batch: integer, bulk_batch_items: integer, bulk_batch_ops: integer }
-type PolicyDecl = { stage_timeout: string?, stage_max_visits: integer?, comments_per_item: integer?, wip: Wip?, audit: string?, audit_days: integer?, trash_days: integer?, tombstone_days: integer?, interval_days: integer? }
+type PolicyDecl = { stage_timeout: string?, stage_max_visits: integer?, stage_max_active_runs: integer?, comments_per_item: integer?, wip: Wip?, audit: string?, audit_days: integer?, trash_days: integer?, tombstone_days: integer?, interval_days: integer? }
 type PluginOwners = { [string]: { [string]: string } }
 type PluginDecl = { schema: PluginSchema?, use: string, attachment_kind: string?, attachment_id: string? }
 type PluginPhase = "new" | "attached" | "detached"
@@ -238,7 +238,7 @@ type Process = {
     plugin: string?,
     id: string, name: string, initial: string, migration: string, generation: integer, states: { State }, transitions: { Transition },
 }
-type Policy = { stage_timeout: string?, stage_max_visits: integer?, comments_per_item: integer?, wip: Wip?, audit: string, audit_days: integer?, trash_days: integer?, tombstone_days: integer?, interval_days: integer? }
+type Policy = { stage_timeout: string?, stage_max_visits: integer?, stage_max_active_runs: integer?, comments_per_item: integer?, wip: Wip?, audit: string, audit_days: integer?, trash_days: integer?, tombstone_days: integer?, interval_days: integer? }
 type PluginChecks = {
     field_types: { [string]: FieldTypeOption },
     inactive_type: (string, boolean) -> error,
@@ -276,7 +276,7 @@ type Cell = { p: Value?, c: integer? }
 type Document = { [string]: Cell }
 type StateData = { stage_visit: integer?, visit: integer?, entered_at: string?, entered_by: string?, pending_entry: boolean?, rejected: boolean?, attempt: integer?, waiting: boolean?,
     approvals: { [string]: string }?, wait_done: boolean?, timer_due: { [string]: string }?,
-    stage_delivery: { state: string, flow_ref: FlowRef }? }
+    stage_delivery: { state: string, flow_ref: FlowRef }?, stage_timeout_pending: string? }
 type ProcessData = StateData & { stage_visits: { [string]: integer }?, region_data: { [string]: StateData }?, regions: { [string]: string }? }
 type Item = {
     move_id: string?,
@@ -295,6 +295,7 @@ type PatchStep = { f: integer, v: Value?, before: Value?, clear: boolean?, unset
 type Target = { board: string, item: string }
 type Receipt = { request_hash: string, result: JsonObject }
 type EventBody = { board_id: string?, flow_ref: FlowRef?, pack: JsonObject?,
+    defer_stage_timeout: boolean?, admission: { run_id: string, started_at: string }?,
     title: string?, description: string?, icon: string?, ui_app: string?,
     operation_id: string?, processed: integer?, total: integer?, status: string?, counts: { [string]: integer }?, moved_from: Target?, moved_to: Target?, old_key: string?,
     region: string?, decision: string?, gate: string?, attempt: integer?, outcome: string?, outputs: JsonObject?, progress: JsonObject?, timer: string?, scheduled_at: string?, emitted: string?, force: boolean?,
@@ -368,7 +369,8 @@ type QueryResult = ReadStamp & { incomplete: boolean?, group_limited: boolean?, 
 type TargetRef = { board: string?, item: string?, kind: string?, id: string? }
 type Op = {
     input: JsonObject?,
-    completion: boolean?, -- Private receiver marker; public request schemas reject this field.
+    -- Private receiver fields. Public request schemas reject them.
+    completion: boolean?, admission: { run_id: string, started_at: string }?,
     moved_from: Target?, operation_id: string?,
     visit: integer?, attempt: integer?, kind: string?, outcome: string?, outputs: JsonObject?, progress: JsonObject?, decision: string?, timer: string?, scheduled_at: string?, timer_life_at: string?, force: boolean?,
     op: string, type: string?, parent: string | boolean | nil, values: { [string]: unknown }?, clear: { string }?, unset: { string }?,

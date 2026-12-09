@@ -24,6 +24,17 @@ local function schedule(tx: sql.Transaction, dialect: string, board: types.Board
     return err
 end
 
+local function arm_attempt(tx: sql.Transaction, dialect: string, board: types.Board, item: types.Item, attempt: integer,
+    started_at: string, duration: string, trace_context: types.TraceContext?): error?
+    local deadline, err = durations.after(started_at, duration)
+    if err or not deadline then return err end
+    local work = item.work :: types.ProcessData
+    work.timer_due = work.timer_due or {}
+    local key = consts.STAGE_TIMER_PREFIX .. attempt
+    work.timer_due[key] = deadline
+    return schedule(tx, dialect, board, item, key, deadline, attempt, trace_context)
+end
+
 local function arm_state(tx: sql.Transaction, dialect: string, board: types.Board, item: types.Item, p: types.Process, model: types.Model, trace_context: types.TraceContext?): error?
     local state = process.state_of(p, item.state)
     if not state then return codec.corrupt("entered state is absent from the recorded process") end
@@ -123,20 +134,27 @@ function M.apply(tx: sql.Transaction, dialect: string, board: types.Board, event
         local p, perr = schema_repo.process(tx, board, item)
         if perr or not p then return perr end
         local state = process.state_of(p, item.state) :: types.State
-        local deadline, derr = durations.after(body.at :: string, state.run.timeout or board.compiled.policy.stage_timeout :: string)
-        if derr or not deadline then return derr end
-        work.timer_due = work.timer_due or {}
-        local key = consts.STAGE_TIMER_PREFIX .. body.attempt
-        work.timer_due[key] = deadline
-        local serr = schedule(tx, dialect, board, item, key, deadline, body.attempt, batch.trace_context)
-        if serr then return serr end
+        local timeout = state.run.timeout or board.compiled.policy.stage_timeout :: string
+        work.stage_timeout_pending = body.defer_stage_timeout and timeout or nil
+        if not work.stage_timeout_pending then
+            local serr = arm_attempt(tx, dialect, board, item, body.attempt :: integer, body.at :: string, timeout, batch.trace_context)
+            if serr then return serr end
+        end
         _, err = process_repo.start_run(tx, board.board_id, item.item_id, body)
     elseif event.type == consts.EVENTS.STAGE_PROGRESSED then
         local visit, attempt = body.visit :: integer, body.attempt :: integer
-        batch.checkpoints = batch.checkpoints or {}
-        batch.checkpoints[checkpoint_key(item.item_id, visit, attempt)] = {
-            item_id = item.item_id, visit = visit, attempt = attempt, progress = progress,
-        }
+        if body.admission then
+            local timeout = work.stage_timeout_pending
+            if timeout and (work.visit or item.visit) == visit and work.attempt == attempt and not work.waiting then
+                err = arm_attempt(tx, dialect, board, item, attempt, body.admission.started_at, timeout, batch.trace_context)
+                work.stage_timeout_pending = nil
+            end
+        else
+            batch.checkpoints = batch.checkpoints or {}
+            batch.checkpoints[checkpoint_key(item.item_id, visit, attempt)] = {
+                item_id = item.item_id, visit = visit, attempt = attempt, progress = progress,
+            }
+        end
     elseif event.type == consts.EVENTS.STAGE_REPORTED then
         local key = checkpoint_key(item.item_id, body.visit :: integer, body.attempt :: integer)
         local pending = batch.checkpoints and batch.checkpoints[key]
@@ -147,6 +165,7 @@ function M.apply(tx: sql.Transaction, dialect: string, board: types.Board, event
         end
         _, err = process_repo.report_run(tx, board.board_id, item.item_id, body, progress, event.trace_context)
         work.waiting = true
+        work.stage_timeout_pending = nil
         if work.timer_due then work.timer_due[consts.STAGE_TIMER_PREFIX .. body.attempt] = nil end
         local p, perr = schema_repo.process(tx, board, item)
         if perr then return perr end

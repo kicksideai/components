@@ -119,11 +119,13 @@ function M.apply_schema(request: domain.SchemaRequest, frozen: types.SchemaPlan?
     local stored, rerr = replay()
     if rerr or stored then return stored, rerr end
     local head = 0
+    local was_bounded = false
     local plan, perr = database.with_db(function(db): (types.SchemaPlan?, error?)
         local snapshot, err = M.current_schema(db, board_id, request.expected_generation)
         if not snapshot then return nil, err end
         if snapshot.board then
             head = snapshot.board.applied_seq
+            was_bounded = (snapshot.board.compiled.policy.stage_max_active_runs or 0) > 0
         else
             local position, position_err = receipt_repo.before_schema(db, board_id)
             if not position then return nil, position_err end
@@ -141,7 +143,9 @@ function M.apply_schema(request: domain.SchemaRequest, frozen: types.SchemaPlan?
             changes = plan.refused :: { domain.JsonObject }, migration = schema_plan.migration_hint(plan.refused) })
     end
     if not reviewed then
-        local _, binding_err = funcs.call("kickside.work.command:stage_binding", { board_id = board_id, compiled = plan.compiled, install = true })
+        local bounded = (plan.compiled.policy.stage_max_active_runs or 0) > 0
+        local _, binding_err = funcs.call("kickside.work.command:stage_binding", { board_id = board_id, compiled = plan.compiled,
+            install = true, reconfigure = was_bounded ~= bounded })
         if binding_err then return nil, binding_err :: error end
     end
     if plan.unchanged and not marker then

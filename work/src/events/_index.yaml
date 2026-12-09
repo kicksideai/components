@@ -348,6 +348,7 @@ entries:
       findings: {type: array, items: {type: object, required: [code, message], properties: {code: {type: string}, message: {type: string}, field: {type: string}}}}
       board_id:
         type: string
+      defer_stage_timeout: {type: boolean}
       flow_ref:
         type: object
         additionalProperties: false
@@ -397,7 +398,17 @@ entries:
       visit: {type: integer}
       attempt: {type: integer}
       progress: {type: object}
-    required: [item, state, visit, attempt, progress]
+      admission:
+        type: object
+        additionalProperties: false
+        required: [run_id, started_at]
+        properties:
+          run_id: {type: string}
+          started_at: {type: string, format: date-time}
+    required: [item, state, visit, attempt]
+    oneOf:
+    - required: [progress]
+    - required: [admission]
 - name: stage.reported
   kind: registry.entry
   meta:

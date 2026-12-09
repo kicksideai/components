@@ -3,12 +3,15 @@
 local sql = require("sql")
 local M = {}
 
--- scalar runs a statement that returns one count and returns it.
-function M.scalar(statement: string, params: { unknown }): integer
+function M.query(statement: string, params: { unknown }): { { [string]: unknown } }
     local db = assert(sql.get("app:db"))
     local rows = assert(db:query(statement, params))
     db:release()
-    return math.tointeger(tonumber(rows[1].n)) :: integer
+    return rows
+end
+
+function M.scalar(statement: string, params: { unknown }): integer
+    return math.tointeger(tonumber(M.query(statement, params)[1].n)) :: integer
 end
 
 -- field_usage is the number of items carrying a field on a board.

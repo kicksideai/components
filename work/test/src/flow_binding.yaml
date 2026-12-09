@@ -37,6 +37,9 @@ entries:
   kind: function.lua
   source: file://flow_binding_block.lua
   method: run
+  modules: [ctx, time]
+  imports:
+    rows: app:rows
 - name: binding_block
   kind: registry.entry
   meta: { type: kickside.block, title: Binding test block }

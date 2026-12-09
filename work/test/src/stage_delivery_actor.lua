@@ -12,6 +12,10 @@ function M.run(a)
         return threads:resume_projection({ thread_id = a.board_id, kind = "kickside.work:board_model" })
     end
     if a.op == "probe" then return probe.set(a.board_id, a.mode) end
+    if a.op == "hold_runs" then
+        local launcher = assert(identifiers.uuid("kickside.work.launcher.v1\0" .. a.board_id))
+        return probe.set(launcher, a.hold and "hold" or "release")
+    end
     if a.op == "observed" then return probe.read(a.board_id) end
     if a.op == "complete" then
         local target, err = component.open(a.board_id, component.ACCESS.WRITE, "kickside.workflows:run_completion")

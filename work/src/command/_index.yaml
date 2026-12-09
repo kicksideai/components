@@ -513,7 +513,7 @@ entries:
 - name: stages
   kind: library.lua
   source: file://stages.lua
-  modules: [contract, hash, security, uuid]
+  modules: [contract, hash, security, time, uuid]
   imports:
     stage_binding: kickside.work.command:launcher_ownership
     job_types: kickside.core.jobs:types
