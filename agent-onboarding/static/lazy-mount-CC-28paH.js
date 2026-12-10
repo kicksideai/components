@@ -1,49 +1,49 @@
-import { s as ot, B as U, a as lt, b as Y, c as et, f as A, R as wt, q as Ct, k as St, u as _t, P as Pt } from "./wc-runtime-B4X5k44Z.js";
-import { openBlock as d, createElementBlock as c, mergeProps as b, createElementVNode as a, renderSlot as P, createTextVNode as It, toDisplayString as I, resolveComponent as G, resolveDirective as At, withDirectives as zt, createBlock as w, resolveDynamicComponent as ut, withCtx as Ft, createCommentVNode as x, normalizeClass as J, defineComponent as Bt, ref as h, computed as F, onMounted as Tt, createVNode as y, unref as g, withModifiers as W } from "vue";
+import { s as nt, B as D, a as ut, b as Z, c as ot, f as I, R as wt, q as Ct, k as St, u as _t, P as Pt } from "./wc-runtime-B4X5k44Z.js";
+import { openBlock as d, createElementBlock as c, mergeProps as b, createElementVNode as a, renderSlot as _, createTextVNode as It, toDisplayString as P, resolveComponent as G, resolveDirective as At, withDirectives as zt, createBlock as C, resolveDynamicComponent as ct, withCtx as Ft, createCommentVNode as $, normalizeClass as J, defineComponent as Bt, ref as h, computed as z, onMounted as Tt, createVNode as m, unref as g, withModifiers as K } from "vue";
 import { Icon as at } from "@iconify/vue";
-import { loadByTagName as Z, api as D } from "@wippy-fe/proxy";
-var ct = {
+import { loadByTagName as W, api as F } from "@wippy-fe/proxy";
+var st = {
   name: "SpinnerIcon",
-  extends: ot
+  extends: nt
 };
-function jt(t) {
-  return Et(t) || Ot(t) || Vt(t) || Nt();
+function Nt(t) {
+  return Et(t) || Ot(t) || jt(t) || Vt();
 }
-function Nt() {
+function Vt() {
   throw new TypeError(`Invalid attempt to spread non-iterable instance.
 In order to be iterable, non-array objects must have a [Symbol.iterator]() method.`);
 }
-function Vt(t, n) {
+function jt(t, n) {
   if (t) {
-    if (typeof t == "string") return Q(t, n);
+    if (typeof t == "string") return Y(t, n);
     var o = {}.toString.call(t).slice(8, -1);
-    return o === "Object" && t.constructor && (o = t.constructor.name), o === "Map" || o === "Set" ? Array.from(t) : o === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? Q(t, n) : void 0;
+    return o === "Object" && t.constructor && (o = t.constructor.name), o === "Map" || o === "Set" ? Array.from(t) : o === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? Y(t, n) : void 0;
   }
 }
 function Ot(t) {
   if (typeof Symbol < "u" && t[Symbol.iterator] != null || t["@@iterator"] != null) return Array.from(t);
 }
 function Et(t) {
-  if (Array.isArray(t)) return Q(t);
+  if (Array.isArray(t)) return Y(t);
 }
-function Q(t, n) {
+function Y(t, n) {
   (n == null || n > t.length) && (n = t.length);
   for (var o = 0, e = Array(n); o < n; o++) e[o] = t[o];
   return e;
 }
-function Lt(t, n, o, e, l, r) {
+function Lt(t, n, o, e, u, r) {
   return d(), c("svg", b({
     width: "14",
     height: "14",
     viewBox: "0 0 14 14",
     fill: "none",
     xmlns: "http://www.w3.org/2000/svg"
-  }, t.pti()), jt(n[0] || (n[0] = [a("path", {
+  }, t.pti()), Nt(n[0] || (n[0] = [a("path", {
     d: "M6.99701 14C5.85441 13.999 4.72939 13.7186 3.72012 13.1832C2.71084 12.6478 1.84795 11.8737 1.20673 10.9284C0.565504 9.98305 0.165424 8.89526 0.041387 7.75989C-0.0826496 6.62453 0.073125 5.47607 0.495122 4.4147C0.917119 3.35333 1.59252 2.4113 2.46241 1.67077C3.33229 0.930247 4.37024 0.413729 5.4857 0.166275C6.60117 -0.0811796 7.76026 -0.0520535 8.86188 0.251112C9.9635 0.554278 10.9742 1.12227 11.8057 1.90555C11.915 2.01493 11.9764 2.16319 11.9764 2.31778C11.9764 2.47236 11.915 2.62062 11.8057 2.73C11.7521 2.78503 11.688 2.82877 11.6171 2.85864C11.5463 2.8885 11.4702 2.90389 11.3933 2.90389C11.3165 2.90389 11.2404 2.8885 11.1695 2.85864C11.0987 2.82877 11.0346 2.78503 10.9809 2.73C9.9998 1.81273 8.73246 1.26138 7.39226 1.16876C6.05206 1.07615 4.72086 1.44794 3.62279 2.22152C2.52471 2.99511 1.72683 4.12325 1.36345 5.41602C1.00008 6.70879 1.09342 8.08723 1.62775 9.31926C2.16209 10.5513 3.10478 11.5617 4.29713 12.1803C5.48947 12.7989 6.85865 12.988 8.17414 12.7157C9.48963 12.4435 10.6711 11.7264 11.5196 10.6854C12.3681 9.64432 12.8319 8.34282 12.8328 7C12.8328 6.84529 12.8943 6.69692 13.0038 6.58752C13.1132 6.47812 13.2616 6.41667 13.4164 6.41667C13.5712 6.41667 13.7196 6.47812 13.8291 6.58752C13.9385 6.69692 14 6.84529 14 7C14 8.85651 13.2622 10.637 11.9489 11.9497C10.6356 13.2625 8.85432 14 6.99701 14Z",
     fill: "currentColor"
   }, null, -1)])), 16);
 }
-ct.render = Lt;
+st.render = Lt;
 var Mt = `
     .p-badge {
         display: inline-flex;
@@ -119,12 +119,12 @@ var Mt = `
         min-width: dt('badge.xl.min.width');
         height: dt('badge.xl.height');
     }
-`, Dt = {
+`, Gt = {
   root: function(n) {
     var o = n.props, e = n.instance;
     return ["p-badge p-component", {
-      "p-badge-circle": Y(o.value) && String(o.value).length === 1,
-      "p-badge-dot": lt(o.value) && !e.$slots.default,
+      "p-badge-circle": Z(o.value) && String(o.value).length === 1,
+      "p-badge-dot": ut(o.value) && !e.$slots.default,
       "p-badge-sm": o.size === "small",
       "p-badge-lg": o.size === "large",
       "p-badge-xl": o.size === "xlarge",
@@ -136,13 +136,13 @@ var Mt = `
       "p-badge-contrast": o.severity === "contrast"
     }];
   }
-}, Gt = U.extend({
+}, Dt = D.extend({
   name: "badge",
   style: Mt,
-  classes: Dt
+  classes: Gt
 }), Ut = {
   name: "BaseBadge",
-  extends: et,
+  extends: ot,
   props: {
     value: {
       type: [String, Number],
@@ -157,7 +157,7 @@ var Mt = `
       default: null
     }
   },
-  style: Gt,
+  style: Dt,
   provide: function() {
     return {
       $pcBadge: this,
@@ -174,13 +174,13 @@ function B(t) {
   }, B(t);
 }
 function dt(t, n, o) {
-  return (n = Rt(n)) in t ? Object.defineProperty(t, n, { value: o, enumerable: !0, configurable: !0, writable: !0 }) : t[n] = o, t;
+  return (n = Ht(n)) in t ? Object.defineProperty(t, n, { value: o, enumerable: !0, configurable: !0, writable: !0 }) : t[n] = o, t;
 }
-function Rt(t) {
-  var n = Ht(t, "string");
+function Ht(t) {
+  var n = Rt(t, "string");
   return B(n) == "symbol" ? n : n + "";
 }
-function Ht(t, n) {
+function Rt(t, n) {
   if (B(t) != "object" || !t) return t;
   var o = t[Symbol.toPrimitive];
   if (o !== void 0) {
@@ -190,28 +190,28 @@ function Ht(t, n) {
   }
   return (n === "string" ? String : Number)(t);
 }
-var st = {
+var bt = {
   name: "Badge",
   extends: Ut,
   inheritAttrs: !1,
   computed: {
     dataP: function() {
-      return A(dt(dt({
+      return I(dt(dt({
         circle: this.value != null && String(this.value).length === 1,
         empty: this.value == null && !this.$slots.default
       }, this.severity, this.severity), this.size, this.size));
     }
   }
 }, qt = ["data-p"];
-function Kt(t, n, o, e, l, r) {
+function Kt(t, n, o, e, u, r) {
   return d(), c("span", b({
     class: t.cx("root"),
     "data-p": r.dataP
-  }, t.ptmi("root")), [P(t.$slots, "default", {}, function() {
-    return [It(I(t.value), 1)];
+  }, t.ptmi("root")), [_(t.$slots, "default", {}, function() {
+    return [It(P(t.value), 1)];
   })], 16, qt);
 }
-st.render = Kt;
+bt.render = Kt;
 var Wt = `
     .p-button {
         display: inline-flex;
@@ -875,10 +875,10 @@ function v(t, n, o) {
   return (n = Zt(n)) in t ? Object.defineProperty(t, n, { value: o, enumerable: !0, configurable: !0, writable: !0 }) : t[n] = o, t;
 }
 function Zt(t) {
-  var n = Yt(t, "string");
+  var n = Jt(t, "string");
   return T(n) == "symbol" ? n : n + "";
 }
-function Yt(t, n) {
+function Jt(t, n) {
   if (T(t) != "object" || !t) return t;
   var o = t[Symbol.toPrimitive];
   if (o !== void 0) {
@@ -888,7 +888,7 @@ function Yt(t, n) {
   }
   return (n === "string" ? String : Number)(t);
 }
-var Jt = {
+var Yt = {
   root: function(n) {
     var o = n.instance, e = n.props;
     return ["p-button p-component", v(v(v(v(v(v(v(v(v({
@@ -904,13 +904,13 @@ var Jt = {
     return ["p-button-icon", v({}, "p-button-icon-".concat(o.iconPos), o.label)];
   },
   label: "p-button-label"
-}, Qt = U.extend({
+}, Qt = D.extend({
   name: "button",
   style: Wt,
-  classes: Jt
+  classes: Yt
 }), Xt = {
   name: "BaseButton",
-  extends: et,
+  extends: ot,
   props: {
     label: {
       type: String,
@@ -1005,32 +1005,32 @@ var Jt = {
     };
   }
 };
-function j(t) {
+function N(t) {
   "@babel/helpers - typeof";
-  return j = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(n) {
+  return N = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(n) {
     return typeof n;
   } : function(n) {
     return n && typeof Symbol == "function" && n.constructor === Symbol && n !== Symbol.prototype ? "symbol" : typeof n;
-  }, j(t);
+  }, N(t);
 }
 function p(t, n, o) {
   return (n = tn(n)) in t ? Object.defineProperty(t, n, { value: o, enumerable: !0, configurable: !0, writable: !0 }) : t[n] = o, t;
 }
 function tn(t) {
   var n = nn(t, "string");
-  return j(n) == "symbol" ? n : n + "";
+  return N(n) == "symbol" ? n : n + "";
 }
 function nn(t, n) {
-  if (j(t) != "object" || !t) return t;
+  if (N(t) != "object" || !t) return t;
   var o = t[Symbol.toPrimitive];
   if (o !== void 0) {
     var e = o.call(t, n);
-    if (j(e) != "object") return e;
+    if (N(e) != "object") return e;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return (n === "string" ? String : Number)(t);
 }
-var $ = {
+var w = {
   name: "Button",
   extends: Xt,
   inheritAttrs: !1,
@@ -1077,52 +1077,52 @@ var $ = {
       };
     },
     hasFluid: function() {
-      return lt(this.fluid) ? !!this.$pcFluid : this.fluid;
+      return ut(this.fluid) ? !!this.$pcFluid : this.fluid;
     },
     dataP: function() {
-      return A(p(p(p(p(p(p(p(p(p(p({}, this.size, this.size), "icon-only", this.hasIcon && !this.label && !this.badge), "loading", this.loading), "fluid", this.hasFluid), "rounded", this.rounded), "raised", this.raised), "outlined", this.outlined || this.variant === "outlined"), "text", this.text || this.variant === "text"), "link", this.link || this.variant === "link"), "vertical", (this.iconPos === "top" || this.iconPos === "bottom") && this.label));
+      return I(p(p(p(p(p(p(p(p(p(p({}, this.size, this.size), "icon-only", this.hasIcon && !this.label && !this.badge), "loading", this.loading), "fluid", this.hasFluid), "rounded", this.rounded), "raised", this.raised), "outlined", this.outlined || this.variant === "outlined"), "text", this.text || this.variant === "text"), "link", this.link || this.variant === "link"), "vertical", (this.iconPos === "top" || this.iconPos === "bottom") && this.label));
     },
     dataIconP: function() {
-      return A(p(p({}, this.iconPos, this.iconPos), this.size, this.size));
+      return I(p(p({}, this.iconPos, this.iconPos), this.size, this.size));
     },
     dataLabelP: function() {
-      return A(p(p({}, this.size, this.size), "icon-only", this.hasIcon && !this.label && !this.badge));
+      return I(p(p({}, this.size, this.size), "icon-only", this.hasIcon && !this.label && !this.badge));
     }
   },
   components: {
-    SpinnerIcon: ct,
-    Badge: st
+    SpinnerIcon: st,
+    Badge: bt
   },
   directives: {
     ripple: wt
   }
 }, on = ["data-p"], en = ["data-p"];
-function rn(t, n, o, e, l, r) {
-  var m = G("SpinnerIcon"), k = G("Badge"), C = At("ripple");
-  return t.asChild ? P(t.$slots, "default", {
+function rn(t, n, o, e, u, r) {
+  var y = G("SpinnerIcon"), k = G("Badge"), x = At("ripple");
+  return t.asChild ? _(t.$slots, "default", {
     key: 1,
     class: J(t.cx("root")),
     a11yAttrs: r.a11yAttrs
-  }) : zt((d(), w(ut(t.as), b({
+  }) : zt((d(), C(ct(t.as), b({
     key: 0,
     class: t.cx("root"),
     "data-p": r.dataP
   }, r.attrs), {
     default: Ft(function() {
-      return [P(t.$slots, "default", {}, function() {
-        return [t.loading ? P(t.$slots, "loadingicon", b({
+      return [_(t.$slots, "default", {}, function() {
+        return [t.loading ? _(t.$slots, "loadingicon", b({
           key: 0,
           class: [t.cx("loadingIcon"), t.cx("icon")]
         }, t.ptm("loadingIcon")), function() {
           return [t.loadingIcon ? (d(), c("span", b({
             key: 0,
             class: [t.cx("loadingIcon"), t.cx("icon"), t.loadingIcon]
-          }, t.ptm("loadingIcon")), null, 16)) : (d(), w(m, b({
+          }, t.ptm("loadingIcon")), null, 16)) : (d(), C(y, b({
             key: 1,
             class: [t.cx("loadingIcon"), t.cx("icon")],
             spin: ""
           }, t.ptm("loadingIcon")), null, 16, ["class"]))];
-        }) : P(t.$slots, "icon", b({
+        }) : _(t.$slots, "icon", b({
           key: 1,
           class: [t.cx("icon")]
         }, t.ptm("icon")), function() {
@@ -1130,29 +1130,29 @@ function rn(t, n, o, e, l, r) {
             key: 0,
             class: [t.cx("icon"), t.icon, t.iconClass],
             "data-p": r.dataIconP
-          }, t.ptm("icon")), null, 16, on)) : x("", !0)];
+          }, t.ptm("icon")), null, 16, on)) : $("", !0)];
         }), t.label ? (d(), c("span", b({
           key: 2,
           class: t.cx("label")
         }, t.ptm("label"), {
           "data-p": r.dataLabelP
-        }), I(t.label), 17, en)) : x("", !0), t.badge ? (d(), w(k, {
+        }), P(t.label), 17, en)) : $("", !0), t.badge ? (d(), C(k, {
           key: 3,
           value: t.badge,
           class: J(t.badgeClass),
           severity: t.badgeSeverity,
           unstyled: t.unstyled,
           pt: t.ptm("pcBadge")
-        }, null, 8, ["value", "class", "severity", "unstyled", "pt"])) : x("", !0)];
+        }, null, 8, ["value", "class", "severity", "unstyled", "pt"])) : $("", !0)];
       })];
     }),
     _: 3
-  }, 16, ["class", "data-p"])), [[C]]);
+  }, 16, ["class", "data-p"])), [[x]]);
 }
-$.render = rn;
+w.render = rn;
 var an = {
   name: "BaseEditableHolder",
-  extends: et,
+  extends: ot,
   emits: ["update:modelValue", "value-change"],
   props: {
     modelValue: {
@@ -1237,8 +1237,8 @@ var an = {
   formField: {},
   methods: {
     writeValue: function(n, o) {
-      var e, l;
-      this.controlled && (this.d_value = n, this.$emit("update:modelValue", n)), this.$emit("value-change", n), (e = (l = this.formField).onChange) === null || e === void 0 || e.call(l, {
+      var e, u;
+      this.controlled && (this.d_value = n, this.$emit("update:modelValue", n)), this.$emit("value-change", n), (e = (u = this.formField).onChange) === null || e === void 0 || e.call(u, {
         originalEvent: o,
         value: n
       });
@@ -1247,12 +1247,12 @@ var an = {
     findNonEmpty: function() {
       for (var n = arguments.length, o = new Array(n), e = 0; e < n; e++)
         o[e] = arguments[e];
-      return o.find(Y);
+      return o.find(Z);
     }
   },
   computed: {
     $filled: function() {
-      return Y(this.d_value);
+      return Z(this.d_value);
     },
     $invalid: function() {
       var n, o;
@@ -1286,7 +1286,7 @@ var an = {
       return this.$filled;
     }
   }
-}, bt = {
+}, pt = {
   name: "BaseInput",
   extends: an,
   props: {
@@ -1415,13 +1415,13 @@ var an = {
       "p-inputtext-fluid": o.$fluid
     }];
   }
-}, un = U.extend({
+}, un = D.extend({
   name: "inputtext",
   style: dn,
   classes: ln
 }), cn = {
   name: "BaseInputText",
-  extends: bt,
+  extends: pt,
   style: un,
   provide: function() {
     return {
@@ -1430,32 +1430,32 @@ var an = {
     };
   }
 };
-function N(t) {
+function V(t) {
   "@babel/helpers - typeof";
-  return N = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(n) {
+  return V = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(n) {
     return typeof n;
   } : function(n) {
     return n && typeof Symbol == "function" && n.constructor === Symbol && n !== Symbol.prototype ? "symbol" : typeof n;
-  }, N(t);
+  }, V(t);
 }
 function sn(t, n, o) {
   return (n = bn(n)) in t ? Object.defineProperty(t, n, { value: o, enumerable: !0, configurable: !0, writable: !0 }) : t[n] = o, t;
 }
 function bn(t) {
   var n = pn(t, "string");
-  return N(n) == "symbol" ? n : n + "";
+  return V(n) == "symbol" ? n : n + "";
 }
 function pn(t, n) {
-  if (N(t) != "object" || !t) return t;
+  if (V(t) != "object" || !t) return t;
   var o = t[Symbol.toPrimitive];
   if (o !== void 0) {
     var e = o.call(t, n);
-    if (N(e) != "object") return e;
+    if (V(e) != "object") return e;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return (n === "string" ? String : Number)(t);
 }
-var pt = {
+var ht = {
   name: "InputText",
   extends: cn,
   inheritAttrs: !1,
@@ -1474,7 +1474,7 @@ var pt = {
       }), this.formField);
     },
     dataP: function() {
-      return A(sn({
+      return I(sn({
         invalid: this.$invalid,
         fluid: this.$fluid,
         filled: this.$variant === "filled"
@@ -1482,7 +1482,7 @@ var pt = {
     }
   }
 }, hn = ["value", "name", "disabled", "aria-invalid", "data-p"];
-function fn(t, n, o, e, l, r) {
+function fn(t, n, o, e, u, r) {
   return d(), c("input", b({
     type: "text",
     class: t.cx("root"),
@@ -1496,10 +1496,10 @@ function fn(t, n, o, e, l, r) {
     })
   }, r.attrs), null, 16, hn);
 }
-pt.render = fn;
-var ht = {
+ht.render = fn;
+var ft = {
   name: "CheckIcon",
-  extends: ot
+  extends: nt
 };
 function gn(t) {
   return kn(t) || yn(t) || mn(t) || vn();
@@ -1510,23 +1510,23 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
 }
 function mn(t, n) {
   if (t) {
-    if (typeof t == "string") return X(t, n);
+    if (typeof t == "string") return Q(t, n);
     var o = {}.toString.call(t).slice(8, -1);
-    return o === "Object" && t.constructor && (o = t.constructor.name), o === "Map" || o === "Set" ? Array.from(t) : o === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? X(t, n) : void 0;
+    return o === "Object" && t.constructor && (o = t.constructor.name), o === "Map" || o === "Set" ? Array.from(t) : o === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? Q(t, n) : void 0;
   }
 }
 function yn(t) {
   if (typeof Symbol < "u" && t[Symbol.iterator] != null || t["@@iterator"] != null) return Array.from(t);
 }
 function kn(t) {
-  if (Array.isArray(t)) return X(t);
+  if (Array.isArray(t)) return Q(t);
 }
-function X(t, n) {
+function Q(t, n) {
   (n == null || n > t.length) && (n = t.length);
   for (var o = 0, e = Array(n); o < n; o++) e[o] = t[o];
   return e;
 }
-function xn(t, n, o, e, l, r) {
+function xn(t, n, o, e, u, r) {
   return d(), c("svg", b({
     width: "14",
     height: "14",
@@ -1538,10 +1538,10 @@ function xn(t, n, o, e, l, r) {
     fill: "currentColor"
   }, null, -1)])), 16);
 }
-ht.render = xn;
-var ft = {
+ft.render = xn;
+var gt = {
   name: "MinusIcon",
-  extends: ot
+  extends: nt
 };
 function $n(t) {
   return _n(t) || Sn(t) || Cn(t) || wn();
@@ -1552,23 +1552,23 @@ In order to be iterable, non-array objects must have a [Symbol.iterator]() metho
 }
 function Cn(t, n) {
   if (t) {
-    if (typeof t == "string") return tt(t, n);
+    if (typeof t == "string") return X(t, n);
     var o = {}.toString.call(t).slice(8, -1);
-    return o === "Object" && t.constructor && (o = t.constructor.name), o === "Map" || o === "Set" ? Array.from(t) : o === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? tt(t, n) : void 0;
+    return o === "Object" && t.constructor && (o = t.constructor.name), o === "Map" || o === "Set" ? Array.from(t) : o === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? X(t, n) : void 0;
   }
 }
 function Sn(t) {
   if (typeof Symbol < "u" && t[Symbol.iterator] != null || t["@@iterator"] != null) return Array.from(t);
 }
 function _n(t) {
-  if (Array.isArray(t)) return tt(t);
+  if (Array.isArray(t)) return X(t);
 }
-function tt(t, n) {
+function X(t, n) {
   (n == null || n > t.length) && (n = t.length);
   for (var o = 0, e = Array(n); o < n; o++) e[o] = t[o];
   return e;
 }
-function Pn(t, n, o, e, l, r) {
+function Pn(t, n, o, e, u, r) {
   return d(), c("svg", b({
     width: "14",
     height: "14",
@@ -1580,7 +1580,7 @@ function Pn(t, n, o, e, l, r) {
     fill: "currentColor"
   }, null, -1)])), 16);
 }
-ft.render = Pn;
+gt.render = Pn;
 var In = `
     .p-checkbox {
         position: relative;
@@ -1735,13 +1735,13 @@ var In = `
   box: "p-checkbox-box",
   input: "p-checkbox-input",
   icon: "p-checkbox-icon"
-}, zn = U.extend({
+}, zn = D.extend({
   name: "checkbox",
   style: In,
   classes: An
 }), Fn = {
   name: "BaseCheckbox",
-  extends: bt,
+  extends: pt,
   props: {
     value: null,
     binary: Boolean,
@@ -1798,57 +1798,57 @@ var In = `
     };
   }
 };
-function V(t) {
+function j(t) {
   "@babel/helpers - typeof";
-  return V = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(n) {
+  return j = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(n) {
     return typeof n;
   } : function(n) {
     return n && typeof Symbol == "function" && n.constructor === Symbol && n !== Symbol.prototype ? "symbol" : typeof n;
-  }, V(t);
+  }, j(t);
 }
 function Bn(t, n, o) {
   return (n = Tn(n)) in t ? Object.defineProperty(t, n, { value: o, enumerable: !0, configurable: !0, writable: !0 }) : t[n] = o, t;
 }
 function Tn(t) {
-  var n = jn(t, "string");
-  return V(n) == "symbol" ? n : n + "";
+  var n = Nn(t, "string");
+  return j(n) == "symbol" ? n : n + "";
 }
-function jn(t, n) {
-  if (V(t) != "object" || !t) return t;
+function Nn(t, n) {
+  if (j(t) != "object" || !t) return t;
   var o = t[Symbol.toPrimitive];
   if (o !== void 0) {
     var e = o.call(t, n);
-    if (V(e) != "object") return e;
+    if (j(e) != "object") return e;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return (n === "string" ? String : Number)(t);
 }
-function Nn(t) {
-  return Ln(t) || En(t) || On(t) || Vn();
+function Vn(t) {
+  return Ln(t) || En(t) || On(t) || jn();
 }
-function Vn() {
+function jn() {
   throw new TypeError(`Invalid attempt to spread non-iterable instance.
 In order to be iterable, non-array objects must have a [Symbol.iterator]() method.`);
 }
 function On(t, n) {
   if (t) {
-    if (typeof t == "string") return nt(t, n);
+    if (typeof t == "string") return tt(t, n);
     var o = {}.toString.call(t).slice(8, -1);
-    return o === "Object" && t.constructor && (o = t.constructor.name), o === "Map" || o === "Set" ? Array.from(t) : o === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? nt(t, n) : void 0;
+    return o === "Object" && t.constructor && (o = t.constructor.name), o === "Map" || o === "Set" ? Array.from(t) : o === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? tt(t, n) : void 0;
   }
 }
 function En(t) {
   if (typeof Symbol < "u" && t[Symbol.iterator] != null || t["@@iterator"] != null) return Array.from(t);
 }
 function Ln(t) {
-  if (Array.isArray(t)) return nt(t);
+  if (Array.isArray(t)) return tt(t);
 }
-function nt(t, n) {
+function tt(t, n) {
   (n == null || n > t.length) && (n = t.length);
   for (var o = 0, e = Array(n); o < n; o++) e[o] = t[o];
   return e;
 }
-var gt = {
+var vt = {
   name: "Checkbox",
   extends: Fn,
   inheritAttrs: !1,
@@ -1888,10 +1888,10 @@ var gt = {
     onChange: function(n) {
       var o = this;
       if (!this.disabled && !this.readonly) {
-        var e = this.$pcCheckboxGroup ? this.$pcCheckboxGroup.d_value : this.d_value, l;
-        this.binary ? l = this.d_indeterminate ? this.trueValue : this.checked ? this.falseValue : this.trueValue : this.checked || this.d_indeterminate ? l = e.filter(function(r) {
+        var e = this.$pcCheckboxGroup ? this.$pcCheckboxGroup.d_value : this.d_value, u;
+        this.binary ? u = this.d_indeterminate ? this.trueValue : this.checked ? this.falseValue : this.trueValue : this.checked || this.d_indeterminate ? u = e.filter(function(r) {
           return !St(r, o.value);
-        }) : l = e ? [].concat(Nn(e), [this.value]) : [this.value], this.d_indeterminate && (this.d_indeterminate = !1, this.$emit("update:indeterminate", this.d_indeterminate)), this.$pcCheckboxGroup ? this.$pcCheckboxGroup.writeValue(l, n) : this.writeValue(l, n), this.$emit("change", n);
+        }) : u = e ? [].concat(Vn(e), [this.value]) : [this.value], this.d_indeterminate && (this.d_indeterminate = !1, this.$emit("update:indeterminate", this.d_indeterminate)), this.$pcCheckboxGroup ? this.$pcCheckboxGroup.writeValue(u, n) : this.writeValue(u, n), this.$emit("change", n);
       }
     },
     onFocus: function(n) {
@@ -1914,7 +1914,7 @@ var gt = {
       return this.d_indeterminate ? !1 : this.binary ? n === this.trueValue : Ct(this.value, n);
     },
     dataP: function() {
-      return A(Bn({
+      return I(Bn({
         invalid: this.$invalid,
         checked: this.checked,
         disabled: this.disabled,
@@ -1923,17 +1923,17 @@ var gt = {
     }
   },
   components: {
-    CheckIcon: ht,
-    MinusIcon: ft
+    CheckIcon: ft,
+    MinusIcon: gt
   }
-}, Mn = ["data-p-checked", "data-p-indeterminate", "data-p-disabled", "data-p"], Dn = ["id", "value", "name", "checked", "tabindex", "disabled", "readonly", "required", "aria-labelledby", "aria-label", "aria-invalid"], Gn = ["data-p"];
-function Un(t, n, o, e, l, r) {
-  var m = G("CheckIcon"), k = G("MinusIcon");
+}, Mn = ["data-p-checked", "data-p-indeterminate", "data-p-disabled", "data-p"], Gn = ["id", "value", "name", "checked", "tabindex", "disabled", "readonly", "required", "aria-labelledby", "aria-label", "aria-invalid"], Dn = ["data-p"];
+function Un(t, n, o, e, u, r) {
+  var y = G("CheckIcon"), k = G("MinusIcon");
   return d(), c("div", b({
     class: t.cx("root")
   }, r.getPTOptions("root"), {
     "data-p-checked": r.checked,
-    "data-p-indeterminate": l.d_indeterminate || void 0,
+    "data-p-indeterminate": u.d_indeterminate || void 0,
     "data-p-disabled": t.disabled,
     "data-p": r.dataP
   }), [a("input", b({
@@ -1961,31 +1961,31 @@ function Un(t, n, o, e, l, r) {
     onChange: n[2] || (n[2] = function() {
       return r.onChange && r.onChange.apply(r, arguments);
     })
-  }, r.getPTOptions("input")), null, 16, Dn), a("div", b({
+  }, r.getPTOptions("input")), null, 16, Gn), a("div", b({
     class: t.cx("box")
   }, r.getPTOptions("box"), {
     "data-p": r.dataP
-  }), [P(t.$slots, "icon", {
+  }), [_(t.$slots, "icon", {
     checked: r.checked,
-    indeterminate: l.d_indeterminate,
+    indeterminate: u.d_indeterminate,
     class: J(t.cx("icon")),
     dataP: r.dataP
   }, function() {
-    return [r.checked ? (d(), w(m, b({
+    return [r.checked ? (d(), C(y, b({
       key: 0,
       class: t.cx("icon")
     }, r.getPTOptions("icon"), {
       "data-p": r.dataP
-    }), null, 16, ["class", "data-p"])) : l.d_indeterminate ? (d(), w(k, b({
+    }), null, 16, ["class", "data-p"])) : u.d_indeterminate ? (d(), C(k, b({
       key: 1,
       class: t.cx("icon")
     }, r.getPTOptions("icon"), {
       "data-p": r.dataP
-    }), null, 16, ["class", "data-p"])) : x("", !0)];
-  })], 16, Gn)], 16, Mn);
+    }), null, 16, ["class", "data-p"])) : $("", !0)];
+  })], 16, Dn)], 16, Mn);
 }
-gt.render = Un;
-const Rn = { class: "onboarding" }, Hn = {
+vt.render = Un;
+const Hn = { class: "onboarding" }, Rn = {
   key: 0,
   class: "status",
   role: "status"
@@ -1999,7 +1999,7 @@ const Rn = { class: "onboarding" }, Hn = {
   key: 2,
   class: "model-setup",
   "aria-labelledby": "model-setup-title"
-}, Yn = { class: "head" }, Jn = {
+}, Jn = { class: "head" }, Yn = {
   class: "head-icon",
   "aria-hidden": "true"
 }, Qn = {
@@ -2029,153 +2029,158 @@ const Rn = { class: "onboarding" }, Hn = {
   key: 0,
   class: "error",
   role: "alert"
-}, vo = { class: "actions" }, mo = "My Assistant", yo = /* @__PURE__ */ Bt({
+}, vo = { class: "actions" }, mo = "My Assistant", lt = "/api/v1/agent-onboarding/agents", yo = /* @__PURE__ */ Bt({
   __name: "Onboarding",
   setup(t) {
-    const n = _t(), o = ["kickside.agents.traits:trait_master", "kickside.agents.traits:artifacts", "kickside.uploads.traits:file_manager"], e = h(mo), l = h(""), r = h(!0), m = h({ traits: [...o], trait_contexts: { "kickside.agents.traits:trait_master": { inject_trait_catalog: !0 } } }), k = h(!0), C = h(!1), S = h(!1), f = h(""), z = h(""), O = h([]), R = h([]), rt = F(() => R.value.includes("class:fast")), vt = F(() => O.value.length > 0), _ = h(!1), E = h(!1), mt = F(() => l.value ? O.value.includes(l.value) || R.value.includes(l.value) : rt.value), it = F(() => C.value && !k.value && !S.value && !!e.value.trim() && mt.value), L = F(() => k.value ? "loading" : C.value ? E.value ? "configuring" : vt.value ? "create" : "model-setup" : "failed");
+    const n = _t(), o = h(mo), e = h(""), u = h(!0), r = h({ traits: [], trait_contexts: {} }), y = h(!0), k = h(!1), x = h(!1), f = h(""), A = h(""), O = h([]), U = h([]), et = z(() => U.value.includes("class:fast")), rt = z(() => O.value.length > 0), S = h(!1), E = h(!1), mt = z(() => e.value ? O.value.includes(e.value) || U.value.includes(e.value) : et.value), it = z(() => k.value && !y.value && !x.value && !!o.value.trim() && mt.value), L = z(() => y.value ? "loading" : k.value ? E.value ? "configuring" : rt.value ? "create" : "model-setup" : "failed");
     function H(s) {
       const i = s;
       return i?.response?.data?.error || i?.message || String(s);
     }
     function yt(s) {
       const i = s.detail;
-      m.value = { traits: [...i.traits], trait_contexts: { ...i.trait_contexts } };
+      r.value = { traits: [...i.traits], trait_contexts: { ...i.trait_contexts } };
     }
-    function q() {
+    function R() {
       n("done", { status: "skipped" });
     }
-    async function K() {
-      k.value = !0, C.value = !1, f.value = "";
+    async function q() {
+      y.value = !0, k.value = !1, f.value = "";
       try {
         await Promise.all([
-          Z("wc-model-picker", { timeoutMs: 8e3 }),
-          Z("wc-agent-trait-picker", { timeoutMs: 8e3 })
+          W("wc-model-picker", { timeoutMs: 8e3 }),
+          W("wc-agent-trait-picker", { timeoutMs: 8e3 })
         ]);
         const [s, i] = await Promise.all([
-          D.get("/api/v1/models/list?capability=generate"),
-          D.get("/api/v1/models/classes")
+          F.get("/api/v1/models/list?capability=generate"),
+          F.get("/api/v1/models/classes")
         ]);
         if (s.data?.success !== !0 || i.data?.success !== !0) throw new Error("Could not check model configuration.");
-        O.value = s.data.models.map((u) => u.name), R.value = i.data.classes.filter((u) => u.models.length > 0 && O.value.includes(u.models[0].name)).map((u) => `class:${u.name}`), _.value = s.data.can_manage_models === !0, C.value = !0;
+        if (O.value = s.data.models.map((l) => l.name), U.value = i.data.classes.filter((l) => l.models.length > 0 && O.value.includes(l.models[0].name)).map((l) => `class:${l.name}`), S.value = s.data.can_manage_models === !0, rt.value) {
+          const { data: l } = await F.get(lt);
+          if (l?.success !== !0) throw new Error(l?.error || "Could not load agent capabilities.");
+          r.value = { traits: l.traits, trait_contexts: l.trait_contexts };
+        }
+        k.value = !0;
       } catch (s) {
         f.value = H(s);
       } finally {
-        k.value = !1;
+        y.value = !1;
       }
     }
     async function kt() {
-      if (_.value) {
+      if (S.value) {
         f.value = "";
         try {
-          await Z("kickside-onboard-models", { timeoutMs: 8e3 }), E.value = !0;
+          await W("kickside-onboard-models", { timeoutMs: 8e3 }), E.value = !0;
         } catch (s) {
           f.value = H(s);
         }
       }
     }
     async function xt() {
-      E.value = !1, await K();
+      E.value = !1, await q();
     }
     async function $t() {
       if (it.value) {
-        S.value = !0, f.value = "";
+        x.value = !0, f.value = "";
         try {
-          if (!z.value) {
-            const u = { title: e.value.trim(), memory: r.value };
-            l.value && (u.model = l.value), m.value.traits.length && (u.traits = [...m.value.traits], u.trait_contexts = { ...m.value.trait_contexts });
-            const { data: M } = await D.post("/api/v1/agent-onboarding/agents", u);
+          if (!A.value) {
+            const l = { title: o.value.trim(), memory: u.value };
+            e.value && (l.model = e.value), r.value.traits.length && (l.traits = [...r.value.traits], l.trait_contexts = { ...r.value.trait_contexts });
+            const { data: M } = await F.post(lt, l);
             if (M?.success !== !0 || !M.component_id) throw new Error(M?.error || "Could not create your agent.");
-            z.value = M.component_id;
+            A.value = M.component_id;
           }
-          const { data: s } = await D.get("/api/v1/agents/list");
+          const { data: s } = await F.get("/api/v1/agents/list");
           if (s?.success !== !0) throw new Error(s?.error || "Could not open your agent.");
-          const i = s.agents.find((u) => u.name === `user_agent:${z.value}`);
+          const i = s.agents.find((l) => l.name === `user_agent:${A.value}`);
           if (!i?.start_token) throw new Error("Your agent is created. Chat is unavailable; retry to open it.");
           n("navigate", { path: "/sessions", startToken: i.start_token });
         } catch (s) {
           f.value = H(s);
         } finally {
-          S.value = !1;
+          x.value = !1;
         }
       }
     }
-    return Tt(K), (s, i) => (d(), c("div", Rn, [
-      L.value === "loading" ? (d(), c("p", Hn, "Loading your choices…")) : L.value === "failed" ? (d(), c("div", qn, [
-        a("p", Kn, I(f.value), 1),
+    return Tt(q), (s, i) => (d(), c("div", Hn, [
+      L.value === "loading" ? (d(), c("p", Rn, "Loading your choices…")) : L.value === "failed" ? (d(), c("div", qn, [
+        a("p", Kn, P(f.value), 1),
         a("div", Wn, [
-          y(g($), {
+          m(g(w), {
             type: "button",
             "data-dismiss": "",
             label: "Skip for now",
             severity: "secondary",
-            onClick: q
+            onClick: R
           }),
-          y(g($), {
+          m(g(w), {
             type: "button",
             label: "Retry",
-            onClick: K
+            onClick: q
           })
         ])
       ])) : L.value === "model-setup" ? (d(), c("section", Zn, [
-        a("header", Yn, [
-          a("span", Jn, [
-            y(g(at), { icon: "tabler:cpu" })
+        a("header", Jn, [
+          a("span", Yn, [
+            m(g(at), { icon: "tabler:cpu" })
           ]),
-          a("h2", Qn, I(_.value ? "Set up a model" : "A model is required"), 1)
+          a("h2", Qn, P(S.value ? "Set up a model" : "A model is required"), 1)
         ]),
-        _.value ? (d(), c("p", Xn, "Agents need a language model to respond. Connect a model provider to continue.")) : (d(), c("p", to, "Agents need a language model to respond. A workspace administrator can set one up under System → Models. Once a model is ready, you can create an agent from the Agents page.")),
-        f.value ? (d(), c("p", no, I(f.value), 1)) : x("", !0),
+        S.value ? (d(), c("p", Xn, "Agents need a language model to respond. Connect a model provider to continue.")) : (d(), c("p", to, "Agents need a language model to respond. A workspace administrator can set one up under System → Models. Once a model is ready, you can create an agent from the Agents page.")),
+        f.value ? (d(), c("p", no, P(f.value), 1)) : $("", !0),
         a("div", oo, [
-          y(g($), {
+          m(g(w), {
             type: "button",
             "data-dismiss": "",
-            label: _.value ? "Cancel" : "Close",
+            label: S.value ? "Cancel" : "Close",
             severity: "secondary",
-            onClick: q
+            onClick: R
           }, null, 8, ["label"]),
-          _.value ? (d(), w(g($), {
+          S.value ? (d(), C(g(w), {
             key: 0,
             type: "button",
             label: "Set up a model",
             onClick: kt
-          })) : x("", !0)
+          })) : $("", !0)
         ])
       ])) : L.value === "configuring" ? (d(), c("section", eo, [
         a("header", ro, [
           a("span", io, [
-            y(g(at), { icon: "tabler:cpu" })
+            m(g(at), { icon: "tabler:cpu" })
           ]),
           i[4] || (i[4] = a("h2", {
             id: "model-config-title",
             class: "title"
           }, "Set up a model", -1))
         ]),
-        (d(), w(ut("kickside-onboard-models"), {
+        (d(), C(ct("kickside-onboard-models"), {
           class: "model-config",
-          onDone: W(xt, ["stop"]),
-          onBack: i[0] || (i[0] = W((u) => E.value = !1, ["stop"]))
+          onDone: K(xt, ["stop"]),
+          onBack: i[0] || (i[0] = K((l) => E.value = !1, ["stop"]))
         }, null, 32))
       ])) : (d(), c("form", {
         key: 4,
         class: "stack",
         "aria-labelledby": "create-agent-title",
-        onSubmit: W($t, ["prevent"])
+        onSubmit: K($t, ["prevent"])
       }, [
         i[9] || (i[9] = a("h2", {
           id: "create-agent-title",
           class: "title"
         }, "Create your first agent", -1)),
-        i[10] || (i[10] = a("p", { class: "intro" }, "Your assistant starts with every installed capability. Rename it or adjust its capabilities, or remove them all for a general-purpose agent.", -1)),
+        i[10] || (i[10] = a("p", { class: "intro" }, "Clear the capability selection to use the standard agent defaults.", -1)),
         a("fieldset", {
-          disabled: S.value || !!z.value
+          disabled: x.value || !!A.value
         }, [
           a("div", lo, [
             a("div", uo, [
               i[5] || (i[5] = a("label", { for: "first-agent-title" }, "Agent name", -1)),
-              y(g(pt), {
+              m(g(ht), {
                 id: "first-agent-title",
-                modelValue: e.value,
-                "onUpdate:modelValue": i[1] || (i[1] = (u) => e.value = u),
+                modelValue: o.value,
+                "onUpdate:modelValue": i[1] || (i[1] = (l) => o.value = l),
                 name: "title",
                 autocomplete: "off",
                 maxlength: "120",
@@ -2188,19 +2193,19 @@ const Rn = { class: "onboarding" }, Hn = {
                 class: "label"
               }, "Model", -1)),
               a("wc-model-picker", {
-                value: l.value,
+                value: e.value,
                 capability: "generate",
                 "aria-labelledby": "first-agent-model",
-                onSelect: i[2] || (i[2] = (u) => l.value = u.detail)
+                onSelect: i[2] || (i[2] = (l) => e.value = l.detail)
               }, null, 40, so),
-              rt.value ? x("", !0) : (d(), c("p", bo, "This workspace has no default model; choose one."))
+              et.value ? $("", !0) : (d(), c("p", bo, "This workspace has no default model; choose one."))
             ])
           ]),
           a("div", po, [
             a("div", ho, [
-              y(g(gt), {
-                modelValue: r.value,
-                "onUpdate:modelValue": i[3] || (i[3] = (u) => r.value = u),
+              m(g(vt), {
+                modelValue: u.value,
+                "onUpdate:modelValue": i[3] || (i[3] = (l) => u.value = l),
                 "input-id": "first-agent-memory",
                 binary: ""
               }, null, 8, ["modelValue"]),
@@ -2209,24 +2214,24 @@ const Rn = { class: "onboarding" }, Hn = {
             i[8] || (i[8] = a("p", { class: "hint" }, "Remember your preferences and useful details across conversations.", -1))
           ]),
           a("wc-agent-trait-picker", {
-            value: JSON.stringify(m.value),
+            value: JSON.stringify(r.value),
             "aria-label": "Agent capabilities",
             onChange: yt
           }, null, 40, fo)
         ], 8, ao),
-        f.value ? (d(), c("p", go, I(f.value), 1)) : x("", !0),
+        f.value ? (d(), c("p", go, P(f.value), 1)) : $("", !0),
         a("div", vo, [
-          y(g($), {
+          m(g(w), {
             type: "button",
             "data-dismiss": "",
             label: "Skip for now",
             severity: "secondary",
-            disabled: S.value,
-            onClick: q
+            disabled: x.value,
+            onClick: R
           }, null, 8, ["disabled"]),
-          y(g($), {
+          m(g(w), {
             type: "submit",
-            label: S.value ? "Creating…" : z.value ? "Open agent chat" : "Create agent",
+            label: x.value ? "Creating…" : A.value ? "Open agent chat" : "Create agent",
             disabled: !it.value
           }, null, 8, ["label", "disabled"])
         ])

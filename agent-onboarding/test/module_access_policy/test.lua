@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local test = require("test")
 local registry = require("registry")
 local security = require("security")
@@ -9,7 +10,7 @@ local uuid = require("uuid")
 local memory_stores = require("memory_stores")
 local memory_config = require("memory_config")
 
-local function module_access_scope(member)
+local function module_access_scope(member, restriction)
     local policies, seen = {}, {}
     local function include(id)
         if seen[id] then return end
@@ -35,6 +36,7 @@ local function module_access_scope(member)
     else
         include("kickside.agent_onboarding.security:module_access")
     end
+    if restriction then include(restriction) end
     local scope, scope_err = security.new_scope(policies)
     test.is_nil(scope_err)
     return scope
@@ -56,8 +58,8 @@ local function define_tests()
             store:close()
             tokens = {}
         end)
-        local function onboard(actor, input)
-            local scope = module_access_scope(true)
+        local function request(actor, method, path, input, restriction)
+            local scope = module_access_scope(true, restriction)
             local identity = security.new_actor(actor, {})
             test.eq(scope:evaluate(identity, "funcs.call", "kickside.knowledge.registry:kb_create"), "undefined")
             local store = assert(security.token_store("agent_onboarding_test:member_tokens"))
@@ -66,15 +68,44 @@ local function define_tests()
             store:close()
             local gateway = assert(system.supervisor.state("app:gateway"))
             local port = assert(gateway.details:match(":(%d+)$"))
-            local response, err = http_client.request("POST", "http://127.0.0.1:" .. port .. "/api/agent-onboarding/agents", {
+            local response, err = http_client.request(method, "http://127.0.0.1:" .. port .. "/api" .. path, {
                 headers={Authorization="Bearer " .. token, ["Content-Type"]="application/json"},
-                body=assert(json.encode(input)),
+                body=input and assert(json.encode(input)),
             })
             test.is_nil(err, tostring(err))
             test.eq(response.status_code, 200, response.body)
             local result = assert(json.decode(response.body))
             test.eq(result.success, true, response.body)
             return result
+        end
+        local onboarding_path = "/agent-onboarding/agents"
+        local trait_master = "kickside.agents.traits:trait_master"
+        local hidden_default = "kickside.agents.traits:artifacts"
+        local function onboard(actor, input)
+            return request(actor, "POST", onboarding_path, input)
+        end
+        local function check_selection(actor, canonical, restriction)
+            local catalog = request(actor, "GET", "/agents/traits", nil, restriction)
+            local offered = {}
+            for _, trait in ipairs(catalog.traits) do offered[trait.id] = true end
+            local initial = request(actor, "GET", onboarding_path, nil, restriction)
+            local expected = {trait_master}
+            for _, id in ipairs(canonical.traits) do
+                if offered[id] then expected[#expected + 1] = id end
+            end
+            test.eq(#initial.traits, #expected)
+            for index, id in ipairs(expected) do test.eq(initial.traits[index], id) end
+            test.eq(initial.trait_contexts[trait_master].inject_trait_catalog, true)
+
+            local created = request(actor, "POST", onboarding_path, {
+                title="First agent", memory=false, traits=initial.traits, trait_contexts=initial.trait_contexts,
+            }, restriction)
+            local stored = member_call(actor, "agent", created.component_id).agent
+            test.eq(#stored.traits, #expected)
+            for index, id in ipairs(expected) do test.eq(stored.traits[index], id) end
+            test.eq(stored.trait_contexts[trait_master].inject_trait_catalog, true)
+            test.eq(#member_call(actor, "knowledge"), 0)
+            return offered
         end
         local function personal_memory(actor, agent_id)
             local rows = member_call(actor, "knowledge")
@@ -92,10 +123,10 @@ local function define_tests()
             local defaults = assert(memory_config.defaults())
             -- Onboarding supplies the Memory engine's declared defaults explicitly.
             -- The stored config must match those defaults exactly.
-            for key, value in pairs(defaults) do test.eq(store.config[key], value, key) end
+            for key, value in pairs(defaults) do test.eq(store.config[key], value, tostring(key)) end
             for key in pairs(store.config) do test.not_nil(defaults[key], "unexpected memory setting: " .. key) end
             local effective = assert(memory_config.effective(store.config))
-            for key, value in pairs(defaults) do test.eq(effective[key], value, key) end
+            for key, value in pairs(defaults) do test.eq(effective[key], value, tostring(key)) end
             local agent = member_call(actor, "agent", agent_id).agent
             test.eq(#agent.traits, 1)
             test.eq(agent.traits[1], "kickside.memory:memory")
@@ -123,6 +154,21 @@ local function define_tests()
             })
             personal_memory(actor, created.component_id)
         end)
+        test.it("offers Agents creation defaults plus All Capabilities and creates with those IDs", function()
+            local owner = "member_" .. uuid.v4()
+            local created = onboard(owner, {title="Agent defaults", memory=false})
+            local canonical = member_call(owner, "agent", created.component_id).agent
+            local offered = check_selection("member_" .. uuid.v4(), canonical)
+            for _, id in ipairs(canonical.traits) do test.is_true(offered[id], tostring(id)) end
+            test.is_true(offered[hidden_default])
+        end)
+        test.it("drops an Agents default removed from the member's public catalog", function()
+            local owner = "member_" .. uuid.v4()
+            local created = onboard(owner, {title="Agent defaults", memory=false})
+            local canonical = member_call(owner, "agent", created.component_id).agent
+            local offered = check_selection("member_" .. uuid.v4(), canonical, "agent_onboarding_test:hide_default")
+            test.is_nil(offered[hidden_default])
+        end)
         test.it("admits exactly the listed endpoint identities", function()
             local policy_id = "kickside.agent_onboarding.security:module_access"
             local declaration, declaration_err = registry.get(policy_id)
@@ -130,8 +176,9 @@ local function define_tests()
             test.not_nil(declaration)
             local expected = {
                 ["kickside.agent_onboarding:create_agent.endpoint"] = true,
+                ["kickside.agent_onboarding:creation_defaults.endpoint"] = true,
             }
-            local runtime, runtime_err = registry.get(declaration.meta.includes[1])
+            local runtime, runtime_err = registry.get(tostring(declaration.meta.includes[1]))
             test.is_nil(runtime_err)
             test.not_nil(runtime)
             test.is_true(#declaration.data.policy.resources > 0)
@@ -142,7 +189,7 @@ local function define_tests()
             test.eq(#declaration.data.policy.actions, #runtime.data.policy.actions)
             for index, action in ipairs(runtime.data.policy.actions) do
                 test.eq(declaration.data.policy.actions[index], action)
-                test.is_true(action ~= "access", action)
+                test.is_true(action ~= "access", tostring(action))
             end
             test.eq(declaration.data.policy.effect, runtime.data.policy.effect)
             local runtime_policy, runtime_policy_err = security.policy(tostring(runtime.id))
@@ -178,6 +225,7 @@ local function define_tests()
             local actor = security.new_actor("module-member", {})
             for _, id in ipairs({
                 "kickside.agent_onboarding:create_agent.endpoint",
+                "kickside.agent_onboarding:creation_defaults.endpoint",
             }) do
                 test.not_nil(registry.get(id), id)
                 test.eq(policy:evaluate(actor, "access", id), "allow", id)
@@ -241,7 +289,7 @@ local function define_tests()
             test.is_nil(err, tostring(err))
             test.is_nil(result.result)
             test.not_nil(result.error)
-            test.eq(result.kind, errors.PERMISSION_DENIED, result.error)
+            test.eq(result.kind, errors.PERMISSION_DENIED, tostring(result.error))
         end)
         test.it("refuses direct Knowledge contract creation by an onboarding member", function()
             local result = member_call("member_" .. uuid.v4(), "knowledge_contract_create", {
@@ -249,8 +297,8 @@ local function define_tests()
             })
             test.is_nil(result.result)
             test.not_nil(result.error)
-            test.eq(result.stage, "get", result.error)
-            test.eq(result.kind, errors.PERMISSION_DENIED, result.error)
+            test.eq(result.stage, "get", tostring(result.error))
+            test.eq(result.kind, errors.PERMISSION_DENIED, tostring(result.error))
         end)
         test.it("includes module discovery without an application blanket grant", function()
             local scope = module_access_scope()

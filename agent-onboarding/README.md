@@ -8,7 +8,8 @@ and `wippy install`. Bind the host resources declared in
 the generic splash eligibility and navigation contract.
 
 The platform setup wizard runs first for administrators. The personal prompt
-then selects **All Capabilities**, **Artifacts**, and **File Manager** by default.
+preselects **All Capabilities** and the standard agent defaults available in
+the installed public capability catalog.
 The user supplies an agent name, adjusts those capabilities, and optionally
 chooses a model. Creation uses the agents module under
 the current user's identity and opens the agent's chat. Owned agents suppress
