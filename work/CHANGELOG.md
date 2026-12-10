@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.70](https://github.com/kicksideai/components/compare/work-v0.1.69...work-v0.1.70) (2026-12-10)
+
+
+### Bug Fixes
+
+* bound and order stage execution ([#596](https://github.com/kicksideai/components/issues/596)) ([3003faa](https://github.com/kicksideai/components/commit/3003faa4b6380fa7f3bdb97c5b6ede392e006983))
+
 ## [0.1.69](https://github.com/kicksideai/components/compare/work-v0.1.68...work-v0.1.69) (2026-12-08)
 
 
