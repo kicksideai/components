@@ -63,7 +63,7 @@ type ComponentMeta = { [string]: unknown }
 type ComponentRow = { component_id: string?, impl_id: string?, parent_id: string?, meta: ComponentMeta?, access_level: integer? }
 type ViewAnchor = { board_id: string, personal: boolean }
 
-type StageBindingRequest = { board_id: string, compiled: domain.Compiled, install: boolean? }
+type StageBindingRequest = { board_id: string, compiled: domain.Compiled, install: boolean?, reconfigure: boolean? }
 
 type Token = { board_id: string, item: string, visit: integer, attempt: integer }
 type StageEntry = { board_id: string?, item: string?, visit: integer?, attempt: integer? }
@@ -72,7 +72,7 @@ type Completion = { token: Token, run_id: string, dataflow_id: string, flow_ref:
 type LaunchRequest = { config: { board_id: string?, flow_ref: domain.FlowRef?, completion: { component_id: string, token_fields: { string } }? }?,
     input: StageEntry?, sink_op: string?, automation_ref: { kind: string, id: string, revision: integer }?,
     origin: string?, identity_key: string?, idempotency_key: string?, trace_context: domain.TraceContext? }
-type WorkflowResult = { success: boolean, result: string?, dest_ref: { run_id: string }?,
+type WorkflowResult = { success: boolean, result: string?, dest_ref: { run_id: string, started_at: string? }?,
     error: { code: string, message: string, retriable: boolean, scope: string, retry_after_ms: integer? }?, retry_after_ms: integer? }
 
 type BatchRequest = { board_id: string, deadline: string?, trace_context: domain.TraceContext? }

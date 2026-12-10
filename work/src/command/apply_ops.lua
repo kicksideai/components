@@ -15,7 +15,7 @@ local values = require("values")
 
 local M = {}
 
-function M.apply(request: domain.ApplyRequest, boundary: domain.Deadline?): (domain.ApplyResult?, error?)
+function M.apply(request: domain.ApplyRequest, boundary: domain.Deadline?, namespace: string?): (domain.ApplyResult?, error?)
     local mode = request.mode or "atomic"
     if mode ~= "atomic" and mode ~= "independent" then return nil, failure.invalid("mode must be atomic or independent") end
     if request.expected_head ~= nil and (mode ~= "atomic" or math.tointeger(request.expected_head) == nil or request.expected_head < 0) then
@@ -57,7 +57,7 @@ function M.apply(request: domain.ApplyRequest, boundary: domain.Deadline?): (dom
     end
     local command: types.Command = {
         board_id = board_id ~= "" and board_id or nil, access = writer.write_access(),
-        trace_kind = "work.apply", key = key, namespace = "apply",
+        trace_kind = "work.apply", key = key, namespace = namespace or "apply",
         fingerprint = receipts.apply_hash(request, mode, request.ops, source),
         source = source, origin = request.origin, trace_context = request.trace_context, groups = groups,
         expected_head = request.expected_head, replay_only = request.replay_only, deadline = boundary,

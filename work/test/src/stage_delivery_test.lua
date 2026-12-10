@@ -21,13 +21,26 @@ end
 local function setup(opts)
     opts=opts or {}
     local h=fixture.board({ bare = true, policy = "app:stage_fixture_calls" })
-    local ref=assert(binding(h,{op="flow",crash=opts.crash,schema=opts.schema}))
+    local ref=opts.ref or assert(binding(h,{op="flow",crash=opts.crash,schema=opts.schema}))
+    if opts.ref then assert(binding(opts.owner, { op = "grant_flow_read", ref = ref, subject_id = h.actor:id() })) end
     local d={key_prefix=h.prefix,fields={},item_types={{id="task",process="p",fields={}}},processes={{id="p",initial="ready",migration=opts.follow and "follow" or "pin",states={
         {id="ready",category="unstarted"},
         {id="build",category="started",kind="automated",run={stage="Build",flow_ref=ref,on_pass="passed",on_fail="failed",on_cancel="canceled",retry=opts.retry and {max=2,backoff=opts.backoff or "PT0.1S"} or nil}},
         {id="done",category="completed"},{id="failed",category="canceled"},{id="canceled",category="canceled"}},transitions={
         {id="start",from={"ready"},to="build"},{id="passed",from={"build"},to="done"},{id="failed",from={"build"},to="failed"},
         {id="canceled",from={"build"},to="canceled"},{id="again",from={"done","failed","canceled"},to="build"}}}}}
+    d.policy = opts.policy
+    if opts.capacity_states then
+        local p = d.processes[1]
+        p.states[2].run.timeout = "PT1M"
+        for _, state in ipairs({ "review", "verify" }) do
+            p.states[#p.states + 1] = { id = state, category = "started", kind = "automated",
+                run = { stage = state, flow_ref = ref, on_pass = "passed" },
+                timers = state == "review" and { { id = "sla", after = "PT7S", ["then"] = { emit = "sla.breached" } } } or nil }
+            p.transitions[#p.transitions + 1] = { id = state, from = { "ready" }, to = state }
+            table.insert(p.transitions[2].from, state)
+        end
+    end
     if opts.regional then
         local p=d.processes[1]
         p.states[#p.states+1]={id="parallel",kind="parallel",category="started",join="all",regions={{id="lane",initial="build"}}}
@@ -63,7 +76,7 @@ local function setup(opts)
     local entry
     for _,e in ipairs(steps.events(h)) do if e.type=="kickside.work.events:stage.entered" then entry=e.body end end
     assert(entry)
-    return h,entry,ref
+    return h,entry,ref,d
 end
 local function envelope(e,ref,status)
     return {token={board_id=e.board_id,item=e.item,visit=e.visit,attempt=e.attempt},run_id=uuid.v4(),dataflow_id=uuid.v4(),flow_ref=ref,status=status or "failed",ended_at="2026-11-17T00:00:00Z"}
@@ -80,6 +93,221 @@ local function reports(h,item)
     end
     return count
 end
+
+local function stage_facts(h, name)
+    local found = {}
+    for _, event in ipairs(steps.events(h)) do
+        if event.type == "kickside.work.events:" .. name then found[#found + 1] = event.body end
+    end
+    return found
+end
+
+local function timer_due(h, entry)
+    local stored = rows.query("SELECT process_data FROM kickside_work_item WHERE board_id = $1 AND item_id = $2", { h.id, entry.item })[1]
+    local work = assert(json.decode(stored.process_data))
+    return (work.timer_due or {})["$stage:" .. entry.attempt]
+end
+
+local function wait_launcher(launcher, check)
+    local owner = { kind = "automation", id = launcher }
+    local round = assert(assert(jobs.list_owner_jobs(owner, { job_type = "kickside.automation:round" }, 1))[1])
+    steps.wait_for_job(round.id, check, "40s")
+end
+
+local function wake_flows(launcher)
+    -- The restricted fixture actor can reserve activation. Deliver its wake
+    -- from the test runner so CI need not wait for the overseer's safety scan.
+    for _, active in ipairs(rows.query([[SELECT r.dataflow_id, a.generation FROM workflow_runs r
+        JOIN dataflow_activations a ON CAST(a.dataflow_id AS TEXT) = r.dataflow_id
+        WHERE r.trigger_id = $1 AND a.owner_epoch IS NULL AND a.desired_active]], { launcher })) do
+        assert(require("process").send("dataflow.overseer", "dataflow.activation.changed",
+            { dataflow_id = active.dataflow_id, generation = active.generation }))
+    end
+end
+
+local function release_flows(h, launcher)
+    assert(actor(h, { op = "hold_runs", hold = false }))
+    for _, active in ipairs(rows.query([[SELECT p.mode AS pid FROM workflow_runs r
+        JOIN work_delivery_probe p ON p.board_id = r.dataflow_id WHERE r.trigger_id = $1]], { launcher })) do
+        process.send(active.pid, "work.fixture.release_run", {})
+    end
+end
+
+local function bounded_drain(cap)
+    local h, _, ref = setup({ real = true, manual = true, unstarted = true, capacity_states = true,
+        policy = { stage_max_active_runs = cap, stage_timeout = "PT6S" } })
+    local other, other_entry = setup({ real = true, manual = true, ref = ref, owner = h,
+        policy = { stage_max_active_runs = 1 } })
+    local launcher = assert(binding(h, { op = "launcher_id" }))
+    local function runs()
+        return rows.query([[SELECT r.run_id, r.status, d.status AS engine_status, a.requested_at FROM workflow_runs r
+            LEFT JOIN dataflow_activations a ON CAST(a.dataflow_id AS TEXT) = r.dataflow_id
+            LEFT JOIN dataflows d ON d.dataflow_id = a.dataflow_id
+            WHERE r.trigger_id = $1 ORDER BY a.requested_at, r.started_at]], { launcher })
+    end
+    local function waiting()
+        return rows.query("SELECT item_key, attempts FROM kickside_trigger_item_ledger WHERE owner_id = $1 AND state = 'waiting'", { launcher })
+    end
+    for i = 1, 8 do
+        local item = steps.create(h, "task")
+        local transition = i <= cap and "start" or (i % 2 == 0 and "review" or "verify")
+        test.eq(steps.one(h, { op = "transition", item = item, transition = transition }).status, "applied")
+    end
+    local entries = stage_facts(h, "stage.entered")
+    test.eq(#entries, 8)
+    assert(actor(h, { op = "hold_runs", hold = true }))
+    assert(binding(h, { op = "resume_launcher" }))
+    wait_launcher(launcher, function(job)
+        wake_flows(launcher)
+        local engines = 0
+        for _, run in ipairs(runs()) do if run.engine_status == "running" then engines = engines + 1 end end
+        return job.status == "pending" and #waiting() == 1 and engines == cap
+    end)
+    local blocked = waiting()[1]
+    test.eq(blocked.attempts, 0)
+    local full = runs()
+    test.eq(#full, cap)
+    for _, run in ipairs(full) do
+        test.eq(run.status, "running")
+        test.not_nil(run.requested_at)
+    end
+    -- Restart the launcher with a committed wait and a full gate.
+    assert(binding(h, { op = "pause_launcher" }))
+    assert(binding(h, { op = "resume_launcher" }))
+    assert(binding(other, { op = "resume_launcher" }))
+    local other_launcher = assert(binding(other, { op = "launcher_id" }))
+    wait_launcher(other_launcher, function()
+        wake_flows(other_launcher)
+        return reports(other, other_entry.item) == 1
+    end)
+    local head = entries[cap + 1]
+    steps.wait_for("the waiting entry's business timer beyond its stage timeout", function()
+        for _, fact in ipairs(stage_facts(h, "timer.fired")) do
+            if fact.item == head.item and fact.timer == "sla" then return true end
+        end
+        return false
+    end, time.now():add(25 * time.SECOND))
+    test.eq(waiting()[1].item_key, blocked.item_key)
+    test.eq(#runs(), cap)
+    test.eq(reports(h, head.item), 0)
+    test.is_nil(timer_due(h, head))
+    release_flows(h, launcher)
+    wait_launcher(launcher, function()
+        wake_flows(launcher)
+        local active, engines = 0, 0
+        for _, run in ipairs(runs()) do
+            if run.status == "pending" or run.status == "running" then active = active + 1 end
+            if run.engine_status == "running" then engines = engines + 1 end
+        end
+        test.is_true(active <= cap and engines <= cap)
+        return #stage_facts(h, "stage.reported") == #entries
+    end)
+    local launched = runs()
+    test.eq(#launched, #entries)
+    for i, run in ipairs(launched) do
+        local item = { id = entries[i].item }
+        local stages = steps.call(h, "list_stage_runs", { item = item }).stage_runs
+        test.eq(#stages, 1)
+        test.eq(stages[1].flow_run, run.run_id)
+        test.eq(stages[1].outcome, "passed")
+        test.eq(stages[1].outputs.result.answer, 42)
+    end
+end
+
+local function bounded()
+    test.describe("Work bounded stage delivery", function()
+        for _, cap in ipairs({ 1, 3 }) do
+            test.it("drains stages in committed order with a board cap of " .. cap, function() bounded_drain(cap) end)
+        end
+        test.it("changes launcher pacing only across zero and positive caps through schema apply", function()
+            local h, entry = setup()
+            local original = assert(binding(h, { op = "launcher" }))
+            local function drive()
+                return rows.query("SELECT event_seq, revision, pin_generation FROM kickside_automation_drive WHERE automation_id = $1 AND drive_key = 'main'",
+                    { original.id })[1]
+            end
+            local original_cursor = drive().event_seq
+            test.is_nil(original.artifact.spec.input.trigger.poll)
+            test.is_nil(entry.defer_stage_timeout)
+            test.not_nil(timer_due(h, entry))
+            test.is_true(assert(launch(h, entry)).success)
+            local sent = assert(json.decode(assert(actor(h, { op = "observed" })).request))
+            test.is_nil(sent.config.max_active_runs)
+            test.eq(#stage_facts(h, "stage.progressed"), 0)
+            assert(h.call("report", { item = entry.item, visit = entry.visit, attempt = entry.attempt, outcome = "passed" }))
+            for _, invalid in ipairs({ -1, 10001, 0.5, "1", false }) do
+                local result, err = h.call("apply_schema", { declaration = { policy = { stage_max_active_runs = invalid } } })
+                test.is_nil(result)
+                test.eq(err:details().code, "invalid_shape")
+            end
+            local writer, user = fixture.user(h, "admin", "app:stage_fixture_calls")
+            assert(h.call("grant", { subject_id = user, mask = 3 }))
+            local result, denied = writer("apply_schema", { declaration = { policy = { stage_max_active_runs = 1 } } })
+            test.is_nil(result)
+            test.eq(denied:kind(), errors.PERMISSION_DENIED)
+            assert(binding(h, { op = "resume_launcher" }))
+            wait_launcher(original.id, function(job) return job.status == "pending" and drive().event_seq > original_cursor end)
+            local drained = drive()
+            local revision = drained.revision
+            for _, cap in ipairs({ 1, 10000, 0 }) do
+                assert(h.call("apply_schema", { declaration = { policy = { stage_max_active_runs = cap } } }))
+                local configured = assert(binding(h, { op = "launcher" }))
+                test.eq(configured.id, original.id)
+                test.eq(configured.identity.principal.id, original.identity.principal.id)
+                local policy = configured.artifact.spec.input.trigger.poll
+                if cap == 0 then
+                    test.is_nil(policy)
+                else
+                    test.eq(policy.page_size, 1)
+                    test.eq(policy.max_unresolved, 1)
+                end
+                local current = drive()
+                test.is_true(current.event_seq >= drained.event_seq)
+                test.eq(current.pin_generation, drained.pin_generation)
+                if cap == 10000 then test.eq(current.revision, revision) end
+                revision = current.revision
+            end
+            assert(binding(h, { op = "pause_launcher" }))
+            local item = steps.create(h, "task")
+            test.eq(steps.one(h, { op = "transition", item = item, transition = "start" }).status, "applied")
+            local fresh = stage_facts(h, "stage.entered")[2]
+            test.is_nil(fresh.defer_stage_timeout)
+            test.not_nil(timer_due(h, fresh))
+        end)
+        test.it("arms once from a replayed reservation using the timeout frozen on entry", function()
+            local h, entry = setup({ real = true, manual = true,
+                policy = { stage_max_active_runs = 1, stage_timeout = "PT20S" } })
+            assert(actor(h, { op = "hold_runs", hold = true }))
+            assert(actor(h, { op = "probe", mode = "lose_ack" }))
+            test.is_true(entry.defer_stage_timeout)
+            test.is_nil(timer_due(h, entry))
+            test.is_false(assert(launch(h, entry)).success)
+            local launcher = assert(binding(h, { op = "launcher_id" }))
+            local reserved = rows.query("SELECT run_id, started_at FROM workflow_runs WHERE trigger_id = $1", { launcher })[1]
+            test.not_nil(reserved)
+            assert(h.call("report", { item = entry.item, visit = entry.visit, attempt = entry.attempt,
+                kind = "progress", key = "checkpoint", progress = { step = 1 } }))
+            assert(h.call("apply_schema", { declaration = { policy = { stage_max_active_runs = 2, stage_timeout = "PT1H" } } }))
+            assert(actor(h, { op = "probe", mode = "real" }))
+            for i = 2, 3 do test.is_true(assert(launch(h, entry, i)).success) end
+            local facts = stage_facts(h, "stage.progressed")
+            test.eq(#facts, 2)
+            test.eq(facts[2].admission.run_id, reserved.run_id)
+            test.eq(facts[2].admission.started_at, reserved.started_at)
+            local expected = clock.timestamp(assert(time.parse(time.RFC3339, reserved.started_at)):add(20 * time.SECOND))
+            test.eq(timer_due(h, entry), expected)
+            local stage = steps.call(h, "list_stage_runs", { item = { id = entry.item } }).stage_runs[1]
+            test.eq(stage.progress.step, 1)
+            release_flows(h, launcher)
+            wait_launcher(launcher, function()
+                wake_flows(launcher)
+                return reports(h, entry.item) == 1
+            end)
+            test.eq(steps.call(h, "list_stage_runs", { item = { id = entry.item } }).stage_runs[1].outcome, "passed")
+        end)
+    end)
+end
+
 local function define()
     test.describe("Work stage delivery and completion",function()
         test.it("reuses attempt identity across Automation delivery generations and selects only the fixed envelope",function()
@@ -555,12 +783,17 @@ local function define()
             assert(actor(h,{op="complete",envelope=env}));test.eq(reports(h,e.item),1)
         end)
         test.it("routes retry completion and fences the preceding attempt",function()
-            local h,e,ref=setup({retry=true})
+            local h,e,ref=setup({retry=true, policy={stage_max_active_runs=1}})
+            test.is_true(e.defer_stage_timeout)
             local env=envelope(e,ref)
             assert(actor(h,{op="complete",envelope=env}))
             steps.wait_for("completion retry",function()
                 for _,event in ipairs(steps.events(h)) do
-                    if event.type=="kickside.work.events:stage.entered" and event.body.attempt==2 then return true end
+                    if event.type=="kickside.work.events:stage.entered" and event.body.attempt==2 then
+                        test.is_true(event.body.defer_stage_timeout)
+                        test.is_nil(timer_due(h, event.body))
+                        return true
+                    end
                 end
                 return false
             end)
@@ -690,4 +923,4 @@ local function define()
         end)
     end)
 end
-return {run=test.run_cases(define)}
+return {run=test.run_cases(define), bounded=test.run_cases(bounded)}

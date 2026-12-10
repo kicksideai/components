@@ -244,7 +244,8 @@ function M.stage_entry(board: types.Board, item: types.Item, state: types.State,
     local ref = state.run and state.run.flow_ref
     return { type = consts.EVENTS.STAGE_ENTERED, subject = "i:" .. item.item_id,
         body = { item = item.item_id, state = item.state, visit = item.work.visit or item.visit, attempt = attempt,
-            board_id = ref and board.board_id or nil, flow_ref = ref and declaration.copy(ref) or nil } }
+            board_id = ref and board.board_id or nil, flow_ref = ref and declaration.copy(ref) or nil,
+            defer_stage_timeout = (ref ~= nil and (board.compiled.policy.stage_max_active_runs or 0) > 0) or nil } }
 end
 
 local function entry_event(board: types.Board, item: types.Item, state: types.State, p: types.Process, model: types.Model): (types.Event?, error?, types.Transition?)

@@ -35,6 +35,11 @@ local function occupied(): error
     return errors.new({ kind = errors.CONFLICT, message = "owned launcher ID is occupied", details = { code = "stage_launcher_occupied" } })
 end
 
+local function unacknowledged(): error
+    return errors.new({ kind = errors.UNAVAILABLE, message = "launcher change returned no acknowledgement",
+        details = { code = "stage_launcher_unacknowledged" } })
+end
+
 function M.launcher(board_id: string, id: string, execution: unknown?): (boolean?, error?)
     local rows, err = component.list_system({ component_ids = { id },
         include = { placement = true, meta = false, private_context = true }, limit = 1 })
@@ -94,16 +99,28 @@ function M.selected(request: command_types.StageBindingRequest): (boolean?, erro
     if not request.install then return true, nil end
     local id, id_err = identifiers.uuid("kickside.work.launcher.v1\0" .. request.board_id)
     if id_err or not id then return nil, id_err end
-    local _, eerr = M.launcher(request.board_id, id)
+    local exists, eerr = M.launcher(request.board_id, id)
     if eerr then return nil, eerr end
+    local poll = (request.compiled.policy.stage_max_active_runs or 0) > 0 and { page_size = 1, max_unresolved = 1 } or nil
+    if exists then
+        local artifact, artifact_err = automations.export_artifact(id)
+        if artifact_err or not artifact then return nil, artifact_err :: error? end
+        local declaration = artifact.spec.input
+        if values.equal(declaration.trigger.poll, poll) then return true, nil end
+        declaration.trigger.poll = poll
+        local applied, apply_err = automations.reconfigure(id, declaration)
+        if apply_err then return nil, apply_err :: error end
+        if not applied or not applied.result or applied.result.success ~= true then return nil, unacknowledged() end
+        return true, nil
+    end
+    if not bound(request.compiled) then return true, nil end
     local installed, install_err = automations.install_type_selected(SYNC, {
         title = "Work stage launcher", enabled = true,
-        trigger = { v = 2, source = SOURCE, config = { thread_id = request.board_id }, backfill = "none" },
+        trigger = { v = 2, source = SOURCE, config = { thread_id = request.board_id }, backfill = "none", poll = poll },
         sink_port = SINK, sink_config = { board_id = request.board_id }, transform = { kind = "none" },
     }, { component_id = id, parent_id = request.board_id, request_id = "work/stage-launcher/v1", principal = principal })
     if install_err then return nil, install_err :: error end
-    if not installed then return nil, errors.new({ kind = errors.INTERNAL, message = "launcher installation returned no acknowledgement",
-        details = { code = "stage_launcher_unacknowledged" } }) end
+    if not installed then return nil, unacknowledged() end
     -- A success receipt can outlive the original placement.
     local owned, ownership_err = M.launcher(request.board_id, id)
     if ownership_err then return nil, ownership_err end
@@ -114,7 +131,15 @@ end
 function M.admit(request: command_types.StageBindingRequest): (boolean?, error?)
     local aerr = writer.require_access(request.board_id, writer.admin_access())
     if aerr then return nil, aerr end
-    if not bound(request.compiled) then return true, nil end
+    if not bound(request.compiled) then
+        -- Pinned attempts can still use the owned launcher after bindings are removed.
+        if not request.reconfigure then return true, nil end
+        local id, id_err = identifiers.uuid("kickside.work.launcher.v1\0" .. request.board_id)
+        if id_err or not id then return nil, id_err end
+        local exists, err = M.launcher(request.board_id, id)
+        if err then return nil, err end
+        if not exists then return true, nil end
+    end
     local err = validate(request)
     if err then return nil, err end
     local receipt, identity_err = component.get_identity_receipt(request.board_id)

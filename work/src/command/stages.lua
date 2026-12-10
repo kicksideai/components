@@ -26,6 +26,7 @@ local component = require("component")
 local contract = require("contract")
 local domain = require("domain")
 local uuid = require("uuid")
+local time = require("time")
 local M = {}
 function M.token(value: unknown): (types.Token?, error?)
     if type(value) ~= "table" then return nil, failure.invalid("Work completion requires a stage token") end
@@ -44,22 +45,8 @@ function M.token(value: unknown): (types.Token?, error?)
     return token, nil
 end
 
-function M.finish(token: types.Token, outcome: string, run_id: string?, outputs: domain.JsonObject?,
-    rejection: boolean?): (types.WorkflowResult?, error?)
-    local denied = writer.require_access(token.board_id, writer.write_access())
-    if denied then return nil, denied end
-    local receipt, principal_err = component.get_identity_receipt(token.board_id)
-    if principal_err then return nil, principal_err end
-    local valid, identity_err = identity.validate(receipt and receipt.execution_identity)
-    if not valid then return nil, identity_err :: error? end
-    if writer.actor_id() ~= identity.actor_key(receipt.principal) then
-        return nil, errors.new({ kind = errors.PERMISSION_DENIED, message = "completion requires the stored board principal",
-            details = { code = "stage_launch_principal_denied" } })
-    end
-    local result, err = apply_ops.apply({ board_id = token.board_id, source = rejection and "flow_launch_rejected" or "flow_completion",
-        trace_context = run_id and { trace_id = "workflow:" .. run_id, run_id = run_id } or nil,
-        ops = { { op = "report", completion = true, item = token.item, visit = token.visit, attempt = token.attempt,
-            outcome = outcome, outputs = outputs } } })
+local function apply_report(request: domain.ApplyRequest, namespace: string?): (types.WorkflowResult?, error?)
+    local result, err = apply_ops.apply(request, nil, namespace)
     if err then
         if err:kind() == errors.CONFLICT and (err:details() or {}).code == "head_changed" then
             return nil, job_types.error_with_retryable(err, true)
@@ -72,6 +59,24 @@ function M.finish(token: types.Token, outcome: string, run_id: string?, outputs:
     if refusal and threads.mismatch(refusal) then return nil, job_types.error_with_retryable(refusal, true) end
     if refusal then return nil, refusal end
     return { success = true, result = one.status == "applied" and "updated" or "noop" }, nil
+end
+
+function M.finish(token: types.Token, outcome: string, run_id: string?, outputs: domain.JsonObject?,
+    rejection: boolean?): (types.WorkflowResult?, error?)
+    local denied = writer.require_access(token.board_id, writer.write_access())
+    if denied then return nil, denied end
+    local receipt, principal_err = component.get_identity_receipt(token.board_id)
+    if principal_err then return nil, principal_err end
+    local valid, identity_err = identity.validate(receipt and receipt.execution_identity)
+    if not valid then return nil, identity_err :: error? end
+    if writer.actor_id() ~= identity.actor_key(receipt.principal) then
+        return nil, errors.new({ kind = errors.PERMISSION_DENIED, message = "completion requires the stored board principal",
+            details = { code = "stage_launch_principal_denied" } })
+    end
+    return apply_report({ board_id = token.board_id, source = rejection and "flow_launch_rejected" or "flow_completion",
+        trace_context = run_id and { trace_id = "workflow:" .. run_id, run_id = run_id } or nil,
+        ops = { { op = "report", completion = true, item = token.item, visit = token.visit, attempt = token.attempt,
+            outcome = outcome, outputs = outputs } } })
 end
 
 local function pending(message: string): types.WorkflowResult
@@ -118,11 +123,14 @@ function M.launch(req: types.LaunchRequest): types.WorkflowResult
     local token, terr = M.token({ board_id = board_id, item = entry.item, visit = entry.visit, attempt = entry.attempt })
     if terr or not token then return data_error.failure(terr :: error) :: types.WorkflowResult end
     local refusal: domain.OpPlan?
+    local max_active_runs: integer?
     local target, read_err = database.with_db(function(db, dialect): (types.ProcessTarget?, error?)
         local board, err = board_repo.get(db, board_id)
         if not board then return nil, err end
         local principal_err = principals.resolve(board)
         if principal_err then return nil, principal_err end
+        local limit = board.compiled.policy.stage_max_active_runs or 0
+        if limit > 0 then max_active_runs = limit end
         local current
         current, refusal = report.current(prepare.context(db, board, writer.actor_id(), writer.stamp_now(), dialect),
             { op = "report", item = token.item, visit = token.visit, attempt = token.attempt })
@@ -144,7 +152,7 @@ function M.launch(req: types.LaunchRequest): types.WorkflowResult
     if definition_err or not definition then return data_error.failure(definition_err :: error) :: types.WorkflowResult end
     local sink, open_err = definition:open("kickside.workflows:run")
     if open_err or not sink then return data_error.failure(open_err :: error) :: types.WorkflowResult end
-    local written, err = sink:write({ config = { flow_ref = ref,
+    local written, err = sink:write({ config = { flow_ref = ref, max_active_runs = max_active_runs,
         completion = { component_id = board_id, token_fields = { "board_id", "item", "visit", "attempt" } } },
         input = { board_id = board_id, item = token.item, state = delivery.state, visit = token.visit, attempt = token.attempt },
         sink_op = "create", origin = origin, automation_ref = automation,
@@ -152,7 +160,23 @@ function M.launch(req: types.LaunchRequest): types.WorkflowResult
     local result = written :: types.WorkflowResult?
     if err then return data_error.failure(err) :: types.WorkflowResult end
     if not result then return pending("run admission returned no acknowledgement") end
-    if result.success or (result.error and result.error.retriable) then return result :: types.WorkflowResult end
+    if result.success then
+        if target.item.work.stage_timeout_pending then
+            local dest = result.dest_ref
+            if not dest or type(dest.run_id) ~= "string" or type(dest.started_at) ~= "string"
+                or not time.parse(time.RFC3339, dest.started_at) then
+                return pending("run admission returned no reservation timestamp")
+            end
+            local recorded, record_err = apply_report({ board_id = board_id, key = key, source = "flow_admission",
+                trace_context = req.trace_context,
+                ops = { { op = "report", item = token.item, visit = token.visit, attempt = token.attempt,
+                    admission = { run_id = dest.run_id, started_at = dest.started_at } } } }, "stage_admission")
+            if record_err then return data_error.failure(job_types.error_with_retryable(record_err, true)) :: types.WorkflowResult end
+            if not recorded then return pending("stage admission fact is pending") end
+        end
+        return result
+    end
+    if result.error and result.error.retriable then return result end
     if not result.error or result.error.retriable ~= false then return pending("run admission returned no definite refusal") end
     local closed, cerr = M.finish(token, "failed", nil, { error = "flow_launch_rejected" }, true)
     if cerr then return data_error.failure(cerr) :: types.WorkflowResult end

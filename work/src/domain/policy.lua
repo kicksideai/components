@@ -18,7 +18,7 @@ function M.check(own: unknown): error?
     if own == nil then return nil end
     if type(own) ~= "table" then return errors.new({ kind = errors.INVALID, message = "policy is an object", details = { code = "invalid_policy" } }) end
     for key, value in pairs(own :: types.JsonObject) do
-        if not SETTINGS[key] and STAGE_DEFAULTS[key] == nil and key ~= "wip" then
+        if not SETTINGS[key] and STAGE_DEFAULTS[key] == nil and key ~= "wip" and key ~= "stage_max_active_runs" then
             return errors.new({ details = { code = "invalid_policy" }, kind = errors.INVALID, message = "unknown board policy " .. key })
         end
         if key == "wip" then
@@ -35,6 +35,10 @@ function M.check(own: unknown): error?
         elseif key == "comments_per_item" then
             if type(value) ~= "number" or math.tointeger(value) == nil or value < 1 or value > 100000 then
                 return errors.new({ kind = errors.INVALID, message = "comments_per_item is an integer in 1..100000", details = { code = "invalid_policy" } })
+            end
+        elseif key == "stage_max_active_runs" then
+            if type(value) ~= "number" or math.tointeger(value) == nil or value < 0 or value > 10000 then
+                return errors.new({ kind = errors.INVALID, message = "stage_max_active_runs is an integer in 0..10000", details = { code = "invalid_policy" } })
             end
         elseif key == "stage_max_visits" then
             if type(value) ~= "number" or math.type(value) ~= "integer" or value < 1 then

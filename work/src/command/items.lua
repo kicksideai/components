@@ -58,6 +58,7 @@ end
 local HANDLERS: { [string]: (types.PrepareContext, domain.Op) -> domain.OpPlan } = {
     approve = approval.plan,
     report = function(ctx: types.PrepareContext, op: domain.Op): domain.OpPlan
+        if op.admission then return report.admit(ctx, op) end
         return op.completion and report.complete(ctx, op) or report.plan(ctx, op)
     end,
     advance = process_context.advance,

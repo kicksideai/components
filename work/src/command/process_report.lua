@@ -89,6 +89,19 @@ function H.current(ctx: types.PrepareContext, op: domain.Op): (types.ProcessTarg
     return target, nil
 end
 
+function H.admit(ctx: types.PrepareContext, op: domain.Op): domain.OpPlan
+    local target, refusal = H.current(ctx, op)
+    if not target then return refusal :: domain.OpPlan end
+    local item: domain.StateItem = target.item
+    local group = plan_rules.item_group(item.item_id)
+    local work = item.work :: domain.ProcessData
+    if not work.stage_timeout_pending then return done(ctx, item, group, {}) end
+    local event = plan_rules.event(consts.EVENTS.STAGE_PROGRESSED, group,
+        { item = item.item_id, state = item.state, visit = op.visit, attempt = op.attempt, admission = op.admission })
+    item.version = item.version + 1
+    return done(ctx, item, group, { event })
+end
+
 function H.complete(ctx: types.PrepareContext, op: domain.Op): domain.OpPlan
     local target, refusal = H.current(ctx, op)
     if not target then return refusal :: domain.OpPlan end
