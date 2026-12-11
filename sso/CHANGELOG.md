@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.47](https://github.com/kicksideai/components/compare/sso-v0.1.46...sso-v0.1.47) (2026-12-11)
+
+
+### Bug Fixes
+
+* **sso:** resolve seeds and connectors from provider descriptors ([#601](https://github.com/kicksideai/components/issues/601)) ([bdf578b](https://github.com/kicksideai/components/commit/bdf578b6b12a1f13591f543d49f5d74ec6fbecca))
+
 ## [0.1.46](https://github.com/kicksideai/components/compare/sso-v0.1.45...sso-v0.1.46) (2026-11-19)
 
 
