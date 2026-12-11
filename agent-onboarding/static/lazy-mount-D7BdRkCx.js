@@ -2072,7 +2072,7 @@ const Hn = { class: "onboarding" }, Rn = {
       if (S.value) {
         f.value = "";
         try {
-          await W("kickside-onboard-models", { timeoutMs: 8e3 }), E.value = !0;
+          await W("kickside-model-setup", { timeoutMs: 8e3 }), E.value = !0;
         } catch (s) {
           f.value = H(s);
         }
@@ -2155,7 +2155,7 @@ const Hn = { class: "onboarding" }, Rn = {
             class: "title"
           }, "Set up a model", -1))
         ]),
-        (d(), C(ct("kickside-onboard-models"), {
+        (d(), C(ct("kickside-model-setup"), {
           class: "model-config",
           onDone: K(xt, ["stop"]),
           onBack: i[0] || (i[0] = K((l) => E.value = !1, ["stop"]))
