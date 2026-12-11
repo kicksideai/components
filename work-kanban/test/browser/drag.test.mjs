@@ -132,7 +132,7 @@ test('keyboard drop keeps the destination position after Work commits and restor
   }
   const { board_id: boardId } = await write('', {
     title: 'Keyboard drop ' + crypto.randomUUID().slice(0, 8),
-    pack: 'kickside.work.kanban:pack', version: '1.0.0', idempotency_key: crypto.randomUUID(), starter: false,
+    pack: 'kickside.work.kanban:pack', version: '1.1.0', idempotency_key: crypto.randomUUID(), starter: false,
   })
   const { outcomes: [issue] } = await write('/' + boardId + '/apply', {
     key: crypto.randomUUID(), mode: 'atomic', ops: [{ op: 'create', type: 'epic', values: { title: 'Keyboard drop case' } }],

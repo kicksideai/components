@@ -85,7 +85,7 @@ test('keeps the neighbor rank in the atomic move when the drawer collects Resolu
       headers,
       data: {
         title: 'Ranked transition fixture ' + suffix, idempotency_key: idempotencyKey,
-        pack: 'kickside.work.kanban:pack', version: '1.0.0', starter: false,
+        pack: 'kickside.work.kanban:pack', version: '1.1.0', starter: false,
       },
     })
     expect(created.ok(), 'rank fixture board creation returned HTTP ' + created.status()).toBe(true)
@@ -224,7 +224,7 @@ test('previews and commits the same Planning snapshot and rolls unfinished work 
       headers,
       data: {
         title: 'Sprint close fixture ' + key.slice(0, 8), idempotency_key: key,
-        pack: 'kickside.work.kanban:pack', version: '1.0.0', starter: false,
+        pack: 'kickside.work.kanban:pack', version: '1.1.0', starter: false,
       },
     })
     expect(create.ok(), 'sprint fixture board creation returned HTTP ' + create.status()).toBe(true)
