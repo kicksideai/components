@@ -165,7 +165,7 @@ stored `driver` setting (0 while it holds its default); pass it as
 - Bind `kickside.mail:target_db` to the SQL database Jobs uses.
 - Bind `kickside.mail:api_router` to the host’s authenticated HTTP router.
 - Bind `kickside.mail.security:user_security_scope` to the host’s Mail member scope. The platform Members scope is the default.
-- Set `kickside.mail:library_editor_grant` to a structured component ACL grant with the editor group’s `subject_id`, `subject_type: group`, and `access_mask: 3`.
+- Set `kickside.mail:library_editor_grant` to a structured component ACL grant with the editor group’s `subject_id`, `subject_type: group`, and `access_mask: 3`. The default grants the host administrator group `app.security:admin`; a host-supplied grant replaces it.
 - Set `kickside.mail:realtime_binding` to the host’s default `kickside.contract:realtime` binding if it differs from `kickside.realtime:realtime_binding`.
 
 ## Template library

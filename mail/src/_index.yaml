@@ -57,6 +57,7 @@ entries:
       - { entry: kickside.mail.security:projection_db, path: ".policy.resources" }
   - name: library_editor_grant
     kind: ns.requirement
+    default: {subject_id: "app.security:admin", subject_type: group, access_mask: 3}
     meta:
       value_type: object
       comment: Structured component READ and WRITE grant for the host's Mail library editors.

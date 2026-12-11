@@ -125,7 +125,16 @@ local function cases()
             grants[grant.subject_id] = grant.access_mask
         end
         test.eq(3, grants["app:mail_editors"])
+        test.is_nil(grants["app.security:admin"])
         test.is_nil(grants["wippy.test:runner"])
+    end)
+
+    test.it("declares the host administrator group as the default library editor", function()
+        local requirement = assert(registry.get("kickside.mail:library_editor_grant"))
+        local default = requirement.data.default
+        test.eq(default.subject_id, "app.security:admin")
+        test.eq(default.subject_type, "group")
+        test.eq(default.access_mask, 3)
     end)
 
     test.it("uses Jobs' published consumer policy for Mail job producers and workers", function()
