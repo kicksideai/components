@@ -88,7 +88,8 @@ local function register(support)
 
     local function seed_history(editor, item, invalid_html)
         local actor = assert(security.new_actor(editor.id, {user_id = editor.id, security_groups = {"app:mail_editors"}}))
-        local scope = api_fixtures.role_scope({"app.mail_library_harness:projection_fixture"})
+        local scope = api_fixtures.role_scope({"app.mail_library_harness:projection_fixture"},
+            {"kickside.mail.security:library_output_publish"})
         local definition = assert(contract.get("kickside.core:threads"))
         local threads = assert(definition:with_actor(actor):with_scope(scope):open())
         local thread = autoinit.component_id(autoinit.SYSTEM_SCOPE_KEY, "kickside.mail.library")

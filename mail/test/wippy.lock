@@ -23,8 +23,8 @@ modules:
       version: 0.8.28
       hash: 075f61918db65641b3d7a0a625e2715a1b4c64462c6a6f1edf7d3d8d3c3e8b0a
     - name: kickside/execution
-      version: 0.2.10
-      hash: 7d326f660768fc2a41401c7dee258c32fa7c0dbf4d4c468fb24b86057db62c02
+      version: 0.2.14
+      hash: b7e59f5c557736f44a527a3971909f5801c9f2a877924cc85a085b94665ebc2a
     - name: kickside/jobs
       version: 0.1.104
       hash: a9ee53cbad7f5d80ad19730054a7f000878b1bf0bd30b2a61c6e17509af7cc84

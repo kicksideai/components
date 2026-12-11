@@ -111,6 +111,23 @@ entries:
         list_events, observe_projection, await_projection]
       actions: [contract.get, contract.open, contract.call]
       effect: allow
+  - name: library_output_publish
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources:
+        - kickside.mail.events:resource.created
+        - kickside.mail.events:resource.updated
+        - kickside.mail.events:resource.base_set
+        - kickside.mail.events:resource.reset
+        - kickside.mail.events:resource.restored
+        - kickside.mail.events:resource.archived
+        - kickside.mail.events:resource.deleted
+        - kickside.mail.events:asset.added
+        - kickside.mail.events:asset.restored
+        - kickside.mail.events:asset.removed
+      actions: [registry.get, threads.output.publish]
+      effect: allow
   - name: library_history_threads
     kind: security.policy
     meta: {private: true}
@@ -411,6 +428,52 @@ entries:
     policy:
       resources: [kickside.mail:library]
       actions: [access]
+      effect: allow
+  - name: library_sharing_admin
+    kind: security.policy
+    meta:
+      title: Share mail library
+      surface: kickside.mail
+      intent: module_management
+      includes: [kickside.mail.security:library_sharing_runtime]
+    groups: []
+    policy:
+      resources:
+        - kickside.mail:library_sharing
+        - kickside.mail.api:library_access_list.endpoint
+        - kickside.mail.api:library_share.endpoint
+        - kickside.mail.api:library_revoke.endpoint
+      actions: [access]
+      effect: allow
+  - name: library_sharing_runtime
+    kind: security.policy
+    meta: {private: true}
+    groups: []
+    policy:
+      resources: [kickside.mail:library_sharing, kickside.mail:library_sharing_binding, list_access, share, revoke]
+      actions: [registry.get, contract.get, contract.open, contract.call]
+      effect: allow
+  - name: library_sharing_call
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: [kickside.mail.command:library_sharing]
+      actions: [funcs.call]
+      effect: allow
+  - name: library_sharing_component
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: [kickside.component:component_service, kickside.component.binding:component_service_impl,
+        list_access, grant_subtree, revoke_subtree]
+      actions: [contract.get, contract.open, contract.call]
+      effect: allow
+  - name: library_sharing_actor_lookup
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: [kickside.execution:maintenance_actor]
+      actions: [funcs.call]
       effect: allow
   - name: library_runtime
     kind: security.policy

@@ -94,13 +94,17 @@ before it saved. This belongs to Platform Settings.
 ## Installation and access
 
 Bind `kickside.mail.admin:ui_server` to the host HTTP service and install
-`kickside/mail` with its authenticated API router. The
-`ui.settings_tab` entry `kickside.mail.admin:settings_tab` appears only for
-callers with `access` on `kickside.mail.api:library_list.endpoint`, which
-Mail grants with **Edit mail library**. The page reads `GET /api/v1/mail/capabilities`:
-Activity requires **Administer mail delivery**. Send again and Send test to me
-also require **Send mail**. Uploading and replacing images requires the Mail library
-component grant the host composes through `kickside.mail:library_editor_grant`.
+`kickside/mail` with its authenticated API router. **Edit mail library** and
+**Administer mail delivery** each grant access to the Mail tab. Library resources and history also
+require a read or edit share on the installation’s library. Saving templates,
+uploading images, and replacing images require an edit share.
+
+Administrators with **Share mail library** can list, add, or revoke shares for
+users and groups through `/api/v1/mail/library-sharing` independently of tab
+access. See the [Mail sharing API](../mail/src/README.md#library-sharing).
+
+The page reads `GET /api/v1/mail/capabilities`. Activity requires
+**Administer mail delivery**. Send again and Send test to me also require **Send mail**.
 
 The public `kickside.mail.admin.security:module_access` policy grants the view
 component, the tab declaration and the static bundle to the configured
@@ -127,4 +131,4 @@ make test-pg
 make postgres-down
 ```
 
-The harness uses published Mail and platform dependencies from Hub. It checks the tab declaration, the served bundle, and access for members and library editors. `make dev` rebuilds the served bundle as source files change. `make release-check` verifies the module and dry-runs the package. Release Please owns release versions and changelogs.
+The harness uses Mail from this worktree and published platform dependencies from Hub. It checks the tab declaration, the served bundle, and library access after an administrator shares it. `make dev` rebuilds the served bundle as source files change. `make release-check` verifies the module and dry-runs the package. Release Please owns release versions and changelogs.

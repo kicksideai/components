@@ -30,7 +30,9 @@ entries:
     source: file://access_cases.lua
     modules: [contract, funcs, http_client, registry]
     imports:
+      api_fixtures: app.mail_api:fixtures
       library_fixtures: app.mail_library_harness:fixtures
+      uploads: app.mail_library_harness:upload_fixture
   - name: library_cases
     kind: library.lua
     source: file://library_cases.lua
@@ -175,6 +177,41 @@ entries:
     kind: registry.entry
     meta: {type: kickside.security.group_composition}
     group_id: app.mail_api:library_capability_only
+    policies: [kickside.mail.security:library_access]
+  - name: library_manager
+    kind: security.scope
+  - name: library_manager_composition
+    kind: registry.entry
+    meta: {type: kickside.security.group_composition}
+    group_id: app.mail_api:library_manager
+    groups: [app:user, app.mail_api:upload_editor]
+    policies: [kickside.mail.security:library_access]
+  - name: library_sharing_admin
+    kind: security.scope
+  - name: library_sharing_admin_composition
+    kind: registry.entry
+    meta: {type: kickside.security.group_composition}
+    group_id: app.mail_api:library_sharing_admin
+    policies: [kickside.mail.security:library_sharing_admin]
+  - name: share_only
+    kind: security.scope
+  - name: share_only_composition
+    kind: registry.entry
+    meta: {type: kickside.security.group_composition}
+    group_id: app.mail_api:share_only
+    policies:
+      - kickside.core.security:module_access
+      - kickside.core.jobs.security:module_access
+      - kickside.component.security:module_access
+      - app.mail_library_harness:fixture_threads
+      - app.mail_library_harness:fixture_projection_context
+      - app.mail_harness:fixture_db
+  - name: legacy_library
+    kind: security.scope
+  - name: legacy_library_composition
+    kind: registry.entry
+    meta: {type: kickside.security.group_composition}
+    group_id: app.mail_api:legacy_library
     policies: [kickside.mail.security:library_access]
   - name: driver_only
     kind: security.scope

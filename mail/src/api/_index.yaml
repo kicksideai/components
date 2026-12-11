@@ -51,6 +51,42 @@ entries:
     method: GET
     func: library_list
     path: /mail/library
+  - name: library_access_list
+    kind: function.lua
+    source: &library_sharing_source file://library_sharing.lua
+    method: handler
+    imports: &library_sharing_imports
+      client: kickside.mail:client
+      request: kickside.mail.api:request
+      types: kickside.mail:types
+  - name: library_access_list.endpoint
+    kind: http.endpoint
+    meta: {comment: List user and group shares on the Mail library.}
+    method: GET
+    func: library_access_list
+    path: /mail/library-sharing
+  - name: library_share
+    kind: function.lua
+    source: *library_sharing_source
+    method: handler
+    imports: *library_sharing_imports
+  - name: library_share.endpoint
+    kind: http.endpoint
+    meta: {comment: Share the Mail library with a user or group.}
+    method: PUT
+    func: library_share
+    path: /mail/library-sharing
+  - name: library_revoke
+    kind: function.lua
+    source: *library_sharing_source
+    method: handler
+    imports: *library_sharing_imports
+  - name: library_revoke.endpoint
+    kind: http.endpoint
+    meta: {comment: Revoke a Mail library share.}
+    method: DELETE
+    func: library_revoke
+    path: /mail/library-sharing
   - name: library_get
     kind: function.lua
     source: file://library_get.lua

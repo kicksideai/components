@@ -10,12 +10,15 @@ local identity = require("identity")
 local reconcile = require("reconcile")
 
 local projected = false
-local function role_scope(groups)
+local function role_scope(groups, extra_policies)
     if not projected then
         assert(reconcile.trigger())
         projected = true
     end
     local resolved = assert(funcs.call("kickside.security.runtime:resolve_groups", {groups = groups}))
+    for _, policy in ipairs(extra_policies or {}) do
+        resolved.policy_ids[#resolved.policy_ids + 1] = policy
+    end
     return assert(identity.scope_from_groups(resolved.groups, resolved.policy_ids))
 end
 
@@ -62,7 +65,9 @@ local function session(names, actor_id, no_baseline)
     local email, full_name = id .. "@example.org", "Mail fixture"
     local groups = names and {"app.mail_api:" .. names, "app:user"} or {"app:user"}
     if names == "outside" or names == "module_only" or no_baseline then groups = {"app.mail_api:" .. names} end
-    if names and names:find("editor", 1, true) then groups[#groups + 1] = "app:mail_editors" end
+    if names and (names:find("editor", 1, true) or names == "share_only") then
+        groups[#groups + 1] = "app:mail_editors"
+    end
     if names and names:find("sender", 1, true) then groups[#groups + 1] = "app:mail_senders" end
     create_user(id, email, full_name, groups)
     local actor = assert(security.new_actor(id, {user_id = id, email = email, full_name = full_name, security_groups = groups}))

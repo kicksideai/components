@@ -55,13 +55,6 @@ entries:
       - { entry: kickside.mail.migrations:02_delivery_authority, path: ".meta.target_db" }
       - { entry: kickside.mail.security:mail_db, path: ".policy.resources" }
       - { entry: kickside.mail.security:projection_db, path: ".policy.resources" }
-  - name: library_editor_grant
-    kind: ns.requirement
-    meta:
-      value_type: object
-      comment: Structured component READ and WRITE grant for the host's Mail library editors.
-    targets:
-      - {entry: kickside.mail.binding:library, path: ".meta.provision.grants +="}
   - name: realtime_binding
     kind: ns.requirement
     default: kickside.realtime:realtime_binding
@@ -86,6 +79,9 @@ entries:
       - { entry: kickside.mail.api:library_restore.endpoint, path: ".meta.router" }
       - { entry: kickside.mail.api:library_preview.endpoint, path: ".meta.router" }
       - { entry: kickside.mail.api:library_send_test.endpoint, path: ".meta.router" }
+      - { entry: kickside.mail.api:library_access_list.endpoint, path: ".meta.router" }
+      - { entry: kickside.mail.api:library_share.endpoint, path: ".meta.router" }
+      - { entry: kickside.mail.api:library_revoke.endpoint, path: ".meta.router" }
       - { entry: kickside.mail.api:activity_list.endpoint, path: ".meta.router" }
       - { entry: kickside.mail.api:activity_get.endpoint, path: ".meta.router" }
       - { entry: kickside.mail.api:activity_resend.endpoint, path: ".meta.router" }
@@ -319,6 +315,58 @@ entries:
         output_schemas:
           - format: application/schema+json
             definition: file://schemas/send.output.json
+  - name: library_sharing
+    kind: contract.definition
+    meta: {title: Mail library sharing}
+    methods:
+      - name: list_access
+        description: List user and group shares on the Mail library.
+        output_schemas:
+          - format: application/schema+json
+            definition: |
+              {"type":"object","required":["component_id","access"],"properties":{
+                "component_id":{"type":"string"},
+                "access":{"type":"array","items":{"type":"object","required":["subject_type","subject_id","access_mask"],"properties":{
+                  "subject_type":{"enum":["user","group"]},"subject_id":{"type":"string"},"access_mask":{"type":"integer"}
+                }}}
+              }}
+      - name: share
+        description: Share the Mail library with a user or group at read or edit access.
+        input_schemas:
+          - format: application/schema+json
+            definition: |
+              {"type":"object","required":["subject","access_mask"],"properties":{
+                "subject":{"type":"object","required":["subject_type","subject_id"],"properties":{
+                  "subject_type":{"enum":["user","group"]},"subject_id":{"type":"string","minLength":1}
+                }},
+                "access_mask":{"enum":[1,3]}
+              }}
+        output_schemas: &share_change
+          - format: application/schema+json
+            definition: |
+              {"type":"object","required":["component_id","changes_made"],"properties":{
+                "component_id":{"type":"string"},"changes_made":{"type":"boolean"}
+              }}
+      - name: revoke
+        description: Revoke a user or group share on the Mail library.
+        input_schemas:
+          - format: application/schema+json
+            definition: |
+              {"type":"object","required":["subject"],"properties":{
+                "subject":{"type":"object","required":["subject_type","subject_id"],"properties":{
+                  "subject_type":{"enum":["user","group"]},"subject_id":{"type":"string","minLength":1}
+                }}
+              }}
+        output_schemas: *share_change
+  - name: library_sharing_binding
+    kind: contract.binding
+    contracts:
+      - contract: kickside.mail:library_sharing
+        default: true
+        methods:
+          list_access: kickside.mail.command:library_access_list
+          share: kickside.mail.command:library_share
+          revoke: kickside.mail.command:library_revoke
   - name: library_binding
     kind: contract.binding
     contracts:

@@ -5,8 +5,12 @@ Mail sends email from an installation-managed address through an installed deliv
 
 [Module documentation](src/README.md) covers setup, contracts, driver admission, library events, and local verification.
 
+Mail provisions one library per installation. **Share mail library** lets administrators
+grant or revoke read and edit shares for people and groups. Library callers need
+**Edit mail library** together with the appropriate component share. Existing
+shares and history carry forward when Mail is updated.
 
-Library edits append to the component thread. History follows the 365-day event
+Mail publishes library edits to the component thread. History follows the 365-day event
 retention window. The library sync job publishes committed templates on its worker node.
 Archived messages remain readable by name. Archiving removes their dependency
 references, and Core retention drains any remaining references in batches.
