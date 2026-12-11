@@ -20,6 +20,18 @@ local function refused(prefix: string)
     test.eq((err :: error):details().code, "key_prefix_taken")
 end
 
+local function refuse_first_create(): (scoped.Session, string, string, Map)
+    fixture.bind_threads()
+    local admin = scoped.admin()
+    local key = fixture.fresh_prefix()
+    local id = assert(identifiers.uuid("kickside.work.create.v1" .. "\0" .. admin.id .. "\0" .. key))
+    local request = { idempotency_key = key, declaration = { key_prefix = key } }
+    probe.arm(id, { fault = "before_commit" })
+    local _, err = admin.call("create", request)
+    test.eq(assert(err):details().code, "fixture_append_fault")
+    return admin, id, key, request
+end
+
 -- apply_schemas runs one apply_schema per board at once and returns result and error per board.
 local function apply_schemas(boards: { fixture.Handle }, declaration: Map): { { result: Map?, err: error? } }
     local pending = {}
@@ -88,14 +100,19 @@ local function define()
             test.eq(steps.call(other, "apply_schema", request).generation, 2)
         end)
 
-        test.it("refuses a second same-board attempt while its reservation can still commit", function()
+        test.it("refuses a same-board attempt at a different fence while the first can still commit", function()
             local session = scoped.admin()
             local holder = scoped.board(session)
-            local request = { declaration = { key_prefix = fixture.fresh_prefix() } }
+            steps.create(holder, "task", { estimate = 3 })
+            local prefix = fixture.fresh_prefix()
+            local declaration = fixture.declaration(prefix)
+            declaration.item_types[3].fields = { "title", "labels" }
+            local plan = steps.call(holder, "plan_schema", { declaration = declaration })
+            local request = { expected_generation = 1, declaration = declaration, resolutions = { [plan.refused[1].path] = "drop" } }
             probe.arm(holder.id, { wait = true })
             local pending = assert(session.async_call("apply_schema", request, holder.id))
             steps.wait_for("the first attempt to reserve the prefix", function() return probe.arrived(holder.id) end)
-            local second, taken = holder.call("apply_schema", request)
+            local second, taken = holder.call("apply_schema", { declaration = { key_prefix = prefix } })
             probe.release(holder.id)
             local deadline = time.after("120s")
             local ready = channel.select({ pending:response():case_receive(), deadline:case_receive() })
@@ -104,21 +121,23 @@ local function define()
             test.is_nil(second, "the second attempt passed the live reservation")
             test.eq(assert(taken):details().code, "key_prefix_taken")
             assert(result, steps.detail(err))
-            test.eq(steps.call(holder, "get_schema", {}).key_prefix, request.declaration.key_prefix)
+            test.eq(steps.call(holder, "get_schema", {}).key_prefix, prefix)
+        end)
+
+        test.it("retries the same first create after Core refuses the append", function()
+            local admin, id, key, request = refuse_first_create()
+            refused(key)
+            local created, err = admin.call("create", request)
+            local board = assert(created, steps.detail(err)) :: Map
+            test.eq(board.board_id, id)
+            test.eq(board.generation, 1)
+            local schema = assert(admin.call("get_schema", {}, id)) :: Map
+            test.eq(schema.key_prefix, key)
         end)
 
         test.it("keeps a first-create reservation without projection evidence until teardown", function()
-            fixture.bind_threads()
-            local admin = scoped.admin()
-            local key = fixture.fresh_prefix()
-            local id = assert(identifiers.uuid("kickside.work.create.v1" .. "\0" .. admin.id .. "\0" .. key))
-            local request = { idempotency_key = key, declaration = { key_prefix = key } }
-            probe.arm(id, { fault = "before_commit" })
-            local _, err = admin.call("create", request)
-            test.eq(assert(err):details().code, "fixture_append_fault")
+            local admin, id, key, request = refuse_first_create()
             refused(key)
-            local _, still_taken = admin.call("create", request)
-            test.eq(assert(still_taken):details().code, "key_prefix_taken")
             local deleted = assert(admin.call("delete", {}, id))
             steps.deleted(id, nil, deleted.job_id)
             local other = fixture.board({ declaration = request.declaration })

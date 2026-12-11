@@ -131,9 +131,8 @@ local function prefix_taken(prefix: string): error
 end
 
 local available = [[(held.board_id = $2 AND held.claimed_seq IS NOT NULL)
-    OR (held.claimed_seq IS NULL AND (
-        EXISTS (SELECT 1 FROM kickside_work_board b WHERE b.board_id = held.board_id AND b.applied_seq > held.pending_head)
-        OR EXISTS (SELECT 1 FROM kickside_work_board_meta m WHERE m.board_id = held.board_id AND m.applied_seq > held.pending_head)))]]
+    OR EXISTS (SELECT 1 FROM kickside_work_board b WHERE b.board_id = held.board_id AND b.applied_seq > held.pending_head)
+    OR EXISTS (SELECT 1 FROM kickside_work_board_meta m WHERE m.board_id = held.board_id AND m.applied_seq > held.pending_head)]]
 
 function M.check_prefix(db: storage.Executor, prefix: string, board_id: string): (boolean?, error?)
     local rows, err = db:query("SELECT 1 FROM kickside_work_prefix held WHERE prefix = $1 AND NOT (" .. available .. ")", { prefix, board_id })
@@ -146,7 +145,7 @@ function M.claim_prefix(db: storage.Executor, prefix: string, board_id: string, 
     local rows, err = db:query([[INSERT INTO kickside_work_prefix AS held (prefix, board_id, pending_head)
         VALUES ($1, $2, $3) ON CONFLICT (prefix) DO UPDATE SET board_id = excluded.board_id,
         pending_head = CASE WHEN held.claimed_seq IS NULL THEN excluded.pending_head END
-        WHERE ]] .. available .. " RETURNING prefix", { prefix, board_id, head })
+        WHERE ]] .. available .. " OR (held.board_id = $2 AND held.pending_head = $3) RETURNING prefix", { prefix, board_id, head })
     if err then return nil, err end
     if not rows or not rows[1] then return nil, prefix_taken(prefix) end
     return true, nil
