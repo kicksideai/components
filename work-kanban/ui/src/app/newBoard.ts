@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+import { computed, ref } from 'vue'
 import { kanbanPack, newBoardRequest, WorkError } from '../work/client'
 import type { CreateBoardRequest, CreateBoardResult, PackCatalog, PackSummary } from '../work/types'
 
@@ -14,6 +15,23 @@ export function suggestedPrefix(name: string): string | undefined {
   return candidates
     .map(candidate => candidate?.replace(/^[0-9]+/, '').slice(0, 10))
     .find((candidate): candidate is string => !!candidate && keyPrefixPattern.test(candidate))
+}
+
+// useKeyPrefix holds the key prefix the person typed or accepted. The prefix suggested by the board name
+// is offered while the field is empty and is submitted only once accepted; an empty field lets Work
+// generate the prefix.
+export function useKeyPrefix(title: () => string) {
+  const prefix = ref('')
+  const suggestion = computed(() => prefix.value.trim() ? undefined : suggestedPrefix(title()))
+  const valid = computed(() => !prefix.value.trim() || keyPrefixPattern.test(prefix.value.trim()))
+  return {
+    prefix,
+    suggestion,
+    valid,
+    accept() {
+      if (suggestion.value) prefix.value = suggestion.value
+    },
+  }
 }
 
 export interface BoardCreationReadiness {

@@ -142,6 +142,7 @@ wippy-loading, wippy-error { height: 100%; }
 .kanban-board-form label { font-weight: 600; }
 .kanban-board-form :is(p, small) { margin: 0; color: var(--p-text-muted-color); }
 .kanban-board-form [role='alert'] { padding-block: var(--kanban-quarter); }
+.kanban-board-suggestion { justify-self: start; }
 
 @container kanban-page (max-width: 679px) {
   .kanban-body { display: grid; grid-template: 'content' minmax(0, 1fr) / minmax(0, 1fr); }

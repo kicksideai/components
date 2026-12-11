@@ -21,7 +21,7 @@ const schema: Schema = {
 }
 
 const detail: Detail = {
-  item: { id: 'story', key: 'ROPS-1', type: 'story', state: 'todo', version: 8, values: { title: 'Read this' },
+  item: { id: 'story', key: 'ROPS-1', type: 'story', state: 'todo', version: 8, created_seq: 1, values: { title: 'Read this' },
     value_states: { title: 'provided', assignee: 'absent', resolution: 'absent' } },
   access: { read: true, write: true, admin: false, delete: false },
   field_edit: { title: 'editable', private: 'field_denied', assignee: 'editable', resolution: 'editable' },
@@ -95,14 +95,27 @@ describe('issue field and command mapping', () => {
       change(5, 2, 'set', 'title', 'Set up CI pipeline'),
       change(5, 1, 'created'),
     ]
-    expect(historyRows(schema, entries).map(row => [row.entry.seq, row.entry.kind, row.entry.field])).toEqual([
+    expect(historyRows(schema, { created_seq: 5 }, entries).map(row => [row.entry.seq, row.entry.kind, row.entry.field])).toEqual([
       [9, 'set', 'priority'],
       [5, 'created', undefined],
     ])
   })
+  it('renders creation entries split across history pages identically before and after the next page loads', () => {
+    const change = (seq: number, n: number, kind: string, field?: string): History =>
+      ({ seq, n, kind, actor: 'u1', at: new Date(Date.UTC(2026, 11, 11, 10, 0, seq)).toISOString(), field })
+    const edits = Array.from({ length: 18 }, (_, index) => change(30 - index, 1, 'set', 'priority'))
+    const first = [...edits, change(5, 3, 'set', 'priority'), change(5, 2, 'set', 'title')]
+    const second = [change(5, 1, 'created')]
+    const rendered = (entries: History[]) => historyRows(schema, { created_seq: 5 }, entries)
+      .map(row => [row.entry.seq, row.entry.n, row.entry.kind, row.entry.field])
+    const before = rendered(first)
+    const after = rendered([...first, ...second])
+    expect(before).toEqual(edits.map(entry => [entry.seq, entry.n, entry.kind, entry.field]))
+    expect(after).toEqual([...before, [5, 1, 'created', undefined]])
+  })
   it('pairs field history with the schema field that labels its options', () => {
     const priority = { code: 'priority', title: 'Priority', form: 'enum', options: [{ id: 'high', label: 'High' }, { id: 'low', label: 'Low' }] }
-    const [row] = historyRows({ ...schema, fields: [...schema.fields, priority] },
+    const [row] = historyRows({ ...schema, fields: [...schema.fields, priority] }, { created_seq: 1 },
       [{ seq: 9, n: 1, kind: 'set', actor: 'u1', at: '2026-12-11T10:00:09Z', field: 'priority', before: 'high', after: 'low' }])
     expect(row?.field).toBe(priority)
     expect(row?.field?.options?.find(option => option.id === row.entry.after)?.label).toBe('Low')

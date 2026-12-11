@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+import { ref } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
-import { BoardCreation, keyPrefixPattern, suggestedPrefix } from './newBoard'
+import { BoardCreation, keyPrefixPattern, suggestedPrefix, useKeyPrefix } from './newBoard'
 import { kanbanPack, WorkError } from '../work/client'
-import type { PackCatalog } from '../work/types'
+import type { CreateBoardRequest, CreateBoardResult, PackCatalog } from '../work/types'
 
 const pack = { id: kanbanPack, title: 'Kanban', version: '1.0.0' }
 const ready: PackCatalog = { packs: [pack], can_create_board: true }
@@ -71,5 +72,84 @@ describe('New board', () => {
       expect(prefix).toBeDefined()
       expect(prefix).toMatch(keyPrefixPattern)
     }
+  })
+
+  describe('key prefix field', () => {
+    // work stands in for the Work backend: it refuses a declared prefix in use and generates a unique one otherwise.
+    function work() {
+      const taken = new Set<string>()
+      return vi.fn(async (request: CreateBoardRequest): Promise<CreateBoardResult> => {
+        const declared = request.declaration?.key_prefix
+        if (declared && taken.has(declared)) throw new WorkError({ code: 'key_prefix_taken' }, 409)
+        taken.add(declared ?? 'B' + taken.size)
+        return { board_id: request.title, title: request.title, replayed: false }
+      })
+    }
+    function dialog(create: ReturnType<typeof work>, name: string) {
+      const title = ref(name)
+      const field = useKeyPrefix(() => title.value)
+      const form = new BoardCreation(create, () => crypto.randomUUID())
+      form.configure(ready)
+      return { ...field, submit: () => form.submit(title.value, field.prefix.value) }
+    }
+
+    it('offers the suggestion without submitting it', async () => {
+      const create = work()
+      const form = dialog(create, 'Platform Team')
+      expect(form.suggestion.value).toBe('PT')
+      await form.submit()
+      expect(create.mock.calls[0]?.[0].declaration).toBeUndefined()
+    })
+
+    it('submits an accepted suggestion', async () => {
+      const create = work()
+      const form = dialog(create, 'Platform Team')
+      form.accept()
+      expect(form.prefix.value).toBe('PT')
+      expect(form.suggestion.value).toBeUndefined()
+      await form.submit()
+      expect(create.mock.calls[0]?.[0].declaration).toEqual({ key_prefix: 'PT' })
+    })
+
+    it('submits a typed prefix', async () => {
+      const create = work()
+      const form = dialog(create, 'Platform Team')
+      form.prefix.value = 'PLAT'
+      expect(form.valid.value).toBe(true)
+      await form.submit()
+      expect(create.mock.calls[0]?.[0].declaration).toEqual({ key_prefix: 'PLAT' })
+    })
+
+    it('submits no prefix once the field is cleared', async () => {
+      const create = work()
+      const form = dialog(create, 'Platform Team')
+      form.accept()
+      form.prefix.value = ''
+      expect(form.suggestion.value).toBe('PT')
+      await form.submit()
+      expect(create.mock.calls[0]?.[0].declaration).toBeUndefined()
+    })
+
+    it('validates a typed prefix', () => {
+      const form = dialog(work(), 'Platform Team')
+      form.prefix.value = 'pt'
+      expect(form.valid.value).toBe(false)
+    })
+
+    it('creates boards whose names share a suggestion when the field is untouched', async () => {
+      const create = work()
+      await expect(dialog(create, 'Platform Team').submit()).resolves.toMatchObject({ board_id: 'Platform Team' })
+      await expect(dialog(create, 'Product Triage').submit()).resolves.toMatchObject({ board_id: 'Product Triage' })
+    })
+
+    it('surfaces the refusal of an accepted prefix in use', async () => {
+      const create = work()
+      const first = dialog(create, 'Platform Team')
+      first.accept()
+      await first.submit()
+      const second = dialog(create, 'Product Triage')
+      second.accept()
+      await expect(second.submit()).rejects.toMatchObject({ code: 'key_prefix_taken' })
+    })
   })
 })

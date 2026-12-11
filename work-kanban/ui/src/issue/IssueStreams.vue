@@ -13,11 +13,11 @@ import { exactTime, relativeTime } from './markdown'
 import { useCursorPage } from './cursor'
 import { historyRows, issuePageLimit, issueProblem, stateLabel, title, type HistoryRow } from './model'
 import { usePrincipalNames } from './principals'
-import type { Comment, History, Issue, Link, Operation, Principal, QueryCursor, Schema } from './types'
+import type { Comment, History, IssueDetail, Link, Operation, Principal, QueryCursor, Schema } from './types'
 import { queryIssues, type IssueWork } from './work'
 
 const props = defineProps<{
-  work: IssueWork; board: string; item: Issue; schema: Schema; writable: boolean; locked: boolean; sequence?: number;
+  work: IssueWork; board: string; item: IssueDetail; schema: Schema; writable: boolean; locked: boolean; sequence?: number;
   submit: (ops: Operation[], onSuccess?: () => void) => Promise<boolean>;
 }>()
 const emit = defineEmits<{ open: [id: string, board?: string]; denied: [problem: unknown] }>()
@@ -107,7 +107,7 @@ const timeline = computed<Entry[]>(() => {
     for (const comment of activity.rows.value) rows.push({ kind: 'comment', at: comment.created_at, key: 'c' + comment.id, comment })
   }
   if (filter.value !== 'comments') {
-    for (const row of historyRows(props.schema, history.rows.value)) {
+    for (const row of historyRows(props.schema, props.item, history.rows.value)) {
       rows.push({ kind: 'history', at: row.entry.at, key: 'h' + row.entry.seq + ':' + row.entry.n, ...row })
     }
   }

@@ -4,7 +4,7 @@ import f from "primevue/button";
 import b from "primevue/column";
 import V from "primevue/datatable";
 import A from "primevue/menu";
-import { x as D, m as v, z as T, L as j, n as B, g as M } from "./kanban-page-CqLFArSa.js";
+import { x as D, m as v, z as T, L as j, n as B, g as M } from "./kanban-page-NfXRBNtj.js";
 import { _ as O } from "./IssueStatus.vue_vue_type_script_setup_true_lang-DGHjBxZ-.js";
 const R = ["aria-busy"], q = ["data-backlog-id"], F = ["aria-label", "title", "onClick"], G = { class: "kanban-backlog-key" }, H = {
   class: "kanban-backlog-summary",

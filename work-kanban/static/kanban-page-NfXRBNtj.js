@@ -227,9 +227,8 @@ function Jo(e, t, a) {
   }
   return { ...Object.keys(n).length ? { values: n } : {}, ...o.length ? { clear: o } : {} };
 }
-function Go(e, t) {
-  const a = new Set(t.filter((n) => n.kind === "created").map((n) => n.seq));
-  return t.filter((n) => !n.kind.startsWith("comment") && !(n.field && a.has(n.seq))).map((n) => ({ entry: n, field: n.field ? e.fields.find((o) => o.code === n.field) : void 0 }));
+function Go(e, t, a) {
+  return a.filter((n) => !n.kind.startsWith("comment") && !(n.field && n.seq === t.created_seq)).map((n) => ({ entry: n, field: n.field ? e.fields.find((o) => o.code === n.field) : void 0 }));
 }
 class yn extends De {
   constructor(t, a) {
@@ -2056,7 +2055,7 @@ const Ni = ["aria-label"], Vi = {
   },
   emits: ["openIssue", "prefetchIssue", "cancelPrefetch", "moveForm", "accessLost"],
   setup(e, { expose: t, emit: a }) {
-    const n = at(() => import("./BacklogEditor-DTkeVRkS.js")), o = at(() => import("./BacklogTable-DHxcb97c.js")), i = e, c = a, u = de([]), f = /* @__PURE__ */ new Map(), v = V(""), s = V(), I = V(), T = V(), L = de(), G = de(/* @__PURE__ */ new Set()), B = de(), $ = de(), p = de(), j = Z(() => i.board.access.read && i.board.access.write), Y = Z(() => Nt(i.schema.extensions, i.board.access)), J = zi({
+    const n = at(() => import("./BacklogEditor-dh-FOErV.js")), o = at(() => import("./BacklogTable-PLFrJTry.js")), i = e, c = a, u = de([]), f = /* @__PURE__ */ new Map(), v = V(""), s = V(), I = V(), T = V(), L = de(), G = de(/* @__PURE__ */ new Set()), B = de(), $ = de(), p = de(), j = Z(() => i.board.access.read && i.board.access.write), Y = Z(() => Nt(i.schema.extensions, i.board.access)), J = zi({
       board: () => i.board,
       schema: () => i.schema,
       tab: () => i.route.tab,
@@ -2914,7 +2913,7 @@ const vo = ["data-issue-full", "data-issue-open"], bo = ["inert"], mo = ["id", "
 }, Mo = /* @__PURE__ */ ze({
   __name: "KanbanPage",
   setup(e) {
-    const t = at(() => import("./CreateIssue-CUUub8hG.js")), a = at(() => import("./FieldControl-B663kbb5.js")), n = () => import("./IssueDrawer-CRu2U_aN.js"), o = at(n), i = at(() => import("./NewBoardDialog-BG5BXgHg.js")), c = zn(), u = Lt(), f = Nn(), v = V(), s = Z((h) => {
+    const t = at(() => import("./CreateIssue-DW9PKXr3.js")), a = at(() => import("./FieldControl-CZsE5DVS.js")), n = () => import("./IssueDrawer-DKar7HKD.js"), o = at(n), i = at(() => import("./NewBoardDialog-CzLwJMdp.js")), c = zn(), u = Lt(), f = Nn(), v = V(), s = Z((h) => {
       const M = cn(v.value ?? c.value.route, h);
       return M?.board === h?.board && M?.tab === h?.tab && M?.issue === h?.issue ? h : M;
     });
