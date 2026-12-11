@@ -13,7 +13,7 @@ export function mountWithMail(component: Component, initial: Record<string, unkn
     setup() {
       Object.assign(context, {
         library: useLibrary(),
-        capabilities: ref({ send: true, edit_library: true, administer_delivery: true }),
+        capabilities: ref({ send: true, edit_library: true, share_library: false, administer_delivery: true }),
         delivery: ref({ configured: true }),
         go: vi.fn(), create: vi.fn(), upload: vi.fn(), setDirty: vi.fn(), setTitle: vi.fn(),
         ...overrides,

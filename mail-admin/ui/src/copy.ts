@@ -95,6 +95,8 @@ const errorCopy: Record<string, string> = {
   mail_library_denied: 'Ask an administrator to grant you access to the mail library.',
   mail_delivery_denied: 'Ask an administrator to grant you access to mail delivery.',
   mail_send_denied: 'Ask an administrator to grant you permission to send mail.',
+  mail_library_sharing_denied: 'Ask an administrator to grant you permission to share the mail library.',
+  mail_library_service_grant: 'Mail keeps this access for its own services, so it cannot be changed here.',
   mail_content_unavailable: 'This message can no longer be sent again because its content was not kept.',
   mail_projection_failed: 'Email could not switch to this version, so nothing was saved. Try again in a moment.',
   duplicate_template_name: 'Two installed modules include a resource with this name. Ask an administrator to remove one of them.',

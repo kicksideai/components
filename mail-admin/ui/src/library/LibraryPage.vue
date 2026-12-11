@@ -20,12 +20,17 @@ import { describe, kindIcons, kindLabels, kindPlurals, plural, shortDate } from 
 import { useMailInvalidation } from '../realtime'
 import { kindOf, type LibrarySection } from '../route'
 import type { LibraryRow, ResourceKind } from '../types'
+import LibrarySharing from './LibrarySharing.vue'
 import PreviewGallery from './PreviewGallery.vue'
 import ResourceSource from './ResourceSource.vue'
+import { canShare } from './sharing'
 type StateFilter = 'all' | 'original' | 'customized' | 'created'
 
 const props = defineProps<{ section: Exclude<LibrarySection, 'assets'> }>()
-const { library, go, create } = useMail()
+const { library, capabilities, go, create } = useMail()
+// Sharing is its own permission: a person may manage who has access without opening the library themselves.
+const readable = computed(() => capabilities.value?.edit_library === true)
+const shareable = computed(() => canShare(capabilities.value))
 
 const kind = computed(() => kindOf(props.section))
 const state = ref<StateFilter>('all')
@@ -48,6 +53,11 @@ const filter = () => ({ kind: kind.value, state: state.value === 'all' ? undefin
 // A new filter starts over; a refresh of the same filter keeps the rows shown until the new page arrives.
 async function load(refresh = false) {
   const current = begin()
+  if (!readable.value) {
+    denied.value = true
+    loading.value = false
+    return
+  }
   loading.value = true
   try {
     const page = await libraryApi.page(filter())
@@ -85,7 +95,7 @@ async function loadMore() {
     more.value = false
   }
 }
-watch([kind, state, search], () => { void load() })
+watch([kind, state, search, readable], () => { void load() })
 // Reads on mount, and again when the page is shown after being hidden.
 useHostVisibilityRefresh(() => load(loaded.value))
 
@@ -124,21 +134,28 @@ function open(item: LibraryRow) {
 }
 const emptyKind = computed(() => loaded.value && !error.value && kind.value && !rows.value.length && state.value === 'all' && !search.value)
 const gallery = ref(false)
+const sharingOpen = ref(false)
 </script>
 
 <template>
   <SettingsSectionHead :title="head.title" :description="head.description">
     <template #actions>
-      <Button v-if="!kind || kind === 'message'" label="Preview all messages" severity="secondary" outlined @click="gallery = true">
+      <Button v-if="shareable" label="Sharing" severity="secondary" outlined @click="sharingOpen = true">
+        <template #icon><Icon icon="tabler:user-share" aria-hidden="true" /></template>
+      </Button>
+      <Button v-if="!denied && (!kind || kind === 'message')" label="Preview all messages" severity="secondary" outlined @click="gallery = true">
         <template #icon><Icon icon="tabler:eye" aria-hidden="true" /></template>
       </Button>
-      <Button :label="kind ? 'New ' + kindLabels[kind].toLowerCase() : 'New'" @click="create({ kind })">
+      <Button v-if="!denied" :label="kind ? 'New ' + kindLabels[kind].toLowerCase() : 'New'" @click="create({ kind })">
         <template #icon><Icon icon="tabler:plus" aria-hidden="true" /></template>
       </Button>
     </template>
   </SettingsSectionHead>
 
-  <p v-if="denied" class="kx-notice warn mail-block" role="alert">
+  <p v-if="denied && shareable" class="kx-notice mail-block" role="status">
+    <Icon icon="tabler:lock" aria-hidden="true" />The mail templates are not shared with you. Use Sharing to choose who can view and edit them.
+  </p>
+  <p v-else-if="denied" class="kx-notice warn mail-block" role="alert">
     <Icon icon="tabler:lock" aria-hidden="true" />Ask an administrator to grant you access to the mail library.
   </p>
   <div v-else-if="error" class="kx-err mail-error" role="alert">
@@ -201,4 +218,5 @@ const gallery = ref(false)
     </div>
   </template>
   <PreviewGallery :visible="gallery" @close="gallery = false" />
+  <LibrarySharing v-if="shareable" :visible="sharingOpen" @close="sharingOpen = false" />
 </template>
