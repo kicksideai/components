@@ -7,7 +7,7 @@ class e extends i {
     return { propsSchema: r, containerClasses: ["mail-mount"], hostCssKeys: ["themeConfigUrl", "primeVueCssUrl", "iframeCssUrl"], inlineCss: n };
   }
   static get vueConfig() {
-    return o(() => import("./mount-CaPN7tXu.js").then((t) => t.config), { surface: "page", loading: "Loading…", failed: "Could not load Mail administration. Reload the page to try again.", timeout: 3e4 });
+    return o(() => import("./mount-0YXD5Fom.js").then((t) => t.config), { surface: "page", loading: "Loading…", failed: "Could not load Mail administration. Reload the page to try again.", timeout: 3e4 });
   }
 }
 async function u() {

@@ -77,17 +77,7 @@ function M.library(): (types.Library?, error?)
     return library :: types.Library?, open_err
 end
 
-function M.require_sharing(): error?
-    if not security.can("access", SHARING) then
-        return errors.new({kind = errors.PERMISSION_DENIED, message = "Share mail library access is required",
-            details = {code = "mail_library_sharing_denied"}})
-    end
-    return nil
-end
-
 function M.library_sharing(): (types.LibrarySharing?, error?)
-    local denied = M.require_sharing()
-    if denied then return nil, denied end
     local definition, err = contract.get(SHARING)
     if err then return nil, err end
     local sharing, open_err = definition:open()

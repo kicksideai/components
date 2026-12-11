@@ -2,48 +2,41 @@
 version: "1.0"
 namespace: kickside.mail.command
 entries:
-  - name: library_sharing
+  - &sharing_callable
+    name: library_sharing
     kind: function.lua
-    meta: {private: true}
-    source: &sharing_source file://library_sharing.lua
-    method: run
-    modules: &sharing_modules [contract, funcs]
-    imports: &sharing_imports
+    source: file://library_sharing.lua
+    method: list_access
+    modules: [contract, funcs, security]
+    imports:
       client: kickside.mail:client
       types: kickside.mail:types
       component_envelope: kickside.component:envelope
       content: kickside.mail.read:content
-      execution_identity: kickside.execution:execution_identity
+      resource: kickside.mail.domain:resource
+    security:
+      policies: [kickside.mail.security:library_sharing_call, kickside.mail.security:principal_directory_open,
+        kickside.mail.security:principal_directory_methods]
+  - <<: *sharing_callable
+    name: library_share
+    method: share
+  - <<: *sharing_callable
+    name: library_revoke
+    method: revoke
+  - <<: *sharing_callable
+    name: library_sharing_service
+    meta: {private: true}
+    method: component_request
     security:
       actor: {id: "system:kickside.mail.library_sharing"}
       policies:
         - kickside.mail.security:library_component_registry
         - kickside.mail.security:library_sharing_component
         - kickside.mail.security:library_sharing_actor_lookup
+        - kickside.mail.security:principal_directory_open
+        - kickside.mail.security:principal_directory_methods
         - kickside.component.security:module_access
         - kickside.component.system:read_db
-  - name: library_access_list
-    kind: function.lua
-    source: *sharing_source
-    method: list_access
-    modules: *sharing_modules
-    imports: *sharing_imports
-    security: &sharing_frame
-      policies: [kickside.mail.security:library_sharing_call]
-  - name: library_share
-    kind: function.lua
-    source: *sharing_source
-    method: share
-    modules: *sharing_modules
-    imports: *sharing_imports
-    security: *sharing_frame
-  - name: library_revoke
-    kind: function.lua
-    source: *sharing_source
-    method: revoke
-    modules: *sharing_modules
-    imports: *sharing_imports
-    security: *sharing_frame
   - name: library
     kind: library.lua
     meta: {private: true}

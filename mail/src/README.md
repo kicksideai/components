@@ -312,7 +312,7 @@ mail_command_id_conflict          The command ID already identifies a different 
 mail_content_unavailable          The Mail content source could not be read.
 mail_db_unconfigured              Bind the Mail database requirement.
 mail_delivery_denied              The principal lacks Administer mail delivery.
-mail_directory_unavailable        Mail could not resolve display names through the principal directory.
+mail_directory_unavailable        Mail could not query the principal directory.
 mail_draft_workspace_unavailable  Mail could not open the draft template workspace.
 mail_event_snapshot_missing       The library event lacks its required resource snapshot.
 mail_job_link_missing             Mail could not link a queued delivery to its durable job.
@@ -326,6 +326,7 @@ mail_library_read_denied          The principal lacks component READ on the Mail
 mail_library_service_grant        Mail manages the named infrastructure grant.
 mail_library_sharing_denied       The principal lacks Share mail library.
 mail_library_thread_missing       The Mail library's component thread could not be found.
+mail_library_unknown_subject      Select a user or group from the principal directory.
 mail_library_write_denied         The principal lacks component WRITE on the Mail library.
 mail_message_unavailable          Mail could not read the message needed by the operation.
 mail_notification_failed          A Mail write committed and a follow-up notification failed.

@@ -1,5 +1,5 @@
 import { api as n, on as I } from "@wippy-fe/proxy";
-import { onBeforeUnmount as P, defineComponent as R, openBlock as b, createElementBlock as A, createElementVNode as _, toDisplayString as $, renderSlot as C, createCommentVNode as q, useModel as j, createBlock as H, unref as h, withCtx as g, createVNode as v, createTextVNode as K, mergeModels as Y } from "vue";
+import { onBeforeUnmount as P, defineComponent as R, openBlock as b, createElementBlock as A, createElementVNode as _, toDisplayString as k, renderSlot as C, createCommentVNode as j, useModel as q, createBlock as H, unref as h, withCtx as g, createVNode as v, createTextVNode as K, mergeModels as Y } from "vue";
 import V from "primevue/accordion";
 import G from "primevue/accordioncontent";
 import O from "primevue/accordionheader";
@@ -58,8 +58,8 @@ function y(e) {
   return t;
 }
 function w(e) {
-  const { kind: t, name: a, title: s, description: r, html: l, text: d, base: N, subject: L, schema: k, samples: T } = e;
-  return t === "message" ? { kind: t, name: a, title: s, description: r, html: l, text: d, base: N, subject: L, schema: k, samples: T } : { kind: t, name: a, title: s, description: r, html: l, text: d, schema: k, samples: T };
+  const { kind: t, name: a, title: s, description: r, html: l, text: d, base: N, subject: L, schema: $, samples: T } = e;
+  return t === "message" ? { kind: t, name: a, title: s, description: r, html: l, text: d, base: N, subject: L, schema: $, samples: T } : { kind: t, name: a, title: s, description: r, html: l, text: d, schema: $, samples: T };
 }
 const W = (e) => e.kind === "message" ? e.name : "notice";
 async function f(e, t) {
@@ -217,7 +217,7 @@ function be(e) {
 function ee(e) {
   return e instanceof c && (e.status === 404 || e.kind === "NOT_FOUND");
 }
-const $e = { message: "Message", base: "Base template", part: "Part", asset: "Image" }, ke = { message: "Messages", base: "Base templates", part: "Parts", asset: "Images" }, Te = { message: "tabler:mail", base: "tabler:layout", part: "tabler:puzzle", asset: "tabler:photo" }, Ae = {
+const ke = { message: "Message", base: "Base template", part: "Part", asset: "Image" }, $e = { message: "Messages", base: "Base templates", part: "Parts", asset: "Images" }, Te = { message: "tabler:mail", base: "tabler:layout", part: "tabler:puzzle", asset: "tabler:photo" }, Ae = {
   created: "Created",
   edited: "Edited",
   base_changed: "Base template changed",
@@ -284,6 +284,9 @@ const x = {
   mail_send_denied: "Ask an administrator to grant you permission to send mail.",
   mail_library_sharing_denied: "Ask an administrator to grant you permission to share the mail library.",
   mail_library_service_grant: "Mail keeps this access for its own services, so it cannot be changed here.",
+  mail_library_unknown_subject: "This person or role is no longer in the directory. Choose someone from the list.",
+  mail_library_read_denied: "The mail templates are not shared with you. Ask an administrator to share them with you.",
+  mail_library_write_denied: "The mail templates are shared with you to view only. Ask an administrator to let you edit them.",
   mail_content_unavailable: "This message can no longer be sent again because its content was not kept.",
   mail_projection_failed: "Email could not switch to this version, so nothing was saved. Try again in a moment.",
   duplicate_template_name: "Two installed modules include a resource with this name. Ask an administrator to remove one of them.",
@@ -349,8 +352,8 @@ function Le(e) {
 function Pe(e) {
   return e.trim().toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64);
 }
-const qe = "Use lower-case letters, digits, hyphens and underscores, starting with a letter or digit.";
-function je(e, t) {
+const je = "Use lower-case letters, digits, hyphens and underscores, starting with a letter or digit.";
+function qe(e, t) {
   const a = I(e, t);
   P(a);
 }
@@ -366,12 +369,12 @@ const ie = { class: "system-section-head" }, re = { class: "system-section-head-
   setup(e) {
     return (t, a) => (b(), A("header", ie, [
       _("div", re, [
-        _("h1", null, $(e.title), 1),
-        _("p", null, $(e.description), 1)
+        _("h1", null, k(e.title), 1),
+        _("p", null, k(e.description), 1)
       ]),
       t.$slots.actions ? (b(), A("div", oe, [
         C(t.$slots, "actions")
-      ])) : q("", !0)
+      ])) : j("", !0)
     ]));
   }
 }), Ke = /* @__PURE__ */ R({
@@ -384,7 +387,7 @@ const ie = { class: "system-section-head" }, re = { class: "system-section-head-
   }),
   emits: ["update:open"],
   setup(e) {
-    const t = j(e, "open");
+    const t = q(e, "open");
     return (a, s) => (b(), H(h(V), {
       class: "kx-disclosure",
       value: t.value ? "content" : void 0,
@@ -398,7 +401,7 @@ const ie = { class: "system-section-head" }, re = { class: "system-section-head-
           default: g(() => [
             v(h(O), { class: "kx-disclosure-toggle" }, {
               default: g(() => [
-                K($(e.label), 1)
+                K(k(e.label), 1)
               ]),
               _: 1
             }),
@@ -424,7 +427,7 @@ function Ye(e, t) {
 }
 export {
   c as A,
-  qe as B,
+  je as B,
   Ee as C,
   xe as D,
   Ie as E,
@@ -442,11 +445,11 @@ export {
   Ne as d,
   Z as e,
   Me as f,
-  ke as g,
+  $e as g,
   Te as h,
   ne as i,
   be as j,
-  $e as k,
+  ke as k,
   X as l,
   Ke as m,
   Ae as n,
@@ -456,7 +459,7 @@ export {
   Re as r,
   ye as s,
   Ce as t,
-  je as u,
+  qe as u,
   ee as v,
   Le as w,
   Ye as x,

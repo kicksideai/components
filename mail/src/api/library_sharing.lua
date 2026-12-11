@@ -4,7 +4,7 @@ local request = require("request")
 local types = require("types")
 
 local function handler()
-    return request.handle(client.require_sharing, function(req)
+    return request.handle(nil, function(req)
         local method, method_err = req:method()
         if method_err then return nil, method_err end
         local sharing, open_err = client.library_sharing()

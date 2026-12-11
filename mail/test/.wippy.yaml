@@ -5,6 +5,8 @@ workspace:
     kickside/mail: ..
     example/mail-relay: ./driver-example
 override:
+  kickside.users.env:default_admin_email:default: mail-bootstrap@example.org
+  kickside.users.env:default_admin_password:default: mail-harness-bootstrap-1!
   kickside.mail.command:notify:imports.notifier: app.mail_realtime:retention_notice
   # Cases that assert individual retention pages own each sweep.
   kickside.core.retention.service:sweeper.service:lifecycle.auto_start: false
@@ -26,6 +28,29 @@ vars:
   pg_username: kickside
   pg_password: kickside
 profiles:
+  upgrade-library:
+    override:
+      app:db:file: ./.wippy/mail-upgrade.sqlite
+      app:dep.mail:parameters:
+        - {name: "kickside.mail.security:user_security_scope", value: "app:user"}
+        - {name: "kickside.mail:target_db", value: "app:db"}
+        - {name: "kickside.mail:api_router", value: "app:api"}
+        - {name: "kickside.mail:realtime_binding", value: "app.mail_realtime:realtime_binding"}
+        - name: "kickside.mail:library_editor_grant"
+          value: {subject_id: "app.mail_api:legacy_library", subject_type: group, access_mask: 3}
+  released-library:
+    workspace:
+      replacements:
+        kickside/mail: ""
+    override:
+      app.mail_library_harness:share_editor_fixture:meta.type: test_fixture
+      app.mail_api:released_library_test:meta.type: test
+  upgraded-library:
+    override:
+      app.mail_api:upgraded_library_test:meta.type: test
+  reconverged-library:
+    override:
+      app.mail_api:reconverged_library_test:meta.type: test
   upload-race:
     override:
       kickside.uploads:storage_adapter:default: app.mail_library_harness:upload_storage

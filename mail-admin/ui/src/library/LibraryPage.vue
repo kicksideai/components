@@ -71,6 +71,12 @@ async function load(refresh = false) {
   } catch (failure) {
     if (!current()) return
     denied.value = isDenied(failure)
+    if (denied.value) {
+      rows.value = []
+      cursor.value = total.value = undefined
+      loaded.value = false
+      refreshError.value = moreError.value = ''
+    }
     const message = denied.value ? '' : describe(failure, 'The mail library could not be loaded.')
     if (refresh && loaded.value && !denied.value) refreshError.value = message
     else error.value = message
@@ -135,6 +141,12 @@ function open(item: LibraryRow) {
 const emptyKind = computed(() => loaded.value && !error.value && kind.value && !rows.value.length && state.value === 'all' && !search.value)
 const gallery = ref(false)
 const sharingOpen = ref(false)
+// A share can give or take away the caller's own access, so the library is read again after each change.
+function shared() {
+  if (!readable.value) return
+  library.refresh()
+  void load()
+}
 </script>
 
 <template>
@@ -218,5 +230,5 @@ const sharingOpen = ref(false)
     </div>
   </template>
   <PreviewGallery :visible="gallery" @close="gallery = false" />
-  <LibrarySharing v-if="shareable" :visible="sharingOpen" @close="sharingOpen = false" />
+  <LibrarySharing v-if="shareable" :visible="sharingOpen" @close="sharingOpen = false" @changed="shared" />
 </template>

@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { host, loadByTagName } from '@wippy-fe/proxy'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import MailAdmin from '../app/MailAdmin.vue'
-import { calls, get, ok, post, put, refuse, remove, serve } from '../test/fixtures'
+import { calls, get, ok, post, put, refuse, remove, resource, row, serve } from '../test/fixtures'
 import { dialogButton } from '../test/mail'
 import type { Capabilities, LibraryGrant } from '../types'
 
@@ -172,6 +172,102 @@ describe('Library sharing', () => {
     expect(wrapper.find('.kx-notice').text()).toBe('The mail templates are not shared with you. Use Sharing to choose who can view and edit them.')
     expect(dialogButton('New')).toBeUndefined()
     expect(dialogButton('Sharing')).toBeDefined()
+    wrapper.unmount()
+  })
+  // Mail with state: the first administrator's email-shaped ID opens the library only while it holds a share.
+  const ADMIN = 'First.Admin@Example.org'
+  function selfService(initial: LibraryGrant[]) {
+    const grants = [...initial]
+    const bodyOf = (body: unknown) => body as { subject: { subject_id: string; subject_type: 'user' | 'group' }; access_mask?: number }
+    const find = (subject: { subject_id: string; subject_type: string }) =>
+      grants.findIndex(grant => grant.subject_id === subject.subject_id && grant.subject_type === subject.subject_type)
+    serve([
+      get('/api/v1/mail/capabilities', () => ok(sharer)),
+      get('/api/v1/mail/library', () => grants.some(grant => grant.subject_id === ADMIN)
+        ? ok({ items: [row(resource('message', 'notice', { title: 'Notice' }))], total: 1 })
+        : refuse(403, { error: 'denied', kind: 'PERMISSION_DENIED', details: { code: 'mail_library_read_denied' } })),
+      get(SHARING, () => ok({ component_id: 'library', access: grants.map(grant => ({ ...grant })) })),
+      post(RESOLVE, () => Promise.resolve({ data: { success: true, principals: [{ type: 'user', id: ADMIN, label: 'First Admin' }] } })),
+      put(SHARING, (_path, body) => {
+        const { subject, access_mask } = bodyOf(body)
+        const at = find(subject)
+        if (at >= 0) grants[at] = { ...subject, access_mask: access_mask! }
+        else grants.push({ ...subject, access_mask: access_mask! })
+        return ok({ component_id: 'library', changes_made: true })
+      }),
+      remove(SHARING, (_path, options) => {
+        const at = find(bodyOf((options as { data: unknown }).data).subject)
+        if (at >= 0) grants.splice(at, 1)
+        return ok({ component_id: 'library', changes_made: at >= 0 })
+      }),
+    ])
+  }
+  const notice = 'The mail templates are not shared with you. Use Sharing to choose who can view and edit them.'
+
+  it('shows the library as soon as an administrator shares it with themselves', async () => {
+    selfService([])
+    const wrapper = await openSharing()
+    expect(wrapper.find('.kx-notice').text()).toBe(notice)
+    document.body.querySelector('.mail-share wc-principal-picker')!
+      .dispatchEvent(new CustomEvent('config-changed', { detail: { id: ADMIN, principal_id: ADMIN, type: 'user', label: 'First Admin' } }))
+    await flushPromises()
+    dialogButton('Share')!.click()
+    await flushPromises()
+    expect(sentBodies('put')).toEqual([{ subject: { subject_id: ADMIN, subject_type: 'user' }, access_mask: 1 }])
+    expect(wrapper.find('.kx-notice').exists()).toBe(false)
+    expect(wrapper.findAll('.mail-name').map(node => node.text())).toEqual(['Notice'])
+    wrapper.unmount()
+  })
+
+  it('changes and removes an email-shaped share, and returns the page to the notice when the administrator removes their own', async () => {
+    selfService([{ subject_id: ADMIN, subject_type: 'user', access_mask: 1 }])
+    const wrapper = await openSharing()
+    expect(wrapper.findAll('.mail-name').map(node => node.text())).toEqual(['Notice'])
+    expect(sharedNames()).toEqual(['First Admin'])
+    wrapper.findAllComponents({ name: 'Select' }).find(select => select.props('ariaLabel') === 'Access for First Admin')!
+      .vm.$emit('update:modelValue', 'edit')
+    await flushPromises()
+    expect(sentBodies('put')).toEqual([{ subject: { subject_id: ADMIN, subject_type: 'user' }, access_mask: 3 }])
+    expect(document.body.querySelector('.mail-share')!.textContent).toContain('Can edit')
+
+    vi.mocked(host.confirm).mockResolvedValueOnce(true)
+    dialogButton('Remove First Admin')!.click()
+    await flushPromises()
+    expect(sentBodies('delete')).toEqual([{ data: { subject: { subject_id: ADMIN, subject_type: 'user' } } }])
+    expect(wrapper.find('.kx-notice').text()).toBe(notice)
+    expect(wrapper.find('.mail-name').exists()).toBe(false)
+    expect(document.body.querySelector('.mail-share')!.textContent).toContain('Not shared with anyone yet')
+    wrapper.unmount()
+  })
+
+  it('keeps each share the directory cannot name apart by its ID', async () => {
+    routes({ access: [{ subject_id: 'user-gone', subject_type: 'user', access_mask: 1 }, { subject_id: 'user-left', subject_type: 'user', access_mask: 1 },
+      { subject_id: 'user-1', subject_type: 'user', access_mask: 1 }] })
+    const wrapper = await openSharing()
+    expect(sharedNames()).toEqual(['Dana Lee', 'Unknown person', 'Unknown person'])
+    const details = [...document.body.querySelectorAll('.mail-share .mail-list-row .mail-sub')].map(node => node.textContent)
+    expect(details).toEqual(['dana@example.org', 'Person ID user-gone', 'Person ID user-left'])
+    expect(dialogButton('Remove Unknown person user-gone')).toBeDefined()
+    expect(dialogButton('Remove Unknown person user-left')).toBeDefined()
+    wrapper.unmount()
+  })
+
+  it('says when the chosen person or role is no longer in the directory', async () => {
+    serve([
+      get('/api/v1/mail/capabilities', () => ok(sharer)),
+      get('/api/v1/mail/library', () => ok({ items: [], total: 0 })),
+      get(SHARING, () => ok({ component_id: 'library', access: [] })),
+      put(SHARING, () => refuse(400, { error: 'Choose an existing directory user or group', kind: 'INVALID', details: { code: 'mail_library_unknown_subject' } })),
+    ])
+    const wrapper = await openSharing()
+    document.body.querySelector('.mail-share wc-principal-picker')!
+      .dispatchEvent(new CustomEvent('config-changed', { detail: { id: 'user-2', type: 'user', label: 'Sam Roe' } }))
+    await flushPromises()
+    dialogButton('Share')!.click()
+    await flushPromises()
+    const text = document.body.querySelector('.mail-share .kx-err[role="alert"]')!.textContent!
+    expect(text).toBe('This person or role is no longer in the directory. Choose someone from the list.')
+    expect(text).not.toMatch(/shorten|format/i)
     wrapper.unmount()
   })
 })

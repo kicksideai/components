@@ -42,9 +42,8 @@ entries:
       client: kickside.mail:client
     security: &principal_labels
       policies:
-        - kickside.mail.security:principal_directory_get
         - kickside.mail.security:principal_directory_open
-        - kickside.mail.security:principal_directory_resolve
+        - kickside.mail.security:principal_directory_methods
   - name: library_list.endpoint
     kind: http.endpoint
     meta: {comment: List a page of library resources.}

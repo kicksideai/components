@@ -29,7 +29,8 @@ modules:
       version: 0.1.104
       hash: a9ee53cbad7f5d80ad19730054a7f000878b1bf0bd30b2a61c6e17509af7cc84
     - name: kickside/mail
-      version: 0.0.0
+      version: 0.1.8
+      hash: cacd267356c4ef2c170f936b8030a401f891b5835cd48fe29fb9f076f5aeb08e
     - name: kickside/realtime-dispatch
       version: 0.1.1
       hash: 6f0fa3625683510a1565afff3b40b6726ea5604b940b1627b787f6615683264d
@@ -39,6 +40,9 @@ modules:
     - name: kickside/settings
       version: 0.3.20
       hash: 45936e885337a483688f045da33973597b02b37ada2cf169f135e6d11a3dc65c
+    - name: kickside/ui
+      version: 0.2.22
+      hash: 5ee30d3df6b162ecfb721308f4db74a9bba1b8996d1c8f37620974fcf2256347
     - name: kickside/uploads
       version: 0.3.43
       hash: 2b40a2eef84f46f23a179c02900196d6462c58c08a1b048607491cdc5dd05a37
@@ -57,6 +61,9 @@ modules:
     - name: wippy/dataflow
       version: 0.7.39
       hash: 6a49279f5804ced23ed37efbe9df7383fd5afa2e48506c72662e3f194f294958
+    - name: wippy/facade
+      version: 0.6.60
+      hash: 7e2f35365cda8b8071e386bb19dae7893eab0e7f2f91ee8048e155c1a03e5c0b
     - name: wippy/llm
       version: 0.5.30
       hash: 47ac0bc2848f98ccc0342be5fd4410c65f532f40e18c746f92455509bd195b49

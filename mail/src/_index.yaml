@@ -364,7 +364,7 @@ entries:
       - contract: kickside.mail:library_sharing
         default: true
         methods:
-          list_access: kickside.mail.command:library_access_list
+          list_access: kickside.mail.command:library_sharing
           share: kickside.mail.command:library_share
           revoke: kickside.mail.command:library_revoke
   - name: library_binding

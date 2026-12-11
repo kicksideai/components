@@ -4,11 +4,17 @@ namespace: app.mail_api
 entries:
   - name: fixtures
     kind: library.lua
-    source: file://fixtures.lua
-    modules: [contract, funcs, http_client, json, security, system, uuid]
-    imports:
+    source: &fixtures_source file://fixtures.lua
+    modules: &fixtures_modules [contract, funcs, http_client, json, security, system, uuid]
+    imports: &fixtures_imports
       identity: kickside.execution:execution_identity
       reconcile: kickside.security:trigger_reconcile
+  - name: call_as_api_caller
+    kind: function.lua
+    source: *fixtures_source
+    method: call
+    modules: *fixtures_modules
+    imports: *fixtures_imports
   - name: api_test
     kind: function.lua
     meta: { type: test, suite: mail_api }
@@ -33,6 +39,47 @@ entries:
       api_fixtures: app.mail_api:fixtures
       library_fixtures: app.mail_library_harness:fixtures
       uploads: app.mail_library_harness:upload_fixture
+  - name: released_library_test
+    kind: function.lua
+    source: &upgrade_source file://upgrade_test.lua
+    method: released
+    modules: &upgrade_modules [contract, registry, security]
+    imports: &upgrade_imports
+      test: wippy.test:test
+      fixtures: app.mail_api:fixtures
+      library_fixtures: app.mail_library_harness:fixtures
+  - name: upgraded_library_test
+    kind: function.lua
+    source: *upgrade_source
+    method: upgraded
+    modules: *upgrade_modules
+    imports: *upgrade_imports
+  - name: reconverged_library_test
+    kind: function.lua
+    source: *upgrade_source
+    method: reconverged
+    modules: *upgrade_modules
+    imports: *upgrade_imports
+  - name: find_with_revocation
+    kind: function.lua
+    source: file://find_with_revocation.lua
+    method: run
+    modules: [contract, funcs, security]
+    security:
+      policies: [app.mail_api:revocation_fixture_calls]
+  - name: revoke_during_find
+    kind: function.lua
+    source: file://find_with_revocation.lua
+    method: revoke
+    modules: [contract, funcs, security]
+    security:
+      policies: [kickside.mail.security:library_sharing_admin, kickside.mail.security:library_sharing_runtime]
+  - name: revocation_fixture_calls
+    kind: security.policy
+    policy:
+      resources: [kickside.core.threads:find_method, app.mail_api:revoke_during_find]
+      actions: [funcs.call]
+      effect: allow
   - name: library_cases
     kind: library.lua
     source: file://library_cases.lua
@@ -193,6 +240,14 @@ entries:
     meta: {type: kickside.security.group_composition}
     group_id: app.mail_api:library_sharing_admin
     policies: [kickside.mail.security:library_sharing_admin]
+  - name: library_sharing_member
+    kind: security.scope
+  - name: library_sharing_member_composition
+    kind: registry.entry
+    meta: {type: kickside.security.group_composition}
+    group_id: app.mail_api:library_sharing_member
+    groups: [kickside.security.groups:members]
+    policies: [kickside.mail.security:library_sharing_admin]
   - name: share_only
     kind: security.scope
   - name: share_only_composition
@@ -255,6 +310,8 @@ entries:
       - app.mail_api:users_scope_context
       - app.mail_api:role_editor_access
       - app.mail_api:role_editor_registry
+  - name: departing_library_group
+    kind: security.scope
   - name: role_editor_access
     kind: security.policy
     policy:

@@ -48,7 +48,7 @@ entries:
     kind: security.scope
   - name: member_database
     kind: security.policy
-    groups: [app:user]
+    groups: [app:user, kickside.security.groups:members]
     policy:
       resources: [app:db]
       actions: [db.get]
@@ -140,6 +140,16 @@ entries:
     parameters:
       - { name: api_router, value: "app:public" }
       - { name: env_storage, value: "app:env_storage" }
+  - name: dep.ui
+    kind: ns.dependency
+    component: kickside/ui
+    version: "0.2.22"
+    parameters:
+      - {name: "kickside.ui:api_router", value: "app:api"}
+      - {name: "kickside.ui:public_api_router", value: "app:public"}
+      - {name: "kickside.ui:ui_server", value: "app:gateway"}
+      - {name: "wippy.facade:server", value: "app:gateway"}
+      - {name: "wippy.facade:router", value: "app:api"}
   - name: dep.session
     kind: ns.dependency
     component: wippy/session
@@ -188,7 +198,7 @@ entries:
   - name: dep.mail
     kind: ns.dependency
     component: kickside/mail
-    version: "*"
+    version: "0.1.8"
     parameters:
       - { name: "kickside.mail.security:user_security_scope", value: "app:user" }
       - { name: "kickside.mail:target_db", value: "app:db" }

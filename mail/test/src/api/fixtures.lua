@@ -29,6 +29,18 @@ local function token_for(actor, scope)
     return token
 end
 
+local function request(who, method, path, payload, headers, prefix)
+    local state = assert(system.supervisor.state("app:gateway"))
+    local address = assert(state.details:match("^service listening on (127%.0%.0%.1:[1-9]%d*)$"), state.details)
+    headers = headers or {}
+    headers["Content-Type"] = "application/json"
+    if who then headers.Authorization = "Bearer " .. who.token end
+    local res = assert(http.request(method, "http://" .. address .. (prefix or "/api/mail") .. path, {
+        headers = headers, body = payload and assert(json.encode(payload)) or nil,
+    }))
+    return res.status_code, res.body ~= "" and json.decode(res.body) or nil, res.body, res.headers
+end
+
 local function users_request(token, method, path, body)
     local state = assert(system.supervisor.state("app:gateway"))
     local address = assert(state.details:match("^service listening on (127%.0%.0%.1:[1-9]%d*)$"), state.details)
@@ -44,7 +56,7 @@ local function users_admin_token()
     local groups = {"app.mail_api:users_admin"}
     local scope = role_scope(groups)
     local directory = assert(assert(contract.get("kickside.contract:directory")):open())
-    local result = assert(directory:search({query = "System Administrator", kinds = {"user"}, limit = 2}))
+    local result = assert(directory:search({query = "mail-bootstrap@example.org", kinds = {"user"}, limit = 2}))
     assert(#result.principals == 1, "The harness needs one bootstrap administrator")
     local principal = result.principals[1]
     local admin = assert(security.new_actor(principal.id, {user_id = principal.id, email = principal.sublabel,
@@ -92,5 +104,9 @@ local function settings(driver, address)
     end
 end
 
-return {session = session, create_user = create_user, role_scope = role_scope, settings = settings,
-    update_user = update_user, users_admin_token = users_admin_token}
+local function call(id, input)
+    return funcs.call(id, input)
+end
+
+return {session = session, create_user = create_user, role_scope = role_scope, settings = settings, request = request,
+    update_user = update_user, users_admin_token = users_admin_token, call = call}

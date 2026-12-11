@@ -435,11 +435,15 @@ entries:
       title: Share mail library
       surface: kickside.mail
       intent: module_management
-      includes: [kickside.mail.security:library_sharing_runtime]
+      includes: [kickside.mail.security:library_sharing_runtime, kickside.mail.security:library_threads_caller,
+        kickside.users.security:directory_access]
     groups: []
     policy:
       resources:
         - kickside.mail:library_sharing
+        - kickside.mail:client
+        - kickside.mail.api:capabilities.endpoint
+        - kickside.ui.api:list_settings_tabs.endpoint
         - kickside.mail.api:library_access_list.endpoint
         - kickside.mail.api:library_share.endpoint
         - kickside.mail.api:library_revoke.endpoint
@@ -450,14 +454,16 @@ entries:
     meta: {private: true}
     groups: []
     policy:
-      resources: [kickside.mail:library_sharing, kickside.mail:library_sharing_binding, list_access, share, revoke]
-      actions: [registry.get, contract.get, contract.open, contract.call]
+      resources: [kickside.mail:library_sharing, kickside.mail:library_sharing_binding, list_access, share, revoke,
+        kickside.contract:security_scopes, kickside.security.api:security_scopes_binding,
+        kickside.security.binding:read_assignable_scopes, list]
+      actions: [registry.get, contract.get, contract.open, contract.call, funcs.call]
       effect: allow
   - name: library_sharing_call
     kind: security.policy
     meta: {private: true, service_only: true}
     policy:
-      resources: [kickside.mail.command:library_sharing]
+      resources: [kickside.mail.command:library_sharing_service]
       actions: [funcs.call]
       effect: allow
   - name: library_sharing_component
@@ -605,25 +611,18 @@ entries:
       # Jet checks template.get on each generated scratch set ID.
       actions: [registry.overlay.create.template.jet, registry.overlay.delete.template.jet, registry.overlay.create.template.set, registry.overlay.delete.template.set, template.get]
       effect: allow
-  - name: principal_directory_get
-    kind: security.policy
-    meta: { private: true, service_only: true }
-    policy:
-      resources: [kickside.contract:directory]
-      actions: [contract.get]
-      effect: allow
   - name: principal_directory_open
     kind: security.policy
     meta: { private: true, service_only: true }
     policy:
-      resources: [kickside.users.directory:directory_binding]
-      actions: [contract.open]
+      resources: [kickside.contract:directory, kickside.users.directory:directory_binding]
+      actions: [contract.get, contract.open]
       effect: allow
-  - name: principal_directory_resolve
+  - name: principal_directory_methods
     kind: security.policy
     meta: { private: true, service_only: true }
     policy:
-      resources: [resolve]
+      resources: [resolve, exists]
       actions: [contract.call]
       effect: allow
   - name: member_endpoints

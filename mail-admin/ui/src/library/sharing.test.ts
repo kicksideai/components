@@ -27,7 +27,7 @@ describe('Library sharing', () => {
     expect(canShare({ send: false, edit_library: false, share_library: true, administer_delivery: false })).toBe(true)
   })
 
-  it('names each share from the directory, editors first, and never shows an id for an unknown person or role', () => {
+  it('names each share from the directory, editors first, and keeps the ID of a person or role it cannot name', () => {
     const rows = sharedWith([
       { ...dana, access_mask: 1 },
       { ...editors, access_mask: 3 },
@@ -44,7 +44,24 @@ describe('Library sharing', () => {
       ['Dana Lee', 'dana@example.org', 'view', true],
       ['Unknown person', 'Person', 'view', false],
     ])
-    expect(JSON.stringify(rows.map(row => row.label))).not.toContain('gone')
+    expect(rows.map(row => row.title)).toEqual(['Editors', 'Unknown role app:gone', 'Dana Lee', 'Unknown person user-gone'])
+  })
+
+  it('tells apart several people the directory cannot name', () => {
+    const rows = sharedWith([
+      { subject_id: 'user-b', subject_type: 'user', access_mask: 1 },
+      { subject_id: 'user-a', subject_type: 'user', access_mask: 1 },
+    ], [])
+    expect(rows.map(row => row.title)).toEqual(['Unknown person user-a', 'Unknown person user-b'])
+  })
+
+  it('keeps an email-shaped user ID exactly as Mail and the picker give it', () => {
+    const id = 'First.Admin@Example.org'
+    const [row] = sharedWith([{ subject_id: id, subject_type: 'user', access_mask: 3 }], [{ type: 'user', id, label: 'First Admin' }])
+    expect(row).toMatchObject({ subject_id: id, label: 'First Admin', known: true })
+    expect(shareRequest(row, 'view')).toEqual({ subject: { subject_id: id, subject_type: 'user' }, access_mask: 1 })
+    expect(revokeRequest(row)).toEqual({ subject: { subject_id: id, subject_type: 'user' } })
+    expect(pickedSubject({ id, principal_id: id, type: 'user', label: 'First Admin' })?.id).toBe(id)
   })
 
   it('takes a person or role from the principal picker and ignores anything else', () => {

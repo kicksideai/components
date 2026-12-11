@@ -49,12 +49,24 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost \
     sed 's/^/      /' "$tls/key.pem"
 } > "$tls/fixture.yaml"
 
-log="${WIPPY_TEST_LOG:-.wippy/test.log}"
-SSL_CERT_FILE="$PWD/$tls/cert.pem" WIPPY_TEST_REQUIRE_CASES=1 "${WIPPY:-wippy}" test \
-    --config .wippy.yaml --config "$tls/fixture.yaml" --set "vars.relay_port=$relay_port" "$@" 2>&1 | tee -- "$log"
-LC_ALL=C sed -E 's/\x1B\[[0-?]*[ -/]*[@-~]//g' "$log" | tr '\r' '\n' | awk '
-  /No tests found|No tests match/ { empty = 1 }
-  /^[[:space:]]*FAILED([[:space:]]|$)/ { failed = 1 }
-  /^[[:space:]]*PASSED([[:space:]]|$)/ { passed = 1 }
-  END { exit(empty || failed || !passed) }
-'
+run_tests() {
+  local log=$1
+  shift
+  SSL_CERT_FILE="$PWD/$tls/cert.pem" WIPPY_TEST_REQUIRE_CASES=1 "${WIPPY:-wippy}" test \
+      --config .wippy.yaml --config "$tls/fixture.yaml" --set "vars.relay_port=$relay_port" "$@" 2>&1 | tee -- "$log"
+  LC_ALL=C sed -E 's/\x1B\[[0-?]*[ -/]*[@-~]//g' "$log" | tr '\r' '\n' | awk '
+    /No tests found|No tests match/ { empty = 1 }
+    /^[[:space:]]*FAILED([[:space:]]|$)/ { failed = 1 }
+    /^[[:space:]]*PASSED([[:space:]]|$)/ { passed = 1 }
+    END { exit(empty || failed || !passed) }
+  '
+}
+
+run_tests "${WIPPY_TEST_LOG:-.wippy/test.log}" "$@"
+if [[ $# == 0 ]]; then
+  rm -f .wippy/mail-upgrade.sqlite{,-wal,-shm}
+  for phase in released upgraded reconverged; do
+    run_tests ".wippy/$phase-library.log" --profile upgrade-library --profile "$phase-library" \
+        -- "app.mail_api:${phase}_library_test"
+  done
+fi

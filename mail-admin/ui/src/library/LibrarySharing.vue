@@ -17,7 +17,8 @@ import {
 } from './sharing'
 
 const props = defineProps<{ visible: boolean }>()
-const emit = defineEmits<{ close: [] }>()
+// `changed` follows every share, access change and removal Mail accepts.
+const emit = defineEmits<{ close: []; changed: [] }>()
 useReturnFocus(() => props.visible)
 
 const PICKER = 'wc-principal-picker'
@@ -90,6 +91,7 @@ async function change(action: () => Promise<unknown>, what: string, row: string)
   actionError.value = ''
   try {
     await action()
+    emit('changed')
     await load()
     return true
   } catch (failure) {
@@ -119,7 +121,7 @@ function setLevel(row: SharedWith, next: ShareLevel) {
 async function remove(row: SharedWith) {
   if (busy.value) return
   if (!await host.confirm({
-    header: 'Remove access', message: `Remove ${row.label}’s access to the mail library?`,
+    header: 'Remove access', message: `Remove ${row.title}’s access to the mail library?`,
     acceptLabel: 'Remove access', rejectLabel: 'Cancel', acceptClass: 'p-button-danger', defaultFocus: 'reject',
   })) return
   if (props.visible) await change(() => sharing.revoke(revokeRequest(row)), 'The access could not be removed.', key(row))
@@ -171,12 +173,13 @@ const dialogPt = { header: { class: 'mail-dialog-header' }, content: { class: 'm
               <Icon :icon="row.subject_type === 'group' ? 'tabler:users-group' : 'tabler:user'" aria-hidden="true" />
               <span class="mail-list-main">
                 <span class="mail-share-name">{{ row.label }}</span>
-                <span class="mail-sub">{{ row.detail }}</span>
+                <span v-if="row.known" class="mail-sub">{{ row.detail }}</span>
+                <span v-else class="mail-sub">{{ row.detail }} ID <span class="mail-mono">{{ row.subject_id }}</span></span>
               </span>
               <Select :model-value="row.level" :options="levelOptions" option-label="label" option-value="value" append-to="self"
-                :aria-label="'Access for ' + row.label" class="mail-share-level" :disabled="!!busy" :loading="busy === key(row)"
+                :aria-label="'Access for ' + row.title" class="mail-share-level" :disabled="!!busy" :loading="busy === key(row)"
                 @update:model-value="(next: ShareLevel) => setLevel(row, next)" />
-              <Button text severity="secondary" size="small" :aria-label="'Remove ' + row.label" title="Remove access" :disabled="!!busy"
+              <Button text severity="secondary" size="small" :aria-label="'Remove ' + row.title" title="Remove access" :disabled="!!busy"
                 @click="remove(row)">
                 <template #icon><Icon icon="tabler:x" aria-hidden="true" /></template>
               </Button>

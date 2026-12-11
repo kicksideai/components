@@ -28,19 +28,24 @@ export function canShare(capabilities: Capabilities | undefined): boolean {
   return capabilities?.share_library === true
 }
 
-export interface SharedWith extends ShareSubject { level: ShareLevel; label: string; detail: string; known: boolean }
+// A share as the dialog shows it. A person or role the directory cannot name keeps its ID beside a neutral label,
+// so `title` stays distinct for every row.
+export interface SharedWith extends ShareSubject { level: ShareLevel; label: string; detail: string; known: boolean; title: string }
 
-// Each share with the directory's name for its person or role; editors first, then by name.
+// Each share with the directory's name for its person or role; editors first, then by name. IDs pass through exactly
+// as Mail lists them.
 export function sharedWith(grants: readonly LibraryGrant[], names: readonly Principal[]): SharedWith[] {
   const byKey = new Map(names.map(name => [name.type + ':' + name.id, name]))
   return grants.map(grant => {
     const name = byKey.get(grant.subject_type + ':' + grant.subject_id)
-    const label = name?.label.trim() ? name.label : ''
+    const known = !!name?.label.trim()
+    const label = name && known ? name.label : unknownLabels[grant.subject_type]
     return {
-      subject_id: grant.subject_id, subject_type: grant.subject_type, level: levelOf(grant.access_mask),
-      label: label || unknownLabels[grant.subject_type], detail: name?.sublabel || subjectLabels[grant.subject_type], known: !!label,
+      subject_id: grant.subject_id, subject_type: grant.subject_type, level: levelOf(grant.access_mask), label, known,
+      detail: name?.sublabel || subjectLabels[grant.subject_type], title: known ? label : `${label} ${grant.subject_id}`,
     }
-  }).sort((a, b) => Number(b.level === 'edit') - Number(a.level === 'edit') || a.label.localeCompare(b.label))
+  }).sort((a, b) => Number(b.level === 'edit') - Number(a.level === 'edit') || Number(b.known) - Number(a.known)
+    || a.label.localeCompare(b.label) || a.subject_id.localeCompare(b.subject_id))
 }
 
 // The person or role a principal picker reports, when it is one the library can be shared with.
