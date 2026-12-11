@@ -15,7 +15,7 @@ wippy install
 ```
 
 Apply host bindings and migrations through the application install plan.
-Install the module and bind the declared host resources. The host serves effective navigation at `/api/v1/nav/list`.
+Install the module and bind the declared host resources. The host serves effective navigation at `/api/v1/nav/list`; card descriptions come from this module's `/api/v1/dashboard/overview`.
 
 ## Requirements
 
@@ -39,7 +39,7 @@ commit regenerated tracked assets with the source.
 
 ## Use
 
-Open **Dashboard** to select a feature from your effective navigation. If Dashboard cannot load navigation, select **Retry**.
+Open **Dashboard** to select a feature from your effective navigation. Each card shows the feature's short description when one is declared. If Dashboard cannot load navigation, select **Retry**. If only the descriptions fail to load, the cards stay usable and a notice offers **Retry**.
 
 ## Reference
 
