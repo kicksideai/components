@@ -30,13 +30,13 @@ local function new(dependencies: any?): any
                 local config, config_err = memory_config.defaults()
                 if config_err then return nil, config_err end
                 local definition, definition_err = contract.get("kickside.knowledge:knowledge_bases")
-                if definition_err then return nil, definition_err end
+                if definition_err then return nil, (definition_err :: error) end
                 local knowledge, open_err = definition:open()
-                if open_err then return nil, open_err end
+                if open_err then return nil, (open_err :: error) end
                 local memory, memory_err = knowledge:create({
                     name="My Memory", kb_type="memory", embedding_model="class:embed", config=config,
                 })
-                if memory_err then return nil, memory_err end
+                if memory_err then return nil, (memory_err :: error) end
                 memory_id = memory.component_id
             end
             local traits, contexts = {}, {}

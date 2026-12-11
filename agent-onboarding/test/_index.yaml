@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 version: '1.0'
 namespace: agent_onboarding_test
 entries:
@@ -110,6 +111,13 @@ entries:
   policy:
     actions: access
     resources: kickside.agent_onboarding:create_agent.endpoint
+    effect: deny
+
+- name: hide_default
+  kind: security.policy
+  policy:
+    actions: registry.get
+    resources: kickside.agents.traits:artifacts
     effect: deny
 
 - name: no_model_list

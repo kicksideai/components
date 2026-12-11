@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 version: '1.0'
 namespace: kickside.agent_onboarding
 entries:
@@ -73,6 +74,20 @@ entries:
   method: POST
   path: /agent-onboarding/agents
   func: create_agent
+- name: creation_defaults
+  kind: function.lua
+  source: file://creation_defaults.lua
+  method: handler
+  modules: [http, registry, security]
+  imports:
+    agent_types: kickside.agents:types
+    capability_visibility: kickside.agents.registry:capability_visibility
+- name: creation_defaults.endpoint
+  kind: http.endpoint
+  meta: {}
+  method: GET
+  path: /agent-onboarding/agents
+  func: creation_defaults
 - name: api_router
   kind: ns.requirement
   default: app:api
@@ -80,6 +95,8 @@ entries:
     value_kind: http.router
   targets:
   - entry: kickside.agent_onboarding:create_agent.endpoint
+    path: .meta.router
+  - entry: kickside.agent_onboarding:creation_defaults.endpoint
     path: .meta.router
 - name: eligibility
   kind: function.lua
@@ -138,6 +155,7 @@ entries:
     eligibility: kickside.agent_onboarding:eligibility
     required_access:
     - kickside.agent_onboarding:create_agent.endpoint
+    - kickside.agent_onboarding:creation_defaults.endpoint
     - kickside.models.api:list_models.endpoint
     - kickside.models.api:list_model_classes.endpoint
 - name: splash.first_agent.step.create

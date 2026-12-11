@@ -23,11 +23,10 @@ The host supplies the UI eligibility hook, sequential splash progression, and th
 
 ## Capabilities
 
-The initial selection contains `kickside.agents.traits:trait_master`
-(**All Capabilities**), `kickside.agents.traits:artifacts` (**Artifacts**), and
-`kickside.uploads.traits:file_manager` (**File Manager**). All Capabilities starts
-with `inject_trait_catalog: true`. The member can change this selection using
-the installed capability catalog.
+The initial selection comes from `GET /api/v1/agent-onboarding/agents`. It
+includes the Agents creation defaults available in the member's public catalog,
+plus **All Capabilities** with `inject_trait_catalog: true` when available.
+The endpoint uses the existing onboarding API router and member access policy.
 
 The shared `wc-agent-trait-picker` reads `GET /api/v1/agents/traits` at runtime,
 using the same public installed catalog as the Agents form. Installing any module

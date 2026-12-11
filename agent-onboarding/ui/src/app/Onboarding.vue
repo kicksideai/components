@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import {computed, onMounted, ref} from 'vue'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
@@ -10,11 +11,11 @@ interface CapabilityValue {traits:string[]; trait_contexts:Record<string, unknow
 type View='loading'|'failed'|'model-setup'|'configuring'|'create'
 const emit=useEvents<{done:{status:'skipped'}; navigate:{path:string;startToken:string}}>()
 const DEFAULT_TITLE='My Assistant'
-const DEFAULT_TRAITS=['kickside.agents.traits:trait_master','kickside.agents.traits:artifacts','kickside.uploads.traits:file_manager']
+const AGENT_ONBOARDING_PATH='/api/v1/agent-onboarding/agents'
 const title=ref(DEFAULT_TITLE)
 const model=ref('')
 const memory=ref(true)
-const capabilities=ref<CapabilityValue>({traits:[...DEFAULT_TRAITS],trait_contexts:{'kickside.agents.traits:trait_master':{inject_trait_catalog:true}}})
+const capabilities=ref<CapabilityValue>({traits:[],trait_contexts:{}})
 const loading=ref(true)
 const ready=ref(false)
 const busy=ref(false)
@@ -60,6 +61,11 @@ async function load() {
       .filter((c:{name:string;models:{name:string}[]})=>c.models.length>0&&modelNames.value.includes(c.models[0].name))
       .map((c:{name:string})=>`class:${c.name}`)
     canManageModels.value=modelsResponse.data.can_manage_models===true
+    if(modelConfigured.value) {
+      const {data}=await api.get(AGENT_ONBOARDING_PATH)
+      if(data?.success!==true) throw new Error(data?.error||'Could not load agent capabilities.')
+      capabilities.value={traits:data.traits,trait_contexts:data.trait_contexts}
+    }
     ready.value=true
   } catch(cause) {error.value=message(cause)} finally {loading.value=false}
 }
@@ -86,7 +92,7 @@ async function create() {
         input.traits=[...capabilities.value.traits]
         input.trait_contexts={...capabilities.value.trait_contexts}
       }
-      const {data}=await api.post('/api/v1/agent-onboarding/agents',input)
+      const {data}=await api.post(AGENT_ONBOARDING_PATH,input)
       if(data?.success!==true||!data.component_id) throw new Error(data?.error||'Could not create your agent.')
       createdId.value=data.component_id
     }
@@ -136,7 +142,7 @@ onMounted(load)
 
     <form v-else class="stack" aria-labelledby="create-agent-title" @submit.prevent="create">
       <h2 id="create-agent-title" class="title">Create your first agent</h2>
-      <p class="intro">Your assistant starts with every installed capability. Rename it or adjust its capabilities, or remove them all for a general-purpose agent.</p>
+      <p class="intro">Clear the capability selection to use the standard agent defaults.</p>
       <fieldset :disabled="busy || !!createdId">
         <div class="field-row">
           <div class="field">
