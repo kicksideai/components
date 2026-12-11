@@ -1,15 +1,11 @@
--- Resolves a provider id into a connector descriptor (credentials + endpoints +
--- engine) and dispatches the authorize/complete calls to the right engine. The
--- provider set and its endpoint strategy are registry-driven: config.provider
--- attaches the discovered descriptor, and this layer turns it into a ready
--- connector — static endpoints when declared, otherwise issuer discovery (issuer
--- template + tenant, or a configured issuer). The engine field ('oidc'|'github')
--- selects the connector library; no provider name is hardcoded here.
-
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+-- Resolves credentials and endpoints for a registered provider. OIDC handles
+-- descriptors without custom connector operations.
+local funcs = require("funcs")
 local consts = require("sso_consts")
 local config = require("sso_config")
 local oidc = require("sso_oidc")
-local github = require("sso_github")
+local legacy_provider = require("legacy_provider")
 
 local M = {}
 
@@ -28,6 +24,38 @@ local function merge_scopes(defaults, extras)
     return out
 end
 
+local function owned_operation(value, namespace)
+    return type(value) == "string" and namespace ~= nil and value:match("^([^:]+):") == namespace
+end
+
+local declared_operations = {}
+
+function declared_operations.build_authorize_url(descriptor, params)
+    local url = funcs.call(tostring(descriptor.connector.authorize), {
+        client_id = descriptor.client_id,
+        endpoints = descriptor.endpoints,
+        scopes = descriptor.scopes,
+    }, params)
+    if type(url) == "string" then return url end
+    return nil
+end
+
+function declared_operations.complete(descriptor, params)
+    local result, err = funcs.call(tostring(descriptor.connector.complete), {
+        name = descriptor.name,
+        client_id = descriptor.client_id,
+        client_secret = descriptor.client_secret,
+        endpoints = descriptor.endpoints,
+        scopes = descriptor.scopes,
+        trust_email = descriptor.trust_email,
+        group_claim_name = descriptor.group_claim_name,
+    }, params)
+    if err or type(result) ~= "table" then
+        return nil, "provider completion failed"
+    end
+    return result.identity, result.error
+end
+
 -- resolve returns a connector descriptor for an enabled, credentialed provider,
 -- or (nil, error) explaining why it is unavailable.
 function M.resolve(name)
@@ -37,9 +65,23 @@ function M.resolve(name)
     if not cfg.has_creds then return nil, consts.ERROR.PROVIDER_MISCONFIGURED end
 
     local desc = cfg.descriptor
+    local connector = desc.connector
+    local operations = legacy_provider.defaults(desc).connector
+    if connector then
+        if not owned_operation(connector.authorize, desc.owner_ns)
+            or not owned_operation(connector.complete, desc.owner_ns) then
+            return nil, consts.ERROR.PROVIDER_MISCONFIGURED
+        end
+        operations = declared_operations
+    end
+    local capabilities = connector or operations
+
     local base = {
         name = name,
         engine = desc.engine,
+        connector = connector,
+        operations = operations,
+        pkce = capabilities == nil or capabilities.pkce ~= false,
         client_id = cfg.client_id,
         client_secret = cfg.client_secret,
         scopes = merge_scopes(desc.default_scopes, cfg.scopes),
@@ -47,17 +89,9 @@ function M.resolve(name)
         group_claim_name = config.global().group_claim_name,
     }
 
-    -- GitHub uses the provider descriptor for OAuth and REST endpoints.
-    if desc.engine == "github" then
-        base.endpoints = desc.endpoints
-        return base
-    end
-
-    -- OIDC: static endpoints when the descriptor declares them (Google), else
-    -- discover from the issuer. A multi-tenant template substitutes {tenant} from
-    -- the tenant setting; discovery keeps the {tenantid} issuer template, which
-    -- oidc.validate_id_token pins to the token's own `tid`.
-    if desc.endpoints then
+    -- Custom connectors own endpoint resolution. The default engine can also
+    -- use static endpoints or discover them from the descriptor's issuer.
+    if desc.endpoints or operations then
         base.endpoints = desc.endpoints
         return base
     end
@@ -80,23 +114,20 @@ function M.resolve(name)
     return base
 end
 
-function M.build_authorize_url(descriptor, params)
-    if descriptor.engine == "github" then
-        return github.build_authorize_url(descriptor, params)
-    end
-    return oidc.build_authorize_url(descriptor, params)
+function M.build_authorize_url(descriptor, params): string?
+    local operations = descriptor.operations or oidc
+    local url = operations.build_authorize_url(descriptor, params)
+    if type(url) == "string" then return url end
+    return nil
 end
 
 function M.complete(descriptor, params)
-    if descriptor.engine == "github" then
-        return github.complete(descriptor, params)
-    end
-    return oidc.complete(descriptor, params)
+    local operations = descriptor.operations or oidc
+    return operations.complete(descriptor, params)
 end
 
--- uses_pkce reports whether the provider participates in PKCE (GitHub does not).
 function M.uses_pkce(descriptor)
-    return descriptor.engine ~= "github"
+    return descriptor.pkce ~= false
 end
 
 return M

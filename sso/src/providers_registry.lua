@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Provider discovery. The set of SSO providers is registry-driven: each provider
 -- ships as a `registry.entry` with `meta.type = sso.provider` carrying its display
 -- metadata and connector descriptor (engine + endpoint resolution). Adding an IdP
@@ -15,8 +16,12 @@ M.META_TYPE = "sso.provider"
 local function normalize(entry)
     local e = (type(entry.data) == "table") and entry.data or entry
     if type(e.id) ~= "string" or e.id == "" then return nil end
+    local owner_ns = type(entry.id) == "string" and entry.id:match("^([^:]+):") or nil
     return {
         id = e.id,
+        owner_ns = owner_ns,
+        seed_env = type(e.seed_env) == "table" and e.seed_env or nil,
+        connector = type(e.connector) == "table" and e.connector or nil,
         label = (type(e.label) == "string" and e.label ~= "") and e.label or e.id,
         icon = e.icon,
         engine = (type(e.engine) == "string" and e.engine ~= "") and e.engine or "oidc",

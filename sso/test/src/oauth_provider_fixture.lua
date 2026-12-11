@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local http = require("http")
 local store = require("store")
 local json = require("json")
@@ -52,7 +53,8 @@ function M.exchange()
     local written, write_err = s:set("token:" .. code, identity, 60)
     s:release()
     assert(written, tostring(write_err))
-    return respond(200, {access_token = code, token_type = "bearer"})
+    local claims = assert(json.decode(identity))
+    return respond(200, {access_token = code, token_type = "bearer", id_token = claims.id_token})
 end
 
 local function claims()

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 version: "1.0"
 namespace: kickside.sso.env
 
@@ -127,21 +128,18 @@ entries:
       comment: The SSO env seed may read only the SSO bootstrap variables.
     policy:
       resources:
-        - kickside.sso.env:google_client_id
-        - kickside.sso.env:google_client_secret
-        - kickside.sso.env:microsoft_client_id
-        - kickside.sso.env:microsoft_client_secret
-        - kickside.sso.env:microsoft_tenant
-        - kickside.sso.env:github_client_id
-        - kickside.sso.env:github_client_secret
-        - kickside.sso.env:oidc_issuer
-        - kickside.sso.env:oidc_client_id
-        - kickside.sso.env:oidc_client_secret
-        - kickside.sso.env:allowed_email_domains
-        - kickside.sso.env:default_group
-        - kickside.sso.env:public_base_path
+        - kickside.sso.env:*
+        - kickside.sso.providers.*
       actions:
         - env.get
+      effect: allow
+
+  - name: seed.provider_read
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: '*'
+      actions: [registry.find]
       effect: allow
 
   - name: seed.settings_write
@@ -177,11 +175,15 @@ entries:
         id: kickside.sso.env:seed_sso_settings
       policies:
         - kickside.sso.env:seed.env_read
+        - kickside.sso.env:seed.provider_read
         - kickside.sso.env:seed.settings_write
     modules:
       - env
       - contract
     imports:
       trim_text: kickside.sso:text
+      sso_consts: kickside.sso:consts
+      legacy_provider: kickside.sso:legacy_provider
+      sso_providers_registry: kickside.sso:providers_registry
       sso_seed_plan: kickside.sso.env:seed_plan
     method: run

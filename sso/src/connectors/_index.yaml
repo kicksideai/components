@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 version: "1.0"
 namespace: kickside.sso.connectors
 
@@ -44,8 +45,9 @@ entries:
     meta:
       comment: Resolves a provider name to a connector descriptor and dispatches authorize/complete.
     source: file://providers.lua
+    modules: [funcs]
     imports:
       sso_consts: kickside.sso:consts
       sso_config: kickside.sso:config
       sso_oidc: kickside.sso.connectors:oidc
-      sso_github: kickside.sso.connectors:github
+      legacy_provider: kickside.sso:legacy_provider

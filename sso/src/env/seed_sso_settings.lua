@@ -1,12 +1,16 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Optional boot seed for SSO. Blank env variables are a no-op; complete
 -- provider credential sets are written through kickside/settings and enabled.
 
 local env = require("env")
 local contract = require("contract")
 
+local consts = require("sso_consts")
+local legacy_provider = require("legacy_provider")
+local providers_registry = require("sso_providers_registry")
 local seed_plan = require("sso_seed_plan")
 
-local GLOBAL_NS = "kickside.sso"
+local ENV_NS = "kickside.sso.env"
 
 local trim = require("trim_text").trim
 
@@ -34,93 +38,71 @@ local function set(inst: any, namespace: string, key: string, value: any)
     end
 end
 
-type ProviderSeed = {
-    namespace: string,
-    client_id_env: string,
-    client_secret_env: string,
-    issuer_env: string?,
-    tenant_env: string?,
-}
-
-local function seed_provider(inst: any, provider: ProviderSeed): boolean
-    local client_id = read(tostring(provider.client_id_env or ""))
-    local client_secret = read(tostring(provider.client_secret_env or ""))
-    if client_id == "" or client_secret == "" then
-        return false
+-- Published bootstrap variables in the shared SSO namespace are keyed by
+-- provider and field. New variables can live alongside the descriptor or its settings.
+local function read_binding(provider, field: string, id: any): string
+    if type(id) ~= "string" then return "" end
+    local ns, name = id:match("^([^:]+):([^:]+)$")
+    if ns == ENV_NS then
+        if name ~= provider.id .. "_" .. field then return "" end
+    elseif ns == nil or (ns ~= provider.owner_ns and ns ~= provider.settings_ns) then
+        return ""
     end
+    return read(id)
+end
 
-    if provider.issuer_env then
-        local issuer = read(tostring(provider.issuer_env))
-        if issuer == "" then return false end
-        set(inst, provider.namespace, "issuer", issuer)
-    end
+local function credentials(provider, bindings)
+    local client_id = read_binding(provider, "client_id", bindings.client_id)
+    if client_id == "" then return nil end
+    local client_secret = read_binding(provider, "client_secret", bindings.client_secret)
+    if client_secret == "" then return nil end
 
-    set(inst, provider.namespace, "client_id", client_id)
-    set(inst, provider.namespace, "client_secret", client_secret)
-
-    if provider.tenant_env then
-        local tenant = read(tostring(provider.tenant_env))
-        if tenant ~= "" then set(inst, provider.namespace, "tenant", tenant) end
-    end
-
-    -- Provider validate_func rejects enabled=true unless required fields are set.
-    set(inst, provider.namespace, "enabled", true)
-    return true
+    local issuer = read_binding(provider, "issuer", bindings.issuer)
+    if bindings.issuer ~= nil and issuer == "" then return nil end
+    return {
+        client_id = client_id,
+        client_secret = client_secret,
+        issuer = issuer,
+        tenant = read_binding(provider, "tenant", bindings.tenant),
+    }
 end
 
 local function run()
-    local providers: { ProviderSeed } = {
-        {
-            namespace = "kickside.sso.providers.google",
-            client_id_env = "kickside.sso.env:google_client_id",
-            client_secret_env = "kickside.sso.env:google_client_secret",
-        },
-        {
-            namespace = "kickside.sso.providers.microsoft",
-            client_id_env = "kickside.sso.env:microsoft_client_id",
-            client_secret_env = "kickside.sso.env:microsoft_client_secret",
-            tenant_env = "kickside.sso.env:microsoft_tenant",
-        },
-        {
-            namespace = "kickside.sso.providers.github",
-            client_id_env = "kickside.sso.env:github_client_id",
-            client_secret_env = "kickside.sso.env:github_client_secret",
-        },
-        {
-            namespace = "kickside.sso.providers.oidc",
-            issuer_env = "kickside.sso.env:oidc_issuer",
-            client_id_env = "kickside.sso.env:oidc_client_id",
-            client_secret_env = "kickside.sso.env:oidc_client_secret",
-        },
-    }
-
-    local any_enabled = false
-    for _, provider in ipairs(providers) do
-        if read(tostring(provider.client_id_env or "")) ~= ""
-            and read(tostring(provider.client_secret_env or "")) ~= "" then
-            any_enabled = true
-            break
+    local inst
+    local seeded = 0
+    for _, provider in ipairs(providers_registry.find_providers()) do
+        local ns = provider.settings_ns
+        local bindings = legacy_provider.defaults(provider).seed_env
+        local values = ns and bindings and credentials(provider, bindings)
+        if values and ns then
+            if not inst then inst = settings() end
+            if values.issuer ~= "" then
+                local key = provider.issuer_setting
+                set(inst, ns, type(key) == "string" and key or "issuer", values.issuer)
+            end
+            set(inst, ns, "client_id", values.client_id)
+            set(inst, ns, "client_secret", values.client_secret)
+            if values.tenant ~= "" then
+                local key = provider.tenant_setting
+                set(inst, ns, type(key) == "string" and key or "tenant", values.tenant)
+            end
+            -- Enable after writing the credentials checked by the provider's validator.
+            set(inst, ns, "enabled", true)
+            seeded = seeded + 1
         end
     end
-    if not any_enabled then
+
+    if seeded == 0 then
         return { status = "success", message = "no complete SSO provider env; nothing seeded" }
     end
 
-    local inst = settings()
-    local seeded = 0
-    for _, provider in ipairs(providers) do
-        if seed_provider(inst, provider) then seeded = seeded + 1 end
-    end
-
-    if seeded > 0 then
-        local plan = seed_plan.global_plan({
-            public_base_path = read("kickside.sso.env:public_base_path"),
-            allowed_email_domains = read("kickside.sso.env:allowed_email_domains"),
-            default_group = read("kickside.sso.env:default_group"),
-        })
-        for _, item in ipairs(plan) do
-            set(inst, GLOBAL_NS, tostring(item.key), item.value)
-        end
+    local plan = seed_plan.global_plan({
+        public_base_path = read(ENV_NS .. ":public_base_path"),
+        allowed_email_domains = read(ENV_NS .. ":allowed_email_domains"),
+        default_group = read(ENV_NS .. ":default_group"),
+    })
+    for _, item in ipairs(plan) do
+        set(inst, consts.SETTINGS_NS, item.key, item.value)
     end
 
     return { status = "success", message = "seeded " .. tostring(seeded) .. " SSO provider(s) from env" }

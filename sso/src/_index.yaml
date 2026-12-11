@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 version: "1.0"
 namespace: kickside.sso
 
@@ -104,6 +105,14 @@ entries:
     meta: { comment: Registry-driven provider discovery — finds sso.provider descriptors and normalizes them. }
     source: file://providers_registry.lua
     modules: [registry]
+
+  - name: legacy_provider
+    kind: library.lua
+    meta:
+      comment: Compatibility for provider releases predating seed and connector fields.
+    source: file://legacy_provider.lua
+    imports:
+      legacy_oauth: kickside.sso.connectors:github
 
   - name: consts
     kind: library.lua

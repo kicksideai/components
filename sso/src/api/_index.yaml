@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 version: "1.0"
 namespace: kickside.sso.api
 
@@ -69,6 +70,18 @@ entries:
       actions:
         - http_client.request
       effect: allow
+
+  - name: provider_connector_policy
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: kickside.sso.providers.*
+      actions: [funcs.call]
+      effect: allow
+      conditions:
+        - field: resource
+          operator: matches
+          value: '^kickside[.]sso[.]providers[.][^:]+:sso_connector_(authorize|complete)$'
 
   - name: list_providers
     kind: function.lua
@@ -159,7 +172,10 @@ entries:
       sso_reqinfo: kickside.sso.flow:reqinfo
     method: start_link
     security:
-      policies: [kickside.sso.api:credential_eligibility_policy, kickside.sso.api:credential_config_read]
+      policies:
+        - kickside.sso.api:credential_eligibility_policy
+        - kickside.sso.api:credential_config_read
+        - kickside.sso.api:provider_connector_policy
 
   - name: link_start.endpoint
     kind: http.endpoint
@@ -226,6 +242,7 @@ entries:
         - kickside.sso.api:public_reader_policy
         - kickside.sso.api:flow_store_policy
         - kickside.sso.api:provider_http_egress_policy
+        - kickside.sso.api:provider_connector_policy
 
   - name: start.endpoint
     kind: http.endpoint
@@ -265,6 +282,7 @@ entries:
         - kickside.sso.api:public_reader_policy
         - kickside.sso.api:flow_store_policy
         - kickside.sso.api:provider_http_egress_policy
+        - kickside.sso.api:provider_connector_policy
         - kickside.users.security:login_db_access
         - kickside.sso.api:credential_eligibility_policy
         - kickside.users.security:login_settings_read
