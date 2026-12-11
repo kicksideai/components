@@ -106,7 +106,7 @@ entries:
   meta:
     type: kickside.work.pack
     title: Kanban
-    version: 1.0.0
+    version: 1.1.0
     icon: tabler:layout-kanban
     description: Track issues and defects on a Work board.
   data:
@@ -157,17 +157,17 @@ entries:
       - id: story
         title: Story
         process: story_delivery
-        parent_types: [epic]
+        parent_types: [false, epic]
         fields: [title, description, priority, assignee, reporter, story_points, labels, components, due_date, resolution, acceptance_criteria]
       - id: task
         title: Task
         process: delivery
-        parent_types: [epic]
+        parent_types: [false, epic]
         fields: [title, description, priority, assignee, reporter, story_points, labels, components, due_date, resolution]
       - id: bug
         title: Bug
         process: delivery
-        parent_types: [epic]
+        parent_types: [false, epic]
         fields: [title, description, priority, assignee, reporter, labels, components, due_date, resolution, environment]
       - id: sub_task
         title: Sub-task
