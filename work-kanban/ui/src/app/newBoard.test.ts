@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { describe, expect, it, vi } from 'vitest'
-import { BoardCreation } from './newBoard'
+import { BoardCreation, keyPrefixPattern, suggestedPrefix } from './newBoard'
 import { kanbanPack, WorkError } from '../work/client'
 import type { PackCatalog } from '../work/types'
 
@@ -47,5 +47,29 @@ describe('New board', () => {
     expect(form.awaitingConfirmation).toBe(false)
     await form.submit('Delivery', 'DEL')
     expect(create.mock.calls[1][0]).toMatchObject({ idempotency_key: 'second', declaration: { key_prefix: 'DEL' } })
+  })
+
+  it('suggests a readable key prefix from the board name', () => {
+    expect(suggestedPrefix('Platform team')).toBe('PT')
+    expect(suggestedPrefix('Engineering')).toBe('ENG')
+    expect(suggestedPrefix('QA')).toBe('QA')
+    expect(suggestedPrefix('R&D: support / ops')).toBe('RDSO')
+    expect(suggestedPrefix('Équipe produit')).toBe('EP')
+    expect(suggestedPrefix('Команда Alpha')).toBe('ALP')
+    expect(suggestedPrefix('Team 42')).toBe('T4')
+    expect(suggestedPrefix('2024 roadmap')).toBe('ROA')
+    expect(suggestedPrefix('one two three four five six seven eight nine ten eleven')).toBe('OTTFFSSENT')
+  })
+
+  it('suggests no prefix when the name cannot form a valid one', () => {
+    for (const name of ['', '   ', 'X', '42', '2024 Q', 'Команда', '项目', '!!!']) expect(suggestedPrefix(name)).toBeUndefined()
+  })
+
+  it('suggests only prefixes Work accepts', () => {
+    for (const name of ['Platform team', 'a1', 'Mobile v2.0 app', 'ＡＢＣ board', 'straße']) {
+      const prefix = suggestedPrefix(name)
+      expect(prefix).toBeDefined()
+      expect(prefix).toMatch(keyPrefixPattern)
+    }
   })
 })

@@ -3,7 +3,7 @@ import { WorkError } from '../work/client'
 import { workFailure } from '../work/errors'
 import { workRows } from './cursor'
 import type { BoardSchema } from '../work/types'
-import type { DeclaredTransition, Detail, Field, FieldValue, Issue, IssueType, Schema, Transition, Values, WriteResult } from './types'
+import type { DeclaredTransition, Detail, Field, FieldValue, History, Issue, IssueType, Schema, Transition, Values, WriteResult } from './types'
 
 export const issuePageLimit = 20
 export const richTextFields = ['description', 'acceptance_criteria']
@@ -112,6 +112,20 @@ export function fieldChanges(before: Values, draft: Values, allowed: string[]) {
     else if (provided(before[code])) clear.push(code)
   }
   return { ...(Object.keys(values).length ? { values } : {}), ...(clear.length ? { clear } : {}) }
+}
+
+export interface HistoryRow {
+  entry: History
+  field?: Field
+}
+
+// historyRows pairs each history entry with its schema field. The field values an issue is created with
+// share the creation's sequence, so the creation entry stands for them.
+export function historyRows(schema: Schema, entries: History[]): HistoryRow[] {
+  const created = new Set(entries.filter(entry => entry.kind === 'created').map(entry => entry.seq))
+  return entries
+    .filter(entry => !entry.kind.startsWith('comment') && !(entry.field && created.has(entry.seq)))
+    .map(entry => ({ entry, field: entry.field ? schema.fields.find(field => field.code === entry.field) : undefined }))
 }
 
 export class RefusedWrite extends WorkError {

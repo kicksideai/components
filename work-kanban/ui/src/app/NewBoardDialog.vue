@@ -8,13 +8,18 @@ import InputText from 'primevue/inputtext'
 import { computed, ref, shallowRef, useId, watch } from 'vue'
 import type { WorkClient } from '../work/client'
 import { workFailure } from '../work/errors'
-import { BoardCreation, type BoardCreationReadiness } from './newBoard'
+import { BoardCreation, keyPrefixPattern, suggestedPrefix, type BoardCreationReadiness } from './newBoard'
 
 const props = defineProps<{ visible: boolean, work: Pick<WorkClient, 'packs' | 'createBoard'> }>()
 const emit = defineEmits<{ 'update:visible': [value: boolean], created: [board: string] }>()
 const id = useId()
 const title = ref('')
-const prefix = ref('')
+// The prefix follows the suggestion for the board name until the person edits it.
+const typedPrefix = ref<string>()
+const prefix = computed({
+  get: () => typedPrefix.value ?? suggestedPrefix(title.value) ?? '',
+  set: value => { typedPrefix.value = value },
+})
 const loading = ref(false)
 const saving = ref(false)
 const uncertain = ref(false)
@@ -23,7 +28,7 @@ const catalogFailure = shallowRef<ReturnType<typeof workFailure>>()
 const createFailure = shallowRef<ReturnType<typeof workFailure>>()
 const begin = latestRequest()
 const creation = new BoardCreation(props.work.createBoard, () => crypto.randomUUID())
-const validPrefix = computed(() => !prefix.value.trim() || /^[A-Z][A-Z0-9]{1,9}$/.test(prefix.value.trim()))
+const validPrefix = computed(() => !prefix.value.trim() || keyPrefixPattern.test(prefix.value.trim()))
 
 async function loadCatalog() {
   const current = begin()
@@ -53,7 +58,7 @@ async function submit() {
     const board = await creation.submit(title.value, prefix.value)
     if (!board) return
     title.value = ''
-    prefix.value = ''
+    typedPrefix.value = undefined
     emit('update:visible', false)
     emit('created', board.board_id)
   } catch (error) {

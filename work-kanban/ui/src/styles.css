@@ -12,12 +12,17 @@
 @import '@kickside/ui-kit/kx-tag.css';
 @import '@kickside/ui-kit/kx-tone.css';
 
+/* The spacing scale sits on the host, so overlays the theme teleports into the shadow root share it. */
 :host {
   display: block;
   min-inline-size: 0;
   height: 100%;
   min-height: 0;
   container: kanban-host / inline-size;
+  --kanban-gutter: var(--kickside-system-surface-gutter, 24px);
+  --kanban-half: calc(var(--kanban-gutter) / 2);
+  --kanban-quarter: calc(var(--kanban-gutter) / 4);
+  --kanban-motion: 150ms;
 }
 
 .kanban-surface,
@@ -40,10 +45,6 @@ wippy-loading, wippy-error { height: 100%; }
   color: var(--p-text-color);
   font-family: var(--kx-font-body);
   background: var(--p-content-background);
-  --kanban-gutter: var(--kickside-system-surface-gutter, 24px);
-  --kanban-half: calc(var(--kanban-gutter) / 2);
-  --kanban-quarter: calc(var(--kanban-gutter) / 4);
-  --kanban-motion: 150ms;
 }
 
 .kanban-body {
@@ -152,11 +153,11 @@ wippy-loading, wippy-error { height: 100%; }
 }
 
 @media (max-width: 640px) {
-  .kanban-page { --kanban-gutter: var(--kickside-system-surface-gutter, 16px); }
+  :host { --kanban-gutter: var(--kickside-system-surface-gutter, 16px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kanban-page { --kanban-motion: 0ms; }
+  :host { --kanban-motion: 0ms; }
 }
 
 .kanban-skeleton, .kanban-skeleton-board {

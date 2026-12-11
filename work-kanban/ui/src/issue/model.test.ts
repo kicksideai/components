@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { describe, expect, it, vi } from 'vitest'
 import { WorkError } from '../work/client'
-import { checkedWrite, KeyedWrite, transitionInputs, visibleFields, fieldChanges, statusChoices } from './model'
+import { checkedWrite, historyRows, KeyedWrite, transitionInputs, visibleFields, fieldChanges, statusChoices } from './model'
 import { completeItemPage } from './work'
-import type { Detail, Schema } from './types'
+import type { Detail, History, Schema } from './types'
 
 const schema: Schema = {
   fields: [
@@ -84,5 +84,27 @@ describe('issue field and command mapping', () => {
     expect(write.mock.calls[1]?.[0]).toBe(write.mock.calls[0]?.[0])
     expect(write.mock.calls[1]?.[0]).toEqual({ ...body, key: 'first-key' })
     expect(command.uncertain).toBe(false)
+  })
+  it('folds the values an issue is created with into its creation entry', () => {
+    const change = (seq: number, n: number, kind: string, field?: string, after?: string): History =>
+      ({ seq, n, kind, actor: 'u1', at: '2026-12-11T10:00:0' + seq + 'Z', field, after })
+    const entries = [
+      change(9, 1, 'set', 'priority', 'low'),
+      change(8, 1, 'comment.added'),
+      change(5, 3, 'set', 'priority', 'high'),
+      change(5, 2, 'set', 'title', 'Set up CI pipeline'),
+      change(5, 1, 'created'),
+    ]
+    expect(historyRows(schema, entries).map(row => [row.entry.seq, row.entry.kind, row.entry.field])).toEqual([
+      [9, 'set', 'priority'],
+      [5, 'created', undefined],
+    ])
+  })
+  it('pairs field history with the schema field that labels its options', () => {
+    const priority = { code: 'priority', title: 'Priority', form: 'enum', options: [{ id: 'high', label: 'High' }, { id: 'low', label: 'Low' }] }
+    const [row] = historyRows({ ...schema, fields: [...schema.fields, priority] },
+      [{ seq: 9, n: 1, kind: 'set', actor: 'u1', at: '2026-12-11T10:00:09Z', field: 'priority', before: 'high', after: 'low' }])
+    expect(row?.field).toBe(priority)
+    expect(row?.field?.options?.find(option => option.id === row.entry.after)?.label).toBe('Low')
   })
 })
