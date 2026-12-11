@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.17](https://github.com/kicksideai/components/compare/agent-onboarding-v0.1.16...agent-onboarding-v0.1.17) (2026-12-11)
+
+
+### Bug Fixes
+
+* **agent-onboarding:** resolve initial traits from Agents defaults ([#598](https://github.com/kicksideai/components/issues/598)) ([1dfb4e2](https://github.com/kicksideai/components/commit/1dfb4e2e0cbb2519a0808774d6bc4738bc881274))
+
 ## [0.1.16](https://github.com/kicksideai/components/compare/agent-onboarding-v0.1.15...agent-onboarding-v0.1.16) (2026-12-03)
 
 
