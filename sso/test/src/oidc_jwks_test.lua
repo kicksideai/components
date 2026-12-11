@@ -61,13 +61,17 @@ local function provider()
     }
 end
 
+local function sign(claims, key_pem, alg)
+    local token, err = crypto.jwt.encode(claims, key_pem, alg)
+    assert(token, tostring(err))
+    return token
+end
+
 local function signed(key_pem, alg, kid)
-    local token, err = crypto.jwt.encode({
+    return sign({
         iss = ISSUER, aud = CLIENT_ID, exp = FAR_FUTURE, sub = "user-" .. alg,
         _header = kid and { kid = kid } or nil,
     }, key_pem, alg)
-    assert(token, tostring(err))
-    return token
 end
 
 local function with_bad_signature(token)
@@ -80,7 +84,7 @@ local RSA_JWK = { kty = "RSA", kid = "rsa-1", n = RSA_N, e = "AQAB" }
 local EC_JWK = { kty = "EC", kid = "ec-1", crv = "P-256", x = EC_X, y = EC_Y }
 local EC_P384_JWK = { kty = "EC", kid = "ec-384", crv = "P-384", x = EC_P384_X, y = EC_P384_Y }
 
-return {run = test.run_cases(function()
+local run = test.run_cases(function()
     describe("oidc.validate_id_token against a JWKS", function()
         it("verifies an ES256 id_token with the EC P-256 key of its kid", function()
             oauth_fixture.set_jwks({ RSA_JWK, EC_JWK })
@@ -176,4 +180,12 @@ return {run = test.run_cases(function()
             test.is_true(tampered_err:find("signature invalid", 1, true) ~= nil, tostring(tampered_err))
         end)
     end)
-end)}
+end)
+
+return {
+    run = run,
+    ec_jwk = EC_JWK,
+    sign_es256 = function(claims)
+        return sign(claims, EC_PRIVATE_PEM, "ES256")
+    end,
+}

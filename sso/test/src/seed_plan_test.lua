@@ -1,5 +1,7 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local test = require("test")
 local registry = require("registry")
+local security = require("security")
 local seed_plan = require("sso_seed_plan")
 
 local SEED_POLICY = "kickside.sso.env:seed.env_read"
@@ -8,16 +10,6 @@ local function plan_map(plan)
     local out = {}
     for _, item in ipairs(plan) do out[item.key] = item.value end
     return out
-end
-
-local function policy_resources(): { [string]: boolean }
-    local entry = registry.get(SEED_POLICY)
-    test.not_nil(entry, SEED_POLICY)
-    local data = (entry :: any).data or entry
-    local policy = data.policy or data
-    local granted = {}
-    for _, resource in ipairs(policy.resources or {}) do granted[resource] = true end
-    return granted
 end
 
 local function define_tests()
@@ -63,14 +55,16 @@ local function define_tests()
         end)
 
         test.it("grants the seed actor every bootstrap variable it reads", function()
-            local granted = policy_resources()
+            local actor = security.new_actor("seed", {})
+            local scope = assert(security.new_scope({assert(security.policy(SEED_POLICY))}))
+            test.eq(scope:evaluate(actor, "env.get", "app.env:other_secret"), "undefined")
             local entries = registry.find({ [".kind"] = "env.variable" }) or {}
             local checked = 0
             for _, entry in ipairs(entries) do
                 local id = (entry :: any).id or ""
                 if tostring(id):sub(1, #"kickside.sso.env:") == "kickside.sso.env:" then
                     checked = checked + 1
-                    test.eq(granted[tostring(id)], true, "seed.env_read is missing " .. tostring(id))
+                    test.eq(scope:evaluate(actor, "env.get", tostring(id)), "allow", tostring(id))
                 end
             end
             test.is_true(checked > 0)

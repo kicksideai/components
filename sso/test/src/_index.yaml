@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 version: "1.0"
 namespace: app
 
@@ -101,7 +102,7 @@ entries:
       group: KickSide SSO
       comment: The boot seed plans auto_provision and default_group together with the domain allowlist, and the seed actor may read every bootstrap variable.
     source: file://seed_plan_test.lua
-    modules: [registry]
+    modules: [registry, security]
     imports:
       test: wippy.test:test
       sso_seed_plan: kickside.sso.env:seed_plan
@@ -553,7 +554,7 @@ entries:
       actor: {id: app:test_runner}
       policies: [app:admin_scope]
     method: run
-    modules: [sql, crypto, contract, security, registry, http_client, json, funcs]
+    modules: [sql, crypto, contract, security, registry, http_client, json, funcs, env]
     imports:
       test: wippy.test:test
       user_repo: kickside.users.persist:user_repo
@@ -565,6 +566,7 @@ entries:
       sso_consts: kickside.sso:consts
       session_index: kickside.users.persist:session_index
       oauth_fixture: app:oauth_provider_fixture
+      oidc_jwks_fixture: app:oidc_jwks_fixture
       sso_flow_store: kickside.sso.flow:flow_store
 
   - name: bot_sso_escalation
@@ -657,11 +659,17 @@ entries:
       actor: {id: app:test_runner}
       policies: [app:admin_scope]
     method: run
-    modules: [crypto, registry]
-    imports:
+    modules: &oidc_jwks_modules [crypto, registry]
+    imports: &oidc_jwks_imports
       test: wippy.test:test
       sso_oidc: kickside.sso.connectors:oidc
       oauth_fixture: app:oauth_provider_fixture
+
+  - name: oidc_jwks_fixture
+    kind: library.lua
+    source: file://oidc_jwks_test.lua
+    modules: *oidc_jwks_modules
+    imports: *oidc_jwks_imports
 
   - name: oauth_fixture_landing
     kind: function.lua

@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- GET /api/v1/sso/providers (authenticated, admin-only) — the full SSO config the
 -- admin panel renders. The SSO settings are declared visible:false (so they stay
 -- out of the generic Settings tab); the owning admin UI reads/writes them through
@@ -25,19 +26,15 @@ local DEFINITION_TYPE = "kickside.settings:definition"
 -- cid builds the composite key the UI addresses a setting by: namespace + key.
 local function cid(ns, key) return ns .. "|" .. key end
 
--- namespaces returns the global namespace plus every provider submodule's settings
--- namespace (ordered list + lookup set), deduped.
-local function namespaces()
-    local list = { consts.SETTINGS_NS }
-    local set = { [consts.SETTINGS_NS] = true }
-    for _, d in ipairs(providers_registry.find_providers()) do
-        local ns = d.settings_ns or consts.SETTINGS_NS
-        if not set[ns] then
-            set[ns] = true
-            list[#list + 1] = ns
-        end
+local function namespaces(descriptors)
+    local namespaces = { [consts.SETTINGS_NS] = true }
+    local credential_keys = {}
+    for _, descriptor in ipairs(descriptors) do
+        local ns = descriptor.settings_ns or consts.SETTINGS_NS
+        namespaces[ns] = true
+        credential_keys[cid(ns, consts.PKEY.CLIENT_SECRET)] = true
     end
-    return list, set
+    return namespaces, credential_keys
 end
 
 -- read_definitions returns field metadata for every settings definition in the SSO
@@ -62,28 +59,15 @@ local function read_definitions(ns_set)
     return out
 end
 
--- read_values returns the effective value of every SSO setting through the settings
--- contract's get_namespace (which, unlike list, does not exclude visible:false),
--- keyed by composite key. Secret plaintexts are present here and dropped by the
--- caller; they never leave this function's reach.
-local function read_values(ns_list)
-    local out = {}
+local function open_settings()
     local def = contract.get(consts.SETTINGS_CONTRACT)
-    if not def then return out end
-    local inst = def:open()
-    if not inst then return out end
-    for _, ns in ipairs(ns_list) do
-        local r = inst:get_namespace({ namespace = ns })
-        if r and r.success and type(r.values) == "table" then
-            for k, v in pairs(r.values) do out[cid(ns, k)] = v end
-        end
-    end
-    return out
+    if not def then return nil end
+    return def:open()
 end
 
 -- ordered_fields lists the local setting keys a descriptor owns: the per-provider
 -- base four (enabled, client_id, client_secret, scopes), then any descriptor-declared
--- extras (Microsoft tenant, generic-OIDC issuer).
+-- extras.
 local function ordered_fields(d)
     local fields = {
         consts.PKEY.ENABLED,
@@ -115,29 +99,35 @@ local function handler()
         return
     end
 
-    local ns_list, ns_set = namespaces()
+    local descriptors = providers_registry.find_providers()
+    local ns_set, credential_keys = namespaces(descriptors)
     local meta = read_definitions(ns_set)
-    local values = read_values(ns_list)
+    local inst = open_settings()
 
     local settings = {}
     for id, m in pairs(meta) do
+        local value
+        if inst and (not m.is_secret or credential_keys[id]) then
+            local result = inst:get({ namespace = m.namespace, key = m.key })
+            if result and result.success then value = result.value end
+        end
         local entry = {
             namespace = m.namespace,
             key = m.key,
             value_type = m.value_type,
             schema = m.schema,
             description = m.description,
-            has_value = is_present(values[id]),
+            has_value = is_present(value),
         }
         -- Never surface a secret's plaintext; report only whether one is stored.
         if not m.is_secret then
-            entry.value = values[id]
+            entry.value = value
         end
         settings[id] = entry
     end
 
     local providers = {}
-    for _, d in ipairs(providers_registry.find_providers()) do
+    for _, d in ipairs(descriptors) do
         providers[#providers + 1] = {
             id = d.id,
             label = d.label,

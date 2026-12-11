@@ -1,9 +1,11 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local test = require("test")
 local registry = require("registry")
 local http_client = require("http_client")
 local json = require("json")
 local errors = require("errors")
 local funcs = require("funcs")
+local env = require("env")
 local sql = require("sql")
 local crypto = require("crypto")
 local contract = require("contract")
@@ -16,12 +18,15 @@ local provisioner = require("sso_provisioner")
 local session = require("sso_session")
 local index = require("session_index")
 local oauth_fixture = require("oauth_fixture")
+local oidc_jwks_fixture = require("oidc_jwks_fixture")
 local flows = require("sso_flow_store")
 local consts = require("sso_consts")
 local fixtures = {}
 local settings
 local saved_settings = {}
 local restore_registry_version
+local restore_provider_settings
+local restore_env = {}
 
 -- Registry-backed fixtures can race startup reconcilers. Rebuild only stale
 -- plans; permission, validation, and infrastructure errors still fail the test.
@@ -96,6 +101,78 @@ local function complete_callback(id, mode, subject, before_callback)
 end
 
 
+local function update_descriptor(entry_id, edit, bindings)
+    local port = assert(tostring(assert(registry.get("app:gateway")).data.addr):match(":(%d+)$"))
+    local host = "http://127.0.0.1:" .. port
+    local _, err = fixture_write(function()
+        local changes = assert(registry.snapshot()):changes()
+        local entry = assert(registry.get(entry_id))
+        entry.data.endpoints.authorize = host .. "/api/public/fixture/landing"
+        edit(entry.data, host)
+        changes:update(entry)
+        for id in pairs(bindings) do
+            local binding = registry.get(id)
+            if binding then
+                binding.data.storage = "app.env:store"
+                changes:update(binding)
+            else
+                changes:create({id = id, kind = "env.variable", meta = {private = true}, data = {
+                    variable = id:gsub("[^%w]", "_"), storage = "app.env:store",
+                }})
+            end
+        end
+        return changes:apply()
+    end)
+    test.is_nil(err, tostring(err))
+    for id, value in pairs(bindings) do
+        if restore_env[id] == nil then restore_env[id] = env.get(id) or "" end
+        assert(env.set(id, value))
+    end
+    return host
+end
+
+local function reset_provider(ns)
+    restore_provider_settings = {}
+    for _, key in ipairs({"enabled", "client_id", "client_secret"}) do
+        local previous = settings:get({namespace = ns, key = key})
+        test.is_true(previous.success)
+        restore_provider_settings[#restore_provider_settings + 1] = {namespace = ns, key = key, value = previous.value}
+        local cleared: any = ""
+        if key == "enabled" then cleared = false end
+        test.is_true(settings:set({namespace = ns, key = key, value = cleared}).success)
+    end
+end
+
+local function seed()
+    local result, err = funcs.call("kickside.sso.env:seed_sso_settings")
+    test.is_nil(err, tostring(err))
+    test.eq(result.status, "success")
+end
+
+local function start_login(host, provider)
+    local reply, err = http_client.get(host .. "/api/public/sso/" .. provider
+        .. "/start?redirect=/api/public/fixture/landing")
+    test.is_nil(err, tostring(err))
+    test.eq(reply.status_code, 200, tostring(reply.body))
+    return reply.url, assert(reply.url:match("[?&]state=([^&]+)"))
+end
+
+local function finish_login(host, provider, state, claims, user_id)
+    local code = oauth_fixture.issue(claims)
+    local reply, err = http_client.get(host .. "/api/public/sso/" .. provider .. "/callback?state=" .. state .. "&code=" .. code, {
+        headers = {Cookie = consts.FLOW_COOKIE .. "=" .. state},
+    })
+    oauth_fixture.cleanup(code)
+    test.is_nil(err, tostring(err))
+    test.eq(reply.status_code, 200, tostring(reply.body))
+    local encoded = assert(reply.url:match("#sso_token=(.+)$"), reply.url)
+    local tokens = assert(security.token_store("kickside.users.security:tokens"))
+    local actor, _, validate_err = tokens:validate(assert(http_client.decode_uri(encoded)))
+    tokens:close()
+    test.is_nil(validate_err)
+    test.eq(actor:id(), user_id)
+end
+
 local function bind_host_only()
     local original = assert(registry.current_version())
     local _, err = fixture_write(function()
@@ -148,6 +225,16 @@ return {run = test.run_cases(function()
             end
         end)
         test.after_each(function()
+            if restore_provider_settings then
+                local enable = table.remove(restore_provider_settings, 1)
+                for _, previous in ipairs(restore_provider_settings) do
+                    test.is_true(settings:set(previous).success)
+                end
+                test.is_true(settings:set(enable).success)
+                restore_provider_settings = nil
+            end
+            for variable, value in pairs(restore_env) do assert(env.set(variable, value)) end
+            restore_env = {}
             if restore_registry_version then
                 test.is_nil(select(2, registry.apply_version(restore_registry_version)))
                 restore_registry_version = nil
@@ -275,6 +362,89 @@ return {run = test.run_cases(function()
             test.eq(identities.count_by_user(id), 1)
             test.eq(assert(users.get(id)).password_hash, "!sso:no-password")
         end)
+        test.it("seeds and logs in with both generations of provider descriptors", function()
+            local id = fixture(false, true)
+            restore_registry_version = assert(registry.current_version())
+            reset_provider("kickside.sso.providers.github")
+            local descriptor_id = "kickside.sso.providers.github:provider"
+            local provider_ns = "kickside.sso.providers.github"
+            local bindings = {
+                ["kickside.sso.env:github_client_id"] = "fixture-client",
+                ["kickside.sso.env:github_client_secret"] = "fixture-secret",
+            }
+            -- The same harness also runs before the provider release is installed.
+            local host = update_descriptor(descriptor_id, function(d)
+                if d.connector then d.engine = "descriptor-operations" end
+            end, bindings)
+            if assert(registry.get(descriptor_id)).data.connector then
+                seed()
+                local url, state = start_login(host, "github")
+                test.is_nil(url:match("[?&]code_challenge="))
+                finish_login(host, "github", state, {subject = id, email = id .. "@allowed.com"}, id)
+            end
+
+            test.is_true(settings:set({namespace = provider_ns, key = "enabled", value = false}).success)
+            for _, key in ipairs({"client_id", "client_secret"}) do
+                test.is_true(settings:set({namespace = provider_ns, key = key, value = ""}).success)
+            end
+            update_descriptor(descriptor_id, function(d)
+                d.seed_env, d.connector, d.engine = nil, nil, "github"
+            end, bindings)
+            seed()
+            local url, state = start_login(host, "github")
+            test.is_nil(url:match("[?&]code_challenge="))
+            finish_login(host, "github", state, {subject = id, email = id .. "@allowed.com"}, id)
+        end)
+
+        test.it("seeds a provider with a different ID only from its own environment bindings", function()
+            local id = fixture(false, true)
+            local ns = "kickside.sso.providers.okta"
+            local client_id, client_secret = ns .. ":rollout_client_id", ns .. ":rollout_client_secret"
+            restore_registry_version = assert(registry.current_version())
+            reset_provider(ns)
+            local host = update_descriptor("app:provider.okta", function(d, base)
+                d.seed_env = {client_id = client_id, client_secret = "kickside.sso.env:github_client_secret"}
+                d.engine = nil
+                d.endpoints.token = base .. "/api/public/fixture/exchange"
+                d.endpoints.jwks = base .. "/api/public/fixture/jwks"
+                d.endpoints.userinfo = base .. "/api/public/fixture/userinfo"
+            end, {
+                [client_id] = "fixture-client",
+                [client_secret] = "",
+                ["kickside.sso.env:github_client_secret"] = "foreign-secret",
+            })
+            seed()
+            test.eq(settings:get({namespace = ns, key = "client_id"}).value, "")
+            test.eq(settings:get({namespace = ns, key = "enabled"}).value, false)
+
+            update_descriptor("app:provider.okta", function(d)
+                d.seed_env.client_secret = client_secret
+            end, {[client_secret] = ""})
+            seed()
+            test.eq(settings:get({namespace = ns, key = "client_id"}).value, "")
+            assert(env.set(client_secret, "fixture-secret"))
+            seed()
+
+            local _, wrong_provider_state = start_login(host, "okta")
+            local denied = assert(http_client.get(host .. "/api/public/sso/github/callback?state=" .. wrong_provider_state, {
+                headers = {Cookie = consts.FLOW_COOKIE .. "=" .. wrong_provider_state},
+            }))
+            test.eq(denied.status_code, 400)
+            test.eq(assert(json.decode(denied.body)).error, consts.ERROR.STATE_MISMATCH)
+
+            local url, state = start_login(host, "okta")
+            test.not_nil(url:match("[?&]code_challenge=[^&]+"))
+            local nonce = assert(url:match("[?&]nonce=([^&]+)"))
+            oauth_fixture.set_jwks({oidc_jwks_fixture.ec_jwk})
+            local email = id .. "@allowed.com"
+            local token = oidc_jwks_fixture.sign_es256({
+                iss = "https://okta.test", aud = "fixture-client", sub = id, email = email,
+                email_verified = true, nonce = nonce, exp = os.time() + 60,
+                _header = {kid = oidc_jwks_fixture.ec_jwk.kid},
+            })
+            finish_login(host, "okta", state, {subject = id, email = email, id_token = token}, id)
+        end)
+
         test.it("upgrading the callback sandbox preserves existing sessions and an in-flight provider login", function()
             local id = fixture(false, true)
             local existing, mint_err = session.mint({user_id = id}, {sso_provider = "github"})

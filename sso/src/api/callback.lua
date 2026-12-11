@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- GET /api/sso/{provider}/callback — completes a login or a link. Verifies the
 -- state cookie (CSRF), consumes the one-time flow payload, exchanges the code and
 -- validates the identity, then either links it to the in-flight user or resolves a
@@ -52,6 +53,10 @@ local function handler()
     local payload, perr = flow_store.take(q_state)
     if not payload then
         return json_error(res, secure, http.STATUS.BAD_REQUEST, perr or consts.ERROR.FLOW_EXPIRED)
+    end
+
+    if payload.provider ~= provider then
+        return json_error(res, secure, http.STATUS.BAD_REQUEST, consts.ERROR.STATE_MISMATCH)
     end
 
     local target = redirect.safe(payload.post_login, config.global().redirect_allowlist)

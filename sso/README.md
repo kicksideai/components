@@ -18,11 +18,17 @@ provider login state.
 
 ## What it does
 
-- **Pluggable connectors.** Providers are connector libraries dispatched by
-  `connectors/providers.lua` (the extension seam). Install provider packages for `google`,
-  `microsoft`, `github`, or a generic `oidc` connector (issuer discovery via
-  `.well-known/openid-configuration`, so any compliant IdP works by configuration
-  alone).
+- **Pluggable connectors.** SSO reads registered `sso.provider` descriptors.
+  OIDC is the default and supports discovery via `.well-known/openid-configuration`.
+  A provider can publish `connector.authorize`, `connector.complete`, and
+  `connector.pkce` on its descriptor. The function entries are named
+  `sso_connector_authorize` and `sso_connector_complete` in the descriptor’s
+  `kickside.sso.providers.*` namespace.
+- **Environment bootstrap.** A descriptor can publish `seed_env` with
+  `client_id`, `client_secret`, and optional `issuer` and `tenant` environment
+  entry IDs. Complete credentials seed the descriptor’s `settings_ns`.
+  Providers can use bindings in their own provider namespace or the existing
+  SSO bootstrap bindings for their provider ID.
 - **Settings-driven.** Providers are enabled and credentialed from the System →
   Settings UI (`kickside.settings:definition` entries; client secrets encrypted at
   rest). No redeploy to add or rotate a provider.
