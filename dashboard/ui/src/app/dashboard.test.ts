@@ -22,6 +22,14 @@ function effective(items: object[], categories: object[] = []) {
   return { data: { success: true, items, categories } }
 }
 
+function overview(surfaces: object[]) {
+  return { data: { success: true, surfaces, count: surfaces.length } }
+}
+
+function serve(responses: Record<string, () => Promise<unknown>>) {
+  get.mockImplementation((url: string) => responses[url]?.() ?? Promise.reject(new Error(`unexpected ${url}`)))
+}
+
 async function render() {
   const view = mount(Dashboard)
   await flushPromises()
@@ -31,6 +39,7 @@ async function render() {
 beforeEach(() => {
   get.mockReset()
   emit.mockReset()
+  serve({ '/api/v1/dashboard/overview': async () => overview([]) })
 })
 
 describe('Dashboard links', () => {
@@ -38,7 +47,7 @@ describe('Dashboard links', () => {
     get.mockResolvedValueOnce(effective([inbox]))
     const view = await render()
 
-    expect(get.mock.calls).toEqual([['/api/v1/nav/list']])
+    expect(get.mock.calls).toEqual([['/api/v1/nav/list'], ['/api/v1/dashboard/overview']])
     expect(view.get('button[aria-label="Open Inbox"]').text()).toBe('Inbox')
     expect(view.find('button[aria-label="Open System"]').exists()).toBe(false)
     view.unmount()
@@ -117,6 +126,101 @@ describe('Dashboard links', () => {
     await flushPromises()
     expect(view.get('[role="alert"]').text()).toBe('Could not load workspace navigation.')
     expect(view.text()).not.toContain('No features available')
+    view.unmount()
+  })
+})
+
+describe('Dashboard card descriptions', () => {
+  const descriptions = [
+    { id: inbox.id, label: 'Inbox (registry)', description: 'Messages and tasks that need your attention.', icon: 'tabler:mail' },
+    { id: system.id, label: 'System', description: 'Administer this workspace.' },
+    { id: research.id, label: 'Research library', description: '' },
+  ]
+
+  it('shows the description of the overview entry with the same id under the card name', async () => {
+    serve({
+      '/api/v1/nav/list': async () => effective([inbox, research]),
+      '/api/v1/dashboard/overview': async () => overview(descriptions),
+    })
+    const view = await render()
+
+    const card = view.get('button[aria-label="Open Inbox"]')
+    expect(card.get('.kx-card-name').text()).toBe('Inbox')
+    expect(card.get('.kx-card-desc').text()).toBe('Messages and tasks that need your attention.')
+    expect(view.find('[role="status"]').exists()).toBe(false)
+    view.unmount()
+  })
+
+  it('renders no description line for an item without a matching or non-empty description', async () => {
+    const tasks = { ...inbox, id: 'kickside.tasks:nav', label: 'Tasks', path: '/tasks', route_name: 'tasks' }
+    serve({
+      '/api/v1/nav/list': async () => effective([research, tasks]),
+      '/api/v1/dashboard/overview': async () => overview(descriptions),
+    })
+    const view = await render()
+
+    expect(view.findAll('button').map(button => button.attributes('aria-label'))).toEqual(['Open Research library', 'Open Tasks'])
+    expect(view.find('.kx-card-desc').exists()).toBe(false)
+    view.unmount()
+  })
+
+  it('keeps hidden navigation items out even when the overview describes them', async () => {
+    serve({
+      '/api/v1/nav/list': async () => effective([inbox, { ...system, hidden: true }]),
+      '/api/v1/dashboard/overview': async () => overview(descriptions),
+    })
+    const view = await render()
+
+    expect(view.findAll('button').map(button => button.attributes('aria-label'))).toEqual(['Open Inbox'])
+    expect(view.text()).not.toContain('Administer this workspace.')
+    view.unmount()
+  })
+
+  it.each([
+    ['rejected', () => Promise.reject(new Error('network failure'))],
+    ['unsuccessful', async () => ({ data: { success: false, error: 'internal provider failure' } })],
+    ['malformed', async () => ({ data: { success: true } })],
+  ])('keeps the cards and reports unavailable descriptions on a %s overview read', async (_, failure) => {
+    serve({ '/api/v1/nav/list': async () => effective([inbox, research]), '/api/v1/dashboard/overview': failure })
+    const view = await render()
+
+    expect(view.findAll('button.kx-card').map(button => button.attributes('aria-label'))).toEqual(['Open Inbox', 'Open Research library'])
+    expect(view.find('.kx-card-desc').exists()).toBe(false)
+    expect(view.find('[role="alert"]').exists()).toBe(false)
+    expect(view.get('[role="status"]').text()).toBe('Feature descriptions are unavailable.')
+    expect(view.text()).not.toContain('internal provider failure')
+    view.unmount()
+  })
+
+  it('reloads only the descriptions on Retry after a failed overview read', async () => {
+    let fail = true
+    serve({
+      '/api/v1/nav/list': async () => effective([inbox]),
+      '/api/v1/dashboard/overview': async () => {
+        if (fail) throw new Error('network failure')
+        return overview(descriptions)
+      },
+    })
+    const view = await render()
+    fail = false
+
+    await view.get('button.kx-retry').trigger('click')
+    await flushPromises()
+    expect(get.mock.calls).toEqual([['/api/v1/nav/list'], ['/api/v1/dashboard/overview'], ['/api/v1/dashboard/overview']])
+    expect(view.find('[role="status"]').exists()).toBe(false)
+    expect(view.get('.kx-card-desc').text()).toBe('Messages and tasks that need your attention.')
+    view.unmount()
+  })
+
+  it('accepts an empty overview encoded as an object', async () => {
+    serve({
+      '/api/v1/nav/list': async () => effective([inbox]),
+      '/api/v1/dashboard/overview': async () => ({ data: { success: true, surfaces: {}, count: 0 } }),
+    })
+    const view = await render()
+
+    expect(view.find('[role="status"]').exists()).toBe(false)
+    expect(view.find('.kx-card-desc').exists()).toBe(false)
     view.unmount()
   })
 })

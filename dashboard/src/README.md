@@ -1,15 +1,22 @@
 # kickside/dashboard
 
 A landing surface for opening features available to the signed-in account. Cards
-use the effective navigation shared with the shell.
+use the effective navigation shared with the shell, with descriptions from the
+installed-surface registry overview.
 
 ## What it does
 
 - The `kickside-dashboard` web component reads `/api/v1/nav/list` using the
   authenticated host's API and uses the returned item paths, order, labels, and
-  icons. A failed read gives the user a Retry action.
-- `GET /api/v1/dashboard/overview` remains available for existing clients that
-  use the installed-surface registry overview.
+  icons. Navigation alone decides which cards exist. A failed read gives the
+  user a Retry action.
+- `GET /api/v1/dashboard/overview` discovers the installed `ui.nav_item` entries
+  and resolves a description for each from the entry's `meta.comment`, the
+  matched view component's comment, or the owning module's `ns.definition`
+  comment. After navigation loads, the web component reads it and shows each
+  description under the card whose navigation item has the same `id`. Items
+  without a matching, non-empty description show no description line. A failed
+  description read keeps the cards and shows a notice with its own Retry.
 - Each card emits a `navigate` event so the host can route to the surface.
 - The page is self-contained: it ships and serves its own built bundle, so the
   module needs no app code to render.

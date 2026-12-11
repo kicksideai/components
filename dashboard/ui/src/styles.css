@@ -64,6 +64,13 @@ wippy-loading, wippy-error { height: 100%; }
   border-radius: 6px; background: var(--p-content-background);
 }
 .kx-retry:focus-visible { outline: 2px solid var(--p-focus-ring-color); outline-offset: 2px; }
+.kx-note {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 16px; padding: 8px 12px 8px 16px; border-radius: 10px;
+  font-size: 13px; color: var(--p-text-color);
+  background: color-mix(in srgb, var(--p-warn-500) 12%, transparent);
+}
+.kx-note p { margin: 0; }
 
 .kx-body { flex: 1; min-height: 0; padding: 22px 28px 28px; }
 .kx-loading {
@@ -86,7 +93,7 @@ wippy-loading, wippy-error { height: 100%; }
 
 .kx-card {
   position: relative; overflow: hidden; text-align: left; font: inherit; cursor: pointer;
-  display: grid; grid-template-columns: 46px 1fr; gap: 14px; align-items: center;
+  display: grid; grid-template-columns: 46px 1fr; column-gap: 14px; align-items: center;
   padding: 16px 18px;
   border: 1px solid var(--p-content-border-color); border-radius: 14px;
   background: var(--p-content-background); color: var(--p-text-color);
@@ -112,6 +119,15 @@ wippy-loading, wippy-error { height: 100%; }
   outline: none;
   box-shadow: var(--p-focus-ring-shadow);
 }
+/* A described card keeps its title row content-sized and lets the icon's
+   two-row span push extra height into the description row, so titles line up
+   across cards whose descriptions wrap differently. */
+.kx-card-described {
+  grid-template-rows: auto 1fr; row-gap: 4px; align-items: start;
+  padding: 18px 18px 20px;
+}
+.kx-card-described .kx-card-icon { grid-row: 1 / span 2; }
+.kx-card-described .kx-card-name { align-self: start; }
 
 .kx-card-icon {
   width: 46px; height: 46px; border-radius: 11px;
@@ -129,6 +145,10 @@ wippy-loading, wippy-error { height: 100%; }
   grid-column: 2; align-self: center;
   font-size: 15.5px; font-weight: 700; color: var(--p-text-color);
   padding-right: 22px; letter-spacing: -.01em;
+}
+.kx-card-desc {
+  grid-column: 2; font-size: 12.5px; line-height: 1.5;
+  color: var(--p-text-muted-color);
 }
 .kx-card-go {
   position: absolute; top: 18px; right: 16px;
