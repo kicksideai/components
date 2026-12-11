@@ -243,6 +243,19 @@ local function define()
             end
         end)
 
+        test.it("defaults the registry administrator grant to the host administrator group", function()
+            local requirement = assert(registry.get("kickside.work:registry_admin_grant"))
+            local default = requirement.data.default
+            test.eq(default.subject_id, "app.security:admin")
+            test.eq(default.subject_type, "group")
+            test.eq(default.access_mask, 3)
+            local binding = assert(registry.find({ [".kind"] = "contract.binding", ["meta.thread_class"] = "work.registry" }))[1]
+            local grants = {}
+            for _, grant in ipairs(binding.meta.provision.grants) do grants[grant.subject_id] = grant.access_mask end
+            test.eq(grants["app.security:work_admin"], 3)
+            test.is_nil(grants["app.security:admin"])
+        end)
+
         test.it("declares the board retention, projection and cleanup", function()
             local binding = assert(registry.find({ [".kind"] = "contract.binding", ["meta.thread_class"] = "work.board" }))[1]
             test.eq(binding.meta.retention.event_days, 17)

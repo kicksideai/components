@@ -168,6 +168,7 @@ entries:
     path: .meta.retention.event_days
 - name: registry_admin_grant
   kind: ns.requirement
+  default: {subject_id: "app.security:admin", subject_type: group, access_mask: 3}
   meta:
     value_type: object
     comment: Structured grant { subject_id, subject_type, access_mask } on the prefix registry for the host's work administrator group; READ and WRITE (3) let its members claim key prefixes.
