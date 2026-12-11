@@ -11,7 +11,6 @@ local consts = require("consts")
 local database = require("database")
 local read_threads = require("read_threads")
 local threads = require("threads")
-local registry = require("registry")
 local failure = require("failure")
 local writer = require("writer")
 local receipts = require("receipts")
@@ -42,26 +41,23 @@ function M.current_schema(db: storage.Database, board_id: string, expected_gener
     return { board = board, declaration = previous }, nil
 end
 
-local function schema_event(request: domain.SchemaRequest, plan: types.SchemaPlan, claim_version: integer?): domain.Event
+local function schema_event(request: domain.SchemaRequest, plan: types.SchemaPlan): domain.Event
     return { type = EV.SCHEMA_APPLIED, subject = "schema", body = { generation = plan.generation,
         pack = request.pack, plugin_configs = request.plugin_configs, declaration = plan.declaration, compiled = plan.compiled,
-        digest = plan.digest, class = plan.class, changes = plan.changes, claim_version = claim_version,
+        digest = plan.digest, class = plan.class, changes = plan.changes,
         migrates = plan.migrates or nil, maps = plan.maps } }
 end
 
--- Create has authorized the caller but has yet to register the board. Use the
--- ordinary schema compiler and check the registry before giving it an identity.
+-- Validate the declaration and prefix before registering the board.
 function M.preflight_create(request: domain.SchemaRequest): error?
-    local plan, plan_err = database.with_db(function(db)
-        return schema_plan.plan(db, {}, request.board_id, request, nil, true)
+    local _, err = database.with_db(function(db): (boolean?, error?)
+        local plan, plan_err = schema_plan.plan(db, {}, request.board_id, request, nil, true)
+        if plan_err or not plan then return nil, plan_err end
+        local size_err = threads.check_event(schema_event(request, plan))
+        if size_err then return nil, size_err end
+        return board_repo.check_prefix(db, plan.compiled.key_prefix, request.board_id)
     end)
-    if plan_err or not plan then return plan_err end
-    local size_err = threads.check_event(schema_event(request, plan, nil))
-    if size_err then return size_err end
-    local client, client_err = read_threads.open()
-    if not client then return client_err end
-    local _, prefix_err = registry.available_version(client, plan.compiled.key_prefix)
-    return prefix_err
+    return err
 end
 
 -- plan_schema(request) classifies a declaration without applying it. Needs ADMIN.
@@ -152,15 +148,7 @@ function M.apply_schema(request: domain.SchemaRequest, frozen: types.SchemaPlan?
         return { generation = plan.generation, class = "unchanged", changes = {}, as_of = head }, nil
     end
     local result: domain.SchemaResult = { generation = plan.generation, class = plan.class, changes = plan.changes }
-    local claim: domain.Write? = nil
-    local claim_version: integer? = nil
-    if plan.claim then
-        local kerr: error?
-        claim, kerr = registry.claim(c, plan.compiled.key_prefix, board_id, writer.actor_id(), writer.stamp_now(), request.trace_context)
-        if kerr or not claim then return nil, kerr end
-        claim_version = (claim.expect_version :: integer) + 1
-    end
-    local event = schema_event(request, plan, claim_version)
+    local event = schema_event(request, plan)
     local actor, at, source = writer.actor_id(), writer.stamp_now(), request.source or "api"
     receipts.decorate(event, actor, at, source, request.origin, request.trace_context)
     if marker and hashed then
@@ -183,11 +171,20 @@ function M.apply_schema(request: domain.SchemaRequest, frozen: types.SchemaPlan?
         receipts.decorate(receipt.events[1], writer.actor_id(), writer.stamp_now(), request.source or "api", request.origin, request.trace_context)
         table.insert(writes, 1, receipt)
     end
-    if claim then table.insert(writes, 1, claim) end
+    local prefix = plan.compiled.key_prefix
+    local reservation: string? = nil
+    if plan.claim then
+        local claim_err: error?
+        reservation, claim_err = database.with_db(function(db) return board_repo.claim_prefix(db, prefix, board_id, head) end)
+        if claim_err then return nil, claim_err end
+    end
     local max_seq, as_of, aerr, token = writer.commit(c, board_id, writes, until_at)
     if aerr then
         if max_seq then return nil, aerr end
-        if plan.claim and threads.mismatch(aerr, "version_mismatch") then return nil, registry.taken(plan.compiled.key_prefix) end
+        if reservation then
+            local _, cancel_err = database.with_tx(function(tx) return board_repo.cancel_prefix(tx, prefix, board_id, reservation :: string) end)
+            if cancel_err then return nil, cancel_err end
+        end
         if threads.mismatch(aerr, "head_mismatch") then
             if marker and (aerr:details() or {}).token then
                 local wait_err = receipts.after_conflict(board_id, until_at, aerr)

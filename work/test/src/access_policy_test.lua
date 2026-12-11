@@ -190,20 +190,16 @@ local function define()
                     holders[event] = (holders[event] or 0) + 1
                 end
             end
-            local count = 0
-            for _, name in ipairs({ "board", "registry" }) do
-                local bindings = assert(registry.find({ [".kind"] = "contract.binding", ["meta.thread_class"] = "work." .. name }))
-                test.eq(#bindings, 1, name)
-                local binding = bindings[1]
-                test.eq(#binding.meta.events.input, 0, name)
-                for _, event in ipairs(binding.meta.events.output) do
-                    count = count + 1
-                    test.is_true(event.system_only == true, event.type)
-                    test.eq(holders[event.type], event.type == "kickside.work.events:command.recorded" and 3 or 1, event.type)
-                    holders[event.type] = nil
-                end
+            local bindings = assert(registry.find({ [".kind"] = "contract.binding", ["meta.thread_class"] = "work.board" }))
+            test.eq(#bindings, 1)
+            local events = bindings[1].meta.events
+            test.eq(#events.input, 0)
+            test.eq(#events.output, 31)
+            for _, event in ipairs(events.output) do
+                test.is_true(event.system_only == true, event.type)
+                test.eq(holders[event.type], event.type == "kickside.work.events:command.recorded" and 3 or 1, event.type)
+                holders[event.type] = nil
             end
-            test.eq(count, 33)
             test.is_nil(next(holders))
         end)
 

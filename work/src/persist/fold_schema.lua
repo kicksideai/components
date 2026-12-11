@@ -29,6 +29,12 @@ function M.apply_schema(tx: sql.Transaction, dialect: string, board: types.Board
     local declaration = body.declaration
     if not compiled or not declaration or not body.generation or not body.digest then return nil, codec.corrupt("schema event is incomplete") end
     local previous = board and board.compiled
+    if not previous or previous.key_prefix ~= compiled.key_prefix then
+        local _, prefix_err = board_repo.confirm_prefix(tx, compiled.key_prefix, board_id, event.seq)
+        if prefix_err then return nil, prefix_err end
+    end
+    local _, release_err = board_repo.release_fenced_prefixes(tx, board_id, event.seq)
+    if release_err then return nil, release_err end
     local needs_recompute, recompute_err = rollup.changed(previous, compiled)
     if recompute_err then return nil, recompute_err end
     local before = board and board.layout or nil
@@ -91,11 +97,6 @@ function M.apply_schema(tx: sql.Transaction, dialect: string, board: types.Board
         end
     end
     board.layout = after
-    local claim_version = math.tointeger(body.claim_version)
-    if claim_version then
-        _, err = board_repo.claim_prefix(tx, compiled.key_prefix, board_id, event.seq, claim_version)
-        if err then return nil, errors.wrap(err, "prefix insert failed") end
-    end
     _, err = schema_repo.insert_generation(tx, board, event, declaration, encoded)
     if err then return nil, errors.wrap(err, "generation insert failed") end
     fold_batch.record(batch, board_id, event, "schema", "schema", nil, nil, { generation = body.generation, class = body.class })

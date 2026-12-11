@@ -3,9 +3,6 @@ local consts = require("consts")
 local types = require("types")
 local writer = require("writer")
 local codec = require("codec")
-local storage = require("storage")
-local registry = require("registry")
-local retention = require("retention")
 local threads = require("threads")
 local M = {}
 
@@ -21,24 +18,6 @@ function M.rebuild_range(board_id: string, range: types.RecomputeRange, trace: t
         body = { recompute = range, source = "recompute" } }
     local _, err = writer.system(board_id, nil, { { group = "recompute", events = { event }, ops = {} } }, {}, deadline)
     return err
-end
-
--- release appends the registry release of the claim the row records and removes the
--- row. A claim already released needs only the row removal. A version conflict leaves
--- the row for the next run.
-function M.release_prefix(db: storage.Executor, c: types.ThreadClient, prefix: string, claim_version: integer, board_id: string, at: string): (boolean, error?)
-    local write, werr = registry.release(c, prefix, claim_version, board_id, at)
-    if werr then return false, werr end
-    if write then
-        local _, aerr = threads.append(c, board_id, { write })
-        if aerr then
-            if threads.mismatch(aerr, "version_mismatch") then return false, nil end
-            return false, errors.wrap(aerr, "prefix release failed")
-        end
-    end
-    local derr = retention.remove_prefix(db, prefix, board_id)
-    if derr then return false, errors.wrap(derr, "prefix row delete failed") end
-    return true, nil
 end
 
 function M.purge_items(client: types.ThreadClient, board_id: string, expired: { types.Row }, at: string): (integer?, error?)

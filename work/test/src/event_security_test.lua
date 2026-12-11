@@ -55,22 +55,6 @@ local function define()
             test.eq((assert(steps.get(h, item)).item).state, "open")
         end)
 
-        test.it("refuses a direct prefix claim from a work administrator", function()
-            local admin = scoped.admin()
-            local h = scoped.board(admin)
-            local prefix = fixture.fresh_prefix()
-            local id = assert(component.singleton_component_id("system", "work_registry"))
-            local out, err = admin.call("append", { thread_id = id, events = {
-                { type = "kickside.work.events:prefix.claimed", subject = "prefix:" .. prefix,
-                  body = { prefix = prefix, board = h.id, actor = admin.id, at = "2026-11-04T00:00:00.000Z" } },
-            } }, h.id)
-            test.is_nil(out)
-            test.not_nil(err)
-            test.eq((err :: error):kind(), errors.PERMISSION_DENIED, steps.detail(err))
-            local declaration = fixture.declaration(prefix)
-            test.is_true(assert(h.call("apply_schema", { declaration = declaration })).generation == 2)
-        end)
-
         test.it("enforces DELETE through the component service and permits a DELETE member", function()
             local admin, member = scoped.admin(), scoped.member()
             local h = scoped.board(admin)

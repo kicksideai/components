@@ -13,7 +13,7 @@ entries:
   kind: function.lua
   meta:
     private: true
-    comment: Removes a board's rows from the fixed work tables; its key prefixes are released by the retention owner.
+    comment: Removes a board's stored data and releases its key prefixes.
   source: file://delete_func.lua
   method: handle
   modules:
@@ -28,33 +28,6 @@ entries:
     policies:
     - kickside.work.security:database_config
     - kickside.work.security:board_delete_report
-- name: registry
-  kind: contract.binding
-  meta:
-    class:
-    - work_registry
-    title: Work registry
-    comment: Installation-wide claims on board key prefixes; its thread is the event log of the claims.
-    thread_class: work.registry
-    provision:
-      scope: system
-      grants:
-      - subject_id: system:kickside.work.retention
-        subject_type: user
-        access_mask: 1
-    retention:
-      event_days: 3650
-    events:
-      output:
-      - type: kickside.work.events:prefix.claimed
-        system_only: true
-      - type: kickside.work.events:prefix.released
-        system_only: true
-      input: []
-  contracts:
-  - contract: kickside.contract:component
-    methods:
-      get_status: kickside.core.threads:thread_status
 - name: board
   kind: contract.binding
   meta:

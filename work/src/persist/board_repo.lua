@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local sql = require("sql")
 local json = require("json")
+local uuid = require("uuid")
 local codec = require("codec")
 local storage = require("storage")
 local types = require("types")
@@ -87,7 +88,7 @@ end
 
 -- prefixes lists the prefixes a board holds.
 function M.prefixes(db: storage.Executor, board_id: string): ({ string }?, error?)
-    local rows, err = db:query("SELECT prefix FROM kickside_work_prefix WHERE board_id = $1 ORDER BY prefix", { board_id })
+    local rows, err = db:query("SELECT prefix FROM kickside_work_prefix WHERE board_id = $1 AND claimed_seq IS NOT NULL ORDER BY prefix", { board_id })
     if err then return nil, errors.wrap(err, "prefix read failed") end
     local out: { string } = {}
     for _, r in ipairs(rows or {}) do
@@ -126,10 +127,54 @@ function M.set_layout(tx: storage.Executor, board_id: string, layout: types.Layo
     return tx:execute("UPDATE kickside_work_board SET layout = $1 WHERE board_id = $2", { json.encode(layout), board_id })
 end
 
-function M.claim_prefix(tx: storage.Executor, prefix: string, board_id: string, seq: integer, version: integer): (unknown?, error?)
-    return tx:execute([[INSERT INTO kickside_work_prefix (prefix, board_id, claimed_seq, claim_version) VALUES ($1, $2, $3, $4)
-        ON CONFLICT (prefix) DO UPDATE SET board_id = excluded.board_id, claimed_seq = excluded.claimed_seq, claim_version = excluded.claim_version]],
-        { prefix, board_id, seq, version })
+local function prefix_taken(prefix: string): error
+    return errors.new({ kind = errors.INVALID, message = "key prefix " .. prefix .. " is taken", details = { code = "key_prefix_taken" } })
+end
+
+function M.check_prefix(db: storage.Executor, prefix: string, board_id: string): (boolean?, error?)
+    local rows, err = db:query("SELECT 1 FROM kickside_work_prefix WHERE prefix = $1 AND board_id <> $2", { prefix, board_id })
+    if err then return nil, err end
+    if rows and rows[1] then return nil, prefix_taken(prefix) end
+    return true, nil
+end
+
+-- Concurrent attempts from the same board share a reservation until its schema folds.
+function M.claim_prefix(db: storage.Executor, prefix: string, board_id: string, head: integer): (string?, error?)
+    local rows, err = db:query([[INSERT INTO kickside_work_prefix (prefix, board_id, pending_head, pending_id, pending_count)
+        VALUES ($1, $2, $3, $4, 1) ON CONFLICT (prefix) DO UPDATE SET
+        pending_count = kickside_work_prefix.pending_count + CASE WHEN kickside_work_prefix.pending_id IS NULL THEN 0 ELSE 1 END,
+        pending_head = CASE WHEN kickside_work_prefix.pending_head < excluded.pending_head THEN excluded.pending_head
+            ELSE kickside_work_prefix.pending_head END
+        WHERE kickside_work_prefix.board_id = excluded.board_id RETURNING pending_id]],
+        { prefix, board_id, head, uuid.v4() })
+    if err then return nil, err end
+    if not rows or not rows[1] then return nil, prefix_taken(prefix) end
+    return codec.text(rows[1].pending_id), nil
+end
+
+function M.cancel_prefix(tx: storage.Executor, prefix: string, board_id: string, reservation: string): (boolean?, error?)
+    local _, err = tx:execute([[UPDATE kickside_work_prefix SET pending_count = pending_count - 1
+        WHERE prefix = $1 AND board_id = $2 AND pending_id = $3]], { prefix, board_id, reservation })
+    if err then return nil, err end
+    _, err = tx:execute([[DELETE FROM kickside_work_prefix WHERE prefix = $1 AND board_id = $2
+        AND pending_id = $3 AND pending_count = 0]], { prefix, board_id, reservation })
+    if err then return nil, err end
+    return true, nil
+end
+
+function M.confirm_prefix(tx: storage.Executor, prefix: string, board_id: string, seq: integer): (boolean?, error?)
+    local result, err = tx:execute([[UPDATE kickside_work_prefix SET claimed_seq = COALESCE(claimed_seq, $1),
+        pending_head = NULL, pending_id = NULL, pending_count = 0 WHERE prefix = $2 AND board_id = $3]], { seq, prefix, board_id })
+    if err then return nil, err end
+    if not result or result.rows_affected == 0 then return nil, codec.corrupt("schema prefix claim is missing for its board") end
+    return true, nil
+end
+
+-- A committed schema fences older schema attempts. Its own claim is confirmed first.
+function M.release_fenced_prefixes(tx: storage.Executor, board_id: string, seq: integer): (boolean?, error?)
+    local _, err = tx:execute("DELETE FROM kickside_work_prefix WHERE board_id = $1 AND pending_head < $2", { board_id, seq })
+    if err then return nil, err end
+    return true, nil
 end
 
 return M

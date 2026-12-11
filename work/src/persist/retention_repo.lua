@@ -29,6 +29,7 @@ local TABLES: { local_types.OwnedTable } = {
     { name = "kickside_work_field_usage", keys = "field_id" },
     { name = "kickside_work_item", keys = "item_id" },
     { name = "kickside_work_generation", keys = "generation" },
+    { name = "kickside_work_prefix", keys = "prefix" },
 }
 
 -- page deletes at most limit rows identified by their complete primary key.
@@ -80,47 +81,14 @@ function M.delete_board(tx: sql.Transaction, dialect: string, board_id: string, 
     return { success = true, needs_continue = false, deleted = bound - left + (board and 1 or 0) }, nil
 end
 
-function M.orphans(db: sql.DB, limit: integer): ({ { prefix: string, board_id: string, claim_version: integer, present: boolean } }?, error?)
-    local rows, err = db:query([[SELECT p.*, CASE WHEN EXISTS (SELECT 1 FROM kickside_work_board b WHERE b.board_id=p.board_id) THEN 1 ELSE 0 END AS present
-        FROM (SELECT prefix,board_id,claim_version FROM kickside_work_prefix
-            WHERE COALESCE((SELECT orphan_after FROM kickside_work_retention WHERE owner_id = 'work'), '') <> '~'
-            AND prefix > COALESCE((SELECT orphan_after FROM kickside_work_retention WHERE owner_id = 'work'), '')
-            ORDER BY prefix LIMIT $1) p]], { limit })
-    if err then return nil, err end
-    local out: { { prefix: string, board_id: string, claim_version: integer, present: boolean } } = {}
-    for _, row in ipairs(rows or {}) do
-        local prefix, perr = codec.need(row, "prefix")
-        if perr or not prefix then return nil, perr end
-        local board_id, berr = codec.need(row, "board_id")
-        if berr or not board_id then return nil, berr end
-        local version, verr = codec.need_int(row, "claim_version")
-        if verr or not version then return nil, verr end
-        out[#out + 1] = { prefix = prefix, board_id = board_id, claim_version = version, present = codec.int(row.present)==1 }
-    end
-    return out, nil
-end
-
-function M.advance_orphans(db: sql.DB, after: string): (boolean?, error?)
-    local _, err = db:execute([[INSERT INTO kickside_work_retention (owner_id, orphan_after, board_after, inclusive, board_scan)
-        VALUES ('work', $1, '', 0, 'all')
-        ON CONFLICT (owner_id) DO UPDATE SET orphan_after = excluded.orphan_after
-        WHERE kickside_work_retention.orphan_after <> excluded.orphan_after]], { after })
-    if err then return nil, err end
-    return true, nil
-end
-
-function M.remove_prefix(db: local_types.Executor, prefix: string, board_id: string): error?
-    local drop_err = generated.drop(db, generated.names(board_id))
-    if drop_err then return drop_err end
-    local _, err = db:execute("DELETE FROM kickside_work_prefix WHERE prefix = $1 AND board_id = $2", { prefix, board_id })
-    return err
-end
 function M.position(db: local_types.Executor): (local_types.Position?, error?)
     local rows, err = db:query([[SELECT board_after, inclusive, board_scan, board_through, discovery_turn, pending_page_budget
         FROM kickside_work_retention WHERE owner_id = 'work']], {})
     if err then return nil, err end
-    if not rows or not rows[1] then return nil, errors.new({ kind = errors.INTERNAL, message = "retention position is missing", details = { code = "row_corrupt" } }) end
-    local row = rows[1]
+    local row = rows and rows[1]
+    if not row then
+        return { board_after = "", inclusive = 0, board_scan = "all", discovery_turn = 0, pending_page_budget = 0 }, nil
+    end
     return {
         board_after = row.board_after :: string, inclusive = row.inclusive :: integer,
         board_scan = row.board_scan :: string, board_through = codec.text(row.board_through),
@@ -131,7 +99,7 @@ end
 -- The owner commits each cursor with the board visits it represents. A fold
 -- that committed after the visit's read leaves the board immediately due.
 function M.advance(tx: sql.Transaction, position: local_types.Position, checkpoints: { local_types.Checkpoint }?, at_end: boolean?,
-    orphan_more: boolean?, now: integer): (integer?, error?)
+    now: integer): (integer?, error?)
     local ordered = checkpoints or {}
     -- Concurrent advances acquire board row locks in the same order.
     table.sort(ordered, function(a, b) return a.board_id < b.board_id end)
@@ -147,15 +115,15 @@ function M.advance(tx: sql.Transaction, position: local_types.Position, checkpoi
     if read_err then return nil, read_err end
     if at_end and (not next_due or next_due > now) then
         position.board_scan, position.pending_page_budget = "all", 0
-        if not orphan_more then
-            local _, orphan_err = tx:execute("UPDATE kickside_work_retention SET orphan_after = '' WHERE owner_id = 'work' AND orphan_after <> ''", {})
-            if orphan_err then return nil, orphan_err end
-        end
     end
-    local _, err = tx:execute([[UPDATE kickside_work_retention SET board_after = $1, inclusive = $2, board_scan = $3,
-        board_through = $4, discovery_turn = $5, pending_page_budget = $6
-        WHERE owner_id = 'work' AND (board_after <> $1 OR inclusive <> $2 OR board_scan <> $3
-            OR COALESCE(board_through, '') <> COALESCE(CAST($4 AS text), '') OR discovery_turn <> $5 OR pending_page_budget <> $6)]],
+    local _, err = tx:execute([[INSERT INTO kickside_work_retention
+        (owner_id, board_after, inclusive, board_scan, board_through, discovery_turn, pending_page_budget)
+        VALUES ('work', $1, $2, $3, $4, $5, $6) ON CONFLICT (owner_id) DO UPDATE SET
+        board_after = excluded.board_after, inclusive = excluded.inclusive, board_scan = excluded.board_scan,
+        board_through = excluded.board_through, discovery_turn = excluded.discovery_turn, pending_page_budget = excluded.pending_page_budget
+        WHERE kickside_work_retention.board_after <> $1 OR kickside_work_retention.inclusive <> $2 OR kickside_work_retention.board_scan <> $3
+            OR COALESCE(kickside_work_retention.board_through, '') <> COALESCE(excluded.board_through, '')
+            OR kickside_work_retention.discovery_turn <> $5 OR kickside_work_retention.pending_page_budget <> $6]],
         { position.board_after, position.inclusive, position.board_scan, position.board_through or sql.NULL,
             position.discovery_turn, position.pending_page_budget })
     return next_due, err

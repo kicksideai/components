@@ -9,9 +9,6 @@ M.PLUGIN_PROJECTION_KEY_PREFIX = "kickside.work.plugin:"
 M.BOARD_IMPL = "kickside.work.binding:board"
 M.BOARD_CONTRACT = "kickside.work:board"
 M.THREAD_CLASS = "work.board"
-M.REGISTRY_IMPL = "kickside.work.binding:registry"
-M.REGISTRY_CLASS = "work_registry"
-M.REGISTRY_THREAD_CLASS = "work.registry"
 M.WAIT_TIMER = "$wait"
 M.RETRY_TIMER_PREFIX = "$retry:"
 M.STAGE_OUTPUTS_LIMIT = "stage_outputs_limit"
@@ -63,8 +60,6 @@ M.EVENTS = {
     COMMENT_EDITED = NS .. "comment.edited",
     COMMENT_DELETED = NS .. "comment.deleted",
     ITEM_CHECKED = NS .. "item.checked",
-    PREFIX_CLAIMED = NS .. "prefix.claimed",
-    PREFIX_RELEASED = NS .. "prefix.released",
 }
 
 M.CATEGORIES = { triage = true, backlog = true, unstarted = true, started = true, completed = true, canceled = true }

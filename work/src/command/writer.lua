@@ -216,12 +216,10 @@ local function run_atomic(ctx: types.ApplyContext, plan: (types.PlanContext) -> 
     local fenced = false
     for _, write in ipairs(writes) do
         local w = write :: domain.Write
-        if not w.thread_id or w.thread_id == ctx.board_id then
-            -- A provider's admission describes this prepared board snapshot.
-            local head = selected.fence_head and selected.as_of or w.expect_head
-            w.expect_head = expected_head or (head and math.max(head, last_seq))
-            fenced = fenced or w.expect_head ~= nil
-        end
+        -- A provider's admission describes this prepared board snapshot.
+        local head = selected.fence_head and selected.as_of or w.expect_head
+        w.expect_head = expected_head or (head and math.max(head, last_seq))
+        fenced = fenced or w.expect_head ~= nil
         stamp(w, ctx, selected.audit)
     end
     local aerr: error

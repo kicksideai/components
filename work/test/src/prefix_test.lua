@@ -1,13 +1,12 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
--- Key prefixes: claims are decided on the installation registry before a schema event
--- is appended, renames touch two rows whatever the item count, keys derive from prefix
--- and number, and a purged board frees its prefixes.
+-- Key prefixes stay with their board through renames and become reusable after purge.
 local test = require("test")
 local time = require("time")
 local channel = require("channel")
 local fixture = require("fixture")
 local steps = require("steps")
 local funcs = require("funcs")
+local probe = require("probe")
 
 type Map = { [string]: unknown }
 
@@ -95,27 +94,10 @@ local function define()
             end
             local deletion = steps.call(holder, "delete", {})
             steps.deleted(holder.id, nil, deletion.job_id :: string)
-            -- Retention releases orphaned prefixes in prefix order over bounded pages, so each
-            -- claim of the deleted board frees on the run whose page reaches it.
-            local claims: { { board: fixture.Handle, prefix: string, applied: Map? } } =
+            local claims: { { board: fixture.Handle, prefix: string } } =
                 { { board = first, prefix = holder.prefix }, { board = second, prefix = renamed } }
-            steps.retention_sweep(function(): boolean
-                local free = true
-                for _, claim in ipairs(claims) do
-                    if not claim.applied then
-                        local applied, err = claim.board.call("apply_schema", { declaration = fixture.declaration(claim.prefix) })
-                        if err then
-                            test.eq((err :: error):details().code, "key_prefix_taken", steps.detail(err))
-                            free = false
-                        else
-                            claim.applied = applied
-                        end
-                    end
-                end
-                return free
-            end)
             for _, claim in ipairs(claims) do
-                test.eq((claim.applied :: Map).generation, 2)
+                test.eq(steps.call(claim.board, "apply_schema", { declaration = fixture.declaration(claim.prefix) }).generation, 2)
             end
             test.eq(steps.call(first, "get_schema", {}).key_prefix, holder.prefix)
             refused(holder.prefix)
@@ -133,13 +115,49 @@ local function define()
             refused(fresh)
         end)
 
-        test.it("denies a claim from a member outside the work administrator group", function()
+        test.it("lets another board claim a prefix after a schema append is refused", function()
+            local holder = fixture.board()
+            local prefix = fixture.fresh_prefix()
+            local declaration = fixture.declaration(prefix)
+            local oversized = fixture.declaration(prefix)
+            oversized.processes[1].name = string.rep("X", 128 * 1024 + 1)
+            local _, err = holder.call("apply_schema", { declaration = oversized })
+            test.not_nil(err)
+            test.eq(assert(err):details().code, "event_too_large")
+            test.eq(steps.call(holder, "get_schema", {}).key_prefix, holder.prefix)
+            local next_board = fixture.board({ bare = true })
+            test.eq(steps.call(next_board, "apply_schema", { declaration = declaration }).generation, 2)
+        end)
+
+        test.it("releases the attempted prefix when a competing schema wins", function()
+            local first = fixture.board()
+            local prefix = fixture.fresh_prefix()
+            probe.arm(first.id, { method = "apply_schema", request = {
+                declaration = { fields = { { code = "competing", form = "text" } } },
+            } })
+            local _, err = first.call("apply_schema", {
+                expected_generation = 1, declaration = { key_prefix = prefix },
+            })
+            test.eq(assert(err):kind(), errors.CONFLICT)
+            test.eq(steps.call(first, "get_schema", {}).key_prefix, first.prefix)
+            local second = fixture.board({ declaration = fixture.declaration(prefix) })
+            test.eq(steps.call(second, "get_schema", {}).key_prefix, prefix)
+        end)
+
+        test.it("lets a member with board ADMIN change its prefix and denies a WRITE member", function()
             local h = fixture.board({ bare = true })
             local member, member_id = fixture.user(h, "member")
-            assert(h.call("grant", { subject_id = member_id, mask = 15 }))
-            local _, err = member("apply_schema", { declaration = fixture.declaration(fixture.fresh_prefix()) })
+            local prefix = fixture.fresh_prefix()
+            local request = { declaration = fixture.declaration(prefix) }
+            assert(h.call("grant", { subject_id = member_id, mask = 3 }))
+            local _, err = member("apply_schema", request)
             test.not_nil(err)
             test.eq((err :: error):kind(), errors.PERMISSION_DENIED)
+            assert(h.call("grant", { subject_id = member_id, mask = 15 }))
+            local changed, change_err = member("apply_schema", request)
+            test.is_nil(change_err, steps.detail(change_err))
+            test.eq((changed :: Map).generation, 2)
+            refused(prefix)
         end)
     end)
 

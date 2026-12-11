@@ -121,6 +121,7 @@ local function define()
             local tx = assert(db:begin())
             local removed = assert(lifecycle.delete_board(tx, db:type(), h.id, 100))
             test.is_true(removed.success)
+            assert(board_repo.claim_prefix(tx, h.prefix, h.id, 0))
             for _, event in ipairs(events) do
                 assert(board_fold.fold(tx, db:type(), 100, h.id, { event }, event.seq, 5000))
             end

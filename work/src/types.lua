@@ -306,7 +306,7 @@ type EventBody = { board_id: string?, flow_ref: FlowRef?, pack: JsonObject?,
     transition: string?, from: string?, to: string?, visit: integer?, auto: boolean?, from_generation: integer?, to_generation: integer?,
     state_map: { [string]: string }?, maps: StateMaps?, migrates: boolean?,
     recompute: RecomputeRange?, after: string?, before: string?, range: RankRange?, count: integer?,
-    target: Target?, comment: string?, body: string?, mentions: { PrincipalDecl }?, prefix: string?, board: string?, claim_version: integer?,
+    target: Target?, comment: string?, body: string?, mentions: { PrincipalDecl }?,
 }
 type PatchEventBody = EventBody & { patch: { PatchStep }, schema_generation: integer }
 type External = { external_source: string, external_id: string }
@@ -551,7 +551,7 @@ type OpPlan = {
     route: { id: string, model: Model, region: string? }?,
 }
 type Write = {
-    group: string, thread_id: string?, events: { Event }, ops: { integer }, expect_subject: string?, expect_version: integer?, expect_head: integer?,
+    group: string, events: { Event }, ops: { integer }, expect_subject: string?, expect_version: integer?, expect_head: integer?,
     expect_schema_version: integer?, guards: { [string]: integer }?,
 }
 

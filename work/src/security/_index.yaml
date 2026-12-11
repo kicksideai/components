@@ -48,7 +48,6 @@ entries:
     - kickside.work.api:save_view
     - kickside.work.api:update
     - kickside.work.binding:board
-    - kickside.work.binding:registry
     - kickside.work.binding:view
     - kickside.work.binding:wait
     - kickside.work.read:resolve_memberships
@@ -587,7 +586,6 @@ entries:
     - kickside.work.api:pack_apply.endpoint
     - kickside.work.api:pack_fleet.endpoint
     - kickside.work.api:list_stage_runs.endpoint
-    - kickside.work.binding:registry
     - kickside.work.binding:board
     - kickside.work.binding:view
     - kickside.work.binding:items
@@ -624,8 +622,6 @@ entries:
     - kickside.work.events:item.moved_in
     - kickside.work.events:plugin.configured
     - kickside.work.events:plugin.rebuild
-    - kickside.work.events:prefix.claimed
-    - kickside.work.events:prefix.released
     - kickside.work.events:command.recorded
     - kickside.work.events:plugin_rebuild_port
     - kickside.work.events:command_recorded_port
@@ -703,7 +699,6 @@ entries:
     resources:
     - kickside.work.events:command.recorded
     - kickside.work.events:schema.applied
-    - kickside.work.events:prefix.claimed
     actions: threads.output.publish
     effect: allow
 - name: schema_drop_output_publish
@@ -810,7 +805,6 @@ entries:
     - kickside.work.jobs:owner
   policy:
     resources:
-    - kickside.work.events:prefix.released
     - kickside.work.events:item.purged
     actions: threads.output.publish
     effect: allow

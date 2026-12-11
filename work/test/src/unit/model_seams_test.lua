@@ -3,9 +3,10 @@ local test = require("test")
 local fixture = require("fixture")
 local steps = require("steps")
 local registry = require("registry")
-local uuid = require("uuid")
 local database = require("database")
 local board_fold = require("board_fold")
+local board_repo = require("board_repo")
+local retention = require("retention")
 local item_repo = require("item_repo")
 local domain = require("domain")
 local storage = require("storage")
@@ -22,14 +23,15 @@ local function define()
             local item = steps.create(h, "task", { estimate = 1 })
             local events = steps.events(h) :: { storage.RawEvent }
             local events_head = events[#events].seq :: integer
-            local replay_id = uuid.v4()
             local function replay(): ({ domain.Finding }?, error?)
                 return database.with_db(function(db, dialect): ({ domain.Finding }?, error?)
                     local tx, begin_err = db:begin()
                     if begin_err or not tx then return nil, begin_err end
-                    local _, err = board_fold.fold(tx, dialect, 100, replay_id, events, events_head, 5000)
+                    assert(assert(retention.delete_board(tx, dialect, h.id, 5000)).success)
+                    assert(board_repo.claim_prefix(tx, h.prefix, h.id, 0))
+                    local _, err = board_fold.fold(tx, dialect, 100, h.id, events, events_head, 5000)
                     local projected: domain.Item?, read_err: error?
-                    if not err then projected, read_err = item_repo.get(tx, replay_id, item) end
+                    if not err then projected, read_err = item_repo.get(tx, h.id, item) end
                     local _, rollback_err = tx:rollback()
                     return projected and projected.findings, err or read_err or rollback_err
                 end)

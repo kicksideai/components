@@ -1,6 +1,5 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local time = require("time")
-local board_repo = require("board_repo")
 local item_repo = require("item_repo")
 local schema_repo = require("schema_repo")
 local item_index = require("item_index")
@@ -236,15 +235,7 @@ function M.plan(db: storage.Database, snapshot: types.SchemaSnapshot, board_id: 
     elseif next(request.resolutions or {}) then
         return nil, failure.invalid("the initial schema has no field removals", { code = "invalid_field_resolution" })
     end
-    local claim: boolean = false
-    if not board or board.key_prefix ~= compiled.key_prefix then
-        local held, herr = board_repo.prefixes(db, board_id)
-        if herr or not held then return nil, herr end
-        claim = true
-        for _, prefix in ipairs(held) do
-            if prefix == compiled.key_prefix then claim = false end
-        end
-    end
+    local claim = not board or board.key_prefix ~= compiled.key_prefix
     local maps: domain.StateMaps = table.create(0, 1)
     for _, p in ipairs(request.declaration.processes or {}) do maps[p.id] = p.map or table.create(0, 1) end
     local delta, delta_err = changes.changes(board and board.compiled or nil, compiled, usage, maps)
