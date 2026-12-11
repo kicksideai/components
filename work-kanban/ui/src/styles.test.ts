@@ -20,4 +20,16 @@ describe('Module styles', () => {
     expect(owners.map(rule => rule.selector)).toEqual(owners.map(() => ':host'))
     for (const token of spacing) expect(owners.some(rule => rule.body.includes(token + ':'))).toBe(true)
   })
+
+  it('sets the small-button padding tokens wherever it overrides a PrimeVue button padding', () => {
+    const overrides = declarations(sheets.join('\n'))
+      .filter(rule => /\.p-button/.test(rule.selector) && /(^|[;\s])padding(-block|-inline)?\s*:/.test(rule.body))
+    expect(overrides.length).toBeGreaterThan(0)
+    for (const rule of overrides) {
+      const block = /(^|[;\s])padding(-block)?\s*:/.test(rule.body)
+      const inline = /(^|[;\s])padding(-inline)?\s*:/.test(rule.body)
+      if (block) expect(rule.body, rule.selector).toContain('--p-button-sm-padding-y:')
+      if (inline) expect(rule.body, rule.selector).toContain('--p-button-sm-padding-x:')
+    }
+  })
 })

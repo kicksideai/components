@@ -126,7 +126,8 @@
 }
 .kanban-issue-body { min-inline-size: 0; overflow: visible; padding-block: 0 var(--kanban-gutter); }
 .kanban-issue-breadcrumb { display: flex; align-items: center; gap: var(--kanban-quarter); min-block-size: 24px; margin-block-end: var(--kanban-quarter); min-inline-size: 0; font-size: 13px; color: var(--p-text-muted-color); }
-.kanban-issue-breadcrumb .p-button { padding-block: 0; }
+/* The host theme pads small buttons from these tokens, so each padding override sets them too. */
+.kanban-issue-breadcrumb .p-button { padding-block: 0; --p-button-sm-padding-y: 0; }
 .kanban-issue-pending { color: var(--kx-text-faint); }
 .kanban-issue-breadcrumb svg { flex: none; align-self: center; color: var(--p-text-muted-color); }
 .kanban-issue-link { color: var(--p-text-muted-color); text-decoration: none; overflow-wrap: anywhere; }
@@ -187,7 +188,14 @@
 .kanban-issue-edit h3 { margin: 0; font-size: 14px; }
 .kanban-issue-form-actions { display: flex; justify-content: end; gap: var(--kanban-quarter); }
 .kanban-status-anchor { position: relative; width: max-content; max-inline-size: 100%; }
-.kanban-status-trigger.p-button { gap: 6px; min-block-size: 28px; padding: 2px 8px; font-size: 13px; }
+.kanban-status-trigger.p-button {
+  gap: 6px;
+  min-block-size: 28px;
+  padding: 2px 8px;
+  --p-button-sm-padding-y: 2px;
+  --p-button-sm-padding-x: 8px;
+  font-size: 13px;
+}
 .kanban-status-trigger svg { inline-size: 14px; block-size: 14px; color: var(--p-text-muted-color); }
 .kanban-status-anchor .kanban-status-popover {
   inset: auto !important;
@@ -247,7 +255,13 @@ button.kanban-rich-empty:hover { color: var(--p-text-color); }
 }
 .kanban-editor-modes, .kanban-editor-tools { display: flex; align-items: center; gap: 2px; }
 .kanban-editor-modes .p-button[aria-pressed='true'] { color: var(--p-text-color); background: var(--kx-overlay-hover); }
-.kanban-editor .kanban-editor-tool.p-button { inline-size: 28px; block-size: 28px; padding: 0; }
+.kanban-editor .kanban-editor-tool.p-button {
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  --p-button-sm-padding-y: 0;
+  --p-button-sm-padding-x: 0;
+}
 .kanban-editor-tool svg { inline-size: 15px; block-size: 15px; }
 .kanban-editor .kanban-editor-input.p-textarea {
   border: 0;
@@ -284,7 +298,7 @@ button.kanban-rich-empty:hover { color: var(--p-text-color); }
 .issue-comment-actions { display: flex; gap: 2px; margin-inline-start: auto; opacity: 0; transition: opacity var(--kanban-motion); }
 .issue-comment-card:is(:hover, :focus-within) .issue-comment-actions { opacity: 1; }
 @media (any-pointer: coarse) { .issue-comment-actions { opacity: 1; } }
-.issue-comment-actions .p-button { padding-block: 0; }
+.issue-comment-actions .p-button { padding-block: 0; --p-button-sm-padding-y: 0; }
 .issue-comment-confirm { display: flex; align-items: center; flex-wrap: wrap; gap: var(--kanban-quarter); }
 .issue-comment-confirm > span { flex: 1; }
 .issue-event-entry { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--kanban-half); align-items: baseline;
