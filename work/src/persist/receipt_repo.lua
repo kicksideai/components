@@ -43,7 +43,7 @@ function M.checkpoint_before_schema(tx: storage.Executor, board_id: string, seq:
             { board_id, seq, codec.encode(versions) })
         return err
     end
-    local _, err = tx:execute("UPDATE kickside_work_board_meta SET applied_seq = $2 WHERE board_id = $1 AND applied_seq < $2", { board_id, seq })
+    local _, err = tx:execute("UPDATE kickside_work_board_meta SET applied_seq = $1 WHERE board_id = $2 AND applied_seq < $1", { seq, board_id })
     return err
 end
 
