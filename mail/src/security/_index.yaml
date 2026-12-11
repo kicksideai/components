@@ -435,18 +435,12 @@ entries:
       title: Share mail library
       surface: kickside.mail
       intent: module_management
-      includes: [kickside.mail.security:library_sharing_runtime, kickside.mail.security:library_threads_caller,
-        kickside.users.security:directory_access]
+      includes: [kickside.mail.security:library_sharing_runtime]
     groups: []
     policy:
-      resources:
-        - kickside.mail:library_sharing
-        - kickside.mail:client
-        - kickside.mail.api:capabilities.endpoint
-        - kickside.ui.api:list_settings_tabs.endpoint
-        - kickside.mail.api:library_access_list.endpoint
-        - kickside.mail.api:library_share.endpoint
-        - kickside.mail.api:library_revoke.endpoint
+      resources: [kickside.mail:library_sharing, kickside.mail:client, kickside.mail.api:capabilities.endpoint,
+        kickside.mail.api:library_access_list.endpoint, kickside.mail.api:library_share.endpoint,
+        kickside.mail.api:library_revoke.endpoint]
       actions: [access]
       effect: allow
   - name: library_sharing_runtime
@@ -454,10 +448,8 @@ entries:
     meta: {private: true}
     groups: []
     policy:
-      resources: [kickside.mail:library_sharing, kickside.mail:library_sharing_binding, list_access, share, revoke,
-        kickside.contract:security_scopes, kickside.security.api:security_scopes_binding,
-        kickside.security.binding:read_assignable_scopes, list]
-      actions: [registry.get, contract.get, contract.open, contract.call, funcs.call]
+      resources: [kickside.mail:library_sharing, kickside.mail:library_sharing_binding, list_access, share, revoke]
+      actions: [contract.get, contract.open, contract.call, funcs.call]
       effect: allow
   - name: library_sharing_call
     kind: security.policy

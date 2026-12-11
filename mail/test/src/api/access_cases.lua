@@ -1,13 +1,14 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local funcs = require("funcs")
 local contract = require("contract")
-local http = require("http_client")
 local registry = require("registry")
 local api_fixtures = require("api_fixtures")
 local library_fixtures = require("library_fixtures")
 local uploads = require("uploads")
 
 local SHARING = "/library-sharing"
+local MEMBERS = "kickside.security.groups:members"
+local SHARING_ADMIN = "app.mail_api:library_sharing_admin"
 local MANAGER = {subject_id = "app.mail_api:library_manager", subject_type = "group"}
 
 local function share(subject, mask)
@@ -232,8 +233,8 @@ local function register(support)
         end
     end)
 
-    test.it("discovers the Mail tab and uses the directory as a sharing member", function()
-        local admin = session("library_sharing_member", nil, true)
+    test.it("discovers the Mail tab and manages shares as a sharing member", function()
+        local admin = session(SHARING_ADMIN, nil, true)
         local status, result, raw = request(admin, "GET", "/settings/tabs", nil, nil, "/api")
         test.eq(200, status, raw)
         local mail_tab
@@ -241,6 +242,7 @@ local function register(support)
             if tab.key == "mail" then mail_tab = tab end
         end
         test.eq("kickside-mail-admin", assert(mail_tab, "Mail tab is missing").component_tag)
+
         local caps = data(admin, "GET", "/capabilities")
         test.is_true(caps.share_library)
         test.is_false(caps.edit_library)
@@ -249,10 +251,60 @@ local function register(support)
         test.eq(200, status, raw)
         local principal = assert(result.principals[1])
         status, result, raw = request(admin, "POST", "/principals/resolve",
-            {refs = {{type = principal.type, id = principal.id}, {type = "group", id = "kickside.security.groups:members"}}}, nil, "/api")
+            {refs = {{type = principal.type, id = principal.id}, {type = "group", id = MEMBERS}}}, nil, "/api")
         test.eq(200, status, raw)
         test.eq(principal.id, result.principals[1].id)
-        test.eq("kickside.security.groups:members", result.principals[2].id)
+        test.eq(MEMBERS, result.principals[2].id)
+        local subject = {subject_type = principal.type, subject_id = principal.id}
+        test.is_true(data(admin, "PUT", SHARING, share(subject, 1)).changes_made)
+        local listed = false
+        for _, grant in ipairs(data(admin, "GET", SHARING).access) do
+            if grant.subject_type == subject.subject_type and grant.subject_id == subject.subject_id then
+                test.eq(1, grant.access_mask)
+                listed = true
+            end
+        end
+        test.is_true(listed)
+        test.is_true(data(admin, "DELETE", SHARING, share(subject)).changes_made)
+    end)
+
+    test.it("adds only Mail policies to Members through the sharing role", function()
+        local member = assert(funcs.call("kickside.security.runtime:resolve_groups", {groups = {MEMBERS}}))
+        local admin = assert(funcs.call("kickside.security.runtime:resolve_groups", {groups = {SHARING_ADMIN}}))
+        local inherited = {}
+        for _, id in ipairs(member.policy_ids) do inherited[id] = true end
+        for _, id in ipairs(admin.policy_ids) do
+            if not inherited[id] then
+                test.is_true(id:match("^kickside%.mail%.security:") ~= nil, "Unexpected policy " .. id)
+            end
+        end
+    end)
+
+    test.it("denies Users subject lookup to Members with and without the sharing policy", function()
+        for _, group in ipairs({MEMBERS, SHARING_ADMIN}) do
+            local caller = session(group, nil, true)
+            local executor = assert(funcs.new():with_actor(caller.actor):with_scope(caller.scope))
+            local result, err = executor:call("app.mail_api:call_as_api_caller",
+                "kickside.users.binding:subject_lookup", {subject_id = caller.id})
+            test.is_nil(result, "Users subject lookup returned a result for " .. group)
+            test.eq(errors.PERMISSION_DENIED, assert(err):kind())
+        end
+    end)
+
+    test.it("matches Members access to Users profile updates, logout and run-as candidates", function()
+        local admin, member = session(SHARING_ADMIN, nil, true), session(MEMBERS, nil, true)
+        for _, endpoint in ipairs({
+            {"PUT", "/profile"},
+            {"PUT", "/user/me", {full_name = "Updated Mail fixture"}},
+            {"GET", "/users/run-as-candidates"},
+            {"POST", "/user/logout"},
+        }) do
+            local status, body, raw = request(admin, endpoint[1], endpoint[2], endpoint[3] or {}, nil, "/api")
+            local member_status, member_body, member_raw = request(member, endpoint[1], endpoint[2], endpoint[3] or {}, nil, "/api")
+            test.is_true(member_status < 500, endpoint[2] .. ": " .. member_raw)
+            test.eq(member_status, status, endpoint[2] .. ": " .. raw .. " / " .. member_raw)
+            test.eq(member_body and member_body.success, body and body.success, endpoint[2])
+        end
     end)
 
     test.it("accepts the bootstrap administrator's canonical email-shaped ID", function()

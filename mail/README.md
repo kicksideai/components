@@ -5,8 +5,8 @@ Mail sends email from an installation-managed address through an installed deliv
 
 [Module documentation](src/README.md) covers setup, contracts, driver admission, library events, and local verification.
 
-Mail provisions one library per installation. **Share mail library** lets administrators
-grant or revoke read and edit shares for people and groups. Library callers need
+Mail provisions one library per installation. Sharing administrators are Members with
+the **Share mail library** permission. Library callers need
 **Edit mail library** together with the appropriate component share. Existing
 shares and history carry forward when Mail is updated.
 

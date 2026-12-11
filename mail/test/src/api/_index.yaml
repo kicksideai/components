@@ -34,7 +34,7 @@ entries:
   - name: access_cases
     kind: library.lua
     source: file://access_cases.lua
-    modules: [contract, funcs, http_client, registry]
+    modules: [contract, funcs, registry]
     imports:
       api_fixtures: app.mail_api:fixtures
       library_fixtures: app.mail_library_harness:fixtures
@@ -239,13 +239,6 @@ entries:
     kind: registry.entry
     meta: {type: kickside.security.group_composition}
     group_id: app.mail_api:library_sharing_admin
-    policies: [kickside.mail.security:library_sharing_admin]
-  - name: library_sharing_member
-    kind: security.scope
-  - name: library_sharing_member_composition
-    kind: registry.entry
-    meta: {type: kickside.security.group_composition}
-    group_id: app.mail_api:library_sharing_member
     groups: [kickside.security.groups:members]
     policies: [kickside.mail.security:library_sharing_admin]
   - name: share_only
@@ -332,12 +325,14 @@ entries:
       effect: allow
   - name: users_scope_catalog
     kind: security.policy
+    groups: [kickside.security.groups:members]
     policy:
       resources: [kickside.contract:security_scopes, kickside.security.api:security_scopes_binding, list]
       actions: [registry.get, contract.get, contract.open, contract.call]
       effect: allow
   - name: users_scope_context
     kind: security.policy
+    groups: [kickside.security.groups:members]
     policy:
       resources: [security]
       actions: [contract.security]

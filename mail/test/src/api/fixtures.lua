@@ -75,8 +75,9 @@ end
 local function session(names, actor_id, no_baseline)
     local id = actor_id or uuid.v4()
     local email, full_name = id .. "@example.org", "Mail fixture"
-    local groups = names and {"app.mail_api:" .. names, "app:user"} or {"app:user"}
-    if names == "outside" or names == "module_only" or no_baseline then groups = {"app.mail_api:" .. names} end
+    local group = names and (names:find(":", 1, true) and names or "app.mail_api:" .. names)
+    local groups = group and {group, "app:user"} or {"app:user"}
+    if names == "outside" or names == "module_only" or no_baseline then groups = {group} end
     if names and (names:find("editor", 1, true) or names == "share_only") then
         groups[#groups + 1] = "app:mail_editors"
     end

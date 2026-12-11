@@ -9,8 +9,11 @@ local library_fixtures = require("library_fixtures")
 local AUTHOR = "mail-legacy-upgrade-author"
 local KIND, NAME = "part", "legacy-library-history"
 local PATH, SHARING = "/library/" .. KIND .. "/" .. NAME, "/library-sharing"
+local PENDING_NAME, PENDING_HTML = "legacy-library-pending", "Content committed by released Mail"
+local PENDING_PATH = "/library/" .. KIND .. "/" .. PENDING_NAME
 local LEGACY = {subject_type = "group", subject_id = "app.mail_api:legacy_library"}
 local ACTOR = "system:kickside.mail.library_sharing"
+local PROJECTION = "kickside.mail:library_tables"
 
 local function data(who, method, path, payload, expected)
     local status, body, raw = fixtures.request(who, method, path, payload)
@@ -32,13 +35,18 @@ local function access(id)
     return grants
 end
 
+local function threads_as(who)
+    local definition = assert(contract.get("kickside.core:threads"))
+    return assert(definition:with_actor(who.actor):open())
+end
+
 local function upgrade_case(name, run)
     return test.run_cases(function()
         test.describe("Mail library upgrade", function() test.it(name, run) end)
     end)
 end
 
-local released = upgrade_case("creates an input-event history with the released Mail binding and editor grant", function()
+local released = upgrade_case("commits an unfolded input event with the released Mail binding and editor grant", function()
     local binding = assert(registry.get("kickside.mail.binding:library"))
     test.eq("kickside.mail.events:resource.created", binding.meta.events.input[1].type)
     test.eq(0, #binding.meta.events.output)
@@ -58,9 +66,21 @@ local released = upgrade_case("creates an input-event history with the released 
     local saved = data(legacy, "POST", "/library", item, 201)
     test.eq(1, saved.seq)
     library_fixtures.await_live(saved.seq)
+
+    item.name, item.html = PENDING_NAME, PENDING_HTML
+    item.preview_id = nil
+    item.preview_id = assert(data(legacy, "POST", "/library/preview", {message = "notice", create = item}).preview_id)
+    local threads = threads_as(legacy)
+    local projection = {thread_id = id, kind = PROJECTION}
+    test.eq("paused", assert(threads:pause_projection(projection)).status)
+    local pending = data(legacy, "POST", "/library", item, 201)
+    test.eq(2, pending.seq)
+    test.is_true(pending.committed)
+    test.is_false(pending.projected, "The released projection must leave the input event unfolded")
+    test.eq(404, (fixtures.request(legacy, "GET", PENDING_PATH)))
 end)
 
-local upgraded = upgrade_case("converges the same library, reads released history and lets legacy editors save", function()
+local upgraded = upgrade_case("folds the pending released input, serves its content and lets legacy editors save", function()
     local legacy = fixtures.session("legacy_library")
     local admin = fixtures.session("library_sharing_admin")
     local id = library_fixtures.library_component_id()
@@ -68,6 +88,14 @@ local upgraded = upgrade_case("converges the same library, reads released histor
         "The converged Mail library is unavailable to the sharing policy")
     test.eq(id, data(admin, "GET", SHARING).component_id)
     test.eq(8, access(id)["user/" .. ACTOR])
+    test.eq(404, (fixtures.request(legacy, "GET", PENDING_PATH)))
+    local threads = threads_as(legacy)
+    local projection = {thread_id = id, kind = PROJECTION}
+    test.eq("active", assert(threads:resume_projection(projection)).status)
+    library_fixtures.await_live(2)
+    local pending = data(legacy, "GET", PENDING_PATH)
+    test.eq(2, pending.seq)
+    test.eq(PENDING_HTML, pending.html)
     local revision = data(legacy, "GET", PATH .. "/history?seq=1")
     test.eq("Existing content", revision.content.html)
     test.eq(AUTHOR, revision.author)
