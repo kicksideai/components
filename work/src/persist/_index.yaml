@@ -42,7 +42,7 @@ entries:
 - name: board_repo
   kind: library.lua
   source: file://board_repo.lua
-  modules: [json, sql, uuid]
+  modules: [json, sql]
   imports:
     codec: kickside.work.persist:codec
     storage: kickside.work.persist:types

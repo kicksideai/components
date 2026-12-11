@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local time = require("time")
+local board_repo = require("board_repo")
 local item_repo = require("item_repo")
 local schema_repo = require("schema_repo")
 local item_index = require("item_index")
@@ -35,6 +36,18 @@ local layout = require("layout")
 local limits = require("limits")
 
 local M = {}
+
+function M.current(db: storage.Database, board_id: string, expected_generation: integer?): (types.SchemaSnapshot?, error?)
+    local board, err = board_repo.get(db, board_id)
+    if err then return nil, err end
+    local generation = board and board.generation or 0
+    if expected_generation ~= nil and expected_generation ~= generation then return nil, failure.generation_changed(generation) end
+    if not board then return {}, nil end
+    local row, read_err = schema_repo.generation(db, board_id, generation)
+    if read_err then return nil, read_err end
+    if not row then return nil, errors.new({ kind = errors.INTERNAL, message = "board has no current declaration", details = { code = "row_corrupt" } }) end
+    return { board = board, declaration = row.declaration }, nil
+end
 
 -- Initial pack admission uses the same snapshot as its schema head expectation.
 function M.check_pack_install(db: storage.Database, board_id: string, board: domain.Board?): error?

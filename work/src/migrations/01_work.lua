@@ -56,10 +56,8 @@ local POSTGRES = {
         board_id text NOT NULL,
         claimed_seq bigint,
         pending_head bigint,
-        pending_id text,
-        pending_count bigint NOT NULL)]],
+        CHECK ((claimed_seq IS NULL) <> (pending_head IS NULL)))]],
     [[CREATE INDEX kickside_work_prefix_board ON kickside_work_prefix (board_id)]],
-    [[CREATE INDEX kickside_work_prefix_pending ON kickside_work_prefix (board_id, pending_head) WHERE pending_head IS NOT NULL]],
     [[CREATE TABLE kickside_work_receipt (
         board_id text NOT NULL, command_key text NOT NULL, request_hash text NOT NULL, principal text NOT NULL, at text NOT NULL, result text NOT NULL, seq bigint NOT NULL,
         PRIMARY KEY (board_id, command_key))]],

@@ -25,7 +25,7 @@ function M.plan(request: domain.PackRequest): (commands.PackExecution?, error?)
             details = { code = plugin.problem.code, plugin = plugin.plugin } }) end
     end
     local snapshot, serr = database.with_db(function(db)
-        local current, err = schema_commands.current_schema(db, request.board_id, request.expected_generation)
+        local current, err = schema_plan.current(db, request.board_id, request.expected_generation)
         if not current then return nil, err end
         if not pack.data.additive then
             err = schema_plan.check_pack_install(db, request.board_id, current.board)

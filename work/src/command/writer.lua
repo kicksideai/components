@@ -413,8 +413,8 @@ function M.run(command: types.Command, plan: (types.PlanContext) -> (types.Write
     return run_atomic(ctx, plan)
 end
 
-function M.commit(client: domain.ThreadClient, board_id: string, writes: { domain.Write }, deadline: domain.Deadline): (integer?, integer?, error?, string?)
-    local seq, err, token = threads.append(client, board_id, writes)
+function M.commit(client: domain.ThreadClient, board_id: string, writes: { domain.Write }, deadline: domain.Deadline, reserve: (() -> error?)?): (integer?, integer?, error?, string?)
+    local seq, err, token = threads.append(client, board_id, writes, reserve)
     if err then return nil, nil, err end
     local as_of, cover_err = receipts.position(board_id, deadline, token)
     return seq, as_of, cover_err, token

@@ -90,13 +90,12 @@ entries:
   source: file://schema_commands.lua
   modules: [funcs]
   imports:
+    access: kickside.work.read:access
     plugin_lifecycle: kickside.work.command:plugin_lifecycle
     board_repo: kickside.work.persist:board_repo
-    schema_repo: kickside.work.persist:schema_repo
     receipt_repo: kickside.work.persist:receipt_repo
     job_repo: kickside.work.persist:job_repo
     jobs: kickside.core.jobs:jobs
-    storage: kickside.work.persist:types
     consts: kickside.work.domain:consts
     database: kickside.work.persist:db
     read_threads: kickside.work.read:threads
@@ -429,7 +428,6 @@ entries:
 - name: pack_plan
   kind: library.lua
   source: file://pack_plan.lua
-  modules: []
   imports:
     commands: kickside.work.command:types
     catalog: kickside.work.plugins:packs
@@ -587,6 +585,7 @@ entries:
   source: file://schema_plan.lua
   modules: [funcs, time]
   imports:
+    board_repo: kickside.work.persist:board_repo
     component: kickside.component:component
     item_repo: kickside.work.persist:item_repo
     schema_repo: kickside.work.persist:schema_repo

@@ -33,8 +33,6 @@ function M.apply_schema(tx: sql.Transaction, dialect: string, board: types.Board
         local _, prefix_err = board_repo.confirm_prefix(tx, compiled.key_prefix, board_id, event.seq)
         if prefix_err then return nil, prefix_err end
     end
-    local _, release_err = board_repo.release_fenced_prefixes(tx, board_id, event.seq)
-    if release_err then return nil, release_err end
     local needs_recompute, recompute_err = rollup.changed(previous, compiled)
     if recompute_err then return nil, recompute_err end
     local before = board and board.layout or nil

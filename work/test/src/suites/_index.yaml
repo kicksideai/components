@@ -295,6 +295,9 @@ entries:
     fixture: app:fixture
     probe: app:schema_guard_probe
     steps: app:steps
+    scoped: app:scoped
+    identifiers: kickside.work.domain:identifiers
+    admission: app:admission_gate
 - name: retention_test
   kind: function.lua
   meta:

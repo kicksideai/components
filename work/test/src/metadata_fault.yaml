@@ -32,7 +32,13 @@ entries:
             end
         end
         local client = assert(assert(contract.get("kickside.component:component_service")):open("app:real_component_metadata"))
-        return client:get_access_context(input)
+        local result, err = client:get_access_context(input)
+        local actor = security.actor()
+        if not err and result and result.success and actor and input.access_mask == authorization.ACCESS.ADMIN then
+            local gate_err = admission.block(input.component_id, actor:id(), input.access_mask, true)
+            if gate_err then return nil, gate_err end
+        end
+        return result, err
     end}
 - name: fixture_component_open
   kind: security.policy

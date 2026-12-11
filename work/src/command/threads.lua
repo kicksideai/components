@@ -58,7 +58,7 @@ function M.check_event(event: types.Event): error?
     return nil
 end
 
-function M.append(c: types.ThreadClient, board_id: string, writes: { types.Write }): (integer?, error?, string?)
+function M.append(c: types.ThreadClient, board_id: string, writes: { types.Write }, reserve: (() -> error?)?): (integer?, error?, string?)
     local list: { { [string]: unknown } } = {}
     local head: integer? = nil
     for _, write in ipairs(writes) do
@@ -66,7 +66,7 @@ function M.append(c: types.ThreadClient, board_id: string, writes: { types.Write
             local err = M.check_event(event)
             if err then return nil, err end
         end
-        if write.expect_head ~= nil and write.group ~= "command" then
+        if write.expect_head ~= nil and write.group ~= "command" and write.group ~= "schema" then
             head = math.min(head or write.expect_head, write.expect_head)
         end
     end
@@ -93,9 +93,8 @@ function M.append(c: types.ThreadClient, board_id: string, writes: { types.Write
             else batches = { { events = write.events, subject = write.expect_subject, version = write.expect_version } } end
             for _, batch in ipairs(batches) do
                 local expect: { [string]: unknown } = {}
-                if write.group == "command" and write.expect_head ~= nil then
-                    -- Core checks this batch after the earlier writes in the same transaction.
-                    expect.head = write.expect_head + pending
+                if write.expect_head ~= nil then
+                    expect.head = write.expect_head + (write.group == "command" and pending or 0)
                 elseif batch.subject and batch.version ~= nil then
                     local version = batch.version + (versions[batch.subject] or 0)
                     if write.group == "command" then
@@ -119,6 +118,8 @@ function M.append(c: types.ThreadClient, board_id: string, writes: { types.Write
             end
         end
     end
+    local reserve_err = reserve and reserve()
+    if reserve_err then return nil, reserve_err end
     local out, err = c:append_events({ writes = list })
     if err then return nil, err end
     local appended = (out :: { writes: { { thread_id: string, max_seq: integer, token: string? } } }).writes

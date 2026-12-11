@@ -1,45 +1,25 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local board_repo = require("board_repo")
-local schema_repo = require("schema_repo")
 local receipt_repo = require("receipt_repo")
 local job_repo = require("job_repo")
 local plugin_lifecycle = require("plugin_lifecycle")
 local funcs = require("funcs")
 local jobs = require("jobs")
-local storage = require("storage")
 local consts = require("consts")
 local database = require("database")
 local read_threads = require("read_threads")
 local threads = require("threads")
 local failure = require("failure")
 local writer = require("writer")
+local access = require("access")
 local receipts = require("receipts")
 local domain = require("domain")
 local types = require("types")
 local limits = require("limits")
-
 local schema_plan = require("schema_plan")
 local M = {}
 
 local EV = consts.EVENTS
-
--- current_schema reads the generation and declaration from one planning snapshot.
-function M.current_schema(db: storage.Database, board_id: string, expected_generation: integer?): (types.SchemaSnapshot?, error?)
-    local board, err = board_repo.get(db, board_id)
-    if err then return nil, err end
-    local generation = board and board.generation or 0
-    if expected_generation ~= nil and expected_generation ~= generation then
-        return nil, failure.generation_changed(generation)
-    end
-    local previous: domain.Declaration? = nil
-    if board then
-        local row, rerr = schema_repo.generation(db, board_id, generation)
-        if rerr then return nil, rerr end
-        if not row then return nil, errors.new({ kind = errors.INTERNAL, message = "board has no current declaration", details = { code = "row_corrupt" } }) end
-        previous = row.declaration
-    end
-    return { board = board, declaration = previous }, nil
-end
 
 local function schema_event(request: domain.SchemaRequest, plan: types.SchemaPlan): domain.Event
     return { type = EV.SCHEMA_APPLIED, subject = "schema", body = { generation = plan.generation,
@@ -66,7 +46,7 @@ function M.prepare_schema(request: domain.SchemaRequest, snapshot: types.SchemaS
     if access_err then return nil, access_err end
     return database.with_db(function(db)
         local current, err = snapshot, nil
-        if not current then current, err = M.current_schema(db, request.board_id, request.expected_generation) end
+        if not current then current, err = schema_plan.current(db, request.board_id, request.expected_generation) end
         if not current then return nil, err end
         return schema_plan.plan(db, current, request.board_id, request)
     end)
@@ -117,7 +97,7 @@ function M.apply_schema(request: domain.SchemaRequest, frozen: types.SchemaPlan?
     local head = 0
     local was_bounded = false
     local plan, perr = database.with_db(function(db): (types.SchemaPlan?, error?)
-        local snapshot, err = M.current_schema(db, board_id, request.expected_generation)
+        local snapshot, err = schema_plan.current(db, board_id, request.expected_generation)
         if not snapshot then return nil, err end
         if snapshot.board then
             head = snapshot.board.applied_seq
@@ -151,10 +131,7 @@ function M.apply_schema(request: domain.SchemaRequest, frozen: types.SchemaPlan?
     local event = schema_event(request, plan)
     local actor, at, source = writer.actor_id(), writer.stamp_now(), request.source or "api"
     receipts.decorate(event, actor, at, source, request.origin, request.trace_context)
-    if marker and hashed then
-        event.body.command_key = marker
-        receipts.mark({ event }, marker, { request_hash = hashed, result = result :: domain.JsonObject })
-    end
+    if marker and hashed then receipts.mark({ event }, marker, { request_hash = hashed, result = result :: domain.JsonObject }) end
     local events: { domain.Event } = {}
     for _, drop in ipairs(plan.drops or {}) do
         local change: domain.Event = { type = EV.ITEM_CHANGED, subject = "i:" .. drop.item,
@@ -162,29 +139,26 @@ function M.apply_schema(request: domain.SchemaRequest, frozen: types.SchemaPlan?
         receipts.decorate(change, actor, at, source, request.origin, request.trace_context)
         events[#events + 1] = change
     end
-    events[#events + 1] = event
-    local write: domain.Write = { group = "schema", events = events, ops = {}, expect_head = head }
-    local writes: { domain.Write } = plan.unchanged and {} or { write }
-    if marker and hashed and plan.unchanged then
-        local receipt = receipts.claim(marker, hashed, result :: domain.JsonObject, head)
-        receipt.expect_head = head
-        receipts.decorate(receipt.events[1], writer.actor_id(), writer.stamp_now(), request.source or "api", request.origin, request.trace_context)
-        table.insert(writes, 1, receipt)
+    local schema_head = head + #events
+    local writes: { domain.Write } = {}
+    if plan.unchanged then
+        local receipt = receipts.claim(marker :: string, hashed :: string, result :: domain.JsonObject, head)
+        receipts.decorate(receipt.events[1], actor, at, source, request.origin, request.trace_context)
+        writes[1] = receipt
+    else
+        -- Core checks each fence in order within one append transaction.
+        if #events > 0 then writes[1] = { group = "schema", events = events, ops = {}, expect_head = head } end
+        writes[#writes + 1] = { group = "schema", events = { event }, ops = {}, expect_head = schema_head }
     end
-    local prefix = plan.compiled.key_prefix
-    local reservation: string? = nil
-    if plan.claim then
-        local claim_err: error?
-        reservation, claim_err = database.with_db(function(db) return board_repo.claim_prefix(db, prefix, board_id, head) end)
-        if claim_err then return nil, claim_err end
+    local function reserve(): error?
+        local _, live_err = access.effective(board_id, writer.admin_access(), true)
+        if live_err then return live_err end
+        local _, err = database.with_db(function(db) return board_repo.claim_prefix(db, plan.compiled.key_prefix, board_id, schema_head) end)
+        return err
     end
-    local max_seq, as_of, aerr, token = writer.commit(c, board_id, writes, until_at)
+    local max_seq, as_of, aerr, token = writer.commit(c, board_id, writes, until_at, plan.claim and reserve or nil)
     if aerr then
         if max_seq then return nil, aerr end
-        if reservation then
-            local _, cancel_err = database.with_tx(function(tx) return board_repo.cancel_prefix(tx, prefix, board_id, reservation :: string) end)
-            if cancel_err then return nil, cancel_err end
-        end
         if threads.mismatch(aerr, "head_mismatch") then
             if marker and (aerr:details() or {}).token then
                 local wait_err = receipts.after_conflict(board_id, until_at, aerr)
