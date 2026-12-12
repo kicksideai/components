@@ -66,8 +66,9 @@ local function run(operation: types.ShareOperation, input: types.ShareRequest?):
         return nil, client.invalid_request("Choose read (1) or edit (3) access")
     end
 
-    local listed, list_err = funcs.call(SERVICE, "list_access")
+    local list_result, list_err = funcs.call(SERVICE, "list_access")
     if list_err then return nil, list_err end
+    local listed = list_result :: types.LibraryShareList
 
     if operation == "list" then
         local access: {types.LibraryGrant} = {}
@@ -86,11 +87,13 @@ local function run(operation: types.ShareOperation, input: types.ShareRequest?):
     if operation == "share" then
         local subject_err = check_subject(subject)
         if subject_err then return nil, subject_err end
-        return funcs.call(SERVICE, "grant_subtree", subject, mask)
+        local change, err = funcs.call(SERVICE, "grant_subtree", subject, mask)
+        return change :: types.ShareChange?, err
     end
     for _, grant in ipairs(listed.access) do
         if grant.subject_id == subject.subject_id and grant.subject_type == subject.subject_type then
-            return funcs.call(SERVICE, "revoke_subtree", subject)
+            local change, err = funcs.call(SERVICE, "revoke_subtree", subject)
+            return change :: types.ShareChange?, err
         end
     end
     return {component_id = listed.component_id, changes_made = false}, nil

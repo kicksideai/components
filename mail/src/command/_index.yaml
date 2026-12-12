@@ -36,7 +36,6 @@ entries:
         - kickside.mail.security:principal_directory_open
         - kickside.mail.security:principal_directory_methods
         - kickside.component.security:module_access
-        - kickside.component.system:read_db
   - name: library
     kind: library.lua
     meta: {private: true}
