@@ -27,7 +27,7 @@ describe('Library sharing', () => {
     expect(canShare({ send: false, edit_library: false, share_library: true, administer_delivery: false })).toBe(true)
   })
 
-  it('names each share from the directory, editors first, and keeps the ID of a person or role it cannot name', () => {
+  it('names each share from the directory, shows email or role, and keeps editors first', () => {
     const rows = sharedWith([
       { ...dana, access_mask: 1 },
       { ...editors, access_mask: 3 },
@@ -35,7 +35,7 @@ describe('Library sharing', () => {
       { subject_id: 'app:gone', subject_type: 'group', access_mask: 3 },
     ], [
       { type: 'user', id: 'user-1', label: 'Dana Lee', sublabel: 'dana@example.org' },
-      { type: 'group', id: 'app:editors', label: 'Editors' },
+      { type: 'group', id: 'app:editors', label: 'Editors', sublabel: 'app:editors' },
       { type: 'group', id: 'user-gone', label: 'Wrong kind' },
     ])
     expect(rows.map(row => [row.label, row.detail, row.level, row.known])).toEqual([
@@ -44,15 +44,26 @@ describe('Library sharing', () => {
       ['Dana Lee', 'dana@example.org', 'view', true],
       ['Unknown person', 'Person', 'view', false],
     ])
-    expect(rows.map(row => row.title)).toEqual(['Editors', 'Unknown role app:gone', 'Dana Lee', 'Unknown person user-gone'])
   })
 
-  it('tells apart several people the directory cannot name', () => {
+  it('shows a role’s member count when the directory supplies it', () => {
+    for (const [count, detail] of [[0, 'Role · 0 members'], [1, 'Role · 1 member'], [3, 'Role · 3 members']] as const) {
+      const [row] = sharedWith([{ ...editors, access_mask: 3 }], [
+        { type: 'group', id: 'app:editors', label: 'Editors', member_count: count },
+      ])
+      expect(row.detail).toBe(detail)
+    }
+  })
+
+  it('tells apart unresolved people without exposing their IDs even when the directory echoes an ID', () => {
     const rows = sharedWith([
       { subject_id: 'user-b', subject_type: 'user', access_mask: 1 },
       { subject_id: 'user-a', subject_type: 'user', access_mask: 1 },
-    ], [])
-    expect(rows.map(row => row.title)).toEqual(['Unknown person user-a', 'Unknown person user-b'])
+    ], [{ type: 'user', id: 'user-a', label: 'user-a', sublabel: 'user-a' }])
+    expect(rows.map(row => [row.subject_id, row.label, row.detail])).toEqual([
+      ['user-a', 'Unknown person 1', 'Person'],
+      ['user-b', 'Unknown person 2', 'Person'],
+    ])
   })
 
   it('keeps an email-shaped user ID exactly as Mail and the picker give it', () => {

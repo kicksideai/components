@@ -119,7 +119,7 @@ export interface ShareRequest { subject: ShareSubject; access_mask?: number }
 export interface ShareChange { component_id: string; changes_made: boolean }
 
 // A directory entry for a person or role, as the platform directory resolves it.
-export interface Principal { type: ShareSubjectType; id: string; label: string; sublabel?: string }
+export interface Principal { type: ShareSubjectType; id: string; label: string; sublabel?: string; member_count?: number }
 
 // A rendered message may carry warnings, such as HTML large enough that Gmail clips it.
 export interface PreviewWarning { code: string; message: string; bytes?: number; threshold_bytes?: number }

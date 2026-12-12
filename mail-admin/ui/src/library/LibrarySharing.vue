@@ -121,7 +121,7 @@ function setLevel(row: SharedWith, next: ShareLevel) {
 async function remove(row: SharedWith) {
   if (busy.value) return
   if (!await host.confirm({
-    header: 'Remove access', message: `Remove ${row.title}’s access to the mail library?`,
+    header: 'Remove access', message: `Remove ${row.label}’s access to the mail library?`,
     acceptLabel: 'Remove access', rejectLabel: 'Cancel', acceptClass: 'p-button-danger', defaultFocus: 'reject',
   })) return
   if (props.visible) await change(() => sharing.revoke(revokeRequest(row)), 'The access could not be removed.', key(row))
@@ -148,11 +148,13 @@ const dialogPt = { header: { class: 'mail-dialog-header' }, content: { class: 'm
           <p v-else-if="pickerError" class="kx-err inline" role="alert">The person and role picker could not be loaded. {{ pickerError }}</p>
           <p v-else class="kx-loading" role="status"><Icon icon="tabler:loader-2" class="spin" aria-hidden="true" />Loading…</p>
         </div>
-        <Select v-model="level" :options="levelOptions" option-label="label" option-value="value" append-to="self" aria-label="Access for the new share"
-          class="mail-share-level" :disabled="!!busy" />
-        <Button label="Share" :loading="busy === 'new'" :disabled="!picked || !!busy" @click="add">
-          <template #icon><Icon icon="tabler:plus" aria-hidden="true" /></template>
-        </Button>
+        <div class="mail-share-controls">
+          <Select v-model="level" :options="levelOptions" option-label="label" option-value="value" append-to="self" aria-label="Access for the new share"
+            class="mail-share-level" :disabled="!!busy" />
+          <Button label="Share" :loading="busy === 'new'" :disabled="!picked || !!busy" @click="add">
+            <template #icon><Icon icon="tabler:plus" aria-hidden="true" /></template>
+          </Button>
+        </div>
       </div>
       <p class="mail-field-hint">To edit, people also need the Edit mail library permission in Security.</p>
       <p v-if="actionError" class="kx-err inline" role="alert">{{ actionError }}</p>
@@ -170,19 +172,22 @@ const dialogPt = { header: { class: 'mail-dialog-header' }, content: { class: 'm
             hint="Choose a person or role above to let them view or edit the mail templates." />
           <ul v-else class="mail-list" aria-label="People and roles with access">
             <li v-for="row in rows" :key="key(row)" class="mail-list-row">
-              <Icon :icon="row.subject_type === 'group' ? 'tabler:users-group' : 'tabler:user'" aria-hidden="true" />
-              <span class="mail-list-main">
-                <span class="mail-share-name">{{ row.label }}</span>
-                <span v-if="row.known" class="mail-sub">{{ row.detail }}</span>
-                <span v-else class="mail-sub">{{ row.detail }} ID <span class="mail-mono">{{ row.subject_id }}</span></span>
-              </span>
-              <Select :model-value="row.level" :options="levelOptions" option-label="label" option-value="value" append-to="self"
-                :aria-label="'Access for ' + row.title" class="mail-share-level" :disabled="!!busy" :loading="busy === key(row)"
-                @update:model-value="(next: ShareLevel) => setLevel(row, next)" />
-              <Button text severity="secondary" size="small" :aria-label="'Remove ' + row.title" title="Remove access" :disabled="!!busy"
-                @click="remove(row)">
-                <template #icon><Icon icon="tabler:x" aria-hidden="true" /></template>
-              </Button>
+              <div class="mail-share-person">
+                <Icon :icon="row.subject_type === 'group' ? 'tabler:users-group' : 'tabler:user'" aria-hidden="true" />
+                <span class="mail-list-main">
+                  <span class="mail-share-name">{{ row.label }}</span>
+                  <span class="mail-sub">{{ row.detail }}</span>
+                </span>
+              </div>
+              <div class="mail-share-controls">
+                <Select :model-value="row.level" :options="levelOptions" option-label="label" option-value="value" append-to="self"
+                  :aria-label="'Access for ' + row.label" class="mail-share-level" :disabled="!!busy" :loading="busy === key(row)"
+                  @update:model-value="(next: ShareLevel) => setLevel(row, next)" />
+                <Button text severity="secondary" size="small" :aria-label="'Remove ' + row.label" title="Remove access" :disabled="!!busy"
+                  @click="remove(row)">
+                  <template #icon><Icon icon="tabler:x" aria-hidden="true" /></template>
+                </Button>
+              </div>
             </li>
           </ul>
         </template>

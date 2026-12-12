@@ -12,7 +12,7 @@ const RESOLVE = '/api/v1/principals/resolve'
 const sharer: Capabilities = { send: true, edit_library: true, share_library: true, administer_delivery: false }
 const directory = [
   { type: 'user', id: 'user-1', label: 'Dana Lee', sublabel: 'dana@example.org' },
-  { type: 'group', id: 'app:editors', label: 'Editors' },
+  { type: 'group', id: 'app:editors', label: 'Editors', sublabel: 'app:editors' },
 ]
 
 function routes(options: { access?: LibraryGrant[]; capabilities?: Capabilities; library?: () => Promise<unknown> } = {}) {
@@ -70,7 +70,27 @@ describe('Library sharing', () => {
     expect(text).toContain('Can view')
     expect(text).toContain('To edit, people also need the Edit mail library permission in Security.')
     expect(text).not.toContain('user-1')
+    expect(text).not.toContain('app:editors')
+    expect([...document.body.querySelectorAll('.mail-share .mail-sub')].map(node => node.textContent))
+      .toEqual(['Role', 'dana@example.org'])
     expect(loadByTagName).toHaveBeenCalledWith('wc-principal-picker', expect.anything())
+    wrapper.unmount()
+  })
+
+  it('groups the picker and each person’s details above their controls in narrow layout order', async () => {
+    routes({ access: [{ subject_id: 'user-1', subject_type: 'user', access_mask: 1 }] })
+    const wrapper = await openSharing()
+    const dialog = document.body.querySelector('.mail-share-dialog')!
+    expect(dialog.querySelector('.kx-modal-head-sub')?.textContent).toBe('Choose who can view and edit the mail templates.')
+    const picker = dialog.querySelector('.mail-share-add > .mail-share-pick')!
+    expect(picker.querySelector('wc-principal-picker')).not.toBeNull()
+    const addControls = picker.nextElementSibling!
+    expect(addControls.querySelector('[aria-label="Access for the new share"]')).not.toBeNull()
+    expect(addControls.contains(dialogButton('Share')!)).toBe(true)
+    const person = dialog.querySelector('.mail-list-row > .mail-share-person')!
+    expect(person.querySelector('.mail-share-name')?.textContent).toBe('Dana Lee')
+    expect(person.querySelector('.mail-sub')?.textContent).toBe('dana@example.org')
+    expect(person.nextElementSibling?.querySelector('[aria-label="Access for Dana Lee"]')).not.toBeNull()
     wrapper.unmount()
   })
 
@@ -240,15 +260,15 @@ describe('Library sharing', () => {
     wrapper.unmount()
   })
 
-  it('keeps each share the directory cannot name apart by its ID', async () => {
+  it('keeps each share the directory cannot name distinct without showing its ID', async () => {
     routes({ access: [{ subject_id: 'user-gone', subject_type: 'user', access_mask: 1 }, { subject_id: 'user-left', subject_type: 'user', access_mask: 1 },
       { subject_id: 'user-1', subject_type: 'user', access_mask: 1 }] })
     const wrapper = await openSharing()
-    expect(sharedNames()).toEqual(['Dana Lee', 'Unknown person', 'Unknown person'])
+    expect(sharedNames()).toEqual(['Dana Lee', 'Unknown person 1', 'Unknown person 2'])
     const details = [...document.body.querySelectorAll('.mail-share .mail-list-row .mail-sub')].map(node => node.textContent)
-    expect(details).toEqual(['dana@example.org', 'Person ID user-gone', 'Person ID user-left'])
-    expect(dialogButton('Remove Unknown person user-gone')).toBeDefined()
-    expect(dialogButton('Remove Unknown person user-left')).toBeDefined()
+    expect(details).toEqual(['dana@example.org', 'Person', 'Person'])
+    expect(dialogButton('Remove Unknown person 1')).toBeDefined()
+    expect(dialogButton('Remove Unknown person 2')).toBeDefined()
     wrapper.unmount()
   })
 
