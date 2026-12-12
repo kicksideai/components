@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.38](https://github.com/kicksideai/components/compare/work-admin-v0.1.37...work-admin-v0.1.38) (2026-12-12)
+
+
+### Bug Fixes
+
+* **work:** claim key prefixes in Work's own storage ([#609](https://github.com/kicksideai/components/issues/609)) ([61498ef](https://github.com/kicksideai/components/commit/61498eff959c1df4f9c954394025680ba23d43b7))
+
 ## [0.1.37](https://github.com/kicksideai/components/compare/work-admin-v0.1.36...work-admin-v0.1.37) (2026-12-08)
 
 
