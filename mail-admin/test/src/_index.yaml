@@ -41,6 +41,32 @@ entries:
   - name: user
     kind: security.scope
     meta: { comment: Signed-in members without mail capabilities. }
+  - name: member_access
+    kind: registry.entry
+    meta: {type: kickside.security.group_composition}
+    group_id: kickside.security.groups:members
+    groups: [app:user]
+  - name: member_database
+    kind: security.policy
+    groups: [app:user]
+    policy:
+      resources: [app:db]
+      actions: [db.get]
+      effect: allow
+  - name: member_scope_catalog
+    kind: security.policy
+    groups: [app:user]
+    policy:
+      resources: [kickside.contract:security_scopes, kickside.security.api:security_scopes_binding, list]
+      actions: [registry.get, contract.get, contract.open, contract.call]
+      effect: allow
+  - name: member_scope_context
+    kind: security.policy
+    groups: [app:user]
+    policy:
+      resources: [security]
+      actions: [contract.security]
+      effect: allow
   - name: editor
     kind: security.scope
     meta: { comment: Members granted Edit mail library. }
