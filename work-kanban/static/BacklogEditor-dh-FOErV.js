@@ -1,8 +1,8 @@
-import { defineComponent as V, shallowRef as E, ref as w, computed as S, watch as j, openBlock as a, createBlock as h, unref as s, withCtx as D, createElementBlock as d, createCommentVNode as v, createTextVNode as z, toDisplayString as p, createVNode as O, Fragment as B, createElementVNode as R, withModifiers as U, renderList as F, resolveDynamicComponent as I } from "vue";
+import { defineComponent as V, shallowRef as E, ref as w, computed as S, watch as j, openBlock as a, createBlock as h, unref as s, withCtx as D, createElementBlock as d, createCommentVNode as v, createTextVNode as z, toDisplayString as p, createVNode as O, Fragment as B, createElementVNode as J, withModifiers as R, renderList as U, resolveDynamicComponent as F } from "vue";
 import x from "primevue/button";
-import J from "primevue/dialog";
-import { I as $, H as b } from "./kanban-page-_4JoqgzL.js";
-function H(e, k, c) {
+import I from "primevue/dialog";
+import { J as $, I as b } from "./kanban-page-NfXRBNtj.js";
+function L(e, k, c) {
   const n = {}, t = [];
   for (const o of c) {
     if (e.field_edit?.[o] !== "editable" || !Object.hasOwn(k, o)) continue;
@@ -18,19 +18,19 @@ function H(e, k, c) {
       ...t.length ? { clear: t } : {}
     };
 }
-const L = {
+const M = {
   key: 0,
   class: "kx-loading",
   role: "status"
-}, M = {
+}, P = {
   key: 1,
   class: "kx-notice error",
   role: "alert"
-}, P = {
+}, T = {
   key: 0,
   class: "kx-notice error kanban-view-notice",
   role: "alert"
-}, T = { key: 0 }, q = { key: 2 }, W = /* @__PURE__ */ V({
+}, q = { key: 0 }, A = { key: 2 }, W = /* @__PURE__ */ V({
   __name: "BacklogEditor",
   props: {
     board: {},
@@ -61,10 +61,10 @@ const L = {
     }, { immediate: !0 });
     function N() {
       if (!t.value || c.locked) return;
-      const m = H(t.value, o.value, y.value.map((r) => r.code));
+      const m = L(t.value, o.value, y.value.map((r) => r.code));
       m ? n("apply", [m]) : n("close");
     }
-    return (m, r) => (a(), h(s(J), {
+    return (m, r) => (a(), h(s(I), {
       visible: !0,
       modal: "",
       closable: !e.pending,
@@ -76,8 +76,8 @@ const L = {
       })
     }, {
       default: D(() => [
-        i.value ? (a(), d("p", L, "Checking editable fields…")) : v("", !0),
-        u.value ? (a(), d("div", M, [
+        i.value ? (a(), d("p", M, "Checking editable fields…")) : v("", !0),
+        u.value ? (a(), d("div", P, [
           z(p(s(b)(u.value).message) + " ", 1),
           O(s(x), {
             label: "Retry",
@@ -86,9 +86,9 @@ const L = {
             onClick: r[0] || (r[0] = (l) => C.value++)
           })
         ])) : !i.value && t.value ? (a(), d(B, { key: 2 }, [
-          e.mutationError ? (a(), d("div", P, [
-            R("span", null, p(s(b)(e.mutationError).message), 1),
-            s(b)(e.mutationError).code ? (a(), d("small", T, p(s(b)(e.mutationError).code), 1)) : v("", !0),
+          e.mutationError ? (a(), d("div", T, [
+            J("span", null, p(s(b)(e.mutationError).message), 1),
+            s(b)(e.mutationError).code ? (a(), d("small", q, p(s(b)(e.mutationError).code), 1)) : v("", !0),
             e.locked ? (a(), h(s(x), {
               key: 1,
               label: "Retry write",
@@ -101,9 +101,9 @@ const L = {
           y.value.length ? (a(), d("form", {
             key: 1,
             class: "kanban-row-form",
-            onSubmit: U(N, ["prevent"])
+            onSubmit: R(N, ["prevent"])
           }, [
-            (a(!0), d(B, null, F(y.value, (l) => (a(), h(I(e.fieldControl), {
+            (a(!0), d(B, null, U(y.value, (l) => (a(), h(F(e.fieldControl), {
               key: l.code,
               field: l,
               board: e.board,
@@ -121,7 +121,7 @@ const L = {
               loading: e.pending,
               disabled: e.locked
             }, null, 8, ["loading", "disabled"])
-          ], 32)) : (a(), d("p", q, "Points and assignee are read-only."))
+          ], 32)) : (a(), d("p", A, "Points and assignee are read-only."))
         ], 64)) : v("", !0)
       ]),
       _: 1

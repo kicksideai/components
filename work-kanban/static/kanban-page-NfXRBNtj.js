@@ -227,6 +227,9 @@ function Jo(e, t, a) {
   }
   return { ...Object.keys(n).length ? { values: n } : {}, ...o.length ? { clear: o } : {} };
 }
+function Go(e, t, a) {
+  return a.filter((n) => !n.kind.startsWith("comment") && !(n.field && n.seq === t.created_seq)).map((n) => ({ entry: n, field: n.field ? e.fields.find((o) => o.code === n.field) : void 0 }));
+}
 class yn extends De {
   constructor(t, a) {
     super({ code: t?.code ?? a, retryable: !1 }, 200), this.finding = t;
@@ -253,11 +256,11 @@ const Ut = {
   parent_trashed: "Select a parent that is still on the board.",
   version_mismatch: "This issue changed while you were editing. Review the current issue before saving again."
 };
-function Go(e, t) {
+function Yo(e, t) {
   const a = st(e), n = a.code, o = e instanceof yn && t?.fields.find((c) => c.code === e.finding?.field), i = n && Object.hasOwn(Ut, n) ? Ut[n] : a.message;
   return { code: n, message: o ? `${o.title}. ${i}` : i };
 }
-class Yo {
+class Xo {
   constructor(t, a = () => crypto.randomUUID()) {
     this.send = t, this.key = a;
   }
@@ -314,7 +317,7 @@ const kn = Symbol("kanban-markdown");
 function ba(e) {
   Dn(kn, e);
 }
-function Xo() {
+function Zo() {
   const e = Wn(kn);
   if (!e) throw new Error("Markdown content renders inside the Kanban page.");
   return e;
@@ -327,14 +330,14 @@ function ma(e, t, a, n = !1, o, i) {
     ...i ? { token: i } : {}
   });
 }
-async function Zo(e, t, a) {
+async function Qo(e, t, a) {
   return pa(await e.boardRead(t, "query", a));
 }
 function pa(e) {
   if (e.reindexing || e.incomplete) throw new De({ code: "work_read_incomplete" }, 503);
   return { rows: e.items, after: e.after, incomplete: e.incomplete };
 }
-function Qo(e, t, a) {
+function es(e, t, a) {
   return e.boardRead(t, "apply", { ...a, mode: "atomic" }).then(da);
 }
 function wn(e) {
@@ -2052,7 +2055,7 @@ const Ni = ["aria-label"], Vi = {
   },
   emits: ["openIssue", "prefetchIssue", "cancelPrefetch", "moveForm", "accessLost"],
   setup(e, { expose: t, emit: a }) {
-    const n = at(() => import("./BacklogEditor-CNzTWx_b.js")), o = at(() => import("./BacklogTable-DRLR5lKS.js")), i = e, c = a, u = de([]), f = /* @__PURE__ */ new Map(), v = V(""), s = V(), I = V(), T = V(), L = de(), G = de(/* @__PURE__ */ new Set()), B = de(), $ = de(), p = de(), j = Z(() => i.board.access.read && i.board.access.write), Y = Z(() => Nt(i.schema.extensions, i.board.access)), J = zi({
+    const n = at(() => import("./BacklogEditor-dh-FOErV.js")), o = at(() => import("./BacklogTable-PLFrJTry.js")), i = e, c = a, u = de([]), f = /* @__PURE__ */ new Map(), v = V(""), s = V(), I = V(), T = V(), L = de(), G = de(/* @__PURE__ */ new Set()), B = de(), $ = de(), p = de(), j = Z(() => i.board.access.read && i.board.access.write), Y = Z(() => Nt(i.schema.extensions, i.board.access)), J = zi({
       board: () => i.board,
       schema: () => i.schema,
       tab: () => i.route.tab,
@@ -2910,7 +2913,7 @@ const vo = ["data-issue-full", "data-issue-open"], bo = ["inert"], mo = ["id", "
 }, Mo = /* @__PURE__ */ ze({
   __name: "KanbanPage",
   setup(e) {
-    const t = at(() => import("./CreateIssue-DDsw0HVR.js")), a = at(() => import("./FieldControl-9dQfcJTf.js")), n = () => import("./IssueDrawer-BB_I-XMa.js"), o = at(n), i = at(() => import("./NewBoardDialog-sZje4aDC.js")), c = zn(), u = Lt(), f = Nn(), v = V(), s = Z((h) => {
+    const t = at(() => import("./CreateIssue-DW9PKXr3.js")), a = at(() => import("./FieldControl-CZsE5DVS.js")), n = () => import("./IssueDrawer-DKar7HKD.js"), o = at(n), i = at(() => import("./NewBoardDialog-CzLwJMdp.js")), c = zn(), u = Lt(), f = Nn(), v = V(), s = Z((h) => {
       const M = cn(v.value ?? c.value.route, h);
       return M?.board === h?.board && M?.tab === h?.tab && M?.issue === h?.issue ? h : M;
     });
@@ -3282,49 +3285,50 @@ const vo = ["data-issue-full", "data-issue-open"], bo = ["inert"], mo = ["id", "
       }, null, 8, ["visible", "work", "onCreated"])) : H("", !0)
     ], 8, vo));
   }
-}), $o = { rootComponent: Mo, plugins: [Vn] }, es = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+}), $o = { rootComponent: Mo, plugins: [Vn] }, ts = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   config: $o
 }, Symbol.toStringTag, { value: "Module" }));
 export {
-  it as A,
-  Jo as B,
-  Ho as C,
-  Ft as D,
-  Xo as E,
-  oa as F,
-  Fo as G,
-  st as H,
-  Ra as I,
-  Ga as J,
-  Yo as K,
-  es as L,
+  ma as A,
+  it as B,
+  Jo as C,
+  Ho as D,
+  Ft as E,
+  Zo as F,
+  oa as G,
+  Fo as H,
+  st as I,
+  Ra as J,
+  Xo as K,
+  Ga as L,
+  ts as M,
   De as W,
   Qi as _,
-  Go as a,
-  Qo as b,
+  Yo as a,
+  es as b,
   jo as c,
   fa as d,
   va as e,
   ua as f,
   Ua as g,
-  un as h,
+  Go as h,
   No as i,
-  ot as j,
+  un as j,
   rn as k,
-  At as l,
-  Pt as m,
-  Uo as n,
-  Ko as o,
+  ot as l,
+  At as m,
+  Pt as n,
+  Uo as o,
   qt as p,
-  Zo as q,
+  Qo as q,
   Vo as r,
   Wo as s,
   la as t,
   zo as u,
   Do as v,
-  Xa as w,
-  Sn as x,
-  Mn as y,
-  ma as z
+  Ko as w,
+  Xa as x,
+  Sn as y,
+  Mn as z
 };

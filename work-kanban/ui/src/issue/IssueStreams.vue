@@ -11,13 +11,13 @@ import MarkdownEditor from './MarkdownEditor.vue'
 import MarkdownView from './MarkdownView.vue'
 import { exactTime, relativeTime } from './markdown'
 import { useCursorPage } from './cursor'
-import { issuePageLimit, issueProblem, stateLabel, title } from './model'
+import { historyRows, issuePageLimit, issueProblem, stateLabel, title, type HistoryRow } from './model'
 import { usePrincipalNames } from './principals'
-import type { Comment, History, Issue, Link, Operation, Principal, QueryCursor, Schema } from './types'
+import type { Comment, History, IssueDetail, Link, Operation, Principal, QueryCursor, Schema } from './types'
 import { queryIssues, type IssueWork } from './work'
 
 const props = defineProps<{
-  work: IssueWork; board: string; item: Issue; schema: Schema; writable: boolean; locked: boolean; sequence?: number;
+  work: IssueWork; board: string; item: IssueDetail; schema: Schema; writable: boolean; locked: boolean; sequence?: number;
   submit: (ops: Operation[], onSuccess?: () => void) => Promise<boolean>;
 }>()
 const emit = defineEmits<{ open: [id: string, board?: string]; denied: [problem: unknown] }>()
@@ -100,15 +100,15 @@ async function post() {
   })
 }
 
-type Entry = { kind: 'comment', at: string, key: string, comment: Comment } | { kind: 'history', at: string, key: string, entry: History }
+type Entry = { kind: 'comment', at: string, key: string, comment: Comment } | ({ kind: 'history', at: string, key: string } & HistoryRow)
 const timeline = computed<Entry[]>(() => {
   const rows: Entry[] = []
   if (filter.value !== 'history') {
     for (const comment of activity.rows.value) rows.push({ kind: 'comment', at: comment.created_at, key: 'c' + comment.id, comment })
   }
   if (filter.value !== 'comments') {
-    for (const entry of history.rows.value) {
-      if (!entry.kind.startsWith('comment')) rows.push({ kind: 'history', at: entry.at, key: 'h' + entry.seq + ':' + entry.n, entry })
+    for (const row of historyRows(props.schema, props.item, history.rows.value)) {
+      rows.push({ kind: 'history', at: row.entry.at, key: 'h' + row.entry.seq + ':' + row.entry.n, ...row })
     }
   }
   return rows.sort((a, b) => a.at.localeCompare(b.at))
@@ -142,9 +142,9 @@ function follow(event: MouseEvent, item: string, board = props.board) {
 }
 
 
-function historyLabel(entry: History) {
+function historyLabel({ entry, field }: HistoryRow) {
   if (entry.kind === 'state') return 'Changed status'
-  if (entry.field) return 'Changed ' + (props.schema.fields.find(field => field.code === entry.field)?.title ?? entry.field)
+  if (entry.field) return 'Changed ' + (field?.title ?? entry.field)
   if (entry.kind === 'approval.recorded') return 'Recorded an approval'
   if (entry.kind === 'created') return 'Created the issue'
   return entry.kind.replace(/[._]/g, ' ')
@@ -209,11 +209,11 @@ function historyLabel(entry: History) {
             <span class="issue-event-dot" aria-hidden="true" />
             <span class="issue-event-text">
               <strong>{{ name(row.entry.actor) ?? 'Person unavailable' }}</strong>
-              {{ historyLabel(row.entry).charAt(0).toLowerCase() + historyLabel(row.entry).slice(1) }}
+              {{ historyLabel(row).charAt(0).toLowerCase() + historyLabel(row).slice(1) }}
               <template v-if="row.entry.kind !== 'created' && (row.entry.before != null || row.entry.after != null)">
-                <FieldDisplay :value="row.entry.before" :name="name" />
+                <FieldDisplay :field="row.field" :value="row.entry.before" :name="name" />
                 <span aria-label="changed to">→</span>
-                <FieldDisplay :value="row.entry.after" :name="name" />
+                <FieldDisplay :field="row.field" :value="row.entry.after" :name="name" />
               </template>
               <time :datetime="row.entry.at" :title="exactTime(row.entry.at)">{{ relativeTime(row.entry.at, now) }}</time>
             </span>

@@ -70,9 +70,14 @@ export interface Issue {
   }
 }
 
+// IssueDetail is an issue as an item read returns it, with the sequence of the change that created it.
+export interface IssueDetail extends Issue {
+  created_seq: number
+}
+
 export interface Transition { id: string; name: string; to: string; require: string[]; region?: string }
 export interface Detail {
-  item: Issue
+  item: IssueDetail
   access: BoardAccess
   field_edit?: Record<string, 'editable' | 'read_only' | 'field_denied'>
   transitions?: Transition[]

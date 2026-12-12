@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { describe, expect, it, vi } from 'vitest'
 import { WorkError } from '../work/client'
-import { checkedWrite, KeyedWrite, transitionInputs, visibleFields, fieldChanges, statusChoices } from './model'
+import { checkedWrite, historyRows, KeyedWrite, transitionInputs, visibleFields, fieldChanges, statusChoices } from './model'
 import { completeItemPage } from './work'
-import type { Detail, Schema } from './types'
+import type { Detail, History, Schema } from './types'
 
 const schema: Schema = {
   fields: [
@@ -21,7 +21,7 @@ const schema: Schema = {
 }
 
 const detail: Detail = {
-  item: { id: 'story', key: 'ROPS-1', type: 'story', state: 'todo', version: 8, values: { title: 'Read this' },
+  item: { id: 'story', key: 'ROPS-1', type: 'story', state: 'todo', version: 8, created_seq: 1, values: { title: 'Read this' },
     value_states: { title: 'provided', assignee: 'absent', resolution: 'absent' } },
   access: { read: true, write: true, admin: false, delete: false },
   field_edit: { title: 'editable', private: 'field_denied', assignee: 'editable', resolution: 'editable' },
@@ -84,5 +84,40 @@ describe('issue field and command mapping', () => {
     expect(write.mock.calls[1]?.[0]).toBe(write.mock.calls[0]?.[0])
     expect(write.mock.calls[1]?.[0]).toEqual({ ...body, key: 'first-key' })
     expect(command.uncertain).toBe(false)
+  })
+  it('folds the values an issue is created with into its creation entry', () => {
+    const change = (seq: number, n: number, kind: string, field?: string, after?: string): History =>
+      ({ seq, n, kind, actor: 'u1', at: '2026-12-11T10:00:0' + seq + 'Z', field, after })
+    const entries = [
+      change(9, 1, 'set', 'priority', 'low'),
+      change(8, 1, 'comment.added'),
+      change(5, 3, 'set', 'priority', 'high'),
+      change(5, 2, 'set', 'title', 'Set up CI pipeline'),
+      change(5, 1, 'created'),
+    ]
+    expect(historyRows(schema, { created_seq: 5 }, entries).map(row => [row.entry.seq, row.entry.kind, row.entry.field])).toEqual([
+      [9, 'set', 'priority'],
+      [5, 'created', undefined],
+    ])
+  })
+  it('renders creation entries split across history pages identically before and after the next page loads', () => {
+    const change = (seq: number, n: number, kind: string, field?: string): History =>
+      ({ seq, n, kind, actor: 'u1', at: new Date(Date.UTC(2026, 11, 11, 10, 0, seq)).toISOString(), field })
+    const edits = Array.from({ length: 18 }, (_, index) => change(30 - index, 1, 'set', 'priority'))
+    const first = [...edits, change(5, 3, 'set', 'priority'), change(5, 2, 'set', 'title')]
+    const second = [change(5, 1, 'created')]
+    const rendered = (entries: History[]) => historyRows(schema, { created_seq: 5 }, entries)
+      .map(row => [row.entry.seq, row.entry.n, row.entry.kind, row.entry.field])
+    const before = rendered(first)
+    const after = rendered([...first, ...second])
+    expect(before).toEqual(edits.map(entry => [entry.seq, entry.n, entry.kind, entry.field]))
+    expect(after).toEqual([...before, [5, 1, 'created', undefined]])
+  })
+  it('pairs field history with the schema field that labels its options', () => {
+    const priority = { code: 'priority', title: 'Priority', form: 'enum', options: [{ id: 'high', label: 'High' }, { id: 'low', label: 'Low' }] }
+    const [row] = historyRows({ ...schema, fields: [...schema.fields, priority] }, { created_seq: 1 },
+      [{ seq: 9, n: 1, kind: 'set', actor: 'u1', at: '2026-12-11T10:00:09Z', field: 'priority', before: 'high', after: 'low' }])
+    expect(row?.field).toBe(priority)
+    expect(row?.field?.options?.find(option => option.id === row.entry.after)?.label).toBe('Low')
   })
 })
