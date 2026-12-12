@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.11](https://github.com/kicksideai/components/compare/work-kanban-v0.1.10...work-kanban-v0.1.11) (2026-12-12)
+
+
+### Bug Fixes
+
+* **work-kanban:** file stories, tasks and bugs without a parent ([#606](https://github.com/kicksideai/components/issues/606)) ([1a33fd5](https://github.com/kicksideai/components/commit/1a33fd539d8cee0bd48c50571b7db1e65a98dbbb))
+* **work-kanban:** readable board keys, legible create dialog and one creation row in activity ([#608](https://github.com/kicksideai/components/issues/608)) ([0838eee](https://github.com/kicksideai/components/commit/0838eeec3f7e7c9ace66e3833c5bd680766edff2))
+
 ## [0.1.10](https://github.com/kicksideai/components/compare/work-kanban-v0.1.9...work-kanban-v0.1.10) (2026-12-06)
 
 
