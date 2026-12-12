@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.8](https://github.com/kicksideai/components/compare/mail-admin-v0.1.7...mail-admin-v0.1.8) (2026-12-12)
+
+
+### Bug Fixes
+
+* **mail:** library access by policy plus an administrator-managed share ([#610](https://github.com/kicksideai/components/issues/610)) ([53fbbf0](https://github.com/kicksideai/components/commit/53fbbf013afdcdf655f714bbe66f9d31ba089ce8))
+
 ## [0.1.7](https://github.com/kicksideai/components/compare/mail-admin-v0.1.6...mail-admin-v0.1.7) (2026-12-08)
 
 

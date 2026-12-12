@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.71](https://github.com/kicksideai/components/compare/work-v0.1.70...work-v0.1.71) (2026-12-12)
+
+
+### Bug Fixes
+
+* **work:** advance the pre-schema position on SQLite ([#607](https://github.com/kicksideai/components/issues/607)) ([cab6cb1](https://github.com/kicksideai/components/commit/cab6cb1f513eac22a671b897a3b292ac222d3711))
+* **work:** claim key prefixes in Work's own storage ([#609](https://github.com/kicksideai/components/issues/609)) ([61498ef](https://github.com/kicksideai/components/commit/61498eff959c1df4f9c954394025680ba23d43b7))
+
 ## [0.1.70](https://github.com/kicksideai/components/compare/work-v0.1.69...work-v0.1.70) (2026-12-10)
 
 
