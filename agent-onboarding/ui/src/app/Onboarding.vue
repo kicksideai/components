@@ -73,7 +73,7 @@ async function configureModel() {
   if(!canManageModels.value) return
   error.value=''
   try {
-    await loadByTagName('kickside-onboard-models',{timeoutMs:8000})
+    await loadByTagName('kickside-model-setup',{timeoutMs:8000})
     configuring.value=true
   } catch(cause) {error.value=message(cause)}
 }
@@ -137,7 +137,7 @@ onMounted(load)
         <span class="head-icon" aria-hidden="true"><Icon icon="tabler:cpu" /></span>
         <h2 id="model-config-title" class="title">Set up a model</h2>
       </header>
-      <component :is="'kickside-onboard-models'" class="model-config" @done.stop="modelSetupDone" @back.stop="configuring=false" />
+      <component :is="'kickside-model-setup'" class="model-config" @done.stop="modelSetupDone" @back.stop="configuring=false" />
     </section>
 
     <form v-else class="stack" aria-labelledby="create-agent-title" @submit.prevent="create">

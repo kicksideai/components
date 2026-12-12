@@ -50,8 +50,8 @@ configured model.
 
 The component owns the dialog heading. When model discovery finds no generation
 model, the dialog uses the Models discovery response's `can_manage_models` flag.
-Callers with access see **Set up a model**, which opens the Models onboarding component
-(`kickside-onboard-models`). Its `back` event returns to the setup view. Its
+Callers with access see **Set up a model**, which opens the Models model setup component
+(`kickside-model-setup`, shipped by the kickside/models release that publishes it). Its `back` event returns to the setup view. Its
 `done` event rechecks persisted configuration and opens the agent form once a
 generation model exists. Other callers and hosts with an older Models discovery
 response see **A model is required** and directions to the administrator's

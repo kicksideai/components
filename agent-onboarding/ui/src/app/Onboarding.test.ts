@@ -55,7 +55,7 @@ describe('model setup in first-agent onboarding', () => {
     expect(wrapper.text()).toContain('A workspace administrator can set one up under System → Models.')
     expect(wrapper.findAll('button').map(button => button.text())).toEqual(['Close'])
     expect(modelSetupWasRequested()).toBe(false)
-    expect(loadByTagName).not.toHaveBeenCalledWith('kickside-onboard-models', expect.anything())
+    expect(loadByTagName).not.toHaveBeenCalledWith('kickside-model-setup', expect.anything())
     wrapper.unmount()
   })
 
@@ -69,8 +69,8 @@ describe('model setup in first-agent onboarding', () => {
     expect(setupButton).toBeDefined()
     await setupButton?.trigger('click')
     await flushPromises()
-    expect(loadByTagName).toHaveBeenCalledWith('kickside-onboard-models', expect.anything())
-    expect(wrapper.find('kickside-onboard-models').exists()).toBe(true)
+    expect(loadByTagName).toHaveBeenCalledWith('kickside-model-setup', expect.anything())
+    expect(wrapper.find('kickside-model-setup').exists()).toBe(true)
     wrapper.unmount()
   })
 
