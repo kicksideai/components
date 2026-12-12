@@ -37,7 +37,13 @@ try {
     const minimum = /^>=(\d+\.\d+\.\d+)$/.exec(constraint)?.[1]
     if (!minimum) throw new Error('Work Admin must declare a minimum Work version')
     const host = readYaml(join(cwd, hostPath))
-    host.entries.find(entry => entry.component === work).version = minimum
+    const workDependency = host.entries.find(entry => entry.component === work)
+    workDependency.version = minimum
+    // The released Work fixture still provisions a prefix registry.
+    workDependency.parameters.push({
+      name: 'kickside.work:registry_admin_grant',
+      value: { subject_id: 'app.security:work_admin', subject_type: 'group', access_mask: 3 },
+    })
     writeFileSync(join(cwd, hostPath), stringify(host))
     const lockedWork = () => readYaml(join(cwd, 'wippy.lock')).modules.find(module => module.name === work)
     const sourceLock = lockedWork()

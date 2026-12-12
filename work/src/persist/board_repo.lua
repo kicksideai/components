@@ -87,7 +87,7 @@ end
 
 -- prefixes lists the prefixes a board holds.
 function M.prefixes(db: storage.Executor, board_id: string): ({ string }?, error?)
-    local rows, err = db:query("SELECT prefix FROM kickside_work_prefix WHERE board_id = $1 ORDER BY prefix", { board_id })
+    local rows, err = db:query("SELECT prefix FROM kickside_work_prefix WHERE board_id = $1 AND claimed_seq IS NOT NULL ORDER BY prefix", { board_id })
     if err then return nil, errors.wrap(err, "prefix read failed") end
     local out: { string } = {}
     for _, r in ipairs(rows or {}) do
@@ -126,10 +126,37 @@ function M.set_layout(tx: storage.Executor, board_id: string, layout: types.Layo
     return tx:execute("UPDATE kickside_work_board SET layout = $1 WHERE board_id = $2", { json.encode(layout), board_id })
 end
 
-function M.claim_prefix(tx: storage.Executor, prefix: string, board_id: string, seq: integer, version: integer): (unknown?, error?)
-    return tx:execute([[INSERT INTO kickside_work_prefix (prefix, board_id, claimed_seq, claim_version) VALUES ($1, $2, $3, $4)
-        ON CONFLICT (prefix) DO UPDATE SET board_id = excluded.board_id, claimed_seq = excluded.claimed_seq, claim_version = excluded.claim_version]],
-        { prefix, board_id, seq, version })
+local function prefix_taken(prefix: string): error
+    return errors.new({ kind = errors.INVALID, message = "key prefix " .. prefix .. " is taken", details = { code = "key_prefix_taken" } })
+end
+
+local available = [[(held.board_id = $2 AND held.claimed_seq IS NOT NULL)
+    OR EXISTS (SELECT 1 FROM kickside_work_board b WHERE b.board_id = held.board_id AND b.applied_seq > held.pending_head)
+    OR EXISTS (SELECT 1 FROM kickside_work_board_meta m WHERE m.board_id = held.board_id AND m.applied_seq > held.pending_head)]]
+
+function M.check_prefix(db: storage.Executor, prefix: string, board_id: string): (boolean?, error?)
+    local rows, err = db:query("SELECT 1 FROM kickside_work_prefix held WHERE prefix = $1 AND NOT (" .. available .. ")", { prefix, board_id })
+    if err then return nil, err end
+    if rows and rows[1] then return nil, prefix_taken(prefix) end
+    return true, nil
+end
+
+function M.claim_prefix(db: storage.Executor, prefix: string, board_id: string, head: integer): (boolean?, error?)
+    local rows, err = db:query([[INSERT INTO kickside_work_prefix AS held (prefix, board_id, pending_head)
+        VALUES ($1, $2, $3) ON CONFLICT (prefix) DO UPDATE SET board_id = excluded.board_id,
+        pending_head = CASE WHEN held.claimed_seq IS NULL THEN excluded.pending_head END
+        WHERE ]] .. available .. " OR (held.board_id = $2 AND held.pending_head = $3) RETURNING prefix", { prefix, board_id, head })
+    if err then return nil, err end
+    if not rows or not rows[1] then return nil, prefix_taken(prefix) end
+    return true, nil
+end
+
+function M.confirm_prefix(tx: storage.Executor, prefix: string, board_id: string, seq: integer): (boolean?, error?)
+    local result, err = tx:execute([[UPDATE kickside_work_prefix SET claimed_seq = COALESCE(claimed_seq, $1),
+        pending_head = NULL WHERE prefix = $2 AND board_id = $3]], { seq, prefix, board_id })
+    if err then return nil, err end
+    if not result or result.rows_affected == 0 then return nil, codec.corrupt("schema prefix claim is missing for its board") end
+    return true, nil
 end
 
 return M

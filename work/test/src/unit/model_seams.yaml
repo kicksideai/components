@@ -5,7 +5,7 @@ entries:
 - name: model_seams_unit_test
   kind: function.lua
   meta: {type: test, suite: kickside_work, timeout: 300s}
-  modules: [registry, uuid]
+  modules: [registry]
   source: file://model_seams_test.lua
   method: run
   imports:
@@ -14,6 +14,8 @@ entries:
     steps: app:steps
     database: kickside.work.persist:db
     board_fold: kickside.work.persist:board_fold
+    board_repo: kickside.work.persist:board_repo
+    retention: kickside.work.persist:retention_repo
     item_repo: kickside.work.persist:item_repo
     domain: kickside.work:types
     storage: kickside.work.persist:types

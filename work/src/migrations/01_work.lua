@@ -21,7 +21,7 @@ local POSTGRES = {
     [[CREATE INDEX kickside_work_key_alias_expiry ON kickside_work_key_alias (board_id, at, key)]],
     [[CREATE INDEX kickside_work_key_alias_endpoint ON kickside_work_key_alias (board_id, item_id, key)]],
     [[CREATE INDEX kickside_work_key_alias_destination ON kickside_work_key_alias (to_board_id, to_item_id)]],
-    [[CREATE TABLE kickside_work_retention (owner_id text NOT NULL PRIMARY KEY, orphan_after text NOT NULL, board_after text NOT NULL, inclusive integer NOT NULL, board_scan text NOT NULL CHECK (board_scan IN ('all','pending')), board_through text, discovery_turn integer NOT NULL DEFAULT 0, pending_page_budget bigint NOT NULL DEFAULT 0 CHECK (pending_page_budget >= 0))]],
+    [[CREATE TABLE kickside_work_retention (owner_id text NOT NULL PRIMARY KEY, board_after text NOT NULL, inclusive integer NOT NULL, board_scan text NOT NULL CHECK (board_scan IN ('all','pending')), board_through text, discovery_turn integer NOT NULL DEFAULT 0, pending_page_budget bigint NOT NULL DEFAULT 0 CHECK (pending_page_budget >= 0))]],
     [[CREATE TABLE kickside_work_visibility (board_id text NOT NULL, item_id text NOT NULL, seq bigint NOT NULL, document text NOT NULL, at text NOT NULL DEFAULT '', PRIMARY KEY (board_id, item_id, seq))]],
     [[CREATE TABLE kickside_work_plugin (
         board_id text NOT NULL, plugin text NOT NULL, attachment_id text NOT NULL, impl_id text NOT NULL,
@@ -54,8 +54,9 @@ local POSTGRES = {
     [[CREATE TABLE kickside_work_prefix (
         prefix text NOT NULL PRIMARY KEY,
         board_id text NOT NULL,
-        claimed_seq bigint NOT NULL,
-        claim_version bigint NOT NULL)]],
+        claimed_seq bigint,
+        pending_head bigint,
+        CHECK ((claimed_seq IS NULL) <> (pending_head IS NULL)))]],
     [[CREATE INDEX kickside_work_prefix_board ON kickside_work_prefix (board_id)]],
     [[CREATE TABLE kickside_work_receipt (
         board_id text NOT NULL, command_key text NOT NULL, request_hash text NOT NULL, principal text NOT NULL, at text NOT NULL, result text NOT NULL, seq bigint NOT NULL,

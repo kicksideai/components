@@ -17,7 +17,7 @@ entries:
   version: '>=0.3.64'
   kind: ns.dependency
   meta:
-    comment: Board threads, subject and schema append guards, projection waits, and prefix registry provisioning.
+    comment: Board threads, subject and schema append guards, and projection waits.
   component: kickside/core
 - name: dep.kickside.jobs
   version: '>=0.1.83'
@@ -166,14 +166,6 @@ entries:
   targets:
   - entry: kickside.work.binding:board
     path: .meta.retention.event_days
-- name: registry_admin_grant
-  kind: ns.requirement
-  meta:
-    value_type: object
-    comment: Structured grant { subject_id, subject_type, access_mask } on the prefix registry for the host's work administrator group; READ and WRITE (3) let its members claim key prefixes.
-  targets:
-  - entry: kickside.work.binding:registry
-    path: .meta.provision.grants +=
 - name: types
   kind: library.lua
   meta:

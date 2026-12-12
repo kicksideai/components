@@ -15,6 +15,8 @@ local function define()
             local h = scoped.board(scoped.admin())
             local a = steps.create(h, "task", { title = "old" })
             local b = steps.create(h, "task", { title = "old" })
+            local renamed = fixture.fresh_prefix()
+            steps.call(h, "apply_schema", { declaration = { key_prefix = renamed } })
             reindex.hold(h.id)
             local schema = steps.call(h, "apply_schema", {
                 declaration = { fields = { { code = "title", form = "text", index = "key", track = true } } },
@@ -36,6 +38,12 @@ local function define()
             test.eq(#updated.items, 1)
             test.eq(updated.items[1].id, a)
             test.is_true(updated.as_of > schema.seq)
+            for _, prefix in ipairs({ h.prefix, renamed }) do
+                test.eq(steps.call(h, "get", { item = { key = prefix .. "-1" } }).item.id, a)
+                local other = fixture.board({ bare = true })
+                local _, err = other.call("apply_schema", { declaration = { key_prefix = prefix } })
+                test.eq(assert(err):details().code, "key_prefix_taken")
+            end
         end)
 
         test.it("answers built fields while another field awaits indexing", function()

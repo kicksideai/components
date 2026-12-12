@@ -8,10 +8,10 @@ local M = {}
 
 local TABLE = "work_admission_gate"
 
-function M.arm(board_id: string, principal: string, mask: integer)
+function M.arm(board_id: string, principal: string, mask: integer, after_lookup: integer?)
     local db = assert(sql.get("app:db"))
-    assert(db:execute([[INSERT INTO work_admission_gate (board_id, principal, mask, arrived, released)
-        VALUES ($1, $2, $3, 0, 0)]], { board_id, principal, mask }))
+    assert(db:execute([[INSERT INTO work_admission_gate (board_id, principal, mask, remaining, arrived, released)
+        VALUES ($1, $2, $3, $4, 0, 0)]], { board_id, principal, mask, after_lookup or 0 }))
     db:release()
 end
 
@@ -35,13 +35,17 @@ function M.finish(board_id: string, pending: funcs.Future): (unknown, error?)
     return payload, err
 end
 
-function M.block(board_id: string, principal: string, mask: integer): error?
+function M.block(board_id: string, principal: string, mask: integer, after_lookup: boolean?): error?
     local db = assert(sql.get("app:db"))
-    local rows = assert(db:query([[UPDATE work_admission_gate SET arrived = 1
-        WHERE board_id = $1 AND principal = $2 AND mask = $3 AND arrived = 0 AND released = 0
-        RETURNING board_id]], { board_id, principal, mask }))
+    local filter = " WHERE board_id = $1 AND principal = $2 AND mask = $3 AND arrived = 0 AND released = 0 AND "
+        .. (after_lookup and "remaining > 0" or "remaining = 0")
+    local args = { board_id, principal, mask }
+    local armed = assert(db:query("SELECT 1 FROM work_admission_gate" .. filter, args))
+    local rows = #armed > 0 and assert(db:query([[UPDATE work_admission_gate SET
+        arrived = CASE WHEN remaining <= 1 THEN 1 ELSE 0 END, remaining = remaining - 1]]
+        .. filter .. " RETURNING arrived", args)) or {}
     db:release()
-    if not rows[1] then return nil end
+    if not rows[1] or tonumber(rows[1].arrived) ~= 1 then return nil end
     gates.arrived()
     local released, err = gates.wait_for_release(board_id, TABLE)
     if err then return err end

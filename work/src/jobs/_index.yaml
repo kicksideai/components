@@ -424,7 +424,7 @@ entries:
   meta:
     type: kickside.retention.owner
     private: true
-    comment: Purges expired trash and collects board data and orphan prefixes in bounded resumable batches.
+    comment: Purges expired trash and collects board data in bounded resumable batches.
   source: file://owner_entry.lua
   method: run
   modules: [security, time]

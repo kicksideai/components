@@ -28,9 +28,6 @@ entries:
       receipt:
         type: object
         description: Command receipt carried by the first event of an idempotent command.
-      claim_version:
-        type: integer
-        description: Prefix claim subject version accepted with this schema.
       generation:
         type: integer
       declaration:
@@ -1033,49 +1030,6 @@ entries:
     properties: { plugin: { type: string } }
     required: [plugin]
     additionalProperties: false
-- name: prefix.claimed
-  kind: registry.entry
-  meta:
-    type: kickside.core.threads.event
-    comment: A board claims a key prefix on the installation registry.
-  schema:
-    type: object
-    additionalProperties: false
-    properties:
-      prefix:
-        type: string
-      board:
-        type: string
-      actor:
-        type: string
-      at:
-        type: string
-        description: Command time, RFC3339 UTC.
-    required:
-    - prefix
-    - board
-    - actor
-    - at
-- name: prefix.released
-  kind: registry.entry
-  meta:
-    type: kickside.core.threads.event
-    comment: A purged board releases a key prefix on the installation registry.
-  schema:
-    type: object
-    additionalProperties: false
-    properties:
-      prefix:
-        type: string
-      board:
-        type: string
-      at:
-        type: string
-        description: Command time, RFC3339 UTC.
-    required:
-    - prefix
-    - board
-    - at
 - name: command.recorded
   kind: registry.entry
   meta:

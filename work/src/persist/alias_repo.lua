@@ -13,7 +13,7 @@ function M.resolve_key(db: storage.Executor, key: string, board_id: string?): (t
     if not prefix or not number then return nil, nil end
     local params: storage.SqlParams = { prefix, number }
     if board_id then params[3] = board_id end
-    local rows, err = db:query([[SELECT i.* FROM kickside_work_prefix p JOIN kickside_work_item i ON i.board_id = p.board_id
+    local rows, err = db:query([[SELECT i.* FROM kickside_work_prefix p JOIN kickside_work_item i ON i.board_id = p.board_id AND p.claimed_seq IS NOT NULL
         WHERE p.prefix = $1 AND i.number = $2]] .. (board_id and " AND p.board_id = $3" or ""), params)
     if err then return nil, errors.wrap(err, "item read failed") end
     local row = rows and rows[1]

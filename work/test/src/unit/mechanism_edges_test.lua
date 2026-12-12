@@ -250,16 +250,14 @@ local function define()
     end)
 
     test.describe("thread client", function()
-        test.it("returns the largest board sequence when Core orders results by thread", function()
+        test.it("returns the largest sequence across board append results", function()
             local c = client({ append_events = function(_self: unknown, _request: unknown): (unknown, error?)
                 return { writes = {
-                    { thread_id = "board", max_seq = 3 },
                     { thread_id = "board", max_seq = 4 },
-                    { thread_id = "registry", max_seq = 20 },
+                    { thread_id = "board", max_seq = 3 },
                 } }, nil
             end })
             local seq, err = threads.append(c, "board", {
-                { thread_id = "registry", group = "registry", events = { { subject = "prefix", type = "claim", body = {} } }, ops = {} },
                 { group = "first", events = { { subject = "item:1", type = "edit", body = {} } }, ops = {} },
                 { group = "second", events = { { subject = "item:2", type = "edit", body = {} } }, ops = {} },
             })

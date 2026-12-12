@@ -86,6 +86,18 @@ local function define()
     end)
 
     test.describe("board creation", function()
+        test.it("creates a board with the Work admin policy from a second composed group", function()
+            local admin = scoped.member("app.security:composed_work_admin")
+            local prefix = fixture.fresh_prefix()
+            local created, err = admin.call("create", { idempotency_key = "composed-admin",
+                declaration = fixture.declaration(prefix) })
+            test.is_nil(err, steps.detail(err))
+            local board = created :: Map
+            test.eq(board.generation, 1)
+            local schema = assert(admin.call("get_schema", {}, board.board_id :: string))
+            test.eq(schema.key_prefix, prefix)
+        end)
+
         test.it("lets a work administrator create a board with a prefix claim, and replays the same request", function()
             local admin = scoped.admin()
             local request = { idempotency_key = "scope-admin", title = "Admin board", declaration = fixture.declaration(fixture.fresh_prefix()) }

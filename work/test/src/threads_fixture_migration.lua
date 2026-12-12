@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local statements = {
     [[CREATE TABLE work_test_rollback (id TEXT PRIMARY KEY)]],
-    [[CREATE TABLE work_admission_gate (board_id TEXT PRIMARY KEY, principal TEXT NOT NULL, mask INTEGER NOT NULL,
+    [[CREATE TABLE work_admission_gate (board_id TEXT PRIMARY KEY, principal TEXT NOT NULL, mask INTEGER NOT NULL, remaining INTEGER NOT NULL,
         arrived INTEGER NOT NULL, released INTEGER NOT NULL)]],
     [[CREATE TABLE work_binding_fault (board_id TEXT PRIMARY KEY, fault TEXT NOT NULL,
         installs INTEGER NOT NULL DEFAULT 0, appends INTEGER NOT NULL DEFAULT 0, installation TEXT)]],

@@ -90,7 +90,7 @@ local function define()
             local requirements = assert(registry.find({ [".kind"] = "ns.requirement" }))
             local literal_types = { boolean = true, number = true, integer = true, string = true, object = true, array = true }
             local expected = { ["kickside.work:target_db"] = true, ["kickside.work:api_router"] = true,
-                ["kickside.work:registry_admin_grant"] = true, ["kickside.work:board_event_retention_days"] = true,
+                ["kickside.work:board_event_retention_days"] = true,
                 ["kickside.work:encryption_key"] = true,
                 ["kickside.work.security:user_security_scope"] = true,
                 ["kickside.work.agent_queue.security:user_security_scope"] = true }
@@ -114,7 +114,6 @@ local function define()
             local requirement = assert(registry.get("kickside.work:board_event_retention_days"))
             test.eq(requirement.data.default, 90)
             test.eq(requirement.meta.value_type, "integer")
-            test.eq(assert(registry.get("kickside.work:registry_admin_grant")).meta.value_type, "object")
             local delete_func = nil
             for _, c in ipairs(binding.data.contracts) do
                 if c.contract == "kickside.contract:deletable" then delete_func = c.methods.delete end

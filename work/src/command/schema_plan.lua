@@ -37,6 +37,18 @@ local limits = require("limits")
 
 local M = {}
 
+function M.current(db: storage.Database, board_id: string, expected_generation: integer?): (types.SchemaSnapshot?, error?)
+    local board, err = board_repo.get(db, board_id)
+    if err then return nil, err end
+    local generation = board and board.generation or 0
+    if expected_generation ~= nil and expected_generation ~= generation then return nil, failure.generation_changed(generation) end
+    if not board then return {}, nil end
+    local row, read_err = schema_repo.generation(db, board_id, generation)
+    if read_err then return nil, read_err end
+    if not row then return nil, errors.new({ kind = errors.INTERNAL, message = "board has no current declaration", details = { code = "row_corrupt" } }) end
+    return { board = board, declaration = row.declaration }, nil
+end
+
 -- Initial pack admission uses the same snapshot as its schema head expectation.
 function M.check_pack_install(db: storage.Database, board_id: string, board: domain.Board?): error?
     if not board or board.pack then return nil end
@@ -236,15 +248,7 @@ function M.plan(db: storage.Database, snapshot: types.SchemaSnapshot, board_id: 
     elseif next(request.resolutions or {}) then
         return nil, failure.invalid("the initial schema has no field removals", { code = "invalid_field_resolution" })
     end
-    local claim: boolean = false
-    if not board or board.key_prefix ~= compiled.key_prefix then
-        local held, herr = board_repo.prefixes(db, board_id)
-        if herr or not held then return nil, herr end
-        claim = true
-        for _, prefix in ipairs(held) do
-            if prefix == compiled.key_prefix then claim = false end
-        end
-    end
+    local claim = not board or board.key_prefix ~= compiled.key_prefix
     local maps: domain.StateMaps = table.create(0, 1)
     for _, p in ipairs(request.declaration.processes or {}) do maps[p.id] = p.map or table.create(0, 1) end
     local delta, delta_err = changes.changes(board and board.compiled or nil, compiled, usage, maps)

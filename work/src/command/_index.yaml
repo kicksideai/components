@@ -90,18 +90,16 @@ entries:
   source: file://schema_commands.lua
   modules: [funcs]
   imports:
+    access: kickside.work.read:access
     plugin_lifecycle: kickside.work.command:plugin_lifecycle
     board_repo: kickside.work.persist:board_repo
-    schema_repo: kickside.work.persist:schema_repo
     receipt_repo: kickside.work.persist:receipt_repo
     job_repo: kickside.work.persist:job_repo
     jobs: kickside.core.jobs:jobs
-    storage: kickside.work.persist:types
     consts: kickside.work.domain:consts
     database: kickside.work.persist:db
     read_threads: kickside.work.read:threads
     threads: kickside.work.command:threads
-    registry: kickside.work.command:prefix_registry
     failure: kickside.work.domain:failure
     writer: kickside.work.command:writer
     receipts: kickside.work.command:receipts
@@ -430,7 +428,6 @@ entries:
 - name: pack_plan
   kind: library.lua
   source: file://pack_plan.lua
-  modules: []
   imports:
     commands: kickside.work.command:types
     catalog: kickside.work.plugins:packs
@@ -479,13 +476,6 @@ entries:
     failure: kickside.work.domain:failure
     read_threads: kickside.work.read:threads
     types: kickside.work:types
-- name: prefix_registry
-  kind: library.lua
-  source: file://prefix_registry.lua
-  imports:
-    autoinit: kickside.component:autoinit
-    consts: kickside.work.domain:consts
-    domain: kickside.work:types
 - name: board_meta
   kind: library.lua
   source: file://board_meta.lua
@@ -595,8 +585,8 @@ entries:
   source: file://schema_plan.lua
   modules: [funcs, time]
   imports:
-    component: kickside.component:component
     board_repo: kickside.work.persist:board_repo
+    component: kickside.component:component
     item_repo: kickside.work.persist:item_repo
     schema_repo: kickside.work.persist:schema_repo
     item_index: kickside.work.persist:item_index
@@ -693,9 +683,6 @@ entries:
   source: file://maintenance.lua
   imports:
     codec: kickside.work.persist:codec
-    storage: kickside.work.persist:types
-    registry: kickside.work.command:prefix_registry
-    retention: kickside.work.persist:retention_repo
     threads: kickside.work.command:threads
     consts: kickside.work.domain:consts
     types: kickside.work:types

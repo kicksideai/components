@@ -26,7 +26,7 @@ function M.describe(raw: unknown): (domain.BoardAccess?, error?)
         delete = (mask & component.ACCESS.DELETE) ~= 0, admin = (mask & component.ACCESS.ADMIN) ~= 0 }, nil
 end
 
-function M.effective(board_id: string, required_access: integer?): (domain.BoardAccess?, error?)
+function M.effective(board_id: string, required_access: integer?, live: boolean?): (domain.BoardAccess?, error?)
     if board_id == "" then return nil, M.invalid("board_id required") end
     local service, service_err = component.get_service()
     if not service then return nil, service_err :: error? end
@@ -36,8 +36,8 @@ function M.effective(board_id: string, required_access: integer?): (domain.Board
     local err = call_err :: error? or envelope.error_of(result :: component_types.ServiceEnvelope, "get_access_context")
     if err then return nil, errors.wrap(err, "board access denied") end
     local row = result :: component_types.AccessContextResult
-    if row.impl_id ~= consts.BOARD_IMPL then
-        return nil, errors.new({ details = { code = "board_not_found" }, kind = errors.NOT_FOUND, message = "component is not a Work board" })
+    if row.impl_id ~= consts.BOARD_IMPL or (live and row.deleting_at) then
+        return nil, errors.new({ details = { code = "board_not_found" }, kind = errors.NOT_FOUND, message = "Work board is unavailable" })
     end
     return M.describe(row.access_level)
 end

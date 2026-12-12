@@ -70,24 +70,9 @@ end
 function M.sweep(db: storage.Database, base: types.SweepPolicy, now: time.Time): types.Result
     local snapshot = clock.deadline(0, now)
     local now_ms = snapshot.ns // 1000000
-    -- Reserve a board visit even when prefix discovery has a full page.
-    local orphan_limit = base.retention_batch - SLOT_BUDGET
-    local orphans, qerr = rows.orphans(db, orphan_limit)
-    if qerr then return { success = false, error = qerr } end
     local client, cerr = read_threads.open()
     if cerr or not client then return { success = false, error = cerr } end
-    local found, deleted = orphans or {}, 0
-    local blocked: { types.Blocked } = {}
-    for _, row in ipairs(found) do
-        local done, rerr = false, nil
-        if not row.present then done, rerr = maintenance.release_prefix(db, client, row.prefix, row.claim_version, row.board_id, snapshot.at) end
-        if rerr then blocked[#blocked + 1] = { component_id = row.board_id, prefix = row.prefix, error = rerr }
-        elseif done then deleted = deleted + 1 end
-    end
-    local orphan_more = #found == orphan_limit
-    local _, advance_err = rows.advance_orphans(db, orphan_more and found[#found].prefix or "~")
-    if advance_err then return { success = false, error = advance_err } end
-    local left = base.retention_batch - #found
+    local deleted, left = 0, base.retention_batch
     local position, poserr = rows.position(db)
     if poserr or not position then return { success = false, error = poserr } end
     if position.board_scan == "pending" and position.pending_page_budget == 0 then position.board_scan = "all" end
@@ -202,11 +187,11 @@ function M.sweep(db: storage.Database, base: types.SweepPolicy, now: time.Time):
         position.pending_page_budget = math.max(0, position.pending_page_budget - 1)
     end
     local deadline, save_err = database.with_tx(function(tx)
-        return rows.advance(tx, position, checkpoints, not discovery_more, orphan_more, now_ms)
+        return rows.advance(tx, position, checkpoints, not discovery_more, now_ms)
     end, db)
     if save_err then return { success = false, error = save_err } end
     local due_now = deadline ~= nil and deadline <= now_ms
-    return { success = visit_err == nil, error = visit_err, deleted = deleted, blocked = blocked,
-        needs_continue = orphan_more or discovery_more or due_now, deadline_ms = deadline }
+    return { success = visit_err == nil, error = visit_err, deleted = deleted,
+        needs_continue = discovery_more or due_now, deadline_ms = deadline }
 end
 return M

@@ -81,13 +81,16 @@ local function define()
             local db = assert(database.open())
             local tx = assert(db:begin())
             local events = {}
+            local replay_id = require("uuid").v4()
+            local prefix = fixture.fresh_prefix()
+            assert(board_repo.claim_prefix(tx, prefix, replay_id, 0))
             for _, r in ipairs(rows) do
                 local body = r.body
                 if type(body) == "string" then body = json.decode(body) end
-                if body.compiled then body.compiled.key_prefix = fixture.fresh_prefix() end
+                if body.compiled then body.compiled.key_prefix = prefix end
                 events[#events + 1] = { seq = r.seq, type = r.type, body = body }
             end
-            local folded, err = board_fold.fold(tx, db:type(), 100, (require("uuid").v4()), events, math.tointeger(tonumber(rows[#rows].seq)) :: integer, 3)
+            local folded, err = board_fold.fold(tx, db:type(), 100, replay_id, events, math.tointeger(tonumber(rows[#rows].seq)) :: integer, 3)
             tx:rollback()
             db:release()
             test.is_nil(err, steps.detail(err))

@@ -324,7 +324,7 @@ local function define()
             local first = { board_id = ids[1], applied_seq = boards[1].applied_seq :: integer }
             local second = { board_id = ids[2], applied_seq = boards[2].applied_seq :: integer }
             local function advance(tx: sql.Transaction, checkpoints: { typeof(first) }, executor: sql.Transaction?): error?
-                local _, err = retention.advance(executor or tx, position, checkpoints, false, false, now)
+                local _, err = retention.advance(executor or tx, position, checkpoints, false, now)
                 if err then
                     tx:rollback()
                     return err

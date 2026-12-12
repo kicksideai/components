@@ -58,35 +58,27 @@ function M.check_event(event: types.Event): error?
     return nil
 end
 
-function M.append(c: types.ThreadClient, board_id: string, writes: { types.Write }): (integer?, error?, string?)
+function M.append(c: types.ThreadClient, board_id: string, writes: { types.Write }, reserve: (() -> error?)?): (integer?, error?, string?)
     local list: { { [string]: unknown } } = {}
-    local heads: { [string]: integer } = {}
+    local head: integer? = nil
     for _, write in ipairs(writes) do
         for _, event in ipairs(write.events) do
             local err = M.check_event(event)
             if err then return nil, err end
         end
-        if write.expect_head ~= nil and write.group ~= "command" then
-            local thread = write.thread_id or board_id
-            heads[thread] = math.min(heads[thread] or write.expect_head, write.expect_head)
+        if write.expect_head ~= nil and write.group ~= "command" and write.group ~= "schema" then
+            head = math.min(head or write.expect_head, write.expect_head)
         end
     end
-    local fenced: { [string]: { [string]: unknown } } = {}
-    local advances: { [string]: { [string]: integer } } = {}
-    local pending: { [string]: integer } = {}
-    local schema_checked: { [string]: boolean } = {}
+    local fenced: { types.Event } = {}
+    if head ~= nil then list[1] = { thread_id = board_id, events = fenced, expect = { head = head } } end
+    local versions: { [string]: integer } = {}
+    local pending = 0
+    local schema_checked = false
     for _, write in ipairs(writes) do
-        local thread = write.thread_id or board_id
-        if heads[thread] ~= nil then
+        if head ~= nil then
             -- The head fence covers every subject read from this projection position.
-            local entry = fenced[thread]
-            if not entry then
-                entry = { thread_id = thread, events = {} :: { types.Event }, expect = { head = heads[thread] } }
-                fenced[thread] = entry
-                list[#list + 1] = entry
-            end
-            local events = entry.events :: { types.Event }
-            for _, event in ipairs(write.events) do events[#events + 1] = event end
+            for _, event in ipairs(write.events) do fenced[#fenced + 1] = event end
         else
             local batches: { { events: { types.Event }, subject: string?, version: integer? } } = {}
             if write.guards then
@@ -99,13 +91,10 @@ function M.append(c: types.ThreadClient, board_id: string, writes: { types.Write
                     batch.events[#batch.events + 1] = event
                 end
             else batches = { { events = write.events, subject = write.expect_subject, version = write.expect_version } } end
-            advances[thread] = advances[thread] or {}
-            local versions = advances[thread]
             for _, batch in ipairs(batches) do
                 local expect: { [string]: unknown } = {}
-                if write.group == "command" and write.expect_head ~= nil then
-                    -- Core checks this batch after the earlier writes in the same transaction.
-                    expect.head = write.expect_head + (pending[thread] or 0)
+                if write.expect_head ~= nil then
+                    expect.head = write.expect_head + (write.group == "command" and pending or 0)
                 elseif batch.subject and batch.version ~= nil then
                     local version = batch.version + (versions[batch.subject] or 0)
                     if write.group == "command" then
@@ -113,22 +102,24 @@ function M.append(c: types.ThreadClient, board_id: string, writes: { types.Write
                     else
                         expect.subject, expect.version = batch.subject, version
                     end
-                    if write.expect_schema_version ~= nil and not schema_checked[thread] and batch.subject == write.expect_subject then
+                    if write.expect_schema_version ~= nil and not schema_checked and batch.subject == write.expect_subject then
                         -- Named transitions share the snapshot and are newly planned events.
                         -- Keyed attempts stamp fresh delivery identities after checking receipts.
                         expect.also = { subject = "schema", version = write.expect_schema_version }
-                        schema_checked[thread] = true
+                        schema_checked = true
                     end
                 end
                 for _, event in ipairs(batch.events) do versions[event.subject] = (versions[event.subject] or 0) + 1 end
-                pending[thread] = (pending[thread] or 0) + #batch.events
-                list[#list + 1] = { thread_id = thread, events = batch.events, expect = next(expect) and expect or nil }
+                pending = pending + #batch.events
+                list[#list + 1] = { thread_id = board_id, events = batch.events, expect = next(expect) and expect or nil }
             end
-            if write.expect_schema_version ~= nil and not schema_checked[thread] then
+            if write.expect_schema_version ~= nil and not schema_checked then
                 return nil, errors.new({ kind = errors.INTERNAL, message = "named transition has no item append guard", details = { code = "append_guard_missing" } })
             end
         end
     end
+    local reserve_err = reserve and reserve()
+    if reserve_err then return nil, reserve_err end
     local out, err = c:append_events({ writes = list })
     if err then return nil, err end
     local appended = (out :: { writes: { { thread_id: string, max_seq: integer, token: string? } } }).writes

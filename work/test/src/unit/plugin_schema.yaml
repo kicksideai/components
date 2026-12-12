@@ -22,5 +22,6 @@ entries:
     board_repo: kickside.work.persist:board_repo
     tables: kickside.work.persist:generated
     board_fold: kickside.work.persist:board_fold
+    retention: kickside.work.persist:retention_repo
     values: kickside.work.domain:values
     domain: kickside.work.persist:types

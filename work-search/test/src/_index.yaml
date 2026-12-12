@@ -207,11 +207,6 @@ entries:
     value: app:db
   - name: kickside.work:api_router
     value: app:api
-  - name: kickside.work:registry_admin_grant
-    value:
-      subject_id: app.security:work_admin
-      subject_type: group
-      access_mask: 3
 - name: dep.bootloader
   kind: ns.dependency
   version: '*'

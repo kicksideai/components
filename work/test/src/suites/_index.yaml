@@ -277,30 +277,13 @@ entries:
     fixture: app:fixture
     steps: app:steps
     retention: kickside.work.persist:retention_repo
-- name: registry_test
-  kind: function.lua
-  meta:
-    type: test
-    suite: kickside_work
-    timeout: 300s
-    comment: Prefix registry access and cross-thread append atomicity.
-  source: file://../registry_test.lua
-  method: run
-  imports:
-    test: wippy.test:test
-    fixture: app:fixture
-    steps: app:steps
-    component: kickside.component:component
-    scoped: app:scoped
-    probe: app:schema_guard_probe
 - name: prefix_test
   kind: function.lua
   meta:
     type: test
     suite: kickside_work
     timeout: 600s
-    comment: Prefix claims on the registry
-    derived keys and bare key resolution.: null
+    comment: Prefix claims, derived keys and bare key resolution.
   source: file://../prefix_test.lua
   method: run
   modules:
@@ -310,20 +293,22 @@ entries:
   imports:
     test: wippy.test:test
     fixture: app:fixture
+    probe: app:schema_guard_probe
     steps: app:steps
+    scoped: app:scoped
+    identifiers: kickside.work.domain:identifiers
+    admission: app:admission_gate
 - name: retention_test
   kind: function.lua
   meta:
     type: test
     suite: kickside_work
     timeout: 120s
-    comment: Orphan prefix release after board deletion.
+    comment: Prefix reuse after board deletion.
   source: file://../retention_test.lua
   method: run
-  modules: [channel, json, process, time]
   imports:
     test: wippy.test:test
-    component: kickside.component:component
     fixture: app:fixture
     steps: app:steps
 - name: scope_test

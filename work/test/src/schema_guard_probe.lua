@@ -25,6 +25,20 @@ function M.calls(board_id: string): { domain.Row }
     return assert(json.decode(rows[1].calls)) :: { domain.Row }
 end
 
+function M.arrived(board_id: string): boolean
+    local db = open()
+    local rows = assert(db:query("SELECT arrived FROM work_schema_guard_probe WHERE board_id=$1", { board_id }))
+    db:release()
+    return tonumber(rows[1].arrived) == 1
+end
+
+function M.release(board_id: string)
+    local db = open()
+    assert(db:execute("UPDATE work_schema_guard_probe SET released=1 WHERE board_id=$1", { board_id }))
+    db:release()
+    assert(gates.released(board_id, "work_schema_guard_probe"))
+end
+
 -- Run the competing command after Work has released its prepare snapshot and
 -- before it takes Core's append lock. Record the actual Core write requests.
 function M.interleave(client: domain.ThreadClient, board_id: string, record: boolean?): (domain.ThreadClient?, error?)
@@ -52,10 +66,22 @@ function M.interleave(client: domain.ThreadClient, board_id: string, record: boo
             if not released then
                 return nil, errors.new({ kind = errors.TIMEOUT, message = "schema guard waits for its test release" })
             end
-        else
+        elseif action.method then
             local result, err = funcs.call("app:work_call", { board_id = board_id, op = action.method, request = action.request })
             assert(result, tostring(err))
         end
+    end
+    if action and action.fault then
+        return ({
+            append_events = function(_self: domain.ThreadClient, request: domain.ThreadRequest): (unknown, error?)
+                if action.fault == "after_commit" then
+                    assert(client:pause_projection({ thread_id = board_id, kind = "kickside.work:board_model" }))
+                    assert(client:append_events(request))
+                end
+                return nil, errors.new({ kind = errors.UNAVAILABLE, message = "fixture append fault",
+                    details = { code = "fixture_append_fault" } })
+            end,
+        } :: unknown) :: domain.ThreadClient
     end
     if record == false then return client end
     return ({

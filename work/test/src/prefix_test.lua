@@ -1,13 +1,15 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
--- Key prefixes: claims are decided on the installation registry before a schema event
--- is appended, renames touch two rows whatever the item count, keys derive from prefix
--- and number, and a purged board frees its prefixes.
+-- Key prefixes stay with their board through renames and become reusable after purge.
 local test = require("test")
 local time = require("time")
 local channel = require("channel")
 local fixture = require("fixture")
 local steps = require("steps")
 local funcs = require("funcs")
+local probe = require("probe")
+local scoped = require("scoped")
+local identifiers = require("identifiers")
+local admission = require("admission")
 
 type Map = { [string]: unknown }
 
@@ -16,6 +18,18 @@ local function refused(prefix: string)
     local _, err = squatter.call("apply_schema", { declaration = fixture.declaration(prefix) })
     test.not_nil(err)
     test.eq((err :: error):details().code, "key_prefix_taken")
+end
+
+local function refuse_first_create(): (scoped.Session, string, string, Map)
+    fixture.bind_threads()
+    local admin = scoped.admin()
+    local key = fixture.fresh_prefix()
+    local id = assert(identifiers.uuid("kickside.work.create.v1" .. "\0" .. admin.id .. "\0" .. key))
+    local request = { idempotency_key = key, declaration = { key_prefix = key } }
+    probe.arm(id, { fault = "before_commit" })
+    local _, err = admin.call("create", request)
+    test.eq(assert(err):details().code, "fixture_append_fault")
+    return admin, id, key, request
 end
 
 -- apply_schemas runs one apply_schema per board at once and returns result and error per board.
@@ -56,6 +70,129 @@ end
 
 local function define()
     test.describe("prefix claims", function()
+        test.it("keeps the prefix when Core commits the schema and answers an error", function()
+            local holder = fixture.board()
+            local prefix = fixture.fresh_prefix()
+            probe.arm(holder.id, { fault = "after_commit" })
+            local _, err = holder.call("apply_schema", { declaration = { key_prefix = prefix } })
+            test.eq(assert(err):details().code, "fixture_append_fault")
+            local other = fixture.board({ bare = true })
+            local _, taken = other.call("apply_schema", { declaration = { key_prefix = prefix } })
+            local _, resumed = holder.call("contract_request", { contract = "kickside.core:threads",
+                method = "resume_projection", value = { thread_id = holder.id, kind = "kickside.work:board_model" } })
+            test.is_nil(resumed, steps.detail(resumed))
+            test.eq(assert(taken, "another board claimed the committed prefix"):details().code, "key_prefix_taken")
+            test.is_true(steps.call(holder, "settle", {}).covered)
+            test.eq(steps.call(holder, "get_schema", {}).key_prefix, prefix)
+        end)
+
+        test.it("takes over a refused reservation only after the owner projection passes its fence", function()
+            local holder = fixture.board()
+            local other = fixture.board({ bare = true })
+            local request = { declaration = { key_prefix = fixture.fresh_prefix() } }
+            probe.arm(holder.id, { fault = "before_commit" })
+            local _, err = holder.call("apply_schema", request)
+            test.eq(assert(err):details().code, "fixture_append_fault")
+            local claimed, taken = other.call("apply_schema", request)
+            test.is_nil(claimed, "another board claimed the prefix before projection evidence")
+            test.eq(assert(taken):details().code, "key_prefix_taken")
+            steps.call(holder, "update", { title = "Advance projection" })
+            test.eq(steps.call(other, "apply_schema", request).generation, 2)
+        end)
+
+        test.it("refuses a same-board attempt at a different fence while the first can still commit", function()
+            local session = scoped.admin()
+            local holder = scoped.board(session)
+            steps.create(holder, "task", { estimate = 3 })
+            local prefix = fixture.fresh_prefix()
+            local declaration = fixture.declaration(prefix)
+            declaration.item_types[3].fields = { "title", "labels" }
+            local plan = steps.call(holder, "plan_schema", { declaration = declaration })
+            local request = { expected_generation = 1, declaration = declaration, resolutions = { [plan.refused[1].path] = "drop" } }
+            probe.arm(holder.id, { wait = true })
+            local pending = assert(session.async_call("apply_schema", request, holder.id))
+            steps.wait_for("the first attempt to reserve the prefix", function() return probe.arrived(holder.id) end)
+            local second, taken = holder.call("apply_schema", { declaration = { key_prefix = prefix } })
+            probe.release(holder.id)
+            local deadline = time.after("120s")
+            local ready = channel.select({ pending:response():case_receive(), deadline:case_receive() })
+            assert(ready.channel ~= deadline, "first schema attempt timed out")
+            local result, err = pending:result()
+            test.is_nil(second, "the second attempt passed the live reservation")
+            test.eq(assert(taken):details().code, "key_prefix_taken")
+            assert(result, steps.detail(err))
+            test.eq(steps.call(holder, "get_schema", {}).key_prefix, prefix)
+        end)
+
+        test.it("retries the same first create after Core refuses the append", function()
+            local admin, id, key, request = refuse_first_create()
+            refused(key)
+            local created, err = admin.call("create", request)
+            local board = assert(created, steps.detail(err)) :: Map
+            test.eq(board.board_id, id)
+            test.eq(board.generation, 1)
+            local schema = assert(admin.call("get_schema", {}, id)) :: Map
+            test.eq(schema.key_prefix, key)
+        end)
+
+        test.it("keeps a first-create reservation without projection evidence until teardown", function()
+            local admin, id, key, request = refuse_first_create()
+            refused(key)
+            local deleted = assert(admin.call("delete", {}, id))
+            steps.deleted(id, nil, deleted.job_id)
+            local other = fixture.board({ declaration = request.declaration })
+            test.eq(steps.call(other, "get_schema", {}).key_prefix, key)
+        end)
+
+        test.it("waits through every possible drop position before taking over a refused schema", function()
+            local holder = fixture.board()
+            local other = fixture.board({ bare = true })
+            local item = steps.create(holder, "task", { estimate = 3 })
+            local prefix = fixture.fresh_prefix()
+            local declaration = fixture.declaration(prefix)
+            declaration.item_types[3].fields = { "title", "labels" }
+            local plan = steps.call(holder, "plan_schema", { declaration = declaration })
+            local request = { expected_generation = 1, declaration = declaration, resolutions = { [plan.refused[1].path] = "drop" } }
+            probe.arm(holder.id, { fault = "before_commit" })
+            local _, err = holder.call("apply_schema", request)
+            test.eq(assert(err):details().code, "fixture_append_fault")
+            test.eq(steps.one(holder, { op = "set", item = item, values = { title = "First event" } }).status, "applied")
+            refused(prefix)
+            test.eq(steps.one(holder, { op = "set", item = item, values = { title = "Second event" } }).status, "applied")
+            test.eq(steps.call(other, "apply_schema", { declaration = { key_prefix = prefix } }).generation, 2)
+        end)
+
+        test.it("refuses a late prefix claim when teardown runs before the live-board check", function()
+            local owner = scoped.admin()
+            local holder = scoped.board(owner)
+            local prefix = fixture.fresh_prefix()
+            admission.arm(holder.id, owner.id, 8, 3)
+            probe.arm(holder.id, { fault = "before_commit" })
+            local pending = assert(owner.async_call("apply_schema", { declaration = { key_prefix = prefix } }, holder.id))
+            steps.wait_for("schema admission before reservation", function() return admission.arrived(holder.id) end)
+            local deletion = steps.call(holder, "delete", {})
+            steps.deleted(holder.id, nil, deletion.job_id :: string)
+            local _, err = admission.finish(holder.id, pending)
+            test.eq(assert(err):kind(), errors.PERMISSION_DENIED)
+            local other = fixture.board({ declaration = { key_prefix = prefix } })
+            test.eq(steps.call(other, "get_schema", {}).key_prefix, prefix)
+        end)
+
+        test.it("applies a schema when another board is torn down during prefix admission", function()
+            local owner = scoped.admin()
+            local holder = scoped.board(owner)
+            local other = scoped.board(owner)
+            local prefix = fixture.fresh_prefix()
+            admission.arm(holder.id, owner.id, 8, 4)
+            local pending = assert(owner.async_call("apply_schema", { declaration = { key_prefix = prefix } }, holder.id))
+            steps.wait_for("schema admission before reservation", function() return admission.arrived(holder.id) end)
+            local deletion = steps.call(other, "delete", {})
+            steps.deleted(other.id, nil, deletion.job_id :: string)
+            local _, err = admission.finish(holder.id, pending)
+            test.is_nil(err, steps.detail(err))
+            test.eq(steps.call(holder, "get_schema", {}).key_prefix, prefix)
+        end)
+
         test.it("lets exactly one of two boards claim a prefix applied at once and keeps both projections folding", function()
             for round = 1, 3 do
                 local a = fixture.board({ bare = true })
@@ -95,27 +232,10 @@ local function define()
             end
             local deletion = steps.call(holder, "delete", {})
             steps.deleted(holder.id, nil, deletion.job_id :: string)
-            -- Retention releases orphaned prefixes in prefix order over bounded pages, so each
-            -- claim of the deleted board frees on the run whose page reaches it.
-            local claims: { { board: fixture.Handle, prefix: string, applied: Map? } } =
+            local claims: { { board: fixture.Handle, prefix: string } } =
                 { { board = first, prefix = holder.prefix }, { board = second, prefix = renamed } }
-            steps.retention_sweep(function(): boolean
-                local free = true
-                for _, claim in ipairs(claims) do
-                    if not claim.applied then
-                        local applied, err = claim.board.call("apply_schema", { declaration = fixture.declaration(claim.prefix) })
-                        if err then
-                            test.eq((err :: error):details().code, "key_prefix_taken", steps.detail(err))
-                            free = false
-                        else
-                            claim.applied = applied
-                        end
-                    end
-                end
-                return free
-            end)
             for _, claim in ipairs(claims) do
-                test.eq((claim.applied :: Map).generation, 2)
+                test.eq(steps.call(claim.board, "apply_schema", { declaration = fixture.declaration(claim.prefix) }).generation, 2)
             end
             test.eq(steps.call(first, "get_schema", {}).key_prefix, holder.prefix)
             refused(holder.prefix)
@@ -133,13 +253,53 @@ local function define()
             refused(fresh)
         end)
 
-        test.it("denies a claim from a member outside the work administrator group", function()
+        test.it("leaves the prefix available when local event size validation fails", function()
+            local holder = fixture.board()
+            local prefix = fixture.fresh_prefix()
+            local declaration = fixture.declaration(prefix)
+            local oversized = fixture.declaration(prefix)
+            oversized.processes[1].name = string.rep("X", 128 * 1024 + 1)
+            local _, err = holder.call("apply_schema", { declaration = oversized })
+            test.not_nil(err)
+            test.eq(assert(err):details().code, "event_too_large")
+            test.eq(steps.call(holder, "get_schema", {}).key_prefix, holder.prefix)
+            local next_board = fixture.board({ bare = true })
+            test.eq(steps.call(next_board, "apply_schema", { declaration = declaration }).generation, 2)
+        end)
+
+        test.it("releases the attempted prefix when a competing schema wins", function()
+            local first = fixture.board()
+            local prefix = fixture.fresh_prefix()
+            probe.arm(first.id, { method = "apply_schema", request = {
+                declaration = { fields = { { code = "competing", form = "text" } } },
+            } })
+            local _, err = first.call("apply_schema", {
+                expected_generation = 1, declaration = { key_prefix = prefix },
+            })
+            test.eq(assert(err):kind(), errors.CONFLICT)
+            test.eq(steps.call(first, "get_schema", {}).key_prefix, first.prefix)
+            local second = fixture.board({ declaration = fixture.declaration(prefix) })
+            test.eq(steps.call(second, "get_schema", {}).key_prefix, prefix)
+        end)
+
+        test.it("lets an ADMIN-only member edit and rename the schema and denies a WRITE-only member", function()
             local h = fixture.board({ bare = true })
             local member, member_id = fixture.user(h, "member")
-            assert(h.call("grant", { subject_id = member_id, mask = 15 }))
-            local _, err = member("apply_schema", { declaration = fixture.declaration(fixture.fresh_prefix()) })
+            local prefix = fixture.fresh_prefix()
+            local request = { declaration = fixture.declaration(prefix) }
+            assert(h.call("grant", { subject_id = member_id, mask = 2 }))
+            local _, err = member("apply_schema", request)
             test.not_nil(err)
             test.eq((err :: error):kind(), errors.PERMISSION_DENIED)
+            assert(h.call("grant", { subject_id = member_id, mask = 8 }))
+            local edited, edit_err = member("apply_schema", { declaration = fixture.declaration(h.prefix) })
+            test.is_nil(edit_err, steps.detail(edit_err))
+            test.eq((edited :: Map).generation, 2)
+            test.eq(steps.call(h, "get_schema", {}).key_prefix, h.prefix)
+            local changed, change_err = member("apply_schema", request)
+            test.is_nil(change_err, steps.detail(change_err))
+            test.eq((changed :: Map).generation, 3)
+            refused(prefix)
         end)
     end)
 

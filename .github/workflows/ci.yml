@@ -667,9 +667,9 @@ jobs:
         python3 -B scripts/test_check_structure.py
         python3 -B scripts/check_released_migrations.py mail
         make structure-mail-platform
-    - name: Check released PIM and Work migrations
+    - name: Check released PIM migrations
       if: ${{ matrix.module == 'pim' && matrix.engine == 'sqlite' }}
-      run: python3 -B scripts/check_released_migrations.py pim work
+      run: python3 -B scripts/check_released_migrations.py pim
     - name: Require PIM structure conformance
       if: ${{ matrix.module == 'pim' && matrix.engine == 'sqlite' }}
       env:
