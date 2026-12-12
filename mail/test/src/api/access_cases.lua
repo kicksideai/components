@@ -1,9 +1,19 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local funcs = require("funcs")
 local contract = require("contract")
-local http = require("http_client")
 local registry = require("registry")
+local api_fixtures = require("api_fixtures")
 local library_fixtures = require("library_fixtures")
+local uploads = require("uploads")
+
+local SHARING = "/library-sharing"
+local MEMBERS = "kickside.security.groups:members"
+local SHARING_ADMIN = "app.mail_api:library_sharing_admin"
+local MANAGER = {subject_id = "app.mail_api:library_manager", subject_type = "group"}
+
+local function share(subject, mask)
+    return {subject = subject, access_mask = mask}
+end
 
 local function register(support)
     local test = support.test
@@ -15,6 +25,7 @@ local function register(support)
     local await_delivery = support.await_delivery
     local fixture = support.fixture
     local own = support.own
+    local review = support.review
     local configure = support.configure
     local state = support.state
     local ZERO = support.ZERO
@@ -35,13 +46,13 @@ local function register(support)
                     local denied, _, raw = request(sender, endpoint.data.method, path, {})
                     assert(denied == 403, endpoint.id .. " returned " .. denied .. ": " .. raw)
                 end
-                if path:match("^/library") then
+                if path:match("^/library[/]") or path == "/library" then
                     library_count = library_count + 1
                     test.eq("allow", editor.scope:evaluate(editor.actor, "access", endpoint.id), endpoint.id)
                 end
             end
         end
-        test.eq(19, count)
+        test.eq(22, count)
         test.eq(13, library_count)
         local predicate = "kickside.mail.api:library_list.endpoint"
         test.eq("allow", editor.scope:evaluate(editor.actor, "access", predicate))
@@ -86,6 +97,300 @@ local function register(support)
         local denied, err = restricted:call("app.mail_library_harness:foreign_list", {kind = "base"})
         test.is_nil(denied)
         test.eq(errors.PERMISSION_DENIED, assert(err):kind())
+    end)
+
+    test.it("reads library content through a composed Mail role", function()
+        local member = session()
+        local executor = assert(funcs.new():with_actor(member.actor):with_scope(member.scope))
+        local value, err = library_fixtures.call(executor, "get", {kind = "part", name = "header"})
+        test.is_nil(value)
+        test.eq("mail_library_denied", assert(err):details().code)
+
+        local admin = session("library_sharing_admin")
+        test.eq(403, (request(admin, "GET", "/library")))
+        local capabilities = data(admin, "GET", "/capabilities")
+        test.is_true(capabilities.share_library)
+        test.is_false(capabilities.edit_library)
+        local listed = data(admin, "GET", SHARING)
+        test.eq(library_fixtures.library_component_id(), listed.component_id)
+        data(admin, "PUT", SHARING, share(MANAGER, 3))
+        local manager = session("library_manager", nil, true)
+        local part = data(manager, "GET", "/library/part/header")
+        test.eq("header", part.name)
+        data(admin, "DELETE", SHARING, share(MANAGER))
+    end)
+
+    test.it("edits and reads library history through a composed Mail role", function()
+        local admin = session("library_sharing_admin")
+        data(admin, "PUT", SHARING, share(MANAGER, 3))
+        local manager = session("library_manager", nil, true)
+        local draft = own(fixture("message", "composed-role", "{{ block body() }}Before{{ end }}"))
+        draft.base, draft.subject = "plain", "Composed role"
+        local created = create(manager, draft)
+        draft.expected_revision, draft.html = created.revision, "{{ block body() }}After{{ end }}"
+        local saved = update(manager, draft)
+        local route = "/library/message/" .. draft.name
+        local revision = data(manager, "GET", route .. "/history?seq=" .. saved.seq)
+        test.eq(draft.html, revision.content.html)
+        test.eq(manager.id, revision.author)
+
+        local gif = "GIF89a\1\0\1\0\128\0\0\0\0\0\255\255\255!\249\4\1\0\0\0\0,\0\0\0\0\1\0\1\0\0\2\2D\1\0;"
+        local source = assert(uploads.store(manager.actor, "image/gif", gif))
+        local image = own({kind = "asset", name = "composed-role-image"})
+        image.upload_id = source
+        local adopted = data(manager, "POST", "/library", image, 201)
+        test.neq(source, adopted.asset.upload_id)
+        test.eq(manager.id, adopted.author)
+        uploads.cleanup(manager.actor)
+        data(admin, "DELETE", SHARING, share(MANAGER))
+    end)
+
+    test.it("requires both the Mail policy and the appropriate library share", function()
+        local admin = session("library_sharing_admin")
+        local reader = session("library_capability_only")
+        local unshared = {subject_id = reader.id, subject_type = "user"}
+        local route = "/library/part/header"
+        local status, denied = request(reader, "GET", route)
+        test.eq(403, status)
+        test.eq("mail_library_read_denied", denied.code)
+        local edit = own(fixture("part", "read-share-save-denied", "Read share"))
+        local saved = create(session("editor"), edit)
+        data(admin, "PUT", SHARING, share(unshared, 1))
+        test.eq("header", data(reader, "GET", route).name)
+        local history = "/library/part/" .. edit.name .. "/history?seq=" .. saved.seq
+        test.eq(saved.seq, data(reader, "GET", history).seq)
+        status, denied = request(reader, "PUT", "/library/part/" .. edit.name,
+            {expected_revision = saved.revision, html = "Denied"})
+        test.eq(403, status)
+        test.eq("mail_library_write_denied", denied.code)
+
+        for _, role in ipairs({session("share_only"), session()}) do
+            test.eq(403, (request(role, "GET", route)))
+            local executor = assert(funcs.new():with_actor(role.actor):with_scope(role.scope))
+            local result, err = library_fixtures.call(executor, "get", {kind = "part", name = "header"})
+            test.is_nil(result)
+            test.eq("mail_library_denied", assert(err):details().code)
+        end
+        data(admin, "DELETE", SHARING, share(unshared))
+        test.eq(403, (request(reader, "GET", route)))
+    end)
+
+    test.it("restricts sharing and protects the library service grants", function()
+        local admin, editor = session("library_sharing_admin"), session("editor")
+        local row = share(MANAGER, 3)
+        for _, method in ipairs({"GET", "PUT", "DELETE"}) do
+            test.eq(403, (request(editor, method, SHARING, row)))
+        end
+        local definition = assert(contract.get("kickside.mail:library_sharing"))
+        local sharing = assert(definition:with_actor(admin.actor):with_scope(admin.scope):open())
+        local scope = api_fixtures.role_scope(editor.actor:meta().security_groups,
+            {"kickside.mail.security:library_sharing_runtime"})
+        local restricted = assert(definition:with_actor(editor.actor):with_scope(scope):open())
+        for _, method in ipairs({"list_access", "share", "revoke"}) do
+            local denied, err = restricted[method](restricted, row)
+            test.is_nil(denied)
+            test.eq("mail_library_sharing_denied", assert(err):details().code)
+        end
+        local listed = assert(sharing:list_access())
+        for _, grant in ipairs(listed.access) do
+            test.is_nil(grant.subject_id:match("^system:"))
+        end
+        for _, id in ipairs({"system:kickside.mail.retention", "system:kickside.mail.library_sharing", "system:lifecycle"}) do
+            local target = {subject_id = id, subject_type = "user"}
+            local result, revoke_err = sharing:revoke(share(target))
+            test.is_nil(result)
+            test.eq("mail_library_service_grant", assert(revoke_err):details().code)
+            test.eq(403, (request(admin, "PUT", SHARING, share(target, 1))))
+        end
+        test.eq(400, (request(admin, "PUT", SHARING, share(MANAGER, 8))))
+        assert(sharing:share(row))
+        listed = data(admin, "GET", SHARING)
+        local found = false
+        for _, grant in ipairs(listed.access) do
+            if grant.subject_id == MANAGER.subject_id then
+                test.eq("group", grant.subject_type)
+                test.eq(3, grant.access_mask)
+                found = true
+            end
+        end
+        test.is_true(found)
+        assert(sharing:revoke(share(MANAGER)))
+    end)
+
+    test.it("denies public and private sharing calls to a Mail member and editor", function()
+        local editor = session("editor")
+        local executor = assert(funcs.new():with_actor(editor.actor):with_scope(editor.scope))
+        local input = share(MANAGER, 1)
+        for _, call in ipairs({
+            {"kickside.mail.command:library_sharing"},
+            {"kickside.mail.command:library_share", input},
+            {"kickside.mail.command:library_revoke", input},
+            {"kickside.mail.command:library_sharing_service", "list_access"},
+        }) do
+            local result, err = executor:call("app.mail_api:call_as_api_caller", call[1], call[2])
+            test.is_nil(result, call[1])
+            test.eq(errors.PERMISSION_DENIED, assert(err):kind(), call[1] .. ": " .. tostring(err))
+        end
+    end)
+
+    test.it("discovers the Mail tab and manages shares as a sharing member", function()
+        local admin = session(SHARING_ADMIN, nil, true)
+        local status, result, raw = request(admin, "GET", "/settings/tabs", nil, nil, "/api")
+        test.eq(200, status, raw)
+        local mail_tab
+        for _, tab in ipairs(result.tabs) do
+            if tab.key == "mail" then mail_tab = tab end
+        end
+        test.eq("kickside-mail-admin", assert(mail_tab, "Mail tab is missing").component_tag)
+
+        local caps = data(admin, "GET", "/capabilities")
+        test.is_true(caps.share_library)
+        test.is_false(caps.edit_library)
+        test.is_false(caps.administer_delivery)
+        status, result, raw = request(admin, "GET", "/principals/search?q=Default%20Administrator&kinds=user,group", nil, nil, "/api")
+        test.eq(200, status, raw)
+        local principal = assert(result.principals[1])
+        status, result, raw = request(admin, "POST", "/principals/resolve",
+            {refs = {{type = principal.type, id = principal.id}, {type = "group", id = MEMBERS}}}, nil, "/api")
+        test.eq(200, status, raw)
+        test.eq(principal.id, result.principals[1].id)
+        test.eq(MEMBERS, result.principals[2].id)
+        local subject = {subject_type = principal.type, subject_id = principal.id}
+        test.is_true(data(admin, "PUT", SHARING, share(subject, 1)).changes_made)
+        local listed = false
+        for _, grant in ipairs(data(admin, "GET", SHARING).access) do
+            if grant.subject_type == subject.subject_type and grant.subject_id == subject.subject_id then
+                test.eq(1, grant.access_mask)
+                listed = true
+            end
+        end
+        test.is_true(listed)
+        test.is_true(data(admin, "DELETE", SHARING, share(subject)).changes_made)
+    end)
+
+    test.it("adds only Mail policies to Members through the sharing role", function()
+        local member = assert(funcs.call("kickside.security.runtime:resolve_groups", {groups = {MEMBERS}}))
+        local admin = assert(funcs.call("kickside.security.runtime:resolve_groups", {groups = {SHARING_ADMIN}}))
+        local inherited = {}
+        for _, id in ipairs(member.policy_ids) do inherited[id] = true end
+        for _, id in ipairs(admin.policy_ids) do
+            if not inherited[id] then
+                test.is_true(id:match("^kickside%.mail%.security:") ~= nil, "Unexpected policy " .. id)
+            end
+        end
+    end)
+
+    test.it("denies Users subject lookup to Members with and without the sharing policy", function()
+        for _, group in ipairs({MEMBERS, SHARING_ADMIN}) do
+            local caller = session(group, nil, true)
+            local executor = assert(funcs.new():with_actor(caller.actor):with_scope(caller.scope))
+            local result, err = executor:call("app.mail_api:call_as_api_caller",
+                "kickside.users.binding:subject_lookup", {subject_id = caller.id})
+            test.is_nil(result, "Users subject lookup returned a result for " .. group)
+            test.eq(errors.PERMISSION_DENIED, assert(err):kind())
+        end
+    end)
+
+    test.it("matches Members access to Users profile updates, logout and run-as candidates", function()
+        local admin, member = session(SHARING_ADMIN, nil, true), session(MEMBERS, nil, true)
+        for _, endpoint in ipairs({
+            {"PUT", "/profile"},
+            {"PUT", "/user/me", {full_name = "Updated Mail fixture"}},
+            {"GET", "/users/run-as-candidates"},
+            {"POST", "/user/logout"},
+        }) do
+            local status, body, raw = request(admin, endpoint[1], endpoint[2], endpoint[3] or {}, nil, "/api")
+            local member_status, member_body, member_raw = request(member, endpoint[1], endpoint[2], endpoint[3] or {}, nil, "/api")
+            test.is_true(member_status < 500, endpoint[2] .. ": " .. member_raw)
+            test.eq(member_status, status, endpoint[2] .. ": " .. raw .. " / " .. member_raw)
+            test.eq(member_body and member_body.success, body and body.success, endpoint[2])
+        end
+    end)
+
+    test.it("accepts the bootstrap administrator's canonical email-shaped ID", function()
+        local admin = session("library_sharing_admin")
+        local directory = assert(assert(contract.get("kickside.contract:directory")):open())
+        local principal = assert(directory:search({query = "mail-bootstrap@example.org", kinds = {"user"}})).principals[1]
+        test.not_nil(principal.id:find("@", 1, true))
+        local subject = {subject_type = "user", subject_id = principal.id}
+        data(admin, "PUT", SHARING, share(subject, 1))
+        local grants = data(admin, "GET", SHARING).access
+        local found = false
+        for _, grant in ipairs(grants) do
+            if grant.subject_type == subject.subject_type and grant.subject_id == subject.subject_id then found = true end
+        end
+        test.is_true(found)
+        test.is_true(data(admin, "DELETE", SHARING, share(subject)).changes_made)
+    end)
+
+    test.it("rejects new shares outside the canonical typed directory", function()
+        local admin, member = session("library_sharing_admin"), session()
+        for _, subject in ipairs({
+            {subject_type = "group", subject_id = "app.mail_api:missing_group"},
+            {subject_type = "group", subject_id = "system:kickside.mail.retention"},
+            {subject_type = "user", subject_id = "missing-user"},
+            {subject_type = "user", subject_id = member.email},
+        }) do
+            local status, body = request(admin, "PUT", SHARING, share(subject, 1))
+            test.eq(400, status, subject.subject_id)
+            test.eq("mail_library_unknown_subject", body.code)
+        end
+    end)
+
+    test.it("revokes a stored grant after its group leaves the directory", function()
+        local admin = session("library_sharing_admin")
+        local subject = {subject_type = "group", subject_id = "app.mail_api:departing_library_group"}
+        data(admin, "PUT", SHARING, share(subject, 1))
+        local changes = assert(registry.snapshot()):changes()
+        assert(changes:delete(subject.subject_id))
+        assert(changes:apply())
+        local directory = assert(assert(contract.get("kickside.contract:directory")):open())
+        test.is_false(assert(directory:exists({type = "group", id = subject.subject_id})).exists)
+        test.is_true(data(admin, "DELETE", SHARING, share(subject)).changes_made)
+    end)
+
+    test.it("checks library WRITE again after planning begins", function()
+        local admin, editor = session("library_sharing_admin"), session("library_capability_only")
+        local subject = {subject_type = "user", subject_id = editor.id}
+        data(admin, "PUT", SHARING, share(subject, 3))
+        local part = own(fixture("part", "revoked-before-publication", "Before revocation"))
+        local saved = create(editor, part)
+        part.expected_revision, part.html = saved.revision, "After revocation"
+        part.preview_id = review(editor, "notice", {resources = {part}})
+        local binding = assert(registry.get("kickside.core:threads_binding"))
+        local function install(entry)
+            local changes = assert(registry.snapshot()):changes()
+            assert(changes:update(entry))
+            assert(changes:apply())
+        end
+        local intercepted = assert(registry.get(binding.id))
+        intercepted.data.contracts[1].methods.find = "app.mail_api:find_with_revocation"
+        install(intercepted)
+        local path = "/library/part/" .. part.name
+        local status, body, raw = request(editor, "PUT", path, part)
+        install(binding)
+        test.eq(403, status, raw)
+        test.eq("mail_library_write_denied", body.code)
+        test.eq(403, (request(editor, "GET", path)))
+        local current = data(session("editor"), "GET", path)
+        test.eq(saved.seq, current.seq)
+        test.eq("Before revocation", current.html)
+    end)
+
+    test.it("refuses generic Core append by a share-only actor", function()
+        local caller = session("share_only")
+        local component_id = library_fixtures.library_component_id()
+        local definition = assert(contract.get("kickside.core:threads"))
+        local threads = assert(definition:with_actor(caller.actor):with_scope(caller.scope):open())
+        local item = own(fixture("part", "generic-append", "Unreviewed change"))
+        local result, err = threads:append_events({thread_id = component_id, events = {{
+            type = "kickside.mail.events:resource.created", subject = "part/" .. item.name,
+            body = {key = {kind = item.kind, name = item.name}, revision = 1, change = "created",
+                state = "created", author = caller.id, content = item},
+        }}})
+        test.is_nil(result, result and "Core accepted a library event from a caller with only a WRITE share")
+        test.eq(errors.PERMISSION_DENIED, assert(err):kind())
+        test.not_nil(err:message():find("output event requires framework maintenance authority", 1, true))
     end)
 
     test.it("checks library contract methods against the caller's component and send grants", function()

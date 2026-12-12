@@ -41,6 +41,32 @@ entries:
   - name: user
     kind: security.scope
     meta: { comment: Signed-in members without mail capabilities. }
+  - name: member_access
+    kind: registry.entry
+    meta: {type: kickside.security.group_composition}
+    group_id: kickside.security.groups:members
+    groups: [app:user]
+  - name: member_database
+    kind: security.policy
+    groups: [app:user]
+    policy:
+      resources: [app:db]
+      actions: [db.get]
+      effect: allow
+  - name: member_scope_catalog
+    kind: security.policy
+    groups: [app:user]
+    policy:
+      resources: [kickside.contract:security_scopes, kickside.security.api:security_scopes_binding, list]
+      actions: [registry.get, contract.get, contract.open, contract.call]
+      effect: allow
+  - name: member_scope_context
+    kind: security.policy
+    groups: [app:user]
+    policy:
+      resources: [security]
+      actions: [contract.security]
+      effect: allow
   - name: editor
     kind: security.scope
     meta: { comment: Members granted Edit mail library. }
@@ -51,6 +77,13 @@ entries:
     policies:
       - kickside.mail.security:library_access
       - kickside.mail.admin.security:module_access
+  - name: library_sharing_admin
+    kind: security.scope
+  - name: library_sharing_admin_composition
+    kind: registry.entry
+    meta: {type: kickside.security.group_composition}
+    group_id: app:library_sharing_admin
+    policies: [kickside.mail.security:library_sharing_admin]
   - name: delivery
     kind: security.scope
     meta: { comment: Members granted Administer mail delivery. }
@@ -206,7 +239,7 @@ entries:
       - { name: "kickside.users:ui_server", value: "app:gateway" }
       - { name: "kickside.users:target_db", value: "app:db" }
       - { name: "kickside.users:admin_security_scope", value: "app:settings_admin" }
-      - { name: "kickside.users:login_role_resource", value: ["app:user", "app:editor", "app:delivery", "app:settings_admin"] }
+      - { name: "kickside.users:login_role_resource", value: ["app:user", "app:editor", "app:delivery", "app:settings_admin", "app:library_sharing_admin"] }
       - { name: "kickside.security:target_db", value: "app:db" }
       - { name: "kickside.security:process_host", value: "app:processes" }
       - { name: "kickside.security:api_router", value: "app:api" }
@@ -257,7 +290,6 @@ entries:
       - { name: "kickside.mail.security:user_security_scope", value: "app:user" }
       - { name: "kickside.mail:target_db", value: "app:db" }
       - { name: "kickside.mail:api_router", value: "app:api" }
-      - { name: "kickside.mail:library_editor_grant", value: { subject_id: "app:editor", subject_type: group, access_mask: 3 } }
   - name: dep.mail_admin
     kind: ns.dependency
     component: kickside/mail-admin

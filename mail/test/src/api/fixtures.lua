@@ -10,12 +10,15 @@ local identity = require("identity")
 local reconcile = require("reconcile")
 
 local projected = false
-local function role_scope(groups)
+local function role_scope(groups, extra_policies)
     if not projected then
         assert(reconcile.trigger())
         projected = true
     end
     local resolved = assert(funcs.call("kickside.security.runtime:resolve_groups", {groups = groups}))
+    for _, policy in ipairs(extra_policies or {}) do
+        resolved.policy_ids[#resolved.policy_ids + 1] = policy
+    end
     return assert(identity.scope_from_groups(resolved.groups, resolved.policy_ids))
 end
 
@@ -24,6 +27,18 @@ local function token_for(actor, scope)
     local token = assert(tokens:create(actor, scope, {expiration = "1h"}))
     tokens:close()
     return token
+end
+
+local function request(who, method, path, payload, headers, prefix)
+    local state = assert(system.supervisor.state("app:gateway"))
+    local address = assert(state.details:match("^service listening on (127%.0%.0%.1:[1-9]%d*)$"), state.details)
+    headers = headers or {}
+    headers["Content-Type"] = "application/json"
+    if who then headers.Authorization = "Bearer " .. who.token end
+    local res = assert(http.request(method, "http://" .. address .. (prefix or "/api/mail") .. path, {
+        headers = headers, body = payload and assert(json.encode(payload)) or nil,
+    }))
+    return res.status_code, res.body ~= "" and json.decode(res.body) or nil, res.body, res.headers
 end
 
 local function users_request(token, method, path, body)
@@ -41,7 +56,7 @@ local function users_admin_token()
     local groups = {"app.mail_api:users_admin"}
     local scope = role_scope(groups)
     local directory = assert(assert(contract.get("kickside.contract:directory")):open())
-    local result = assert(directory:search({query = "System Administrator", kinds = {"user"}, limit = 2}))
+    local result = assert(directory:search({query = "mail-bootstrap@example.org", kinds = {"user"}, limit = 2}))
     assert(#result.principals == 1, "The harness needs one bootstrap administrator")
     local principal = result.principals[1]
     local admin = assert(security.new_actor(principal.id, {user_id = principal.id, email = principal.sublabel,
@@ -60,9 +75,12 @@ end
 local function session(names, actor_id, no_baseline)
     local id = actor_id or uuid.v4()
     local email, full_name = id .. "@example.org", "Mail fixture"
-    local groups = names and {"app.mail_api:" .. names, "app:user"} or {"app:user"}
-    if names == "outside" or names == "module_only" or no_baseline then groups = {"app.mail_api:" .. names} end
-    if names and names:find("editor", 1, true) then groups[#groups + 1] = "app:mail_editors" end
+    local group = names and (names:find(":", 1, true) and names or "app.mail_api:" .. names)
+    local groups = group and {group, "app:user"} or {"app:user"}
+    if names == "outside" or names == "module_only" or no_baseline then groups = {group} end
+    if names and (names:find("editor", 1, true) or names == "share_only") then
+        groups[#groups + 1] = "app:mail_editors"
+    end
     if names and names:find("sender", 1, true) then groups[#groups + 1] = "app:mail_senders" end
     create_user(id, email, full_name, groups)
     local actor = assert(security.new_actor(id, {user_id = id, email = email, full_name = full_name, security_groups = groups}))
@@ -87,5 +105,9 @@ local function settings(driver, address)
     end
 end
 
-return {session = session, create_user = create_user, role_scope = role_scope, settings = settings,
-    update_user = update_user, users_admin_token = users_admin_token}
+local function call(id, input)
+    return funcs.call(id, input)
+end
+
+return {session = session, create_user = create_user, role_scope = role_scope, settings = settings, request = request,
+    update_user = update_user, users_admin_token = users_admin_token, call = call}

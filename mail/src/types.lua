@@ -28,8 +28,11 @@ type SendResult = {message_id: string, status: string, content_changed: boolean?
 type PrincipalLabel = {kind: string, id: string, label: string}
 type PrincipalRef = {type: string, id: string}
 type DirectoryPrincipal = PrincipalRef & {label: string}
-type PrincipalDirectory = {resolve: (PrincipalDirectory, {refs: {PrincipalRef}}) -> ({principals: {DirectoryPrincipal}}?, error?)}
-type Capabilities = {send: boolean, edit_library: boolean, administer_delivery: boolean}
+type PrincipalDirectory = {
+    resolve: (PrincipalDirectory, {refs: {PrincipalRef}}) -> ({principals: {DirectoryPrincipal}}?, error?),
+    exists: (PrincipalDirectory, PrincipalRef) -> ({exists: boolean}?, error?),
+}
+type Capabilities = {send: boolean, edit_library: boolean, share_library: boolean, administer_delivery: boolean}
 type ListRequest = {status: string?, template: string?, since: integer?, q: string?, limit: integer, cursor: string?}
 type ListQuery = {status: string?, template: string?, since: integer?, q: string?, limit: integer,
     before_time: integer?, before_id: string?, day_start: integer, next_day: integer}
@@ -82,6 +85,23 @@ type OwnerResult = {success: boolean, deleted: integer?, deadline_ms: integer?, 
 type ComponentAccessResult = {success: boolean?, error: string?, kind: string?, retryable: boolean?, details: Record?, error_kind: string?}
 type ComponentAccessContract = {get_access_context: (self: ComponentAccessContract,
     input: {component_id: string, access_mask: integer, include_context: boolean}) -> (ComponentAccessResult?, error?)}
+type ShareSubject = {subject_id: string, subject_type: string}
+type ShareRequest = {subject: ShareSubject, access_mask: integer?}
+type ShareOperation = "list" | "share" | "revoke"
+type LibraryGrant = ShareSubject & {access_mask: integer}
+type LibraryAccess = {component_id: string, access: {LibraryGrant}}
+type LibraryShareList = LibraryAccess & {owner: string?}
+type ShareChange = {component_id: string, changes_made: boolean}
+type LibrarySharing = {
+    list_access: (LibrarySharing) -> (LibraryAccess?, error?),
+    share: (LibrarySharing, ShareRequest) -> (ShareChange?, error?),
+    revoke: (LibrarySharing, ShareRequest) -> (ShareChange?, error?),
+}
+type ComponentShareMethod = "list_access" | "grant_subtree" | "revoke_subtree"
+type ComponentShareInput = {component_id: string} | {root_component_id: string, subject: ShareSubject, access_mask: integer?}
+type ComponentShareResult = ComponentAccessResult & {access: {LibraryGrant}?, owner: string?, changes_made: boolean?}
+type ComponentShareCall = (ComponentSharing, ComponentShareInput) -> (ComponentShareResult?, error?)
+type ComponentSharing = {list_access: ComponentShareCall, grant_subtree: ComponentShareCall, revoke_subtree: ComponentShareCall}
 type AssetContent = {revision: integer, content_type: string, bytes: string}
 type ResourceKey = {kind: string, name: string}
 type ResourceReferences = {bases: {string}, parts: {string}, assets: {string}}

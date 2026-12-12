@@ -12,6 +12,7 @@ local test = require("test")
 local identity = require("identity")
 
 local TAB_ACCESS = "kickside.mail:client"
+local MEMBERS = "kickside.security.groups:members"
 
 local function gateway(path: string): string
     local state = assert(system.supervisor.state("app:gateway"))
@@ -104,7 +105,7 @@ local function cases()
         end)
 
         test.it("shows Mail to either management role and keeps their endpoints independent", function()
-            local actor, scope = member({"app:user"})
+            local actor, scope = member({MEMBERS})
             test.is_true(allows(actor, scope, "access", "kickside.mail.admin:admin"))
             test.is_true(allows(actor, scope, "access", "kickside.mail.admin:ui_static"))
             test.is_true(allows(actor, scope, "registry.get", "kickside.mail.admin:settings_tab"))
@@ -115,7 +116,28 @@ local function cases()
             test.is_true(allows(editor, editor_scope, "access", "kickside.mail.admin:admin"))
             test.is_false(allows(editor, editor_scope, "access", "kickside.mail.api:activity_list.endpoint"),
                 "Edit mail library alone does not reach Activity")
-            local status, body = get(signed_in({"app:editor", "app:user"}), "/mail/library?limit=1")
+            local editor_token = signed_in({"app:editor", "app:user"})
+            test.eq((get(editor_token, "/mail/library?limit=1")), 403, "the editor starts without a library share")
+            local sharing_groups = {MEMBERS, "app:library_sharing_admin"}
+            local sharing_actor, sharing_scope = member(sharing_groups)
+            test.is_true(allows(sharing_actor, sharing_scope, "access", TAB_ACCESS), "a sharing administrator sees the Mail tab")
+            for _, endpoint in ipairs({
+                "kickside.users.api:list_users.endpoint",
+                "kickside.users.api:list_assignable_scopes.endpoint",
+                "kickside.security.api:list_scopes.endpoint",
+            }) do
+                test.is_false(allows(actor, scope, "access", endpoint), endpoint)
+                test.is_false(allows(sharing_actor, sharing_scope, "access", endpoint), endpoint)
+            end
+            local sharer = signed_in(sharing_groups)
+            test.eq((get(sharer, "/mail/library?limit=1")), 403, "sharing authority does not grant library reads")
+            local listed, shares = get(sharer, "/mail/library-sharing")
+            test.eq(listed, 200, "list library shares: " .. json.encode(shares))
+            test.eq(#((shares.data :: {[string]: unknown}).access :: {unknown}), 0)
+            local share_status, share = put(sharer, "/mail/library-sharing",
+                {subject = {subject_id = "app:editor", subject_type = "group"}, access_mask = 3})
+            test.eq(share_status, 200, "grant library access to the editor group: " .. json.encode(share))
+            local status, body = get(editor_token, "/mail/library?limit=1")
             test.eq(200, status)
             test.not_nil((body.data :: {[string]: unknown}).items)
 

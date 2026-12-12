@@ -2,8 +2,9 @@
 import { api, on } from '@wippy-fe/proxy'
 import { ApiError, failure, request } from './http'
 import type {
-  Capabilities, DeliveryStatus, DraftRender, HistoryItem, Items, LibraryPage, LibraryRow, LogMessage, MessagePage, MessageStatus,
-  Resource, ResourceContent, ResourceKey, ResourceKind, ResourceState, Revision, SendReceipt,
+  Capabilities, DeliveryStatus, DraftRender, HistoryItem, Items, LibraryAccess, LibraryPage, LibraryRow, LogMessage, MessagePage,
+  MessageStatus, Principal, Resource, ResourceContent, ResourceKey, ResourceKind, ResourceState, Revision, SendReceipt, ShareChange,
+  ShareRequest, ShareSubjectType,
 } from './types'
 
 export { ApiError, failure }
@@ -176,6 +177,25 @@ export const uploads = {
 
 export const access = {
   capabilities: () => request<Capabilities>(() => api.get(`${BASE}/capabilities`), 'Mail access'),
+}
+
+// Who the library is shared with. Mail answers for holders of the sharing permission, whether or not they can open
+// the library themselves.
+export const sharing = {
+  list: () => request<LibraryAccess>(() => api.get(`${BASE}/library-sharing`), 'Library sharing'),
+  share: (body: ShareRequest) => request<ShareChange>(() => api.put(`${BASE}/library-sharing`, body), 'Share library'),
+  revoke: (body: ShareRequest) => request<ShareChange>(() => api.delete(`${BASE}/library-sharing`, { data: body }), 'Remove access'),
+}
+
+// Names for people and roles, from the platform directory.
+export const principals = {
+  resolve: (refs: { type: ShareSubjectType; id: string }[]) => request<Principal[]>(async () => {
+    const response = await api.post('/api/v1/principals/resolve', { refs })
+    const body = response.data as { success?: boolean; principals?: Principal[]; error?: string }
+    return { data: body?.success && Array.isArray(body.principals)
+      ? { success: true as const, data: body.principals }
+      : { success: false as const, error: body?.error } }
+  }, 'Names'),
 }
 
 export const activity = {

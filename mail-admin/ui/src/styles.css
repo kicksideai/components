@@ -99,6 +99,22 @@ h1, h2, h3, p, dl, dd, ol, ul { margin: 0; }
 .mail-field-error { font-size: 12px; color: var(--p-danger-500); }
 .mail-field-invalid { margin-inline: -8px; padding: 6px 8px; border-radius: var(--kx-radius-8); background: color-mix(in srgb, var(--p-danger-500) 5%, transparent); }
 
+/* Library sharing: the platform's person and role picker, the access for a new share, then everyone with access. */
+.mail-dialog.mail-share-dialog { width: min(560px, calc(100vw - 32px)); }
+.mail-share-dialog .kx-modal-head-sub { white-space: normal; overflow-wrap: anywhere; }
+.mail-share { display: flex; flex-direction: column; gap: 12px; }
+.mail-share-add, .mail-share-controls, .mail-share-person { display: flex; align-items: center; gap: 8px; }
+.mail-share-pick, .mail-share-person { flex: 1; min-width: 0; }
+.mail-share-pick wc-principal-picker { display: block; }
+.mail-share-controls { flex-wrap: wrap; }
+.mail-share-level { width: 128px; flex: none; }
+.mail-share-person .mail-list-main { overflow-wrap: anywhere; }
+.mail-share-name { font-weight: 600; }
+.mail-share .mail-list-row { padding: 8px 8px 8px 16px; }
+@media (max-width: 480px) {
+  .mail-share-add, .mail-share .mail-list-row { flex-direction: column; align-items: stretch; }
+}
+
 /* Message drawer. */
 .mail-drawer-body { display: flex; flex-direction: column; gap: 16px; }
 .mail-drawer-head { display: flex; align-items: flex-start; gap: 4px; }

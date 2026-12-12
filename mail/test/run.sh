@@ -16,14 +16,17 @@ export TMPDIR="${TMPDIR:-$PWD/.wippy/tmp}"
 mkdir -p "$TMPDIR"
 
 postgres=false
-previous=
+upgrade=true
+option=
 for arg in "$@"; do
-  [[ $arg != -- ]] || break
-  if [[ $arg == --profile=postgres || ( $previous == --profile && $arg == postgres ) ]]; then
-    postgres=true
-    break
-  fi
-  previous=$arg
+  case "$option:$arg" in
+    --profile:postgres|:--profile=postgres) postgres=true ;;
+    --set:*|:--set=*) ;;
+    :--profile|:--set) option=$arg; continue ;;
+    :--) upgrade=false; break ;;
+    *) upgrade=false ;;
+  esac
+  option=
 done
 if ! "$postgres"; then
   rm -f .wippy/mail-test.sqlite{,-wal,-shm}
@@ -38,7 +41,32 @@ with socket.socket() as listener:
 PY
 )
 tls=$(mktemp -d .wippy/relay-tls.XXXXXXXX)
-trap 'rm -rf -- "$tls"' EXIT
+upgrade_db=
+
+pg_database_command() {
+  python3 -c '
+import json
+import os
+import subprocess
+import sys
+
+settings = json.load(sys.stdin)["data"]
+env = dict(os.environ, PGHOST=settings["host"], PGPORT=str(settings["port"]),
+           PGUSER=settings["username"], PGPASSWORD=settings["password"],
+           PGSSLMODE=settings["options"]["sslmode"])
+sys.exit(subprocess.call([sys.argv[1], "--maintenance-db", settings["database"], *sys.argv[2:]], env=env))
+' "$@" <<<"$pg_config"
+}
+
+cleanup() {
+  local status=$?
+  if [[ -n $upgrade_db ]]; then
+    pg_database_command dropdb -- "$upgrade_db" || status=1
+  fi
+  rm -rf -- "$tls"
+  exit "$status"
+}
+trap cleanup EXIT
 openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost \
     -addext 'subjectAltName=IP:127.0.0.1' -keyout "$tls/key.pem" -out "$tls/cert.pem" \
     2>"$tls/openssl.log" || { cat "$tls/openssl.log" >&2; exit 1; }
@@ -49,12 +77,33 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost \
     sed 's/^/      /' "$tls/key.pem"
 } > "$tls/fixture.yaml"
 
-log="${WIPPY_TEST_LOG:-.wippy/test.log}"
-SSL_CERT_FILE="$PWD/$tls/cert.pem" WIPPY_TEST_REQUIRE_CASES=1 "${WIPPY:-wippy}" test \
-    --config .wippy.yaml --config "$tls/fixture.yaml" --set "vars.relay_port=$relay_port" "$@" 2>&1 | tee -- "$log"
-LC_ALL=C sed -E 's/\x1B\[[0-?]*[ -/]*[@-~]//g' "$log" | tr '\r' '\n' | awk '
-  /No tests found|No tests match/ { empty = 1 }
-  /^[[:space:]]*FAILED([[:space:]]|$)/ { failed = 1 }
-  /^[[:space:]]*PASSED([[:space:]]|$)/ { passed = 1 }
-  END { exit(empty || failed || !passed) }
-'
+run_tests() {
+  local log=$1
+  shift
+  SSL_CERT_FILE="$PWD/$tls/cert.pem" WIPPY_TEST_REQUIRE_CASES=1 "${WIPPY:-wippy}" test \
+      --config .wippy.yaml --config "$tls/fixture.yaml" --set "vars.relay_port=$relay_port" "$@" 2>&1 | tee -- "$log"
+  LC_ALL=C sed -E 's/\x1B\[[0-?]*[ -/]*[@-~]//g' "$log" | tr '\r' '\n' | awk '
+    /No tests found|No tests match/ { empty = 1 }
+    /^[[:space:]]*FAILED([[:space:]]|$)/ { failed = 1 }
+    /^[[:space:]]*PASSED([[:space:]]|$)/ { passed = 1 }
+    END { exit(empty || failed || !passed) }
+  '
+}
+
+run_tests "${WIPPY_TEST_LOG:-.wippy/test.log}" "$@"
+if "$upgrade"; then
+  if "$postgres"; then
+    pg_config=$("${WIPPY:-wippy}" registry show app:db --json --config .wippy.yaml "$@")
+    database="kickside_mail_upgrade_${tls##*.}"
+    pg_database_command createdb -- "$database"
+    upgrade_db=$database
+    set -- "$@" --set "override.app:db:database=$upgrade_db"
+  else
+    rm -f .wippy/mail-upgrade.sqlite{,-wal,-shm}
+    set -- "$@" --profile upgrade-library-sqlite
+  fi
+  for phase in released upgraded reconverged; do
+    run_tests ".wippy/$phase-library.log" "$@" --profile upgrade-library --profile "$phase-library" \
+        -- "app.mail_api:${phase}_library_test"
+  done
+fi
