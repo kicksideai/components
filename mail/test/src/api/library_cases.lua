@@ -319,7 +319,7 @@ local function register(support)
         local found = data(admin, "GET", "/activity/" .. id)
         test.eq(sender.id, found.sender)
         test.eq("Mail fixture", found.sender_label.label)
-        local policy_id = "kickside.mail.security:principal_directory_resolve"
+        local policy_id = "kickside.mail.security:principal_directory_methods"
         local snapshot = assert(registry.snapshot())
         local allowed, blocked = assert(snapshot:get(policy_id)), assert(snapshot:get(policy_id))
         blocked.data.policy.effect = "deny"

@@ -17,20 +17,8 @@ local image_cases = require("image_cases")
 local draft_cases = require("draft_cases")
 local delivery_cases = require("delivery_cases")
 
-local API = "/api/mail"
 local ZERO = "00000000-0000-0000-0000-000000000000"
-
-local function request(who, method, path, payload, headers, prefix)
-    local state = assert(system.supervisor.state("app:gateway"))
-    local address = assert(state.details:match("^service listening on (127%.0%.0%.1:[1-9]%d*)$"), state.details)
-    headers = headers or {}
-    headers["Content-Type"] = "application/json"
-    if who then headers.Authorization = "Bearer " .. who.token end
-    local res = assert(http.request(method, "http://" .. address .. (prefix or API) .. path, {
-        headers = headers, body = payload and assert(json.encode(payload)) or nil,
-    }))
-    return res.status_code, res.body ~= "" and json.decode(res.body) or nil, res.body, res.headers
-end
+local request = fixtures.request
 
 local function data(who, method, path, payload, expected)
     local status, body, raw = request(who, method, path, payload)

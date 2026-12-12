@@ -28,7 +28,8 @@ end
 
 local function editor(id)
     local actor = assert(security.new_actor(id, {user_id = id, security_groups = {"app:mail_editors"}}))
-    local scope = api_fixtures.role_scope({"app.mail_library_harness:projection_fixture"})
+    local scope = api_fixtures.role_scope({"app.mail_library_harness:projection_fixture"},
+        {"kickside.mail.security:library_output_publish"})
     local definition = assert(contract.get("kickside.core:threads"))
     return assert(definition:with_actor(actor):with_scope(scope):open())
 end
@@ -83,7 +84,7 @@ local function cases()
         test.is_true(count > 0)
     end)
 
-    test.it("folds all library inputs from their snapshots, with replay and transactional watermarks", function()
+    test.it("folds all library events from their snapshots, with replay and transactional watermarks", function()
         local id = uuid.v4()
         local threads = editor(id)
         local suffix = id:sub(1, 8)

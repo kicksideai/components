@@ -302,6 +302,8 @@ function M.apply(operation: string, edits: {types.LibraryEdit}, opts: types.Libr
     end
     local expect: types.ThreadExpect = {head = cursor.event_count}
     if #batch == 1 then expect.subject, expect.version = batch[1].subject, batch[1].body.revision - 1 end
+    denied = library.require_write()
+    if denied then return nil, release_asset_hold(batch, token) or denied end
     local receipt, err = threads.append(api, author, identity_op, command_id :: string, expect, batch)
     if err or receipt.duplicates > 0 then
         local details = err and err:details() or {}

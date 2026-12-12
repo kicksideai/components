@@ -48,11 +48,25 @@ entries:
     kind: security.scope
   - name: member_database
     kind: security.policy
-    groups: [app:user]
+    groups: [app:user, kickside.security.groups:members]
     policy:
       resources: [app:db]
       actions: [db.get]
       effect: allow
+  - name: directory_label_database_selector
+    kind: security.policy
+    groups: [app:user]
+    policy:
+      resources: [kickside.users.env:database_resource]
+      actions: [env.get]
+      effect: allow
+  - name: private_subject_lookup
+    kind: security.policy
+    groups: [kickside.security.groups:members]
+    policy:
+      resources: [kickside.users.binding:subject_lookup]
+      actions: [funcs.call]
+      effect: deny
   - name: database_fixture
     kind: library.lua
     source: file://database_fixture.lua
@@ -123,7 +137,6 @@ entries:
       - { name: "kickside.users:api_router", value: "app:api" }
       - { name: "kickside.users:ui_server", value: "app:gateway" }
       - { name: "kickside.users:target_db", value: "app:db" }
-      - { name: "kickside.users:user_security_scope", value: "app:user" }
       - { name: "kickside.users:admin_security_scope", value: "app.mail_api:users_admin" }
       - { name: "kickside.users:login_role_resource", value: ["app:user", "app:mail_senders", "app:mail_editors", "app.mail_api:users_admin"] }
       - { name: "kickside.security:target_db", value: "app:db" }
@@ -140,6 +153,16 @@ entries:
     parameters:
       - { name: api_router, value: "app:public" }
       - { name: env_storage, value: "app:env_storage" }
+  - name: dep.ui
+    kind: ns.dependency
+    component: kickside/ui
+    version: "0.2.22"
+    parameters:
+      - {name: "kickside.ui:api_router", value: "app:api"}
+      - {name: "kickside.ui:public_api_router", value: "app:public"}
+      - {name: "kickside.ui:ui_server", value: "app:gateway"}
+      - {name: "wippy.facade:server", value: "app:gateway"}
+      - {name: "wippy.facade:router", value: "app:api"}
   - name: dep.session
     kind: ns.dependency
     component: wippy/session
@@ -188,12 +211,11 @@ entries:
   - name: dep.mail
     kind: ns.dependency
     component: kickside/mail
-    version: "*"
+    version: "0.1.8"
     parameters:
       - { name: "kickside.mail.security:user_security_scope", value: "app:user" }
       - { name: "kickside.mail:target_db", value: "app:db" }
       - { name: "kickside.mail:api_router", value: "app:api" }
-      - { name: "kickside.mail:library_editor_grant", value: {subject_id: "app:mail_editors", subject_type: group, access_mask: 3} }
       - { name: "kickside.mail:realtime_binding", value: "app.mail_realtime:realtime_binding" }
   - name: dep.driver_example
     kind: ns.dependency

@@ -182,7 +182,13 @@ local function foreign_list(input)
     return library:list(input)
 end
 
+local function share_editor()
+    local library = assert(client.library_sharing())
+    assert(library:share({subject = {subject_id = "app:mail_editors", subject_type = "group"}, access_mask = 3}))
+    return {status = "success"}
+end
+
 return {sync_jobs = sync_jobs, sync_job = sync_job, await_sync_exhaustion = await_sync_exhaustion, await_current_live = await_current_live, await_sync_idle = await_sync_idle, await_live = await_live, await_sync_failure = await_sync_failure, await = await, remove = remove, invoke = invoke, call = call, async = async, editor = editor, foreign_list = foreign_list,
     render = render, mailer = mailer, invoke_mailer = invoke_mailer,
     library_component_id = library_component_id, retention_id = retention_id, boot = boot,
-    start_retention = retention_fixture.start}
+    start_retention = retention_fixture.start, share_editor = share_editor}

@@ -8,11 +8,13 @@ local M = {}
 
 local MAILER = "kickside.mail:mailer"
 local LIBRARY = "kickside.mail:library"
+local SHARING = "kickside.mail:library_sharing"
 
 function M.capabilities(): types.Capabilities
     return {
         send = security.can("access", MAILER),
         edit_library = security.can("access", LIBRARY),
+        share_library = security.can("access", SHARING),
         administer_delivery = security.can("mail.log.admin", MAILER)
             and security.can("access", "kickside.mail.api:delivery_status.endpoint"),
     }
@@ -73,6 +75,13 @@ function M.library(): (types.Library?, error?)
     if err then return nil, err end
     local library, open_err = definition:open()
     return library :: types.Library?, open_err
+end
+
+function M.library_sharing(): (types.LibrarySharing?, error?)
+    local definition, err = contract.get(SHARING)
+    if err then return nil, err end
+    local sharing, open_err = definition:open()
+    return sharing :: types.LibrarySharing?, open_err
 end
 
 return M

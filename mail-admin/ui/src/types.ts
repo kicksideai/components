@@ -108,7 +108,18 @@ export interface Revision extends HistoryItem {
 
 export interface Items<T> { items: T[] }
 
-export interface Capabilities { send: boolean; edit_library: boolean; administer_delivery: boolean }
+export interface Capabilities { send: boolean; edit_library: boolean; share_library: boolean; administer_delivery: boolean }
+
+// A person or role the library is shared with, and the access its share gives.
+export type ShareSubjectType = 'user' | 'group'
+export interface ShareSubject { subject_id: string; subject_type: ShareSubjectType }
+export interface LibraryGrant extends ShareSubject { access_mask: number }
+export interface LibraryAccess { component_id: string; access: LibraryGrant[] }
+export interface ShareRequest { subject: ShareSubject; access_mask?: number }
+export interface ShareChange { component_id: string; changes_made: boolean }
+
+// A directory entry for a person or role, as the platform directory resolves it.
+export interface Principal { type: ShareSubjectType; id: string; label: string; sublabel?: string; member_count?: number }
 
 // A rendered message may carry warnings, such as HTML large enough that Gmail clips it.
 export interface PreviewWarning { code: string; message: string; bytes?: number; threshold_bytes?: number }

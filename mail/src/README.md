@@ -11,7 +11,7 @@ Mail uses `wippy/migration` to create the `kickside_mail_` tables and indexes in
 
 If the app installs its own default implementation of `kickside.contract:realtime`, bind `kickside.mail:realtime_binding` to that implementation's ID.
 
-Assign **Send mail** to groups that may send messages. **Edit mail library** grants access to list, inspect, preview, and edit library resources. Assign **Administer mail delivery** to administrators who manage the Mail settings through the platform Settings surface. The installed driver has a separate administration capability. Mailer contract callers can read their own delivery log. The Activity HTTP endpoints require delivery administration. Assign **Read all mail delivery logs** to groups that need to read messages from all senders.
+Assign **Send mail** to groups that may send messages. Library readers and editors need **Edit mail library** and a component share. Assign **Share mail library** to administrators who manage those shares. Assign **Administer mail delivery** to administrators who manage the Mail settings through the platform Settings surface. The installed driver has a separate administration capability. Mailer contract callers can read their own delivery log. The Activity HTTP endpoints require delivery administration. Assign **Read all mail delivery logs** to groups that need to read messages from all senders.
 
 Mail's asset, job, Core and publishing scopes are reserved for service identities.
 
@@ -165,14 +165,23 @@ stored `driver` setting (0 while it holds its default); pass it as
 - Bind `kickside.mail:target_db` to the SQL database Jobs uses.
 - Bind `kickside.mail:api_router` to the host’s authenticated HTTP router.
 - Bind `kickside.mail.security:user_security_scope` to the host’s Mail member scope. The platform Members scope is the default.
-- Set `kickside.mail:library_editor_grant` to a structured component ACL grant with the editor group’s `subject_id`, `subject_type: group`, and `access_mask: 3`.
 - Set `kickside.mail:realtime_binding` to the host’s default `kickside.contract:realtime` binding if it differs from `kickside.realtime:realtime_binding`.
 
 ## Template library
 
 The library stores messages, base templates, parts, and image assets. Messages, bases, and parts have HTML and text faces. A message also has a subject, a variable schema with samples, and the name of its base. A part declares its inputs. The starter library ships Standard and Plain bases and composes Notice from editable parts.
 
-Each edit appends an event to the library component’s thread. Create, update, base change, reset, and restore events carry the resulting resource snapshot. Content across both faces and the description is limited to 512 KiB per resource. The projection updates the library, reference index, and History together. The resource revision is its subject version, and `seq` is its position on the shared library thread. Unedited packaged originals start at revision zero.
+Mail publishes edits as module-owned output events on the library component’s thread and records the acting person as author. Create, update, base change, reset, and restore events carry the resulting resource snapshot. Content across both faces and the description is limited to 512 KiB per resource. The projection updates the library, reference index, and History together. The resource revision is its subject version, and `seq` is its position on the shared library thread. Unedited packaged originals start at revision zero.
+
+### Library sharing
+
+Mail provisions one system library per installation. Assign **Edit mail library** (`kickside.mail.security:library_access`) in Security, then share the library with the user or group. Read (`1`) allows inspection, including history. Edit (`3`) adds WRITE for saving and adopting images. A library share also grants the corresponding component access through generic surfaces. Revoke the share to withdraw that component access.
+
+Callers with **Share mail library** (`kickside.mail.security:library_sharing_admin`) can manage shares before they have library access of their own. `GET /mail/capabilities` exposes this as `share_library`. Use `GET /mail/library-sharing` to list user and group shares, `PUT /mail/library-sharing` to set a share, and `DELETE /mail/library-sharing` to revoke one. The authenticated router supplies the API prefix.
+
+For a grant, supply `{"subject":{"subject_type":"group","subject_id":"your-group-id"},"access_mask":3}`. Use `subject_type: user` with a directory user ID to share with a person. Revocation takes the same `subject` without an access mask. Lua callers can use `client.library_sharing()` to open `kickside.mail:library_sharing` and call `list_access`, `share`, or `revoke`. Mail resolves the installation’s component ID and manages its service grants.
+
+Updates keep the library component ID, history, and existing shares. Reprovisioning applies Mail’s service grants and honors human share revocations.
 
 If waking the Jobs worker fails after a library edit commits, the native error has `details.code = "mail_notification_failed"`, `details.committed = true`, and the edit's `details.seq`.
 
@@ -208,7 +217,7 @@ return the existing receipt fields without a new token.
 
 ## Library images
 
-Add a named image from your completed Uploads file with **Edit mail library** or the `MailAssetAdd` tool. Mail supports PNG, JPEG, and GIF images up to 1 MiB. Mail gets the media type and byte size from Uploads. Only the person who uploaded the source can adopt it into the library. Bind `kickside.mail:library_editor_grant` to the host editor group with `subject_type: group` and `access_mask: 3`.
+Add a named image from your completed Uploads file with **Edit mail library** and an edit share. The `MailAssetAdd` tool uses the same access checks. Mail supports PNG, JPEG, and GIF images up to 1 MiB and gets the media type and byte size from Uploads. Uploads adopts the source under the uploader’s identity.
 
 Use the `assets` map in any HTML message, base, or part. Use brackets for names containing a hyphen.
 
@@ -303,7 +312,7 @@ mail_command_id_conflict          The command ID already identifies a different 
 mail_content_unavailable          The Mail content source could not be read.
 mail_db_unconfigured              Bind the Mail database requirement.
 mail_delivery_denied              The principal lacks Administer mail delivery.
-mail_directory_unavailable        Mail could not resolve display names through the principal directory.
+mail_directory_unavailable        Mail could not query the principal directory.
 mail_draft_workspace_unavailable  Mail could not open the draft template workspace.
 mail_event_snapshot_missing       The library event lacks its required resource snapshot.
 mail_job_link_missing             Mail could not link a queued delivery to its durable job.
@@ -314,7 +323,10 @@ mail_library_denied               The principal lacks Edit mail library.
 mail_library_overlay_missing      The live template overlay could not be opened.
 mail_library_publishing           Wait for publication of the committed template revision.
 mail_library_read_denied          The principal lacks component READ on the Mail library.
+mail_library_service_grant        Mail manages the named infrastructure grant.
+mail_library_sharing_denied       The principal lacks Share mail library.
 mail_library_thread_missing       The Mail library's component thread could not be found.
+mail_library_unknown_subject      Select a user or group from the principal directory.
 mail_library_write_denied         The principal lacks component WRITE on the Mail library.
 mail_message_unavailable          Mail could not read the message needed by the operation.
 mail_notification_failed          A Mail write committed and a follow-up notification failed.

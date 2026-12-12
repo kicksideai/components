@@ -2,6 +2,40 @@
 version: "1.0"
 namespace: kickside.mail.command
 entries:
+  - &sharing_callable
+    name: library_sharing
+    kind: function.lua
+    source: file://library_sharing.lua
+    method: list_access
+    modules: [contract, funcs, security]
+    imports:
+      client: kickside.mail:client
+      types: kickside.mail:types
+      component_envelope: kickside.component:envelope
+      content: kickside.mail.read:content
+      resource: kickside.mail.domain:resource
+    security:
+      policies: [kickside.mail.security:library_sharing_call, kickside.mail.security:principal_directory_open,
+        kickside.mail.security:principal_directory_methods]
+  - <<: *sharing_callable
+    name: library_share
+    method: share
+  - <<: *sharing_callable
+    name: library_revoke
+    method: revoke
+  - <<: *sharing_callable
+    name: library_sharing_service
+    meta: {private: true}
+    method: component_request
+    security:
+      actor: {id: "system:kickside.mail.library_sharing"}
+      policies:
+        - kickside.mail.security:library_component_registry
+        - kickside.mail.security:library_sharing_component
+        - kickside.mail.security:library_sharing_actor_lookup
+        - kickside.mail.security:principal_directory_open
+        - kickside.mail.security:principal_directory_methods
+        - kickside.component.security:module_access
   - name: library
     kind: library.lua
     meta: {private: true}

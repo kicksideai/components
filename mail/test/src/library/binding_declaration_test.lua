@@ -72,8 +72,6 @@ local function cases()
         test.eq("contract.binding", requirement.meta.value_kind)
         test.eq("string", requirement.meta.value_type)
         test.eq("kickside.realtime:realtime_binding", requirement.data.default)
-        local editors = entry("kickside.mail:library_editor_grant")
-        test.eq("object", editors.meta.value_type)
     end)
 
     test.it("returns an explicit Jobs completion when a publication needs no changes", function()
@@ -116,16 +114,6 @@ local function cases()
         local reader = imported(threads, "thread_events")
         test.eq(reader.id, history.data.imports.thread_events)
         test.eq(reader.id, retention.data.imports.thread_events)
-    end)
-
-    test.it("provisions library editors solely through the installed host grant", function()
-        local binding = assert(registry.get("kickside.mail.binding:library"))
-        local grants = {}
-        for _, grant in ipairs(binding.meta.provision.grants) do
-            grants[grant.subject_id] = grant.access_mask
-        end
-        test.eq(3, grants["app:mail_editors"])
-        test.is_nil(grants["wippy.test:runner"])
     end)
 
     test.it("uses Jobs' published consumer policy for Mail job producers and workers", function()
@@ -191,7 +179,7 @@ local function cases()
         test.eq("kickside.mail.security:asset_service", reaper.data.security.groups[1])
     end)
 
-    test.it("declares closed schemas for every library input event and a component-owned fold", function()
+    test.it("declares closed schemas for every library output event and a component-owned fold", function()
         local binding = assert(registry.get("kickside.mail.binding:library"))
         test.eq("tabler:mail", binding.meta.icon)
         local expected = {
@@ -201,10 +189,10 @@ local function cases()
             ["resource.deleted"] = "deleted", ["asset.added"] = false,
             ["asset.restored"] = "restored", ["asset.removed"] = "deleted",
         }
-        for _, input in ipairs(binding.meta.events.input) do
-            local name = input.type:match("^kickside%.mail%.events:(.+)$")
+        for _, output in ipairs(binding.meta.events.output) do
+            local name = output.type:match("^kickside%.mail%.events:(.+)$")
             test.not_nil(expected[name])
-            local declaration = assert(registry.get(input.type))
+            local declaration = assert(registry.get(output.type))
             test.eq("kickside.core.threads.event", declaration.meta.type)
             local schema = declaration.data.schema
             test.eq(false, schema.additionalProperties)
@@ -230,7 +218,6 @@ local function cases()
             expected[name] = nil
         end
         test.is_nil(next(expected))
-        test.eq(0, #binding.meta.events.output)
         test.eq(365, binding.meta.retention.event_days)
         local projection = binding.meta.projections[1]
         test.eq("kickside.mail:library_tables", projection.kind)

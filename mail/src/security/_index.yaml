@@ -111,6 +111,23 @@ entries:
         list_events, observe_projection, await_projection]
       actions: [contract.get, contract.open, contract.call]
       effect: allow
+  - name: library_output_publish
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources:
+        - kickside.mail.events:resource.created
+        - kickside.mail.events:resource.updated
+        - kickside.mail.events:resource.base_set
+        - kickside.mail.events:resource.reset
+        - kickside.mail.events:resource.restored
+        - kickside.mail.events:resource.archived
+        - kickside.mail.events:resource.deleted
+        - kickside.mail.events:asset.added
+        - kickside.mail.events:asset.restored
+        - kickside.mail.events:asset.removed
+      actions: [registry.get, threads.output.publish]
+      effect: allow
   - name: library_history_threads
     kind: security.policy
     meta: {private: true}
@@ -412,6 +429,50 @@ entries:
       resources: [kickside.mail:library]
       actions: [access]
       effect: allow
+  - name: library_sharing_admin
+    kind: security.policy
+    meta:
+      title: Share mail library
+      surface: kickside.mail
+      intent: module_management
+      includes: [kickside.mail.security:library_sharing_runtime]
+    groups: []
+    policy:
+      resources: [kickside.mail:library_sharing, kickside.mail:client, kickside.mail.api:capabilities.endpoint,
+        kickside.mail.api:library_access_list.endpoint, kickside.mail.api:library_share.endpoint,
+        kickside.mail.api:library_revoke.endpoint]
+      actions: [access]
+      effect: allow
+  - name: library_sharing_runtime
+    kind: security.policy
+    meta: {private: true}
+    groups: []
+    policy:
+      resources: [kickside.mail:library_sharing, kickside.mail:library_sharing_binding, list_access, share, revoke]
+      actions: [contract.get, contract.open, contract.call, funcs.call]
+      effect: allow
+  - name: library_sharing_call
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: [kickside.mail.command:library_sharing_service]
+      actions: [funcs.call]
+      effect: allow
+  - name: library_sharing_component
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: [kickside.component:component_service, kickside.component.binding:component_service_impl,
+        list_access, grant_subtree, revoke_subtree]
+      actions: [contract.get, contract.open, contract.call]
+      effect: allow
+  - name: library_sharing_actor_lookup
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: [kickside.execution:maintenance_actor]
+      actions: [funcs.call]
+      effect: allow
   - name: library_runtime
     kind: security.policy
     meta: { private: true }
@@ -542,25 +603,18 @@ entries:
       # Jet checks template.get on each generated scratch set ID.
       actions: [registry.overlay.create.template.jet, registry.overlay.delete.template.jet, registry.overlay.create.template.set, registry.overlay.delete.template.set, template.get]
       effect: allow
-  - name: principal_directory_get
-    kind: security.policy
-    meta: { private: true, service_only: true }
-    policy:
-      resources: [kickside.contract:directory]
-      actions: [contract.get]
-      effect: allow
   - name: principal_directory_open
     kind: security.policy
     meta: { private: true, service_only: true }
     policy:
-      resources: [kickside.users.directory:directory_binding]
-      actions: [contract.open]
+      resources: [kickside.contract:directory, kickside.users.directory:directory_binding]
+      actions: [contract.get, contract.open]
       effect: allow
-  - name: principal_directory_resolve
+  - name: principal_directory_methods
     kind: security.policy
     meta: { private: true, service_only: true }
     policy:
-      resources: [resolve]
+      resources: [resolve, exists]
       actions: [contract.call]
       effect: allow
   - name: member_endpoints

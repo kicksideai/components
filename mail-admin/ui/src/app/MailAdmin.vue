@@ -8,6 +8,7 @@ import { latestRequest } from '@kickside/ui-kit/latestRequest'
 import { access, delivery as deliveryApi } from '../api'
 import { mailContextKey, type CreateIntent } from '../context'
 import { describe, kindIcons, kindPlurals } from '../copy'
+import { canShare } from '../library/sharing'
 import { useLibrary } from '../library/useLibrary'
 import LibraryPage from '../library/LibraryPage.vue'
 import ResourcePage from '../library/ResourcePage.vue'
@@ -124,13 +125,17 @@ const sectionIcons: Record<ResourceSection, (kind: string) => string> = {
   history: () => 'tabler:history',
 }
 
-const showLibrary = computed(() => capabilities.value?.edit_library === true)
+const editLibrary = computed(() => capabilities.value?.edit_library === true)
+// Sharing holders reach the library page, and its Sharing action, even when they cannot open the library themselves.
+const showLibrary = computed(() => editLibrary.value || canShare(capabilities.value))
 const showActivity = computed(() => capabilities.value?.administer_delivery === true)
-watch([current, showLibrary, showActivity], ([route, libraryAllowed, activityAllowed]) => {
-  if (!libraryAllowed && activityAllowed && route.name !== 'activity') void go({ name: 'activity' })
+watch([current, editLibrary, showLibrary, showActivity], ([route, libraryEditable, libraryAllowed, activityAllowed]) => {
+  if (libraryEditable || (activityAllowed && route.name === 'activity')) return
+  if (libraryAllowed && (route.name !== 'library' || route.section !== 'all')) void go({ name: 'library', section: 'all' })
+  else if (!libraryAllowed && activityAllowed) void go({ name: 'activity' })
 })
 const libraryGroups = computed<SettingsRailGroup[]>(() => [
-  ...(showLibrary.value ? [{ heading: 'Library', items: [
+  ...(editLibrary.value ? [{ heading: 'Library', items: [
     { value: 'messages', label: 'Messages', icon: kindIcons.message },
     { value: 'bases', label: 'Base templates', icon: kindIcons.base },
     { value: 'parts', label: 'Parts', icon: kindIcons.part },
@@ -145,7 +150,7 @@ const openTitle = ref('')
 watch(() => pathOf(current.value), () => { openTitle.value = '' })
 const resourceRail = computed(() => {
   const route = current.value
-  if (!showLibrary.value || route.name !== 'resource') return undefined
+  if (!editLibrary.value || route.name !== 'resource') return undefined
   return {
     leading: { value: 'all', label: 'All ' + kindPlurals[route.kind].toLowerCase(), icon: 'tabler:table' },
     groups: [{ heading: openTitle.value || ' ', items: sectionsFor(route.kind).map(section => ({
@@ -189,6 +194,7 @@ watch(() => pathOf(current.value), () => { main.value?.scrollTo({ top: 0 }) })
           <ActivityPage v-if="showActivity" :message="current.message" :template="current.template" />
           <p v-else-if="capabilities" class="kx-notice warn mail-block" role="alert">Ask an administrator to grant you access to mail delivery.</p>
         </template>
+        <LibraryPage v-else-if="showLibrary && !editLibrary" section="all" />
         <template v-else-if="showLibrary">
           <ResourcePage v-if="current.name === 'resource'" :key="current.kind + '/' + current.resource"
             :kind="current.kind" :name="current.resource" :section="current.section" />
@@ -197,7 +203,7 @@ watch(() => pathOf(current.value), () => { main.value?.scrollTo({ top: 0 }) })
         </template>
       </div>
     </div>
-    <template v-if="showLibrary">
+    <template v-if="editLibrary">
       <CreateResource :visible="creating" :intent="createIntent" @close="creating = false" />
       <UploadAsset :visible="uploading" @close="uploading = false" />
     </template>
