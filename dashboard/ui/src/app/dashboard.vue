@@ -24,10 +24,17 @@ interface NavItem extends Surface {
   surface?: string
 }
 
+interface OverviewSurface {
+  id?: string
+  description?: string
+}
+
 const emit = useComponentEvents()
 
 const surfaces = ref<Surface[]>([])
 const status = ref<'loading' | 'ready' | 'error'>('loading')
+const descriptions = ref<Record<string, string>>({})
+const descriptionsStatus = ref<'loading' | 'ready' | 'error'>('loading')
 let refresh = 0
 
 const componentTag = /^[a-z][a-z0-9]*-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/
@@ -43,6 +50,38 @@ function isActionable(item: NavItem): boolean {
     && (item.surface || item.route_name) === 'system'
 }
 
+function isEmptyObject(value: unknown): boolean {
+  return !!value && typeof value === 'object' && !Object.keys(value).length
+}
+
+// Navigation decides which cards exist; the registry overview only supplies
+// their descriptions, matched by navigation item id. A failed description read
+// leaves the cards in place and reports the missing text beside them.
+async function fetchDescriptions(current: number) {
+  descriptionsStatus.value = 'loading'
+  try {
+    const { data } = await api.get('/api/v1/dashboard/overview')
+    if (current !== refresh) return
+    if (data?.success !== true) throw new Error('Overview unavailable')
+    const entries = data.surfaces
+    if (!Array.isArray(entries) && !(data.count === 0 && isEmptyObject(entries))) {
+      throw new Error('Invalid overview response')
+    }
+    const byId: Record<string, string> = {}
+    for (const entry of (Array.isArray(entries) ? entries : []) as OverviewSurface[]) {
+      if (typeof entry?.id === 'string' && typeof entry.description === 'string' && entry.description) {
+        byId[entry.id] = entry.description
+      }
+    }
+    descriptions.value = byId
+    descriptionsStatus.value = 'ready'
+  } catch {
+    if (current !== refresh) return
+    descriptions.value = {}
+    descriptionsStatus.value = 'error'
+  }
+}
+
 async function fetchOverview() {
   const current = ++refresh
   status.value = 'loading'
@@ -51,14 +90,16 @@ async function fetchOverview() {
     if (current !== refresh) return
     if (data?.success !== true) throw new Error('Navigation unavailable')
     const items = data.items
-    if (!Array.isArray(items) && !(data.count === 0 && items && typeof items === 'object' && !Object.keys(items).length)) {
+    if (!Array.isArray(items) && !(data.count === 0 && isEmptyObject(items))) {
       throw new Error('Invalid navigation response')
     }
     surfaces.value = Array.isArray(items) ? items.filter(isActionable) : []
     status.value = 'ready'
   } catch {
     if (current === refresh) status.value = 'error'
+    return
   }
+  if (surfaces.value.length) await fetchDescriptions(current)
 }
 
 // Use the effective path because a provider's route name can differ from its URL.
@@ -95,20 +136,29 @@ useHostVisibilityRefresh(fetchOverview)
         <div class="kx-empty-title">No features available to this account</div>
       </div>
 
-      <div v-else class="kx-grid">
-        <button
-          v-for="s in surfaces"
-          :key="s.id"
-          class="kx-card"
-          type="button"
-          :aria-label="`Open ${s.label}`"
-          @click="open(s)"
-        >
-          <span class="kx-card-icon"><Icon :icon="s.icon" aria-hidden="true" /></span>
-          <span class="kx-card-name">{{ s.label }}</span>
-          <span class="kx-card-go"><Icon icon="tabler:arrow-right" aria-hidden="true" /></span>
-        </button>
-      </div>
+      <template v-else>
+        <div v-if="descriptionsStatus === 'error'" class="kx-note">
+          <p role="status">Feature descriptions are unavailable.</p>
+          <button type="button" class="kx-retry" @click="fetchDescriptions(refresh)">Retry</button>
+        </div>
+
+        <div class="kx-grid">
+          <button
+            v-for="s in surfaces"
+            :key="s.id"
+            class="kx-card"
+            :class="{ 'kx-card-described': descriptions[s.id] }"
+            type="button"
+            :aria-label="`Open ${s.label}`"
+            @click="open(s)"
+          >
+            <span class="kx-card-icon"><Icon :icon="s.icon" aria-hidden="true" /></span>
+            <span class="kx-card-name">{{ s.label }}</span>
+            <span v-if="descriptions[s.id]" class="kx-card-desc">{{ descriptions[s.id] }}</span>
+            <span class="kx-card-go"><Icon icon="tabler:arrow-right" aria-hidden="true" /></span>
+          </button>
+        </div>
+      </template>
     </div>
   </div>
 </template>
