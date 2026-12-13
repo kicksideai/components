@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.18](https://github.com/kicksideai/components/compare/agent-onboarding-v0.1.17...agent-onboarding-v0.1.18) (2026-12-13)
+
+
+### Bug Fixes
+
+* **agent-onboarding:** open model setup through the kickside-model-setup element ([#603](https://github.com/kicksideai/components/issues/603)) ([cc7eac4](https://github.com/kicksideai/components/commit/cc7eac4e3de931b73a96fe7cb0c1774eafa4db33))
+
 ## [0.1.17](https://github.com/kicksideai/components/compare/agent-onboarding-v0.1.16...agent-onboarding-v0.1.17) (2026-12-11)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.26](https://github.com/kicksideai/components/compare/dashboard-v0.1.25...dashboard-v0.1.26) (2026-12-13)
+
+
+### Bug Fixes
+
+* **dashboard:** show surface descriptions on cards ([#600](https://github.com/kicksideai/components/issues/600)) ([c9b6022](https://github.com/kicksideai/components/commit/c9b6022d17389f8a7fdf3e90e4779b5d564d2ef2))
+
 ## [0.1.25](https://github.com/kicksideai/components/compare/dashboard-v0.1.24...dashboard-v0.1.25) (2026-11-24)
 
 
