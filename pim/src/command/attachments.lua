@@ -34,13 +34,12 @@ function M.ensure(catalog_id: string, plugin_id: string, manifest: string, gener
     local id, ierr = identity.attachment_id(catalog_id, plugin_id, generation)
     if ierr or not id then return nil, nil, ierr end
     local rows, rerr = component.list_system({ component_ids = { id },
-        include = { placement = true, meta = true, private_context = true }, limit = 1 })
+        include = { placement = true, private_context = true }, limit = 1 })
     if rerr then return nil, nil, rerr end
     local row = rows and rows[1]
     if row then
         local context = row.private_context or {}
-        if row.parent_id ~= nil or not row.meta or row.meta.owner ~= catalog_id
-            or row.impl_id ~= kind or context.catalog_id ~= catalog_id
+        if row.parent_id ~= nil or row.impl_id ~= kind or context.catalog_id ~= catalog_id
             or context.pim_plugin ~= plugin_id or context.generation ~= generation then
             return nil, nil, errors.new({ kind = errors.CONFLICT, retryable = false,
                 message = "attachment does not match its catalog and activation", details = { code = "attachment_mismatch" } })
