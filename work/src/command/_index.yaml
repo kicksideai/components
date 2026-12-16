@@ -540,6 +540,7 @@ entries:
     execution_identity: kickside.execution:execution_identity
     identifiers: kickside.work.domain:identifiers
     values: kickside.work.domain:values
+    relationship_identity: kickside.work.command:relationship_identity
     automations: kickside.automation:automation
     failure: kickside.work.domain:failure
     writer: kickside.work.command:writer
@@ -652,6 +653,15 @@ entries:
     component: kickside.component:component
     component_envelope: kickside.component:envelope
     component_types: kickside.component:types
+    relationship_identity: kickside.work.command:relationship_identity
+- name: relationship_identity
+  kind: library.lua
+  meta: { private: true }
+  source: file://relationship_identity.lua
+  imports:
+    types: kickside.work.command:types
+    component: kickside.component:component
+    identity: kickside.execution:execution_identity
 - name: migration
   kind: library.lua
   source: file://migration.lua

@@ -15,6 +15,7 @@ local operations = require("operations")
 local admission = require("admission")
 local actors = require("actors")
 local jobs = require("jobs")
+local db_rows = require("db_rows")
 type Map = { [string]: unknown }
 local PLUGIN = "app:folding_plugin"
 
@@ -904,6 +905,70 @@ local function define_attachments()
                 restore_registry(original)
                 original = nil
             end
+        end)
+
+        for _, root in ipairs({ "board", "attachment" }) do
+            test.it("reuses an attachment rooted at the " .. root, function()
+                local h = fixture.board()
+                activate(h, true, { marker = "initial" })
+                ready(h, false)
+                local id = assert(view(h).attachment_id)
+                db_rows.edit_component_context(id, function(context)
+                    context._execution_identity.component_id = root == "board" and h.id or id
+                end)
+                assert(h.call("configure_plugin", { plugin = PLUGIN, config = { marker = "updated" } }))
+                ready(h, false)
+                test.eq(view(h).attachment_id, id)
+                test.eq(assert(component.get_private_context(id)).config.marker, "updated")
+            end)
+        end
+
+        test.it("reuses the unchanged attachment after the board identity is re-selected", function()
+            local h = fixture.board()
+            activate(h, true, { marker = "initial" })
+            ready(h, false)
+            local id = assert(view(h).attachment_id)
+            local original = assert(component.get_identity_receipt(h.id))
+            local successor, successor_id = fixture.user(h, "admin")
+            test.is_true(assert(h.call("grant", { subject_id = successor_id, mask = 15 })).success)
+            test.is_true(assert(h.call("contract_request", { contract = "kickside.component:component_service",
+                method = "grant_subtree", value = { root_component_id = id, access_mask = 15,
+                    subject = { subject_type = "user", subject_id = successor_id } } })).success)
+            assert(successor("reselect_component_identity", { expected_identity_generation = original.identity_generation }))
+            test.eq(assert(component.get_identity_receipt(h.id)).principal.id, successor_id)
+            test.eq(assert(component.get_identity_receipt(id)).principal.id, original.principal.id)
+
+            assert(h.call("configure_plugin", { plugin = PLUGIN, config = { marker = "updated" } }))
+            ready(h, false)
+            test.eq(view(h).attachment_id, id)
+            test.eq(assert(component.get_private_context(id)).config.marker, "updated")
+        end)
+
+        test.it("refuses to configure another user's attachment at the activation ID", function()
+            local h = fixture.board()
+            activate(h, true, { marker = "initial" })
+            ready(h, false)
+            local id = assert(view(h).attachment_id)
+            local deletion = assert(h.call("contract_request", { contract = "kickside.component:component_service",
+                method = "delete", value = { component_id = id } }))
+            test.is_true(deletion.success)
+            steps.deleted(id)
+
+            local other = scoped.member()
+            assert(other.call("register_kind", { component_id = id, impl_id = "app:fold_attachment",
+                private_context = { board_id = h.id, plugin = PLUGIN, config = { marker = "original" } } }))
+            assert(other.call("component_meta", { owner = h.id }, id))
+            test.is_true(assert(other.call("grant", { subject_id = h.actor:id(), mask = 15 }, id)).success)
+            db_rows.edit_component_context(id, function(context)
+                context._execution_identity.component_id = id
+            end)
+
+            assert(h.call("configure_plugin", { plugin = PLUGIN, config = { marker = "updated" } }))
+            steps.plugins_settled(h)
+            local lifecycle = view(h).lifecycle
+            test.eq(lifecycle.state, "failed", json.encode(lifecycle))
+            test.eq(lifecycle.error.code, "attachment_mismatch")
+            test.eq(assert(component.get_private_context(id)).config.marker, "original")
         end)
 
         test.it("retries detach after the attachment component kind returns", function()

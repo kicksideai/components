@@ -575,6 +575,7 @@ entries:
 
       catalog_client: kickside.pim:client
       component: kickside.component:component
+      component_command: kickside.component:component_command
 
   - name: dep.blocks
     kind: ns.dependency

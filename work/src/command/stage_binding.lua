@@ -4,6 +4,7 @@
 local component = require("component")
 local component_types = require("component_types")
 local values = require("values")
+local relationship_identity = require("relationship_identity")
 local execution_identity = require("execution_identity")
 local identifiers = require("identifiers")
 local automations = require("automations")
@@ -40,6 +41,14 @@ local function unacknowledged(): error
         details = { code = "stage_launcher_unacknowledged" } })
 end
 
+local function matches_identity(board_id: string, id: string, execution: unknown?): (boolean?, error?)
+    local receipt, err = component.get_identity_receipt(id)
+    if err then return nil, err end
+    if not receipt or not receipt.declaration_hash
+        or (execution ~= nil and not values.equal(execution, receipt.execution_identity)) then return false, nil end
+    return relationship_identity.matches(board_id, id, receipt.execution_identity)
+end
+
 function M.launcher(board_id: string, id: string, execution: unknown?): (boolean?, error?)
     local rows, err = component.list_system({ component_ids = { id },
         include = { placement = true, meta = false, private_context = true }, limit = 1 })
@@ -48,10 +57,10 @@ function M.launcher(board_id: string, id: string, execution: unknown?): (boolean
     if not child then return false, nil end
     if child.parent_id ~= board_id or child.impl_id ~= SYNC
         or not child.private_context or not matches(child.private_context, board_id) then return nil, occupied() end
-    if execution == nil then return true, nil end
-    local receipt, receipt_err = component.get_identity_receipt(id)
-    if receipt_err then return nil, receipt_err end
-    return receipt ~= nil and values.equal(execution, receipt.execution_identity), nil
+    local owned, ownership_err = matches_identity(board_id, id, execution)
+    if ownership_err then return nil, ownership_err end
+    if not owned and execution == nil then return nil, occupied() end
+    return owned, nil
 end
 
 local function bound(compiled: types.Compiled): boolean

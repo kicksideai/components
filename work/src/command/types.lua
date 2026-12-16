@@ -64,6 +64,8 @@ type ComponentRow = { component_id: string?, impl_id: string?, parent_id: string
 type ViewAnchor = { board_id: string, personal: boolean }
 
 type StageBindingRequest = { board_id: string, compiled: domain.Compiled, install: boolean?, reconfigure: boolean? }
+type StoredIdentity = { component_id: string?, principal: unknown, authorized_by: unknown,
+    link_id: string?, workload_scope: unknown? }
 
 type Token = { board_id: string, item: string, visit: integer, attempt: integer }
 type StageEntry = { board_id: string?, item: string?, visit: integer?, attempt: integer? }
@@ -82,6 +84,7 @@ return {
     BatchRequest = BatchRequest, BatchResult = BatchResult,
     Token = Token, StageEntry = StageEntry, Completion = Completion, LaunchRequest = LaunchRequest, WorkflowResult = WorkflowResult,
     StageBindingRequest = StageBindingRequest,
+    StoredIdentity = StoredIdentity,
     ComponentMeta = ComponentMeta, ComponentRow = ComponentRow,
     ViewAnchor = ViewAnchor,
     Preparation = Preparation, SchemaSnapshot = SchemaSnapshot, ReferenceNarrowing = ReferenceNarrowing,

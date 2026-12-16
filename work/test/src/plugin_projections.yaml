@@ -54,6 +54,7 @@ entries:
     admission: app:admission_gate
     actors: app:actors
     jobs: kickside.core.jobs:jobs
+    db_rows: app:rows
 - name: plugin_attachment_test
   kind: function.lua
   meta: { type: test, suite: kickside_work, timeout: 120s }

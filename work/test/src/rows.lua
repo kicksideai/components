@@ -1,6 +1,8 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Row-level checks over the fixed work tables, read with the harness's own database access.
 local sql = require("sql")
+local json = require("json")
+local component = require("component")
 local M = {}
 
 function M.query(statement: string, params: { unknown }): { { [string]: unknown } }
@@ -12,6 +14,16 @@ end
 
 function M.scalar(statement: string, params: { unknown }): integer
     return math.tointeger(tonumber(M.query(statement, params)[1].n)) :: integer
+end
+
+function M.edit_component_context(id: string, edit: (table) -> ())
+    local context = assert(component.get_private_context(id))
+    edit(context)
+    local db = assert(sql.get("app:db"))
+    local value = db:type() == sql.type.POSTGRES and "CAST($1 AS jsonb)" or "$1"
+    assert(db:execute("UPDATE kickside_components SET private_context = " .. value .. " WHERE component_id = $2",
+        { assert(json.encode(context)), id }))
+    db:release()
 end
 
 -- field_usage is the number of items carrying a field on a board.

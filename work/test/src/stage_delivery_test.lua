@@ -129,7 +129,7 @@ local function release_flows(h, launcher)
     assert(actor(h, { op = "hold_runs", hold = false }))
     for _, active in ipairs(rows.query([[SELECT p.mode AS pid FROM workflow_runs r
         JOIN work_delivery_probe p ON p.board_id = r.dataflow_id WHERE r.trigger_id = $1]], { launcher })) do
-        process.send(active.pid, "work.fixture.release_run", {})
+        process.send(active.pid :: string, "work.fixture.release_run", {})
     end
 end
 
@@ -305,6 +305,138 @@ local function bounded()
             end)
             test.eq(steps.call(h, "list_stage_runs", { item = { id = entry.item } }).stage_runs[1].outcome, "passed")
         end)
+    end)
+end
+
+local function define_relationships()
+    local component = require("component")
+    local function reselect_board(h, launcher)
+        local original = assert(component.get_identity_receipt(h.id))
+        local successor, successor_id = fixture.user(h, "admin", "app:stage_fixture_calls")
+        test.is_true(assert(h.call("grant", { subject_id = successor_id, mask = 15 })).success)
+        assert(successor("reselect_component_identity", { expected_identity_generation = original.identity_generation }))
+        test.eq(assert(component.get_identity_receipt(h.id)).principal.id, successor_id)
+        test.eq(assert(component.get_identity_receipt(launcher)).principal.id, original.principal.id)
+        return { id = h.id, call = successor }
+    end
+    test.describe("Work launcher relationships", function()
+        test.it("deletes an owned launcher after the board identity is re-selected", function()
+            local h = setup({ unstarted = true })
+            local launcher = assert(binding(h, { op = "launcher_id" }))
+            local successor = reselect_board(h, launcher)
+            local deleted, err = actor(successor, { op = "teardown" })
+            test.is_nil(deleted)
+            test.eq(assert(err):details().code, "stage_launcher_delete_pending", steps.detail(err))
+            steps.deleted(launcher, "owned launcher deletion")
+            assert(actor(successor, { op = "teardown" }))
+            steps.deleted(h.id)
+        end)
+        test.it("refuses to delete a lookalike launcher without a declaration receipt", function()
+            local h = fixture.board({ bare = true, policy = "app:stage_fixture_calls" })
+            local id = assert(binding(h, { op = "launcher_id" }))
+            assert(h.call("register_kind", { component_id = id, impl_id = "kickside.sync:sync", parent_id = h.id,
+                private_context = { source = { port = "kickside.work.events:stage_entered_port", thread_id = h.id },
+                    sink = { port = "kickside.work.sink:stage_launch_port", config = { board_id = h.id } } } }))
+            local lookalike = assert(component.get_identity_receipt(id))
+            test.eq(lookalike.execution_identity.component_id, id)
+            test.is_nil(lookalike.declaration_hash)
+            local deleted, err = actor(h, { op = "teardown" })
+            test.is_nil(deleted)
+            test.eq(assert(err):details().code, "stage_launcher_mismatch")
+            test.not_nil(assert(component.get_identity_receipt(id)))
+        end)
+        test.it("accepts stage delivery from the unchanged launcher after the board identity is re-selected", function()
+            local h, entry = setup()
+            local launcher = assert(binding(h, { op = "launcher_id" }))
+            reselect_board(h, launcher)
+            local out = assert(launch(h, entry))
+            test.is_true(out.success, json.encode(out.error))
+            test.eq(assert(actor(h, { op = "observed" })).calls, 1)
+        end)
+        test.it("accepts stage delivery with the launcher itself as the stored root", function()
+            local h, entry = setup()
+            local id = assert(binding(h, { op = "launcher_id" }))
+            rows.edit_component_context(id, function(context)
+                context._execution_identity.component_id = id
+            end)
+            test.eq(assert(component.get_identity_receipt(id)).execution_identity.component_id, id)
+            local out = assert(launch(h, entry))
+            test.is_true(out.success, json.encode(out.error))
+            test.eq(assert(actor(h, { op = "observed" })).calls, 1)
+        end)
+        local changes = {
+            { name = "a co-admin's launcher identity", apply = function(identity, board, other)
+                identity.principal = { kind = "user", id = other }
+                identity.authorized_by = identity.principal
+            end, other_actor = true },
+            { name = "another principal with the same authorizer", apply = function(identity, board, other)
+                identity.principal = { kind = "user", id = other }
+            end, other_actor = true },
+            { name = "another authorizer", apply = function(identity, board, other)
+                identity.authorized_by = { kind = "user", id = other }
+            end },
+            { name = "a changed link", apply = function(identity)
+                identity.link_id = "different-link"
+            end },
+            { name = "a changed workload scope", apply = function(identity, board)
+                identity.version = 3
+                identity.workload_scope = { kind = "mcp", prefixes = { board } }
+            end },
+            { name = "a third root", apply = function(identity)
+                identity.component_id = assert(uuid.v4())
+            end },
+        }
+        for _, change in ipairs(changes) do
+            test.it("refuses launcher reuse with " .. change.name .. " before writing configuration", function()
+                local h, entry, _, declaration = setup()
+                local admin, admin_id = fixture.user(h, "admin", "app:stage_fixture_calls")
+                assert(h.call("grant", { subject_id = admin_id, mask = 15 }))
+                local before = assert(binding(h, { op = "launcher" }))
+                rows.edit_component_context(before.id, function(context)
+                    context._execution_identity.component_id = before.id
+                    change.apply(context._execution_identity, h.id, admin_id)
+                end)
+
+                declaration.policy = { stage_max_active_runs = 1 }
+                local result, err = h.call("apply_schema", { declaration = declaration, expected_generation = 2 })
+                test.eq(err and (err:details() or {}).code, "stage_launcher_occupied", steps.detail(err))
+                test.is_nil(result)
+                test.eq(assert(h.call("get_schema", {})).generation, 2)
+                local after = assert(binding(h, { op = "launcher" }))
+                test.is_nil(after.artifact.spec.input.trigger.poll)
+
+                local caller = change.other_actor and { id = h.id, call = admin } or h
+                local out = assert(launch(caller, entry))
+                test.is_false(out.success)
+                test.eq(out.error.code, "stage_launcher_mismatch")
+                test.eq(assert(actor(h, { op = "observed" })).calls, 0)
+            end)
+        end
+        test.it("refuses to delete a launcher rooted at another component", function()
+            local h = setup({ unstarted = true })
+            local id = assert(binding(h, { op = "launcher_id" }))
+            rows.edit_component_context(id, function(context)
+                context._execution_identity.component_id = uuid.v4()
+            end)
+            local deleted, err = actor(h, { op = "teardown" })
+            test.is_nil(deleted)
+            test.eq(assert(err):details().code, "stage_launcher_mismatch")
+            test.eq(assert(binding(h, { op = "launcher" })).id, id)
+        end)
+        for _, root in ipairs({ "board", "launcher" }) do
+            test.it("removes the owned launcher before deleting its board with a " .. root .. " root", function()
+                local h = setup({ unstarted = true })
+                local id = assert(binding(h, { op = "launcher_id" }))
+                rows.edit_component_context(id, function(context)
+                    context._execution_identity.component_id = root == "board" and h.id or id
+                end)
+                local _, err = actor(h, { op = "teardown" })
+                if err then test.eq(err:details().code, "stage_launcher_delete_pending", tostring(err)) end
+                steps.deleted(id, "owned launcher deletion")
+                assert(actor(h, { op = "teardown" }))
+                steps.deleted(h.id)
+            end)
+        end
     end)
 end
 
@@ -909,18 +1041,10 @@ local function define()
             test.eq(runs[1].outcome, "failed")
             test.eq(steps.call(h, "get", { item = item }).item.state, "failed")
         end)
-        test.it("removes the real owned launcher before deleting its board",function()
-            local h=fixture.board({ bare = true, policy = "app:stage_fixture_calls" })
-            local ref=assert(binding(h,{op="flow"}))
-            local d={key_prefix=h.prefix,fields={},item_types={{id="task",process="p",fields={}}},processes={{id="p",initial="ready",states={{id="ready",category="unstarted"},{id="build",category="started",kind="automated",run={stage="Build",flow_ref=ref}}}}}}
-            assert(h.call("apply_schema",{declaration=d}))
-            local launcher=assert(binding(h,{op="launcher"}))
-            local out,err=actor(h,{op="teardown"})
-            if err then test.eq(err:details().code,"stage_launcher_delete_pending",tostring(err)) end
-            steps.deleted(launcher.id, "owned launcher deletion")
-            assert(actor(h,{op="teardown"}))
-            steps.deleted(h.id)
-        end)
     end)
 end
-return {run=test.run_cases(define), bounded=test.run_cases(bounded)}
+return {
+    run = test.run_cases(define),
+    bounded = test.run_cases(bounded),
+    relationships = test.run_cases(define_relationships),
+}

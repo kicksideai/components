@@ -5,6 +5,7 @@ local contract = require("contract")
 local board_client = require("board_client")
 local security = require("security")
 local component = require("component")
+local component_command = require("component_command")
 local funcs = require("funcs")
 local automations = require("automations")
 local registry = require("registry")
@@ -74,6 +75,10 @@ function M.run(input: unknown): (unknown, error?)
     if op == "automation_artifact" then return automations.export_artifact(req.id) end
     if op == "automation_reconfigure" then return automations.reconfigure(req.id,req.input,{expected_revision=req.revision}) end
     if op == "component_update" then return component.update(id,req) end
+    if op == "reselect_component_identity" then
+        return component_command.set_execution_identity(id, { kind = "user", id = security.actor():id() },
+            "fixture-reselection", req.expected_identity_generation)
+    end
     if op == "component_meta" then return component.set_meta(id,req) end
     if op == "register_kind" then
         local result,err=assert(component.get_service()):register(req)

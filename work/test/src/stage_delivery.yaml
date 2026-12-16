@@ -22,6 +22,15 @@ entries:
   method: bounded
   modules: [uuid, json, channel, time, registry, process]
   imports: *stage_delivery_imports
+- name: launcher_relationship_test
+  kind: function.lua
+  meta: { type: test, suite: kickside_work_delivery, timeout: 120s }
+  source: file://stage_delivery_test.lua
+  method: relationships
+  modules: [uuid, json, channel, time, registry]
+  imports:
+    <<: *stage_delivery_imports
+    component: kickside.component:component
 - name: stage_delivery_actor
   kind: function.lua
   source: file://stage_delivery_actor.lua
