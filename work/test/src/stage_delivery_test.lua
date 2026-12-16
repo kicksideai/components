@@ -129,7 +129,7 @@ local function release_flows(h, launcher)
     assert(actor(h, { op = "hold_runs", hold = false }))
     for _, active in ipairs(rows.query([[SELECT p.mode AS pid FROM workflow_runs r
         JOIN work_delivery_probe p ON p.board_id = r.dataflow_id WHERE r.trigger_id = $1]], { launcher })) do
-        process.send(active.pid, "work.fixture.release_run", {})
+        process.send(active.pid :: string, "work.fixture.release_run", {})
     end
 end
 

@@ -12,12 +12,12 @@ local M = {}
 
 local function association(board_id: string, row: domain.PluginAttachment): (component_types.ComponentRow?, error?)
     local found, err = component.list_system({ component_ids = { row.attachment_id },
-        include = { placement = true, meta = true, private_context = true }, limit = 1 })
+        include = { placement = true, private_context = true }, limit = 1 })
     if err then return nil, err :: error end
     local existing = found and found[1]
     if not existing then return nil, nil end
     local context = existing.private_context
-    if existing.parent_id == nil and existing.meta and existing.meta.owner == board_id and existing.impl_id == row.impl_id
+    if existing.parent_id == nil and existing.impl_id == row.impl_id
         and context and context.board_id == board_id and context.plugin == row.plugin then
         local receipt, receipt_err = component.get_identity_receipt(row.attachment_id)
         if receipt_err then return nil, receipt_err end
