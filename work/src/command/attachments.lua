@@ -6,18 +6,26 @@ local component_envelope = require("component_envelope")
 local component_types = require("component_types")
 local contract = require("contract")
 local domain = require("domain")
+local relationship_identity = require("relationship_identity")
 local values = require("values")
 local M = {}
 
 local function association(board_id: string, row: domain.PluginAttachment): (component_types.ComponentRow?, error?)
-    local found, err = component.list_system({ component_ids = { row.attachment_id }, include = { private_context = true }, limit = 1 })
+    local found, err = component.list_system({ component_ids = { row.attachment_id },
+        include = { placement = true, meta = true, private_context = true }, limit = 1 })
     if err then return nil, err :: error end
     local existing = found and found[1]
-    if existing and (existing.impl_id ~= row.impl_id or not existing.private_context
-        or existing.private_context.board_id ~= board_id or existing.private_context.plugin ~= row.plugin) then
-        return nil, errors.new({ kind = errors.CONFLICT, message = "plugin attachment association differs", details = { code = "attachment_mismatch" } })
+    if not existing then return nil, nil end
+    local context = existing.private_context
+    if existing.parent_id == nil and existing.meta and existing.meta.owner == board_id and existing.impl_id == row.impl_id
+        and context and context.board_id == board_id and context.plugin == row.plugin then
+        local receipt, receipt_err = component.get_identity_receipt(row.attachment_id)
+        if receipt_err then return nil, receipt_err end
+        local matches, match_err = relationship_identity.matches(board_id, row.attachment_id, receipt and receipt.execution_identity)
+        if match_err then return nil, match_err end
+        if matches then return existing, nil end
     end
-    return existing, nil
+    return nil, errors.new({ kind = errors.CONFLICT, message = "plugin attachment association differs", details = { code = "attachment_mismatch" } })
 end
 
 local function installed(impl_id: string): (boolean, error?)

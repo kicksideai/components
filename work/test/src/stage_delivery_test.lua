@@ -308,6 +308,88 @@ local function bounded()
     end)
 end
 
+local function define_relationships()
+    test.describe("Work launcher relationships", function()
+        for _, root in ipairs({ "board", "launcher" }) do
+            test.it("accepts stage delivery with the " .. root .. " as the stored root", function()
+                local h, entry = setup()
+                local id = assert(binding(h, { op = "launcher_id" }))
+                rows.edit_component_context(id, function(context)
+                    context._execution_identity.component_id = root == "board" and h.id or id
+                end)
+                local out = assert(launch(h, entry))
+                test.is_true(out.success, json.encode(out.error))
+                test.eq(assert(actor(h, { op = "observed" })).calls, 1)
+            end)
+        end
+        local changes = {
+            { name = "a co-admin's launcher identity", apply = function(identity, board, other)
+                identity.principal = { kind = "user", id = other }
+                identity.authorized_by = identity.principal
+            end, other_actor = true },
+            { name = "a re-selected principal", apply = function(identity, board, other)
+                identity.principal = { kind = "user", id = other }
+            end, other_actor = true },
+            { name = "another authorizer", apply = function(identity, board, other)
+                identity.authorized_by = { kind = "user", id = other }
+            end },
+            { name = "a changed link", apply = function(identity)
+                identity.link_id = "different-link"
+            end },
+            { name = "a changed workload scope", apply = function(identity, board)
+                identity.version = 3
+                identity.workload_scope = { kind = "mcp", prefixes = { board } }
+            end },
+            { name = "a third root", apply = function(identity)
+                identity.component_id = assert(uuid.v4())
+            end },
+        }
+        for _, change in ipairs(changes) do
+            test.it("refuses launcher reuse with " .. change.name .. " before writing configuration", function()
+                local h, entry, _, declaration = setup()
+                local admin, admin_id = fixture.user(h, "admin", "app:stage_fixture_calls")
+                assert(h.call("grant", { subject_id = admin_id, mask = 15 }))
+                local before = assert(binding(h, { op = "launcher" }))
+                rows.edit_component_context(before.id, function(context)
+                    change.apply(context._execution_identity, h.id, admin_id)
+                end)
+
+                declaration.policy = { stage_max_active_runs = 1 }
+                local result, err = h.call("apply_schema", { declaration = declaration, expected_generation = 2 })
+                test.eq(err and (err:details() or {}).code, "stage_launcher_occupied", steps.detail(err))
+                test.is_nil(result)
+                test.eq(assert(h.call("get_schema", {})).generation, 2)
+                local after = assert(binding(h, { op = "launcher" }))
+                test.is_nil(after.artifact.spec.input.trigger.poll)
+
+                local caller = change.other_actor and { id = h.id, call = admin } or h
+                local out = assert(launch(caller, entry))
+                test.is_false(out.success)
+                test.eq(out.error.code, "stage_launcher_mismatch")
+                test.eq(assert(actor(h, { op = "observed" })).calls, 0)
+
+                local deleted, delete_err = actor(h, { op = "teardown" })
+                test.is_nil(deleted)
+                test.eq(assert(delete_err):details().code, "stage_launcher_mismatch")
+            end)
+        end
+        for _, root in ipairs({ "board", "launcher" }) do
+            test.it("removes the owned launcher before deleting its board with a " .. root .. " root", function()
+                local h = setup({ unstarted = true })
+                local id = assert(binding(h, { op = "launcher_id" }))
+                rows.edit_component_context(id, function(context)
+                    context._execution_identity.component_id = root == "board" and h.id or id
+                end)
+                local _, err = actor(h, { op = "teardown" })
+                if err then test.eq(err:details().code, "stage_launcher_delete_pending", tostring(err)) end
+                steps.deleted(id, "owned launcher deletion")
+                assert(actor(h, { op = "teardown" }))
+                steps.deleted(h.id)
+            end)
+        end
+    end)
+end
+
 local function define()
     test.describe("Work stage delivery and completion",function()
         test.it("reuses attempt identity across Automation delivery generations and selects only the fixed envelope",function()
@@ -909,18 +991,10 @@ local function define()
             test.eq(runs[1].outcome, "failed")
             test.eq(steps.call(h, "get", { item = item }).item.state, "failed")
         end)
-        test.it("removes the real owned launcher before deleting its board",function()
-            local h=fixture.board({ bare = true, policy = "app:stage_fixture_calls" })
-            local ref=assert(binding(h,{op="flow"}))
-            local d={key_prefix=h.prefix,fields={},item_types={{id="task",process="p",fields={}}},processes={{id="p",initial="ready",states={{id="ready",category="unstarted"},{id="build",category="started",kind="automated",run={stage="Build",flow_ref=ref}}}}}}
-            assert(h.call("apply_schema",{declaration=d}))
-            local launcher=assert(binding(h,{op="launcher"}))
-            local out,err=actor(h,{op="teardown"})
-            if err then test.eq(err:details().code,"stage_launcher_delete_pending",tostring(err)) end
-            steps.deleted(launcher.id, "owned launcher deletion")
-            assert(actor(h,{op="teardown"}))
-            steps.deleted(h.id)
-        end)
     end)
 end
-return {run=test.run_cases(define), bounded=test.run_cases(bounded)}
+return {
+    run = test.run_cases(define),
+    bounded = test.run_cases(bounded),
+    relationships = test.run_cases(define_relationships),
+}

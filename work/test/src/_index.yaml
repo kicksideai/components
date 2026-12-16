@@ -278,7 +278,7 @@ entries:
   meta:
     comment: Row-level checks over the fixed work tables.
   source: file://rows.lua
-  modules: [sql]
+  modules: [sql, json]
 - name: steps
   kind: library.lua
   meta:
