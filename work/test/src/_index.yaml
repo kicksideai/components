@@ -279,6 +279,8 @@ entries:
     comment: Row-level checks over the fixed work tables.
   source: file://rows.lua
   modules: [sql, json]
+  imports:
+    component: kickside.component:component
 - name: steps
   kind: library.lua
   meta:
@@ -318,6 +320,7 @@ entries:
     board_client: kickside.work:client
     automations: kickside.automation:automation
     component: kickside.component:component
+    component_command: kickside.component:component_command
     component_envelope: kickside.component:envelope
   security:
     policies: [app:placement_fixture_discovery, app:fixture_actor_metadata]

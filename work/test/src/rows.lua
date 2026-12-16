@@ -2,6 +2,7 @@
 -- Row-level checks over the fixed work tables, read with the harness's own database access.
 local sql = require("sql")
 local json = require("json")
+local component = require("component")
 local M = {}
 
 function M.query(statement: string, params: { unknown }): { { [string]: unknown } }
@@ -16,10 +17,9 @@ function M.scalar(statement: string, params: { unknown }): integer
 end
 
 function M.edit_component_context(id: string, edit: (table) -> ())
-    local db = assert(sql.get("app:db"))
-    local rows = assert(db:query("SELECT private_context FROM kickside_components WHERE component_id = $1", { id }))
-    local context = assert(json.decode(rows[1].private_context))
+    local context = assert(component.get_private_context(id))
     edit(context)
+    local db = assert(sql.get("app:db"))
     local value = db:type() == sql.type.POSTGRES and "CAST($1 AS jsonb)" or "$1"
     assert(db:execute("UPDATE kickside_components SET private_context = " .. value .. " WHERE component_id = $2",
         { assert(json.encode(context)), id }))

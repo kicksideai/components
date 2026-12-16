@@ -24,9 +24,10 @@ function M.delete(board_id: string): (unknown, error?)
         if not matches then
             return nil, failure.invalid("launcher ownership differs", { code = "stage_launcher_mismatch" })
         end
-        local owned, rerr = ownership.matches_identity(board_id, id)
+        local receipt, rerr = component.get_identity_receipt(id)
         if rerr then return nil, rerr :: error end
-        if not owned then
+        local root = receipt and receipt.execution_identity.component_id
+        if not receipt or not receipt.declaration_hash or (root ~= id and root ~= board_id) then
             return nil, failure.invalid("launcher ownership differs", { code = "stage_launcher_mismatch" })
         end
         local _, uerr = automations.uninstall(id)

@@ -28,7 +28,9 @@ entries:
   source: file://stage_delivery_test.lua
   method: relationships
   modules: [uuid, json, channel, time, registry]
-  imports: *stage_delivery_imports
+  imports:
+    <<: *stage_delivery_imports
+    component: kickside.component:component
 - name: stage_delivery_actor
   kind: function.lua
   source: file://stage_delivery_actor.lua

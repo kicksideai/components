@@ -923,6 +923,30 @@ local function define_attachments()
             end)
         end
 
+        test.it("refuses to reuse the unchanged attachment after the board identity is re-selected", function()
+            local h = fixture.board()
+            activate(h, true, { marker = "initial" })
+            ready(h, false)
+            local id = assert(view(h).attachment_id)
+            local original = assert(component.get_identity_receipt(h.id))
+            local successor, successor_id = fixture.user(h, "admin")
+            test.is_true(assert(h.call("grant", { subject_id = successor_id, mask = 15 })).success)
+            test.is_true(assert(h.call("contract_request", { contract = "kickside.component:component_service",
+                method = "grant_subtree", value = { root_component_id = id, access_mask = 15,
+                    subject = { subject_type = "user", subject_id = successor_id } } })).success)
+            assert(successor("reselect_component_identity", { expected_identity_generation = original.identity_generation }))
+            test.eq(assert(component.get_identity_receipt(h.id)).principal.id, successor_id)
+            test.eq(assert(component.get_identity_receipt(id)).principal.id, original.principal.id)
+
+            assert(h.call("configure_plugin", { plugin = PLUGIN, config = { marker = "updated" } }))
+            steps.plugins_settled(h)
+            local lifecycle = view(h).lifecycle
+            test.eq(lifecycle.state, "failed", json.encode(lifecycle))
+            test.eq(lifecycle.error.code, "attachment_mismatch")
+            test.eq(view(h).attachment_id, id)
+            test.eq(assert(component.get_private_context(id)).config.marker, "initial")
+        end)
+
         test.it("refuses to configure another user's attachment at the activation ID", function()
             local h = fixture.board()
             activate(h, true, { marker = "initial" })

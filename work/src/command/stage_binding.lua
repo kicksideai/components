@@ -41,7 +41,7 @@ local function unacknowledged(): error
         details = { code = "stage_launcher_unacknowledged" } })
 end
 
-function M.matches_identity(board_id: string, id: string, execution: unknown?): (boolean?, error?)
+local function matches_identity(board_id: string, id: string, execution: unknown?): (boolean?, error?)
     local receipt, err = component.get_identity_receipt(id)
     if err then return nil, err end
     if not receipt or not receipt.declaration_hash
@@ -57,7 +57,7 @@ function M.launcher(board_id: string, id: string, execution: unknown?): (boolean
     if not child then return false, nil end
     if child.parent_id ~= board_id or child.impl_id ~= SYNC
         or not child.private_context or not matches(child.private_context, board_id) then return nil, occupied() end
-    local owned, ownership_err = M.matches_identity(board_id, id, execution)
+    local owned, ownership_err = matches_identity(board_id, id, execution)
     if ownership_err then return nil, ownership_err end
     if not owned and execution == nil then return nil, occupied() end
     return owned, nil

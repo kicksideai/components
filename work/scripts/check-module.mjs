@@ -79,6 +79,8 @@ const declaredFixtures = new Set([
   'work-templates/test/src/install_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_templates_request',
   // Seed pre-upgrade operation rows for the migration's composite-key cutover.
   'work/test/src/operation_authority_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_operation',
+  // Seed historical and mismatched execution identity receipts that Component's commands cannot produce.
+  'work/test/src/rows.lua: SQL write into module or platform state: UPDATE kickside_components',
 ])
 const usedFixtures = new Set()
 function fixture(path, message, token) {
