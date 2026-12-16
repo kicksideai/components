@@ -18,8 +18,9 @@ local function matches_identity(catalog_id: string, id: string): (boolean?, erro
     local receipt, err = component.get_identity_receipt(id)
     if err then return nil, err end
     local child = (receipt and receipt.execution_identity) :: StoredIdentity?
-    if not child or not execution_identity.validate(child)
-        or (child.component_id ~= id and child.component_id ~= catalog_id) then return false, nil end
+    if not child or not execution_identity.validate(child) then return false, nil end
+    if child.component_id == catalog_id then return true, nil end
+    if child.component_id ~= id then return false, nil end
     local parent_receipt, parent_err = component.get_identity_receipt(catalog_id)
     if parent_err then return nil, parent_err end
     local parent = (parent_receipt and parent_receipt.execution_identity) :: StoredIdentity?

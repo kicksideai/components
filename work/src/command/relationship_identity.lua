@@ -7,7 +7,8 @@ local M = {}
 function M.matches(parent_id: string, child_id: string, child_identity: unknown): (boolean?, error?)
     if not identity.validate(child_identity) then return false, nil end
     local child = child_identity :: types.StoredIdentity
-    if child.component_id ~= child_id and child.component_id ~= parent_id then return false, nil end
+    if child.component_id == parent_id then return true, nil end
+    if child.component_id ~= child_id then return false, nil end
     local receipt, err = component.get_identity_receipt(parent_id)
     if err then return nil, err end
     local parent = (receipt and receipt.execution_identity) :: types.StoredIdentity?

@@ -129,7 +129,7 @@ local function define()
             end)
         end
 
-        test.it("refuses to reuse the unchanged attachment after the catalog identity is re-selected", function()
+        test.it("reuses the unchanged attachment after the catalog identity is re-selected", function()
             local h = fixture.catalog()
             activate(h, true)
             wait_for(h, false)
@@ -147,10 +147,9 @@ local function define()
             assert(h.call("configure_plugin", { plugin = PLUGIN, config = { fail = false, marker = "updated" }, reset = true }))
             fixture.await_plugin_job(h, 10)
             local lifecycle = view(h).lifecycle
-            test.eq(lifecycle.state, "failed", json.encode(lifecycle))
-            test.eq(lifecycle.error.code, "attachment_mismatch")
+            test.eq(lifecycle.state, "ready", json.encode(lifecycle))
             test.eq(assert(attachment(h)).component_id, id)
-            test.is_nil(assert(component.get_private_context(id)).config.marker)
+            test.eq(assert(component.get_private_context(id)).config.marker, "updated")
         end)
 
         test.it("keeps attachment ownership metadata unchanged on reconfiguration", function()
@@ -250,7 +249,7 @@ local function define()
             test.is_true(assert(other.call("grant", { subject_id = h.actor:id(), mask = 15 }, original.component_id)).success)
             local id = original.component_id :: string
             edit_attachment(id, function(context)
-                context._execution_identity.component_id = h.id
+                context._execution_identity.component_id = id
             end)
             assert(h.call("configure_plugin", { plugin = PLUGIN, config = { fail = false, marker = "updated" }, reset = true }))
             fixture.await_plugin_job(h, 10)

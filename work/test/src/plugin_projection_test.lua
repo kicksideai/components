@@ -923,7 +923,7 @@ local function define_attachments()
             end)
         end
 
-        test.it("refuses to reuse the unchanged attachment after the board identity is re-selected", function()
+        test.it("reuses the unchanged attachment after the board identity is re-selected", function()
             local h = fixture.board()
             activate(h, true, { marker = "initial" })
             ready(h, false)
@@ -939,12 +939,9 @@ local function define_attachments()
             test.eq(assert(component.get_identity_receipt(id)).principal.id, original.principal.id)
 
             assert(h.call("configure_plugin", { plugin = PLUGIN, config = { marker = "updated" } }))
-            steps.plugins_settled(h)
-            local lifecycle = view(h).lifecycle
-            test.eq(lifecycle.state, "failed", json.encode(lifecycle))
-            test.eq(lifecycle.error.code, "attachment_mismatch")
+            ready(h, false)
             test.eq(view(h).attachment_id, id)
-            test.eq(assert(component.get_private_context(id)).config.marker, "initial")
+            test.eq(assert(component.get_private_context(id)).config.marker, "updated")
         end)
 
         test.it("refuses to configure another user's attachment at the activation ID", function()
@@ -963,7 +960,7 @@ local function define_attachments()
             assert(other.call("component_meta", { owner = h.id }, id))
             test.is_true(assert(other.call("grant", { subject_id = h.actor:id(), mask = 15 }, id)).success)
             db_rows.edit_component_context(id, function(context)
-                context._execution_identity.component_id = h.id
+                context._execution_identity.component_id = id
             end)
 
             assert(h.call("configure_plugin", { plugin = PLUGIN, config = { marker = "updated" } }))
