@@ -25,6 +25,16 @@ local function attachment(h: fixture.Handle): Map?
     return found and found[1] :: Map?
 end
 
+local function edit_attachment(id: string, edit: (Map) -> ())
+    local context = assert(component.get_private_context(id)) :: Map
+    edit(context)
+    local db = assert(sql.get("app:db"))
+    local value = db:type() == sql.type.POSTGRES and "CAST($1 AS jsonb)" or "$1"
+    assert(db:execute("UPDATE kickside_components SET private_context = " .. value .. " WHERE component_id = $2",
+        { assert(json.encode(context)), id }))
+    db:release()
+end
+
 local function view(h: fixture.Handle): Map
     local out, err = h.call("get_schema", {})
     assert(not err, tostring(err))
@@ -101,6 +111,24 @@ local function define()
             test.eq(#lifecycle_trace.read(h.id).calls, 0)
         end)
 
+        for _, root in ipairs({ "catalog", "attachment" }) do
+            test.it("reuses an attachment rooted at the " .. root, function()
+                local h = fixture.catalog()
+                activate(h, true)
+                wait_for(h, false)
+                local id = assert(attachment(h)).component_id :: string
+                edit_attachment(id, function(context)
+                    context._execution_identity.component_id = root == "catalog" and h.id or id
+                end)
+                assert(h.call("configure_plugin", { plugin = PLUGIN, config = { fail = false, marker = "updated" }, reset = true }))
+                fixture.await_plugin_job(h, 10)
+                local lifecycle = view(h).lifecycle
+                test.eq(lifecycle.state, "ready", json.encode(lifecycle))
+                test.eq(assert(attachment(h)).component_id, id)
+                test.eq(assert(component.get_private_context(id)).config.marker, "updated")
+            end)
+        end
+
         test.it("keeps attachment ownership metadata unchanged on reconfiguration", function()
             local h = fixture.catalog()
             local owner = fixture.catalog({ bare = true })
@@ -156,33 +184,24 @@ local function define()
             test.eq(table.concat(lifecycle_trace.read(h.id).calls, ","), "attached,attached,register")
         end)
 
-        test.it("refuses to reuse an attachment squatted by another actor", function()
+        test.it("refuses to configure an attachment from a different activation generation", function()
             local h = fixture.catalog()
             activate(h, true)
             wait_for(h, false)
-            local id = assert(attachment(h)).component_id
-            rows(h)
-            local deleted = assert((h.executor :: funcs.Executor):call("app:pim_call", {
-                op = "delete_component", catalog_id = id,
-            }))
-            test.is_true(deleted.success, tostring(deleted.error))
-            test.eq(job_wait.settled(assert(deleted.job_id), 30).status, "done")
-
-            local other = scoped.member()
-            local replacement = assert(other.call("register_component", { component_id = id, impl_id = "app:plugin_attachment",
-                private_context = { catalog_id = h.id, pim_plugin = PLUGIN }, meta = { title = "Replacement" } }))
-            test.is_true(replacement.success, tostring(replacement.error))
-            assert(h.call("configure_plugin", { plugin = PLUGIN, config = { fail = false }, reset = true }))
+            local id = assert(attachment(h)).component_id :: string
+            edit_attachment(id, function(context)
+                context.generation = context.generation + 1
+            end)
+            assert(h.call("configure_plugin", { plugin = PLUGIN, config = { fail = false, marker = "updated" }, reset = true }))
             fixture.await_plugin_job(h, 10)
             local lifecycle = assert(h.call("plugin_context", { plugin = PLUGIN })).lifecycle
             test.eq(lifecycle.state, "failed")
             test.eq(lifecycle.error.kind, errors.CONFLICT)
             test.eq(lifecycle.error.code, "attachment_mismatch")
-            local meta = assert(other.call("component_meta", {}, id))
-            test.eq(meta.title, "Replacement")
+            test.is_nil(assert(component.get_private_context(id)).config.marker)
         end)
 
-        test.it("checks the Component execution root before reusing a registered attachment", function()
+        test.it("checks the principal before reusing an attachment with matching context and root", function()
             local h = fixture.catalog()
             activate(h, true)
             wait_for(h, false)
@@ -204,13 +223,19 @@ local function define()
             }))
             test.is_true(registered.success)
             test.is_true(assert(other.call("set_component_meta", { owner = h.id }, original.component_id)).success)
-            assert(h.call("configure_plugin", { plugin = PLUGIN, config = { fail = false }, reset = true }))
+            test.is_true(assert(other.call("grant", { subject_id = h.actor:id(), mask = 15 }, original.component_id)).success)
+            local id = original.component_id :: string
+            edit_attachment(id, function(context)
+                context._execution_identity.component_id = h.id
+            end)
+            assert(h.call("configure_plugin", { plugin = PLUGIN, config = { fail = false, marker = "updated" }, reset = true }))
             fixture.await_plugin_job(h, 10)
 
             local lifecycle = assert(h.call("plugin_context", { plugin = PLUGIN })).lifecycle
             test.eq(lifecycle.state, "failed")
             test.eq(lifecycle.error.kind, errors.CONFLICT)
             test.eq(lifecycle.error.code, "attachment_mismatch")
+            test.is_nil(assert(component.get_private_context(id)).config.marker)
         end)
 
         test.it("keeps the state feed working after saving unchanged configuration",function()
