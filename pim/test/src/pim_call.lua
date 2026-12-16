@@ -6,6 +6,7 @@ local contract = require("contract")
 local security = require("security")
 local funcs = require("funcs")
 local component = require("component")
+local component_command = require("component_command")
 local time = require("time")
 
 local catalog_client = require("catalog_client")
@@ -156,6 +157,10 @@ function M.run(input: unknown): (unknown, error?)
     end
     if op == "set_component_meta" then
         return assert(component.get_service()):set_meta({ component_id = id, fields = req })
+    end
+    if op == "reselect_component_identity" then
+        return component_command.set_execution_identity(id, { kind = "user", id = security.actor():id() },
+            "fixture-reselection", req.expected_identity_generation)
     end
     if op == "component_meta" then
         local rows, err = component.query({ component_ids = { id }, include = { meta = true }, limit = 1 })

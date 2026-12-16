@@ -129,6 +129,30 @@ local function define()
             end)
         end
 
+        test.it("refuses to reuse the unchanged attachment after the catalog identity is re-selected", function()
+            local h = fixture.catalog()
+            activate(h, true)
+            wait_for(h, false)
+            local id = assert(attachment(h)).component_id :: string
+            local original = assert(component.get_identity_receipt(h.id))
+            local successor, successor_id = fixture.user(h)
+            test.is_true(assert(h.call("grant", { subject_id = successor_id, mask = 15 })).success)
+            test.is_true(assert((h.executor :: funcs.Executor):call("app:pim_call", { op = "grant", catalog_id = id,
+                request = { subject_id = successor_id, mask = 15 } })).success)
+            assert(successor("reselect_component_identity", { expected_identity_generation = original.identity_generation }))
+            test.eq(assert(component.get_identity_receipt(h.id)).principal.id, successor_id)
+            test.eq(assert(component.get_identity_receipt(id)).principal.id, original.principal.id)
+            test.eq(assert(component.get_identity_receipt(id)).execution_identity.component_id, h.id)
+
+            assert(h.call("configure_plugin", { plugin = PLUGIN, config = { fail = false, marker = "updated" }, reset = true }))
+            fixture.await_plugin_job(h, 10)
+            local lifecycle = view(h).lifecycle
+            test.eq(lifecycle.state, "failed", json.encode(lifecycle))
+            test.eq(lifecycle.error.code, "attachment_mismatch")
+            test.eq(assert(attachment(h)).component_id, id)
+            test.is_nil(assert(component.get_private_context(id)).config.marker)
+        end)
+
         test.it("keeps attachment ownership metadata unchanged on reconfiguration", function()
             local h = fixture.catalog()
             local owner = fixture.catalog({ bare = true })
