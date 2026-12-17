@@ -57,11 +57,11 @@ function M.sync(tx: storage.Executor, board_id: string, compiled: domain.Compile
         listed[plugin.use] = true
         local old = existing[plugin.use]
         local config = (configs or {})[plugin.use]
-        if not old or not old.active or old.attachment_id ~= plugin.attachment_id then
+        if not old or not old.active then
             local _, perr = tx:execute([[INSERT INTO kickside_work_plugin (board_id, plugin, attachment_id, impl_id, config, active, revision, applied_revision)
                 VALUES ($1, $2, $3, $4, $5, 1, $6, 0) ON CONFLICT (board_id, plugin) DO UPDATE SET active = 1,
                 config = excluded.config, attachment_id = excluded.attachment_id, impl_id = excluded.impl_id, revision = excluded.revision, applied_revision = 0, phase = 'new', cleanup_blocked = 0, lifecycle = '{"state":"pending"}', progress = '{}', described_digest = '']],
-                { board_id, plugin.use, plugin.attachment_id, plugin.attachment_kind, json.encode(config or {}), seq })
+                { board_id, plugin.use, "", plugin.attachment_kind, json.encode(config or {}), seq })
             if perr then return nil, perr end
         elseif config and not values.equal(old.config, config) then
             local cerr = configure(tx, board_id, plugin.use, seq, config)
@@ -83,6 +83,13 @@ end
 function M.rebuild(tx: storage.Executor, board_id: string, event: storage.FoldEvent): (boolean?, error?)
     local _, err = tx:execute([[UPDATE kickside_work_plugin SET revision = $1, lifecycle = '{"state":"pending"}', progress = '{}' WHERE board_id = $2 AND plugin = $3 AND active = 1]], { event.seq, board_id, event.body.plugin })
     return not err, err
+end
+-- record binds the component the parent created to the activation that is still waiting for it.
+function M.record(ex: storage.Executor, board_id: string, row: domain.PluginState, id: string): (boolean?, error?)
+    local result, err = ex:execute([[UPDATE kickside_work_plugin SET attachment_id = $1
+        WHERE board_id = $2 AND plugin = $3 AND attachment_id = $4 AND active = 1]], { id, board_id, row.plugin, row.attachment_id })
+    if err or not result then return nil, err end
+    return result.rows_affected == 1, nil
 end
 function M.phase(ex: storage.Executor, board_id: string, row: domain.PluginState, phase: domain.PluginPhase): (unknown?, error?)
     return ex:execute([[UPDATE kickside_work_plugin SET phase = $1

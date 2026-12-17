@@ -1,0 +1,15 @@
+version: '1.0'
+namespace: app
+entries:
+- name: parent_recorded_test
+  kind: function.lua
+  meta: { type: test, suite: kickside_work, timeout: 180s }
+  source: file://parent_recorded_test.lua
+  method: run
+  modules: [hash, json, sql]
+  imports:
+    test: wippy.test:test
+    fixture: app:fixture
+    actors: app:actors
+    steps: app:steps
+    component: kickside.component:component

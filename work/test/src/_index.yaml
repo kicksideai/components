@@ -318,6 +318,7 @@ entries:
     board_client: kickside.work:client
     automations: kickside.automation:automation
     component: kickside.component:component
+    component_command: kickside.component:component_command
     component_envelope: kickside.component:envelope
   security:
     policies: [app:placement_fixture_discovery, app:fixture_actor_metadata]

@@ -234,7 +234,6 @@ entries:
       domain_types: kickside.pim.domain:types
       consts: kickside.pim.domain:consts
       failure: kickside.pim.domain:failure
-      identity: kickside.pim.domain:identity
       sections: kickside.pim.domain:sections
       types: kickside.pim:types
       values: kickside.pim.domain:values

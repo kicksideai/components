@@ -60,7 +60,10 @@ local function setup(opts)
         states[#states + 1] = { id = "bound", category = "started", kind = "automated",
             run = { stage = "Bound", flow_ref = ref } }
     end
-    assert(h.call("apply_schema",{declaration=d}))
+    if opts.before_schema then opts.before_schema(h) end
+    local applied, apply_err = h.call("apply_schema",{declaration=d})
+    if opts.refusal then return h, apply_err end
+    assert(applied, steps.detail(apply_err))
     if not opts.real or opts.manual then assert(binding(h,{op="pause_launcher"})) end
     assert(actor(h,{op="probe",mode=opts.real and "real" or "success"}))
     if opts.unstarted then return h,nil,ref,d end
@@ -304,6 +307,58 @@ local function bounded()
                 return reports(h, entry.item) == 1
             end)
             test.eq(steps.call(h, "list_stage_runs", { item = { id = entry.item } }).stage_runs[1].outcome, "passed")
+        end)
+    end)
+end
+
+local function define_recorded()
+    local component = require("component")
+    local function reselect_board(h, launcher)
+        local original = assert(component.get_identity_receipt(h.id))
+        local successor, successor_id = fixture.user(h, "admin", "app:stage_fixture_calls")
+        test.is_true(assert(h.call("grant", { subject_id = successor_id, mask = 15 })).success)
+        assert(successor("reselect_component_identity", { expected_identity_generation = original.identity_generation }))
+        test.eq(assert(component.get_identity_receipt(h.id)).principal.id, successor_id)
+        test.eq(assert(component.get_identity_receipt(launcher)).principal.id, original.principal.id)
+        return { id = h.id, call = successor }
+    end
+    test.describe("Work launcher recognised by its own record", function()
+        test.it("accepts stage delivery after the board identity is re-selected", function()
+            local h, entry = setup()
+            reselect_board(h, assert(binding(h, { op = "launcher_id" })))
+            local out = assert(launch(h, entry))
+            test.is_true(out.success, json.encode(out.error))
+            test.eq(assert(actor(h, { op = "observed" })).calls, 1)
+        end)
+        test.it("completes a stage started before the board identity was re-selected", function()
+            local h, entry, ref = setup()
+            local out = assert(launch(h, entry))
+            test.is_true(out.success, json.encode(out.error))
+            reselect_board(h, assert(binding(h, { op = "launcher_id" })))
+            local result, err = actor(h, { op = "complete", envelope = envelope(entry, ref, "completed") })
+            assert(result, steps.detail(err))
+            test.is_true(result.acknowledged)
+        end)
+        test.it("deletes the owned launcher with its board after the board identity is re-selected", function()
+            local h = setup({ unstarted = true })
+            local launcher = assert(binding(h, { op = "launcher_id" }))
+            local successor = reselect_board(h, launcher)
+            local deleted, err = actor(successor, { op = "teardown" })
+            test.is_nil(deleted)
+            test.eq(assert(err):details().code, "stage_launcher_delete_pending", steps.detail(err))
+            steps.deleted(launcher, "owned launcher deletion")
+            assert(actor(successor, { op = "teardown" }))
+            steps.deleted(h.id)
+        end)
+        test.it("refuses a lookalike launcher installed by a user with READ and WRITE", function()
+            local viewer, viewer_id
+            local _, apply_err = setup({ refusal = true, before_schema = function(h)
+                viewer, viewer_id = fixture.user(h, "member")
+                test.is_true(assert(h.call("grant", { subject_id = viewer_id, mask = 3 })).success)
+                local installed, err = viewer("install_stage_lookalike", { component_id = assert(binding(h, { op = "launcher_id" })) })
+                assert(installed, steps.detail(err))
+            end })
+            test.eq(assert(apply_err):details().code, "stage_launcher_occupied", steps.detail(apply_err))
         end)
     end)
 end
@@ -852,7 +907,7 @@ local function define()
             local other,id=fixture.user(h, "admin", "app:stage_fixture_calls")
             assert(h.call("grant",{subject_id=id,mask=3}))
             local out,err=other("direct",{target="app:stage_delivery_actor",input={op="complete",board_id=h.id,envelope=envelope(e,ref)}})
-            test.is_nil(out);test.not_nil(err);test.eq(err:details().code,"stage_launch_principal_denied")
+            test.is_nil(out);test.not_nil(err);test.eq(err:details().code,"stage_launcher_mismatch")
             test.eq(reports(h,e.item),0)
         end)
         test.it("launches the pinned Flow version on retry and the rebound version for a new item", function()
@@ -923,4 +978,4 @@ local function define()
         end)
     end)
 end
-return {run=test.run_cases(define), bounded=test.run_cases(bounded)}
+return {run=test.run_cases(define), bounded=test.run_cases(bounded), recorded=test.run_cases(define_recorded)}

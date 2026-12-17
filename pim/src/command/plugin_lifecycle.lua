@@ -89,7 +89,24 @@ local function converge(catalog_id: string, id: string, intent: types.PluginInte
     end
     local active = plugin :: types.Described
     local attachment_id, created, aerr = attachments.ensure(catalog_id, id, active.manifest, intent.generation,
-        active.attachment, active.title, intent.config, intent.attachment_id)
+        active.attachment, active.title, intent.config, intent.attachment_id, function(created_id: string): (string?, error?)
+            local stored, rerr = database.with_tx("plugin attachment", function(tx: persist_types.Executor, dialect: string): (string?, error?)
+                local current, cerr = catalog_repo.get(tx, catalog_id, dialect)
+                if cerr or not current then return nil, cerr end
+                local state = current.plugin_state[id]
+                if not state or not state.active or state.generation ~= intent.generation then
+                    return nil, errors.new({ kind = errors.CONFLICT, retryable = true,
+                        message = "The plugin activation changed while its attachment was created.",
+                        details = { code = "plugin_activation_changed", plugin = id } })
+                end
+                if state.attachment_id and state.attachment_id ~= intent.attachment_id then return state.attachment_id, nil end
+                state.attachment_id = created_id
+                local _, uerr = catalog_repo.set_plugin_state(tx, catalog_id, current.plugin_state)
+                return created_id, uerr
+            end)
+            intent.attachment_id = stored
+            return stored, rerr
+        end)
     if aerr or not attachment_id then return nil, aerr end
     if created or intent.lifecycle.state == "pending" or intent.digest ~= active.digest then
         local err = lifecycle_calls.attached(id, catalog_id, attachment_id, intent)

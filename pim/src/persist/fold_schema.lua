@@ -92,7 +92,7 @@ function M.apply(tx: persist_types.Transaction, dialect: string, catalog: types.
     if err then return nil, nil, err end
     local _, completed = catalog_repo.schema_work_done(tx, catalog_id)
     if completed then return nil, nil, completed end
-    local desired, intent_err = fold.plugin_intents(catalog_id, catalog and catalog.plugin_state or {},
+    local desired, intent_err = fold.plugin_intents(catalog and catalog.plugin_state or {},
         compiled.plugins, body.generation, event.seq, body.plugin_configs)
     if intent_err or not desired then return nil, nil, intent_err end
     local _, derr = catalog_repo.set_plugin_state(tx, catalog_id, desired)

@@ -355,10 +355,6 @@ entries:
   imports:
     text: kickside.work.domain:text
     types: kickside.work:types
-- name: identity
-  kind: library.lua
-  source: file://identity.lua
-  modules: [hash]
 - name: operations
   kind: library.lua
   source: file://operations.lua

@@ -1,7 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local consts = require("consts")
 local failure = require("failure")
-local identity = require("identity")
 local sections = require("sections")
 local types = require("types")
 local values = require("values")
@@ -120,7 +119,7 @@ function M.readiness_changed(before: types.Compiled, after: types.Compiled): { [
     return changed
 end
 
-function M.plugin_intents(catalog_id: string, previous: { [string]: types.PluginIntent }, plugins: { [string]: types.PluginEntry },
+function M.plugin_intents(previous: { [string]: types.PluginIntent }, plugins: { [string]: types.PluginEntry },
     generation: integer, seq: integer, configs: { [string]: types.JsonObject }?): ({ [string]: types.PluginIntent }?, error?)
     local desired: { [string]: types.PluginIntent } = {}
     for id, state in pairs(previous) do
@@ -135,14 +134,12 @@ function M.plugin_intents(catalog_id: string, previous: { [string]: types.Plugin
     for id in pairs(plugins) do
         local state = desired[id]
         if not state or not state.active then
-            local aid, err = identity.attachment_id(catalog_id, id, generation)
-            if err then return nil, err end
             local removing: { string } = {}
             if state then
                 for _, pending in ipairs(state.removing or {}) do removing[#removing + 1] = pending end
                 if state.attachment_id then removing[#removing + 1] = state.attachment_id end
             end
-            desired[id] = { removing = removing, active = true, generation = generation, seq = seq, attachment_id = aid,
+            desired[id] = { removing = removing, active = true, generation = generation, seq = seq,
                 config = (configs or {})[id] or {}, lifecycle = { state = "pending" } }
         end
     end

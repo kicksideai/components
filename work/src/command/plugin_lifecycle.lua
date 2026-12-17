@@ -121,7 +121,23 @@ function M.converge(board_id: string, row: types.PluginState, settings: types.Op
         end)
         return rerr == nil, rerr
     end
-    local aerr = attachments.ensure(board_id, row, manifest, actor)
+    local aerr = attachments.ensure(board_id, row, manifest, actor, function(id: string): error?
+        local stored, rerr = database.with_db(function(db)
+            local ok, err = plugin_rows.record(db, board_id, row, id)
+            if err then return nil, err end
+            if ok then return id, nil end
+            local current, cerr = plugin_rows.active(db, board_id, row.plugin)
+            if cerr then return nil, cerr end
+            return current and current.attachment_id ~= "" and current.attachment_id or nil, nil
+        end)
+        if rerr then return rerr end
+        if not stored then
+            return errors.new({ kind = errors.CONFLICT, retryable = true, message = "The plugin activation changed while its attachment was created.",
+                details = { code = "plugin_activation_changed", plugin = row.plugin } })
+        end
+        row.attachment_id = stored
+        return nil
+    end)
     if aerr then return nil, aerr end
     if row.phase == "new" then
         local binding, berr = plugin_call.open(row.plugin)

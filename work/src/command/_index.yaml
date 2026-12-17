@@ -591,7 +591,6 @@ entries:
     schema_repo: kickside.work.persist:schema_repo
     item_index: kickside.work.persist:item_index
     link_repo: kickside.work.persist:link_repo
-    attachment_identity: kickside.work.domain:identity
     storage: kickside.work.persist:types
     consts: kickside.work.domain:consts
     clock: kickside.work.domain:clock
@@ -644,7 +643,7 @@ entries:
 - name: attachments
   kind: library.lua
   source: file://attachments.lua
-  modules: [contract]
+  modules: [contract, uuid]
   imports:
     child_registration: kickside.component.binding:child_registration
     values: kickside.work.domain:values

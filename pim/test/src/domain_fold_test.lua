@@ -1,6 +1,5 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local fold = require("fold")
-local identity = require("identity")
 local test = require("test")
 local types = require("types")
 
@@ -33,28 +32,26 @@ local function define()
             test.is_nil(fold.typed({ seq = 43, type = "kickside.core.threads:note", body = body }))
         end)
 
-        test.it("derives attachment ids and preserves pending removals when a plugin returns", function()
-            local prior_id = assert(identity.attachment_id("catalog", "shelf:plugin", 1))
-            test.eq(prior_id, "f7ffc306-e8a7-575a-8b8b-188c67ffa278")
+        test.it("leaves the attachment unrecorded and preserves pending removals when a plugin returns", function()
+            local prior_id = "f7ffc306-e8a7-575a-8b8b-188c67ffa278"
             local desired: { [string]: types.PluginIntent } = {
                 ["shelf:plugin"] = { active = true, generation = 1, seq = 2, attachment_id = prior_id,
                     removing = { "older" }, config = { label = "old" }, lifecycle = { state = "ready" } },
             }
-            local removed = assert(fold.plugin_intents("catalog", desired, {}, 2, 3, nil))
+            local removed = assert(fold.plugin_intents(desired, {}, 2, 3, nil))
             test.is_false(removed["shelf:plugin"].active)
             test.eq(removed["shelf:plugin"].seq, 3)
             test.eq(removed["shelf:plugin"].lifecycle.state, "pending")
             test.is_true(desired["shelf:plugin"].active)
 
             local enabled = { ["shelf:plugin"] = { use = "shelf:plugin" } }
-            local restored = assert(fold.plugin_intents("catalog", removed, enabled, 3, 4,
+            local restored = assert(fold.plugin_intents(removed, enabled, 3, 4,
                 { ["shelf:plugin"] = { label = "from event" } }))
             local intent = restored["shelf:plugin"]
             test.is_true(intent.active)
             test.eq(intent.generation, 3)
             test.eq(intent.seq, 4)
-            test.eq(intent.attachment_id, assert(identity.attachment_id("catalog", "shelf:plugin", 3)))
-            test.is_true(intent.attachment_id ~= prior_id)
+            test.is_nil(intent.attachment_id)
             local removing = assert(intent.removing)
             test.eq(#removing, 2)
             test.eq(removing[1], "older")
@@ -63,7 +60,7 @@ local function define()
             test.eq(#previous_removing, 1)
             test.eq(previous_removing[1], "older")
             test.eq(intent.config.label, "from event")
-            local continued = assert(fold.plugin_intents("catalog", restored, enabled, 4, 5, nil))
+            local continued = assert(fold.plugin_intents(restored, enabled, 4, 5, nil))
             test.eq(continued["shelf:plugin"], intent)
         end)
     end)

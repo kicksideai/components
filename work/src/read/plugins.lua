@@ -58,12 +58,12 @@ function M.list(board_id: string, desired: { types.PluginState }, activations: {
                 view.config_schema = known_config_schema
             end
             if row and not activation and not historical then
-                view.lifecycle, view.attachment_id = row.lifecycle, row.attachment_id
+                view.lifecycle, view.attachment_id = row.lifecycle, row.attachment_id ~= "" and row.attachment_id or nil
             end
             if activation then
-                view.attachment_id = activation.attachment_id
+                view.attachment_id = row and row.active and not historical and row.attachment_id ~= "" and row.attachment_id or nil
                 view.version, view.digest = activation.schema and activation.schema.version, activation.schema and activation.schema.digest
-                if row and row.attachment_id == activation.attachment_id then
+                if row and row.active and not historical then
                     view.lifecycle = row.lifecycle
                     if plugin then
                         view.config, perr = catalog.effective(plugin, defaults.namespace, row.config)

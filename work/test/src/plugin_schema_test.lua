@@ -75,6 +75,7 @@ local function define()
             local h = scoped.board(admin)
             provider.seed(h.id, fragment())
             assert(h.call("apply_schema", { declaration = { plugins = { { use = "app:schema_provider" }, { use = "app:work_plugin" } } } }))
+            steps.plugins_settled(h)
             local before = assert(h.call("get_schema", {}))
             provider.seed(h.id, fragment(), "offline")
             local calls = provider.observe(h.id).calls

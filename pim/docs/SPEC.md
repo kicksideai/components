@@ -1819,9 +1819,12 @@ Component registration records a catalog's canonical creation request fingerprin
 in private context in the same transaction as the catalog ID. A retry reuses the
 catalog when the fingerprint matches. A different request at the same ID returns
 `CONFLICT / idempotency_conflict`. A failed registration leaves the key available.
-Plugin attachment reuse checks the catalog root in Component's execution identity
-receipt, along with the attachment binding, plugin and activation generation.
-Component deletion removes the attachment registration.
+The plugin job registers each attachment under a fresh ID and records that ID in
+the plugin's state before any callback or projection call; it reuses only a
+recorded attachment and never adopts a component it did not create. A crash
+between registration and recording leaves a component owned by the catalog that
+Component deletes with the catalog. Component deletion removes the attachment
+registration.
 
 Restore computes the axis key from the current compiled schema, checks that
 current slot, and carries the replacement key in its restore event. Text-form

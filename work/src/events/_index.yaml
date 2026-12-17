@@ -1009,7 +1009,6 @@ entries:
     type: object
     properties:
       plugin: {type: string}
-      attachment: {type: string}
       config:
         type: object
       actor: {type: string}
@@ -1017,7 +1016,6 @@ entries:
       source: {type: string}
     required:
     - plugin
-    - attachment
     - config
     - actor
     - at

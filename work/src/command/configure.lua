@@ -46,7 +46,7 @@ function M.configure_plugin(request: domain.ConfigureRequest): (domain.Configure
             plugin_configs = { [request.plugin] = config }, trace_context = trace_context,
         })
         if err or not applied then return nil, err end
-        return { attachment_id = snapshot.plugin.attachment_id, as_of = applied.as_of, seq = applied.seq, token = applied.token }, nil
+        return { attachment_id = snapshot.plugin.attachment_id ~= "" and snapshot.plugin.attachment_id or nil, as_of = applied.as_of, seq = applied.seq, token = applied.token }, nil
     end
     local deadline, deadline_err = limits.deadline("command_deadline_ms")
     if deadline_err or not deadline then return nil, deadline_err end
@@ -64,13 +64,13 @@ function M.configure_plugin(request: domain.ConfigureRequest): (domain.Configure
         local client, oerr = read_threads.open()
         if oerr or not client then return nil, oerr end
         local event: domain.Event = { trace_context = trace_context, type = consts.EVENTS.PLUGIN_CONFIGURED, subject = "plugin:" .. request.plugin,
-            body = { plugin = request.plugin, config = config, attachment = selected.attachment_id,
+            body = { plugin = request.plugin, config = config,
                 actor = writer.actor_id(), at = writer.stamp_now(), source = "api" } }
         seq, err, token = threads.append(client, request.board_id, { { group = event.subject, events = { event }, ops = {}, expect_subject = "schema", expect_version = snapshot.schema_version } })
     end
     if err then return nil, err end
     local as_of, perr = receipts.position(request.board_id, deadline, token)
     if perr then return nil, perr end
-    return { attachment_id = selected.attachment_id, as_of = as_of, seq = seq, token = token }, nil
+    return { attachment_id = selected.attachment_id ~= "" and selected.attachment_id or nil, as_of = as_of, seq = seq, token = token }, nil
 end
 return M

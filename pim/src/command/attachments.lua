@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Attachments belong to the catalog lifecycle and hold each plugin's private state.
-local identity = require("identity")
+local uuid = require("uuid")
 local component = require("component")
 local registration = require("registration")
 local component_types = require("component_types")
@@ -10,37 +10,23 @@ local types = require("types")
 local values = require("values")
 local M = {}
 
-function M.ensure(catalog_id: string, plugin_id: string, manifest: string, generation: integer, kind: string, title: string?, config: types.JsonObject, expected_id: string?): (string?, boolean?, error?)
-    local id, ierr = identity.attachment_id(catalog_id, plugin_id, generation)
+-- ensure converges the attachment the catalog recorded for this activation. Without a recorded component it creates one
+-- under a fresh id and calls record before anything else observes it.
+function M.ensure(catalog_id: string, plugin_id: string, manifest: string, generation: integer, kind: string, title: string?, config: types.JsonObject, recorded: string?, record: (string) -> (string?, error?)): (string?, boolean?, error?)
+    if recorded then
+        local rows, rerr = component.list_system({ component_ids = { recorded }, include = { private_context = true }, limit = 1 })
+        if rerr then return nil, nil, rerr end
+        local row = rows and rows[1]
+        if row then
+            if not values.equal(row.private_context and row.private_context.config, config) then
+                local _, cerr = component.update(recorded, { { type = "PATCH_CONTEXT", payload = { patch = { config = config } } } })
+                if cerr then return nil, nil, cerr end
+            end
+            return recorded, false, nil
+        end
+    end
+    local id, ierr = uuid.v4()
     if ierr or not id then return nil, nil, ierr end
-    local rows, rerr = component.list_system({ component_ids = { id }, include = { private_context = true }, limit = 1 })
-    if rerr then return nil, nil, rerr end
-    local row = rows and rows[1]
-    if row then
-        local context = row.private_context or {}
-        if row.impl_id ~= kind or context.catalog_id ~= catalog_id
-            or context.pim_plugin ~= plugin_id or context.generation ~= generation then
-            return nil, nil, errors.new({ kind = errors.CONFLICT, retryable = false,
-                message = "attachment does not match its catalog and activation", details = { code = "attachment_mismatch" } })
-        end
-        local receipt, receipt_err = component.get_identity_receipt(id)
-        if receipt_err then return nil, nil, receipt_err end
-        local stored = receipt :: { execution_identity: { component_id: string? }? }?
-        local bound = stored and stored.execution_identity
-        if not bound or bound.component_id ~= catalog_id then
-            return nil, nil, errors.new({ kind = errors.CONFLICT, retryable = false,
-                message = "attachment execution identity differs from its catalog", details = { code = "attachment_mismatch" } })
-        end
-        if not values.equal(context.config, config) then
-            local _, cerr = component.update(id, { { type = "PATCH_CONTEXT", payload = { patch = { config = config } } } })
-            if cerr then return nil, nil, cerr end
-        end
-        return id, false, nil
-    end
-    if expected_id ~= id then
-        return nil, nil, errors.new({ kind = errors.CONFLICT, retryable = false,
-            message = "attachment differs from the activation intent", details = { code = "attachment_mismatch" } })
-    end
     local registered = registration.register_root_attachment({
         component_id = id, impl_id = kind,
         private_context = { catalog_id = catalog_id, pim_plugin = plugin_id, generation = generation, config = config },
@@ -48,7 +34,9 @@ function M.ensure(catalog_id: string, plugin_id: string, manifest: string, gener
     }, catalog_id, manifest)
     local eerr = envelope.error_of(registered :: component_types.ServiceEnvelope?, "register")
     if eerr then return nil, nil, eerr end
-    return id, true, nil
+    local stored, rerr = record(id)
+    if rerr or not stored then return nil, nil, rerr end
+    return stored, true, nil
 end
 
 -- An uninstalled component kind cannot run its deletion hook.

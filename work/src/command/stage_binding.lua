@@ -40,6 +40,9 @@ local function unacknowledged(): error
         details = { code = "stage_launcher_unacknowledged" } })
 end
 
+-- launcher reports whether the component at id is this board's launcher: placed under the board, the stage source and sink,
+-- written by the installer (declaration receipt), run by a principal that administers the board, and, when a frame is
+-- given, the frame the launcher's own receipt records.
 function M.launcher(board_id: string, id: string, execution: unknown?): (boolean?, error?)
     local rows, err = component.list_system({ component_ids = { id },
         include = { placement = true, meta = false, private_context = true }, limit = 1 })
@@ -48,10 +51,17 @@ function M.launcher(board_id: string, id: string, execution: unknown?): (boolean
     if not child then return false, nil end
     if child.parent_id ~= board_id or child.impl_id ~= SYNC
         or not child.private_context or not matches(child.private_context, board_id) then return nil, occupied() end
-    if execution == nil then return true, nil end
     local receipt, receipt_err = component.get_identity_receipt(id)
     if receipt_err then return nil, receipt_err end
-    return receipt ~= nil and values.equal(execution, receipt.execution_identity), nil
+    local owned = receipt ~= nil and receipt.declaration_hash ~= nil
+        and (execution == nil or values.equal(execution, receipt.execution_identity))
+    if owned then
+        local masks, mask_err = component.principal_masks_system(receipt.execution_identity.principal, { board_id })
+        if mask_err then return nil, mask_err end
+        owned = masks ~= nil and ((masks[board_id] or 0) & component.ACCESS.ADMIN) ~= 0
+    end
+    if not owned and execution == nil then return nil, occupied() end
+    return owned, nil
 end
 
 local function bound(compiled: types.Compiled): boolean
