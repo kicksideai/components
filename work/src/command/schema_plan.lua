@@ -5,7 +5,6 @@ local item_repo = require("item_repo")
 local schema_repo = require("schema_repo")
 local item_index = require("item_index")
 local link_repo = require("link_repo")
-local attachment_identity = require("attachment_identity")
 local component = require("component")
 local funcs = require("funcs")
 local storage = require("storage")
@@ -160,13 +159,6 @@ local function compile_schema(db: storage.Database, board_id: string, generation
     }, settings :: domain.JsonObject)
     if cerr or not built then return nil, cerr end
     plugin_schema.stamp(built, owners)
-    local activations: { domain.PluginDecl } = built.plugins or {}
-    for _, plugin in ipairs(activations) do
-        local previous_plugin: domain.PluginDecl? = nil
-        for _, old in ipairs(current and current.plugins or {}) do if old.use == plugin.use then previous_plugin = old end end
-        if previous_plugin then plugin.attachment_id = previous_plugin.attachment_id
-        else plugin.attachment_id = attachment_identity.attachment_id(board_id, plugin.use :: string, generation) end
-    end
     return { compiled = built, config_changes = config_changes }, nil
 end
 

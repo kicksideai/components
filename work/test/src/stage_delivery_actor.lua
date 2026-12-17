@@ -1,4 +1,5 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+local funcs = require("funcs")
 local contract = require("contract")
 local component = require("component")
 local identifiers = require("identifiers")
@@ -18,6 +19,17 @@ function M.run(a)
     end
     if a.op == "observed" then return probe.read(a.board_id) end
     if a.op == "complete" then
+        if not a.in_frame then
+            local launcher = assert(identifiers.uuid("kickside.work.launcher.v1\0" .. a.board_id))
+            local actor = assert(security.actor())
+            local meta = actor:meta()
+            meta.execution_identity = assert(component.get_private_context(launcher))._execution_identity
+            local execution = assert(security.new_actor(actor:id(), meta))
+            local inner = {}
+            for key, value in pairs(a) do inner[key] = value end
+            inner.in_frame = true
+            return funcs.new():with_actor(execution):with_scope(security.scope()):call("app:stage_delivery_actor", inner)
+        end
         local target, err = component.open(a.board_id, component.ACCESS.WRITE, "kickside.workflows:run_completion")
         if err or not target then return nil, err end
         return target:complete(a.envelope)

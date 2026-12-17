@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Committed desired configuration converges through the component service.
+-- The board creates each attachment under a fresh id and records it; a recorded id names a component the board created.
 local child_registration = require("child_registration")
 local component = require("component")
 local component_envelope = require("component_envelope")
@@ -7,17 +8,14 @@ local component_types = require("component_types")
 local contract = require("contract")
 local domain = require("domain")
 local values = require("values")
+local uuid = require("uuid")
 local M = {}
 
-local function association(board_id: string, row: domain.PluginAttachment): (component_types.ComponentRow?, error?)
+local function recorded(row: domain.PluginAttachment): (component_types.ComponentRow?, error?)
+    if row.attachment_id == "" then return nil, nil end
     local found, err = component.list_system({ component_ids = { row.attachment_id }, include = { private_context = true }, limit = 1 })
     if err then return nil, err :: error end
-    local existing = found and found[1]
-    if existing and (existing.impl_id ~= row.impl_id or not existing.private_context
-        or existing.private_context.board_id ~= board_id or existing.private_context.plugin ~= row.plugin) then
-        return nil, errors.new({ kind = errors.CONFLICT, message = "plugin attachment association differs", details = { code = "attachment_mismatch" } })
-    end
-    return existing, nil
+    return found and found[1], nil
 end
 
 local function installed(impl_id: string): (boolean, error?)
@@ -30,7 +28,7 @@ local function installed(impl_id: string): (boolean, error?)
 end
 
 function M.remove(board_id: string, row: domain.PluginAttachment, before_delete: () -> error?): error?
-    local existing, aerr = association(board_id, row)
+    local existing, aerr = recorded(row)
     if aerr then return aerr end
     if not existing then return nil end
     local available, kerr = installed(row.impl_id)
@@ -46,8 +44,9 @@ function M.remove(board_id: string, row: domain.PluginAttachment, before_delete:
     return err :: error?
 end
 
-function M.ensure(board_id: string, row: domain.PluginAttachment, manifest: string?, actor: string?): error?
-    local existing, aerr = association(board_id, row)
+-- record stores the new id on the activation before anything else observes the attachment.
+function M.ensure(board_id: string, row: domain.PluginAttachment, manifest: string?, actor: string?, record: (string) -> error?): error?
+    local existing, aerr = recorded(row)
     if aerr then return aerr end
     if not manifest then
         return errors.new({ kind = errors.INVALID, message = "plugin custody manifest is required",
@@ -60,8 +59,10 @@ function M.ensure(board_id: string, row: domain.PluginAttachment, manifest: stri
             return errors.new({ kind = errors.INVALID, message = row.plugin .. " attachment must name a component binding",
                 details = { code = "plugin_invalid", plugin = row.plugin } })
         end
+        local id, id_err = uuid.v4()
+        if id_err or not id then return id_err end
         local registered = child_registration.register_root_attachment({
-            component_id = row.attachment_id,
+            component_id = id,
             impl_id = row.impl_id,
             private_context = { board_id = board_id, plugin = row.plugin, config = row.config },
             meta = { title = row.plugin },
@@ -69,11 +70,8 @@ function M.ensure(board_id: string, row: domain.PluginAttachment, manifest: stri
                 access_mask = component.ACCESS.ADMIN | component.ACCESS.READ | component.ACCESS.WRITE } } or nil,
         }, board_id, manifest)
         local refused = component_envelope.error_of(registered :: component_types.ServiceEnvelope, "register")
-        if not refused or refused:kind() ~= errors.CONFLICT then return refused end
-        local claimed, conflict = association(board_id, row)
-        if conflict then return conflict end
-        if not claimed then return refused end
-        existing = claimed
+        if refused then return refused end
+        return record(id)
     end
     if existing.private_context and values.equal(existing.private_context.config, row.config) then return nil end
     local _, uerr = component.update(row.attachment_id, { { type = "PATCH_CONTEXT", payload = { patch = { config = row.config } } } })

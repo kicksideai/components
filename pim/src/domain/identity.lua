@@ -17,8 +17,4 @@ function M.catalog_id(actor_id: string, key: string): (string?, error?)
     return uuid_from_key("kickside.pim.create.v1\0" .. actor_id .. "\0" .. key)
 end
 
-function M.attachment_id(catalog_id: string, plugin: string, generation: integer): (string?, error?)
-    return uuid_from_key("kickside.pim.plugin.attachment\0" .. plugin .. "\0" .. catalog_id .. "\0" .. generation)
-end
-
 return M

@@ -9,7 +9,8 @@ local jobs = require("jobs")
 local sql = require("sql")
 local component = require("component")
 local types = require("types")
-local identity = require("identity")
+local hash = require("hash")
+local time = require("time")
 local json = require("json")
 local process = require("process")
 local lifecycle_trace = require("lifecycle_trace")
@@ -23,6 +24,11 @@ local function attachment(h: fixture.Handle): Map?
     assert(not err, tostring(err))
     assert(#(found or {}) <= 1, "one attachment per catalog")
     return found and found[1] :: Map?
+end
+
+local function guessed_id(catalog_id: string, generation: integer): string
+    local hex = tostring(hash.sha256("kickside.pim.plugin.attachment\0" .. PLUGIN .. "\0" .. catalog_id .. "\0" .. generation))
+    return hex:sub(1, 8) .. "-" .. hex:sub(9, 12) .. "-" .. hex:sub(13, 16) .. "-" .. hex:sub(17, 20) .. "-" .. hex:sub(21, 32)
 end
 
 local function view(h: fixture.Handle): Map
@@ -156,7 +162,7 @@ local function define()
             test.eq(table.concat(lifecycle_trace.read(h.id).calls, ","), "attached,attached,register")
         end)
 
-        test.it("refuses to reuse an attachment squatted by another actor", function()
+        test.it("creates a new attachment when the recorded one is gone", function()
             local h = fixture.catalog()
             activate(h, true)
             wait_for(h, false)
@@ -167,50 +173,78 @@ local function define()
             }))
             test.is_true(deleted.success, tostring(deleted.error))
             test.eq(job_wait.settled(assert(deleted.job_id), 30).status, "done")
-
-            local other = scoped.member()
-            local replacement = assert(other.call("register_component", { component_id = id, impl_id = "app:plugin_attachment",
-                private_context = { catalog_id = h.id, pim_plugin = PLUGIN }, meta = { title = "Replacement" } }))
-            test.is_true(replacement.success, tostring(replacement.error))
             assert(h.call("configure_plugin", { plugin = PLUGIN, config = { fail = false }, reset = true }))
-            fixture.await_plugin_job(h, 10)
-            local lifecycle = assert(h.call("plugin_context", { plugin = PLUGIN })).lifecycle
-            test.eq(lifecycle.state, "failed")
-            test.eq(lifecycle.error.kind, errors.CONFLICT)
-            test.eq(lifecycle.error.code, "attachment_mismatch")
-            local meta = assert(other.call("component_meta", {}, id))
-            test.eq(meta.title, "Replacement")
+            wait_for(h, false)
+            test.is_true(assert(attachment(h)).component_id ~= id)
         end)
 
-        test.it("checks the Component execution root before reusing a registered attachment", function()
+        test.it("never adopts a component another principal registered before the plugin was activated", function()
+            local h = fixture.catalog()
+            local other = scoped.member()
+            local before = {}
+            for generation = 1, 3 do
+                local guessed = guessed_id(h.id, generation)
+                before[#before + 1] = guessed
+                local registered = assert(other.call("register_component", { component_id = guessed, impl_id = "app:plugin_attachment",
+                    private_context = { catalog_id = h.id, pim_plugin = PLUGIN, generation = generation, config = {} } }))
+                test.is_true(registered.success, tostring(registered.error))
+            end
+            activate(h, true)
+            wait_for(h, false)
+            local created = assert(attachment(h))
+            for _, guessed in ipairs(before) do test.is_true(created.component_id ~= guessed) end
+            local taken, taken_err = other.call("register_component", { component_id = created.component_id, impl_id = "app:plugin_attachment",
+                private_context = { catalog_id = h.id, pim_plugin = PLUGIN, config = {} } })
+            test.is_true(taken == nil or taken.success ~= true, tostring(taken_err))
+            test.eq(assert(attachment(h)).component_id, created.component_id)
+        end)
+
+        test.it("creates a new attachment when the catalog lost the record of the previous one and removes both with the catalog", function()
             local h = fixture.catalog()
             activate(h, true)
             wait_for(h, false)
-            local original = assert(attachment(h))
-            local context = original.private_context :: Map
-            rows(h)
-            local deleted = assert((h.executor :: funcs.Executor):call("app:pim_call", {
-                op = "delete_component", catalog_id = original.component_id,
-            }))
-            test.is_true(deleted.success)
-            test.eq(job_wait.settled(assert(deleted.job_id), 30).status, "done")
+            local first = assert(attachment(h)).component_id :: string
+            local db = assert(sql.get("app:db"))
+            local stored = assert(db:query("SELECT plugin_state FROM kickside_pim_catalog WHERE catalog_id = $1", { h.id }))
+            local state = assert(json.decode(stored[1].plugin_state)) :: Map
+            ((state[PLUGIN] :: Map)).attachment_id = nil
+            assert(db:execute("UPDATE kickside_pim_catalog SET plugin_state = $1 WHERE catalog_id = $2", { assert(json.encode(state)), h.id }))
+            db:release()
+            assert(h.call("configure_plugin", { plugin = PLUGIN, config = { fail = false, marker = "second" } }))
+            wait_for(h, false)
+            local listed = assert(component.list_system({ impl_ids = { "app:plugin_attachment" }, meta = { owner = h.id }, limit = 5 }))
+            test.eq(#listed, 2)
+            assert((h.executor :: funcs.Executor):call("app:pim_call", { op = "delete_component", catalog_id = h.id }))
+            for _, row in ipairs(listed) do
+                local deadline = time.now():add(30 * time.SECOND)
+                local gone = false
+                while not gone and time.now():before(deadline) do
+                    gone = #assert(component.list_system({ component_ids = { row.component_id }, limit = 1 })) == 0
+                    if not gone then time.sleep("200ms") end
+                end
+                test.is_true(gone)
+            end
+            test.is_true(first ~= nil)
+        end)
 
-            local other = scoped.member()
-            local registered = assert(other.call("register_component", {
-                component_id = original.component_id, impl_id = original.impl_id,
-                private_context = {
-                    catalog_id = h.id, pim_plugin = PLUGIN, generation = context.generation, config = context.config,
-                },
-            }))
-            test.is_true(registered.success)
-            test.is_true(assert(other.call("set_component_meta", { owner = h.id }, original.component_id)).success)
-            assert(h.call("configure_plugin", { plugin = PLUGIN, config = { fail = false }, reset = true }))
+        test.it("re-selecting the catalog identity keeps its attachment configurable and removable", function()
+            local h = fixture.catalog()
+            activate(h, true)
+            wait_for(h, false)
+            local id = assert(attachment(h)).component_id :: string
+            local original = assert(component.get_identity_receipt(h.id))
+            local successor, successor_id = fixture.user(h)
+            test.is_true(assert(h.call("grant", { subject_id = successor_id, mask = 15 })).success)
+            test.is_true(assert((h.executor :: funcs.Executor):call("app:pim_call", { op = "grant", catalog_id = id,
+                request = { subject_id = successor_id, mask = 15 } })).success)
+            assert(successor("reselect_component_identity", { expected_identity_generation = original.identity_generation }))
+            assert(successor("configure_plugin", { plugin = PLUGIN, config = { fail = false, marker = "updated" }, reset = true }))
             fixture.await_plugin_job(h, 10)
-
-            local lifecycle = assert(h.call("plugin_context", { plugin = PLUGIN })).lifecycle
-            test.eq(lifecycle.state, "failed")
-            test.eq(lifecycle.error.kind, errors.CONFLICT)
-            test.eq(lifecycle.error.code, "attachment_mismatch")
+            test.eq(view(h).lifecycle.state, "ready", json.encode(view(h).lifecycle))
+            test.eq(assert(component.get_private_context(id)).config.marker, "updated")
+            assert(successor("apply_schema", { declaration = { remove = { plugins = { PLUGIN } } } }))
+            fixture.await_plugin_job(h, 30, id)
+            test.eq(#assert(component.list_system({ component_ids = { id }, limit = 1 })), 0)
         end)
 
         test.it("keeps the state feed working after saving unchanged configuration",function()
@@ -394,12 +428,6 @@ local function define()
             test.eq(listed.bootstrapping, context.projections["app:product_fold"].bootstrapping)
         end)
 
-        test.it("separates attachment identity by plugin and activation generation", function()
-            local one = assert(identity.attachment_id("catalog", "app:one", 1))
-            test.eq(assert(identity.attachment_id("catalog", "app:one", 1)), one)
-            test.is_true(assert(identity.attachment_id("catalog", "app:two", 1)) ~= one)
-            test.is_true(assert(identity.attachment_id("catalog", "app:one", 2)) ~= one)
-        end)
         test.it("refuses lifecycle provisioning by a catalog reader", function()
             local h = fixture.catalog()
             local reader, id = fixture.user(h)
@@ -421,7 +449,7 @@ local function define()
             test.is_nil(attached.parent_id)
             test.eq((attached.private_context :: Map).pim_plugin, PLUGIN)
             local generation = (attached.private_context :: Map).generation :: integer
-            test.eq(attached.component_id, assert(identity.attachment_id(h.id, PLUGIN, generation)))
+            test.is_true(generation >= 1)
             test.eq(#rows(h), 0)
             assert(h.call("apply", { items = { { product = { sku = "PLUGIN-1" }, expect_version = "any", set = { { attr = "core.care", value = "Dry clean" } } } } }))
             wait_for(h, false)
@@ -466,7 +494,7 @@ local function define()
             wait_for(h, false)
             local after = assert(attachment(h))
             local replacement = after.private_context :: Map
-            test.eq(after.component_id, before.component_id)
+            test.is_true(after.component_id ~= before.component_id)
             test.eq(after.impl_id, before.impl_id)
             test.eq(replacement.catalog_id, h.id)
             test.eq(replacement.pim_plugin, PLUGIN)

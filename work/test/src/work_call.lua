@@ -5,6 +5,7 @@ local contract = require("contract")
 local board_client = require("board_client")
 local security = require("security")
 local component = require("component")
+local component_command = require("component_command")
 local funcs = require("funcs")
 local automations = require("automations")
 local registry = require("registry")
@@ -81,6 +82,17 @@ function M.run(input: unknown): (unknown, error?)
         local failure=component_envelope.error_of(result,"register")
         if failure then return nil,failure end
         return result,nil
+    end
+    if op == "reselect_component_identity" then
+        return component_command.set_execution_identity(id, { kind = "user", id = security.actor():id() },
+            "fixture-reselection", req.expected_identity_generation)
+    end
+    if op == "install_stage_lookalike" then
+        return automations.install_type_selected("kickside.sync:sync", { title = "Lookalike", enabled = true,
+            trigger = { v = 2, source = "kickside.work.events:stage_entered_port", config = { thread_id = id }, backfill = "all" },
+            sink_port = "kickside.work.sink:stage_launch_port", sink_config = { board_id = id }, transform = { kind = "none" } },
+            { component_id = req.component_id, parent_id = id, request_id = "lookalike",
+                principal = { kind = "user", id = security.actor():id() } })
     end
     if op == "placement" then
         req.component_id=id

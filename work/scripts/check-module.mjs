@@ -77,6 +77,8 @@ const declaredFixtures = new Set([
   'work-admin/test/.wippy.yaml: private Work reference: kickside.work.command:migration',
   // The Templates upgrade test seeds its isolated database before applying the new migration.
   'work-templates/test/src/install_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_templates_request',
+  // Dropping the board's record of an attachment stands for a crash between registration and recording.
+  'work/test/src/parent_recorded_test.lua: SQL write into module or platform state: UPDATE kickside_work_plugin',
   // Seed pre-upgrade operation rows for the migration's composite-key cutover.
   'work/test/src/operation_authority_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_operation',
 ])

@@ -412,9 +412,8 @@ entries:
   - name: attachments
     kind: library.lua
     source: file://attachments.lua
-    modules: [contract]
+    modules: [contract, uuid]
     imports:
-      identity: kickside.pim.domain:identity
       values: kickside.pim.domain:values
       component_types: kickside.component:types
       registration: kickside.component.binding:child_registration

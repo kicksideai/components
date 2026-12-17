@@ -11,7 +11,9 @@ local function define()
             local owner, other = scoped.admin(), scoped.admin()
             local h = scoped.board(owner)
             assert(h.call("apply_schema", { declaration = { plugins = { { use = "app:work_plugin" } } } }))
+            steps.plugins_settled(h)
             local attachment = assert(h.call("get_schema", {})).plugins[1].attachment_id
+            test.not_nil(attachment)
             assert(h.call("grant", { subject_id = other.id, mask = 15 }))
             local configured, err = other.call("configure_plugin", { plugin = "app:work_plugin", config = { threshold = 12 } }, h.id)
             test.is_nil(err, steps.detail(err))
@@ -43,6 +45,7 @@ local function define()
             local plugin = "app:work_plugin"
             assert(h.call("apply_schema", { declaration = { plugins = { { use = plugin } } },
                 plugin_configs = { [plugin] = { threshold = 3 } } }))
+            steps.plugins_settled(h)
             local before = assert(h.call("get_schema", {}))
             local attachment = before.plugins[1].attachment_id
             local request = { declaration = {}, plugin_configs = { [plugin] = { threshold = 9 } },
@@ -75,10 +78,11 @@ local function define()
             test.eq(schema.declaration.plugins[1].use, "app:work_plugin")
             test.is_nil(schema.declaration.plugins[1].config)
             test.is_nil(schema.compiled.plugins[1].config)
-            local attachment = schema.plugins[1].attachment_id
-            test.not_nil(attachment)
+            test.is_nil(schema.plugins[1].attachment_id)
             steps.plugins_settled(h)
             test.eq(steps.call(h, "get_schema", {}).plugins[1].lifecycle.state, "ready")
+            local attachment = steps.call(h, "get_schema", {}).plugins[1].attachment_id
+            test.not_nil(attachment)
             local context = assert(admin.call("attachment_context", { id = attachment }))
             test.eq(context.config.threshold, 3)
             local meta = assert(admin.call("get_meta", {}, attachment)).meta
@@ -164,9 +168,9 @@ local function define()
             local admin = scoped.admin()
             local h = scoped.board(admin)
             assert(h.call("apply_schema", { declaration = { plugins = { { use = "app:work_plugin" } } } }))
-            local attachment = assert(h.call("get_schema", {})).plugins[1].attachment_id
             steps.plugins_settled(h)
             test.eq(steps.call(h, "get_schema", {}).plugins[1].lifecycle.state, "ready")
+            local attachment = steps.call(h, "get_schema", {}).plugins[1].attachment_id
             steps.delete_with_attachment(h, attachment)
         end)
 

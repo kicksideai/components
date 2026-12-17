@@ -508,6 +508,8 @@ entries:
       - { name: kickside.core.retention:process_host, value: app:processes }
       - name: kickside.core.lifecycle:user_lifecycle_grant
         value: { subject_id: kickside.security.groups:members, subject_type: group, access_mask: 2 }
+      - name: kickside.core.lifecycle:admin_lifecycle_grant
+        value: { subject_id: app.security:pim_admin, subject_type: group, access_mask: 11 }
 
   - name: dep.contract
     kind: ns.dependency
@@ -575,6 +577,7 @@ entries:
 
       catalog_client: kickside.pim:client
       component: kickside.component:component
+      component_command: kickside.component:component_command
 
   - name: dep.blocks
     kind: ns.dependency
@@ -2226,7 +2229,6 @@ entries:
     method: run
     imports:
       fold: kickside.pim.domain:fold
-      identity: kickside.pim.domain:identity
       test: wippy.test:test
       types: kickside.pim:types
 
@@ -2483,14 +2485,13 @@ entries:
     meta: { type: test, suite: kickside_pim, timeout: 120s }
     source: file://plugin_projection_test.lua
     method: run
-    modules: [funcs, sql, json, security, process]
+    modules: [funcs, sql, json, security, process, hash, time]
     imports:
       lifecycle_trace: app:plugin_lifecycle_trace_lib
       job_wait: app:job_wait
       jobs: kickside.core.jobs:jobs
       faults: app:thread_faults_lib
       scoped: app:scoped
-      identity: kickside.pim.domain:identity
       component: kickside.component:component
       test: wippy.test:test
       fixture: app:fixture

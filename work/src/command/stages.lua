@@ -65,13 +65,17 @@ function M.finish(token: types.Token, outcome: string, run_id: string?, outputs:
     rejection: boolean?): (types.WorkflowResult?, error?)
     local denied = writer.require_access(token.board_id, writer.write_access())
     if denied then return nil, denied end
-    local receipt, principal_err = component.get_identity_receipt(token.board_id)
-    if principal_err then return nil, principal_err end
-    local valid, identity_err = identity.validate(receipt and receipt.execution_identity)
+    local launcher, id_err = identifiers.uuid("kickside.work.launcher.v1\0" .. token.board_id)
+    if id_err or not launcher then return nil, id_err end
+    local actor = security.actor()
+    local execution = actor and actor:meta().execution_identity
+    local valid, identity_err = identity.validate(execution)
     if not valid then return nil, identity_err :: error? end
-    if writer.actor_id() ~= identity.actor_key(receipt.principal) then
-        return nil, errors.new({ kind = errors.PERMISSION_DENIED, message = "completion requires the stored board principal",
-            details = { code = "stage_launch_principal_denied" } })
+    local owned, ownership_err = stage_binding.launcher(token.board_id, launcher, execution)
+    if ownership_err then return nil, ownership_err end
+    if owned ~= true or not actor or actor:id() ~= identity.actor_key(execution.principal) then
+        return nil, errors.new({ kind = errors.PERMISSION_DENIED, message = "completion requires the owned launcher",
+            details = { code = "stage_launcher_mismatch" } })
     end
     return apply_report({ board_id = token.board_id, source = rejection and "flow_launch_rejected" or "flow_completion",
         trace_context = run_id and { trace_id = "workflow:" .. run_id, run_id = run_id } or nil,
@@ -96,7 +100,7 @@ function M.launch(req: types.LaunchRequest): types.WorkflowResult
     local execution = actor and actor:meta().execution_identity
     local valid = identity.validate(execution)
     local automation = req.automation_ref
-    if origin ~= launcher or not actor or not valid or execution.component_id ~= board_id
+    if origin ~= launcher or not actor or not valid
         or actor:id() ~= identity.actor_key(execution.principal)
         or type(automation) ~= "table" or automation.kind ~= "automation" or automation.id ~= launcher
         or type(automation.revision) ~= "number" or math.tointeger(automation.revision) == nil or automation.revision < 1 then
