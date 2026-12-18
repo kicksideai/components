@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.72](https://github.com/kicksideai/components/compare/work-v0.1.71...work-v0.1.72) (2026-12-18)
+
+
+### Bug Fixes
+
+* **work:** restore release test metadata exclusions ([#614](https://github.com/kicksideai/components/issues/614)) ([b7ee3b1](https://github.com/kicksideai/components/commit/b7ee3b14d722a461018282d56d29e1b73f159e46))
+
 ## [0.1.71](https://github.com/kicksideai/components/compare/work-v0.1.70...work-v0.1.71) (2026-12-12)
 
 
