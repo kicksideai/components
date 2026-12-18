@@ -62,7 +62,11 @@ return { run = test.run_cases(function()
             local tools = scope_of({ "kickside.docscout.security:tool_access" })
             test.eq(tools:evaluate(actor, "funcs.call", "kickside.docscout.traits:run_tool", {}), "allow")
             test.eq(assert(registry.get("kickside.docscout.security:tool_access")).meta.intent, "tool_access")
-            test.is_true(assert(registry.get("kickside.docscout.traits:run_tool")).meta.private)
+            -- A capability tool is neither public (no standalone discovery) nor private (a private call is a hidden
+            -- internal step: the session stores it out of the transcript, and a person should see an extraction run).
+            local tool_meta = assert(registry.get("kickside.docscout.traits:run_tool")).meta
+            test.is_nil(tool_meta.private)
+            test.is_nil(tool_meta.public)
             test.eq(assert(registry.get("kickside.docscout:nav_item")).meta.access, "kickside.docscout.api:list.endpoint")
         end)
         test.it("keeps the discovered privileged maintenance callback out of member authority", function()
