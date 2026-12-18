@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.22](https://github.com/kicksideai/components/compare/docscout-v0.1.21...docscout-v0.1.22) (2026-12-18)
+
+
+### Bug Fixes
+
+* **docscout:** record the tool calls of the capability in the chat transcript ([#618](https://github.com/kicksideai/components/issues/618)) ([6232704](https://github.com/kicksideai/components/commit/62327040df2e560a023599793f400e402386ef66))
+
 ## [0.1.21](https://github.com/kicksideai/components/compare/docscout-v0.1.20...docscout-v0.1.21) (2026-12-07)
 
 
