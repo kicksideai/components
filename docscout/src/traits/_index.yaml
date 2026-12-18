@@ -6,7 +6,6 @@ entries:
   kind: function.lua
   meta:
     type: tool
-    private: true
     title: Run Docscout
     llm_alias: DocscoutExtract
     llm_description: "Run a Docscout extractor on an uploaded document and get each field's value with a supporting quote and page. Use DocscoutList to find extractors."
@@ -29,7 +28,6 @@ entries:
   kind: function.lua
   meta:
     type: tool
-    private: true
     title: List Docscout extractors
     llm_alias: DocscoutList
     llm_description: "List the Docscout extractors you can use, with their ids and field counts."
@@ -52,7 +50,6 @@ entries:
   kind: function.lua
   meta:
     type: tool
-    private: true
     title: Read a Docscout extractor
     llm_alias: DocscoutGet
     llm_description: "Read an extractor's full configuration, its revision, its evaluation case count and the JSON Schema the configuration must satisfy. Needs edit access."
@@ -77,7 +74,6 @@ entries:
     policies: [kickside.docscout.security:extractor_update]
   meta:
     type: tool
-    private: true
     title: Configure a Docscout extractor
     llm_alias: DocscoutConfigure
     llm_description: "Save a new configuration for an extractor. Pass the whole configuration as read with DocscoutGet, changed as needed, and the expected_revision it returned; the save fails if someone changed it meanwhile."
@@ -100,7 +96,6 @@ entries:
   kind: function.lua
   meta:
     type: tool
-    private: true
     title: Evaluate a Docscout extractor
     llm_alias: DocscoutEvaluate
     llm_description: "Start an evaluation: every evaluation case runs at the extractor's current configuration in the background. Read the outcome with DocscoutEvaluation once it completes."
@@ -123,7 +118,6 @@ entries:
   kind: function.lua
   meta:
     type: tool
-    private: true
     title: Read a Docscout evaluation
     llm_alias: DocscoutEvaluation
     llm_description: "Read an evaluation's status, per-field accuracy and per-case scores; without eval_id, the latest one."
