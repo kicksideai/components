@@ -151,6 +151,30 @@ describe('Dashboard card descriptions', () => {
     view.unmount()
   })
 
+  it('shows the description a navigation provider supplies when the overview has none for the card', async () => {
+    const setup = { ...research, id: 'provider:setup', label: 'Finish setup', description: 'Name your workspace, add a model, modules or an external agent.' }
+    serve({
+      '/api/v1/nav/list': async () => effective([inbox, setup]),
+      '/api/v1/dashboard/overview': async () => overview(descriptions),
+    })
+    const view = await render()
+
+    expect(view.get('button[aria-label="Open Finish setup"] .kx-card-desc').text()).toBe('Name your workspace, add a model, modules or an external agent.')
+    expect(view.get('button[aria-label="Open Inbox"] .kx-card-desc').text()).toBe('Messages and tasks that need your attention.')
+    view.unmount()
+  })
+
+  it('prefers the registry description over the one the navigation item carries', async () => {
+    serve({
+      '/api/v1/nav/list': async () => effective([{ ...inbox, description: 'From navigation.' }]),
+      '/api/v1/dashboard/overview': async () => overview(descriptions),
+    })
+    const view = await render()
+
+    expect(view.get('.kx-card-desc').text()).toBe('Messages and tasks that need your attention.')
+    view.unmount()
+  })
+
   it('renders no description line for an item without a matching or non-empty description', async () => {
     const tasks = { ...inbox, id: 'kickside.tasks:nav', label: 'Tasks', path: '/tasks', route_name: 'tasks' }
     serve({

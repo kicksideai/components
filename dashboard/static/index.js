@@ -13,7 +13,7 @@ class r extends o {
   }
   static get vueConfig() {
     return {
-      ...p(() => import("./lazy-mount-DWNN8O5i.js").then((a) => a.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load the Dashboard. Reload the page to try again.", timeout: 3e4 })
+      ...p(() => import("./lazy-mount-BiRbhax0.js").then((a) => a.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load the Dashboard. Reload the page to try again.", timeout: 3e4 })
     };
   }
 }

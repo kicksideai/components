@@ -20,6 +20,8 @@ interface Surface {
 
 interface NavItem extends Surface {
   hidden?: boolean
+  // One line a navigation provider supplies for its surface.
+  description?: string
   render?: string
   surface?: string
 }
@@ -34,6 +36,7 @@ const emit = useComponentEvents()
 const surfaces = ref<Surface[]>([])
 const status = ref<'loading' | 'ready' | 'error'>('loading')
 const descriptions = ref<Record<string, string>>({})
+const fallbacks = ref<Record<string, string>>({})
 const descriptionsStatus = ref<'loading' | 'ready' | 'error'>('loading')
 let refresh = 0
 
@@ -54,8 +57,9 @@ function isEmptyObject(value: unknown): boolean {
   return !!value && typeof value === 'object' && !Object.keys(value).length
 }
 
-// Navigation decides which cards exist; the registry overview only supplies
-// their descriptions, matched by navigation item id. A failed description read
+// Navigation decides which cards exist; the registry overview supplies their
+// descriptions, matched by navigation item id, and an item without one falls
+// back to the description its navigation provider carries. A failed description read
 // leaves the cards in place and reports the missing text beside them.
 async function fetchDescriptions(current: number) {
   descriptionsStatus.value = 'loading'
@@ -94,12 +98,20 @@ async function fetchOverview() {
       throw new Error('Invalid navigation response')
     }
     surfaces.value = Array.isArray(items) ? items.filter(isActionable) : []
+    fallbacks.value = Object.fromEntries(surfaces.value.flatMap(item => {
+      const text = (item as NavItem).description
+      return typeof text === 'string' && text ? [[item.id, text]] : []
+    }))
     status.value = 'ready'
   } catch {
     if (current === refresh) status.value = 'error'
     return
   }
   if (surfaces.value.length) await fetchDescriptions(current)
+}
+
+function cardText(s: Surface): string {
+  return descriptions.value[s.id] || fallbacks.value[s.id] || ''
 }
 
 // Use the effective path because a provider's route name can differ from its URL.
@@ -147,14 +159,14 @@ useHostVisibilityRefresh(fetchOverview)
             v-for="s in surfaces"
             :key="s.id"
             class="kx-card"
-            :class="{ 'kx-card-described': descriptions[s.id] }"
+            :class="{ 'kx-card-described': cardText(s) }"
             type="button"
             :aria-label="`Open ${s.label}`"
             @click="open(s)"
           >
             <span class="kx-card-icon"><Icon :icon="s.icon" aria-hidden="true" /></span>
             <span class="kx-card-name">{{ s.label }}</span>
-            <span v-if="descriptions[s.id]" class="kx-card-desc">{{ descriptions[s.id] }}</span>
+            <span v-if="cardText(s)" class="kx-card-desc">{{ cardText(s) }}</span>
             <span class="kx-card-go"><Icon icon="tabler:arrow-right" aria-hidden="true" /></span>
           </button>
         </div>
