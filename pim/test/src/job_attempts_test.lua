@@ -9,6 +9,13 @@ local job_wait = require("job_wait")
 
 local function define()
     test.describe("one-shot attempt bounds", function()
+        test.it("answers the bootloader chain with a success result after enqueueing the reconcile job", function()
+            local result, err = funcs.call("kickside.pim.jobs:plugins_boot")
+            test.is_nil(err, tostring(err))
+            test.eq(assert(result).status, "success")
+            test.not_nil(result.message)
+        end)
+
         test.it("reports a committed reconciliation page through the Jobs completion envelope", function()
             local result = assert(funcs.call("kickside.pim.jobs:plugins_reconcile", {
                 job = { deadline = time.now():add(30 * time.SECOND):format(time.RFC3339) },
