@@ -10,6 +10,7 @@ entries:
   modules: [funcs, registry, uuid]
   imports:
     test: wippy.test:test
+    actors: app:actors
 - name: board_startup_test
   kind: function.lua
   meta:
