@@ -55,10 +55,12 @@ local function enqueue_reconcile(sweep: string, after: string): (table?, error?)
         immutable_payload = { sweep = sweep, after = after } })
 end
 
-function M.boot(): (table?, error?)
+function M.boot(): { status: string, message: string }
     local sweep, err = uuid.v4()
-    if err or not sweep then return nil, err end
-    return enqueue_reconcile(sweep, "")
+    if err or not sweep then return { status = "error", message = tostring(err) } end
+    local _, enqueue_err = enqueue_reconcile(sweep, "")
+    if enqueue_err then return { status = "error", message = enqueue_err:message() } end
+    return { status = "success", message = "plugin reconcile job enqueued" }
 end
 
 function M.reconcile(input: types.JobInput<jobs_types.SweepInput>): (jobs_types.PluginCompleted?, error?)
