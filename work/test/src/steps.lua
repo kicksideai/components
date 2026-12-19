@@ -31,7 +31,7 @@ function M.detail(err: unknown): string
 end
 
 function M.call(h: fixture.Handle, method: string, input: unknown): Map
-    local out, err = h.call(method, input)
+    local out, err = M.settled(h.call, method, input)
     assert(not err and out, M.detail(err))
     return out :: Map
 end

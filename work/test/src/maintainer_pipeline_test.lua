@@ -99,10 +99,9 @@ local function board(): (fixture.Handle, Call, string)
     local plan, err = h.call("pack_plan", install)
     assert(plan, steps.detail(err))
     test.eq(plan.class, "additive")
-    local installed, install_err = h.call("pack_apply", {
+    local installed = steps.call(h, "pack_apply", {
         pack = PACK, expected_generation = 1, key = "maintainer-pipeline-pack", starter = false,
     })
-    assert(installed, steps.detail(install_err))
     test.eq(installed.status, "done")
     local owner, owner_id = fixture.user(h, "member")
     assert(h.call("grant", { subject_id = owner_id, mask = 3 }))
