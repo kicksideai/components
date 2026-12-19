@@ -54,10 +54,12 @@ local function enqueue(sweep: string, after: string): (unknown, error?)
         immutable_payload = { sweep = sweep, after = after } })
 end
 
-function M.boot(): (unknown, error?)
+function M.boot(): { status: string, message: string }
     local sweep, err = uuid.v4()
-    if err or not sweep then return nil, err end
-    return enqueue(sweep, "")
+    if err or not sweep then return { status = "error", message = tostring(err) } end
+    local _, enqueue_err = enqueue(sweep, "")
+    if enqueue_err then return { status = "error", message = enqueue_err:message() } end
+    return { status = "success", message = "plugin reconcile job enqueued" }
 end
 
 local BOOT_PAGE = 20

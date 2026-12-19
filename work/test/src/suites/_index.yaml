@@ -10,6 +10,18 @@ entries:
   modules: [funcs, registry, uuid]
   imports:
     test: wippy.test:test
+- name: steps_settled_test
+  kind: function.lua
+  meta: {type: test, suite: kickside_work}
+  source: file://../unit/steps_settled_test.lua
+  method: run
+  imports:
+    test: wippy.test:test
+    steps: app:steps
+- name: failing_jobs
+  kind: library.lua
+  meta: {comment: A Jobs library whose enqueue refuses every job}
+  source: file://../unit/failing_jobs.lua
 - name: board_startup_test
   kind: function.lua
   meta:

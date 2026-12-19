@@ -16,6 +16,29 @@ return { run = test.run_cases(function()
             test.eq(result.record.status, "completed")
         end)
 
+        test.it("answers the bootloader chain with a success result once the reconcile job is enqueued", function()
+            local result, err = funcs.call("kickside.work.jobs:plugins_boot")
+            test.is_nil(err)
+            test.eq(assert(result).status, "success")
+        end)
+
+        test.it("answers the bootloader chain with an error result when the reconcile job cannot be enqueued", function()
+            local boot_id = "kickside.work.jobs:plugins_boot"
+            local original = assert(registry.get(boot_id))
+            local failing = assert(registry.get(boot_id))
+            failing.data.imports.jobs = "app:failing_jobs"
+            local changes = assert(registry.snapshot()):changes()
+            changes:update(failing)
+            assert(changes:apply())
+            local result, err = funcs.call(boot_id)
+            local restore = assert(registry.snapshot()):changes()
+            restore:update(original)
+            assert(restore:apply())
+            test.is_nil(err)
+            test.eq(assert(result).status, "error")
+            test.eq(result.message, "jobs unavailable")
+        end)
+
         test.it("registers board-slot and process workers with their own methods on shared sources", function()
             local shared_methods = {
                 migrate = "board_slot",

@@ -31,7 +31,7 @@ function M.detail(err: unknown): string
 end
 
 function M.call(h: fixture.Handle, method: string, input: unknown): Map
-    local out, err = h.call(method, input)
+    local out, err = M.settled(h.call, method, input)
     assert(not err and out, M.detail(err))
     return out :: Map
 end
@@ -302,11 +302,31 @@ function M.delete_with_attachment(board: fixture.Handle, attachment: string)
     assert((body :: Map).subject_id == board.id, "Core lifecycle report must identify the board that owns the attachment")
 end
 
+-- settled repeats a command while the projection has not covered the write, the
+-- retryable projection_pending answer the Work README tells a client to retry,
+-- until the command is answered or the budget in seconds passes.
+function M.settled(call: (string, unknown) -> (unknown, error?), op: string, request: unknown, budget: number?): (unknown, error?)
+    local deadline = time.now():add((budget or 60) * time.SECOND)
+    while true do
+        local out, err = call(op, request)
+        if not err or not err:retryable() or (err:details() or {}).code ~= "projection_pending"
+            or not time.now():before(deadline) then
+            return out, err
+        end
+        time.sleep("100ms")
+    end
+end
+
 -- apply runs one command and returns its result.
 function M.apply(h: fixture.Handle, ops: { Map }, extra: Map?): (Map?, error?)
     local request: Map = { ops = ops }
     for k, v in pairs(extra or {}) do request[k] = v end
     local out, err = h.call("apply", request)
+    return out :: Map?, err
+end
+
+local function apply_settled(h: fixture.Handle, ops: { Map }): (Map?, error?)
+    local out, err = M.settled(h.call, "apply", { ops = ops })
     return out :: Map?, err
 end
 
@@ -317,7 +337,7 @@ function M.apply_batches(h: fixture.Handle, ops: { Map }): { Map }
     for first = 1, #ops, batch_size do
         local batch: { Map } = {}
         for i = first, math.min(first + batch_size - 1, #ops) do batch[#batch + 1] = ops[i] end
-        local result, err = M.apply(h, batch)
+        local result, err = apply_settled(h, batch)
         assert(result, M.detail(err))
         local applied = result.outcomes :: { Map }
         assert(#applied == #batch, "setup command returned the wrong number of outcomes")
@@ -331,7 +351,7 @@ end
 
 -- one applies a single op and returns its outcome, failing the test on a command error.
 function M.one(h: fixture.Handle, op: Map): Map
-    local out, err = M.apply(h, { op })
+    local out, err = apply_settled(h, { op })
     assert(not err and out, M.detail(err))
     local outcomes = out.outcomes :: { Map }
     return outcomes[1] :: Map
