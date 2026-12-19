@@ -41,6 +41,13 @@ entries:
     modules: [contract, registry]
     imports: { test: wippy.test:test, fixture: app:fixture }
 
+  - name: fixture_settled_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim }
+    source: file://fixture_settled_test.lua
+    method: run
+    imports: { test: wippy.test:test, fixture: app:fixture }
+
   - name: example_shelf_test
     kind: function.lua
     source: file://example_shelf_test.lua
