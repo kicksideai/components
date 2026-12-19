@@ -10,7 +10,10 @@ entries:
   modules: [funcs, registry, uuid]
   imports:
     test: wippy.test:test
-    actors: app:actors
+- name: failing_jobs
+  kind: library.lua
+  meta: {comment: A Jobs library whose enqueue refuses every job}
+  source: file://../unit/failing_jobs.lua
 - name: board_startup_test
   kind: function.lua
   meta:
