@@ -31,12 +31,12 @@ function M.detail(err: unknown): string
 end
 
 function M.call(h: fixture.Handle, method: string, input: unknown): Map
-    local out, err = M.settled(h.call, method, input)
+    local out, err = M.settle(h, method, input)
     assert(not err and out, M.detail(err))
     return out :: Map
 end
 
-function M.await_projection(h: fixture.Handle, kind: string, projection_key: string, deadline: time.Time,
+function M.await_projection(h: fixture.Handle, kind: string, projection_key: string?, deadline: time.Time,
     token: string?): (Map?, error?)
     if not token then
         local observed, err = h.call("contract_request", {
@@ -303,9 +303,12 @@ function M.delete_with_attachment(board: fixture.Handle, attachment: string)
 end
 
 -- settled repeats a command while the projection has not covered the write, the
--- retryable projection_pending answer the Work README tells a client to retry,
--- until the command is answered or the budget in seconds passes.
-function M.settled(call: (string, unknown) -> (unknown, error?), op: string, request: unknown, budget: number?): (unknown, error?)
+-- retryable projection_pending answer the Work README tells a client to retry.
+-- Between repeats it waits on the projection itself through covered, which
+-- answers when the projection has caught up to the head sampled at the call or
+-- the deadline passes; the budget in seconds bounds the repeats.
+function M.settled(call: (string, unknown) -> (unknown, error?), covered: (time.Time) -> (unknown, error?),
+    op: string, request: unknown, budget: number?): (unknown, error?)
     local deadline = time.now():add((budget or 60) * time.SECOND)
     while true do
         local out, err = call(op, request)
@@ -313,8 +316,16 @@ function M.settled(call: (string, unknown) -> (unknown, error?), op: string, req
             or not time.now():before(deadline) then
             return out, err
         end
-        time.sleep("100ms")
+        local _, wait_err = covered(deadline)
+        if wait_err then return nil, wait_err end
     end
+end
+
+-- settle runs a handle's command through settled, waiting on the board model projection.
+function M.settle(h: fixture.Handle, op: string, request: unknown): (unknown, error?)
+    return M.settled(h.call, function(deadline: time.Time): (unknown, error?)
+        return M.await_projection(h, "kickside.work:board_model", nil, deadline)
+    end, op, request)
 end
 
 -- apply runs one command and returns its result.
@@ -326,7 +337,7 @@ function M.apply(h: fixture.Handle, ops: { Map }, extra: Map?): (Map?, error?)
 end
 
 local function apply_settled(h: fixture.Handle, ops: { Map }): (Map?, error?)
-    local out, err = M.settled(h.call, "apply", { ops = ops })
+    local out, err = M.settle(h, "apply", { ops = ops })
     return out :: Map?, err
 end
 
