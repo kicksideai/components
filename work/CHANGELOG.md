@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.73](https://github.com/kicksideai/components/compare/work-v0.1.72...work-v0.1.73) (2026-12-19)
+
+
+### Bug Fixes
+
+* **work,pim:** plugin reconcile bootloaders answer with the bootloader result ([#621](https://github.com/kicksideai/components/issues/621)) ([f622f28](https://github.com/kicksideai/components/commit/f622f283137c001c55505e95bf8c08cf9c82a8f6))
+
 ## [0.1.72](https://github.com/kicksideai/components/compare/work-v0.1.71...work-v0.1.72) (2026-12-18)
 
 

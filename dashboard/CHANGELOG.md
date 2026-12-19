@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.27](https://github.com/kicksideai/components/compare/dashboard-v0.1.26...dashboard-v0.1.27) (2026-12-19)
+
+
+### Bug Fixes
+
+* **dashboard:** a card shows the description its navigation provider carries when the overview has none ([#619](https://github.com/kicksideai/components/issues/619)) ([3ec494e](https://github.com/kicksideai/components/commit/3ec494ef41120252af01395a71ccbf83e7006a56))
+
 ## [0.1.26](https://github.com/kicksideai/components/compare/dashboard-v0.1.25...dashboard-v0.1.26) (2026-12-13)
 
 

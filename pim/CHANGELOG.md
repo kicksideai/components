@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.6](https://github.com/kicksideai/components/compare/pim-v0.2.5...pim-v0.2.6) (2026-12-19)
+
+
+### Bug Fixes
+
+* **work,pim:** plugin reconcile bootloaders answer with the bootloader result ([#621](https://github.com/kicksideai/components/issues/621)) ([f622f28](https://github.com/kicksideai/components/commit/f622f283137c001c55505e95bf8c08cf9c82a8f6))
+
 ## [0.2.5](https://github.com/kicksideai/components/compare/pim-v0.2.4...pim-v0.2.5) (2026-12-08)
 
 
