@@ -134,14 +134,31 @@ local function member_executor(actor: security.Actor): funcs.Executor
     return funcs.new():with_actor(actor):with_scope(scope:with(assert(security.policy("app:caller_only"))))
 end
 
+-- settled repeats a command while the projection has not covered the write, the
+-- retryable projection_behind answer SPEC.md tells a client to retry, until the
+-- command is answered or the budget in seconds passes.
+function M.settled(call: () -> (unknown, error?), budget: number?): (unknown, error?)
+    local deadline = time.now():add((budget or 60) * time.SECOND)
+    while true do
+        local out, err = call()
+        if not err or not err:retryable() or (err:details() or {}).code ~= "projection_behind"
+            or not time.now():before(deadline) then
+            return out, err
+        end
+        time.sleep("100ms")
+    end
+end
+
 function M.catalog(opts: { bare: boolean?, tools: boolean?, admin: boolean? }?): Handle
     M.bind_fixtures()
     local provision = opts and opts.admin and actors.admin or actors.member
     local actor = provision(uuid.v4(), opts and opts.tools)
     local executor = member_executor(actor)
     local bare = opts and opts.bare == true
-    local created, cerr = executor:call("app:pim_call", { op = "create",
-        request = { idempotency_key = "fixture", title = "Fixture catalog", declaration = (not bare) and M.DECLARATION or nil } })
+    local created, cerr = M.settled(function(): (unknown, error?)
+        return executor:call("app:pim_call", { op = "create",
+            request = { idempotency_key = "fixture", title = "Fixture catalog", declaration = (not bare) and M.DECLARATION or nil } })
+    end)
     assert(not cerr, tostring(cerr))
     local catalog_id: string = created.catalog_id
     local handle: Handle = {
