@@ -52,7 +52,7 @@ function save(){emit('save',{title:title.value,description:description.value,con
    <Builder v-model:title="title" v-model:description="description" :config="draft" :retention="snapshot.retention" :result="result"/>
   </div>
   <div v-else ref="body" class="page-body"><div :id="`panel-${tab}`" role="tabpanel" :aria-labelledby="`tab-${tab}`" class="panel">
-   <TestPanel v-if="tab==='Test'" :result="result" :retention="snapshot.retention" :running="running" :can-run="snapshot.field_count>0" @run="emit('run',$event)"/>
+   <TestPanel v-if="tab==='Test'" :result="result" :retention="snapshot.retention" :running="running" :can-run="snapshot.field_count>0" :can-edit="snapshot.can_edit" @run="emit('run',$event)" @configure="tab='Builder'"/>
    <EvalsPanel v-if="tab==='Evals'&&snapshot.can_edit" :cases="snapshot.cases" :added-case-id="addedCaseId" :fields="snapshot.config.fields" :evaluations="evaluations" :evaluation="evaluation" :revision="snapshot.expected_revision" :changed="changed" :saving="saving" :starting="starting" @add-case="emit('add-case',$event)" @delete-case="emit('delete-case',$event)" @evaluate="emit('evaluate')" @open="emit('open-evaluation',$event)"/>
    <RunsPanel v-if="tab==='Runs'" :runs="snapshot.runs" :retention="snapshot.retention"/>
   </div></div>
