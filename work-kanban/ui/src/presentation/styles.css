@@ -386,7 +386,7 @@ button.kanban-backlog-title:hover .kanban-backlog-summary { color: var(--p-prima
 }
 .kanban-status-value .kanban-column-signal { inline-size: 7px; block-size: 7px; }
 .kanban-person > span:last-child { overflow: hidden; text-overflow: ellipsis; }
-.kanban-empty-value { color: var(--kx-text-faint); }
+.kanban-empty-value { color: var(--p-text-muted-color); }
 .kanban-backlog-pager {
   display: flex;
   align-items: center;

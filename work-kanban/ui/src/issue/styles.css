@@ -128,7 +128,7 @@
 .kanban-issue-breadcrumb { display: flex; align-items: center; gap: var(--kanban-quarter); min-block-size: 24px; margin-block-end: var(--kanban-quarter); min-inline-size: 0; font-size: 13px; color: var(--p-text-muted-color); }
 /* The host theme pads small buttons from these tokens, so each padding override sets them too. */
 .kanban-issue-breadcrumb .p-button { padding-block: 0; --p-button-sm-padding-y: 0; }
-.kanban-issue-pending { color: var(--kx-text-faint); }
+.kanban-issue-pending { color: var(--p-text-muted-color); }
 .kanban-issue-breadcrumb svg { flex: none; align-self: center; color: var(--p-text-muted-color); }
 .kanban-issue-link { color: var(--p-text-muted-color); text-decoration: none; overflow-wrap: anywhere; }
 .kanban-issue-link:hover { color: var(--p-text-color); text-decoration: underline; text-underline-offset: .16em; }
@@ -282,7 +282,7 @@ button.kanban-rich-empty:hover { color: var(--p-text-color); }
   gap: var(--kanban-quarter);
   padding: var(--kanban-quarter);
 }
-.kanban-editor-hint { margin-inline-end: auto; padding-inline-start: var(--kanban-quarter); font-size: 11.5px; color: var(--kx-text-faint); }
+.kanban-editor-hint { margin-inline-end: auto; padding-inline-start: var(--kanban-quarter); font-size: 11.5px; color: var(--p-text-muted-color); }
 .kanban-mention-popover { inline-size: min(18rem, 80cqi); }
 
 .issue-activity { display: grid; gap: var(--kanban-half); }
@@ -307,6 +307,6 @@ button.kanban-rich-empty:hover { color: var(--p-text-color); }
 .issue-event-text { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 6px; min-inline-size: 0; }
 .issue-event-text strong { font-weight: 600; color: var(--p-text-color); }
 .issue-event-text .kx-tag-sm, .issue-event-text .issue-field-value { color: var(--p-text-color); }
-.issue-event-text time { color: var(--kx-text-faint); }
+.issue-event-text time { color: var(--p-text-muted-color); }
 .issue-comment { display: block; }
 .kanban-issue-description .kanban-rich-field { margin-block-start: var(--kanban-quarter); }
