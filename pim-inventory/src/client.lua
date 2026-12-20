@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- The inventory client carries the calling actor and scope into the contract.
 local contract = require("contract")
 local security = require("security")

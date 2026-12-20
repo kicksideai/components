@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- The component lifecycle runner commits one bounded cleanup page per call.
 local ctx = require("ctx")
 local security = require("security")

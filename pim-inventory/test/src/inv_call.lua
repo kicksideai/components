@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Runs one inventory operation under the caller's actor (harness only):
 -- methods of kickside.pim.inventory:inventory, the link target binding, and
 -- component deletion of the attachment.

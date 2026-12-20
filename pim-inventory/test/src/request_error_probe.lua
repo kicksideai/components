@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Request parsing for the kickside.pim.inventory:inventory methods: each
 -- method's input schema in the contract definition is the single statement of
 -- its request shape, checked before the method acts.

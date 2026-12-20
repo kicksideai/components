@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Commands, deadline jobs and retention share the same row-bounded expiry batch.
 local clock = require("clock")
 local jobs = require("jobs")

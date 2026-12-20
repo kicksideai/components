@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Resolves request product references through the catalog contract as the caller.
 local catalog_client = require("catalog_client")
 local consts = require("consts")

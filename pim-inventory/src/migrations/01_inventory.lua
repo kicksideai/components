@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Inventory tables: locations, stock sums, reservations, the movement ledger
 -- and retention progress. A movement carries the
 -- balances it left behind and its publication stamp; the inventory service

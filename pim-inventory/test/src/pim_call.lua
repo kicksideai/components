@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Runs one PIM operation under the caller's actor (harness only): catalog
 -- methods through the kickside.pim:catalog contract, plus the portable,
 -- pullable and writable bindings.

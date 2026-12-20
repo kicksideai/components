@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Reservations: a hold takes available units until it is committed, released or
 -- expires; keys replay; concurrent holds never oversell; the feed consumer
 -- releases the holds of deleted products.

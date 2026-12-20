@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Receive and adjust: idempotent per key, refused below the units held, every
 -- row equal to its ledger, filterable through the stock scope.
 local test = require("test")

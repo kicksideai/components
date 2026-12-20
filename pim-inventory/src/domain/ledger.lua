@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- The stock ledger. Every operation runs inside one transaction the caller
 -- opened, locks the product across locations, first expires the row's held
 -- reservations past their time, then decides, and writes the stock row, the

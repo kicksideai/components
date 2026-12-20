@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local projection_map = require("projection_map")
 local registry = require("registry")
 -- Inventory harness helpers: a catalog that adopts the plugin, inventory calls

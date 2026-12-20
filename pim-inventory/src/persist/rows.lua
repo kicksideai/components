@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- SQL row decoding returns native errors through the persistence result slot.
 local sql = require("sql")
 local types = require("types")

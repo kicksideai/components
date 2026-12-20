@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- History expires by the host's event window; the sweep keeps bounded catalog progress.
 local sql = require("sql")
 local time = require("time")

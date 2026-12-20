@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- The inventory methods (spec 19.2): catalog access as PIM checks it, the
 -- plugin's effective configuration read as the caller, request validation, one
 -- ledger transaction per command, then publication of every movement the

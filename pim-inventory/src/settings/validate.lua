@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local M = {}
 function M.hold_seconds(input: { value: unknown }): (boolean?, error?)
     local n = input.value

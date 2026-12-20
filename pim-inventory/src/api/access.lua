@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Shared parts of the inventory endpoints: the JSON response and the call
 -- through the kickside.pim.inventory:inventory contract under the request's
 -- actor. The contract owns access and validation.

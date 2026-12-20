@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Compile under the calling principal with the platform compiler.
 local compiler = require("compiler")
 local M = {}

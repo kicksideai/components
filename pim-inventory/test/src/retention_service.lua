@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Observes the real retention service without generating a wake.
 local process = require("process")
 local time = require("time")

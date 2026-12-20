@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local test = require("test")
 local inv = require("inv")
 local faults = require("faults")
@@ -106,8 +107,10 @@ local function define()
             remove()
             test.is_nil(ferr)
             test.eq(failed.success, true)
-            test.eq(failed.blocked[1].component_id, h.id)
-            test.eq(type(failed.blocked[1].error), "userdata", "retention preserves its native failure")
+            local own = nil
+            for _, entry in ipairs(failed.blocked) do if entry.component_id == h.id then own = entry end end
+            assert(own, "retention reports this catalog as blocked")
+            test.eq(type(own.error), "userdata", "retention preserves its native failure")
             test.eq(#pending(h), 1)
             local recovered, rerr = inv.retain(function() return #pending(h) == 0 end)
             test.is_nil(rerr, tostring(rerr))

@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Resolves the same persisted group composition used by authenticated HTTP calls.
 local contract = require("contract")
 local security = require("security")

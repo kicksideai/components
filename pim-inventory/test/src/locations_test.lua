@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Locations, the catalog attachment and the inventory.location link kind:
 -- products link to locations through PIM, which
 -- resolves and labels them through the plugin's binding.

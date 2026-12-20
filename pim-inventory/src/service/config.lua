@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- The host admits active plugins and supplies their validated configuration.
 local catalog_client = require("catalog_client")
 local consts = require("consts")

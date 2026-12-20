@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Harness realtime binding: records every notify so tests can assert what each
 -- user's clients would receive.
 local sql = require("sql")

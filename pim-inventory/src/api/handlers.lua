@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- The inventory endpoints: POST commands take the JSON body, GET reads take
 -- the query string.
 local access = require("access")

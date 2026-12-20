@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Creates catalogs under a persisted harness actor and runs PIM operations as it.
 local security = require("security")
 local funcs = require("funcs")

@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Contributed tools expose inventory capabilities without duplicate Blocks.
 local test = require("test")
 local registry = require("registry")

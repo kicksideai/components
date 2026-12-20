@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Plugin tools delegate activation and access to the inventory contract.
 local ctx = require("ctx")
 local client = require("client")

@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- The inventory.location link kind (spec 3.3): PIM asks the owner which ids
 -- exist and how to label them, as the caller.
 local security = require("security")

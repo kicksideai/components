@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local store = require("store")
 local fault = require("fault")
 local types = require("types")

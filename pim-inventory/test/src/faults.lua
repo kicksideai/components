@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Registry import overrides inject catalog-scoped append and stamp failures.
 local registry = require("registry")
 local M = {}

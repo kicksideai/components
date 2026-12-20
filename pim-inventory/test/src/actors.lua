@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Harness users with persisted rows so deferred projections resolve their principals.
 local sql = require("sql")
 local security = require("security")
