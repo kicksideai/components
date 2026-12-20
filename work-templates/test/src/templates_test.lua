@@ -745,10 +745,13 @@ return { run = test.run_cases(function()
             local id = assert(installed.id or installed.component_id) :: string
 
             local result, err = h.call("contract_request", {
-                contract = "kickside.work:board", method = "delete", value = { board_id = h.id },
+                contract = "kickside.component:component_service", method = "delete", value = { component_id = h.id },
             })
-            test.is_nil(result)
-            test.eq(assert(err):kind(), errors.CONFLICT)
+            test.is_nil(err)
+            test.is_false(result.success)
+            test.eq(result.kind, errors.CONFLICT)
+            test.eq(result.details.code, "component_delete_blocked_by_child")
+            test.eq(result.details.child.component_id, id)
             test.eq(automation(h, { op = "component", automation_id = id }).parent_id, h.id)
         end)
     end)
