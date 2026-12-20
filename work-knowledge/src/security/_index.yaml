@@ -1,0 +1,106 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: '1.0'
+namespace: kickside.work.knowledge.security
+entries:
+- name: user_security_scope
+  kind: ns.requirement
+  meta: { value_kind: security.scope }
+  default: kickside.security.groups:members
+  targets:
+  - { entry: 'kickside.work.knowledge.security:module_access', path: '.groups +=' }
+  - { entry: 'kickside.work.knowledge.security:module_runtime', path: '.groups +=' }
+  - { entry: 'kickside.work.knowledge.security:member_endpoints', path: '.groups +=' }
+  - { entry: 'kickside.work.knowledge.security:member_ui', path: '.groups +=' }
+- name: module_access
+  kind: security.policy
+  groups: []
+  meta:
+    title: Work Knowledge
+    surface: kickside.work.knowledge
+    intent: module_access
+    includes:
+    - kickside.work.knowledge.security:module_runtime
+    - kickside.work.knowledge.security:member_endpoints
+    - kickside.work.knowledge.security:member_ui
+  policy:
+    resources:
+    - kickside.work.knowledge:attachment_manifest
+    - kickside.work.knowledge:semantic
+    - kickside.work.knowledge:attachment
+    - kickside.work.knowledge:related_panel
+    actions: [registry.get, registry.find]
+    effect: allow
+- name: module_runtime
+  kind: security.policy
+  meta: { private: true }
+  groups: []
+  policy:
+    resources: [kickside.work.knowledge.api:related]
+    actions: [funcs.call]
+    effect: allow
+- name: member_endpoints
+  kind: security.policy
+  meta: { private: true }
+  groups: []
+  policy:
+    resources: [kickside.work.knowledge.api:related.endpoint]
+    actions: access
+    effect: allow
+- name: member_ui
+  kind: security.policy
+  meta: { private: true }
+  groups: []
+  policy:
+    resources: [kickside.work.knowledge:ui_static, kickside.work.knowledge:related_panel]
+    actions: [access]
+    effect: allow
+- name: work_plugin
+  kind: security.policy
+  meta: { private: true }
+  groups: [kickside.work.security:plugins]
+  policy:
+    resources: [kickside.work.knowledge:plugin, kickside.work.knowledge:semantic]
+    actions: [contract.open]
+    effect: allow
+- name: db_config_access
+  kind: security.policy
+  meta: { private: true, service_only: true }
+  groups: []
+  policy: { resources: [kickside.work.knowledge:db_config], actions: [registry.get], effect: allow }
+- name: db_access
+  kind: security.policy
+  meta: { private: true, service_only: true }
+  groups: []
+  policy: { resources: [], actions: [db.get], effect: allow }
+- name: related_call
+  kind: security.policy
+  meta: { private: true, service_only: true }
+  groups: []
+  policy: { resources: [kickside.work.knowledge.read:related], actions: [funcs.call], effect: allow }
+- name: indexer_calls
+  kind: security.policy
+  meta: { private: true, service_only: true }
+  groups: []
+  policy:
+    resources:
+    - kickside.work.knowledge.kb:ensure
+    - kickside.work.knowledge.kb:write
+    - kickside.work.knowledge.kb:query
+    - kickside.work.knowledge.kb:drop
+    actions: [funcs.call]
+    effect: allow
+- name: indexer_actor
+  kind: registry.entry
+  meta: { type: kickside.execution.maintenance_actor, actor_id: 'system:kickside.work.knowledge.indexer' }
+- name: indexer
+  kind: security.scope
+  meta: { service_only: true }
+- name: indexer_composition
+  kind: registry.entry
+  meta: { type: kickside.security.group_composition }
+  group_id: kickside.work.knowledge.security:indexer
+  policies:
+  - kickside.contract.security:module_access
+  - kickside.component.security:module_access
+  - kickside.core.security:module_access
+  - kickside.knowledge.security:module_access

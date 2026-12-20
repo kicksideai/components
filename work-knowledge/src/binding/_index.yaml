@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: '1.0'
+namespace: kickside.work.knowledge.binding
+entries:
+- name: plugin_describe
+  kind: function.lua
+  source: file://plugin.lua
+  method: describe
+  imports: &plugin_imports
+    attachment: kickside.work.knowledge.command:attachment
+    document: kickside.work.knowledge.domain:document
+- name: plugin_validate_config
+  kind: function.lua
+  source: file://plugin.lua
+  method: validate_config
+  imports: *plugin_imports
+- name: plugin_attached
+  kind: function.lua
+  meta: { private: true }
+  source: file://plugin.lua
+  method: attached
+  imports: *plugin_imports
+  security:
+    policies: &state_policies
+    - kickside.work.knowledge.security:db_config_access
+    - kickside.work.knowledge.security:db_access
+- name: plugin_detached
+  kind: function.lua
+  meta: { private: true }
+  source: file://plugin.lua
+  method: detached
+  imports: *plugin_imports
+  security:
+    policies: *state_policies
+- name: resolve_semantic
+  kind: function.lua
+  meta: { private: true }
+  source: file://resolver.lua
+  method: resolve_semantic
+  imports:
+    board_client: kickside.work:client
+    search: kickside.work.knowledge.read:search
+    work: kickside.work:types
+  security:
+    policies: &read_policies
+    - kickside.work.knowledge.security:db_config_access
+    - kickside.work.knowledge.security:db_access
+    - kickside.work.knowledge.security:indexer_calls
+- name: delete_attachment
+  kind: function.lua
+  meta: { private: true }
+  source: file://teardown.lua
+  method: delete
+  modules: [ctx]
+  imports:
+    attachment: kickside.work.knowledge.command:attachment
+  security:
+    policies: *read_policies

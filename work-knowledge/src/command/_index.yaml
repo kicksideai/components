@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: '1.0'
+namespace: kickside.work.knowledge.command
+entries:
+- name: feed
+  kind: function.lua
+  meta: { type: projection.worker }
+  source: file://feed.lua
+  method: run
+  modules: [uuid, funcs]
+  imports:
+    board_client: kickside.work:client
+    document: kickside.work.knowledge.domain:document
+    generations: kickside.work.knowledge.command:generations
+    types: kickside.work.knowledge:types
+    work: kickside.work:types
+  security:
+    policies: &state_access
+    - kickside.work.knowledge.security:db_config_access
+    - kickside.work.knowledge.security:db_access
+    - kickside.work.knowledge.security:indexer_calls
+- name: generations
+  kind: library.lua
+  source: file://generations.lua
+  modules: [funcs]
+  imports:
+    db: kickside.work.knowledge.persist:db
+    state_repo: kickside.work.knowledge.persist:state_repo
+    types: kickside.work.knowledge:types
+- name: attachment
+  kind: library.lua
+  source: file://attachment.lua
+  imports:
+    db: kickside.work.knowledge.persist:db
+    generations: kickside.work.knowledge.command:generations
+    state_repo: kickside.work.knowledge.persist:state_repo
+    types: kickside.work.knowledge:types

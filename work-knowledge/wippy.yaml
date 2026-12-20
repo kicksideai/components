@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+organization: kickside
+module: work-knowledge
+type: plugin
+description: Semantic search and related items for KickSide Work boards.
+license: LicenseRef-KickSide-Community-1.0
+repository: https://github.com/kicksideai/components
+homepage: https://wippy.ai
+keywords: [kickside, work, search, knowledge]
+embed: [kickside.work.knowledge:ui_fs]
+exclude_meta:
+  type: [test, test_helper, test_support]
+exclude:
+- wippy.lock
+- app:**
+- "app.**:**"
+- test/**
+- test:**
+- .wippy/**
+- .wippy:**
+- ui/build-inputs/**
+- ui/build-inputs:**
+- ui/.wippy/**
+- ui/.wippy:**
+- ui/node_modules/**
+- ui/node_modules:**
+- ui/coverage/**
+- ui/coverage:**
+- ui/dist/**
+- static/*.map
+- static/**/*.map
+- app.env:**
+- scripts/**
+- src/**/*.spec.ts
+- src/**/*.spec.tsx
+- ui/src/**/*.spec.ts
+- ui/src/**/*.spec.tsx
