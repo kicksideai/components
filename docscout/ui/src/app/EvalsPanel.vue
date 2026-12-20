@@ -126,7 +126,7 @@ const statusLabel:Record<string,string>={queued:'Queued',running:'Running',compl
     <h3 class="result-detail-title">{{r.upload_name}}</h3>
     <p v-if="r.error" class="muted" :data-error-kind="r.error.kind" :title="r.error.kind">{{r.error.message}}</p>
     <FieldGroups :node="groupTree(r.scores.map(s=>s.field))"><template #default="{index}"><dl v-for="s in [r.scores[index]]" :key="s.field" class="compare">
-      <dt class="mono" :title="s.field">{{s.field.split('.').at(-1)}}</dt>
+      <dt :title="s.field">{{s.field.split('.').at(-1)}}</dt>
       <dd><div class="cmp"><span class="cmp-label">Expected</span><NestedValue v-if="structured(s.expected)" :value="s.expected"/><span v-else class="cmp-text" :title="value(s.expected)">{{value(s.expected)}}</span></div><div class="cmp"><span class="cmp-label">Extracted</span><FieldFailure v-if="s.failed" :error="s.error"/><NestedValue v-else-if="structured(s.value)" :value="s.value"/><span v-else class="cmp-text" :title="value(s.value)">{{value(s.value)}}</span></div><span class="value-checks"><span class="cell" :class="grade(s)">{{s.failed?'Failed':pct(s.score)}}</span><span v-if="!s.failed" class="chip" :class="s.verified?'primary':'warn'"><Icon :icon="s.verified?'tabler:shield-check':'tabler:shield-question'"/>{{s.verified?'Verified':'Unverified'}}</span><span v-if="s.verification" class="chip" aria-label="Verification method">{{verificationLabel(s.verification)}}</span></span></dd>
     </dl></template></FieldGroups>
     <p class="muted case-meta">{{r.tokens.toLocaleString()}} tokens · {{secs(r.duration_ms)}}</p>

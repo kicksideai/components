@@ -103,3 +103,11 @@ describe('Dense field grid',()=>{
   expect(w.find('.confidence .bar').exists()).toBe(false)
  })
 })
+
+describe('Status chips in a narrow card',()=>{
+ it('names the completeness state in its hover text',()=>{
+  const w=mount(ResultFields,{props:{fields:[field]}})
+  expect(w.get('[aria-label="Completeness"]').attributes('title')).toBe('Completeness unknown')
+  expect(w.get('[aria-label="Completeness"] .chip-text').text()).toBe('Completeness unknown')
+ })
+})

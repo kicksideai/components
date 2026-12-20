@@ -19,6 +19,7 @@ const budgetExceeded=(field:Value)=>{
  const details=field.error?.details
  return !!details&&typeof details==='object'&&'code' in details&&details.code==='context_budget_exceeded'
 }
+const completeness=(field:Value)=>field.complete===true?'Complete':field.complete===false?'Incomplete':'Completeness unknown'
 const shown=(field:Value)=>field.failed?(budgetExceeded(field)?'Context budget exceeded':'Failed'):field.missing?missingLabel(field):preview(field.value)
 </script>
 <template>
@@ -28,9 +29,9 @@ const shown=(field:Value)=>field.failed?(budgetExceeded(field)?'Context budget e
        <span v-if="!field.failed&&!field.missing" class="confidence" :class="tone(field.confidence)" :title="`Confidence ${percent(field.confidence)}`">{{percent(field.confidence)}}</span>
        <span class="value-text" :class="{missing:field.missing}" :title="shown(field)">{{shown(field)}}</span>
        <span v-if="!field.failed" class="value-checks"><span class="chip" :class="field.verified?'primary':'warn'" :title="field.reason"><Icon :icon="field.verified?'tabler:shield-check':'tabler:shield-question'"/>{{field.verified?'Verified':'Check'}}</span>
-       <span v-if="field.verification" class="chip" aria-label="Verification method">{{verificationLabel(field.verification)}}</span>
+       <span v-if="field.verification" class="chip" aria-label="Verification method" :title="verificationLabel(field.verification)"><span class="chip-text">{{verificationLabel(field.verification)}}</span></span>
        <span v-if="field.codes?.includes('context_budget_partial')" class="chip warn" aria-label="Context">Partial context</span>
-       <span v-if="!field.missing" class="chip" aria-label="Completeness">{{field.complete===true?'Complete':field.complete===false?'Incomplete':'Completeness unknown'}}</span></span>
+       <span v-if="!field.missing" class="chip" aria-label="Completeness" :title="completeness(field)"><span class="chip-text">{{completeness(field)}}</span></span></span>
        <Icon :icon="open===field.path?'tabler:chevron-up':'tabler:chevron-down'" class="value-caret"/>
       </button>
       <NestedValue v-if="open===field.path&&!field.failed&&!field.missing&&complex(field.value)" class="structured-value" :value="field.value" :schema="field.value_schema"/>

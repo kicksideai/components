@@ -65,7 +65,7 @@ describe('Surface style contract',()=>{
   expect(declarations('.test-grid')['grid-template-columns']).toBe('minmax(0,1fr) 320px')
  })
  it('lays fields out in a grid that adds columns as the page widens',()=>{
-  const grid='repeat(auto-fill,minmax(min(100%,260px),1fr))'
+  const grid='repeat(auto-fill,minmax(min(100%,240px),1fr))'
   expect(declarations('.value-list .rows')).toMatchObject({display:'grid','grid-template-columns':grid})
   expect(declarations('.value-list .rows>li:has(.value-row.open)')['grid-column']).toBe('1/-1')
   expect(declarations('.case-values .rows')).toMatchObject({display:'grid','grid-template-columns':grid})
@@ -73,6 +73,7 @@ describe('Surface style contract',()=>{
   expect(declarations('.result-detail .rows')).toMatchObject({display:'grid','grid-template-columns':grid})
  })
  it('keeps every label and value on one line',()=>{
+  for(const selector of ['.value-name','.case-value>strong'])expect(declarations(selector)['font-family'],selector).toBe('var(--kx-font-body)')
   for(const selector of ['.value-name','.value-text','.case-value>strong','.case-value>.case-text','.compare dt','.cmp-text'])
    expect(declarations(selector),selector).toMatchObject({'white-space':'nowrap',overflow:'hidden','text-overflow':'ellipsis'})
  })
