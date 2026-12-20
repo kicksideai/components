@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.pim.ui.security
+
+# Module access. Administrators select the public module_access policy for a
+# group in System -> Security; the platform Members group composes it by
+# default. Policies list exact entry IDs. The pages call the catalog endpoints
+# of kickside/pim under the same user, whose own module access governs them.
+
+entries:
+  - name: module_access
+    kind: security.policy
+    meta:
+      title: KickSide PIM product pages
+      surface: kickside.pim.ui
+      intent: module_access
+      includes:
+        - kickside.pim.ui.security:member_endpoints
+    groups: []
+    policy:
+      resources:
+        - kickside.pim.ui:page
+        - kickside.pim.ui:nav
+      actions: [registry.get, registry.find]
+      effect: allow
+
+  - name: member_endpoints
+    kind: security.policy
+    meta:
+      private: true
+      comment: Members load the page and its bundle.
+    groups: []
+    policy:
+      resources:
+        - kickside.pim.ui:page
+        - kickside.pim.ui:ui_static
+      actions: access
+      effect: allow
+
+  - name: user_security_scope
+    kind: ns.requirement
+    meta:
+      value_kind: security.scope
+      comment: Group the pages' member policy binds to at install time.
+    default: kickside.security.groups:members
+    targets:
+      - entry: kickside.pim.ui.security:module_access
+        path: ".groups +="
+      - entry: kickside.pim.ui.security:member_endpoints
+        path: ".groups +="

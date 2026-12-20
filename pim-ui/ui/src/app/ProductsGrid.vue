@@ -1,0 +1,278 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
+<script setup lang="ts">
+import Drawer from 'primevue/drawer'
+import Dialog from 'primevue/dialog'
+
+import Tag from 'primevue/tag'
+import Checkbox from 'primevue/checkbox'
+import Button from 'primevue/button'
+import Select from 'primevue/select'
+import InputText from 'primevue/inputtext'
+import EmptyState from '@kickside/ui-kit/EmptyState.vue'
+import { latestRequest } from '@kickside/ui-kit/latestRequest'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { on } from '@wippy-fe/proxy'
+import { useHostVisibilityRefresh } from '@wippy-fe/webcomponent-vue'
+import ScopeFilterForm from './ScopeFilterForm.vue'
+import { Icon } from '@iconify/vue'
+import { pim } from '../api'
+import type { Cursor, ProductRow, QueryRequest, SchemaView, ScopeOption, Slots, TermRow } from '../types'
+import { display, humanize, readable } from '../forms'
+import { go, openSettings } from './route'
+import { ensureTag } from './mount'
+
+const props = defineProps<{ catalogId: string; schema: SchemaView; slots: Slots; title?: string }>()
+
+function plural(n: number, one: string, many = one + 's'): string { return n + ' ' + (n === 1 ? one : many) }
+const subtitle = computed(() => [plural(Object.keys(props.schema.attributes).length, 'field'), plural(Object.keys(props.schema.families).filter(f => f !== 'generic').length, 'family', 'families'), props.schema.rebuilding ? 'Search is catching up' : ''].filter(Boolean).join(' · '))
+const items = ref<ProductRow[]>([])
+const total = ref<number | undefined>()
+const loading = ref(true)
+const error = ref('')
+const text = ref('')
+const family = ref('')
+const status = ref('')
+const scopeFilters = ref(false)
+const creating = ref(false)
+const newSku = ref('')
+const newFamily = ref('')
+const busy = ref(false)
+const columns = ref<string[]>([])
+const after = ref<Cursor>()
+const nextCursor = ref<Cursor>()
+const revision = ref(0)
+const selected = ref<string[]>([])
+const actions = ref<string[]>([])
+const scopeOptions = ref<ScopeOption[]>([])
+const scopeValues = ref<Record<string, Record<string, unknown>>>({})
+const begin = latestRequest()
+const pageIds = computed(() => items.value.map(item => item.product_id))
+const selectionActions = computed(() => props.slots.actions.filter(action => action.target === 'selection'))
+const adoptedScopes = computed(() => scopeOptions.value.filter(scope => props.schema.declaration.scopes?.includes(scope.id)))
+
+function scopeSchema(scope: ScopeOption) {
+  return { type: 'object', properties: Object.fromEntries(Object.entries(scope.filters).flatMap(([name, filter]) => filter.ops.map(op => [name + '.' + op, {
+    title: humanize(name) + ' ' + op,
+    ...(op === 'in' ? { type: 'array', items: { type: filter.type === 'integer' ? 'integer' : 'string' } } : { type: filter.type === 'integer' ? 'integer' : 'string' }),
+  }]))) }
+}
+function scopeQueries() {
+  return adoptedScopes.value.flatMap(scope => {
+    const where: Record<string, Record<string, unknown>> = {}
+    for (const [key, value] of Object.entries(scopeValues.value[scope.id] ?? {})) {
+      if (value === undefined || value === '') continue
+      const [name, op] = key.split('.')
+      const filter = scope.filters[name]
+      if (!filter || !filter.ops.includes(op)) throw new Error('Unsupported scope filter: ' + key)
+      const values = op === 'in' ? value : [value]
+      if (!Array.isArray(values) || !values.length || values.some(v => filter.type === 'integer' ? !Number.isSafeInteger(v) : typeof v !== 'string')) throw new Error('Invalid scope filter: ' + key)
+      ;(where[name] ??= {})[op] = value
+    }
+    return Object.keys(where).length ? [{ id: scope.id, where }] : []
+  })
+}
+function setScope(id: string, value: Record<string, unknown>) {
+  scopeValues.value = { ...scopeValues.value, [id]: value }
+  resetPage()
+}
+function resetPage() { after.value = undefined; nextCursor.value = undefined; selected.value = []; void load() }
+function nextPage() { after.value = nextCursor.value; selected.value = []; void load() }
+function select(id: string, checked: boolean) { selected.value = checked ? [...selected.value, id] : selected.value.filter(value => value !== id) }
+
+
+const families = computed(() => Object.keys(props.schema.families).filter((f) => f !== 'generic').sort())
+const statusOptions = [{ value: '', label: 'Any status' }, { value: 'active', label: 'Active' }, { value: 'draft', label: 'Draft' }, { value: 'archived', label: 'Archived' }]
+
+// Column choice is a per-viewer convenience kept in the browser; the default
+// shows the first four indexed attributes.
+const storageKey = `pim.columns.${props.catalogId}`
+const attributeCodes = computed(() => Object.keys(props.schema.attributes).sort())
+const aspects = computed(() => {
+  const groups = new Map<string, string[]>()
+  for (const code of attributeCodes.value) {
+    const aspect = code.slice(0, code.indexOf('.'))
+    groups.set(aspect, [...(groups.get(aspect) ?? []), code])
+  }
+  return [...groups.entries()].map(([aspect, codes]) => ({ aspect, codes }))
+})
+function defaultColumns(): string[] {
+  return attributeCodes.value.filter((c) => props.schema.attributes[c].index !== 'none').slice(0, 4)
+}
+function storedColumns(): string[] | null {
+  try {
+    const raw = localStorage.getItem(storageKey)
+    const parsed = raw ? (JSON.parse(raw) as unknown) : null
+    return Array.isArray(parsed) ? parsed.filter((c): c is string => typeof c === 'string' && c in props.schema.attributes) : null
+  } catch { return null }
+}
+const columnsChosen = ref<string[]>(storedColumns() ?? defaultColumns())
+const choosing = ref(false)
+const terms = ref<Record<string, TermRow[]>>({})
+function toggleColumn(code: string, on: boolean) {
+  const next = columnsChosen.value.filter((c) => c !== code)
+  if (on) next.push(code)
+  columnsChosen.value = attributeCodes.value.filter((c) => next.includes(c)).slice(0, 12)
+  try { localStorage.setItem(storageKey, JSON.stringify(columnsChosen.value)) } catch { /* per-viewer convenience only */ }
+  resetPage()
+}
+const context = computed(() => Object.fromEntries(props.schema.dimensions.map((d) => [d.name, d.members[0]])))
+function cell(p: ProductRow, code: string): string {
+  return display(p.values?.[code], terms.value)
+}
+async function loadTerms() {
+  const wanted = new Set<string>()
+  for (const code of columnsChosen.value) { const v = props.schema.attributes[code]?.vocabulary; if (v) wanted.add(v) }
+  const entries = await Promise.all([...wanted].filter((v) => !terms.value[v]).map(async (v) => [v, (await pim.termsPage(props.catalogId, v)).terms] as const))
+  if (entries.length) terms.value = { ...terms.value, ...Object.fromEntries(entries) }
+}
+
+async function load() {
+  const current = begin()
+  loading.value = true
+  error.value = ''
+  try {
+    const request: QueryRequest = { limit: 100, count: true, columns: columnsChosen.value, context: context.value, ...(after.value == null ? {} : { after: after.value }) }
+    if (text.value.trim()) request.text = text.value.trim()
+    if (family.value) request.family = family.value
+    if (status.value) request.status = status.value
+    const scopes = scopeQueries()
+    if (scopes.length) request.scopes = scopes
+    const [out] = await Promise.all([pim.query(props.catalogId, request), loadTerms()])
+    if (!current()) return
+    items.value = out.items
+    nextCursor.value = out.after
+    revision.value++
+    total.value = out.total
+  } catch (e) {
+    if (current()) error.value = e instanceof Error ? e.message : 'Could not load products.'
+  } finally {
+    if (current()) loading.value = false
+  }
+}
+
+async function create() {
+  const sku = newSku.value.trim()
+  if (!sku) return
+  busy.value = true
+  error.value = ''
+  try {
+    const out = await pim.apply(props.catalogId, [{ product: { sku }, create: newFamily.value ? { family: newFamily.value } : {} }])
+    const first = out.outcomes[0]
+    if (!first || first.outcome !== 'created') throw new Error(first?.findings?.[0]?.message || `product ${first?.outcome ?? 'not created'}`)
+    creating.value = false
+    newSku.value = ''
+    go({ name: 'product', id: props.catalogId, product: first.product_id! })
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Could not create the product.'
+  } finally {
+    busy.value = false
+  }
+}
+
+async function mountColumns() {
+  const tags = await Promise.all(props.slots.columns.map(async (c) => ((await ensureTag(c.tag)) ? c.tag : null)))
+  columns.value = tags.filter((t): t is string => t !== null)
+  actions.value = (await Promise.all(selectionActions.value.map(async action => await ensureTag(action.tag) ? action.tag : null))).filter((tag): tag is string => tag !== null)
+}
+
+let timer: ReturnType<typeof setTimeout> | undefined
+watch(text, () => { begin(); clearTimeout(timer); timer = setTimeout(resetPage, 250) })
+watch([family, status], resetPage)
+watch(() => props.schema.schema_generation, resetPage)
+watch(() => props.schema.access.write, allowed => { if (!allowed) creating.value = false })
+onMounted(async () => {
+  try { scopeOptions.value = (await pim.schemaOptions(props.catalogId)).scopes } catch (e) { error.value = e instanceof Error ? e.message : 'Could not load scope filters.' }
+  void mountColumns()
+})
+const unsubscribe = on(`component.${props.catalogId}`, () => { pim.invalidateTerms(props.catalogId); terms.value = {}; void load() })
+useHostVisibilityRefresh(load)
+onUnmounted(() => { unsubscribe(); clearTimeout(timer); begin() })
+</script>
+
+<template>
+  <header class="kx-head">
+    <Button type="button" text severity="secondary" size="small" aria-label="Back to catalogs" @click="go({ name: 'catalogs' })"><Icon icon="tabler:arrow-left" aria-hidden="true" /></Button>
+    <div class="kx-head-icon"><Icon icon="tabler:packages" aria-hidden="true" /></div>
+    <div class="kx-head-text">
+      <h1 class="kx-title pim-one-line" :title="title">{{ title || 'Untitled catalog' }}</h1>
+      <p class="kx-head-sub" :title="subtitle">{{ subtitle }}</p>
+    </div>
+    <div class="kx-head-actions">
+      <InputText v-model="text" type="search" placeholder="Search" aria-label="Search products" class="search" />
+      <slot />
+      <Button v-if="schema.access.write" type="button" @click="creating = true"><Icon icon="tabler:plus" aria-hidden="true" /> New product</Button>
+    </div>
+  </header>
+  <div class="pim-toolbar" aria-label="Product filters">
+    <Select v-model="family" aria-label="Family" placeholder="Any family" :options="[{ value: '', label: 'Any family' }, ...families.map(f => ({ value: f, label: humanize(f) }))]" option-label="label" option-value="value" appendTo="self" />
+    <Select v-model="status" aria-label="Status" placeholder="Any status" :options="statusOptions" option-label="label" option-value="value" appendTo="self" />
+    <Button severity="secondary" outlined :aria-expanded="choosing" @click="choosing = !choosing"><Icon icon="tabler:columns-3" aria-hidden="true" /> Columns</Button>
+    <Button v-if="adoptedScopes.length" type="button" :aria-expanded="scopeFilters" aria-controls="scope-filters" @click="scopeFilters = !scopeFilters" severity="secondary" outlined><Icon icon="tabler:filter" aria-hidden="true" /> Filters</Button>
+    <span class="pim-toolbar-end">
+      <template v-if="schema.access.admin">
+        <Button severity="secondary" text @click="openSettings(catalogId)"><Icon icon="tabler:settings" aria-hidden="true" /> Settings</Button>
+        <Button severity="secondary" text @click="openSettings(catalogId, 'form-layout')"><Icon icon="tabler:layout" aria-hidden="true" /> Form layout</Button>
+      </template>
+    </span>
+  </div>
+  <Drawer v-model:visible="choosing" header="Columns" position="right">
+    <section v-for="g in aspects" :key="g.aspect" class="pim-column-group">
+      <h3>{{ humanize(g.aspect) }}</h3>
+      <label v-for="code in g.codes" :key="code" class="pim-column-option"><Checkbox binary :model-value="columnsChosen.includes(code)" @update:model-value="toggleColumn(code, $event)" /> {{ humanize(code) }}</label>
+    </section>
+  </Drawer>
+  <div v-show="scopeFilters" id="scope-filters" class="pim-scope-filters-row">
+    <section v-for="scope in adoptedScopes" :key="scope.id" class="pim-table pim-scope-filters">
+      <h2 class="small muted">{{ readable(scope.title, 'Scope') }} filters</h2>
+      <ScopeFilterForm :schema="scopeSchema(scope)" :model-value="scopeValues[scope.id] ?? {}" @update:model-value="setScope(scope.id, $event)" />
+    </section>
+  </div>
+  <div v-if="selected.length" class="pim-selection">
+    <span>{{ selected.length }} selected</span>
+    <component :is="action.tag" v-for="action in selectionActions.filter(a => actions.includes(a.tag))" :key="action.tag" :catalog-id="catalogId" :product-ids="JSON.stringify(selected.filter(id => pageIds.includes(id)))" target="selection" @done="load" />
+  </div>
+  <div v-if="error && !creating" class="kx-err" role="alert">{{ error }}</div>
+  <div v-if="loading" class="kx-loading" role="status">Loading…</div>
+  <div v-else-if="items.length === 0" class="pim-table">
+    <EmptyState icon="tabler:package-off" title="No products match" :hint="schema.access.write ? 'Change the filters or create a product.' : 'Change the filters to see more products.'" />
+  </div>
+  <div v-else class="pim-table">
+    <table class="pim-grid">
+      <thead><tr><th v-if="selectionActions.length" class="pim-select-col"><span class="pim-visually-hidden">Select</span></th><th>SKU</th><th v-for="code in columnsChosen" :key="code">{{ humanize(code) }}</th><th>Family</th><th>Status</th><th class="num">Version</th><th v-for="c in slots.columns" :key="c.tag">{{ c.title }}</th></tr></thead>
+      <tbody>
+        <tr v-for="p in items" :key="p.product_id">
+          <td v-if="selectionActions.length" class="pim-select-col"><Checkbox :aria-label="'Select ' + p.sku" :model-value="selected.includes(p.product_id)" @update:model-value="select(p.product_id, $event)" binary /></td>
+          <td><Button link size="small" class="pim-sku mono" :label="p.sku" :title="p.sku" @click="go({ name: 'product', id: catalogId, product: p.product_id })" /></td>
+          <td v-for="code in columnsChosen" :key="code" :class="{ muted: !cell(p, code) }" :title="cell(p, code)">{{ cell(p, code) || '—' }}</td>
+          <td :title="humanize(p.family)">{{ humanize(p.family) }}</td>
+          <td><Tag class="kx-tag-sm" :severity="p.status === 'active' ? 'success' : p.status === 'draft' ? 'warn' : 'secondary'">{{ p.status }}</Tag></td>
+          <td class="num muted">v{{ p.version }}</td>
+          <td v-for="c in slots.columns" :key="c.tag">
+            <component :is="c.tag" v-if="columns.includes(c.tag)" :catalog-id="catalogId" :product-ids="JSON.stringify(pageIds)" :product-id="p.product_id" :revision="revision" />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="pim-table-foot">
+      <span>{{ total === undefined ? items.length + ' on this page' : plural(total, 'product') + ' · ' + items.length + ' on this page' }}</span>
+      <span class="row">
+        <Button type="button" :disabled="loading || after === undefined" @click="resetPage" severity="secondary" text size="small"><Icon icon="tabler:chevrons-left" aria-hidden="true" /> First page</Button>
+        <Button type="button" :disabled="loading || nextCursor == null" @click="nextPage" severity="secondary" text size="small">Next page <Icon icon="tabler:chevron-right" aria-hidden="true" /></Button>
+      </span>
+    </div>
+  </div>
+
+  <Dialog :visible="creating" modal :draggable="false" :closable="!busy" :close-on-escape="!busy" header="New product" class="pim-dialog" append-to="self" @update:visible="creating = $event">
+    <form class="pim-stack" @submit.prevent="create">
+      <label class="pim-stack tight"><span class="small muted">SKU</span><InputText v-model="newSku" autofocus placeholder="SKU-001" /></label>
+      <label class="pim-stack tight"><span class="small muted">Family</span>
+        <Select v-model="newFamily" placeholder="Generic" :options="[{ value: '', label: 'Generic' }, ...families.map(f => ({ value: f, label: humanize(f) }))]" option-label="label" option-value="value" appendTo="self" />
+      </label>
+      <div v-if="error" class="kx-err inline" role="alert">{{ error }}</div>
+      <div class="pim-dialog-actions">
+        <Button type="button" :disabled="busy" @click="creating = false" severity="secondary" outlined>Cancel</Button>
+        <Button type="submit" :disabled="busy || !newSku.trim()">Create</Button>
+      </div>
+    </form>
+  </Dialog>
+</template>

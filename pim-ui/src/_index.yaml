@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.pim.ui
+
+# kickside/pim-ui: the product pages of KickSide PIM as one host-mounted web
+# component. It reads and writes only through the kickside.pim catalog
+# endpoints and mounts the placements active PIM plugins declare.
+
+entries:
+  - name: definition
+    kind: ns.definition
+    meta:
+      title: KickSide PIM product pages
+      description: Catalogs, product grids and the product editor for KickSide PIM, extended by the placements of active catalog plugins.
+
+  - name: dep.kickside.pim
+    version: ">=0.2.2"
+    kind: ns.dependency
+    meta: { description: The catalog service these pages read and write. }
+    component: kickside/pim
+
+  - name: dep.kickside.widgets
+    version: ">=0.1.74"
+    kind: ns.dependency
+    meta: { description: Shared schema forms and component pickers loaded by tag. }
+    component: kickside/widgets
+
+  - name: ui_server
+    kind: ns.requirement
+    meta:
+      value_kind: http.service
+      comment: HTTP server the PIM pages bundle is served from.
+    targets:
+      - entry: kickside.pim.ui:ui_static
+        path: .meta.server
+
+  - name: ui_fs
+    kind: fs.directory
+    meta:
+      comment: Built PIM pages bundle (from ui/).
+    directory: ./static
+    auto_init: true
+
+  - name: ui_static
+    kind: http.static
+    meta:
+      comment: Serves the PIM pages bundle at /kickside-pim.
+    path: /kickside-pim
+    fs: kickside.pim.ui:ui_fs
+    options:
+      mime_types:
+        .js: application/javascript
+        .css: text/css
+
+  - name: page
+    kind: registry.entry
+    meta:
+      type: view.component
+      title: Products
+      announced: true
+      auto_register: true
+      tag_name: kickside-pim
+      base_path: kickside-pim
+      entry_point: index.js
+      icon: tabler:packages
+      description: Catalogs and their products - grid and editor - read and written through the PIM catalog endpoints under the signed-in user. The shell passes the address after /pim as route and follows navigate.
+    props:
+      type: object
+      properties:
+        route: { type: string, default: "", description: "Address inside the pages: empty for the catalogs, a catalog id, or <catalog>/p/<product> for a product." }
+    events:
+      navigate:
+        type: object
+        properties:
+          route: { type: string }
+        required: [route]
+
+  - name: nav
+    kind: registry.entry
+    meta:
+      type: ui.nav_item
+      section: ""
+      path: /pim
+      route_name: pim
+      title: Products
+      comment: Product catalogs.
+      icon: tabler:packages
+      order: 32
+      render: component
+      component_tag: kickside-pim

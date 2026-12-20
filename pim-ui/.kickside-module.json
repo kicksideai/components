@@ -1,0 +1,13 @@
+{
+  "templateVersion": 1,
+  "initialized": true,
+  "identity": {
+    "organization": "kickside",
+    "module": "pim-ui",
+    "namespace": "kickside.pim.ui",
+    "title": "PIM product pages",
+    "githubOwner": "kicksideai",
+    "tag": "kickside-pim",
+    "route": "pim"
+  }
+}

@@ -1,0 +1,85 @@
+// SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { host } from '@wippy-fe/proxy'
+import Catalogs from './Catalogs.vue'
+import CatalogShell from './CatalogShell.vue'
+import ProductEditor from './ProductEditor.vue'
+import { pim } from '../api'
+import { createProduct, createSchema } from '../test/fixtures'
+
+vi.mock('../api', () => ({ pim: Object.fromEntries(['schema', 'product', 'history', 'listCatalogs', 'catalogSummary', 'invalidateTerms', 'termsPage', 'apply', 'query', 'schemaOptions', 'principalLabels'].map(name => [name, vi.fn()])) }))
+const wrappers: VueWrapper[] = []
+afterEach(() => { wrappers.splice(0).forEach(wrapper => wrapper.unmount()) })
+beforeEach(() => {
+  vi.mocked(pim.schema).mockResolvedValue(createSchema())
+  vi.mocked(pim.product).mockResolvedValue(createProduct())
+  vi.mocked(pim.catalogSummary).mockResolvedValue({ catalog_id: 'cat', title: 'Apparel', access: { read: true, write: true, admin: true } })
+  vi.mocked(pim.listCatalogs).mockResolvedValue({ catalogs: [{ catalog_id: 'cat', title: 'Apparel', access: { read: true, write: true, admin: true } }] })
+  vi.mocked(pim.history).mockResolvedValue({ entries: [], as_of: 1 })
+  vi.mocked(pim.principalLabels).mockResolvedValue({})
+  vi.mocked(pim.query).mockResolvedValue({ items: [], total: 0, as_of: 1, rebuilding: false })
+  vi.mocked(pim.schemaOptions).mockResolvedValue({ scopes: [] })
+})
+
+for (const [name, component, props, title, subtitle] of [
+  ['catalogs', Catalogs, {}, 'Products', "Browse each catalog's products and edit their values."],
+  ['catalog grid', CatalogShell, { catalogId: 'cat' }, 'Apparel', '1 field · 0 families'],
+  ['product editor', ProductEditor, { catalogId: 'cat', productId: 'p1' }, 'Original', 'Apparel · Version 1'],
+] as const) {
+  it(`${name} renders one shared surface header`, async () => {
+    const wrapper = mount(component, { props }); wrappers.push(wrapper)
+    await flushPromises()
+    expect(wrapper.findAll('.kx-head')).toHaveLength(1)
+    expect(wrapper.find('.kx-head-icon').exists()).toBe(true)
+    expect(wrapper.get('.kx-title').text()).toBe(title)
+    expect(wrapper.get('.kx-head-sub').text()).toBe(subtitle)
+  })
+}
+
+it('opens catalog administration on the System page for catalog administrators', async () => {
+  const wrapper = mount(CatalogShell, { props: { catalogId: 'cat' } }); wrappers.push(wrapper)
+  await flushPromises()
+  await wrapper.findAll('.pim-toolbar button').find(button => button.text() === 'Form layout')!.trigger('click')
+  expect(host.navigate).toHaveBeenLastCalledWith('/system/pim/cat/form-layout')
+  await wrapper.findAll('.pim-toolbar button').find(button => button.text() === 'Settings')!.trigger('click')
+  expect(host.navigate).toHaveBeenLastCalledWith('/system/pim/cat/overview')
+})
+
+it('offers no administration or product creation to readers', async () => {
+  vi.mocked(pim.schema).mockResolvedValue({ ...createSchema(), access: { read: true, write: false, admin: false } })
+  const wrapper = mount(CatalogShell, { props: { catalogId: 'cat' } }); wrappers.push(wrapper)
+  await flushPromises()
+  expect(wrapper.findAll('button').some(button => ['Settings', 'Form layout', 'New product'].some(label => button.text().includes(label)))).toBe(false)
+})
+
+it('places search and the primary action in the catalog header and collapses scope filters', async () => {
+  vi.mocked(pim.schema).mockResolvedValue({ ...createSchema(), declaration: { scopes: ['stock'] } })
+  vi.mocked(pim.schemaOptions).mockResolvedValue({ scopes: [{ id: 'stock', title: 'Stock', access: 'read', filters: {} }] })
+  const wrapper = mount(CatalogShell, { props: { catalogId: 'cat' } }); wrappers.push(wrapper)
+  await flushPromises()
+  expect(wrapper.findAll('.kx-head-actions input[type=search]')).toHaveLength(1)
+  expect(wrapper.get('.kx-head-actions > button:last-child').text()).toContain('New product')
+  expect(wrapper.get('#scope-filters').attributes('style')).toContain('display: none')
+  await wrapper.get('.pim-toolbar button[aria-controls=scope-filters]').trigger('click')
+  expect(wrapper.get('#scope-filters').attributes('style') || '').not.toContain('display: none')
+})
+
+it('creates a product from the dialog and opens it', async () => {
+  vi.mocked(pim.apply).mockResolvedValue({ applied: true, outcomes: [{ outcome: 'created', product_id: 'p9' }] })
+  const wrapper = mount(CatalogShell, { props: { catalogId: 'cat' } }); wrappers.push(wrapper)
+  await flushPromises()
+  await wrapper.findAll('.kx-head-actions button').find(button => button.text().includes('New product'))!.trigger('click'); await flushPromises()
+  await wrapper.get('.pim-dialog input').setValue('SKU-9')
+  await wrapper.get('.pim-dialog form').trigger('submit'); await flushPromises()
+  expect(vi.mocked(pim.apply).mock.lastCall).toEqual(['cat', [{ product: { sku: 'SKU-9' }, create: {} }]])
+})
+
+it('keeps product draft actions in the header', async () => {
+  const wrapper = mount(ProductEditor, { props: { catalogId: 'cat', productId: 'p1' } }); wrappers.push(wrapper)
+  await flushPromises()
+  await wrapper.get('input[type=text]').setValue('Changed')
+  await wrapper.findAll('.kx-head-actions button').find(button => button.text().includes('Discard'))!.trigger('click'); await flushPromises()
+  expect((wrapper.get('input[type=text]').element as HTMLInputElement).value).toBe('Original')
+  expect(wrapper.findAll('.kx-head-actions button').find(button => button.text() === 'Save')!.attributes('disabled')).toBeDefined()
+})

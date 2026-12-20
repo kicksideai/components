@@ -1,0 +1,234 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
+<script setup lang="ts">
+import AutoComplete from 'primevue/autocomplete'
+import Tag from 'primevue/tag'
+import Textarea from 'primevue/textarea'
+import Select from 'primevue/select'
+import InputText from 'primevue/inputtext'
+import ToggleSwitch from 'primevue/toggleswitch'
+import Button from 'primevue/button'
+import { computed, onMounted, ref, watch } from 'vue'
+import { Icon } from '@iconify/vue'
+import TermPicker from './TermPicker.vue'
+import { ensureTag } from './mount'
+import { parseRecord } from '../state'
+import { pim } from '../api'
+import type { AttributeView, ProductRow } from '../types'
+import { decimalText, isDate, members, target, termCode, unitsOf, type Dec, type Quantity, type Ref } from '../forms'
+
+// One control per attribute form. modelValue is the canonical value the
+// product holds (or the edited one); the control emits the value apply takes.
+const props = defineProps<{
+  catalogId: string
+  revision?: number
+  attribute: AttributeView
+  modelValue: unknown
+  editorTag?: string
+  linkTag?: string
+  detailTag?: string
+  context?: Record<string, string>
+  inputId?: string
+  disabled?: boolean
+}>()
+const emit = defineEmits<{ 'update:modelValue': [value: unknown]; validity: [valid: boolean] }>()
+
+const componentPickerReady = ref(false)
+onMounted(async () => { if (target(props.attribute) === 'component') componentPickerReady.value = await ensureTag('wc-component-picker') })
+function pickComponent(event: Event) {
+  const detail = (event as CustomEvent<{ thread_id?: string }>).detail
+  const id = detail?.thread_id
+  if (!id) { set(multi.value ? productRefs.value : undefined); return }
+  const value: Ref = { ref: ['component', id] }
+  set(multi.value ? [...productRefs.value.filter(ref => ref.ref[1] !== id), value] : value)
+}
+
+const a = computed(() => props.attribute)
+const kind = computed(() => target(a.value))
+const selectedCodes = computed(() => members(a.value, props.modelValue).map(value => typeof value === 'string' ? value : termCode(value as Ref)))
+const multi = computed(() => a.value.cardinality !== 'one')
+const id = computed(() => props.inputId ?? 'f-' + a.value.id)
+const repeated = computed<unknown[]>(() => Array.isArray(props.modelValue) ? props.modelValue : [])
+const rowIds = ref<number[]>([])
+let nextRowId = 0
+let pendingRows: number[] | null = null
+watch(() => props.modelValue, () => {
+  rowIds.value = pendingRows?.length === repeated.value.length ? pendingRows : repeated.value.map((_, index) => rowIds.value[index] ?? nextRowId++)
+  pendingRows = null
+}, { immediate: true })
+function repeatAt(index: number, value: unknown) {
+  const next = [...repeated.value]; next[index] = value; set(next)
+}
+function addValue() {
+  const value = a.value.form === 'record' ? {} : a.value.form === 'bool' ? false : a.value.form === 'int' || a.value.form === 'dec' ? 0 : ''
+  pendingRows = [...rowIds.value, nextRowId++]
+  set([...repeated.value, value])
+}
+const invalidRows = new Set<number>()
+function rowValidity(index: number, valid: boolean) {
+  if (valid) invalidRows.delete(index); else invalidRows.add(index)
+  emit('validity', invalidRows.size === 0)
+}
+function removeValue(index: number) {
+  invalidRows.delete(rowIds.value[index])
+  emit('validity', invalidRows.size === 0)
+  pendingRows = rowIds.value.filter((_, i) => i !== index)
+  set(repeated.value.filter((_, i) => i !== index))
+}
+const recordText = ref('')
+const recordError = ref('')
+let acceptedRecord = ''
+watch(() => props.modelValue, value => {
+  const canonical = JSON.stringify(value ?? {}, null, 1)
+  if (canonical === acceptedRecord) return
+  acceptedRecord = canonical
+  recordText.value = canonical
+  recordError.value = ''
+  if (a.value.form === 'record' && !multi.value) emit('validity', true)
+}, { immediate: true })
+function setRecord(text: string) {
+  recordText.value = text
+  try {
+    const value = parseRecord(text)
+    acceptedRecord = JSON.stringify(value, null, 1)
+    recordError.value = ''; emit('validity', true); set(value)
+  } catch (e) {
+    recordError.value = e instanceof Error ? e.message : 'Enter a JSON object.'
+    emit('validity', false)
+  }
+}
+
+function set(value: unknown) {
+  emit('update:modelValue', value)
+}
+
+// text, identifier, rich text
+const text = computed(() => (typeof props.modelValue === 'string' ? props.modelValue : props.modelValue == null ? '' : String(props.modelValue)))
+
+// numbers keep the decimal text so a person sees what they typed
+const numberText = computed(() => {
+  const v = props.modelValue
+  if (v == null) return ''
+  if (typeof v === 'string' || typeof v === 'number') return String(v)
+  return decimalText(v as Dec)
+})
+
+// quantity: amount and unit edited separately, sent as "amount unit"
+const units = computed(() => unitsOf(a.value))
+const qty = computed(() => {
+  const v = props.modelValue
+  if (v && typeof v === 'object' && 'v' in (v as Quantity)) { const q = v as Quantity; return { amount: decimalText(q.v), unit: q.u } }
+  if (typeof v === 'string') { const [amount, unit] = v.split(/\s+/); return { amount: amount ?? '', unit: unit ?? units.value[0] ?? '' } }
+  return { amount: '', unit: units.value[0] ?? '' }
+})
+function setQty(amount: string, unit: string) {
+  set(amount.trim() === '' ? undefined : `${amount.trim()} ${unit}`)
+}
+
+// products: a small combobox over query by text
+const search = ref('')
+const hits = ref<ProductRow[]>([])
+
+const lookupError = ref('')
+const productRefs = computed(() => members(a.value, props.modelValue).filter((m): m is Ref => !!m && typeof m === 'object' && 'ref' in (m as Ref)))
+const skus = ref<Record<string, string>>({})
+async function lookup() {
+  const q = typeof search.value === 'string' ? search.value.trim() : ''
+  if (!q) { hits.value = []; return }
+  try {
+    hits.value = (await pim.query(props.catalogId, { text: q, limit: 8 })).items
+  } catch (e) { lookupError.value = e instanceof Error ? e.message : 'Could not search products.' }
+}
+function pickProduct(p: ProductRow) {
+  skus.value[p.product_id] = p.sku
+  const ref: Ref = { ref: ['product', p.product_id] }
+  set(multi.value ? [...productRefs.value.filter((r) => r.ref[1] !== p.product_id), ref] : ref)
+  search.value = ''
+  hits.value = []
+}
+function dropProduct(id: string) {
+  const rest = productRefs.value.filter((r) => r.ref[1] !== id)
+  set(multi.value ? rest : undefined)
+}
+async function resolveSkus() {
+  for (const r of productRefs.value) {
+    if (skus.value[r.ref[1]]) continue
+    try { skus.value[r.ref[1]] = (await pim.product(props.catalogId, { id: r.ref[1] })).product.sku } catch { skus.value[r.ref[1]] = r.ref[1] }
+  }
+}
+onMounted(resolveSkus)
+watch(productRefs, resolveSkus)
+
+// link ids typed by hand when no picker is mounted
+function setRefText(text: string) {
+  const ids = text.split(',').map((t) => t.trim()).filter(Boolean)
+  if (!ids.length) return set(undefined)
+  const refs: Ref[] = ids.map((i) => ({ ref: [kind.value, i] }))
+  set(multi.value ? refs : refs[0])
+}
+
+// dates
+const dateValue = computed(() => (typeof props.modelValue === 'string' ? props.modelValue.slice(0, isDate(a.value) ? 10 : 16) : ''))
+function setDate(v: string) {
+  if (!v) return set(undefined)
+  set(isDate(a.value) ? v : v + ':00Z')
+}
+
+// link kinds and plugin editors receive and return JSON through attributes and a change event
+const json = computed(() => JSON.stringify(props.modelValue ?? null))
+const configJson = computed(() => JSON.stringify(props.attribute.config ?? {}))
+function onChange(e: Event) {
+  const detail = (e as CustomEvent).detail
+  set(detail && typeof detail === 'object' && 'value' in detail ? (detail as { value: unknown }).value : detail)
+}
+</script>
+
+<template>
+  <div v-if="multi && attribute.form !== 'ref' && !editorTag" class="pim-stack">
+    <div v-for="(value, index) in repeated" :key="rowIds[index]" class="row">
+      <FieldControl :catalog-id="catalogId" :attribute="{ ...attribute, cardinality: 'one' }" :input-id="id + '-' + index" :revision="revision" :model-value="value" :disabled="disabled" :context="context" @update:model-value="repeatAt(index, $event)" @validity="rowValidity(rowIds[index], $event)" />
+      <Button type="button" :disabled="disabled" :aria-label="'Remove value ' + (index + 1)" @click="removeValue(index)" severity="secondary" outlined><Icon icon="tabler:x" aria-hidden="true" /> Remove</Button>
+    </div>
+    <Button type="button" :disabled="disabled" @click="addValue" severity="secondary" outlined><Icon icon="tabler:plus" aria-hidden="true" /> Add value</Button>
+  </div>
+  <component :is="editorTag" v-else-if="editorTag" :catalog-id="catalogId" :value="json" :config="configJson" :context="JSON.stringify(context ?? {})" :cardinality="attribute.cardinality" :readonly="disabled || undefined" @change="onChange" />
+
+  <label v-else-if="attribute.form === 'bool'" class="row">
+    <ToggleSwitch :input-id="id" :model-value="modelValue === true" :disabled="disabled" @update:model-value="set($event)" />
+    <span>{{ modelValue === true ? 'Yes' : modelValue === false ? 'No' : 'Not set' }}</span>
+  </label>
+
+  <InputText v-else-if="attribute.form === 'int' || attribute.form === 'dec'" :id="id" type="text" inputmode="decimal" :value="numberText" :disabled="disabled" @input="set(($event.target as HTMLInputElement).value === '' ? undefined : ($event.target as HTMLInputElement).value)" />
+
+  <div v-else-if="attribute.form === 'quantity'" class="pim-quantity">
+    <InputText :id="id" type="text" inputmode="decimal" :value="qty.amount" :disabled="disabled" @input="setQty(($event.target as HTMLInputElement).value, qty.unit)" />
+    <Select :model-value="qty.unit" :disabled="disabled" @update:model-value="setQty(qty.amount, $event)" class="unit" :options="[...(units).map((u) => ({ value: u, label: String(u) }))]" option-label="label" option-value="value" appendTo="self" />
+  </div>
+
+  <InputText v-else-if="attribute.form === 'time'" :id="id" :type="isDate(attribute) ? 'date' : 'datetime-local'" :value="dateValue" :disabled="disabled" @input="setDate(($event.target as HTMLInputElement).value)" />
+
+  <TermPicker v-else-if="attribute.form === 'ref' && kind === 'term'" :catalog-id="catalogId" :attribute="attribute" :model-value="modelValue" :disabled="disabled" :revision="revision" @update:model-value="set" />
+
+  <div v-else-if="attribute.form === 'ref' && kind === 'product'" class="pim-picker">
+    <div v-if="lookupError" class="kx-err" role="alert">{{ lookupError }}</div>
+    <div v-if="productRefs.length" class="pim-chips">
+      <Tag v-for="r in productRefs" :key="r.ref[1]" class="kx-tag-sm mono" severity="secondary">{{ skus[r.ref[1]] ?? '…' }}<Button v-if="!disabled" type="button" :aria-label="'Remove ' + (skus[r.ref[1]] ?? r.ref[1])" @click="dropProduct(r.ref[1])" size="small" text severity="secondary"><Icon icon="tabler:x" /></Button></Tag>
+    </div>
+    <AutoComplete v-if="!disabled && (multi || !productRefs.length)" :input-id="id" v-model="search" :suggestions="hits" option-label="sku" appendTo="self" placeholder="Search products by SKU or text" :delay="200" @complete="lookup" @item-select="pickProduct($event.value)" />
+  </div>
+
+  <div v-else-if="attribute.form === 'ref' && kind === 'component' && !linkTag" class="pim-stack" :inert="disabled || undefined">
+    <div v-if="multi" class="pim-chips"><Tag v-for="ref in productRefs" :key="ref.ref[1]" class="kx-tag-sm" severity="secondary">Linked component<Button v-if="!disabled" type="button" aria-label="Remove component" @click="dropProduct(ref.ref[1])" text severity="secondary" size="small"><Icon icon="tabler:x" aria-hidden="true" /></Button></Tag></div>
+    <wc-component-picker v-if="componentPickerReady" :value="JSON.stringify({ thread_id: multi ? '' : productRefs[0]?.ref[1] ?? '' })" @change="pickComponent" />
+    <span v-else class="muted small">Component picker is loading.</span>
+  </div>
+  <component :is="linkTag" v-else-if="attribute.form === 'ref' && linkTag" :catalog-id="catalogId" :kind="kind" :value="json" :context="JSON.stringify(context ?? {})" :cardinality="attribute.cardinality" :readonly="disabled || undefined" @change="onChange" />
+  <InputText v-else-if="attribute.form === 'ref'" :id="id" :value="selectedCodes.join(', ')" :disabled="disabled" :placeholder="kind + ' id'" @input="setRefText(($event.target as HTMLInputElement).value)" class="mono" />
+
+  <Textarea v-else-if="attribute.form === 'record'" :id="id" rows="3" :value="recordText" :aria-invalid="!!recordError" :disabled="disabled" @input="setRecord(($event.target as HTMLTextAreaElement).value)" class="mono" />
+  <Textarea v-else-if="attribute.type.endsWith(':rich_text') || attribute.type.endsWith(':text') && text.length > 80" :id="id" rows="3" :value="text" :disabled="disabled" @input="set(($event.target as HTMLTextAreaElement).value)"></Textarea>
+  <InputText v-else :id="id" :class="{ mono: attribute.type.endsWith(':identifier') }" type="text" :value="text" :disabled="disabled" @input="set(($event.target as HTMLInputElement).value)" />
+  <span v-if="recordError" class="kx-err inline" role="alert">{{ recordError }}</span>
+  <template v-if="attribute.form === 'ref' && detailTag">
+    <component :is="detailTag" v-for="r in members(attribute, modelValue) as Ref[]" :key="r.ref[1]" :catalog-id="catalogId" :kind="kind" :target="r.ref[1]" />
+  </template>
+</template>
