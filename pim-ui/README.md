@@ -7,7 +7,8 @@
 browse the catalogs they can read, filter each catalog's products in a grid and
 edit product values in their contexts. Catalog setup, form layout, sharing and
 plugins stay in PIM administration (`kickside/pim-admin`, **System → Catalogs**);
-the Settings and Form layout actions open it for catalog administrators.
+the Settings and Form layout actions open it for catalog administrators and
+show only when the System page lists its Catalogs tab for the reader.
 
 ## Pages
 

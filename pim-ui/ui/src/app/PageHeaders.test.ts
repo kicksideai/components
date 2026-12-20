@@ -8,7 +8,7 @@ import ProductEditor from './ProductEditor.vue'
 import { pim } from '../api'
 import { createProduct, createSchema } from '../test/fixtures'
 
-vi.mock('../api', () => ({ pim: Object.fromEntries(['schema', 'product', 'history', 'listCatalogs', 'catalogSummary', 'invalidateTerms', 'termsPage', 'apply', 'query', 'schemaOptions', 'principalLabels'].map(name => [name, vi.fn()])) }))
+vi.mock('../api', () => ({ pim: Object.fromEntries(['administration', 'schema', 'product', 'history', 'listCatalogs', 'catalogSummary', 'invalidateTerms', 'termsPage', 'apply', 'query', 'schemaOptions', 'principalLabels'].map(name => [name, vi.fn()])) }))
 const wrappers: VueWrapper[] = []
 afterEach(() => { wrappers.splice(0).forEach(wrapper => wrapper.unmount()) })
 beforeEach(() => {
@@ -20,6 +20,7 @@ beforeEach(() => {
   vi.mocked(pim.principalLabels).mockResolvedValue({})
   vi.mocked(pim.query).mockResolvedValue({ items: [], total: 0, as_of: 1, rebuilding: false })
   vi.mocked(pim.schemaOptions).mockResolvedValue({ scopes: [] })
+  vi.mocked(pim.administration).mockResolvedValue(true)
 })
 
 for (const [name, component, props, title, subtitle] of [
@@ -44,6 +45,15 @@ it('opens catalog administration on the System page for catalog administrators',
   expect(host.navigate).toHaveBeenLastCalledWith('/system/pim/cat/form-layout')
   await wrapper.findAll('.pim-toolbar button').find(button => button.text() === 'Settings')!.trigger('click')
   expect(host.navigate).toHaveBeenLastCalledWith('/system/pim/cat/overview')
+})
+
+it('offers no catalog administration when the System page has none for the reader', async () => {
+  vi.mocked(pim.administration).mockResolvedValue(false)
+  const shell = mount(CatalogShell, { props: { catalogId: 'cat' } }); wrappers.push(shell)
+  const list = mount(Catalogs); wrappers.push(list)
+  await flushPromises()
+  expect(shell.findAll('button').some(button => ['Settings', 'Form layout'].some(label => button.text().includes(label)))).toBe(false)
+  expect(list.find('.pim-card-settings').exists()).toBe(false)
 })
 
 it('offers no administration or product creation to readers', async () => {

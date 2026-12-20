@@ -10,10 +10,11 @@ import { useHostVisibilityRefresh } from '@wippy-fe/webcomponent-vue'
 import { Icon } from '@iconify/vue'
 import { pim } from '../api'
 import type { CatalogRow } from '../types'
-import { go, openSettings } from './route'
+import { administrationReachable, go, openSettings } from './route'
 
 type Summary = { attributes: number; families: number; products?: number } | { error: string }
 
+const administration = administrationReachable()
 const search = ref('')
 const catalogs = ref<CatalogRow[]>([])
 const summaries = ref<Record<string, Summary>>({})
@@ -93,7 +94,7 @@ onUnmounted(() => { unsubscribe(); begin() })
         <span class="pim-card-desc pim-one-line" :title="c.description">{{ c.description || 'No description' }}</span>
         <span class="pim-card-meta pim-one-line" :title="meta(c)">{{ meta(c) || 'Counting…' }}</span>
       </Button>
-      <Button v-if="c.access.admin" text severity="secondary" size="small" class="pim-card-settings" :aria-label="'Settings for ' + (c.title || 'Untitled catalog')" title="Catalog settings" @click="openSettings(c.catalog_id)"><Icon icon="tabler:settings" aria-hidden="true" /></Button>
+      <Button v-if="c.access.admin && administration" text severity="secondary" size="small" class="pim-card-settings" :aria-label="'Settings for ' + (c.title || 'Untitled catalog')" title="Catalog settings" @click="openSettings(c.catalog_id)"><Icon icon="tabler:settings" aria-hidden="true" /></Button>
     </article>
     <EmptyState v-if="!visible.length" class="pim-grid-empty" icon="tabler:search" title="No catalogs match your search" />
   </div>

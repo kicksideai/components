@@ -3,8 +3,9 @@
 // `route` prop and updates the URL when the page emits `navigate`, so every
 // view here is a deep link: `` (catalogs), `<catalog>` and `<catalog>/p/<product>`.
 // Catalog settings and form layout belong to PIM administration on the System page.
-import { reactive } from 'vue'
+import { reactive, ref, type Ref } from 'vue'
 import { host } from '@wippy-fe/proxy'
+import { pim } from '../api'
 
 export type View =
   | { name: 'catalogs' }
@@ -58,4 +59,12 @@ export type SettingsSection = 'overview' | 'form-layout'
 // openSettings opens one catalog's administration on the System page.
 export function openSettings(catalogId: string, section: SettingsSection = 'overview') {
   host.navigate(`/system/pim/${encodeURIComponent(catalogId)}/${section}`)
+}
+
+// administrationReachable is true once the System page is known to carry catalog administration for the reader, so
+// the Settings and Form layout actions show only where they lead somewhere.
+export function administrationReachable(): Ref<boolean> {
+  const reachable = ref(false)
+  void pim.administration().then((value) => { reachable.value = value })
+  return reachable
 }

@@ -10,13 +10,14 @@ import FieldControl from '../src/app/FieldControl.vue'
 import ProductsGrid from '../src/app/ProductsGrid.vue'
 import { emptySlots, slotsOf } from '../src/placements'
 
-vi.mock('../src/api', () => ({ pim: Object.fromEntries(['schema', 'product', 'history', 'listCatalogs', 'catalogSummary', 'invalidateTerms', 'termsPage', 'apply', 'query', 'schemaOptions', 'principalLabels'].map(name => [name, vi.fn()])) }))
+vi.mock('../src/api', () => ({ pim: Object.fromEntries(['administration', 'schema', 'product', 'history', 'listCatalogs', 'catalogSummary', 'invalidateTerms', 'termsPage', 'apply', 'query', 'schemaOptions', 'principalLabels'].map(name => [name, vi.fn()])) }))
 const mock = vi.mocked(pim)
 const wrappers: ReturnType<typeof mount>[] = []
 function render(component: Parameters<typeof mount>[0], props = {}) { const w = mount(component, { props }); wrappers.push(w); return w }
 function button(w: ReturnType<typeof mount>, text: string) { const b = w.findAll('button').find(b => b.text() === text); expect(b, text).toBeTruthy(); return b! }
 beforeEach(() => {
   vi.clearAllMocks(); events.clear()
+  mock.administration.mockResolvedValue(true)
   mock.schema.mockResolvedValue(view()); mock.product.mockResolvedValue(product())
   mock.catalogSummary.mockResolvedValue({ catalog_id: 'c', title: '', access: { read: true, write: true, admin: true } })
   mock.history.mockResolvedValue({ entries: [], as_of: 1 }); mock.principalLabels.mockResolvedValue({})

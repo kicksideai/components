@@ -25,7 +25,22 @@ function catalog(id: string): string {
 
 export interface PrincipalLabel { id: string; label: string }
 
+type SystemTabs = { success?: boolean; tabs?: { key?: unknown }[] }
+let administration: Promise<boolean> | undefined
+
+// The System page lists its tabs for the reader; catalog administration is the `pim` tab kickside/pim-admin adds.
+// A reader the System page refuses has no administration to open.
+function systemAdministration(): Promise<boolean> {
+  const known = administration ?? api.get('/api/v1/settings/tabs').then(
+    ({ data }: { data?: SystemTabs }) => data?.success === true && Array.isArray(data.tabs) && data.tabs.some((tab: { key?: unknown }) => tab.key === 'pim'),
+    () => false,
+  )
+  administration = known
+  return known
+}
+
 export const pim = {
+  administration: systemAdministration,
   catalogSummary: (id: string) => get<CatalogRow>(`${catalog(id)}/summary`, 'catalog summary'),
   listCatalogs: (after?: number, text?: string) => get<{ catalogs: CatalogRow[]; after?: number; can_create_catalog?: boolean }>(BASE, 'catalog list', {
     ...(after == null ? {} : { after: String(after) }),

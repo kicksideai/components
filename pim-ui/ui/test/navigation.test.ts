@@ -8,8 +8,8 @@ import { host } from '@wippy-fe/proxy'
 import PimApp from '../src/app/PimApp.vue'
 import Catalogs from '../src/app/Catalogs.vue'
 import { pim } from '../src/api'
-vi.mock('../src/api', () => ({ pim: { listCatalogs: vi.fn() } }))
-beforeEach(() => { vi.mocked(pim.listCatalogs).mockResolvedValue({ catalogs: [{ catalog_id: 'c', title: 'Catalog', access: { read: true, write: true, admin: true } }] }) })
+vi.mock('../src/api', () => ({ pim: { listCatalogs: vi.fn(), administration: vi.fn() } }))
+beforeEach(() => { vi.mocked(pim.administration).mockResolvedValue(true); vi.mocked(pim.listCatalogs).mockResolvedValue({ catalogs: [{ catalog_id: 'c', title: 'Catalog', access: { read: true, write: true, admin: true } }] }) })
 
 it('host routing remains authoritative immediately after local navigation', async () => {
   hostProps.value = reactive({ route: 'first' })

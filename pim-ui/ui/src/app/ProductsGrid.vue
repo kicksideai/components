@@ -18,10 +18,11 @@ import { Icon } from '@iconify/vue'
 import { pim } from '../api'
 import type { Cursor, ProductRow, QueryRequest, SchemaView, ScopeOption, Slots, TermRow } from '../types'
 import { display, humanize, readable } from '../forms'
-import { go, openSettings } from './route'
+import { administrationReachable, go, openSettings } from './route'
 import { ensureTag } from './mount'
 
 const props = defineProps<{ catalogId: string; schema: SchemaView; slots: Slots; title?: string }>()
+const administration = administrationReachable()
 
 function plural(n: number, one: string, many = one + 's'): string { return n + ' ' + (n === 1 ? one : many) }
 const subtitle = computed(() => [plural(Object.keys(props.schema.attributes).length, 'field'), plural(Object.keys(props.schema.families).filter(f => f !== 'generic').length, 'family', 'families'), props.schema.rebuilding ? 'Search is catching up' : ''].filter(Boolean).join(' · '))
@@ -209,7 +210,7 @@ onUnmounted(() => { unsubscribe(); clearTimeout(timer); begin() })
     <Button severity="secondary" outlined :aria-expanded="choosing" @click="choosing = !choosing"><Icon icon="tabler:columns-3" aria-hidden="true" /> Columns</Button>
     <Button v-if="adoptedScopes.length" type="button" :aria-expanded="scopeFilters" aria-controls="scope-filters" @click="scopeFilters = !scopeFilters" severity="secondary" outlined><Icon icon="tabler:filter" aria-hidden="true" /> Filters</Button>
     <span class="pim-toolbar-end">
-      <template v-if="schema.access.admin">
+      <template v-if="schema.access.admin && administration">
         <Button severity="secondary" text @click="openSettings(catalogId)"><Icon icon="tabler:settings" aria-hidden="true" /> Settings</Button>
         <Button severity="secondary" text @click="openSettings(catalogId, 'form-layout')"><Icon icon="tabler:layout" aria-hidden="true" /> Form layout</Button>
       </template>
