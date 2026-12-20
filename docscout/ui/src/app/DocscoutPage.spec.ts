@@ -150,7 +150,7 @@ describe('Docscout manage surface',()=>{
   const result:Extraction={run_id:'run',upload_id:'upload',config_revision:7,duration_ms:4200,tokens:850,values:{total:1250},fields:[{name:'total',path:'total',value:1250,confidence:.96,verified:true,evidence:[{quote:'Amount due: 1,250',section:'Summary',chunk_id:'chunk'}]}],trace:[{kind:'extract',status:'completed',scope:'chunk',duration_ms:4200,input_tokens:800,output_tokens:50}]}
   const wrapper=mount(DocscoutPage,{props:{snapshot:snapshot(),result}})
   await wrapper.findAll('[role=tab]').find(t=>t.text()==='Test')!.trigger('click')
-  expect(wrapper.text()).toContain('Amount due: 1,250');expect(wrapper.text()).toContain('96% confidence');expect(wrapper.text()).toContain('850 tokens');expect(wrapper.text()).not.toContain('Page')
+  expect(wrapper.text()).toContain('Amount due: 1,250');expect(wrapper.get('.confidence').text()).toBe('96%');expect(wrapper.text()).toContain('850 tokens');expect(wrapper.text()).not.toContain('Page')
  })
  it('edits conditional enum and list field controls',async()=>{
   const value=snapshot();value.config!.fields=[{...newField(),name:'status'}]

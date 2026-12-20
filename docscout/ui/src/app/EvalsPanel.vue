@@ -6,8 +6,8 @@ import Button from 'primevue/button'
 import FieldFailure from './FieldFailure.vue'
 import UploadPicker from './UploadPicker.vue'
 import {fieldPath,getValue,setValue,groupTree,type Field} from '../config'
-import NestedValue from './NestedValue.vue'
 import FieldGroups from './FieldGroups.vue'
+import NestedValue from './NestedValue.vue'
 import {finished,meanAccuracy,verificationLabel,type EvalCase,type Evaluation,type CaseResult,type FieldScore} from '../models'
 import {when} from '../format'
 const props=defineProps<{cases:EvalCase[];addedCaseId?:string;fields:Field[];evaluations:Evaluation[];evaluation?:Evaluation;revision:number;changed?:boolean;saving?:boolean;starting?:boolean}>()
@@ -46,15 +46,17 @@ const baseline=computed(()=>{
 })
 const rows=computed(()=>(shown.value?.metrics??[]).map(m=>({...m,before:baseline.value?.metrics.find(b=>b.field===m.field)})))
 
-const columns=computed(()=>(shown.value?.fields??[]).map(fieldPath))
 const groups=computed(()=>groupTree(props.fields.map(fieldPath)))
-const score=(r:CaseResult,field:string)=>r.scores.find(s=>s.field===field)
+// A case reads as one accuracy and a pass/fail tally; the per-field comparison opens on demand.
+const caseAccuracy=(r:CaseResult)=>r.scores.length?r.scores.reduce((sum,s)=>sum+(s.failed?0:s.score),0)/r.scores.length:0
+const tally=(r:CaseResult)=>{const g=r.scores.map(grade);return {pass:g.filter(x=>x==='pass').length,partial:g.filter(x=>x==='partial').length,fail:g.filter(x=>x==='fail').length}}
 const open=ref<string>()
 const pct=(n:number)=>`${Math.round(n*100)}%`
 const delta=(n:number)=>{const p=Math.round(n*100);return `${p>0?'+':p<0?'−':'±'}${Math.abs(p)} pts`}
 const trend=(n:number)=>Math.round(n*100)>0?'up':Math.round(n*100)<0?'down':'flat'
 const secs=(ms:number)=>ms>=60000?`${Math.floor(ms/60000)}m ${Math.round(ms%60000/1000)}s`:`${(ms/1000).toFixed(1)}s`
 const value=(v:unknown)=>v===null||v===undefined||v===''?'—':typeof v==='string'?v:Array.isArray(v)&&v.every(x=>typeof x!=='object')?v.join(', '):JSON.stringify(v)
+const structured=(v:unknown)=>v!==null&&typeof v==='object'&&!(Array.isArray(v)&&v.every(x=>typeof x!=='object'))
 const grade=(s?:FieldScore)=>!s?'none':s.failed?'fail':s.score>=.999?'pass':s.score>0?'partial':'fail'
 const completed=(e:Evaluation)=>(e.results??[]).filter(r=>r.status==='completed').length
 const statusLabel:Record<string,string>={queued:'Queued',running:'Running',completed:'Completed',partial:'Partial',failed:'Failed'}
@@ -84,7 +86,34 @@ const statusLabel:Record<string,string>={queued:'Queued',running:'Running',compl
     <div class="stat"><span class="stat-label">Tokens</span><span class="stat-value">{{shown.tokens.toLocaleString()}}</span><span v-if="baseline" class="stat-delta flat">{{baseline.tokens.toLocaleString()}} before</span></div>
     <div class="stat"><span class="stat-label">Model time</span><span class="stat-value">{{secs(shown.duration_ms)}}</span><span v-if="baseline" class="stat-delta flat">{{secs(baseline.duration_ms)}} before</span></div>
    </div>
+  </template>
 
+  <section v-if="shown?.results?.length" class="block">
+   <header class="block-head"><h2 class="block-title">Results by case</h2></header>
+   <ul class="result-list">
+    <li v-for="r in shown.results" :key="r.case_id" :class="{active:open===r.case_id}">
+     <div class="result-row">
+      <button type="button" class="case-toggle" :aria-expanded="open===r.case_id" @click="open=open===r.case_id?undefined:r.case_id"><Icon :icon="open===r.case_id?'tabler:chevron-down':'tabler:chevron-right'" aria-hidden="true"/>{{r.upload_name}}</button>
+      <span v-if="r.status==='queued'" class="cell-state muted"><Icon icon="tabler:loader-2" class="spin"/>Waiting</span>
+      <span v-else-if="r.status==='failed'" class="cell-state fail" :data-error-kind="r.error?.kind" :title="r.error?.kind"><Icon icon="tabler:alert-triangle"/>{{r.error?.message}}</span>
+      <template v-else>
+       <span v-if="r.status==='partial'" class="badge" data-status="partial">Partial</span>
+       <span class="case-summary"><strong class="case-accuracy">{{pct(caseAccuracy(r))}}</strong><span>{{tally(r).pass}} passed</span><span v-if="tally(r).partial">{{tally(r).partial}} partial</span><span :class="{fail:tally(r).fail}">{{tally(r).fail}} failed</span></span>
+      </template>
+     </div>
+     <div v-if="open===r.case_id" class="result-detail">
+      <p v-if="r.error" class="muted" :data-error-kind="r.error.kind" :title="r.error.kind">{{r.error.message}}</p>
+      <FieldGroups :node="groupTree(r.scores.map(s=>s.field))"><template #default="{index}"><dl v-for="s in [r.scores[index]]" :key="s.field" class="compare">
+        <dt :title="s.field">{{s.field.split('.').at(-1)}}</dt>
+        <dd><div class="cmp"><span class="cmp-label">Expected</span><NestedValue v-if="structured(s.expected)" :value="s.expected"/><span v-else class="cmp-text" :title="value(s.expected)">{{value(s.expected)}}</span></div><div class="cmp"><span class="cmp-label">Extracted</span><FieldFailure v-if="s.failed" :error="s.error"/><NestedValue v-else-if="structured(s.value)" :value="s.value"/><span v-else class="cmp-text" :title="value(s.value)">{{value(s.value)}}</span></div><span class="value-checks"><span class="cell" :class="grade(s)">{{s.failed?'Failed':pct(s.score)}}</span><span v-if="!s.failed&&!s.verified" class="chip warn"><Icon icon="tabler:shield-question"/>Unverified</span><span v-if="s.verification" class="chip" aria-label="Verification method">{{verificationLabel(s.verification)}}</span></span></dd>
+      </dl></template></FieldGroups>
+      <p class="muted case-meta">{{r.tokens.toLocaleString()}} tokens · {{secs(r.duration_ms)}}</p>
+     </div>
+    </li>
+   </ul>
+  </section>
+
+  <template v-if="shown&&finished(shown)">
    <section class="block">
     <header class="block-head"><h2 class="block-title">Field accuracy</h2>
      <label v-if="done.length>1" class="compare-pick push"><span class="muted">Compare with</span>
@@ -92,54 +121,24 @@ const statusLabel:Record<string,string>={queued:'Queued',running:'Running',compl
      </label>
     </header>
     <p v-if="!rows.length" class="block-empty">No case completed, so there is no accuracy to show.</p>
-    <div v-else class="table-scroll"><table class="metric-table accuracy-table" :class="{comparing:!!baseline}">
-     <thead><tr><th>Field</th><th>Accuracy</th><th>Verified</th><th v-if="baseline">Revision {{baseline.config_revision}}</th><th v-if="baseline">Change</th></tr></thead>
-     <tbody>
-      <tr v-for="row in rows" :key="row.field">
-       <td class="mono">{{row.field}}</td>
-       <td><span class="acc strong"><span class="bar"><span :style="{width:pct(row.accuracy)}"/></span>{{pct(row.accuracy)}}</span></td>
-       <td class="muted">{{pct(row.verified)}}</td>
-       <td v-if="baseline" class="muted">{{row.before?pct(row.before.accuracy):'—'}}</td>
-       <td v-if="baseline"><span v-if="row.before" class="trend" :class="trend(row.accuracy-row.before.accuracy)"><Icon :icon="trend(row.accuracy-row.before.accuracy)==='up'?'tabler:trending-up':trend(row.accuracy-row.before.accuracy)==='down'?'tabler:trending-down':'tabler:minus'"/>{{delta(row.accuracy-row.before.accuracy)}}</span><span v-else class="muted">New field</span></td>
-      </tr>
-     </tbody>
-    </table></div>
+    <ul v-else class="accuracy-list">
+     <li v-for="row in rows" :key="row.field" class="accuracy-item">
+      <span class="field-name" :title="row.field">{{row.field}}</span>
+      <span class="acc strong"><span class="bar"><span :style="{width:pct(row.accuracy)}"/></span><span class="acc-value">{{pct(row.accuracy)}}</span></span>
+      <span class="acc-verified muted" :title="`${pct(row.verified)} of the values verified`">{{pct(row.verified)}} verified</span>
+      <span v-if="baseline" class="acc-change"><span v-if="row.before" class="trend" :class="trend(row.accuracy-row.before.accuracy)" :title="`Revision ${baseline.config_revision}: ${pct(row.before.accuracy)}`"><Icon :icon="trend(row.accuracy-row.before.accuracy)==='up'?'tabler:trending-up':trend(row.accuracy-row.before.accuracy)==='down'?'tabler:trending-down':'tabler:minus'"/>{{delta(row.accuracy-row.before.accuracy)}}</span><span v-else class="muted">New field</span></span>
+     </li>
+    </ul>
    </section>
   </template>
 
-  <section v-if="shown?.results?.length" class="block">
-   <header class="block-head"><h2 class="block-title">Results by case</h2><span class="muted push matrix-hint">Select a case to compare values</span></header>
-   <div class="table-scroll">
-    <table class="metric-table result-matrix">
-     <thead><tr><th>Document</th><th v-for="name in columns" :key="name" class="mono">{{name}}</th></tr></thead>
-     <tbody>
-      <template v-for="r in shown.results" :key="r.case_id">
-       <tr class="result-row" :class="{active:open===r.case_id}">
-        <td><button type="button" class="case-toggle" :aria-expanded="open===r.case_id" @click="open=open===r.case_id?undefined:r.case_id"><Icon :icon="open===r.case_id?'tabler:chevron-down':'tabler:chevron-right'"/>{{r.upload_name}}</button><span v-if="r.status==='partial'" class="badge" data-status="partial">Partial</span></td>
-        <td v-if="r.status==='queued'||r.status==='failed'" :colspan="columns.length" class="muted"><span v-if="r.status==='queued'" class="cell-state"><Icon icon="tabler:loader-2" class="spin"/>Waiting</span><span v-else class="cell-state fail" :data-error-kind="r.error?.kind" :title="r.error?.kind"><Icon icon="tabler:alert-triangle"/>{{r.error?.message}}</span></td>
-        <template v-else><td v-for="name in columns" :key="name" :data-label="name"><span class="cell" :class="grade(score(r,name))" :title="value(score(r,name)?.value)">{{score(r,name)?.failed?'Failed':score(r,name)?pct(score(r,name)!.score):'—'}}</span></td></template>
-       </tr>
-       <tr v-if="open===r.case_id" class="result-detail"><td :colspan="columns.length+1">
-        <p v-if="r.error" class="muted" :data-error-kind="r.error.kind" :title="r.error.kind">{{r.error.message}}</p>
-        <FieldGroups :node="groupTree(r.scores.map(s=>s.field))"><template #default="{index}"><dl v-for="s in [r.scores[index]]" :key="s.field" class="compare">
-          <dt class="mono">{{s.field.split('.').at(-1)}}</dt>
-          <dd><span class="cell" :class="grade(s)">{{s.failed?'Failed':pct(s.score)}}</span><div class="cmp"><span class="cmp-label">Expected</span><NestedValue :value="s.expected"/></div><div class="cmp"><span class="cmp-label">Extracted</span><FieldFailure v-if="s.failed" :error="s.error"/><NestedValue v-else :value="s.value"/></div><span v-if="!s.failed||s.verification" class="value-checks"><span v-if="!s.failed" class="chip" :class="s.verified?'primary':'warn'"><Icon :icon="s.verified?'tabler:shield-check':'tabler:shield-question'"/>{{s.verified?'Verified':'Unverified'}}</span><span v-if="s.verification" class="chip" aria-label="Verification method">{{verificationLabel(s.verification)}}</span></span></dd>
-        </dl></template></FieldGroups>
-
-        <p class="muted case-meta">{{r.tokens.toLocaleString()}} tokens · {{secs(r.duration_ms)}}</p>
-       </td></tr>
-      </template>
-     </tbody>
-    </table>
-   </div>
-  </section>
 
   <section class="block">
    <header class="block-head"><h2 class="block-title">Cases</h2><span class="count">{{cases.length}}</span><Button label="Add case" size="small" severity="secondary" class="push" :disabled="!fields.length" @click="adding=!adding"/></header>
    <form v-if="adding" class="case-form" @submit.prevent="addCase">
     <label>Document<UploadPicker :value="upload" @select="id=>{upload=id}"/></label>
     <p class="muted">Enter what the document states. Leave a field blank when the document does not state it; the case then expects Docscout to report it missing.</p>
-    <FieldGroups :node="groups"><template #default="{index}"><label v-for="field in [fields[index]]" :key="fieldPath(field)"><span class="mono">{{field.name}}</span>
+    <FieldGroups :node="groups"><template #default="{index}"><label v-for="field in [fields[index]]" :key="fieldPath(field)"><span class="mono" :title="fieldPath(field)">{{field.name}}</span>
      <select v-if="field.type==='boolean'" v-model="expected[fieldPath(field)]"><option value="">Not stated</option><option value="true">Yes</option><option value="false">No</option></select>
      <select v-else-if="field.type==='enum'" v-model="expected[fieldPath(field)]"><option value="">Not stated</option><option v-for="v in field.enum_values" :key="v">{{v}}</option></select>
      <textarea v-else-if="field.type==='object'||field.type==='list'" v-model="expected[fieldPath(field)]" rows="2" :placeholder="field.type==='list'?'[&quot;first&quot;, &quot;second&quot;]':'{&quot;key&quot;: &quot;value&quot;}'"/>
@@ -154,7 +153,7 @@ const statusLabel:Record<string,string>={queued:'Queued',running:'Running',compl
     <table class="metric-table case-table">
      <thead><tr><th>Document</th><th>Expected values</th><th/></tr></thead>
      <tbody><tr v-for="item in cases" :key="item.id"><td><Icon icon="tabler:file-text" class="muted"/> {{item.upload_name}}</td><td>
-      <FieldGroups :node="groups"><template #default="{index}"><div class="case-value"><strong>{{fields[index].name}}</strong><NestedValue v-if="getValue(item.expected,fieldPath(fields[index]))!==undefined" :value="getValue(item.expected,fieldPath(fields[index]))"/><span v-else class="muted">Not stated</span></div></template></FieldGroups>
+      <div class="case-values"><FieldGroups :node="groups"><template #default="{index}"><div v-for="stated in [getValue(item.expected,fieldPath(fields[index]))]" :key="index" class="case-value"><strong :title="fieldPath(fields[index])">{{fields[index].name}}</strong><NestedValue v-if="structured(stated)" :value="stated"/><span v-else class="case-text" :class="{muted:stated===undefined}" :title="stated===undefined?'Not stated':value(stated)">{{stated===undefined?'Not stated':value(stated)}}</span></div></template></FieldGroups></div>
      </td><td class="num"><button type="button" class="kx-iconbtn kx-focus-outline" :aria-label="`Remove case ${item.upload_name}`" :disabled="saving" @click="emit('delete-case',item.id)"><Icon icon="tabler:trash"/></button></td></tr></tbody>
     </table>
    </div>
