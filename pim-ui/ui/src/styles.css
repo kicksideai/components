@@ -58,7 +58,8 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
 .pim-entity-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; padding: 4px var(--pim-gutter) 24px; }
 .pim-entity-card { position: relative; padding: 0; min-width: 0; }
 .pim-card-open { display: grid; gap: 8px; width: 100%; min-width: 0; padding: 16px; }
-.pim-card-settings { position: absolute; right: 10px; top: 12px; }
+/* The card places its settings action; the PrimeVue button sheet loads later and sets position on .p-button. */
+.pim-entity-card > .pim-card-settings { position: absolute; right: 10px; top: 12px; }
 .pim-card-heading { display: flex; align-items: center; gap: 12px; padding-right: 32px; min-width: 0; }
 .pim-card-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; color: var(--p-primary-color); background: var(--kx-wash-primary); }
 .pim-card-desc, .pim-card-meta { font-size: 12px; color: var(--p-text-muted-color); }
@@ -74,6 +75,9 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
 .pim-grid .num { text-align: right; font-variant-numeric: tabular-nums; }
 .pim-grid .pim-select-col { width: 44px; }
 .pim-table-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 12px 6px 16px; border-top: 1px solid var(--p-content-border-color); color: var(--p-text-muted-color); font-size: 12px; }
+.pim-foot-count { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pim-foot-pages { flex: none; }
+.pim-foot-pages .p-button { gap: 4px; white-space: nowrap; }
 .pim-selection { display: flex; align-items: center; gap: 10px; padding: 0 var(--pim-gutter) 12px; }
 .pim-column-group h3 { margin: 12px 0 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--p-text-muted-color); }
 .pim-column-option { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
@@ -136,5 +140,6 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
   .kx-head-actions .search { flex: 1 1 auto; width: auto; min-width: 0; }
   .pim-toolbar-end { margin-left: 0; }
   .pim-entity-grid { grid-template-columns: minmax(0, 1fr); }
+  .pim-foot-label { display: none; }
   .pim-aspect { padding-inline: 14px; }
 }

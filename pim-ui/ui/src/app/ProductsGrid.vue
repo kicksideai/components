@@ -28,6 +28,7 @@ function plural(n: number, one: string, many = one + 's'): string { return n + '
 const subtitle = computed(() => [plural(Object.keys(props.schema.attributes).length, 'field'), plural(Object.keys(props.schema.families).filter(f => f !== 'generic').length, 'family', 'families'), props.schema.rebuilding ? 'Search is catching up' : ''].filter(Boolean).join(' · '))
 const items = ref<ProductRow[]>([])
 const total = ref<number | undefined>()
+const footCount = computed(() => total.value === undefined ? items.value.length + ' on this page' : plural(total.value, 'product') + ' · ' + items.value.length + ' on this page')
 const loading = ref(true)
 const error = ref('')
 const text = ref('')
@@ -255,10 +256,10 @@ onUnmounted(() => { unsubscribe(); clearTimeout(timer); begin() })
       </tbody>
     </table>
     <div class="pim-table-foot">
-      <span>{{ total === undefined ? items.length + ' on this page' : plural(total, 'product') + ' · ' + items.length + ' on this page' }}</span>
-      <span class="row">
-        <Button type="button" :disabled="loading || after === undefined" @click="resetPage" severity="secondary" text size="small"><Icon icon="tabler:chevrons-left" aria-hidden="true" /> First page</Button>
-        <Button type="button" :disabled="loading || nextCursor == null" @click="nextPage" severity="secondary" text size="small">Next page <Icon icon="tabler:chevron-right" aria-hidden="true" /></Button>
+      <span class="pim-foot-count" :title="footCount">{{ footCount }}</span>
+      <span class="row pim-foot-pages">
+        <Button type="button" :disabled="loading || after === undefined" @click="resetPage" severity="secondary" text size="small" aria-label="First page"><Icon icon="tabler:chevrons-left" aria-hidden="true" /><span class="pim-foot-label">First page</span></Button>
+        <Button type="button" :disabled="loading || nextCursor == null" @click="nextPage" severity="secondary" text size="small" aria-label="Next page"><span class="pim-foot-label">Next page</span><Icon icon="tabler:chevron-right" aria-hidden="true" /></Button>
       </span>
     </div>
   </div>

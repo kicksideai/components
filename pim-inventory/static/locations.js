@@ -1,5 +1,5 @@
-import { u as I, b as N, i as _, v as U, s as B } from "./api-BqRnBl3w.js";
-import { defineComponent as D, ref as r, openBlock as c, createElementBlock as p, Fragment as x, createVNode as i, unref as n, withCtx as g, createTextVNode as w, createElementVNode as a, toDisplayString as v, createCommentVNode as S, createBlock as $, renderList as q, withModifiers as z } from "vue";
+import { u as I, b as N, i as _, v as U, s as B } from "./api-C1sby4lx.js";
+import { defineComponent as D, ref as r, openBlock as d, createElementBlock as p, Fragment as x, createVNode as i, unref as n, withCtx as g, createTextVNode as w, createElementVNode as a, toDisplayString as v, createCommentVNode as S, createBlock as $, renderList as q, withModifiers as z } from "vue";
 import C from "primevue/inputtext";
 import P from "primevue/toggleswitch";
 import { Icon as j } from "@iconify/vue";
@@ -16,13 +16,13 @@ const G = { class: "pim-stack" }, H = { class: "muted small" }, J = {
 }, O = ["title"], Q = ["title"], R = { class: "pim-dialog-actions" }, W = /* @__PURE__ */ D({
   __name: "LocationsAction",
   setup(Y) {
-    const y = I(), L = N(), b = r(!1), d = r([]), s = r(""), l = r(!1), u = r(""), m = r(""), f = r(!1);
+    const y = I(), L = N(), b = r(!1), u = r([]), s = r(""), l = r(!1), c = r(""), m = r(""), f = r(!1);
     async function h() {
       const o = y.value.catalogId;
       if (o) {
         s.value = "";
         try {
-          d.value = await _.locations(o);
+          u.value = await _.locations(o);
         } catch (e) {
           s.value = e instanceof Error ? e.message : "Could not load the locations.";
         }
@@ -36,10 +36,10 @@ const G = { class: "pim-stack" }, H = { class: "muted small" }, J = {
     }
     async function E() {
       const o = y.value.catalogId;
-      if (!(!o || !u.value.trim() || !m.value.trim())) {
+      if (!(!o || !c.value.trim() || !m.value.trim())) {
         l.value = !0, s.value = "";
         try {
-          await _.upsertLocation(o, { code: u.value.trim().toLowerCase(), title: m.value.trim() }), u.value = "", m.value = "", f.value = !0, await h();
+          await _.upsertLocation(o, { code: c.value.trim().toLowerCase(), title: m.value.trim() }), c.value = "", m.value = "", f.value = !0, await h();
         } catch (e) {
           s.value = e instanceof Error ? e.message : "The location was refused.";
         } finally {
@@ -60,7 +60,7 @@ const G = { class: "pim-stack" }, H = { class: "muted small" }, J = {
         }
       }
     }
-    return (o, e) => (c(), p(x, null, [
+    return (o, e) => (d(), p(x, null, [
       i(n(k), {
         type: "button",
         onClick: T,
@@ -91,14 +91,14 @@ const G = { class: "pim-stack" }, H = { class: "muted small" }, J = {
       }, {
         default: g(() => [
           a("div", G, [
-            a("p", H, v(d.value.length) + " " + v(d.value.length === 1 ? "location" : "locations") + " in this catalog", 1),
-            s.value ? (c(), p("div", J, v(s.value), 1)) : S("", !0),
-            d.value.length === 0 ? (c(), $(M, {
+            a("p", H, v(u.value.length) + " " + v(u.value.length === 1 ? "location" : "locations") + " in this catalog", 1),
+            s.value ? (d(), p("div", J, v(s.value), 1)) : S("", !0),
+            u.value.length === 0 ? (d(), $(M, {
               key: 1,
               icon: "tabler:map-pin",
               title: "No locations yet",
               hint: "Add a location to track stock."
-            })) : (c(), p("table", K, [
+            })) : (d(), p("table", K, [
               e[4] || (e[4] = a("thead", null, [
                 a("tr", null, [
                   a("th", null, "Code"),
@@ -107,7 +107,7 @@ const G = { class: "pim-stack" }, H = { class: "muted small" }, J = {
                 ])
               ], -1)),
               a("tbody", null, [
-                (c(!0), p(x, null, q(d.value, (t) => (c(), p("tr", {
+                (d(!0), p(x, null, q(u.value, (t) => (d(), p("tr", {
                   key: t.location_id
                 }, [
                   a("td", {
@@ -136,14 +136,14 @@ const G = { class: "pim-stack" }, H = { class: "muted small" }, J = {
               onSubmit: z(E, ["prevent"])
             }, [
               i(n(C), {
-                modelValue: u.value,
-                "onUpdate:modelValue": e[0] || (e[0] = (t) => u.value = t),
+                modelValue: c.value,
+                "onUpdate:modelValue": e[0] || (e[0] = (t) => c.value = t),
                 type: "text",
                 placeholder: "code",
                 "aria-label": "Location code",
                 pattern: "[a-z0-9][a-z0-9_-]*",
                 required: "",
-                class: "mono pim-location-code"
+                class: "mono"
               }, null, 8, ["modelValue"]),
               i(n(C), {
                 modelValue: m.value,
@@ -151,8 +151,7 @@ const G = { class: "pim-stack" }, H = { class: "muted small" }, J = {
                 type: "text",
                 placeholder: "Title",
                 "aria-label": "Location title",
-                required: "",
-                class: "pim-location-title"
+                required: ""
               }, null, 8, ["modelValue"]),
               i(n(k), {
                 type: "submit",

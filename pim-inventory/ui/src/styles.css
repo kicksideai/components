@@ -55,7 +55,7 @@
 /* Locations dialog */
 .pim-dialog { width: min(640px, calc(100vw - 32px)); }
 .pim-dialog .pim-grid td:first-child { width: 30%; }
-.pim-location-form { display: flex; flex-wrap: wrap; gap: 8px; }
-.pim-location-code { flex: 0 1 140px; min-width: 100px; }
-.pim-location-title { flex: 1 1 180px; min-width: 120px; }
+/* Code, title and Add share one row at every width. */
+.pim-location-form { display: grid; grid-template-columns: minmax(5.5rem, 9rem) minmax(0, 1fr) auto; gap: 8px; }
+.pim-location-form > * { min-width: 0; }
 .pim-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
