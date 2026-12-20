@@ -375,6 +375,7 @@ button.kanban-backlog-title:hover .kanban-backlog-summary { color: var(--p-prima
 .kanban-backlog-key { flex: none; font-size: 12px; font-weight: 500; color: var(--p-text-muted-color); }
 .kanban-backlog-summary { font-weight: 500; -webkit-line-clamp: 1; line-clamp: 1; }
 .kanban-backlog-status { inline-size: 9rem; }
+.kanban-backlog-text { display: block; max-inline-size: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kanban-backlog-actions { inline-size: 44px; }
 .kanban-status-value, .kanban-priority-label, .kanban-person {
   display: inline-flex;

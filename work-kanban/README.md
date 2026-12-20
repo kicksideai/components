@@ -7,7 +7,11 @@ Each active plugin's board panel adds a tab after Board and Backlog.
 The switcher lists readable Work boards bound to `kickside.work.kanban:board_app`.
 It searches the loaded pages and can load the next Work directory page.
 
-Use **Filter** to narrow the Board or Backlog. On the Board, drag by the
+Each shared list or table view of the board opens as its own tab after Board
+and Backlog, titled by the view. It shows the view's columns in the Backlog
+table, one row per issue, and pages like the Backlog.
+
+Use **Filter** to narrow the Board, Backlog or a shared view. On the Board, drag by the
 grip or focus it and press Space to pick up an issue. Use the arrow keys
 to choose a position, Space to drop, and Escape to cancel. Enter opens
 the move menu. If Work refuses the move, the card returns to its original

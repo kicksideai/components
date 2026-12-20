@@ -2,7 +2,7 @@
 import { latestRequest } from '@kickside/ui-kit/latestRequest'
 import { computed, onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue'
 import { checkPlacements } from '../extensions/placements'
-import { createViewReader, runFirstViewPage, viewType, type FirstViewRead, type ViewReader, type ViewTab } from '../presentation/query'
+import { createViewReader, isSharedTab, runFirstViewPage, sharedTab, viewType, type FirstViewRead, type SavedView, type ViewReader, type ViewTab } from '../presentation/query'
 import { boardPath, dismissIssue, issuePath, kanbanRoot, switchBoard, type KanbanRoute, type KanbanTab, type Navigate } from '../route'
 import { isAccessLoss, WorkError, type WorkClient } from '../work/client'
 import { BoardDirectory } from '../work/directory'
@@ -20,11 +20,12 @@ export function boardPanels(schema?: BoardSchema, access?: BoardAccess): WorkExt
   if (!access) return []
   const active = new Set(schema?.plugins?.filter(plugin => plugin.active).map(plugin => plugin.plugin))
   return checkPlacements(schema?.extensions, access)
-    .filter(entry => entry.slot === 'board_panel' && active.has(entry.plugin) && !reservedRoles.has(panelRole(entry)))
+    .filter(entry => entry.slot === 'board_panel' && active.has(entry.plugin) && !reservedRoles.has(panelRole(entry))
+      && !isSharedTab(panelRole(entry)))
 }
 
-export function availableTabs(schema?: BoardSchema, access?: BoardAccess): KanbanTab[] {
-  return [...ownTabs, ...boardPanels(schema, access).map(panelRole)]
+export function availableTabs(schema?: BoardSchema, access?: BoardAccess, shared: readonly SavedView[] = []): KanbanTab[] {
+  return [...ownTabs, ...shared.map(view => sharedTab(view)!), ...boardPanels(schema, access).map(panelRole)]
 }
 
 const visitedBoards = 3
@@ -50,7 +51,10 @@ export function usePage(
   const paging = ref(false)
   const pagingError = shallowRef<unknown>()
   const hasMore = ref(true)
-  const allowedTabs = computed(() => availableTabs(schema.value, board.value?.access))
+  const sharedViews = shallowRef<SavedView[]>([])
+  const sharedLoaded = ref(false)
+  const sharedError = shallowRef<unknown>()
+  const allowedTabs = computed(() => availableTabs(schema.value, board.value?.access, sharedViews.value))
   const visited = new Map<string, { board: BoardOption, schema: BoardSchema, readView?: ViewReader }>()
 
   function remember() {
@@ -187,6 +191,23 @@ export function usePage(
     }
   }
 
+  const beginShared = latestRequest()
+  watch(readView, async reader => {
+    const current = beginShared()
+    sharedViews.value = []
+    sharedLoaded.value = false
+    sharedError.value = undefined
+    if (!reader) return
+    try {
+      const views = await reader.shared()
+      if (current()) sharedViews.value = views
+    } catch (problem) {
+      if (current()) sharedError.value = problem
+    } finally {
+      if (current()) sharedLoaded.value = true
+    }
+  })
+
   watch([() => route.value?.board, () => !!route.value], ([id, valid]) => {
     if (!valid || !board.value || id !== board.value.board_id) void refresh()
   }, { immediate: true })
@@ -226,7 +247,7 @@ export function usePage(
   }
 
   return {
-    boards, board, schema, firstView, readView, allowedTabs, loading, error, missing, paging, pagingError, hasMore,
+    boards, board, schema, firstView, readView, sharedViews, sharedLoaded, sharedError, allowedTabs, loading, error, missing, paging, pagingError, hasMore,
     refresh, loadMore, openTab, openIssue, closeIssue, links,
     select: (id: string) => id !== board.value?.board_id ? refresh(false, id) : undefined,
     created: (id: string) => refresh(true, id),

@@ -23,7 +23,7 @@ import { principalRef, statusSeverity, type PresentationContext } from './contex
 import FilterBar, { type ActiveFilter } from './FilterBar.vue'
 import { applyWork, command } from './mutation'
 import { readItemDetail } from './query'
-import type { FirstViewRead, ItemDetail, ItemSummary, ViewReader, WorkCommand, WorkOperation } from './query'
+import type { FirstViewRead, ItemDetail, ItemSummary, SavedView, ViewReader, WorkCommand, WorkOperation } from './query'
 import { usePages, type Swimlane } from './usePages'
 
 const BacklogEditor = defineAsyncComponent(() => import('../backlog/BacklogEditor.vue'))
@@ -40,6 +40,7 @@ const props = defineProps<{
   invalidate?: ReturnType<typeof createCoordinator>['invalidate']
   firstView?: FirstViewRead
   readView?: ViewReader
+  sharedView?: SavedView
   sequence?: number
   fieldControl?: Component
   usePrincipalNames?: (values: () => ReturnType<typeof principalRef>[]) =>
@@ -68,6 +69,7 @@ const placements = computed(() => checkPlacements(props.schema.extensions, props
 const pages = usePages({
   board: () => props.board, schema: () => props.schema, tab: () => props.route.tab, work: props.work, firstView: props.firstView,
   readView: () => props.readView,
+  sharedView: () => props.sharedView,
   accessLost: () => {
     editor.value = undefined
     uncertain.value = undefined
@@ -76,6 +78,9 @@ const pages = usePages({
   },
 })
 const { context, lanes, backlog, backlogIndex, error, fetching, paging, subgroupLimited } = pages
+// Backlog and a shared list or table view render as the same table.
+const tableTab = computed(() => props.route.tab === 'backlog' || !!props.sharedView)
+const tableColumns = computed(() => props.sharedView?.view.columns ?? pages.saved.value?.view.columns)
 const lane = computed(() => lanes.value.find(lane => lane.id === laneId.value) ?? lanes.value[0])
 const boardPresentation = computed<{
   generation: number; lane: Swimlane; context: PresentationContext; paging: ReadonlyMap<string, unknown>;
@@ -102,10 +107,15 @@ const boardSummary = computed<string | undefined>(previous => {
   }
   return `${open.toLocaleString()} open · ${started.toLocaleString()} in progress · ${blocked.toLocaleString()} blocked`
 })
+// Principal fields the open table shows; the board and Backlog cards show the assignee.
+const principalFields = computed(() => {
+  const principals = new Set(context.value.fields.filter(field => field.type === 'principal').map(field => field.code))
+  return [...new Set(['assignee', ...(tableTab.value ? tableColumns.value ?? [] : [])])].filter(code => principals.has(code))
+})
 const personName = props.usePrincipalNames?.(() => {
-  const items = props.route.tab === 'backlog' ? backlog.value?.items
+  const items = tableTab.value ? backlog.value?.items
     : lane.value?.columns.filter(column => pages.visible.value.includes(column.id)).flatMap(column => column.items)
-  return (items ?? []).map(item => principalRef(item.values.assignee))
+  return (items ?? []).flatMap(item => principalFields.value.map(code => principalRef(item.values[code])))
 })
 let active = true
 onScopeDispose(() => { active = false })
@@ -200,10 +210,10 @@ watch(() => props.route.issue, async (issue, previous) => {
   const origin = originatingItem.value ?? { item: previous }
   await nextTick()
   if (props.route.tab === 'board') void boardViewport.value?.restore(origin.item, origin.status)
-  if (props.route.tab === 'backlog') backlogTable.value?.restore(origin.item)
+  if (tableTab.value) backlogTable.value?.restore(origin.item)
 })
-function person(item: ItemSummary) {
-  return personName?.(principalRef(item.values.assignee))
+function person(item: ItemSummary, field = 'assignee') {
+  return personName?.(principalRef(item.values[field]))
 }
 async function detail(item: string) {
   const current = await readItemDetail(props.work, props.board.board_id, item, ['transitions'])
@@ -294,10 +304,10 @@ function apply(operations: WorkOperation[]) {
 </script>
 
 <template>
-  <section v-if="board.access.read" v-show="route.tab === 'board' || route.tab === 'backlog'"
-    class="kanban-views" :aria-label="route.tab === 'board' ? 'Board' : 'Backlog view'">
+  <section v-if="board.access.read" v-show="route.tab === 'board' || tableTab"
+    class="kanban-views" :aria-label="route.tab === 'board' ? 'Board' : sharedView ? sharedView.title : 'Backlog view'">
     <div v-show="route.tab === 'board'" ref="statusHost" class="kanban-status-host" />
-    <FilterBar v-if="route.tab === 'board' || route.tab === 'backlog'"
+    <FilterBar v-if="route.tab === 'board' || tableTab"
       :board="board.board_id" :context="context" :placements="placements" :selection="activeFilters"
       :control="filterHost" @apply="updateFilters" />
     <div v-if="error || mutationError && !editor" class="kx-notice error kanban-view-notice"
@@ -331,13 +341,13 @@ function apply(operations: WorkOperation[]) {
         @open="showItem" @more="pages.more" @prefetch="emit('prefetchIssue', $event)" @cancel-prefetch="emit('cancelPrefetch')" />
     </div>
     <KeepAlive :max="1">
-      <BacklogTable v-if="route.tab === 'backlog' && backlog" ref="backlogTable" :page="backlog" :page-index="backlogIndex"
-        :context="context" :writable="writable" :can-edit="!!fieldControl"
+      <BacklogTable v-if="tableTab && backlog" ref="backlogTable" :page="backlog" :page-index="backlogIndex"
+        :label="sharedView?.title ?? 'Backlog'" :columns="tableColumns" :context="context" :writable="writable" :can-edit="!!fieldControl"
         :fetching="fetching" :person="person" :pending-ids="pending" @open="showItem" @page="pages.pageBacklog"
         @edit="edit">
         <template #empty>
           <EmptyState icon="tabler:list-details" role="status"
-            :title="activeFilters.length ? 'No issues match these filters.' : 'No issues in the backlog.'" />
+            :title="activeFilters.length ? 'No issues match these filters.' : sharedView ? 'No issues in this view.' : 'No issues in the backlog.'" />
         </template>
       </BacklogTable>
     </KeepAlive>
