@@ -70,6 +70,9 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
 .pim-grid { width: 100%; border-collapse: collapse; }
 .pim-grid th { text-align: left; font-size: 12px; font-weight: 600; color: var(--p-text-muted-color); white-space: nowrap; }
 .pim-grid th, .pim-grid td { height: 44px; max-width: 280px; padding: 0 12px; border-bottom: 1px solid var(--p-content-border-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+/* One line box per cell, so chips and text share a centre. */
+.pim-grid td { line-height: 20px; }
+.pim-grid td > * { vertical-align: middle; }
 .pim-grid tbody tr:hover { background: var(--kx-overlay-hover); }
 .pim-grid tr:last-child td { border-bottom: 0; }
 .pim-grid .num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -106,7 +109,7 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
 .pim-f.pim-w-quarter { grid-column: span 3; }
 .pim-f-label { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 22px; font-size: 11.5px; line-height: 17px; }
 .pim-f-label label { font-weight: 680; color: var(--p-text-muted-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pim-f-label .pim-req { margin-left: 2px; color: var(--p-warn-500); font-weight: 600; cursor: help; }
+.pim-f-label .pim-req { margin-left: 2px; color: var(--p-warn-700); font-weight: 600; cursor: help; }
 .pim-f-note { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: color-mix(in srgb, var(--p-text-muted-color) 80%, transparent); }
 .pim-f-note.on { color: var(--p-primary-color); }
 .pim-f.dirty::before { content: ''; position: absolute; left: -10px; top: 22px; bottom: 0; width: 2px; border-radius: 2px; background: var(--p-primary-color); }
@@ -137,7 +140,7 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
 @container pim-host (max-width: 720px) {
   .pim-f, .pim-f.pim-w-half, .pim-f.pim-w-third, .pim-f.pim-w-quarter { grid-column: 1 / -1; }
   .kx-head-actions { width: 100%; margin-left: 0; }
-  .kx-head-actions .search { flex: 1 1 auto; width: auto; min-width: 0; }
+  .kx-head-actions .search { flex: 1 0 100%; width: auto; min-width: 0; }
   .pim-toolbar-end { margin-left: 0; }
   .pim-entity-grid { grid-template-columns: minmax(0, 1fr); }
   .pim-foot-label { display: none; }

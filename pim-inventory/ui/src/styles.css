@@ -40,6 +40,11 @@
 .pim-grid th, .pim-grid td { height: 40px; padding: 0 8px; border-bottom: 1px solid var(--p-content-border-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pim-grid th:first-child, .pim-grid td:first-child { padding-left: 0; width: 50%; }
 .pim-grid tr:last-child td { border-bottom: 0; }
+.pim-grid .num { text-align: right; }
+.pim-grid th:last-child, .pim-grid td:last-child { padding-right: 0; }
+/* One line box per cell, so chips, switches and text share a centre. */
+.pim-grid td { line-height: 20px; vertical-align: middle; }
+.pim-grid td > * { vertical-align: middle; }
 .pim-stock-command { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pim-stock-command > .pim-stock-quantity { flex: 0 1 100px; min-width: 80px; }
 .pim-stock-quantity .p-inputnumber-input { width: 100%; }

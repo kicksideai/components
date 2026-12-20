@@ -320,7 +320,7 @@ onUnmounted(() => { unsubscribe(); begin() })
       <p class="kx-head-sub">{{ [catalogTitle || 'Catalog', product ? 'Version ' + product.version : ''].filter(Boolean).join(' · ') }}</p>
     </div>
     <div class="kx-head-actions">
-    <Tag v-if="dirty.size" severity="warn" value="Unsaved changes" />
+    <Tag v-if="dirty.size" class="kx-tag-sm" severity="warn" value="Unsaved changes" />
     <span v-else-if="saved" class="muted small" role="status">{{ saved }}</span>
     <template v-for="a in slots.actions.filter(a => a.target === 'product')" :key="a.tag">
       <component :is="a.tag" v-if="product && mounted.includes(a.tag)" :catalog-id="catalogId" :product-ids="JSON.stringify([product.product_id])" target="product" @navigate="follow" />
@@ -365,19 +365,19 @@ onUnmounted(() => { unsubscribe(); begin() })
       </section>
       <aside class="pim-stack">
         <div class="pim-table">
-          <div class="pim-group-head"><Icon icon="tabler:history" /><h3>History</h3><Tag severity="secondary" :value="String(history.length)" /></div>
+          <div class="pim-group-head"><Icon icon="tabler:history" /><h3>History</h3><Tag class="kx-tag-sm" severity="secondary" :value="String(history.length)" /></div>
           <div class="pim-card-body pad pim-stack history">
             <div v-if="historyError" class="kx-err" role="alert">{{ historyError }}</div>
             <div v-else-if="history.length === 0" class="muted small">No changes recorded yet.</div>
             <div v-if="peopleError" class="muted small" role="status">Names unavailable: {{ peopleError }}</div>
             <div v-for="e in history" :key="e.seq + ':' + e.n" class="pim-history-row">
-              <div>{{ describe(e) }}<span v-if="e.ctx" class="muted small"> · {{ e.ctx }}</span></div>
+              <div :title="describe(e) + (e.ctx ? ' · ' + e.ctx : '')">{{ describe(e) }}<span v-if="e.ctx" class="muted small"> · {{ e.ctx }}</span></div>
               <div class="muted small">{{ people[e.actor] ?? readable(e.actor, 'Person') }}<span v-if="e.source"> via {{ e.source }}</span> · {{ when(e.at) }}</div>
             </div>
           </div>
         </div>
         <div class="pim-table">
-          <div class="pim-group-head"><Icon icon="tabler:circle-check" /><h3>Readiness</h3><Tag severity="secondary" :value="String(readiness.length)" /></div>
+          <div class="pim-group-head"><Icon icon="tabler:circle-check" /><h3>Readiness</h3><Tag class="kx-tag-sm" severity="secondary" :value="String(readiness.length)" /></div>
           <div class="pim-card-body pad pim-stack">
             <div v-if="!product.is_item" class="muted small">Readiness is evaluated on items.</div>
             <div v-else-if="readiness.length === 0" class="muted small">No requirement sets.</div>

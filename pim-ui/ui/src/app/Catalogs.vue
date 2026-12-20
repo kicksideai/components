@@ -76,7 +76,7 @@ onUnmounted(() => { unsubscribe(); begin() })
     <div class="kx-head-icon"><Icon icon="tabler:packages" aria-hidden="true" /></div>
     <div class="kx-head-text">
       <h1 class="kx-title">Products</h1>
-      <p class="kx-head-sub">Browse each catalog's products and edit their values.</p>
+      <p class="kx-head-sub" title="Browse each catalog's products and edit their values.">Browse each catalog's products and edit their values.</p>
     </div>
     <div class="kx-head-actions">
       <span class="muted small">{{ plural(catalogs.length, 'catalog') }}</span>
