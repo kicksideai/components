@@ -66,19 +66,24 @@ local function define()
                 local listed = assert(h.call("list", {})).boards :: { steps.Map }
                 for _, board in ipairs(listed) do test.neq(board.board_id, h.id, state .. ": the board is not listed") end
             end
-            local leaving = fixture.board()
+            local leaving, removed = fixture.board(), fixture.board()
             local item = steps.create(leaving, "task")
-            local db = assert(sql.get("app:db"))
-            local _, mark_err = db:execute("UPDATE kickside_components SET deleting_at = $1 WHERE component_id = $2",
-                { time.now():utc():format(time.RFC3339), leaving.id })
-            db:release()
-            test.is_nil(mark_err, tostring(mark_err))
+            local comments: { steps.Map } = {}
+            for _ = 1, 50 do comments[#comments + 1] = { op = "comment", item = item, body = "Owned" } end
+            assert(steps.apply(leaving, comments))
+            test.is_true(steps.call(removed, "set_setting", { namespace = "kickside.work", key = "cleanup_batch", value = 1 }).success)
+            local deletion = steps.call(leaving, "delete", {})
+            test.is_true(deletion.in_progress)
             gone(leaving, item, "deletion accepted")
+            local marked = assert(component.list_system({ component_ids = { leaving.id }, limit = 1 }))[1]
+            test.not_nil(marked and marked.deleting_at, "the reads ran while the deletion was accepted and not finished")
+            assert(removed.call("unset_setting", { namespace = "kickside.work", key = "cleanup_batch" }))
+            steps.deleted(leaving.id, nil, deletion.job_id :: string)
+            gone(leaving, item, "deletion finished")
 
-            local removed = fixture.board()
             local removed_item = steps.create(removed, "task")
-            local deletion = steps.call(removed, "delete", {})
-            steps.deleted(removed.id, nil, deletion.job_id :: string)
+            local finished = steps.call(removed, "delete", {})
+            steps.deleted(removed.id, nil, finished.job_id :: string)
             gone(removed, removed_item, "deletion finished")
         end)
 
