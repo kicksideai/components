@@ -167,6 +167,25 @@ local function define()
             test.is_nil(next_page.after)
         end)
 
+        test.it("lists shared views in board position, then personal views by creation, across page boundaries", function()
+            local owner = scoped.admin()
+            local board = scoped.board(owner)
+            local function save(title, personal)
+                return data(post(owner, board, "views", { title = title, personal = personal, view = { type = "list" } })).view_id
+            end
+            local first_personal = save("First personal", true)
+            local shared = save("Shared", false)
+            local second_personal = save("Second personal", true)
+            local third_personal = save("Third personal", true)
+            local seen, after = {}, nil
+            repeat
+                local page = data(post(owner, board, "list_views", { limit = 2, after = after }))
+                for _, view in ipairs(page.views) do seen[#seen + 1] = view.view_id end
+                after = page.after
+            until after == nil
+            test.eq(table.concat(seen, ","), table.concat({ shared, first_personal, second_personal, third_personal }, ","))
+        end)
+
         test.it("returns an effective delete flag alongside write access", function()
             local owner, writer = scoped.admin(), scoped.member()
             local board = scoped.board(owner)
