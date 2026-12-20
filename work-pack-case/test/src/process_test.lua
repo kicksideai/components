@@ -6,7 +6,10 @@ type Map = fixture.Map
 
 local function define()
     test.describe("support response", function()
-        test.before_all(function() assert(reconcile.trigger({ source = "process_test" })) end)
+        test.before_all(function()
+            fixture.security_ready()
+            assert(reconcile.trigger({ source = "process_test" }))
+        end)
         test.after_each(fixture.cleanup)
         test.it("moves a request through response waiting resolution and reopening", function()
             local board = fixture.board(true, false)

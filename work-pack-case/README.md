@@ -16,8 +16,9 @@ requester → Resolved**. A waiting request can resume the response. Resolving
 requires a resolution; reopening returns to New and clears it. Responding has a
 soft WIP limit of five.
 
-The shared views are **Response board**, **Open requests** (a list of unfinished
-requests) and **Request details** (a table). Three optional starter requests show
+The shared views are **Response board** (Board), **New requests** (Backlog),
+**Open requests** (a list of unfinished requests) and **Request details** (a
+table); Kanban shows each as a tab. Three optional starter requests show
 intake, investigation and follow-up.
 
 ## Installation and access

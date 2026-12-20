@@ -4,6 +4,7 @@ local security = require("security")
 local funcs = require("funcs")
 local uuid = require("uuid")
 local time = require("time")
+local process = require("process")
 local json = require("json")
 
 type Map = { [string]: unknown }
@@ -64,6 +65,13 @@ function M.wait_for(what: string, check: () -> boolean)
         time.sleep("100ms")
     end
     error("timed out waiting for " .. what, 0)
+end
+
+-- Sessions resolve the members group through the security scope projection, which registers after boot.
+function M.security_ready()
+    M.wait_for("the security scope projection service", function(): boolean
+        return process.registry.lookup("kickside.security.service:scope_projection.service") ~= nil
+    end)
 end
 
 local function deleted(id: string)

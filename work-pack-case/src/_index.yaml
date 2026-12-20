@@ -169,6 +169,22 @@ entries:
         - field: resolution
           clear: true
     views:
+    - id: backlog
+      title: New requests
+      view:
+        type: kanban_backlog
+        columns:
+        - title
+        - priority
+        - requester
+        - channel
+        - assignee
+        order:
+        - field: rank
+        where:
+          field: state
+          op: eq
+          value: new
     - id: board
       title: Response board
       view:

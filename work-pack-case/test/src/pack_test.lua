@@ -11,7 +11,7 @@ type Tree = { [unknown]: unknown }
 type Entry = { id: string, kind: string, meta: Map, data: Map }
 local EXPECTED_FIELDS = "title,description,assignee,priority,due,labels,requester,channel,resolution"
 local EXPECTED_TYPES = "request"
-local EXPECTED_VIEWS = "board,list,table"
+local EXPECTED_VIEWS = "backlog,board,list,table"
 local EXPECTED_PROCESS = "support"
 local EXPECTED_STARTERS = 3
 
@@ -40,10 +40,13 @@ end
 
 local function define()
     test.describe("pack declaration", function()
+        test.before_all(function()
+            fixture.security_ready()
+            assert(reconcile.trigger({ source = "pack_test" }))
+        end)
         test.after_each(fixture.cleanup)
 
         test.it("discovers the exact pack through list_packs under a member scope", function()
-            assert(reconcile.trigger({ source = "pack_test" }))
             local member = fixture.session("member")
             local listed = fixture.call(member, "list_packs", {}).packs :: { Map }
             local found: Map? = nil
