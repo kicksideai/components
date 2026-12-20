@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local security = require("security")
+local funcs = require("funcs")
 local domain = require("domain")
 local identity = require("identity")
 local principals = require("principals")
@@ -11,11 +12,9 @@ function M.resolve_principal(input: unknown): (types.PrincipalResult?, error?)
     local groups = (input :: { groups: { unknown } }).groups
     for _, id in ipairs(groups) do
         if type(id) ~= "string" or id == "" then return nil, principals.unavailable("holder group is malformed") end
-        local group, err = security.named_scope(id)
-        if err then return nil, err end
-        if not group then return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = false,
-            message = "holder group " .. id .. " is absent", details = { code = "access_group_missing", group = id } }) end
     end
+    local _, err = funcs.call("kickside.security.runtime:resolve_groups", { groups = groups })
+    if err then return nil, err end
     if (input :: { validate_only: boolean? }).validate_only == true then return true, nil end
     local actor = security.actor()
     if not actor then return nil, principals.unavailable("caller principal is unavailable") end

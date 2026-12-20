@@ -333,7 +333,7 @@ entries:
   kind: function.lua
   source: file://resolve_principal.lua
   method: resolve_principal
-  modules: [security]
+  modules: [security, funcs]
   imports:
     principals: kickside.work.read:principals
     domain: kickside.work:types
