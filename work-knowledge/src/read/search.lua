@@ -64,7 +64,7 @@ function M.match(board: work.BoardClient, kb_id: string, request: Request): (typ
     if request.exclude then seen[request.exclude] = true end
     local offset, scanned = 0, 0
     while scanned < CANDIDATE_LIMIT do
-        local raw, err = funcs.call("kickside.work.knowledge.kb:query", { kb_id = kb_id, query = request.query,
+        local raw, err = funcs.call("kickside.work.knowledge.command:knowledge_query", { kb_id = kb_id, query = request.query,
             limit = PAGE, offset = offset })
         if err then return nil, err end
         local candidates = raw :: types.QueryPage

@@ -1,0 +1,168 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+# Harness knowledge engine: a deterministic text index behind the real knowledge control plane.
+version: '1.0'
+namespace: app
+entries:
+- name: engine_create_store
+  kind: function.lua
+  source: file://engine.lua
+  method: create_store
+  imports:
+    component: kickside.component:component
+  modules:
+  - sql
+  - ctx
+  - json
+- name: engine_get_store
+  kind: function.lua
+  source: file://engine.lua
+  method: get_store
+  imports:
+    component: kickside.component:component
+  modules:
+  - sql
+  - ctx
+  - json
+- name: engine_update_config
+  kind: function.lua
+  source: file://engine.lua
+  method: update_config
+  imports:
+    component: kickside.component:component
+  modules:
+  - sql
+  - ctx
+  - json
+- name: engine_delete_store
+  kind: function.lua
+  source: file://engine.lua
+  method: delete_store
+  imports:
+    component: kickside.component:component
+  modules:
+  - sql
+  - ctx
+  - json
+- name: engine_query
+  kind: function.lua
+  source: file://engine.lua
+  method: query
+  imports:
+    component: kickside.component:component
+  modules:
+  - sql
+  - ctx
+  - json
+- name: engine_fold
+  kind: function.lua
+  source: file://engine.lua
+  method: fold
+  imports:
+    component: kickside.component:component
+  modules:
+  - sql
+  - ctx
+  - json
+  meta:
+    type: projection.worker
+- name: engine_delete
+  kind: function.lua
+  source: file://engine.lua
+  method: delete
+  imports:
+    component: kickside.component:component
+  modules:
+  - sql
+  - ctx
+  - json
+- name: engine
+  kind: contract.binding
+  meta:
+    type: kickside.kb_engine
+    kb_type: work_test
+    title: Harness engine
+    default: true
+    thread_class: knowledge_base
+    class:
+    - knowledge_base
+    store_contract: kickside.knowledge:kb_store_lifecycle
+    query_binding: app:engine_queryable
+    projections:
+    - kind: knowledge.injection.source
+      projection_key: source
+      cursor_key: source
+      worker_ref: func://app:engine_fold
+      input_mode: prefetch_events
+      events:
+        input:
+        - &id001
+          type: kickside.knowledge.events:content.upserted
+        - &id002
+          type: kickside.knowledge.events:content.deleted
+    events:
+      input: []
+      output:
+      - *id001
+      - *id002
+      - type: kickside.knowledge.events:delivery.claimed
+      - type: kickside.knowledge.events:graph.changed
+      - type: kickside.knowledge.events:digest.requested
+      - type: kickside.knowledge.events:treatment.requested
+  contracts:
+  - contract: kickside.contract:component
+    methods:
+      get_status: kickside.core.threads:thread_status
+  - contract: kickside.contract:deletable
+    context_required:
+    - component_id
+    methods:
+      delete: app:engine_delete
+- name: engine_store
+  kind: contract.binding
+  contracts:
+  - contract: kickside.knowledge:kb_store_lifecycle
+    default: true
+    methods:
+      create_store: app:engine_create_store
+      get_store: app:engine_get_store
+      update_config: app:engine_update_config
+      delete_store: app:engine_delete_store
+- name: engine_queryable
+  kind: contract.binding
+  contracts:
+  - contract: kickside.contract:queryable
+    context_required:
+    - component_id
+    methods:
+      query: app:engine_query
+- name: engine_access
+  kind: security.policy
+  meta:
+    title: Harness knowledge engine
+    surface: app.engine
+    intent: module_access
+  groups:
+  - kickside.security.groups:members
+  policy:
+    resources:
+    - app:engine_create_store
+    - app:engine_get_store
+    - app:engine_update_config
+    - app:engine_delete_store
+    - app:engine_query
+    - app:engine_fold
+    - app:engine_delete
+    - app:engine
+    - app:engine_store
+    - app:engine_queryable
+    actions:
+    - registry.get
+    - registry.find
+    - contract.get
+    - contract.open
+    - contract.call
+    - contract.implementations
+    - contract.security
+    - funcs.call
+    - funcs.security
+    effect: allow

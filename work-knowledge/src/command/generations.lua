@@ -52,7 +52,7 @@ function M.retire(state: types.State, generation: types.Generation?)
 end
 
 function M.drop(generation: types.Generation): error?
-    local _, err = funcs.call("kickside.work.knowledge.kb:drop", { name = M.name(generation), kb_id = generation.kb_id })
+    local _, err = funcs.call("kickside.work.knowledge.command:knowledge_drop", { name = M.name(generation), kb_id = generation.kb_id })
     return err
 end
 

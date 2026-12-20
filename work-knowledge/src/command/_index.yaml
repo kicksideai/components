@@ -35,3 +35,40 @@ entries:
     generations: kickside.work.knowledge.command:generations
     state_repo: kickside.work.knowledge.persist:state_repo
     types: kickside.work.knowledge:types
+- name: knowledge_ensure
+  kind: function.lua
+  meta: { private: true }
+  source: file://knowledge.lua
+  method: ensure
+  modules: &kb_modules [contract, security]
+  imports: &kb_imports
+    thread_ingest: kickside.knowledge.injection:thread_ingest
+    kb_search: kickside.knowledge.retrieval:kb_search
+    types: kickside.work.knowledge:types
+  security: &indexer
+    actor: { id: 'system:kickside.work.knowledge.indexer' }
+    groups: [kickside.work.knowledge.security:indexer]
+- name: knowledge_write
+  kind: function.lua
+  meta: { private: true }
+  source: file://knowledge.lua
+  method: write
+  modules: *kb_modules
+  imports: *kb_imports
+  security: *indexer
+- name: knowledge_query
+  kind: function.lua
+  meta: { private: true }
+  source: file://knowledge.lua
+  method: query
+  modules: *kb_modules
+  imports: *kb_imports
+  security: *indexer
+- name: knowledge_drop
+  kind: function.lua
+  meta: { private: true }
+  source: file://knowledge.lua
+  method: drop
+  modules: *kb_modules
+  imports: *kb_imports
+  security: *indexer

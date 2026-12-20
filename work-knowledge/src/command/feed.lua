@@ -24,9 +24,10 @@ end
 
 local function ensure_base(generation: types.Generation): (string?, error?)
     if generation.kb_id then return generation.kb_id, nil end
-    local result, err = funcs.call("kickside.work.knowledge.kb:ensure", { name = generations.name(generation) })
+    local result, err = funcs.call("kickside.work.knowledge.command:knowledge_ensure", { name = generations.name(generation) })
     if err then return nil, err end
-    return (result :: types.EnsureResult).kb_id, nil
+    local ensured = result :: types.EnsureResult
+    return ensured.kb_id, nil
 end
 
 local function run(input: types.ProjectionRequest): (types.ProjectionResult?, error?)
@@ -101,7 +102,7 @@ local function run(input: types.ProjectionRequest): (types.ProjectionResult?, er
     if base_err or not kb_id then return nil, base_err end
     local batch = documents(page)
     if #batch > 0 then
-        local _, write_err = funcs.call("kickside.work.knowledge.kb:write", { kb_id = kb_id, board_id = board_id, documents = batch })
+        local _, write_err = funcs.call("kickside.work.knowledge.command:knowledge_write", { kb_id = kb_id, board_id = board_id, documents = batch })
         if write_err then return nil, write_err end
     end
 

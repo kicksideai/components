@@ -11,6 +11,7 @@ entries:
   - { entry: 'kickside.work.knowledge.security:module_runtime', path: '.groups +=' }
   - { entry: 'kickside.work.knowledge.security:member_endpoints', path: '.groups +=' }
   - { entry: 'kickside.work.knowledge.security:member_ui', path: '.groups +=' }
+  - { entry: 'kickside.work.knowledge.security:indexer_composition', path: '.groups +=' }
 - name: module_access
   kind: security.policy
   groups: []
@@ -83,10 +84,10 @@ entries:
   groups: []
   policy:
     resources:
-    - kickside.work.knowledge.kb:ensure
-    - kickside.work.knowledge.kb:write
-    - kickside.work.knowledge.kb:query
-    - kickside.work.knowledge.kb:drop
+    - kickside.work.knowledge.command:knowledge_ensure
+    - kickside.work.knowledge.command:knowledge_write
+    - kickside.work.knowledge.command:knowledge_query
+    - kickside.work.knowledge.command:knowledge_drop
     actions: [funcs.call]
     effect: allow
 - name: indexer_actor
@@ -97,10 +98,8 @@ entries:
   meta: { service_only: true }
 - name: indexer_composition
   kind: registry.entry
-  meta: { type: kickside.security.group_composition }
+  meta:
+    type: kickside.security.group_composition
+    comment: The indexer acts with the member scope; Component grants limit it to its own attachments and knowledge bases.
   group_id: kickside.work.knowledge.security:indexer
-  policies:
-  - kickside.contract.security:module_access
-  - kickside.component.security:module_access
-  - kickside.core.security:module_access
-  - kickside.knowledge.security:module_access
+  groups: []
