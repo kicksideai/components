@@ -106,6 +106,18 @@ export interface History {
   before?: FieldValue
   after?: FieldValue
 }
+export interface StageRun {
+  visit: number
+  attempt: number
+  state: string
+  started_at: string
+  finished_at?: string
+  retry_at?: string
+  outcome?: string
+  flow_run?: string
+  outputs?: Record<string, unknown>
+  progress?: Record<string, unknown>
+}
 export interface Finding { code?: string; message?: string; field?: string }
 export interface Outcome { status: string; item?: string; rolled_back?: boolean; findings?: Finding[] }
 export interface WriteResult { applied: boolean; outcomes: Outcome[]; seq?: number; as_of?: number; token?: string }

@@ -7,12 +7,14 @@ import IssueAssignee from '../presentation/IssueAssignee.vue'
 import { currentUser } from '../work/me'
 import { issuePath, kanbanRoot } from '../route'
 import FieldDisplay from './FieldDisplay.vue'
+import IssueRuns from './IssueRuns.vue'
 import MarkdownEditor from './MarkdownEditor.vue'
 import MarkdownView from './MarkdownView.vue'
 import { exactTime, relativeTime } from './markdown'
 import { useCursorPage } from './cursor'
 import { historyRows, issuePageLimit, issueProblem, stateLabel, title, type HistoryRow } from './model'
 import { usePrincipalNames } from './principals'
+import { hasRuns } from './runs'
 import type { Comment, History, IssueDetail, Link, Operation, Principal, QueryCursor, Schema } from './types'
 import { queryIssues, type IssueWork } from './work'
 
@@ -22,7 +24,11 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ open: [id: string, board?: string]; denied: [problem: unknown] }>()
 const id = useId()
-const tabs = [{ value: 'activity', label: 'Activity' }, { value: 'relationships', label: 'Relationships' }]
+const tabs = computed(() => [
+  { value: 'activity', label: 'Activity' },
+  { value: 'relationships', label: 'Relationships' },
+  ...(hasRuns(props.schema, props.item.type) ? [{ value: 'runs', label: 'Runs' }] : []),
+])
 const selection = ref('activity')
 const body = ref('')
 const bodyMentions = shallowRef<Principal[]>([])
@@ -263,6 +269,9 @@ function historyLabel({ entry, field }: HistoryRow) {
         </li>
       </ul>
       <Button v-if="links.after.value" text label="Load more links" size="small" :loading="links.pending.value" @click="links.load(true)" />
+    </div>
+    <div v-else-if="selection === 'runs'" :id="id + '-runs'" role="tabpanel" aria-label="Runs">
+      <IssueRuns :work="work" :board="board" :item="item" :schema="schema" :sequence="sequence" @denied="deny" />
     </div>
   </section>
 </template>

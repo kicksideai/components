@@ -2055,7 +2055,7 @@ const Ni = ["aria-label"], Vi = {
   },
   emits: ["openIssue", "prefetchIssue", "cancelPrefetch", "moveForm", "accessLost"],
   setup(e, { expose: t, emit: a }) {
-    const n = at(() => import("./BacklogEditor-dh-FOErV.js")), o = at(() => import("./BacklogTable-PLFrJTry.js")), i = e, c = a, u = de([]), f = /* @__PURE__ */ new Map(), v = V(""), s = V(), I = V(), T = V(), L = de(), G = de(/* @__PURE__ */ new Set()), B = de(), $ = de(), p = de(), j = Z(() => i.board.access.read && i.board.access.write), Y = Z(() => Nt(i.schema.extensions, i.board.access)), J = zi({
+    const n = at(() => import("./BacklogEditor-BKFSvePl.js")), o = at(() => import("./BacklogTable-pRA_G3PO.js")), i = e, c = a, u = de([]), f = /* @__PURE__ */ new Map(), v = V(""), s = V(), I = V(), T = V(), L = de(), G = de(/* @__PURE__ */ new Set()), B = de(), $ = de(), p = de(), j = Z(() => i.board.access.read && i.board.access.write), Y = Z(() => Nt(i.schema.extensions, i.board.access)), J = zi({
       board: () => i.board,
       schema: () => i.schema,
       tab: () => i.route.tab,
@@ -2913,7 +2913,7 @@ const vo = ["data-issue-full", "data-issue-open"], bo = ["inert"], mo = ["id", "
 }, Mo = /* @__PURE__ */ ze({
   __name: "KanbanPage",
   setup(e) {
-    const t = at(() => import("./CreateIssue-DW9PKXr3.js")), a = at(() => import("./FieldControl-CZsE5DVS.js")), n = () => import("./IssueDrawer-DKar7HKD.js"), o = at(n), i = at(() => import("./NewBoardDialog-CzLwJMdp.js")), c = zn(), u = Lt(), f = Nn(), v = V(), s = Z((h) => {
+    const t = at(() => import("./CreateIssue-3tF74k8c.js")), a = at(() => import("./FieldControl-D_FRpOyt.js")), n = () => import("./IssueDrawer-C0VO3QHF.js"), o = at(n), i = at(() => import("./NewBoardDialog-Ctagnrvc.js")), c = zn(), u = Lt(), f = Nn(), v = V(), s = Z((h) => {
       const M = cn(v.value ?? c.value.route, h);
       return M?.board === h?.board && M?.tab === h?.tab && M?.issue === h?.issue ? h : M;
     });
@@ -3290,8 +3290,8 @@ const vo = ["data-issue-full", "data-issue-open"], bo = ["inert"], mo = ["id", "
   config: $o
 }, Symbol.toStringTag, { value: "Module" }));
 export {
-  ma as A,
-  it as B,
+  Mn as A,
+  ma as B,
   Jo as C,
   Ho as D,
   Ft as E,
@@ -3327,8 +3327,8 @@ export {
   la as t,
   zo as u,
   Do as v,
-  Ko as w,
-  Xa as x,
-  Sn as y,
-  Mn as z
+  it as w,
+  Ko as x,
+  Xa as y,
+  Sn as z
 };

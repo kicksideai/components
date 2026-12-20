@@ -20,6 +20,10 @@ handle. Kanban remembers the width locally for your account. **Open full page**
 expands the same issue at the same address. **Copy link** copies that address.
 Use Back to return to the preceding issue or view.
 
+An issue whose process has an automated state shows a **Runs** tab with each
+stage attempt: its state, attempt number, outcome (Running, Retry scheduled,
+Passed, Failed or Canceled), time and the named outputs the run recorded.
+
 Open the status control to see named transitions. Select an editable value to
 change it. Enter or leaving the field saves the change, and Escape discards
 the draft. Work supplies the available transitions and field permissions.
