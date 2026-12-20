@@ -83,7 +83,10 @@ entries:
         - kickside.mail.security:mail_db
         - kickside.mail.security:library_threads
         - kickside.mail.security:library_threads_caller
-      groups: [kickside.mail.security:core_consumer]
+        - kickside.core.security:module_access
+        - kickside.core.security:module_runtime
+        - kickside.core.threads:user_workspace_spawn
+        - kickside.core.security:core_endpoint_access
   - name: live
     kind: library.lua
     meta: {private: true}

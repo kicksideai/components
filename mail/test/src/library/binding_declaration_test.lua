@@ -116,14 +116,15 @@ local function cases()
         test.eq(reader.id, retention.data.imports.thread_events)
     end)
 
-    test.it("uses Jobs' published consumer policy for Mail job producers and workers", function()
+    test.it("uses Jobs' published module policies for Mail job producers and workers", function()
         local public = "kickside.core.jobs.security:module_access"
         local writer = method("kickside.mail:library_binding", "create")
-        local consumer = assert(registry.get("kickside.mail.security:jobs_consumer_composition"))
-        test.eq(consumer.data.group_id, writer.data.security.groups[1])
-        test.eq(public, consumer.data.policies[1])
-        for _, policy in ipairs(writer.data.security.policies) do
-            test.is_nil(policy:match("^kickside%.core%.jobs[.:]"), policy)
+        test.is_nil(writer.data.security.groups)
+        local held = {}
+        for _, policy in ipairs(writer.data.security.policies) do held[policy] = true end
+        for _, policy in ipairs({public, "kickside.core.jobs.security:module_runtime",
+            "kickside.core.jobs.security:jobs_endpoint_access"}) do
+            test.is_true(held[policy], policy)
         end
         for _, surface in ipairs({method("kickside.mail:mailer_binding", "send"), job("outbox")}) do
             local found = false
@@ -137,14 +138,7 @@ local function cases()
         end
     end)
 
-    test.it("limits the public Core composition to one private head observer", function()
-        local id = "kickside.mail.security:core_consumer"
-        local composition = assert(registry.get(id .. "_composition"))
-        test.eq(id, composition.data.group_id)
-        test.eq(1, #composition.data.policies)
-        test.eq("kickside.core.security:module_access", composition.data.policies[1])
-        test.is_nil(composition.data.groups)
-
+    test.it("limits the public Core policies to one private head observer", function()
         local member = entry("kickside.mail.security:library_projection_wait")
         local waiter = granted(member.id)
         local wait = waiter.id
@@ -152,9 +146,9 @@ local function cases()
         local seen = 0
         for _, entry in ipairs(assert(registry.find({[".kind"] = "function.lua"}))) do
             local frame = entry.data.security
-            if frame then
-                for _, group in ipairs(frame.groups or {}) do
-                    if group == id then
+            if frame and entry.id:match("^kickside%.mail[.:]") then
+                for _, policy in ipairs(frame.policies or {}) do
+                    if policy == "kickside.core.security:module_runtime" then
                         test.eq(wait, entry.id)
                         test.is_true(entry.meta.private)
                         test.is_nil(frame.actor)

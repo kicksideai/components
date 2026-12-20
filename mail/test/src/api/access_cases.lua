@@ -66,8 +66,6 @@ local function register(support)
         local admin = {token = support.users_admin_token()}
         local service_ids = {
             ["kickside.mail.security:asset_service"] = true,
-            ["kickside.mail.security:jobs_consumer"] = true,
-            ["kickside.mail.security:core_consumer"] = true,
             ["kickside.mail.security:local_publisher"] = true,
         }
         for _, path in ipairs({"/users/assignable-scopes", "/security/scopes?view=permissions"}) do
