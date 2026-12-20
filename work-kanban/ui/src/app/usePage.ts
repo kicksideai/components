@@ -33,7 +33,7 @@ export function usePage(
   route: Readonly<Ref<KanbanRoute | undefined>>,
   work: Pick<WorkClient, 'boards' | 'schema' | 'boardRead' | 'runView'>,
   navigate: (request: Navigate) => void,
-  subscribe: (board: string, revalidate: () => Promise<void>) => (() => void) | undefined,
+  subscribe: (board: string, revalidate: () => Promise<void>, gone: () => void) => (() => void) | undefined,
 ) {
   let directory = new BoardDirectory(work.boards)
   let stopSubscription: (() => void) | undefined
@@ -70,7 +70,20 @@ export function usePage(
     if (subscribed === next) return
     stopSubscription?.()
     subscribed = next
-    stopSubscription = next ? subscribe(next, () => refresh(true, next)) : undefined
+    stopSubscription = next ? subscribe(next, () => refresh(true, next), () => leave(next)) : undefined
+  }
+
+  // leave ends the page of a board whose deletion was announced, without reading it again.
+  function leave(id: string) {
+    if (board.value?.board_id !== id) return
+    begin()
+    visited.delete(id)
+    directory.remove(id)
+    syncDirectory()
+    clearSelection()
+    loading.value = false
+    error.value = undefined
+    missing.value = true
   }
 
   function clearSelection() {
@@ -121,8 +134,12 @@ export function usePage(
       void page.catch(() => {})
       return { board: id, tab, view, page }
     }
-    const earlySchema = requested ? work.schema(requested) : undefined
-    const earlyReader = requested && (changing && !known || revalidate) ? createViewReader(work, requested) : undefined
+    // A board is read only once the directory lists it: an address of a deleted or
+    // unshared board reads nothing. A board the directory already lists starts its
+    // reads together with the directory.
+    const listed = requested !== undefined && source.has(requested)
+    const earlySchema = listed ? work.schema(requested) : undefined
+    const earlyReader = listed && changing && !known ? createViewReader(work, requested) : undefined
     const earlyView = requested && earlyReader ? prepareView(requested, earlyReader) : undefined
     // The directory can complete after the schema read rejects.
     void earlySchema?.catch(() => {})

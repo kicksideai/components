@@ -18,6 +18,10 @@ export class BoardDirectory {
     return !this.started || this.next !== undefined
   }
 
+  has(id: string): boolean {
+    return this.rows.has(id)
+  }
+
   remove(id: string) {
     this.rows.delete(id)
   }
