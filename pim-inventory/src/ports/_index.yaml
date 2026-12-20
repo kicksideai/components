@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.pim.inventory.ports
+
+# Event source ports: one per inventory event. Events live on the inventory
+# attachment's thread, so each port binds the attachment kind and its config
+# picks the catalog's inventory attachment.
+entries:
+  - name: stock_changed
+    kind: registry.entry
+    meta: { type: kickside.automation.port, title: Inventory stock changed, icon: "tabler:building-warehouse", comment: A movement changed a stock row. }
+    binding: kickside.pim.inventory.binding:attachment
+    event: kickside.pim.inventory.events:stock.changed
+    config_schema: &inventory
+      thread_id:
+        type: string
+        picker: wc-component-picker
+        class: pim_inventory_attachment
+        required: true
+        role: primary
+        title: Inventory
+
+  - name: stock_low
+    kind: registry.entry
+    meta: { type: kickside.automation.port, title: Inventory low stock, icon: "tabler:alert-triangle", comment: A product's available units fell under its reorder point. }
+    binding: kickside.pim.inventory.binding:attachment
+    event: kickside.pim.inventory.events:stock.low
+    config_schema: *inventory
+
+  - name: reservation_held
+    kind: registry.entry
+    meta: { type: kickside.automation.port, title: Inventory reservation held, icon: "tabler:lock", comment: A checkout hold took units. }
+    binding: kickside.pim.inventory.binding:attachment
+    event: kickside.pim.inventory.events:reservation.held
+    config_schema: *inventory
+
+  - name: reservation_committed
+    kind: registry.entry
+    meta: { type: kickside.automation.port, title: Inventory reservation committed, icon: "tabler:check", comment: A hold became a sale. }
+    binding: kickside.pim.inventory.binding:attachment
+    event: kickside.pim.inventory.events:reservation.committed
+    config_schema: *inventory
+
+  - name: reservation_released
+    kind: registry.entry
+    meta: { type: kickside.automation.port, title: Inventory reservation released, icon: "tabler:lock-open", comment: A hold was released. }
+    binding: kickside.pim.inventory.binding:attachment
+    event: kickside.pim.inventory.events:reservation.released
+    config_schema: *inventory
+
+  - name: reservation_expired
+    kind: registry.entry
+    meta: { type: kickside.automation.port, title: Inventory reservation expired, icon: "tabler:clock-off", comment: A hold passed its expiry. }
+    binding: kickside.pim.inventory.binding:attachment
+    event: kickside.pim.inventory.events:reservation.expired
+    config_schema: *inventory

@@ -1,0 +1,28 @@
+version: "1.0"
+namespace: kickside.pim.inventory.jobs
+entries:
+  - name: expiry
+    kind: function.lua
+    source: file://expiry.lua
+    method: run
+    modules: [security]
+    security:
+      policies: [kickside.pim.inventory.security:expiry_defer, kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports: &expiry_imports
+      component: kickside.component:component
+      execution_identity: kickside.execution:execution_identity
+      clock: kickside.pim.inventory:clock
+      maintenance: kickside.pim.inventory.service:maintenance
+      publish: kickside.pim.inventory.service:publish
+      store: kickside.pim.inventory.persist:store
+      types: kickside.pim.inventory:types
+      config: kickside.pim.inventory.service:config
+      retention_rows: kickside.pim.inventory.persist:retention_rows
+  - name: expiry_batch
+    kind: function.lua
+    source: file://expiry.lua
+    method: batch
+    modules: [security]
+    security:
+      policies: [kickside.pim.inventory.security:output_publish, kickside.pim.inventory.security:append, kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports: *expiry_imports

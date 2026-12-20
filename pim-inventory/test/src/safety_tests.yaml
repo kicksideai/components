@@ -1,0 +1,133 @@
+version: "1.0"
+namespace: app
+
+entries:
+  - name: retention_service
+    kind: library.lua
+    source: file://retention_service.lua
+    modules: [process, time, channel]
+
+  - name: retention_deadline_test
+    kind: function.lua
+    meta: { type: test, suite: a_retention_deadlines, timeout: 30s }
+    source: file://retention_deadline_test.lua
+    method: run
+    imports:
+      test: wippy.test:test
+      inv: app:inv
+      store: kickside.pim.inventory.persist:store
+      clock: kickside.pim.inventory:clock
+      retention_service: app:retention_service
+
+  - name: retention_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim_inventory, timeout: 120s }
+    source: file://retention_test.lua
+    method: run
+    modules: [funcs]
+    imports:
+      test: wippy.test:test
+      inv: app:inv
+      store: kickside.pim.inventory.persist:store
+      faults: app:faults
+      clock: kickside.pim.inventory:clock
+
+  - name: publication_fault
+    kind: registry.entry
+    catalog_id: ''
+    boundary: ''
+
+  - name: publication_faults
+    kind: library.lua
+    source: file://publication_fault.lua
+    modules: [registry]
+
+  - name: publication_contract
+    kind: library.lua
+    source: file://publication_contract.lua
+    modules: [contract]
+    imports:
+      fault: app:publication_faults
+      store: kickside.pim.inventory.persist:store
+
+  - name: publication_store
+    kind: library.lua
+    source: file://publication_store.lua
+    imports:
+      store: kickside.pim.inventory.persist:store
+      fault: app:publication_faults
+      types: kickside.pim.inventory:types
+
+  - name: member_scope
+    kind: library.lua
+    source: file://member_scope.lua
+    modules: [contract, security]
+    imports:
+      execution_identity: kickside.execution:execution_identity
+
+  - name: contract_failure_fixture
+    kind: library.lua
+    source: file://contract_failure_fixture.lua
+
+  - name: client_error_probe
+    kind: library.lua
+    source: file://client_error_probe.lua
+    modules: [security]
+    imports:
+      consts: kickside.pim.inventory:consts
+      contract: app:contract_failure_fixture
+
+  - name: contract_errors_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim_inventory }
+    source: file://contract_errors_test.lua
+    method: run
+    imports:
+      requests: app:request_error_probe
+      test: wippy.test:test
+      fixture: app:contract_failure_fixture
+      client: app:client_error_probe
+
+  - name: request_error_probe
+    kind: library.lua
+    source: file://request_error_probe.lua
+    imports:
+      json: app:schema_json_probe
+      registry: app:schema_registry_probe
+      contract: app:contract_failure_fixture
+      types: kickside.pim.inventory:types
+      consts: kickside.pim.inventory:consts
+
+
+  - name: authority_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim_inventory }
+    source: file://authority_test.lua
+    method: run
+    modules: [funcs, security]
+    imports:
+      test: wippy.test:test
+      inv: app:inv
+      member_scope: app:member_scope
+
+  - name: schema_json_probe
+    kind: library.lua
+    source: file://schema_json_probe.lua
+    modules: [json]
+
+  - name: request_cache_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim_inventory }
+    source: file://request_cache_test.lua
+    method: run
+    imports:
+      test: wippy.test:test
+      requests: app:request_error_probe
+      fixture: app:contract_failure_fixture
+      decoder: app:schema_json_probe
+
+  - name: schema_registry_probe
+    kind: library.lua
+    source: file://schema_registry_probe.lua
+    imports:
+      fixture: app:contract_failure_fixture

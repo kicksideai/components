@@ -1,0 +1,13 @@
+{
+  "templateVersion": 1,
+  "initialized": true,
+  "identity": {
+    "organization": "kickside",
+    "module": "pim-inventory",
+    "namespace": "kickside.pim.inventory",
+    "tag": "kickside-pim-inventory-panel",
+    "route": "",
+    "title": "PIM inventory",
+    "githubOwner": "kicksideai"
+  }
+}

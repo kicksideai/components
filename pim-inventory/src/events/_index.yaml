@@ -1,0 +1,100 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.pim.inventory.events
+
+# Inventory events live on the inventory attachment's thread: each type names
+# kickside.pim.inventory.binding:attachment as its output_kind, so the threads
+# writer admits it there from a producer holding threads.output.publish on it.
+# Events are wake-ups: a consumer reads the inventory contract for state. The
+# registry id is the event type.
+entries:
+  - name: stock.changed
+    kind: registry.entry
+    meta:
+      type: kickside.core.threads.event
+      output_kind: kickside.pim.inventory.binding:attachment
+      comment: "A movement changed a stock row; the body carries the movement and the row's balances after it."
+    schema:
+      type: object
+      additionalProperties: false
+      properties:
+        movement_id: { type: string }
+        key: { type: string, description: Idempotency key of the command that moved stock. }
+        product_id: { type: string }
+        location_id: { type: string }
+        kind: { type: string, enum: [receive, adjust, reserve, commit, release, expire] }
+        delta_on_hand: { type: integer }
+        delta_reserved: { type: integer }
+        on_hand: { type: integer, description: Units on hand at the location after the movement. }
+        reserved: { type: integer, description: Units held at the location after the movement. }
+        available: { type: integer, description: on_hand minus reserved after the movement. }
+        reservation_id: { type: string }
+        note: { type: string }
+        actor: { type: string }
+        at: { type: string, description: Movement time, RFC3339 UTC. }
+      required: [movement_id, product_id, location_id, kind, delta_on_hand, delta_reserved, on_hand, reserved, available, actor, at]
+
+  - name: stock.low
+    kind: registry.entry
+    meta:
+      type: kickside.core.threads.event
+      output_kind: kickside.pim.inventory.binding:attachment
+      comment: "A movement took the product's available units, summed over its locations, under its reorder point."
+    schema:
+      type: object
+      additionalProperties: false
+      properties:
+        movement_id: { type: string }
+        product_id: { type: string }
+        location_id: { type: string, description: Location of the movement that crossed the point. }
+        reorder_point: { type: integer }
+        available: { type: integer, description: Available units over every location after the movement. }
+        actor: { type: string }
+        at: { type: string, description: Movement time, RFC3339 UTC. }
+      required: [movement_id, product_id, location_id, reorder_point, available, actor, at]
+
+  - name: reservation.held
+    kind: registry.entry
+    meta:
+      type: kickside.core.threads.event
+      output_kind: kickside.pim.inventory.binding:attachment
+      comment: "A checkout hold took units until it expires."
+    schema: &reservation
+      type: object
+      additionalProperties: false
+      properties:
+        movement_id: { type: string }
+        reservation_id: { type: string }
+        key: { type: string }
+        product_id: { type: string }
+        location_id: { type: string }
+        qty: { type: integer }
+        state: { type: string, enum: [held, committed, released, expired] }
+        expires_at: { type: string }
+        actor: { type: string }
+        at: { type: string, description: Movement time, RFC3339 UTC. }
+      required: [movement_id, reservation_id, key, product_id, location_id, qty, state, expires_at, actor, at]
+
+  - name: reservation.committed
+    kind: registry.entry
+    meta:
+      type: kickside.core.threads.event
+      output_kind: kickside.pim.inventory.binding:attachment
+      comment: "A held reservation became a sale; its units left on_hand."
+    schema: *reservation
+
+  - name: reservation.released
+    kind: registry.entry
+    meta:
+      type: kickside.core.threads.event
+      output_kind: kickside.pim.inventory.binding:attachment
+      comment: "A held reservation was released; its units are available again."
+    schema: *reservation
+
+  - name: reservation.expired
+    kind: registry.entry
+    meta:
+      type: kickside.core.threads.event
+      output_kind: kickside.pim.inventory.binding:attachment
+      comment: "A hold passed its expiry; its units are available again."
+    schema: *reservation

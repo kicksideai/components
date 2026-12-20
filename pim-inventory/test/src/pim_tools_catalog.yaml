@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: app
+# Public tool discovery is now a dependency of the locally replaced PIM core.
+entries:
+  - name: dep.pim_tools_catalog
+    kind: ns.dependency
+    version: "*"
+    component: kickside/agents
+    parameters:
+      - {name: 'kickside.agents:api_router', value: 'app:api'}
+      - {name: 'kickside.agents:ui_server', value: 'app:gateway'}
+      - {name: 'kickside.connection:api_router', value: 'app:api'}
+      - {name: 'kickside.connection:ui_server', value: 'app:gateway'}
+      - {name: 'kickside.uploads:database_resource', value: 'app:db'}
+      - {name: 'kickside.uploads:api_router', value: 'app:api'}
+      - {name: 'kickside.uploads:ui_server', value: 'app:gateway'}
+      - {name: 'kickside.uploads:env_storage', value: 'app:env_storage'}
+      - {name: 'kickside.uploads:storage_id', value: 'app:tools_catalog_storage'}
+      - {name: 'wippy.relay:application_host', value: 'app:processes'}
+      - {name: 'wippy.relay:env_storage', value: 'app:env_storage'}
+  - name: tools_catalog_storage
+    kind: fs.directory
+    directory: ./.wippy/tool-catalog-storage
+    auto_init: true

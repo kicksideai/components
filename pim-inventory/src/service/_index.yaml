@@ -1,0 +1,167 @@
+version: "1.0"
+namespace: kickside.pim.inventory.service
+
+entries:
+  - name: config
+    kind: library.lua
+    meta:
+      comment: The plugin's effective configuration for one catalog, supplied by plugin_context as the caller.
+    source: file://config.lua
+    imports:
+      catalog_client: kickside.pim:client
+      consts: kickside.pim.inventory:consts
+      types: kickside.pim.inventory:types
+
+  - name: catalog
+    kind: library.lua
+    meta:
+      comment: Resolves request product references through the catalog contract as the caller.
+    source: file://catalog.lua
+    imports:
+      catalog_client: kickside.pim:client
+      consts: kickside.pim.inventory:consts
+      types: kickside.pim.inventory:types
+
+  - name: publish
+    kind: library.lua
+    meta:
+      comment: Publishes the movements the attachment thread does not hold yet as inventory events, under the service's publish and append grants.
+    source: file://publish.lua
+    modules: [contract]
+    imports:
+      error_envelope: kickside.contract:error_envelope
+      clock: kickside.pim.inventory:clock
+      consts: kickside.pim.inventory:consts
+      store: kickside.pim.inventory.persist:store
+      types: kickside.pim.inventory:types
+
+  - name: inventory
+    kind: library.lua
+    meta:
+      comment: The inventory methods - access, configuration and validation around the ledger, then publication of what the ledger recorded.
+    source: file://inventory.lua
+    modules: &inventory_modules [security, uuid, time]
+    imports: &inventory_imports
+      component: kickside.component:component
+      clock: kickside.pim.inventory:clock
+      requests: kickside.pim.inventory:requests
+      consts: kickside.pim.inventory:consts
+      store: kickside.pim.inventory.persist:store
+      ledger: kickside.pim.inventory.domain:ledger
+      config: kickside.pim.inventory.service:config
+      catalog: kickside.pim.inventory.service:catalog
+      publish: kickside.pim.inventory.service:publish
+      maintenance: kickside.pim.inventory.service:maintenance
+      jobs: kickside.core.jobs:jobs
+      types: kickside.pim.inventory:types
+
+  - name: upsert_location
+    kind: function.lua
+    meta: { comment: Creates or updates a location by id or code. }
+    source: file://inventory.lua
+    modules: *inventory_modules
+    method: upsert_location
+    security:
+      policies: [kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports: *inventory_imports
+  - name: list_locations
+    kind: function.lua
+    meta: { comment: Lists the catalog's locations. }
+    source: file://inventory.lua
+    modules: *inventory_modules
+    method: list_locations
+    security:
+      policies: [kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports: *inventory_imports
+  - name: get_stock
+    kind: function.lua
+    meta: { comment: Stock rows and held reservations of products. }
+    source: file://inventory.lua
+    modules: *inventory_modules
+    method: get_stock
+    security:
+      policies: [kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports: *inventory_imports
+  - name: receive
+    kind: function.lua
+    meta: { comment: Adds units to a stock row. }
+    source: file://inventory.lua
+    modules: *inventory_modules
+    method: receive
+    security:
+      policies: [kickside.pim.inventory.security:output_publish, kickside.pim.inventory.security:append, kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports: *inventory_imports
+  - name: adjust
+    kind: function.lua
+    meta: { comment: Sets a stock row to a counted quantity. }
+    source: file://inventory.lua
+    modules: *inventory_modules
+    method: adjust
+    security:
+      policies: [kickside.pim.inventory.security:output_publish, kickside.pim.inventory.security:append, kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports: *inventory_imports
+  - name: reserve
+    kind: function.lua
+    meta: { comment: Holds units for a checkout. }
+    source: file://inventory.lua
+    modules: *inventory_modules
+    method: reserve
+    security:
+      policies: [kickside.pim.inventory.security:output_publish, kickside.pim.inventory.security:append, kickside.pim.inventory.security:expiry_lookup, kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports: *inventory_imports
+  - name: commit
+    kind: function.lua
+    meta: { comment: Turns a hold into a sale. }
+    source: file://inventory.lua
+    modules: *inventory_modules
+    method: commit
+    security:
+      policies: [kickside.pim.inventory.security:output_publish, kickside.pim.inventory.security:append, kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports: *inventory_imports
+  - name: release
+    kind: function.lua
+    meta: { comment: Frees a hold. }
+    source: file://inventory.lua
+    modules: *inventory_modules
+    method: release
+    security:
+      policies: [kickside.pim.inventory.security:output_publish, kickside.pim.inventory.security:append, kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports: *inventory_imports
+  - name: get_reservation
+    kind: function.lua
+    meta: { comment: One reservation by key or id. }
+    source: file://inventory.lua
+    modules: *inventory_modules
+    method: get_reservation
+    security:
+      policies: [kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports: *inventory_imports
+  - name: list_reservations
+    kind: function.lua
+    meta: { comment: Pages the catalog's reservations. }
+    source: file://inventory.lua
+    modules: *inventory_modules
+    method: list_reservations
+    security:
+      policies: [kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports: *inventory_imports
+  - name: sweep
+    kind: function.lua
+    meta: { comment: Expires every hold past its time. }
+    source: file://inventory.lua
+    modules: *inventory_modules
+    method: sweep
+    security:
+      policies: [kickside.pim.inventory.security:output_publish, kickside.pim.inventory.security:append, kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports: *inventory_imports
+  - name: maintenance
+    kind: library.lua
+    modules: [sql]
+    source: file://maintenance.lua
+    imports:
+      jobs: kickside.core.jobs:jobs
+      clock: kickside.pim.inventory:clock
+      store: kickside.pim.inventory.persist:store
+      ledger: kickside.pim.inventory.domain:ledger
+      consts: kickside.pim.inventory:consts
+      types: kickside.pim.inventory:types

@@ -1,0 +1,452 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: app
+
+# Harness for kickside/pim-inventory on the real Core stack: components, threads,
+# projections and jobs, on SQLite by default and PostgreSQL with --profile postgres.
+
+entries:
+
+  - name: definition
+    kind: ns.definition
+    meta: { title: Kickside PIM Test Harness }
+
+  - name: db
+    kind: db.sql.sqlite
+    foreign_keys: true
+    meta:
+      comment: Test database; the postgres profile replaces it.
+    file: ./.wippy/pim-inventory-test.sqlite
+
+  - name: env_storage
+    kind: env.storage.file
+    meta:
+      type: envstorage
+    file_path: ./.wippy/test.env
+    auto_create: true
+
+  - name: processes
+    kind: process.host
+    lifecycle:
+      auto_start: true
+
+  - name: gateway
+    kind: http.service
+    addr: :19329
+    lifecycle:
+      auto_start: true
+
+  - name: api
+    kind: http.router
+    meta:
+      server: gateway
+    middleware:
+      - token_auth
+    post_middleware:
+      - endpoint_firewall
+    options:
+      token_store: kickside.users.security:tokens
+    prefix: /api
+
+  - name: user
+    kind: security.policy
+    meta:
+      comment: Permissive scope for harness actors.
+    groups:
+      - app.security:pim_test
+    policy:
+      resources: '*'
+      actions: '*'
+      effect: allow
+
+  - name: caller_only
+    kind: security.policy
+    meta:
+      comment: Lets a session run the harness caller function and nothing else; the application baseline carries the session's own actor and scope into the call.
+    policy:
+      resources: ['app:pim_call', 'app:inv_call']
+      actions: ['funcs.call']
+      effect: allow
+
+  - name: actors
+    kind: library.lua
+    meta:
+      comment: Persists harness users so deferred projections resolve their principals.
+    source: file://actors.lua
+    modules: [sql, security]
+
+  - name: fixture
+    kind: library.lua
+    meta:
+      comment: Creates catalogs with the reference footwear schema.
+    source: file://fixture.lua
+    modules: [security, uuid, funcs, json]
+    imports:
+      actors: app:actors
+
+  - name: realtime_notify
+    kind: function.lua
+    meta: { comment: Harness realtime notify recording each delivery. }
+    source: file://realtime_fake.lua
+    method: notify
+    modules: [sql]
+
+  - name: realtime_broadcast
+    kind: function.lua
+    meta: { comment: Harness realtime broadcast; catalogs only notify their readers. }
+    source: file://realtime_fake.lua
+    method: broadcast
+    modules: [sql]
+
+  - name: realtime_binding
+    kind: contract.binding
+    meta:
+      comment: Harness realtime implementation recording catalog notifications.
+    contracts:
+      - contract: kickside.contract:realtime
+        default: true
+        methods:
+          notify: app:realtime_notify
+          broadcast: app:realtime_broadcast
+
+  - name: dep.test
+    kind: ns.dependency
+    version: "*"
+    component: wippy/test
+
+  - name: dep.migration
+    kind: ns.dependency
+    version: "*"
+    component: wippy/migration
+    parameters:
+      - { name: wippy.migration:app_db, value: app:db }
+
+  - name: dep.users
+    kind: ns.dependency
+    version: "*"
+    component: kickside/users
+    parameters:
+      - { name: kickside.users:target_db, value: app:db }
+      - { name: kickside.users:env_storage, value: app:env_storage }
+      - { name: kickside.users:api_router, value: app:api }
+      - { name: kickside.users:public_router, value: app:api }
+      - { name: kickside.users:ui_server, value: app:gateway }
+      - { name: kickside.users:user_security_scope, value: app.security:pim_test }
+      - { name: kickside.users:admin_security_scope, value: app.security:pim_test }
+      - { name: kickside.users:login_role_resource, value: app:user }
+
+  - name: dep.settings
+    kind: ns.dependency
+    version: "*"
+    component: kickside/settings
+    parameters:
+      - { name: kickside.settings:target_db, value: app:db }
+      - { name: kickside.settings:api_router, value: app:api }
+      - { name: kickside.settings:ui_server, value: app:gateway }
+
+  - name: dep.component
+    kind: ns.dependency
+    version: "*"
+    component: kickside/component
+    parameters:
+      - { name: kickside.component:target_db, value: app:db }
+      - { name: kickside.component:api_router, value: app:api }
+      - { name: kickside.component:lifecycle_impl, value: kickside.core.lifecycle:component_lifecycle_impl }
+
+  - name: dep.jobs
+    kind: ns.dependency
+    version: "*"
+    component: kickside/jobs
+    parameters:
+      - { name: kickside.core.jobs:target_db, value: app:db }
+      - { name: kickside.core.jobs:process_host, value: app:processes }
+
+  - name: dep.core
+    kind: ns.dependency
+    version: "*"
+    component: kickside/core
+    parameters:
+      - { name: kickside.core:target_db, value: app:db }
+      - { name: kickside.core.lifecycle:process_host, value: app:processes }
+      - { name: kickside.core.threads:api_router, value: app:api }
+      - { name: kickside.core.threads:process_host, value: app:processes }
+      - { name: kickside.core.projections:api_router, value: app:api }
+      - { name: kickside.core.retention:api_router, value: app:api }
+      - { name: kickside.core.retention:process_host, value: app:processes }
+      - name: kickside.core.lifecycle:user_lifecycle_grant
+        value: { subject_id: app:user, subject_type: group, access_mask: 2 }
+
+  - name: dep.contract
+    kind: ns.dependency
+    version: "*"
+    component: kickside/contract
+
+  - name: dep.security
+    kind: ns.dependency
+    version: "*"
+    component: kickside/security
+    parameters:
+      - { name: kickside.security:target_db, value: app:db }
+      - { name: kickside.security:api_router, value: app:api }
+      - { name: kickside.security:ui_server, value: app:gateway }
+      - { name: kickside.security:process_host, value: app:processes }
+
+  - name: dep.module
+    kind: ns.dependency
+    version: "*"
+    component: kickside/pim
+    parameters:
+      - { name: kickside.pim:catalog_event_retention_days, value: 7 }
+      - { name: kickside.pim:target_db, value: app:db }
+      - { name: kickside.pim:api_router, value: app:api }
+
+  - name: pim_call
+    kind: function.lua
+    meta:
+      comment: Runs one PIM operation under the caller's actor (harness only).
+    source: file://pim_call.lua
+    method: run
+    modules: [contract, security, funcs]
+    imports:
+      component: kickside.component:component
+
+  - name: dep.bootloader
+    kind: ns.dependency
+    version: "*"
+    component: wippy/bootloader
+    parameters:
+      - { name: wippy.bootloader:application_host, value: app:processes }
+      - { name: wippy.bootloader:env_storage, value: app:env_storage }
+
+  - name: dep.views
+    kind: ns.dependency
+    version: "*"
+    component: wippy/views
+    parameters:
+      - { name: wippy.views:api_router, value: app:api }
+      - { name: wippy.views:env_storage, value: app:env_storage }
+
+  - name: dep.blocks
+    kind: ns.dependency
+    version: "*"
+    component: kickside/blocks
+    parameters:
+      - { name: kickside.blocks:process_host, value: app:processes }
+      - { name: wippy.session:api_router, value: app:api }
+      - { name: wippy.session:env_storage, value: app:env_storage }
+      - { name: wippy.session:delegation_func_id, value: userspace.dataflow.session:delegate }
+
+  - name: dep.automation
+    kind: ns.dependency
+    version: "*"
+    component: kickside/automation
+    parameters:
+      - { name: kickside.automation:target_db, value: app:db }
+      - { name: kickside.automation:api_router, value: app:api }
+      - { name: kickside.automation:ui_server, value: app:gateway }
+
+  - name: dep.inventory
+    kind: ns.dependency
+    version: "*"
+    component: kickside/pim-inventory
+    parameters:
+      - { name: kickside.pim.inventory:target_db, value: app:db }
+      - { name: kickside.pim.inventory:api_router, value: app:api }
+      - { name: kickside.pim.inventory:ui_server, value: app:gateway }
+
+  - name: inv_call
+    kind: function.lua
+    meta:
+      comment: Runs one inventory operation under the caller's actor (harness only).
+    source: file://inv_call.lua
+    method: run
+    modules: [contract, security, funcs]
+    imports:
+      component: kickside.component:component
+
+  - name: inv
+    kind: library.lua
+    meta:
+      comment: Inventory harness helpers - calls as the catalog's actor or a platform member, plugin adoption, locations, ledger sums and the catalog thread's events.
+    source: file://inv.lua
+    modules: [registry, sql, json, funcs, security, uuid, time, contract, http_client, channel, process]
+    imports:
+      projection_map: kickside.pim.inventory.binding:state_map
+      member_scope: app:member_scope
+      jobs: kickside.core.jobs:jobs
+      supervisor: kickside.core.jobs:proc_supervisor
+      fixture: app:fixture
+      actors: app:actors
+      execution_identity: kickside.execution:execution_identity
+      store: kickside.pim.inventory.persist:store
+      types: kickside.pim.inventory:types
+      component: kickside.component:component
+
+  - name: locations_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim_inventory, timeout: 300s, comment: Locations, the attachment, the link kind through PIM and release snapshots. }
+    source: file://locations_test.lua
+    method: run
+    modules: [json, uuid, time]
+    imports:
+      test: wippy.test:test
+      fixture: app:fixture
+      inv: app:inv
+      component: kickside.component:component
+      store: kickside.pim.inventory.persist:store
+
+  - name: stock_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim_inventory, timeout: 300s, comment: Receive and adjust, idempotency, the ledger invariant, the stock scope and access. }
+    source: file://stock_test.lua
+    method: run
+    modules: [json, time]
+    imports:
+      test: wippy.test:test
+      fixture: app:fixture
+      component: kickside.component:component
+      inv: app:inv
+
+  - name: reservations_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim_inventory, timeout: 300s, comment: Reserve, commit, release, expiry, replay, concurrency and the feed consumer. }
+    source: file://reservations_test.lua
+    method: run
+    modules: [json, time, channel, funcs]
+    imports:
+      test: wippy.test:test
+      fixture: app:fixture
+      inv: app:inv
+      clock: kickside.pim.inventory:clock
+
+  - name: events_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim_inventory, timeout: 300s, comment: Inventory events on the catalog thread - declarations, ports, publication of every movement, reservation states, low stock, convergence and member grants. }
+    source: file://events_test.lua
+    method: run
+    modules: [registry, json, funcs, sql]
+    imports:
+      test: wippy.test:test
+      fixture: app:fixture
+      inv: app:inv
+      store: kickside.pim.inventory.persist:store
+      types: kickside.pim.inventory:types
+      claim: kickside.core.jobs.persist:claim
+
+  - name: blocks_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim_inventory, timeout: 300s, comment: Inventory Blocks - valid kickside.block/v1 declarations over the inventory contract, lowered to function nodes and run as the caller. }
+    source: file://blocks_test.lua
+    method: run
+    modules: [registry, json, funcs]
+    imports:
+      test: wippy.test:test
+      fixture: app:fixture
+      inv: app:inv
+      block_contract: kickside.blocks:contract
+      block_lower: kickside.blocks:lower
+
+  - name: faults
+    kind: library.lua
+    source: file://faults.lua
+    modules: [registry]
+
+  - name: recovery_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim_inventory, timeout: 300s }
+    source: file://recovery_test.lua
+    method: run
+    modules: [funcs, sql, channel, time, contract, security, registry]
+    imports:
+      test: wippy.test:test
+      inv: app:inv
+      faults: app:faults
+      store: kickside.pim.inventory.persist:store
+      types: kickside.pim.inventory:types
+      ledger: kickside.pim.inventory.domain:ledger
+      jobs: kickside.core.jobs:jobs
+      job_clock: kickside.core.jobs:clock
+      clock: kickside.pim.inventory:clock
+      component: kickside.component:component
+
+  - name: batches_test
+    kind: function.lua
+    modules: [funcs]
+    meta: { type: test, suite: kickside_pim_inventory, timeout: 300s }
+    source: file://batches_test.lua
+    method: run
+    imports:
+      test: wippy.test:test
+      inv: app:inv
+      store: kickside.pim.inventory.persist:store
+      ledger: kickside.pim.inventory.domain:ledger
+      clock: kickside.pim.inventory:clock
+      types: kickside.pim.inventory:types
+
+  - name: native_errors_test
+    kind: function.lua
+    modules: &association_modules [funcs, channel, time, uuid]
+    meta: { type: test, suite: kickside_pim_inventory, timeout: 300s }
+    source: file://native_errors_test.lua
+    method: run
+    imports: &association_imports
+      test: wippy.test:test
+      store: kickside.pim.inventory.persist:store
+      types: kickside.pim.inventory:types
+
+  - name: bind_attachment_probe
+    kind: function.lua
+    source: file://native_errors_test.lua
+    method: bind
+    modules: *association_modules
+    imports: *association_imports
+
+  - name: compile_agent
+    kind: function.lua
+    source: file://compile_agent.lua
+    method: run
+    imports:
+      compiler: wippy.agent.compiler:compiler
+
+  - name: agent_conformance
+    kind: library.lua
+    source: file://agent_conformance.lua
+    modules: [registry, json, security, funcs]
+    imports:
+      test: wippy.test:test
+      consts: kickside.pim.domain:consts
+      requests: kickside.pim.binding:requests
+
+  - name: agent_plugin_cases
+    kind: library.lua
+    source: file://agent_plugin_cases.lua
+    modules: [registry, funcs]
+    imports:
+      test: wippy.test:test
+      conformance: app:agent_conformance
+
+  - name: traits_test
+    kind: function.lua
+    source: file://traits_test.lua
+    method: run
+    meta: {type: test, suite: agent_tools}
+    modules: [registry, json]
+    imports:
+      test: wippy.test:test
+      fixture: app:fixture
+      conformance: app:agent_conformance
+      consts: kickside.pim.inventory:consts
+      plugin_cases: app:agent_plugin_cases
+      inv: app:inv
+
+
+  - name: plugin_contract_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim_inventory }
+    source: file://plugin_contract_test.lua
+    method: run
+    modules: [registry, time]
+    imports:
+      fixture: app:fixture
+      test: wippy.test:test
+      inv: app:inv

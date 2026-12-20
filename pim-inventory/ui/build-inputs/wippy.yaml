@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+organization: kickside
+module: pim-inventory-build-inputs
+description: Frontend build dependencies for the PIM inventory views.

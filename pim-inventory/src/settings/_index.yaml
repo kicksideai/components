@@ -1,0 +1,40 @@
+version: "1.0"
+namespace: kickside.pim.inventory.settings
+
+# Deployment configuration defaults apply at activation or configuration.
+entries:
+  - name: block
+    kind: registry.entry
+    meta:
+      type: kickside.settings:block
+      comment: Inventory settings - the plugin defaults a catalog overrides in its plugin configuration.
+    key: pim-inventory
+    title: Inventory
+    icon: tabler:building-warehouse
+    group: Content
+    order: 41
+    namespace: kickside.pim.inventory
+
+  - name: hold_seconds
+    kind: registry.entry
+    meta:
+      type: kickside.settings:definition
+      comment: Default time a checkout hold lasts.
+    namespace: kickside.pim.inventory
+    key: hold_seconds
+    value_type: int
+    default: 900
+    schema: { type: integer, minimum: 60, maximum: 2592000 }
+    validate_func: kickside.pim.inventory.settings:validate_hold_seconds
+    title: Hold duration (seconds)
+    category: Products
+    order: 61
+    description: How long a reservation holds stock before it expires unless the checkout commits or releases it.
+    scope: global
+    editable: true
+    visible: true
+
+  - name: validate_hold_seconds
+    kind: function.lua
+    source: file://validate.lua
+    method: hold_seconds

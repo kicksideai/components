@@ -1,0 +1,3 @@
+organization: kickside
+module: pim-inventory-harness
+description: Standalone runnable harness that boots kickside/pim-inventory and runs its co-located *_test.lua suites.

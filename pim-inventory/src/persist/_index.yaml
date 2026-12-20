@@ -1,0 +1,35 @@
+version: "1.0"
+namespace: kickside.pim.inventory.persist
+
+entries:
+  - name: retention_rows
+    kind: library.lua
+    source: file://retention_rows.lua
+    modules: [sql, time]
+    imports:
+      clock: kickside.pim.inventory:clock
+      types: kickside.pim.inventory:types
+      rows: kickside.pim.inventory.persist:rows
+
+  - name: config
+    kind: registry.entry
+    meta:
+      comment: Host-selected database id for the inventory tables.
+
+  - name: store
+    kind: library.lua
+    meta:
+      comment: Row access over the inventory tables and the transaction helper.
+    source: file://store.lua
+    modules: [sql, registry]
+    imports:
+      consts: kickside.pim.inventory:consts
+      types: kickside.pim.inventory:types
+      rows: kickside.pim.inventory.persist:rows
+
+  - name: rows
+    kind: library.lua
+    source: file://rows.lua
+    modules: [sql]
+    imports:
+      types: kickside.pim.inventory:types
