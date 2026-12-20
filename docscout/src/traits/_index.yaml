@@ -6,6 +6,7 @@ entries:
   kind: function.lua
   meta:
     type: tool
+    approval: { required: true, approve_all: true }
     title: Run Docscout
     llm_alias: DocscoutExtract
     llm_description: "Run a Docscout extractor on an uploaded document and get each field's value with a supporting quote and page. Use DocscoutList to find extractors."
@@ -96,6 +97,7 @@ entries:
   kind: function.lua
   meta:
     type: tool
+    approval: { required: true, approve_all: true }
     title: Evaluate a Docscout extractor
     llm_alias: DocscoutEvaluate
     llm_description: "Start an evaluation: every evaluation case runs at the extractor's current configuration in the background. Read the outcome with DocscoutEvaluation once it completes."
