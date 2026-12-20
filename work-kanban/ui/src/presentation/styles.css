@@ -375,6 +375,8 @@ button.kanban-backlog-title:hover .kanban-backlog-summary { color: var(--p-prima
 /* Every cell of a table row centres its content on one line. */
 .kanban-backlog-table :is(td, th) { vertical-align: middle; }
 .kanban-backlog-table td > * { vertical-align: middle; }
+/* One line box for every value, so chips and text centre on the same line. */
+.kanban-backlog-table td :is(span, button) { line-height: 20px; }
 .kanban-backlog-status { inline-size: 9rem; }
 .kanban-backlog-text { display: block; max-inline-size: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kanban-backlog-actions { inline-size: 44px; }
