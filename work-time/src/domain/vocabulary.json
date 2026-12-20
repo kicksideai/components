@@ -532,6 +532,7 @@
       "tool": "WorkDeleteWorklog",
       "entry": "delete_worklog",
       "access": "write",
+      "approval": {"required": true, "approve_all": true},
       "http": "DELETE",
       "path": "worklogs/{id}"
     },
