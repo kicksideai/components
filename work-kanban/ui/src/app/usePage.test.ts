@@ -26,7 +26,7 @@ const viewReads = () => ({
 })
 
 describe('the Kanban page controller', () => {
-  it('reads a linked board once the board directory lists it', async () => {
+  it('starts a linked board schema and saved view while the board directory is loading', async () => {
     const route = ref<KanbanRoute>({ tab: 'board', board: 'linked' })
     let finishDirectory!: (page: { boards: BoardOption[] }) => void
     let finishSchema!: (value: BoardSchema) => void
@@ -36,14 +36,13 @@ describe('the Kanban page controller', () => {
     const scope = effectScope()
     try {
       const page = scope.run(() => usePage(route, { boards, schema, ...reads }, vi.fn(), vi.fn()))!
-      await flush()
-      expect(schema).not.toHaveBeenCalled()
-      expect(reads.boardRead).not.toHaveBeenCalled()
-      expect(reads.runView).not.toHaveBeenCalled()
-      finishDirectory({ boards: [option('linked')] })
-      await flush()
       expect(schema).toHaveBeenCalledWith('linked')
       expect(reads.boardRead).toHaveBeenCalledWith('linked', 'list_views', { limit: 50, after: undefined })
+      expect(reads.runView).not.toHaveBeenCalled()
+      await flush()
+      expect(reads.runView).toHaveBeenCalledWith('view', { limit: 10 })
+      finishDirectory({ boards: [option('linked')] })
+      await flush()
       expect(reads.runView).toHaveBeenCalledWith('view', { limit: 10 })
       expect(page.board.value).toBeUndefined()
       finishSchema(snapshot)
@@ -52,20 +51,20 @@ describe('the Kanban page controller', () => {
     } finally { scope.stop() }
   })
 
-  it('reads nothing of a linked board the directory does not list and says it is gone', async () => {
+  it('shows a linked board the directory does not list as gone, without an error', async () => {
     const route = ref<KanbanRoute>({ tab: 'board', board: 'deleted' })
     const boards = vi.fn().mockResolvedValue({ boards: [option('other')] })
-    const schema = vi.fn().mockResolvedValue(snapshot)
-    const reads = viewReads()
+    const schema = vi.fn().mockRejectedValue(new WorkError(undefined, 403))
+    const reads = { boardRead: vi.fn().mockRejectedValue(new WorkError(undefined, 403)), runView: vi.fn() }
     const scope = effectScope()
     try {
       const page = scope.run(() => usePage(route, { boards, schema, ...reads }, vi.fn(), vi.fn()))!
       await flush()
-      expect(schema).not.toHaveBeenCalled()
-      expect(reads.boardRead).not.toHaveBeenCalled()
-      expect(reads.runView).not.toHaveBeenCalled()
+      await flush()
       expect(page.board.value).toBeUndefined()
       expect(page.missing.value).toBe(true)
+      expect(page.error.value).toBeUndefined()
+      expect(reads.runView).not.toHaveBeenCalled()
     } finally { scope.stop() }
   })
 

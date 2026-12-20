@@ -134,12 +134,8 @@ export function usePage(
       void page.catch(() => {})
       return { board: id, tab, view, page }
     }
-    // A board is read only once the directory lists it: an address of a deleted or
-    // unshared board reads nothing. A board the directory already lists starts its
-    // reads together with the directory.
-    const listed = requested !== undefined && source.has(requested)
-    const earlySchema = listed ? work.schema(requested) : undefined
-    const earlyReader = listed && changing && !known ? createViewReader(work, requested) : undefined
+    const earlySchema = requested ? work.schema(requested) : undefined
+    const earlyReader = requested && (changing && !known || revalidate) ? createViewReader(work, requested) : undefined
     const earlyView = requested && earlyReader ? prepareView(requested, earlyReader) : undefined
     // The directory can complete after the schema read rejects.
     void earlySchema?.catch(() => {})
