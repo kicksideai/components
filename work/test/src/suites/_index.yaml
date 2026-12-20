@@ -282,6 +282,7 @@ entries:
   modules:
   - funcs
   - sql
+  - time
   imports:
     component: kickside.component:component
     boards: kickside.work.persist:board_repo

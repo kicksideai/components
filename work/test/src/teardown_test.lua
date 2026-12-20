@@ -54,6 +54,34 @@ local function define()
             test.eq(assert(again):kind(), errors.PERMISSION_DENIED)
         end)
 
+        test.it("answers a reader of a board whose deletion is accepted as it answers after the deletion", function()
+            local function gone(h: fixture.Handle, item: string, state: string)
+                for _, read in ipairs({
+                    { "get_schema", {} }, { "list_views", {} }, { "get", { item = { id = item } } }, { "query", {} },
+                }) do
+                    local out, err = h.call(read[1], read[2])
+                    test.is_nil(out, state .. ": " .. read[1] .. " reads nothing")
+                    test.eq(assert(err, state .. ": " .. read[1] .. " is refused"):kind(), errors.PERMISSION_DENIED, state .. ": " .. read[1])
+                end
+                local listed = assert(h.call("list", {})).boards :: { steps.Map }
+                for _, board in ipairs(listed) do test.neq(board.board_id, h.id, state .. ": the board is not listed") end
+            end
+            local leaving = fixture.board()
+            local item = steps.create(leaving, "task")
+            local db = assert(sql.get("app:db"))
+            local _, mark_err = db:execute("UPDATE kickside_components SET deleting_at = $1 WHERE component_id = $2",
+                { time.now():utc():format(time.RFC3339), leaving.id })
+            db:release()
+            test.is_nil(mark_err, tostring(mark_err))
+            gone(leaving, item, "deletion accepted")
+
+            local removed = fixture.board()
+            local removed_item = steps.create(removed, "task")
+            local deletion = steps.call(removed, "delete", {})
+            steps.deleted(removed.id, nil, deletion.job_id :: string)
+            gone(removed, removed_item, "deletion finished")
+        end)
+
         test.it("deletes a board for an owner who is a member only, without registry access", function()
             local h = fixture.board()
             steps.create(h, "task")
