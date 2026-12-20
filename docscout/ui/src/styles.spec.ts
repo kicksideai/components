@@ -70,6 +70,10 @@ describe('Surface style contract',()=>{
   expect(declarations('.field-tree .rows')).toMatchObject({display:'grid','grid-template-columns':'repeat(auto-fill,minmax(min(100%,360px),1fr))'})
   expect(declarations('.field-tree .rows>li:has(.tree-children)')['grid-column']).toBe('1/-1')
  })
+ it('lays field accuracy out in columns, one line per field',()=>{
+  expect(declarations('.accuracy-list')).toMatchObject({display:'grid','grid-template-columns':'repeat(auto-fill,minmax(min(100%,380px),1fr))'})
+  expect(declarations('.accuracy-item>.field-name')).toMatchObject({'white-space':'nowrap',overflow:'hidden','text-overflow':'ellipsis'})
+ })
  it('lays steps out in columns when they are opened below the values',()=>{
   expect(declarations('.timeline')).toMatchObject({display:'grid','grid-template-columns':'repeat(auto-fill,minmax(min(100%,300px),1fr))'})
  })

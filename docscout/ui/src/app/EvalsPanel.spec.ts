@@ -94,9 +94,11 @@ describe('Docscout evaluations',()=>{
  it('compares field accuracy with the previous revision',()=>{
   const current=evaluation()
   const w=mountPanel({evaluations:[current,before],evaluation:current})
-  const total=w.findAll('.metric-table tbody tr').find(r=>r.text().startsWith('total'))!
-  expect(total.text()).toContain('100%');expect(total.text()).toContain('+50 pts')
-  expect(w.findAll('.metric-table tbody tr').find(r=>r.text().startsWith('vendor'))!.text()).toContain('New field')
+  const total=w.findAll('.accuracy-item').find(r=>r.get('.field-name').text()==='total')!
+  expect(total.get('.acc-value').text()).toBe('100%');expect(total.get('.acc-change').text()).toContain('+50 pts')
+  expect(total.get('.acc-verified').text()).toBe('100% verified')
+  expect(w.findAll('.accuracy-item').find(r=>r.get('.field-name').text()==='vendor')!.get('.acc-change').text()).toBe('New field')
+  expect(w.find('.accuracy-table').exists()).toBe(false)
   expect(w.get('.stat-row').text()).toContain('vs revision 3')
  })
  it('grades each case and field and expands to expected against extracted',async()=>{

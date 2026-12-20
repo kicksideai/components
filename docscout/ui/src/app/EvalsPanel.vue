@@ -121,18 +121,14 @@ const statusLabel:Record<string,string>={queued:'Queued',running:'Running',compl
      </label>
     </header>
     <p v-if="!rows.length" class="block-empty">No case completed, so there is no accuracy to show.</p>
-    <div v-else class="table-scroll"><table class="metric-table accuracy-table" :class="{comparing:!!baseline}">
-     <thead><tr><th>Field</th><th>Accuracy</th><th>Verified</th><th v-if="baseline">Revision {{baseline.config_revision}}</th><th v-if="baseline">Change</th></tr></thead>
-     <tbody>
-      <tr v-for="row in rows" :key="row.field">
-       <td class="field-name" :title="row.field">{{row.field}}</td>
-       <td><span class="acc strong"><span class="bar"><span :style="{width:pct(row.accuracy)}"/></span>{{pct(row.accuracy)}}</span></td>
-       <td class="muted">{{pct(row.verified)}}</td>
-       <td v-if="baseline" class="muted">{{row.before?pct(row.before.accuracy):'—'}}</td>
-       <td v-if="baseline"><span v-if="row.before" class="trend" :class="trend(row.accuracy-row.before.accuracy)"><Icon :icon="trend(row.accuracy-row.before.accuracy)==='up'?'tabler:trending-up':trend(row.accuracy-row.before.accuracy)==='down'?'tabler:trending-down':'tabler:minus'"/>{{delta(row.accuracy-row.before.accuracy)}}</span><span v-else class="muted">New field</span></td>
-      </tr>
-     </tbody>
-    </table></div>
+    <ul v-else class="accuracy-list">
+     <li v-for="row in rows" :key="row.field" class="accuracy-item">
+      <span class="field-name" :title="row.field">{{row.field}}</span>
+      <span class="acc strong"><span class="bar"><span :style="{width:pct(row.accuracy)}"/></span><span class="acc-value">{{pct(row.accuracy)}}</span></span>
+      <span class="acc-verified muted" :title="`${pct(row.verified)} of the values verified`">{{pct(row.verified)}} verified</span>
+      <span v-if="baseline" class="acc-change"><span v-if="row.before" class="trend" :class="trend(row.accuracy-row.before.accuracy)" :title="`Revision ${baseline.config_revision}: ${pct(row.before.accuracy)}`"><Icon :icon="trend(row.accuracy-row.before.accuracy)==='up'?'tabler:trending-up':trend(row.accuracy-row.before.accuracy)==='down'?'tabler:trending-down':'tabler:minus'"/>{{delta(row.accuracy-row.before.accuracy)}}</span><span v-else class="muted">New field</span></span>
+     </li>
+    </ul>
    </section>
   </template>
 

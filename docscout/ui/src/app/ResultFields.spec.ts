@@ -16,10 +16,11 @@ describe('Verification reasons',()=>{
    expect(w.get('.evidence').text()).toContain(reason)
   })
  }
- it('loads an older unverified field without a reason',async()=>{
+ it('treats an unverified field without a reason as not checked',async()=>{
   const w=mount(ResultFields,{props:{fields:[field]}})
+  expect(w.find('.value-checks').exists()).toBe(false)
   await w.get('.value-main').trigger('click')
-  expect(w.get('.evidence').text()).toContain('No reason recorded')
+  expect(w.get('.evidence [aria-label="Verification"]').text()).toBe('Not checked')
   expect(w.get('.value-text').text()).toBe('1250')
  })
  it('does not label verified or failed fields with a missing reason',async()=>{
@@ -111,16 +112,31 @@ describe('Status chips only where the value needs attention',()=>{
   const w=mount(ResultFields,{props:{fields:[{...field,verified:true,verification:{kind:'page_image',status:'passed',checks:{value_support:'passed'}}}]}})
   expect(w.find('.value-checks').exists()).toBe(false)
   await w.get('.value-main').trigger('click')
-  expect(w.get('.evidence [aria-label="Verification"]').text()).toBe('Verified · Visual · passed')
+  expect(w.get('.evidence [aria-label="Verification"]').text()).toBe('Verified')
+  expect(w.get('.evidence [aria-label="Verification method"]').text()).toBe('Visual · passed')
   expect(w.get('.evidence [aria-label="Completeness"]').text()).toBe('Unknown')
  })
- it('marks an unverified value for review and an incomplete value in the card',()=>{
-  const w=mount(ResultFields,{props:{fields:[{...field,complete:false}]}})
+ it('marks a value a check rejected for review and an incomplete value in the card',async()=>{
+  const w=mount(ResultFields,{props:{fields:[{...field,complete:false,reason:'Quote does not support the value'}]}})
   expect(w.findAll('.value-checks .chip').map(c=>c.text())).toEqual(['Check','Incomplete'])
+  await w.get('.value-main').trigger('click')
+  expect(w.get('.evidence [aria-label="Verification"]').text()).toBe('Not verified')
  })
- it('marks a missing value for review without a completeness chip',()=>{
-  const w=mount(ResultFields,{props:{fields:[{...field,value:undefined,missing:true,complete:false}]}})
+ it('marks a rejected missing value for review without a completeness chip',()=>{
+  const w=mount(ResultFields,{props:{fields:[{...field,value:undefined,missing:true,complete:false,reason:'No quote supports this value'}]}})
   expect(w.findAll('.value-checks .chip').map(c=>c.text())).toEqual(['Check'])
+ })
+ it('says once above the values that no check ran when every value is unchecked',()=>{
+  const w=mount(ResultFields,{props:{fields:[field,{...field,name:'tax',path:'invoice.tax'},{...field,path:'failed',failed:true}]}})
+  expect(w.findAll('.verify-note')).toHaveLength(1)
+  expect(w.get('.verify-note').text()).toBe('Not verified: no check ran on these values.')
+  expect(w.findAll('.value-checks')).toHaveLength(0)
+ })
+ it('keeps the note away when a check verified or rejected a value',()=>{
+  for(const other of [{...field,verified:true},{...field,reason:'A quote is not in the document'}]){
+   const w=mount(ResultFields,{props:{fields:[field,{...other,path:'other'}]}})
+   expect(w.find('.verify-note').exists()).toBe(false)
+  }
  })
  it('keeps failed values free of status chips',()=>{
   const w=mount(ResultFields,{props:{fields:[{...field,failed:true}]}})

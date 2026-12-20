@@ -20,17 +20,23 @@ const budgetExceeded=(field:Value)=>{
  return !!details&&typeof details==='object'&&'code' in details&&details.code==='context_budget_exceeded'
 }
 const completeness=(field:Value)=>field.complete===true?'Complete':field.complete===false?'Incomplete':'Unknown'
-// A card shows a status chip only when the value needs the reader's attention.
-const needsAttention=(field:Value)=>!field.failed&&(!field.verified||(!field.missing&&field.complete===false)||!!field.codes?.includes('context_budget_partial'))
+// A value no check verified or rejected is unchecked, as the run summary counts it; a rejected value carries the check's reason.
+const unchecked=(field:Value)=>!field.failed&&!field.verified&&!field.reason
+const rejected=(field:Value)=>!field.failed&&!field.verified&&!!field.reason
+const allUnchecked=computed(()=>props.fields.some(f=>!f.failed)&&props.fields.every(f=>f.failed||unchecked(f)))
+// A card shows a status chip only when the value differs from the rest and needs the reader's attention.
+const needsAttention=(field:Value)=>!field.failed&&(rejected(field)||(!field.missing&&field.complete===false)||!!field.codes?.includes('context_budget_partial'))
+const verificationText=(field:Value)=>field.verified?'Verified':unchecked(field)?'Not checked':'Not verified'
 const shown=(field:Value)=>field.failed?(budgetExceeded(field)?'Context budget exceeded':'Failed'):field.missing?missingLabel(field):preview(field.value)
 </script>
 <template>
+    <p v-if="allUnchecked" class="verify-note" role="status"><Icon icon="tabler:shield-off"/><slot name="unchecked">Not verified: no check ran on these values.</slot></p>
     <div class="value-list"><FieldGroups :node="groups"><template #default="{index}"><template v-for="field in [fields[index]]" :key="field.path"><div class="value-row" :class="{open:open===field.path}">
       <button type="button" class="value-main" :aria-expanded="open===field.path" @click="open=open===field.path?undefined:field.path">
        <span class="value-name" :title="field.path">{{field.name}}</span>
        <span v-if="!field.failed&&!field.missing" class="confidence" :class="tone(field.confidence)" :title="`Confidence ${percent(field.confidence)}`">{{percent(field.confidence)}}</span>
        <span class="value-text" :class="{missing:field.missing}" :title="shown(field)">{{shown(field)}}</span>
-       <span v-if="needsAttention(field)" class="value-checks"><span v-if="!field.verified" class="chip warn" :title="field.reason"><Icon icon="tabler:shield-question"/>Check</span>
+       <span v-if="needsAttention(field)" class="value-checks"><span v-if="rejected(field)" class="chip warn" :title="field.reason"><Icon icon="tabler:shield-question"/>Check</span>
        <span v-if="!field.missing&&field.complete===false" class="chip warn">Incomplete</span>
        <span v-if="field.codes?.includes('context_budget_partial')" class="chip warn" aria-label="Context">Partial context</span></span>
        <Icon :icon="open===field.path?'tabler:chevron-up':'tabler:chevron-down'" class="value-caret"/>
@@ -39,12 +45,13 @@ const shown=(field:Value)=>field.failed?(budgetExceeded(field)?'Context budget e
       <FieldFailure v-if="field.failed" :error="field.error"/>
       <div v-if="!field.failed" v-show="open===field.path" class="evidence">
        <p class="value-facts">
-        <span><span class="fact-label">Verification</span><span aria-label="Verification">{{field.verified?'Verified':'Not verified'}}<template v-if="field.verification"> · <span aria-label="Verification method">{{verificationLabel(field.verification)}}</span></template></span></span>
+        <span><span class="fact-label">Verification</span><span aria-label="Verification">{{verificationText(field)}}</span></span>
+        <span v-if="field.verification"><span class="fact-label">Method</span><span aria-label="Verification method">{{verificationLabel(field.verification)}}</span></span>
         <span v-if="!field.missing"><span class="fact-label">Completeness</span><span aria-label="Completeness">{{completeness(field)}}</span></span>
        </p>
        <blockquote v-for="(e,i) in field.evidence" :key="i" :class="{unfound:e.found===false}"><p>“{{e.quote}}”</p><cite>{{e.section}}<template v-if="e.page!==undefined&&e.page!==null"> · Page {{e.page}}</template><template v-if="e.found===false"> · not found word for word in the document</template></cite></blockquote>
        <p v-if="!field.evidence.length" class="muted">No evidence.</p>
-       <p v-if="field.reason||(!field.verified&&!field.failed)" class="muted">{{field.reason||'No reason recorded'}}</p>
+       <p v-if="field.reason" class="muted">{{field.reason}}</p>
       </div>
     </div></template></template></FieldGroups></div>
 </template>

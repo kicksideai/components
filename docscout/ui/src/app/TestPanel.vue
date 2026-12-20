@@ -7,8 +7,8 @@ import UploadPicker from './UploadPicker.vue'
 import ResultFields from './ResultFields.vue'
 import {stageIcons,stageLabels,type StageKey} from '../config'
 import type {Extraction} from '../models'
-const props=defineProps<{result:Extraction|null;retention:string;running?:boolean;canRun?:boolean}>()
-const emit=defineEmits<{run:[upload_id:string]}>()
+const props=defineProps<{result:Extraction|null;retention:string;running?:boolean;canRun?:boolean;canEdit?:boolean}>()
+const emit=defineEmits<{run:[upload_id:string];configure:[]}>()
 const upload=ref('')
 const seconds=(ms:number)=>`${(ms/1000).toFixed(1)}s`
 const longest=computed(()=>Math.max(1,...(props.result?.trace.map(t=>t.duration_ms)??[1])))
@@ -17,6 +17,7 @@ const label=(kind:string)=>extra[kind]?.label??stageLabels[kind as StageKey]??ki
 const icon=(kind:string)=>extra[kind]?.icon??stageIcons[kind as StageKey]??'tabler:point'
 // Steps stay folded below the values; a run with a failed step opens them, since they explain the failure.
 const stepsOpen=ref(false)
+const verifyRan=computed(()=>!!props.result?.trace.some(t=>t.kind==='verify'))
 watch(()=>props.result?.run_id,()=>{stepsOpen.value=!!props.result?.trace.some(t=>t.status==='failed')},{immediate:true})
 </script>
 <template>
@@ -32,7 +33,7 @@ watch(()=>props.result?.run_id,()=>{stepsOpen.value=!!props.result?.trace.some(t
   <template v-if="result">
    <section class="block">
     <header class="block-head"><h2 class="block-title">Values</h2><span class="muted push">{{result.tokens.toLocaleString()}} tokens · {{seconds(result.duration_ms)}}<template v-if="result.page_range"> · Pages {{result.page_range.first}}–{{result.page_range.last}}</template><template v-else-if="result.pages"> · {{result.pages}} pages</template></span></header>
-    <ResultFields :fields="result.fields" :page-range="result.page_range"/>
+    <ResultFields :fields="result.fields" :page-range="result.page_range"><template v-if="!verifyRan" #unchecked>Not verified: this configuration has no Verify step.<button v-if="canEdit" type="button" class="kx-btn kx-btn-ghost kx-focus-halo sm" @click="emit('configure')">Add verification in the Builder</button></template></ResultFields>
    </section>
    <section class="block steps">
     <header class="block-head"><button type="button" class="collapse" :aria-expanded="stepsOpen" aria-controls="steps-body" @click="stepsOpen=!stepsOpen"><Icon :icon="stepsOpen?'tabler:chevron-down':'tabler:chevron-right'"/><h2>Steps</h2><span class="count">{{result.trace.length}}</span></button></header>

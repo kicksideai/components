@@ -26,3 +26,20 @@ describe('Steps beside the values',()=>{
   expect(w.find('.timeline').exists()).toBe(false)
  })
 })
+
+describe('Verification note',()=>{
+ it('says once that the configuration has no Verify step and offers the Builder',async()=>{
+  const unchecked={...result([step('read'),step('extract')]),fields:[{name:'total',path:'total',value:42,confidence:1,verified:false,evidence:[]},{name:'tax',path:'tax',value:8,confidence:1,verified:false,evidence:[]}]}
+  const w=mount(TestPanel,{props:{result:unchecked,retention:'2h',canEdit:true}})
+  expect(w.findAll('.verify-note')).toHaveLength(1)
+  expect(w.get('.verify-note').text()).toContain('Not verified: this configuration has no Verify step.')
+  expect(w.findAll('.value-checks')).toHaveLength(0)
+  await w.get('.verify-note button').trigger('click')
+  expect(w.emitted('configure')).toHaveLength(1)
+ })
+ it('offers no Builder action to a reader',()=>{
+  const unchecked={...result([step('read')]),fields:[{name:'total',path:'total',value:42,confidence:1,verified:false,evidence:[]}]}
+  const w=mount(TestPanel,{props:{result:unchecked,retention:'2h'}})
+  expect(w.find('.verify-note button').exists()).toBe(false)
+ })
+})
