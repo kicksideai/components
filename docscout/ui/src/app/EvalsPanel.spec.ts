@@ -116,3 +116,23 @@ describe('Docscout evaluations',()=>{
   expect(w.emitted('open')?.[0]).toEqual(['e1'])
  })
 })
+
+describe('Dense case values',()=>{
+ it('shows each expected value on one line with its full text on hover',()=>{
+  const w=mountPanel({cases:[{id:'c1',upload_id:'u1',upload_name:'invoice.pdf',expected:{total:1250,vendor:'Northwind Traders International Holdings'}}]})
+  const vendor=w.findAll('.case-value').find(v=>v.get('strong').text()==='vendor')!
+  expect(vendor.get('strong').attributes('title')).toBe('vendor')
+  expect(vendor.get('.case-text').attributes('title')).toBe('Northwind Traders International Holdings')
+  const paid=w.findAll('.case-value').find(v=>v.get('strong').text()==='paid')!
+  expect(paid.get('.case-text').text()).toBe('Not stated')
+ })
+ it('opens a case comparison below the results table with one card per field',async()=>{
+  const current=evaluation()
+  const w=mountPanel({evaluation:current,evaluations:[current]})
+  await w.findAll('button').find(b=>b.text()==='invoice.pdf')!.trigger('click')
+  expect(w.find('table .result-detail').exists()).toBe(false)
+  expect(w.get('.result-detail-title').text()).toBe('invoice.pdf')
+  const vendor=w.findAll('.result-detail .compare').find(c=>c.get('dt').text()==='vendor')!
+  expect(vendor.findAll('.cmp-text').map(t=>t.attributes('title'))).toEqual(['Northwind GmbH','Northwind GmbH, Hamburg'])
+ })
+})

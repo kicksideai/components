@@ -74,3 +74,32 @@ describe('Completeness judgments',()=>{
   expect(w.find('[aria-label="Completeness"]').exists()).toBe(false)
  })
 })
+
+describe('Dense field grid',()=>{
+ const long='Northwind Traders International Holdings Limited Liability Company'
+ it('gives each cut label and value its full text on hover',()=>{
+  const w=mount(ResultFields,{props:{fields:[{...field,name:'policy_holder_full_registered_legal_name',path:'policy.policy_holder_full_registered_legal_name',value:long}]}})
+  expect(w.get('.value-name').attributes('title')).toBe('policy.policy_holder_full_registered_legal_name')
+  expect(w.get('.value-text').attributes('title')).toBe(long)
+ })
+ it('names a missing value in its hover text',()=>{
+  const w=mount(ResultFields,{props:{fields:[{...field,value:undefined,missing:true}]}})
+  expect(w.get('.value-text').attributes('title')).toBe('Not in the document')
+ })
+ it('opens a field across the full row of the grid and closes it again',async()=>{
+  const w=mount(ResultFields,{props:{fields:[field,{...field,name:'tax',path:'invoice.tax'}]}})
+  const rows=w.findAll('.value-row')
+  expect(rows[0].classes()).not.toContain('open')
+  await rows[0].get('.value-main').trigger('click')
+  expect(w.findAll('.value-row')[0].classes()).toContain('open')
+  expect(w.findAll('.value-row')[1].classes()).not.toContain('open')
+  await w.findAll('.value-row')[0].get('.value-main').trigger('click')
+  expect(w.findAll('.value-row')[0].classes()).not.toContain('open')
+ })
+ it('shows confidence as one number without a bar',()=>{
+  const w=mount(ResultFields,{props:{fields:[{...field,confidence:.91}]}})
+  expect(w.get('.confidence').text()).toBe('91%')
+  expect(w.get('.confidence').attributes('title')).toBe('Confidence 91%')
+  expect(w.find('.confidence .bar').exists()).toBe(false)
+ })
+})

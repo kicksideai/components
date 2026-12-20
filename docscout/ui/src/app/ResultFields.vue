@@ -19,13 +19,14 @@ const budgetExceeded=(field:Value)=>{
  const details=field.error?.details
  return !!details&&typeof details==='object'&&'code' in details&&details.code==='context_budget_exceeded'
 }
+const shown=(field:Value)=>field.failed?(budgetExceeded(field)?'Context budget exceeded':'Failed'):field.missing?missingLabel(field):preview(field.value)
 </script>
 <template>
-    <div class="value-list"><FieldGroups :node="groups"><template #default="{index}"><template v-for="field in [fields[index]]" :key="field.path"><div class="value-row">
+    <div class="value-list"><FieldGroups :node="groups"><template #default="{index}"><template v-for="field in [fields[index]]" :key="field.path"><div class="value-row" :class="{open:open===field.path}">
       <button type="button" class="value-main" :aria-expanded="open===field.path" @click="open=open===field.path?undefined:field.path">
-       <span class="value-name">{{field.name}}</span>
-       <span class="value-text" :class="{missing:field.missing}">{{field.failed?(budgetExceeded(field)?'Context budget exceeded':'Failed'):field.missing?missingLabel(field):preview(field.value)}}</span>
-       <span v-if="!field.failed" class="confidence" :class="tone(field.confidence)"><span class="bar"><span :style="{width:percent(field.confidence)}"/></span>{{percent(field.confidence)}}<span class="conf-word"> confidence</span></span>
+       <span class="value-name" :title="field.path">{{field.name}}</span>
+       <span v-if="!field.failed&&!field.missing" class="confidence" :class="tone(field.confidence)" :title="`Confidence ${percent(field.confidence)}`">{{percent(field.confidence)}}</span>
+       <span class="value-text" :class="{missing:field.missing}" :title="shown(field)">{{shown(field)}}</span>
        <span v-if="!field.failed" class="value-checks"><span class="chip" :class="field.verified?'primary':'warn'" :title="field.reason"><Icon :icon="field.verified?'tabler:shield-check':'tabler:shield-question'"/>{{field.verified?'Verified':'Check'}}</span>
        <span v-if="field.verification" class="chip" aria-label="Verification method">{{verificationLabel(field.verification)}}</span>
        <span v-if="field.codes?.includes('context_budget_partial')" class="chip warn" aria-label="Context">Partial context</span>
@@ -35,7 +36,6 @@ const budgetExceeded=(field:Value)=>{
       <NestedValue v-if="open===field.path&&!field.failed&&!field.missing&&complex(field.value)" class="structured-value" :value="field.value" :schema="field.value_schema"/>
       <FieldFailure v-if="field.failed" :error="field.error"/>
       <div v-show="open===field.path&&!field.failed" class="evidence">
-       <NestedValue v-if="!field.failed&&!field.missing&&!complex(field.value)" :value="field.value" :schema="field.value_schema"/>
        <blockquote v-for="(e,i) in field.evidence" :key="i" :class="{unfound:e.found===false}"><p>“{{e.quote}}”</p><cite>{{e.section}}<template v-if="e.page!==undefined&&e.page!==null"> · Page {{e.page}}</template><template v-if="e.found===false"> · not found word for word in the document</template></cite></blockquote>
        <p v-if="!field.evidence.length" class="muted">No evidence.</p>
        <p v-if="field.reason||(!field.verified&&!field.failed)" class="muted">{{field.reason||'No reason recorded'}}</p>
