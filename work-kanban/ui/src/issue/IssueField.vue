@@ -96,6 +96,6 @@ function key(event: KeyboardEvent) {
       <FieldDisplay v-else :field="field" :value="value" :name="name" />
     </button>
     <span v-else-if="heading !== undefined" :id="headingId" dir="auto">{{ heading }}</span>
-    <FieldDisplay v-else :field="field" :value="value" :name="name" />
+    <span v-else class="kanban-inline-static"><FieldDisplay :field="field" :value="value" :name="name" /></span>
   </component>
 </template>

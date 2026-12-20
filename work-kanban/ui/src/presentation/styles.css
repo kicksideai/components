@@ -239,14 +239,11 @@
   cursor: pointer;
 }
 .kanban-card-title > span, .kanban-backlog-summary {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  display: block;
   overflow: hidden;
-  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.kanban-card[data-compact='true'] .kanban-card-title > span { -webkit-line-clamp: 1; line-clamp: 1; }
 
 .kanban-card-meta, .kanban-card-badges {
   display: flex;
@@ -373,7 +370,10 @@ button.kanban-backlog-title {
 }
 button.kanban-backlog-title:hover .kanban-backlog-summary { color: var(--p-primary-color); }
 .kanban-backlog-key { flex: none; font-size: 12px; font-weight: 500; color: var(--p-text-muted-color); }
-.kanban-backlog-summary { font-weight: 500; -webkit-line-clamp: 1; line-clamp: 1; }
+.kanban-backlog-summary { flex: 1 1 auto; min-inline-size: 0; font-weight: 500; }
+/* Every cell of a table row centres its content on one line. */
+.kanban-backlog-table :is(td, th) { vertical-align: middle; }
+.kanban-backlog-table td > :is(.kanban-points, .kanban-status-value, .kanban-priority-label, .kanban-person, .kanban-backlog-text, .kanban-empty-value) { vertical-align: middle; }
 .kanban-backlog-status { inline-size: 9rem; }
 .kanban-backlog-text { display: block; max-inline-size: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kanban-backlog-actions { inline-size: 44px; }
@@ -387,7 +387,7 @@ button.kanban-backlog-title:hover .kanban-backlog-summary { color: var(--p-prima
 }
 .kanban-status-value .kanban-column-signal { inline-size: 7px; block-size: 7px; }
 .kanban-person > span:last-child { overflow: hidden; text-overflow: ellipsis; }
-.kanban-empty-value { color: var(--kx-text-faint); }
+.kanban-empty-value { color: var(--p-text-muted-color); }
 .kanban-backlog-pager {
   display: flex;
   align-items: center;
@@ -402,7 +402,6 @@ button.kanban-backlog-title:hover .kanban-backlog-summary { color: var(--p-prima
 .kanban-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (max-width: 40rem) {
-  button.kanban-backlog-title { display: grid; gap: 2px; }
   .kanban-backlog-status { inline-size: 6.5rem; }
   .kanban-backlog .kanban-backlog-secondary { display: none; }
 }
