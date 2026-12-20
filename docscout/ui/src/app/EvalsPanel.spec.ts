@@ -94,18 +94,21 @@ describe('Docscout evaluations',()=>{
  it('compares field accuracy with the previous revision',()=>{
   const current=evaluation()
   const w=mountPanel({evaluations:[current,before],evaluation:current})
-  const total=w.findAll('.metric-table tbody tr').find(r=>r.text().startsWith('total'))!
-  expect(total.text()).toContain('100%');expect(total.text()).toContain('+50 pts')
-  expect(w.findAll('.metric-table tbody tr').find(r=>r.text().startsWith('vendor'))!.text()).toContain('New field')
+  const total=w.findAll('.accuracy-item').find(r=>r.get('.field-name').text()==='total')!
+  expect(total.get('.acc-value').text()).toBe('100%');expect(total.get('.acc-change').text()).toContain('+50 pts')
+  expect(total.get('.acc-verified').text()).toBe('100% verified')
+  expect(w.findAll('.accuracy-item').find(r=>r.get('.field-name').text()==='vendor')!.get('.acc-change').text()).toBe('New field')
+  expect(w.find('.accuracy-table').exists()).toBe(false)
   expect(w.get('.stat-row').text()).toContain('vs revision 3')
  })
  it('grades each case and field and expands to expected against extracted',async()=>{
   const current=evaluation()
   const w=mountPanel({evaluations:[current],evaluation:current})
-  const cells=w.findAll('.result-row')[0].findAll('.cell')
-  expect(cells.map(c=>c.classes().find(x=>['pass','partial','fail'].includes(x)))).toEqual(['pass','fail','partial'])
+  expect(w.findAll('.result-row')[0].find('.cell').exists()).toBe(false)
   expect(w.findAll('.result-row')[1].text()).toContain('no extracted text')
   await w.get('.case-toggle').trigger('click')
+  const cells=w.get('.result-detail').findAll('.compare .cell')
+  expect(cells.map(c=>c.classes().find(x=>['pass','partial','fail'].includes(x)))).toEqual(['pass','fail','partial'])
   const detail=w.get('.result-detail').text()
   expect(detail).toContain('Expected');expect(detail).toContain('Northwind GmbH, Hamburg');expect(detail).toContain('Unverified')
  })
@@ -114,5 +117,40 @@ describe('Docscout evaluations',()=>{
   const w=mountPanel({evaluations:[current,before],evaluation:current})
   await w.findAll('.eval-history button')[1].trigger('click')
   expect(w.emitted('open')?.[0]).toEqual(['e1'])
+ })
+})
+
+describe('Results by case',()=>{
+ it('summarises each case as accuracy and pass and fail counts without a column per field',()=>{
+  const current=evaluation()
+  const w=mountPanel({evaluations:[current],evaluation:current})
+  const summary=w.findAll('.result-row')[0].get('.case-summary')
+  const scores=current.results![0].scores
+  const accuracy=Math.round(scores.reduce((sum,s)=>sum+(s.failed?0:s.score),0)/scores.length*100)
+  expect(summary.get('.case-accuracy').text()).toBe(`${accuracy}%`)
+  expect(summary.text()).toContain('1 passed');expect(summary.text()).toContain('1 partial');expect(summary.text()).toContain('1 failed')
+  expect(w.find('.result-matrix').exists()).toBe(false)
+  expect(w.findAll('.result-list th')).toHaveLength(0)
+ })
+})
+
+describe('Dense case values',()=>{
+ it('shows each expected value on one line with its full text on hover',()=>{
+  const w=mountPanel({cases:[{id:'c1',upload_id:'u1',upload_name:'invoice.pdf',expected:{total:1250,vendor:'Northwind Traders International Holdings'}}]})
+  const vendor=w.findAll('.case-value').find(v=>v.get('strong').text()==='vendor')!
+  expect(vendor.get('strong').attributes('title')).toBe('vendor')
+  expect(vendor.get('.case-text').attributes('title')).toBe('Northwind Traders International Holdings')
+  const paid=w.findAll('.case-value').find(v=>v.get('strong').text()==='paid')!
+  expect(paid.get('.case-text').text()).toBe('Not stated')
+ })
+ it('opens a case comparison below the results table with one card per field',async()=>{
+  const current=evaluation()
+  const w=mountPanel({evaluation:current,evaluations:[current]})
+  await w.findAll('button').find(b=>b.text()==='invoice.pdf')!.trigger('click')
+  expect(w.find('table .result-detail').exists()).toBe(false)
+  expect(w.get('.result-list>li.active .case-toggle').text()).toBe('invoice.pdf')
+  expect(w.findAll('.result-detail')).toHaveLength(1)
+  const vendor=w.findAll('.result-detail .compare').find(c=>c.get('dt').text()==='vendor')!
+  expect(vendor.findAll('.cmp-text').map(t=>t.attributes('title'))).toEqual(['Northwind GmbH','Northwind GmbH, Hamburg'])
  })
 })

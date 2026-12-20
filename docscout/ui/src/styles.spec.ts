@@ -59,4 +59,35 @@ describe('Surface style contract',()=>{
   expect(media).toEqual(['(prefers-reduced-motion:reduce)'])
   expect(declarations('.docscout')['container-type']).toBe('inline-size')
  })
+ it('uses the full page width for the Test, Evals and Runs tabs',()=>{
+  expect(declarations('.panel')['max-width']).toBeUndefined()
+  expect(declarations('.test,.evals')['max-width']).toBeUndefined()
+  expect(declarations('.test-grid')).toEqual({})
+ })
+ it('lets the Builder canvas fill the page beside the inspector',()=>{
+  expect(declarations('.canvas-inner')['max-width']).toBeUndefined()
+  expect(declarations('.canvas-inner')['margin']).toBeUndefined()
+  expect(declarations('.field-tree .rows')).toMatchObject({display:'grid','grid-template-columns':'repeat(auto-fill,minmax(min(100%,360px),1fr))'})
+  expect(declarations('.field-tree .rows>li:has(.tree-children)')['grid-column']).toBe('1/-1')
+ })
+ it('lays field accuracy out in columns, one line per field',()=>{
+  expect(declarations('.accuracy-list')).toMatchObject({display:'grid','grid-template-columns':'repeat(auto-fill,minmax(min(100%,380px),1fr))'})
+  expect(declarations('.accuracy-item>.field-name')).toMatchObject({'white-space':'nowrap',overflow:'hidden','text-overflow':'ellipsis'})
+ })
+ it('lays steps out in columns when they are opened below the values',()=>{
+  expect(declarations('.timeline')).toMatchObject({display:'grid','grid-template-columns':'repeat(auto-fill,minmax(min(100%,300px),1fr))'})
+ })
+ it('lays fields out in a grid that adds columns as the page widens',()=>{
+  const grid='repeat(auto-fill,minmax(min(100%,240px),1fr))'
+  expect(declarations('.value-list .rows')).toMatchObject({display:'grid','grid-template-columns':grid})
+  expect(declarations('.value-list .rows>li:has(.value-row.open)')['grid-column']).toBe('1/-1')
+  expect(declarations('.case-values .rows')).toMatchObject({display:'grid','grid-template-columns':grid})
+  expect(declarations('.case-form .rows')).toMatchObject({display:'grid','grid-template-columns':grid})
+  expect(declarations('.result-detail .rows')).toMatchObject({display:'grid','grid-template-columns':grid})
+ })
+ it('keeps every label and value on one line',()=>{
+  for(const selector of ['.value-name','.case-value>strong'])expect(declarations(selector)['font-family'],selector).toBe('var(--kx-font-body)')
+  for(const selector of ['.value-name','.value-text','.case-value>strong','.case-value>.case-text','.compare dt','.cmp-text'])
+   expect(declarations(selector),selector).toMatchObject({'white-space':'nowrap',overflow:'hidden','text-overflow':'ellipsis'})
+ })
 })

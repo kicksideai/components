@@ -10,9 +10,11 @@ config.global.plugins=[PrimeVuePlugin]
 const result={run_id:'r',upload_id:'u',config_revision:1,values:{},fields:[],trace:[{kind:'read',status:'completed',duration_ms:1,input_tokens:0,output_tokens:0,pages:{first:2,last:4}}],duration_ms:1,tokens:1,pages:6,page_range:{first:2,last:4}} as Extraction
 const run={id:'r',caller:'ui',status:'completed',upload_id:'u',config_revision:1,duration_ms:1,tokens:1,created_at:'2026-01-01',expires_at:'2026-01-02',result:{fields:[],values:{},page_range:{first:2,last:4}}} as Run
 describe('Run page range',()=>{
- it('shows the selected real pages in the result and run history',()=>{
+ it('shows the selected real pages in the result and run history',async()=>{
   const current=mount(TestPanel,{props:{result,retention:'2h'}})
-  expect(current.text()).toContain('Pages 2–4');expect(current.get('.timeline').text()).toContain('Pages 2–4')
+  expect(current.text()).toContain('Pages 2–4')
+  await current.get('.steps .collapse').trigger('click')
+  expect(current.get('.timeline').text()).toContain('Pages 2–4')
   expect(mount(RunsPanel,{props:{runs:[run],retention:'2h'}}).text()).toContain('Pages 2–4')
  })
  it('keeps whole-document results and historical runs unchanged when no range exists',()=>{
