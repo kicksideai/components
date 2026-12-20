@@ -2016,7 +2016,8 @@
     "apply_schema": {
       "alias": "PIMSchemaApply",
       "description": "Apply a declaration reviewed with PIMSchemaPlan as a catalog ADMIN and pass the draft’s expected_generation to detect stale schema. The tool returns the new generation and change classification or retryable catalog_contention if an unpinned guard changes.",
-      "scope": "state.write"
+      "scope": "state.write",
+      "approval": {"required": true, "approve_all": true}
     },
     "policy_defaults": {
       "alias": "PIMPolicyDefaults",

@@ -511,6 +511,7 @@ entries:
     kind: function.lua
     meta:
       type: tool
+      approval: { required: true, approve_all: true }
       public: true
       title: PIMSchemaApply
       llm_alias: PIMSchemaApply
