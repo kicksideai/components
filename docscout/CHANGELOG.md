@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.23](https://github.com/kicksideai/components/compare/docscout-v0.1.22...docscout-v0.1.23) (2026-12-20)
+
+
+### Bug Fixes
+
+* **docscout:** show extracted fields in a full-width grid, one line per label and value ([#623](https://github.com/kicksideai/components/issues/623)) ([ae152a4](https://github.com/kicksideai/components/commit/ae152a4a1964f9f85265ef157ab6a1e5a5b45132))
+
 ## [0.1.22](https://github.com/kicksideai/components/compare/docscout-v0.1.21...docscout-v0.1.22) (2026-12-18)
 
 
