@@ -1,0 +1,243 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: '1.0'
+namespace: kickside.work.pack.case
+entries:
+- name: definition
+  kind: ns.definition
+  meta:
+    title: Support queue
+    description: Requests with ownership, response, waiting and resolution, with a clear reopening path.
+- name: dep.work
+  kind: ns.dependency
+  version: '*'
+  component: kickside/work
+- name: dep.kanban
+  kind: ns.dependency
+  version: '*'
+  component: kickside/work-kanban
+- name: pack
+  kind: registry.entry
+  meta:
+    type: kickside.work.pack
+    title: Support queue
+    version: 1.0.0
+    icon: tabler:lifebuoy
+    description: Requests with ownership, response, waiting and resolution, with a clear reopening path.
+  data:
+    ui_app: kickside.work.kanban:board_app
+    schema:
+      fields:
+      - code: title
+        title: Title
+        form: text
+        index: key
+        track: true
+      - code: description
+        title: Description
+        form: text
+      - code: assignee
+        title: Assignee
+        type: principal
+        form: ref
+        index: key
+        track: true
+      - code: priority
+        title: Priority
+        type: option
+        form: text
+        index: key
+        track: true
+        options:
+        - id: low
+          label: Low
+          order: 0
+        - id: normal
+          label: Normal
+          order: 1
+        - id: high
+          label: High
+          order: 2
+      - code: due
+        title: Due date
+        form: time
+        config:
+          format: date
+      - code: labels
+        title: Labels
+        form: text
+        cardinality: set
+        index: key
+      - code: requester
+        title: Requester
+        form: text
+        index: key
+      - code: channel
+        title: Request channel
+        type: option
+        form: text
+        index: key
+        options:
+        - id: email
+          label: Email
+          order: 0
+        - id: portal
+          label: Portal
+          order: 1
+        - id: conversation
+          label: Conversation
+          order: 2
+      - code: resolution
+        title: Resolution
+        form: text
+        track: true
+      item_types:
+      - id: request
+        title: Request
+        process: support
+        fields:
+        - title
+        - description
+        - assignee
+        - priority
+        - due
+        - labels
+        - requester
+        - channel
+        - resolution
+        parent_types: []
+      relation_types:
+      - id: relates
+        outward: relates to
+        inward: relates to
+        symmetric: true
+      - id: blocks
+        outward: blocks
+        inward: blocked by
+      policy:
+        wip:
+          responding:
+            limit: 5
+            hard: false
+    processes:
+    - id: support
+      name: Support queue flow
+      initial: new
+      migration: follow
+      states:
+      - id: new
+        name: New
+        category: unstarted
+      - id: responding
+        name: Responding
+        category: started
+      - id: waiting
+        name: Waiting for requester
+        category: started
+      - id: resolved
+        name: Resolved
+        category: completed
+      transitions:
+      - id: respond
+        name: Start response
+        from:
+        - new
+        to: responding
+      - id: wait
+        name: Wait for requester
+        from:
+        - responding
+        to: waiting
+      - id: resume
+        name: Resume response
+        from:
+        - waiting
+        to: responding
+      - id: resolve
+        name: Resolve request
+        from:
+        - responding
+        - waiting
+        to: resolved
+        require:
+        - resolution
+      - id: reopen
+        name: Reopen request
+        from:
+        - resolved
+        to: new
+        set:
+        - field: resolution
+          clear: true
+    views:
+    - id: board
+      title: Response board
+      view:
+        type: kanban_board
+        columns:
+        - title
+        - assignee
+        - priority
+        - requester
+        order:
+        - field: rank
+        group_by: state
+    - id: list
+      title: Open requests
+      view:
+        type: kanban_list
+        columns:
+        - title
+        - state
+        - priority
+        - assignee
+        order:
+        - field: rank
+        where:
+          field: category
+          op: neq
+          value: completed
+    - id: table
+      title: Request details
+      view:
+        type: kanban_table
+        columns:
+        - title
+        - state
+        - requester
+        - channel
+        - priority
+        - assignee
+        - due
+        - resolution
+        order:
+        - field: rank
+    automations: []
+    traits: []
+    requires: []
+    starter:
+      items:
+      - op: create
+        type: request
+        values:
+          title: Welcome a new requester
+          description: Confirm the request and explain the next response step.
+          requester: member@example.test
+          channel: portal
+          priority: normal
+      - op: create
+        type: request
+        values:
+          title: Investigate an access question
+          description: Ask for the affected workspace and the expected access.
+          requester: requester@example.test
+          channel: email
+          priority: high
+      - op: create
+        type: request
+        values:
+          title: Confirm the follow-up
+          description: Record the answer before resolving, so another responder can continue.
+          requester: team@example.test
+          channel: conversation
+          priority: low
+      default: false
