@@ -15,7 +15,7 @@ entries:
   - name: module_runtime
     kind: security.policy
     meta: { private: true }
-    groups: []
+    groups: [kplat.jobs.security:consumer]
     policy:
       resources: ["kplat.jobs:*"]
       actions: [contract.call]
@@ -35,3 +35,11 @@ entries:
       resources: kplat.jobs:secret_fn
       actions: funcs.call
       effect: allow
+
+  - name: consumer
+    kind: security.scope
+    meta: { internal: true, comment: Runtime policies of the jobs module for service functions of other modules. }
+
+  - name: unpublished_consumer
+    kind: security.scope
+    meta: { internal: true, comment: Declared but carried by no policy. }
