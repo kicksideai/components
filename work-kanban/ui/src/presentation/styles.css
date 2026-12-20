@@ -208,6 +208,7 @@
 
 .kanban-card.kx-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) 20px;
   gap: var(--kanban-quarter);
   box-sizing: border-box;
