@@ -225,6 +225,21 @@ entries:
         - canceled
         to: planned
     views:
+    - id: backlog
+      title: Planned releases
+      view:
+        type: kanban_backlog
+        columns:
+        - title
+        - version
+        - priority
+        - assignee
+        order:
+        - field: rank
+        where:
+          field: state
+          op: eq
+          value: planned
     - id: board
       title: Release pipeline
       view:

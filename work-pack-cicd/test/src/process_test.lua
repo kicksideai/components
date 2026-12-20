@@ -28,7 +28,10 @@ end
 
 local function define()
     test.describe("release pipeline", function()
-        test.before_all(function() assert(reconcile.trigger({ source = "process_test" })) end)
+        test.before_all(function()
+            fixture.security_ready()
+            assert(reconcile.trigger({ source = "process_test" }))
+        end)
         test.after_each(fixture.cleanup)
         test.it("requires another member approval builds checks both regions and reaches released", function()
             local board, item, reviewer = release()

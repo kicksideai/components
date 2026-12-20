@@ -233,6 +233,7 @@ entries:
   - uuid
   - time
   - json
+  - process
   imports:
     component: kickside.component:component
 - name: pack_test

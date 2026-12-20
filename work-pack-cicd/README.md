@@ -22,8 +22,9 @@ The `release` process pins each item to the schema generation it started on:
   parallel; the release is **Released** when both are confirmed.
 - Failed or canceled builds can be planned again.
 
-The shared views are **Release pipeline** (board), **All releases** (list) and
-**Release details** (table). Three optional starter releases are included.
+The shared views are **Release pipeline** (Board), **Planned releases** (Backlog),
+**All releases** (list) and **Release details** (table); Kanban shows each as a
+tab. Three optional starter releases are included.
 
 ## Running the build stage
 
