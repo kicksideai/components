@@ -54,8 +54,8 @@ modules:
       version: 0.5.19
       hash: 1851a5dbb11031ef813cc6965530e489b1e9d96ec34c94154ae36942c9d2c59b
     - name: wippy/migration
-      version: 0.3.26
-      hash: cf4848ad3f8ba8d31d944b2f3a7274bc2b7cf2888dd80f0db63b2c71a85f89c1
+      version: 0.3.29
+      hash: ac116df297b54599a3169a836fcf7035f357974bdea1b0ac69e01b51107ce306
     - name: wippy/relay
       version: 0.3.20
       hash: 308655a145a2f3554bc4ee0fe17441a02456961883e4946f7f364eed93ab24ae
