@@ -19,7 +19,9 @@ const budgetExceeded=(field:Value)=>{
  const details=field.error?.details
  return !!details&&typeof details==='object'&&'code' in details&&details.code==='context_budget_exceeded'
 }
-const completeness=(field:Value)=>field.complete===true?'Complete':field.complete===false?'Incomplete':'Completeness unknown'
+const completeness=(field:Value)=>field.complete===true?'Complete':field.complete===false?'Incomplete':'Unknown'
+// A card shows a status chip only when the value needs the reader's attention.
+const needsAttention=(field:Value)=>!field.failed&&(!field.verified||(!field.missing&&field.complete===false)||!!field.codes?.includes('context_budget_partial'))
 const shown=(field:Value)=>field.failed?(budgetExceeded(field)?'Context budget exceeded':'Failed'):field.missing?missingLabel(field):preview(field.value)
 </script>
 <template>
@@ -28,15 +30,18 @@ const shown=(field:Value)=>field.failed?(budgetExceeded(field)?'Context budget e
        <span class="value-name" :title="field.path">{{field.name}}</span>
        <span v-if="!field.failed&&!field.missing" class="confidence" :class="tone(field.confidence)" :title="`Confidence ${percent(field.confidence)}`">{{percent(field.confidence)}}</span>
        <span class="value-text" :class="{missing:field.missing}" :title="shown(field)">{{shown(field)}}</span>
-       <span v-if="!field.failed" class="value-checks"><span class="chip" :class="field.verified?'primary':'warn'" :title="field.reason"><Icon :icon="field.verified?'tabler:shield-check':'tabler:shield-question'"/>{{field.verified?'Verified':'Check'}}</span>
-       <span v-if="field.verification" class="chip" aria-label="Verification method" :title="verificationLabel(field.verification)"><span class="chip-text">{{verificationLabel(field.verification)}}</span></span>
-       <span v-if="field.codes?.includes('context_budget_partial')" class="chip warn" aria-label="Context">Partial context</span>
-       <span v-if="!field.missing" class="chip" aria-label="Completeness" :title="completeness(field)"><span class="chip-text">{{completeness(field)}}</span></span></span>
+       <span v-if="needsAttention(field)" class="value-checks"><span v-if="!field.verified" class="chip warn" :title="field.reason"><Icon icon="tabler:shield-question"/>Check</span>
+       <span v-if="!field.missing&&field.complete===false" class="chip warn">Incomplete</span>
+       <span v-if="field.codes?.includes('context_budget_partial')" class="chip warn" aria-label="Context">Partial context</span></span>
        <Icon :icon="open===field.path?'tabler:chevron-up':'tabler:chevron-down'" class="value-caret"/>
       </button>
       <NestedValue v-if="open===field.path&&!field.failed&&!field.missing&&complex(field.value)" class="structured-value" :value="field.value" :schema="field.value_schema"/>
       <FieldFailure v-if="field.failed" :error="field.error"/>
-      <div v-show="open===field.path&&!field.failed" class="evidence">
+      <div v-if="!field.failed" v-show="open===field.path" class="evidence">
+       <p class="value-facts">
+        <span><span class="fact-label">Verification</span><span aria-label="Verification">{{field.verified?'Verified':'Not verified'}}<template v-if="field.verification"> · <span aria-label="Verification method">{{verificationLabel(field.verification)}}</span></template></span></span>
+        <span v-if="!field.missing"><span class="fact-label">Completeness</span><span aria-label="Completeness">{{completeness(field)}}</span></span>
+       </p>
        <blockquote v-for="(e,i) in field.evidence" :key="i" :class="{unfound:e.found===false}"><p>“{{e.quote}}”</p><cite>{{e.section}}<template v-if="e.page!==undefined&&e.page!==null"> · Page {{e.page}}</template><template v-if="e.found===false"> · not found word for word in the document</template></cite></blockquote>
        <p v-if="!field.evidence.length" class="muted">No evidence.</p>
        <p v-if="field.reason||(!field.verified&&!field.failed)" class="muted">{{field.reason||'No reason recorded'}}</p>

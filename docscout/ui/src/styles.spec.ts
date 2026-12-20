@@ -62,7 +62,16 @@ describe('Surface style contract',()=>{
  it('uses the full page width for the Test, Evals and Runs tabs',()=>{
   expect(declarations('.panel')['max-width']).toBeUndefined()
   expect(declarations('.test,.evals')['max-width']).toBeUndefined()
-  expect(declarations('.test-grid')['grid-template-columns']).toBe('minmax(0,1fr) 320px')
+  expect(declarations('.test-grid')).toEqual({})
+ })
+ it('lets the Builder canvas fill the page beside the inspector',()=>{
+  expect(declarations('.canvas-inner')['max-width']).toBeUndefined()
+  expect(declarations('.canvas-inner')['margin']).toBeUndefined()
+  expect(declarations('.field-tree .rows')).toMatchObject({display:'grid','grid-template-columns':'repeat(auto-fill,minmax(min(100%,360px),1fr))'})
+  expect(declarations('.field-tree .rows>li:has(.tree-children)')['grid-column']).toBe('1/-1')
+ })
+ it('lays steps out in columns when they are opened below the values',()=>{
+  expect(declarations('.timeline')).toMatchObject({display:'grid','grid-template-columns':'repeat(auto-fill,minmax(min(100%,300px),1fr))'})
  })
  it('lays fields out in a grid that adds columns as the page widens',()=>{
   const grid='repeat(auto-fill,minmax(min(100%,240px),1fr))'

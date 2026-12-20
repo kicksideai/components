@@ -32,7 +32,7 @@ describe('Partial results',()=>{
   expect(finished(e)).toBe(true)
   const w=mount(EvalsPanel,{props:{cases:[],fields:f,evaluations:[e],evaluation:e,revision:1}})
   expect(w.get('.eval-history .badge').text()).toBe('Partial')
-  expect(w.get('.result-row').text()).toContain('100%')
+  expect(w.get('.case-summary').text()).toBe('50%1 passed1 failed')
   await w.get('.case-toggle').trigger('click')
   expect(w.get('.result-detail').text()).toContain('42');expect(w.get('.result-detail').text()).toContain(error.message)
   expect(w.text()).toContain('1 partial')

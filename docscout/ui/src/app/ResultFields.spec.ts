@@ -57,20 +57,22 @@ describe('Context budget outcomes',()=>{
  it('shows partial context without changing a verified value into a check',()=>{
   const w=mount(ResultFields,{props:{fields:[{...field,verified:true,codes:['context_budget_partial']}]}})
   expect(w.get('[aria-label="Context"]').text()).toBe('Partial context')
-  expect(w.get('.value-checks .primary').text()).toBe('Verified')
+  expect(w.findAll('.value-checks .chip').map(c=>c.text())).toEqual(['Partial context'])
   expect(w.get('.value-main').attributes('title')).toBeUndefined()
  })
 })
 
 describe('Completeness judgments',()=>{
- for(const [complete,label] of [[true,'Complete'],[false,'Incomplete'],[undefined,'Completeness unknown']] as const){
-  it(`shows ${label} distinctly`,()=>{
-   const w=mount(ResultFields,{props:{fields:[{...field,complete}]}})
-   expect(w.get('[aria-label="Completeness"]').text()).toBe(label)
+ for(const [complete,label] of [[true,'Complete'],[false,'Incomplete'],[undefined,'Unknown']] as const){
+  it(`shows ${label} in the opened card`,async()=>{
+   const w=mount(ResultFields,{props:{fields:[{...field,verified:true,complete}]}})
+   await w.get('.value-main').trigger('click')
+   expect(w.get('.evidence [aria-label="Completeness"]').text()).toBe(label)
   })
  }
- it('omits completeness for missing and failed fields',()=>{
+ it('omits completeness for missing and failed fields',async()=>{
   const w=mount(ResultFields,{props:{fields:[{...field,missing:true},{...field,path:'failed',failed:true}]}})
+  for(const row of w.findAll('.value-main'))await row.trigger('click')
   expect(w.find('[aria-label="Completeness"]').exists()).toBe(false)
  })
 })
@@ -104,10 +106,24 @@ describe('Dense field grid',()=>{
  })
 })
 
-describe('Status chips in a narrow card',()=>{
- it('names the completeness state in its hover text',()=>{
-  const w=mount(ResultFields,{props:{fields:[field]}})
-  expect(w.get('[aria-label="Completeness"]').attributes('title')).toBe('Completeness unknown')
-  expect(w.get('[aria-label="Completeness"] .chip-text').text()).toBe('Completeness unknown')
+describe('Status chips only where the value needs attention',()=>{
+ it('shows no chip on a verified value and its verification and completeness in the opened card',async()=>{
+  const w=mount(ResultFields,{props:{fields:[{...field,verified:true,verification:{kind:'page_image',status:'passed',checks:{value_support:'passed'}}}]}})
+  expect(w.find('.value-checks').exists()).toBe(false)
+  await w.get('.value-main').trigger('click')
+  expect(w.get('.evidence [aria-label="Verification"]').text()).toBe('Verified · Visual · passed')
+  expect(w.get('.evidence [aria-label="Completeness"]').text()).toBe('Unknown')
+ })
+ it('marks an unverified value for review and an incomplete value in the card',()=>{
+  const w=mount(ResultFields,{props:{fields:[{...field,complete:false}]}})
+  expect(w.findAll('.value-checks .chip').map(c=>c.text())).toEqual(['Check','Incomplete'])
+ })
+ it('marks a missing value for review without a completeness chip',()=>{
+  const w=mount(ResultFields,{props:{fields:[{...field,value:undefined,missing:true,complete:false}]}})
+  expect(w.findAll('.value-checks .chip').map(c=>c.text())).toEqual(['Check'])
+ })
+ it('keeps failed values free of status chips',()=>{
+  const w=mount(ResultFields,{props:{fields:[{...field,failed:true}]}})
+  expect(w.find('.value-checks').exists()).toBe(false)
  })
 })

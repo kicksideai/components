@@ -46,9 +46,10 @@ const baseline=computed(()=>{
 })
 const rows=computed(()=>(shown.value?.metrics??[]).map(m=>({...m,before:baseline.value?.metrics.find(b=>b.field===m.field)})))
 
-const columns=computed(()=>(shown.value?.fields??[]).map(fieldPath))
 const groups=computed(()=>groupTree(props.fields.map(fieldPath)))
-const score=(r:CaseResult,field:string)=>r.scores.find(s=>s.field===field)
+// A case reads as one accuracy and a pass/fail tally; the per-field comparison opens on demand.
+const caseAccuracy=(r:CaseResult)=>r.scores.length?r.scores.reduce((sum,s)=>sum+(s.failed?0:s.score),0)/r.scores.length:0
+const tally=(r:CaseResult)=>{const g=r.scores.map(grade);return {pass:g.filter(x=>x==='pass').length,partial:g.filter(x=>x==='partial').length,fail:g.filter(x=>x==='fail').length}}
 const open=ref<string>()
 const pct=(n:number)=>`${Math.round(n*100)}%`
 const delta=(n:number)=>{const p=Math.round(n*100);return `${p>0?'+':p<0?'−':'±'}${Math.abs(p)} pts`}
@@ -85,7 +86,34 @@ const statusLabel:Record<string,string>={queued:'Queued',running:'Running',compl
     <div class="stat"><span class="stat-label">Tokens</span><span class="stat-value">{{shown.tokens.toLocaleString()}}</span><span v-if="baseline" class="stat-delta flat">{{baseline.tokens.toLocaleString()}} before</span></div>
     <div class="stat"><span class="stat-label">Model time</span><span class="stat-value">{{secs(shown.duration_ms)}}</span><span v-if="baseline" class="stat-delta flat">{{secs(baseline.duration_ms)}} before</span></div>
    </div>
+  </template>
 
+  <section v-if="shown?.results?.length" class="block">
+   <header class="block-head"><h2 class="block-title">Results by case</h2></header>
+   <ul class="result-list">
+    <li v-for="r in shown.results" :key="r.case_id" :class="{active:open===r.case_id}">
+     <div class="result-row">
+      <button type="button" class="case-toggle" :aria-expanded="open===r.case_id" @click="open=open===r.case_id?undefined:r.case_id"><Icon :icon="open===r.case_id?'tabler:chevron-down':'tabler:chevron-right'" aria-hidden="true"/>{{r.upload_name}}</button>
+      <span v-if="r.status==='queued'" class="cell-state muted"><Icon icon="tabler:loader-2" class="spin"/>Waiting</span>
+      <span v-else-if="r.status==='failed'" class="cell-state fail" :data-error-kind="r.error?.kind" :title="r.error?.kind"><Icon icon="tabler:alert-triangle"/>{{r.error?.message}}</span>
+      <template v-else>
+       <span v-if="r.status==='partial'" class="badge" data-status="partial">Partial</span>
+       <span class="case-summary"><strong class="case-accuracy">{{pct(caseAccuracy(r))}}</strong><span>{{tally(r).pass}} passed</span><span v-if="tally(r).partial">{{tally(r).partial}} partial</span><span :class="{fail:tally(r).fail}">{{tally(r).fail}} failed</span></span>
+      </template>
+     </div>
+     <div v-if="open===r.case_id" class="result-detail">
+      <p v-if="r.error" class="muted" :data-error-kind="r.error.kind" :title="r.error.kind">{{r.error.message}}</p>
+      <FieldGroups :node="groupTree(r.scores.map(s=>s.field))"><template #default="{index}"><dl v-for="s in [r.scores[index]]" :key="s.field" class="compare">
+        <dt :title="s.field">{{s.field.split('.').at(-1)}}</dt>
+        <dd><div class="cmp"><span class="cmp-label">Expected</span><NestedValue v-if="structured(s.expected)" :value="s.expected"/><span v-else class="cmp-text" :title="value(s.expected)">{{value(s.expected)}}</span></div><div class="cmp"><span class="cmp-label">Extracted</span><FieldFailure v-if="s.failed" :error="s.error"/><NestedValue v-else-if="structured(s.value)" :value="s.value"/><span v-else class="cmp-text" :title="value(s.value)">{{value(s.value)}}</span></div><span class="value-checks"><span class="cell" :class="grade(s)">{{s.failed?'Failed':pct(s.score)}}</span><span v-if="!s.failed&&!s.verified" class="chip warn"><Icon icon="tabler:shield-question"/>Unverified</span><span v-if="s.verification" class="chip" aria-label="Verification method">{{verificationLabel(s.verification)}}</span></span></dd>
+      </dl></template></FieldGroups>
+      <p class="muted case-meta">{{r.tokens.toLocaleString()}} tokens · {{secs(r.duration_ms)}}</p>
+     </div>
+    </li>
+   </ul>
+  </section>
+
+  <template v-if="shown&&finished(shown)">
    <section class="block">
     <header class="block-head"><h2 class="block-title">Field accuracy</h2>
      <label v-if="done.length>1" class="compare-pick push"><span class="muted">Compare with</span>
@@ -97,7 +125,7 @@ const statusLabel:Record<string,string>={queued:'Queued',running:'Running',compl
      <thead><tr><th>Field</th><th>Accuracy</th><th>Verified</th><th v-if="baseline">Revision {{baseline.config_revision}}</th><th v-if="baseline">Change</th></tr></thead>
      <tbody>
       <tr v-for="row in rows" :key="row.field">
-       <td class="mono">{{row.field}}</td>
+       <td class="field-name" :title="row.field">{{row.field}}</td>
        <td><span class="acc strong"><span class="bar"><span :style="{width:pct(row.accuracy)}"/></span>{{pct(row.accuracy)}}</span></td>
        <td class="muted">{{pct(row.verified)}}</td>
        <td v-if="baseline" class="muted">{{row.before?pct(row.before.accuracy):'—'}}</td>
@@ -108,30 +136,6 @@ const statusLabel:Record<string,string>={queued:'Queued',running:'Running',compl
    </section>
   </template>
 
-  <section v-if="shown?.results?.length" class="block">
-   <header class="block-head"><h2 class="block-title">Results by case</h2><span class="muted push matrix-hint">Select a case to compare values</span></header>
-   <div class="table-scroll">
-    <table class="metric-table result-matrix">
-     <thead><tr><th>Document</th><th v-for="name in columns" :key="name" class="mono">{{name}}</th></tr></thead>
-     <tbody>
-       <tr v-for="r in shown.results" :key="r.case_id" class="result-row" :class="{active:open===r.case_id}">
-        <td><button type="button" class="case-toggle" :aria-expanded="open===r.case_id" @click="open=open===r.case_id?undefined:r.case_id"><Icon :icon="open===r.case_id?'tabler:chevron-down':'tabler:chevron-right'"/>{{r.upload_name}}</button><span v-if="r.status==='partial'" class="badge" data-status="partial">Partial</span></td>
-        <td v-if="r.status==='queued'||r.status==='failed'" :colspan="columns.length" class="muted"><span v-if="r.status==='queued'" class="cell-state"><Icon icon="tabler:loader-2" class="spin"/>Waiting</span><span v-else class="cell-state fail" :data-error-kind="r.error?.kind" :title="r.error?.kind"><Icon icon="tabler:alert-triangle"/>{{r.error?.message}}</span></td>
-        <template v-else><td v-for="name in columns" :key="name" :data-label="name"><span class="cell" :class="grade(score(r,name))" :title="value(score(r,name)?.value)">{{score(r,name)?.failed?'Failed':score(r,name)?pct(score(r,name)!.score):'—'}}</span></td></template>
-       </tr>
-     </tbody>
-    </table>
-   </div>
-   <div v-for="r in shown.results.filter(item=>item.case_id===open)" :key="r.case_id" class="result-detail">
-    <h3 class="result-detail-title">{{r.upload_name}}</h3>
-    <p v-if="r.error" class="muted" :data-error-kind="r.error.kind" :title="r.error.kind">{{r.error.message}}</p>
-    <FieldGroups :node="groupTree(r.scores.map(s=>s.field))"><template #default="{index}"><dl v-for="s in [r.scores[index]]" :key="s.field" class="compare">
-      <dt :title="s.field">{{s.field.split('.').at(-1)}}</dt>
-      <dd><div class="cmp"><span class="cmp-label">Expected</span><NestedValue v-if="structured(s.expected)" :value="s.expected"/><span v-else class="cmp-text" :title="value(s.expected)">{{value(s.expected)}}</span></div><div class="cmp"><span class="cmp-label">Extracted</span><FieldFailure v-if="s.failed" :error="s.error"/><NestedValue v-else-if="structured(s.value)" :value="s.value"/><span v-else class="cmp-text" :title="value(s.value)">{{value(s.value)}}</span></div><span class="value-checks"><span class="cell" :class="grade(s)">{{s.failed?'Failed':pct(s.score)}}</span><span v-if="!s.failed" class="chip" :class="s.verified?'primary':'warn'"><Icon :icon="s.verified?'tabler:shield-check':'tabler:shield-question'"/>{{s.verified?'Verified':'Unverified'}}</span><span v-if="s.verification" class="chip" aria-label="Verification method">{{verificationLabel(s.verification)}}</span></span></dd>
-    </dl></template></FieldGroups>
-    <p class="muted case-meta">{{r.tokens.toLocaleString()}} tokens · {{secs(r.duration_ms)}}</p>
-   </div>
-  </section>
 
   <section class="block">
    <header class="block-head"><h2 class="block-title">Cases</h2><span class="count">{{cases.length}}</span><Button label="Add case" size="small" severity="secondary" class="push" :disabled="!fields.length" @click="adding=!adding"/></header>

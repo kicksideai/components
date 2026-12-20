@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
-import {computed,ref} from 'vue'
+import {computed,ref,watch} from 'vue'
 import {Icon} from '@iconify/vue'
 import Button from 'primevue/button'
 import UploadPicker from './UploadPicker.vue'
@@ -15,6 +15,9 @@ const longest=computed(()=>Math.max(1,...(props.result?.trace.map(t=>t.duration_
 const extra:Record<string,{label:string;icon:string}>={read:{label:'Read document',icon:'tabler:file-text'},highlight:{label:'Highlighter',icon:'tabler:highlight'}}
 const label=(kind:string)=>extra[kind]?.label??stageLabels[kind as StageKey]??kind
 const icon=(kind:string)=>extra[kind]?.icon??stageIcons[kind as StageKey]??'tabler:point'
+// Steps stay folded below the values; a run with a failed step opens them, since they explain the failure.
+const stepsOpen=ref(false)
+watch(()=>props.result?.run_id,()=>{stepsOpen.value=!!props.result?.trace.some(t=>t.status==='failed')},{immediate:true})
 </script>
 <template>
  <div class="test">
@@ -26,14 +29,14 @@ const icon=(kind:string)=>extra[kind]?.icon??stageIcons[kind as StageKey]??'tabl
   <p v-if="!result" class="empty">No extraction results yet.</p>
   <p v-if="result?.status==='failed'" class="run-failed" role="alert"><Icon icon="tabler:alert-triangle"/>The run stopped: {{result.error}}</p>
   <p v-if="result?.status==='partial'" class="eval-warning" role="status"><Icon icon="tabler:alert-triangle"/>Partial result · Some fields failed. Successful values are available below.</p>
-  <div v-if="result" class="test-grid">
+  <template v-if="result">
    <section class="block">
     <header class="block-head"><h2 class="block-title">Values</h2><span class="muted push">{{result.tokens.toLocaleString()}} tokens · {{seconds(result.duration_ms)}}<template v-if="result.page_range"> · Pages {{result.page_range.first}}–{{result.page_range.last}}</template><template v-else-if="result.pages"> · {{result.pages}} pages</template></span></header>
     <ResultFields :fields="result.fields" :page-range="result.page_range"/>
    </section>
-   <section class="block">
-    <header class="block-head"><h2 class="block-title">Steps</h2></header>
-    <ol class="timeline">
+   <section class="block steps">
+    <header class="block-head"><button type="button" class="collapse" :aria-expanded="stepsOpen" aria-controls="steps-body" @click="stepsOpen=!stepsOpen"><Icon :icon="stepsOpen?'tabler:chevron-down':'tabler:chevron-right'"/><h2>Steps</h2><span class="count">{{result.trace.length}}</span></button></header>
+    <ol v-if="stepsOpen" id="steps-body" class="timeline">
      <li v-for="(step,i) in result.trace" :key="i" :class="step.status">
       <span class="tl-icon"><Icon :icon="icon(step.kind)"/></span>
       <div class="tl-main">
@@ -46,6 +49,6 @@ const icon=(kind:string)=>extra[kind]?.icon??stageIcons[kind as StageKey]??'tabl
      </li>
     </ol>
    </section>
-  </div>
+  </template>
  </div>
 </template>
