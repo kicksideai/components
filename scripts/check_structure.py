@@ -107,6 +107,8 @@ DOMAIN_FORBIDDEN_MODULES = {"sql", "http_client", "contract", "funcs"}
 PERSIST_FORBIDDEN_MODULES = {"contract", "http_client", "funcs"}
 ROOT_LUA_ALLOWED = {"client.lua", "types.lua"}
 PUBLIC_NAMES = {"client", "types"}
+# Registry declarations another module binds by id: a board pack names the Work UI app its boards open in.
+BINDABLE_TYPES = {"kickside.work.ui.app"}
 HOST_KINDS = {"db.sql", "http.router", "http.service", "http.server", "process.host"}
 PRIVATE_SEGMENTS = {
     "persist", "command", "commands", "domain", "read", "reads", "service", "services",
@@ -941,6 +943,14 @@ def published_event(owner, ref, entry):
     return False
 
 
+def bindable(entry):
+    """A root registry declaration whose type exists to be bound by id from another module."""
+    if entry is None or entry.kind != "registry.entry":
+        return False
+    meta = entry.data.get("meta")
+    return isinstance(meta, dict) and meta.get("type") in BINDABLE_TYPES
+
+
 def foreign_private(m, ref, peers, key=None):
     """Returns a reason when ref ns:name is private to another module, else None.
 
@@ -958,9 +968,9 @@ def foreign_private(m, ref, peers, key=None):
             if not isinstance(meta, dict) or not meta.get("private"):
                 return None
         if ns == owner.root_ns:
-            if name in PUBLIC_NAMES or (entry and entry.kind == "contract.definition"):
+            if name in PUBLIC_NAMES or (entry and entry.kind == "contract.definition") or bindable(entry):
                 return None
-            return f"{owner.name} root entry {ref} is not its contract, client or types"
+            return f"{owner.name} root entry {ref} is not its contract, client, types or a bindable declaration"
         if entry is not None and published_event(owner, ref, entry):
             return None
         if ref in owner.public_groups:
