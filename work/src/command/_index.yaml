@@ -568,18 +568,6 @@ entries:
   source: file://stage_binding.lua
   meta: { private: true }
   imports: *stage_binding_imports
-- name: board_delete
-  kind: library.lua
-  source: file://board_delete.lua
-  imports:
-    component: kickside.component:component
-    envelope: kickside.component:envelope
-    component_types: kickside.component:types
-    identifiers: kickside.work.domain:identifiers
-    automations: kickside.automation:automation
-    failure: kickside.work.domain:failure
-    writer: kickside.work.command:writer
-    ownership: kickside.work.command:launcher_ownership
 - name: schema_plan
   kind: library.lua
   source: file://schema_plan.lua

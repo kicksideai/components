@@ -42,8 +42,9 @@ function M.run(a)
         return sink:write(a.request)
     end
     if a.op == "teardown" then
-        local client=assert(assert(contract.get("kickside.work:board")):open())
-        return client:delete({board_id=a.board_id})
+        local result, err = assert(component.get_service()):delete({ component_id = a.board_id })
+        if err then return nil, err end
+        return result, nil
     end
     return nil, errors.new({kind=errors.INVALID,message="unknown delivery fixture operation"})
 end

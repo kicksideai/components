@@ -54,6 +54,20 @@ local function define()
             test.eq(assert(again):kind(), errors.PERMISSION_DENIED)
         end)
 
+        test.it("deletes a board's shared views with the board in one delete", function()
+            local h = fixture.board()
+            local first = assert(h.call("create_view", { board_id = h.id, title = "Shared", view = { type = "list" } })).view_id
+            local second = assert(h.call("create_view", { board_id = h.id, title = "Also shared", view = { type = "list" } })).view_id
+            for _, view in ipairs({ first, second }) do
+                test.eq(assert(component.list_system({ component_ids = { view }, include = { placement = true }, limit = 1 }))[1].parent_id, h.id)
+            end
+            local deletion = steps.call(h, "delete", {})
+            test.is_true(deletion.in_progress)
+            steps.deleted(h.id, nil, deletion.job_id :: string)
+            test.is_false(steps.exists(first))
+            test.is_false(steps.exists(second))
+        end)
+
         test.it("deletes a board for an owner who is a member only, without registry access", function()
             local h = fixture.board()
             steps.create(h, "task")
