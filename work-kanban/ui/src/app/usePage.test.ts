@@ -26,7 +26,7 @@ const viewReads = () => ({
 })
 
 describe('the Kanban page controller', () => {
-  it('starts a linked board schema and saved view while the board directory is loading', async () => {
+  it('reads a linked board once the board directory lists it', async () => {
     const route = ref<KanbanRoute>({ tab: 'board', board: 'linked' })
     let finishDirectory!: (page: { boards: BoardOption[] }) => void
     let finishSchema!: (value: BoardSchema) => void
@@ -36,18 +36,65 @@ describe('the Kanban page controller', () => {
     const scope = effectScope()
     try {
       const page = scope.run(() => usePage(route, { boards, schema, ...reads }, vi.fn(), vi.fn()))!
-      expect(schema).toHaveBeenCalledWith('linked')
-      expect(reads.boardRead).toHaveBeenCalledWith('linked', 'list_views', { limit: 50, after: undefined })
-      expect(reads.runView).not.toHaveBeenCalled()
       await flush()
-      expect(reads.runView).toHaveBeenCalledWith('view', { limit: 10 })
+      expect(schema).not.toHaveBeenCalled()
+      expect(reads.boardRead).not.toHaveBeenCalled()
+      expect(reads.runView).not.toHaveBeenCalled()
       finishDirectory({ boards: [option('linked')] })
       await flush()
+      expect(schema).toHaveBeenCalledWith('linked')
+      expect(reads.boardRead).toHaveBeenCalledWith('linked', 'list_views', { limit: 50, after: undefined })
       expect(reads.runView).toHaveBeenCalledWith('view', { limit: 10 })
       expect(page.board.value).toBeUndefined()
       finishSchema(snapshot)
       await flush()
       expect(page.board.value?.board_id).toBe('linked')
+    } finally { scope.stop() }
+  })
+
+  it('reads nothing of a linked board the directory does not list and says it is gone', async () => {
+    const route = ref<KanbanRoute>({ tab: 'board', board: 'deleted' })
+    const boards = vi.fn().mockResolvedValue({ boards: [option('other')] })
+    const schema = vi.fn().mockResolvedValue(snapshot)
+    const reads = viewReads()
+    const scope = effectScope()
+    try {
+      const page = scope.run(() => usePage(route, { boards, schema, ...reads }, vi.fn(), vi.fn()))!
+      await flush()
+      expect(schema).not.toHaveBeenCalled()
+      expect(reads.boardRead).not.toHaveBeenCalled()
+      expect(reads.runView).not.toHaveBeenCalled()
+      expect(page.board.value).toBeUndefined()
+      expect(page.missing.value).toBe(true)
+    } finally { scope.stop() }
+  })
+
+  it('leaves a board whose deletion is announced without reading it again', async () => {
+    const route = ref<KanbanRoute>({ tab: 'board', board: 'linked' })
+    const boards = vi.fn().mockResolvedValue({ boards: [option('linked'), option('other')] })
+    const schema = vi.fn().mockResolvedValue(snapshot)
+    const reads = viewReads()
+    const events: string[] = []
+    let gone!: () => void
+    const subscribe = vi.fn((id: string, _revalidate: () => Promise<void>, leave: () => void) => {
+      events.push(id)
+      gone = leave
+      return () => events.push('stop:' + id)
+    })
+    const scope = effectScope()
+    try {
+      const page = scope.run(() => usePage(route, { boards, schema, ...reads }, vi.fn(), subscribe))!
+      await flush()
+      expect(page.board.value?.board_id).toBe('linked')
+      const calls = [boards.mock.calls.length, schema.mock.calls.length, reads.boardRead.mock.calls.length, reads.runView.mock.calls.length]
+      gone()
+      await flush()
+      expect(page.board.value).toBeUndefined()
+      expect(page.schema.value).toBeUndefined()
+      expect(page.missing.value).toBe(true)
+      expect(page.boards.value).toEqual([option('other')])
+      expect(events).toEqual(['linked', 'stop:linked'])
+      expect([boards.mock.calls.length, schema.mock.calls.length, reads.boardRead.mock.calls.length, reads.runView.mock.calls.length]).toEqual(calls)
     } finally { scope.stop() }
   })
 
