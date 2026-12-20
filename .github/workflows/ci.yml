@@ -46,6 +46,10 @@ jobs:
       run: make -C docscout ui-kit
     - name: Materialize locked PIM admin UI Kit for license provenance
       run: make -C pim-admin ui-kit
+    - name: Materialize locked PIM product pages UI Kit for license provenance
+      run: make -C pim-ui ui-kit
+    - name: Materialize locked PIM inventory UI Kit for license provenance
+      run: make -C pim-inventory ui-kit
     - name: Materialize locked Work admin UI Kit for license provenance
       run: make -C work-admin ui-kit
     - name: Materialize locked Work Kanban UI Kit for license provenance
@@ -515,6 +519,60 @@ jobs:
             make -C pim-admin pack
             version=$(jq -er '."pim-admin"' .release-please-manifest.json)
             wippy publish --config pim-admin --version "$version" --dry-run --create --module-visibility private --module-type plugin --embed kickside.pim.admin:ui_fs
+        - module: pim-ui
+          wippy_version: 0.3.70a
+          engine: sqlite
+          commands: |
+            set -euo pipefail
+            export TMPDIR="$PWD/.scratch"
+            mkdir -p "$TMPDIR"
+            make -C pim-ui setup build typecheck test-ui lint strict check
+            make -C pim-ui test
+            make -C pim-ui pack
+            version=$(jq -er '."pim-ui" // "0.1.0-beta.1"' .release-please-manifest.json)
+            wippy publish --config pim-ui --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.pim.ui:ui_fs
+        - module: pim-ui
+          wippy_version: 0.3.70a
+          engine: postgres
+          commands: |
+            set -euo pipefail
+            export TMPDIR="$PWD/.scratch"
+            mkdir -p "$TMPDIR"
+            make -C pim-ui setup build typecheck test-ui lint strict check
+            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_pim_ui"
+            createdb "$database"
+            trap 'dropdb "$database"' EXIT
+            make -C pim-ui test WIPPY_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
+            make -C pim-ui pack
+            version=$(jq -er '."pim-ui" // "0.1.0-beta.1"' .release-please-manifest.json)
+            wippy publish --config pim-ui --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.pim.ui:ui_fs
+        - module: pim-inventory
+          wippy_version: 0.3.70a
+          engine: sqlite
+          commands: |
+            set -euo pipefail
+            export TMPDIR="$PWD/.scratch"
+            mkdir -p "$TMPDIR"
+            make -C pim-inventory setup build typecheck test-ui lint strict check
+            make -C pim-inventory test
+            make -C pim-inventory pack
+            version=$(jq -er '."pim-inventory" // "0.1.0-beta.1"' .release-please-manifest.json)
+            wippy publish --config pim-inventory --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.pim.inventory:ui_fs
+        - module: pim-inventory
+          wippy_version: 0.3.70a
+          engine: postgres
+          commands: |
+            set -euo pipefail
+            export TMPDIR="$PWD/.scratch"
+            mkdir -p "$TMPDIR"
+            make -C pim-inventory setup build typecheck test-ui lint strict check
+            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_pim_inventory"
+            createdb "$database"
+            trap 'dropdb "$database"' EXIT
+            make -C pim-inventory test WIPPY_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
+            make -C pim-inventory pack
+            version=$(jq -er '."pim-inventory" // "0.1.0-beta.1"' .release-please-manifest.json)
+            wippy publish --config pim-inventory --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.pim.inventory:ui_fs
         - module: work-admin
           engine: sqlite
           commands: |
