@@ -121,7 +121,7 @@ onUnmounted(() => { unsubscribe(); begin() })
         <thead><tr><th>Location</th><th class="num">On hand</th><th class="num">Held</th><th class="num">Available</th></tr></thead>
         <tbody>
           <tr v-for="r in rows" :key="r.location.location_id">
-            <td class="pim-one-line" :title="r.location.title">{{ r.location.title }} <span class="muted small mono">{{ r.location.code }}</span></td>
+            <td :title="r.location.title"><span class="pim-location-cell"><span>{{ r.location.title }}</span><span class="muted small mono">{{ r.location.code }}</span></span></td>
             <td class="num">{{ r.on_hand }}</td>
             <td class="num" :class="{ muted: r.reserved === 0 }">{{ r.reserved }}</td>
             <td class="num"><Tag class="kx-tag-sm" :severity="r.available > 0 ? 'success' : 'warn'">{{ r.available }}</Tag></td>

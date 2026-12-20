@@ -45,6 +45,10 @@
 /* One line box per cell, so chips, switches and text share a centre. */
 .pim-grid td { line-height: 20px; vertical-align: middle; }
 .pim-grid td > * { vertical-align: middle; }
+/* A chip or a title with its code takes the cell's line box exactly, so its centre is the text centre. */
+.pim-grid td > .p-tag, .pim-location-cell { box-sizing: border-box; height: 20px; vertical-align: top; }
+.pim-location-cell { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; }
+.pim-location-cell > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .pim-stock-command { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pim-stock-command > .pim-stock-quantity { flex: 0 1 100px; min-width: 80px; }
 .pim-stock-quantity .p-inputnumber-input { width: 100%; }

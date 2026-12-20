@@ -73,6 +73,8 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
 /* One line box per cell, so chips and text share a centre. */
 .pim-grid td { line-height: 20px; }
 .pim-grid td > * { vertical-align: middle; }
+/* A chip takes the cell's line box exactly, so its centre is the text centre. */
+.pim-grid td > .p-tag { box-sizing: border-box; height: 20px; vertical-align: top; }
 .pim-grid tbody tr:hover { background: var(--kx-overlay-hover); }
 .pim-grid tr:last-child td { border-bottom: 0; }
 .pim-grid .num { text-align: right; font-variant-numeric: tabular-nums; }
