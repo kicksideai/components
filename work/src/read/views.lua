@@ -181,11 +181,11 @@ end
 -- One page of the board's saved views: its shared views in board position (a pack's views in declared order, then
 -- views added later), then the caller's personal views in creation order. Positions order siblings only, so each
 -- section is read on its own and the offset runs over both.
-local function page(board_id: string, offset: integer, limit: integer): ({ component_types.ComponentResult }?, error?)
+local function page(board_id: string, offset: integer, limit: integer): ({ component_types.ComponentRow }?, error?)
     local shared = { impl_ids = { KIND }, access_mask = component.ACCESS.READ :: integer, parent_id = board_id }
     local shared_total, cerr = component.count(shared)
     if cerr or not shared_total then return nil, cerr :: error? end
-    local rows: { component_types.ComponentResult } = {}
+    local rows: { component_types.ComponentRow } = {}
     if offset < shared_total then
         local found, err = component.query({ impl_ids = shared.impl_ids, access_mask = shared.access_mask, parent_id = board_id,
             include = { meta = true }, order_by = "position", offset = offset, limit = limit })
