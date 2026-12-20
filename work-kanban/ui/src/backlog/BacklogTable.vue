@@ -49,6 +49,9 @@ function restore(item: string) {
   else viewport.value?.focus()
 }
 defineExpose({ restore })
+function cellClass(kind: string) {
+  return kind === 'issue' ? 'kanban-backlog-issue-cell' : kind === 'status' ? 'kanban-backlog-status' : 'kanban-backlog-secondary'
+}
 </script>
 
 <template>
@@ -57,8 +60,7 @@ defineExpose({ restore })
       :pt="{ table: { 'aria-label': label + ' issues' } }">
       <template #empty><slot name="empty">No issues in the backlog.</slot></template>
       <Column v-for="column in columns" :key="column.code" :header="column.header"
-        :header-class="column.kind === 'issue' ? undefined : column.kind === 'status' ? 'kanban-backlog-status' : 'kanban-backlog-secondary'"
-        :body-class="column.kind === 'issue' ? undefined : column.kind === 'status' ? 'kanban-backlog-status' : 'kanban-backlog-secondary'">
+        :header-class="cellClass(column.kind)" :body-class="cellClass(column.kind)">
         <template #body="{ data }">
           <div v-if="column.kind === 'issue'" class="kanban-backlog-issue" :data-backlog-id="data.id">
             <IssueType :type="data.type" :label="context.typeLabels[data.type]" />

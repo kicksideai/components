@@ -376,6 +376,10 @@ button.kanban-backlog-title:hover .kanban-backlog-summary { color: var(--p-prima
 /* Every cell of a table row centres its content on one line. */
 .kanban-backlog-table :is(td, th) { vertical-align: middle; }
 .kanban-backlog-table td > * { vertical-align: middle; }
+/* Column headers stay on one line. The issue column takes the width the other columns leave and cuts its title,
+   so a row never grows wider than the page. */
+.kanban-backlog-table th { white-space: nowrap; }
+.kanban-backlog-table .kanban-backlog-issue-cell { inline-size: 100%; max-inline-size: 0; }
 /* One line box for every value, so chips and text centre on the same line. */
 .kanban-backlog-table td :is(span, button) { line-height: 20px; }
 .kanban-backlog-status { inline-size: 9rem; }
