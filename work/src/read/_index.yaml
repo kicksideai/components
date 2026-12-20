@@ -35,8 +35,6 @@ entries:
     memberships: kickside.work.read:memberships
     budget: kickside.work.read:budget
     component: kickside.component:component
-    component_types: kickside.component:types
-    envelope: kickside.component:envelope
     consts: kickside.work.domain:consts
     database: kickside.work.persist:db
     types: kickside.work.read:types

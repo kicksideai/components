@@ -151,7 +151,7 @@ function M.apply_schema(request: domain.SchemaRequest, frozen: types.SchemaPlan?
         writes[#writes + 1] = { group = "schema", events = { event }, ops = {}, expect_head = schema_head }
     end
     local function reserve(): error?
-        local _, live_err = access.effective(board_id, writer.admin_access(), true)
+        local _, live_err = access.effective(board_id, writer.admin_access())
         if live_err then return live_err end
         local _, err = database.with_db(function(db) return board_repo.claim_prefix(db, plan.compiled.key_prefix, board_id, schema_head) end)
         return err
