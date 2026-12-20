@@ -543,6 +543,7 @@ entries:
     budget: kickside.work.read:budget
     threads: kickside.work.read:threads
     component: kickside.component:component
+    component_types: kickside.component:types
     cross_board: kickside.work.read:cross_board
     domain: kickside.work:types
     failure: kickside.work.domain:failure

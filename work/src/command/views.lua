@@ -94,7 +94,7 @@ function M.create(request: domain.CreateViewRequest, component_id: string?): (do
     end
     local registration = { component_id = component_id, impl_id = KIND, parent_id = not request.personal and request.board_id or nil,
         additional_access = grants, private_context = { board_id = request.board_id, view = request.view },
-        meta = { title = request.title or "View", board_id = request.board_id } }
+        meta = { title = request.title or "View", board_id = request.board_id, personal = request.personal and "true" or nil } }
     local out, err
     if request.personal then
         local service, serr = component.get_service()
