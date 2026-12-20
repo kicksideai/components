@@ -185,7 +185,7 @@ function M.list(request: domain.ListViewsRequest): (domain.ViewList?, error?)
     local limit = request.limit or 100
     local rows, err = component.query({ impl_ids = { KIND }, access_mask = component.ACCESS.READ :: integer,
         meta = { board_id = request.board_id }, include = { meta = true },
-        order_by = { field = "created_at", direction = "ASC" }, offset = offset, limit = limit + 1 })
+        order_by = "position", offset = offset, limit = limit + 1 })
     if err or not rows then return nil, err :: error? end
     local views: { domain.ViewListEntry } = {}
     for i = 1, math.min(#rows, limit) do
