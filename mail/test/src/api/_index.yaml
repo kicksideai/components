@@ -317,9 +317,11 @@ entries:
       resources:
         - app.mail_api:outside
         - app.mail_api:outside_policy
-        - kickside.mail.security:asset_service
-        - kickside.mail.security:jobs_consumer
-        - kickside.mail.security:core_consumer
+        - kickside.contract.security:consumer
+        - kickside.component.security:consumer
+        - kickside.uploads.security:consumer
+        - kickside.core.jobs.security:consumer
+        - kickside.core.security:consumer
         - kickside.mail.security:local_publisher
       actions: [registry.get, registry.find]
       effect: allow
