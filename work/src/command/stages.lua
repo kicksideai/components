@@ -96,7 +96,7 @@ function M.launch(req: types.LaunchRequest): types.WorkflowResult
     local execution = actor and actor:meta().execution_identity
     local valid = identity.validate(execution)
     local automation = req.automation_ref
-    if origin ~= launcher or not actor or not valid or execution.component_id ~= board_id
+    if origin ~= launcher or not actor or not valid or execution.component_id ~= launcher
         or actor:id() ~= identity.actor_key(execution.principal)
         or type(automation) ~= "table" or automation.kind ~= "automation" or automation.id ~= launcher
         or type(automation.revision) ~= "number" or math.tointeger(automation.revision) == nil or automation.revision < 1 then
