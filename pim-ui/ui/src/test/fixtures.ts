@@ -8,7 +8,7 @@ export function createSchema(): SchemaView {
     access: { read: true, write: true, admin: true }, schema_generation: 1,
     declaration: { aspects: [{ namespace: 'core', attributes: [{ code: 'name', type: attribute.type }] }], scopes: [] },
     attributes: { 'core.name': { ...attribute } },
-    families: { generic: { code: 'generic', owner: { 'core.name': 0 }, levels: [], item_level: 0, requirements: [] } },
+    families: { generic: { code: 'generic', levels: [], item_level: 0, requirements: [] } },
     channels: {}, dimensions: [], vocabularies: {}, sources: {}, plugins: [], as_of: 0, generation: 1, rebuilding: false,
   }
 }
@@ -23,7 +23,7 @@ export function withPlacements(placements: Placement[], base = createSchema()): 
 }
 
 export function createProduct(version = 1, value = 'Original'): GetResult {
-  return { product: { product_id: 'p1', sku: 'P1', family: 'generic', level: 0, is_item: true, status: 'active', version, root_id: 'p1' }, values: { 'core.name': { state: 'provided', value } }, as_of: 1 }
+  return { product: { product_id: 'p1', sku: 'P1', family: 'generic', level: 0, is_item: true, status: 'active', version, root_id: 'p1' }, values: { 'core.name': { state: 'provided', value, owner: 'p1' } }, as_of: 1 }
 }
 export const product = createProduct()
 

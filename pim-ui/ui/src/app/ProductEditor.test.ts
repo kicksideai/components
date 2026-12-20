@@ -81,3 +81,18 @@ it('opens the product a plugin panel names in its navigate event', async () => {
   expect(navigate).toHaveBeenLastCalledWith('cat/p/p2')
   stop(); w.unmount()
 })
+
+it('edits the attributes the read names this product as owner of, set or not', async () => {
+  const view = structuredClone(schema)
+  view.attributes['core.color'] = { ...view.attributes['core.name'], id: 2 }
+  view.attributes['core.size'] = { ...view.attributes['core.name'], id: 3 }
+  vi.mocked(pim.schema).mockResolvedValue(view)
+  vi.mocked(pim.product).mockResolvedValue({ ...structuredClone(product), values: {
+    'core.name': { state: 'provided', value: 'Boot', owner: 'root' },
+    'core.color': { state: 'absent', owner: 'p1' },
+    'core.size': { state: 'provided', value: '42', owner: 'p1' },
+  } })
+  const w = await editor()
+  expect(w.findAll('.pim-f label').map(label => label.text())).toEqual(['Color', 'Size'])
+  w.unmount()
+})

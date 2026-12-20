@@ -53,14 +53,15 @@ const productTitle = computed(() => {
 })
 const family = computed(() => (schema.value && product.value ? schema.value.families[product.value.family] : undefined))
 
-// groups lists the attributes this product's level owns, by aspect.
+// groups lists the attributes this product owns, by aspect: the read names the owning product of every applicable
+// attribute, set or not.
 const groups = computed(() => {
-  if (!schema.value || !product.value || !family.value) return [] as { aspect: string; attributes: [string, AttributeView][] }[]
-  const level = product.value.level
-  const owner = family.value.owner
+  if (!schema.value || !product.value || !result.value) return [] as { aspect: string; attributes: [string, AttributeView][] }[]
+  const self = product.value.product_id
+  const values = result.value.values
   const by = new Map<string, [string, AttributeView][]>()
   for (const [code, a] of Object.entries(schema.value.attributes)) {
-    if (owner[code] !== level) continue
+    if (values[code]?.owner !== self) continue
     const ns = code.split('.')[0]
     if (!by.has(ns)) by.set(ns, [])
     by.get(ns)!.push([code, a])

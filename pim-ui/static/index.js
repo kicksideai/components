@@ -2,7 +2,7 @@ import dr from "primevue/config";
 import ur from "primevue/contextmenu";
 import mr from "primevue/menu";
 import vr from "primevue/portal";
-import { renderSlot as et, createCommentVNode as I, h as fr, Teleport as hr, ref as _, inject as _t, onMounted as Fe, onUnmounted as Te, watch as me, createApp as gr, reactive as br, defineComponent as xe, openBlock as i, createElementBlock as c, createElementVNode as v, createVNode as b, unref as s, toDisplayString as T, createTextVNode as B, createBlock as M, createSlots as xr, withCtx as U, normalizeClass as Re, computed as F, Fragment as j, renderList as W, withDirectives as yr, vShow as kr, resolveDynamicComponent as Se, withModifiers as wr, resolveComponent as _r } from "vue";
+import { renderSlot as et, createCommentVNode as I, h as fr, Teleport as hr, ref as _, inject as _t, onMounted as Fe, onUnmounted as Te, watch as me, createApp as gr, reactive as br, defineComponent as xe, openBlock as i, createElementBlock as c, createElementVNode as v, createVNode as b, unref as s, toDisplayString as T, createTextVNode as B, createBlock as M, createSlots as xr, withCtx as U, normalizeClass as Re, computed as F, Fragment as j, renderList as J, withDirectives as yr, vShow as kr, resolveDynamicComponent as Se, withModifiers as wr, resolveComponent as _r } from "vue";
 import { addCollection as Cr, Icon as H } from "@iconify/vue";
 import { config as zt, addIcons as Sr, on as Be, applyThemeMode as De, host as Jt, hostCss as $r, loadCss as Vr, api as nt, loadByTagName as Er, define as zr } from "@wippy-fe/proxy";
 import { getActivePinia as Or, createPinia as Ar, setActivePinia as Tr } from "pinia";
@@ -788,8 +788,8 @@ var Aa = class extends ba {
           $.use(A);
         if ($.provide(tr, this._propsRef), $.provide(_a, this._errorsRef), $.provide(er, this.emitEvent.bind(this)), $.provide(Ca, this._contentRef), $.provide(rr, this._hostVisibilityRef), $.provide(Sa, ya(this)), $.provide($a, xa(this)), $.provide(Va, Zt(this)), E.providers?.($, this), !S())
           return;
-        if (k = $.config.errorHandler, u.mountLifecycle && ($.config.errorHandler = (A, te, J) => {
-          L || (C = A), L = !0, k?.(A, te, J);
+        if (k = $.config.errorHandler, u.mountLifecycle && ($.config.errorHandler = (A, te, W) => {
+          L || (C = A), L = !0, k?.(A, te, W);
         }), $.mount(t), N = !0, L)
           throw C;
         S() && (this._vueApp = $);
@@ -833,19 +833,19 @@ var Aa = class extends ba {
       const k = () => {
         if (!S() || $)
           return;
-        const J = O ? qt(E, O, !1) : E.createElement("wippy-loading");
-        J.setAttribute("no-bg", ""), this._feedback = J, t.appendChild(J);
-      }, R = (J) => {
+        const W = O ? qt(E, O, !1) : E.createElement("wippy-loading");
+        W.setAttribute("no-bg", ""), this._feedback = W, t.appendChild(W);
+      }, R = (W) => {
         if (!S())
           return;
         $ = !0, C(), this._mountState = "failed";
-        const G = O?.failed ?? (J instanceof Error ? J.message : String(J)), se = O ? qt(E, O, !0) : E.createElement("wippy-error");
-        O || (se.setAttribute("title", "Failed to load"), se.setAttribute("message", G)), this._feedback = se, t.appendChild(se), this.emitEvent("error", O ? { message: G, error: J } : { message: G });
+        const G = O?.failed ?? (W instanceof Error ? W.message : String(W)), se = O ? qt(E, O, !0) : E.createElement("wippy-error");
+        O || (se.setAttribute("title", "Failed to load"), se.setAttribute("message", G)), this._feedback = se, t.appendChild(se), this.emitEvent("error", O ? { message: G, error: W } : { message: G });
       }, A = O?.delay ?? (O?.surface === "compact" ? 200 : 0);
-      A > 0 ? N = setTimeout(k, A) : k(), O && (L = setTimeout(() => R(new Error("The component did not load in time.")), O.timeout ?? 3e4)), (u.mountLifecycle ? Bt(g, u.lazyConfig) : u.lazyConfig()).then((J) => {
-        !S() || $ || ($ = !0, C(), P(J));
-      }, (J) => {
-        $ || R(J);
+      A > 0 ? N = setTimeout(k, A) : k(), O && (L = setTimeout(() => R(new Error("The component did not load in time.")), O.timeout ?? 3e4)), (u.mountLifecycle ? Bt(g, u.lazyConfig) : u.lazyConfig()).then((W) => {
+        !S() || $ || ($ = !0, C(), P(W));
+      }, (W) => {
+        $ || R(W);
       }).catch(R);
     } else
       throw this._mountState = "failed", new Error("WippyVueElement vueConfig must provide rootComponent or lazyConfig");
@@ -1145,7 +1145,7 @@ const Ua = { class: "kx-head" }, Ma = { class: "kx-head-icon" }, Fa = { class: "
         title: "No catalogs yet",
         hint: "An administrator creates catalogs in System → Catalogs."
       })) : (i(), c("div", Da, [
-        (i(!0), c(j, null, W(S.value, (k) => (i(), c("article", {
+        (i(!0), c(j, null, J(S.value, (k) => (i(), c("article", {
           key: k.catalog_id,
           class: "kx-card pim-entity-card"
         }, [
@@ -1462,7 +1462,7 @@ const uo = { class: "kx-head" }, mo = { class: "kx-head-icon" }, vo = { class: "
     function a(p, n, l = n + "s") {
       return p + " " + (p === 1 ? n : l);
     }
-    const o = F(() => [a(Object.keys(t.schema.attributes).length, "field"), a(Object.keys(t.schema.families).filter((p) => p !== "generic").length, "family", "families"), t.schema.rebuilding ? "Search is catching up" : ""].filter(Boolean).join(" · ")), d = _([]), g = _(), u = F(() => g.value === void 0 ? d.value.length + " on this page" : a(g.value, "product") + " · " + d.value.length + " on this page"), f = _(!0), S = _(""), P = _(""), E = _(""), O = _(""), $ = _(!1), N = _(!1), L = _(""), C = _(""), k = _(!1), R = _([]), A = _(), te = _(), J = _(0), G = _([]), se = _([]), q = _([]), pe = _({}), Ve = He(), ve = F(() => d.value.map((p) => p.product_id)), le = F(() => t.slots.actions.filter((p) => p.target === "selection")), ye = F(() => q.value.filter((p) => t.schema.declaration.scopes?.includes(p.id)));
+    const o = F(() => [a(Object.keys(t.schema.attributes).length, "field"), a(Object.keys(t.schema.families).filter((p) => p !== "generic").length, "family", "families"), t.schema.rebuilding ? "Search is catching up" : ""].filter(Boolean).join(" · ")), d = _([]), g = _(), u = F(() => g.value === void 0 ? d.value.length + " on this page" : a(g.value, "product") + " · " + d.value.length + " on this page"), f = _(!0), S = _(""), P = _(""), E = _(""), O = _(""), $ = _(!1), N = _(!1), L = _(""), C = _(""), k = _(!1), R = _([]), A = _(), te = _(), W = _(0), G = _([]), se = _([]), q = _([]), pe = _({}), Ve = He(), ve = F(() => d.value.map((p) => p.product_id)), le = F(() => t.slots.actions.filter((p) => p.target === "selection")), ye = F(() => q.value.filter((p) => t.schema.declaration.scopes?.includes(p.id)));
     function fe(p) {
       return { type: "object", properties: Object.fromEntries(Object.entries(p.filters).flatMap(([n, l]) => l.ops.map((V) => [n + "." + V, {
         title: ee(n) + " " + V,
@@ -1547,7 +1547,7 @@ const uo = { class: "kx-head" }, mo = { class: "kx-head-icon" }, vo = { class: "
         l.length && (n.scopes = l);
         const [V] = await Promise.all([Q.query(t.catalogId, n), ae()]);
         if (!p()) return;
-        d.value = V.items, te.value = V.after, J.value++, g.value = V.total;
+        d.value = V.items, te.value = V.after, W.value++, g.value = V.total;
       } catch (n) {
         p() && (S.value = n instanceof Error ? n.message : "Could not load products.");
       } finally {
@@ -1745,12 +1745,12 @@ const uo = { class: "kx-head" }, mo = { class: "kx-head-icon" }, vo = { class: "
         position: "right"
       }, {
         default: U(() => [
-          (i(!0), c(j, null, W(Ue.value, (l) => (i(), c("section", {
+          (i(!0), c(j, null, J(Ue.value, (l) => (i(), c("section", {
             key: l.aspect,
             class: "pim-column-group"
           }, [
             v("h3", null, T(s(ee)(l.aspect)), 1),
-            (i(!0), c(j, null, W(l.codes, (V) => (i(), c("label", {
+            (i(!0), c(j, null, J(l.codes, (V) => (i(), c("label", {
               key: V,
               class: "pim-column-option"
             }, [
@@ -1766,7 +1766,7 @@ const uo = { class: "kx-head" }, mo = { class: "kx-head-icon" }, vo = { class: "
         _: 1
       }, 8, ["visible"]),
       yr(v("div", yo, [
-        (i(!0), c(j, null, W(ye.value, (l) => (i(), c("section", {
+        (i(!0), c(j, null, J(ye.value, (l) => (i(), c("section", {
           key: l.id,
           class: "pim-table pim-scope-filters"
         }, [
@@ -1782,7 +1782,7 @@ const uo = { class: "kx-head" }, mo = { class: "kx-head-icon" }, vo = { class: "
       ]),
       G.value.length ? (i(), c("div", wo, [
         v("span", null, T(G.value.length) + " selected", 1),
-        (i(!0), c(j, null, W(le.value.filter((l) => se.value.includes(l.tag)), (l) => (i(), M(Se(l.tag), {
+        (i(!0), c(j, null, J(le.value.filter((l) => se.value.includes(l.tag)), (l) => (i(), M(Se(l.tag), {
           key: l.tag,
           "catalog-id": e.catalogId,
           "product-ids": JSON.stringify(G.value.filter((V) => ve.value.includes(V))),
@@ -1805,17 +1805,17 @@ const uo = { class: "kx-head" }, mo = { class: "kx-head-icon" }, vo = { class: "
                 v("span", { class: "pim-visually-hidden" }, "Select", -1)
               ])])) : I("", !0),
               n[20] || (n[20] = v("th", null, "SKU", -1)),
-              (i(!0), c(j, null, W(oe.value, (l) => (i(), c("th", { key: l }, T(s(ee)(l)), 1))), 128)),
+              (i(!0), c(j, null, J(oe.value, (l) => (i(), c("th", { key: l }, T(s(ee)(l)), 1))), 128)),
               n[21] || (n[21] = v("th", null, "Family", -1)),
               n[22] || (n[22] = v("th", null, "Status", -1)),
               n[23] || (n[23] = v("th", { class: "num" }, "Version", -1)),
-              (i(!0), c(j, null, W(e.slots.columns, (l) => (i(), c("th", {
+              (i(!0), c(j, null, J(e.slots.columns, (l) => (i(), c("th", {
                 key: l.tag
               }, T(l.title), 1))), 128))
             ])
           ]),
           v("tbody", null, [
-            (i(!0), c(j, null, W(d.value, (l) => (i(), c("tr", {
+            (i(!0), c(j, null, J(d.value, (l) => (i(), c("tr", {
               key: l.product_id
             }, [
               le.value.length ? (i(), c("td", zo, [
@@ -1836,7 +1836,7 @@ const uo = { class: "kx-head" }, mo = { class: "kx-head-icon" }, vo = { class: "
                   onClick: (V) => s($e)({ name: "product", id: e.catalogId, product: l.product_id })
                 }, null, 8, ["label", "title", "onClick"])
               ]),
-              (i(!0), c(j, null, W(oe.value, (V) => (i(), c("td", {
+              (i(!0), c(j, null, J(oe.value, (V) => (i(), c("td", {
                 key: V,
                 class: Re({ muted: !z(l, V) }),
                 title: z(l, V)
@@ -1856,7 +1856,7 @@ const uo = { class: "kx-head" }, mo = { class: "kx-head-icon" }, vo = { class: "
                 }, 1032, ["severity"])
               ]),
               v("td", To, "v" + T(l.version), 1),
-              (i(!0), c(j, null, W(e.slots.columns, (V) => (i(), c("td", {
+              (i(!0), c(j, null, J(e.slots.columns, (V) => (i(), c("td", {
                 key: V.tag
               }, [
                 R.value.includes(V.tag) ? (i(), M(Se(V.tag), {
@@ -1864,7 +1864,7 @@ const uo = { class: "kx-head" }, mo = { class: "kx-head-icon" }, vo = { class: "
                   "catalog-id": e.catalogId,
                   "product-ids": JSON.stringify(ve.value),
                   "product-id": l.product_id,
-                  revision: J.value
+                  revision: W.value
                 }, null, 8, ["catalog-id", "product-ids", "product-id", "revision"])) : I("", !0)
               ]))), 128))
             ]))), 128))
@@ -2025,7 +2025,7 @@ const uo = { class: "kx-head" }, mo = { class: "kx-head-icon" }, vo = { class: "
       title: o.value
     }, {
       default: U(() => [
-        (i(!0), c(j, null, W(f.value, (N) => (i(), c(j, {
+        (i(!0), c(j, null, J(f.value, (N) => (i(), c(j, {
           key: N.tag
         }, [
           g.value.includes(N.tag) ? (i(), M(Se(N.tag), {
@@ -2139,7 +2139,7 @@ const uo = { class: "kx-head" }, mo = { class: "kx-head-icon" }, vo = { class: "
     }), (C, k) => (i(), c("div", Ko, [
       f.value ? (i(), c("div", Yo, T(f.value), 1)) : I("", !0),
       O.value.length ? (i(), c("div", Go, [
-        (i(!0), c(j, null, W(O.value, (R) => (i(), M(s(D), {
+        (i(!0), c(j, null, J(O.value, (R) => (i(), M(s(D), {
           key: R,
           type: "button",
           disabled: e.disabled,
@@ -2168,7 +2168,7 @@ const uo = { class: "kx-head" }, mo = { class: "kx-head-icon" }, vo = { class: "
         "aria-label": "Search terms on this page"
       }, null, 8, ["modelValue", "disabled"]),
       v("div", Qo, [
-        (i(!0), c(j, null, W($.value, (R) => (i(), c("label", {
+        (i(!0), c(j, null, J($.value, (R) => (i(), c("label", {
           key: R.code,
           class: Re(["row", { on: O.value.includes(R.code) }])
         }, [
@@ -2308,19 +2308,19 @@ const ai = {
     function A(y) {
       k.delete(O.value[y]), a("validity", k.size === 0), N = O.value.filter((w, K) => K !== y), q(E.value.filter((w, K) => K !== y));
     }
-    const te = _(""), J = _("");
+    const te = _(""), W = _("");
     let G = "";
     me(() => r.modelValue, (y) => {
       const w = JSON.stringify(y ?? {}, null, 1);
-      w !== G && (G = w, te.value = w, J.value = "", g.value.form === "record" && !S.value && a("validity", !0));
+      w !== G && (G = w, te.value = w, W.value = "", g.value.form === "record" && !S.value && a("validity", !0));
     }, { immediate: !0 });
     function se(y) {
       te.value = y;
       try {
         const w = ri(y);
-        G = JSON.stringify(w, null, 1), J.value = "", a("validity", !0), q(w);
+        G = JSON.stringify(w, null, 1), W.value = "", a("validity", !0), q(w);
       } catch (w) {
-        J.value = w instanceof Error ? w.message : "Enter a JSON object.", a("validity", !1);
+        W.value = w instanceof Error ? w.message : "Enter a JSON object.", a("validity", !1);
       }
     }
     function q(y) {
@@ -2396,7 +2396,7 @@ const ai = {
       const K = _r("FieldControl", !0);
       return i(), c(j, null, [
         S.value && e.attribute.form !== "ref" && !e.editorTag ? (i(), c("div", ai, [
-          (i(!0), c(j, null, W(E.value, (z, ae) => (i(), c("div", {
+          (i(!0), c(j, null, J(E.value, (z, ae) => (i(), c("div", {
             key: O.value[ae],
             class: "row"
           }, [
@@ -2507,7 +2507,7 @@ const ai = {
         }, null, 8, ["catalog-id", "attribute", "model-value", "disabled", "revision"])) : e.attribute.form === "ref" && u.value === "product" ? (i(), c("div", ni, [
           ke.value ? (i(), c("div", si, T(ke.value), 1)) : I("", !0),
           X.value.length ? (i(), c("div", li, [
-            (i(!0), c(j, null, W(X.value, (z) => (i(), M(s(Ce), {
+            (i(!0), c(j, null, J(X.value, (z) => (i(), M(s(Ce), {
               key: z.ref[1],
               class: "kx-tag-sm mono",
               severity: "secondary"
@@ -2551,7 +2551,7 @@ const ai = {
           inert: e.disabled || void 0
         }, [
           S.value ? (i(), c("div", pi, [
-            (i(!0), c(j, null, W(X.value, (z) => (i(), M(s(Ce), {
+            (i(!0), c(j, null, J(X.value, (z) => (i(), M(s(Ce), {
               key: z.ref[1],
               class: "kx-tag-sm",
               severity: "secondary"
@@ -2606,7 +2606,7 @@ const ai = {
           id: P.value,
           rows: "3",
           value: te.value,
-          "aria-invalid": !!J.value,
+          "aria-invalid": !!W.value,
           disabled: e.disabled,
           onInput: w[8] || (w[8] = (z) => se(z.target.value)),
           class: "mono"
@@ -2626,8 +2626,8 @@ const ai = {
           disabled: e.disabled,
           onInput: w[10] || (w[10] = (z) => q(z.target.value))
         }, null, 8, ["id", "class", "value", "disabled"])),
-        J.value ? (i(), c("span", mi, T(J.value), 1)) : I("", !0),
-        e.attribute.form === "ref" && e.detailTag ? (i(!0), c(j, { key: 15 }, W(s(Xe)(e.attribute, e.modelValue), (z) => (i(), M(Se(e.detailTag), {
+        W.value ? (i(), c("span", mi, T(W.value), 1)) : I("", !0),
+        e.attribute.form === "ref" && e.detailTag ? (i(!0), c(j, { key: 15 }, J(s(Xe)(e.attribute, e.modelValue), (z) => (i(), M(Se(e.detailTag), {
           key: z.ref[1],
           "catalog-id": e.catalogId,
           kind: u.value,
@@ -2700,11 +2700,11 @@ const ai = {
     const A = F(() => a.value?.product), te = F(() => {
       const m = a.value?.values["core.name"]?.value;
       return typeof m == "string" && m.trim() ? m : A.value?.sku || "Untitled product";
-    }), J = F(() => r.value && A.value ? r.value.families[A.value.family] : void 0), G = F(() => {
-      if (!r.value || !A.value || !J.value) return [];
-      const m = A.value.level, x = J.value.owner, h = /* @__PURE__ */ new Map();
+    }), W = F(() => r.value && A.value ? r.value.families[A.value.family] : void 0), G = F(() => {
+      if (!r.value || !A.value || !a.value) return [];
+      const m = A.value.product_id, x = a.value.values, h = /* @__PURE__ */ new Map();
       for (const [V, Z] of Object.entries(r.value.attributes)) {
-        if (x[V] !== m) continue;
+        if (x[V]?.owner !== m) continue;
         const ce = V.split(".")[0];
         h.has(ce) || h.set(ce, []), h.get(ce).push([V, Z]);
       }
@@ -2742,7 +2742,7 @@ const ai = {
     }
     function de(m) {
       if (!r.value) return [];
-      const x = lo(J.value, m), h = co(r.value, x);
+      const x = lo(W.value, m), h = co(r.value, x);
       return h.length ? h : x;
     }
     function ke(m, x) {
@@ -2924,7 +2924,7 @@ const ai = {
             severity: "warn",
             value: "Unsaved changes"
           })) : O.value ? (i(), c("span", _i, T(O.value), 1)) : I("", !0),
-          (i(!0), c(j, null, W(o.value.actions.filter((h) => h.target === "product"), (h) => (i(), c(j, {
+          (i(!0), c(j, null, J(o.value.actions.filter((h) => h.target === "product"), (h) => (i(), c(j, {
             key: h.tag
           }, [
             A.value && d.value.includes(h.tag) ? (i(), M(Se(h.tag), {
@@ -2973,7 +2973,7 @@ const ai = {
           default: U(() => [
             b(s(Nr), null, {
               default: U(() => [
-                (i(!0), c(j, null, W(G.value, (h) => (i(), M(s(jr), {
+                (i(!0), c(j, null, J(G.value, (h) => (i(), M(s(jr), {
                   key: h.aspect,
                   value: h.aspect
                 }, {
@@ -2988,7 +2988,7 @@ const ai = {
           ]),
           _: 1
         }, 8, ["value"]),
-        (i(!0), c(j, null, W(se.value, (h) => (i(), c("label", {
+        (i(!0), c(j, null, J(se.value, (h) => (i(), c("label", {
           key: h.name,
           class: "row"
         }, [
@@ -3006,7 +3006,7 @@ const ai = {
       !A.value || !r.value ? (i(), c("div", Vi, "Loading…")) : (i(), c(j, { key: 3 }, [
         z.value.length ? (i(), c("div", Ei, [
           x[4] || (x[4] = B(" Belongs to ", -1)),
-          (i(!0), c(j, null, W(z.value, (h, p) => (i(), c(j, {
+          (i(!0), c(j, null, J(z.value, (h, p) => (i(), c(j, {
             key: h.product_id
           }, [
             b(s(D), {
@@ -3031,7 +3031,7 @@ const ai = {
               title: "No fields at this level",
               hint: "The family sets these fields on another level of the product."
             })) : I("", !0),
-            (i(!0), c(j, null, W(G.value, (h) => (i(), c("section", {
+            (i(!0), c(j, null, J(G.value, (h) => (i(), c("section", {
               key: h.aspect,
               class: "pim-aspect",
               "data-aspect": h.aspect
@@ -3040,7 +3040,7 @@ const ai = {
                 v("h3", null, T(s(ee)(h.aspect)), 1)
               ]),
               v("div", Ii, [
-                (i(!0), c(j, null, W(h.attributes, ([p, n]) => (i(), c("div", {
+                (i(!0), c(j, null, J(h.attributes, ([p, n]) => (i(), c("div", {
                   key: p,
                   class: Re(["pim-f", ["pim-w-" + n.width, { dirty: f.value.has(q(p)), locked: ve(p) }]])
                 }, [
@@ -3091,7 +3091,7 @@ const ai = {
                 ], 2))), 128))
               ])
             ], 8, Ai))), 128)),
-            (i(!0), c(j, null, W(o.value.panels, (h) => (i(), c(j, {
+            (i(!0), c(j, null, J(o.value.panels, (h) => (i(), c(j, {
               key: h.tag
             }, [
               d.value.includes(h.tag) ? (i(), c("section", Ui, [
@@ -3117,7 +3117,7 @@ const ai = {
               v("div", Bi, [
                 ie.value ? (i(), c("div", Hi, T(ie.value), 1)) : ue.value.length === 0 ? (i(), c("div", Di, "No changes recorded yet.")) : I("", !0),
                 y.value ? (i(), c("div", Ji, "Names unavailable: " + T(y.value), 1)) : I("", !0),
-                (i(!0), c(j, null, W(ue.value, (h) => (i(), c("div", {
+                (i(!0), c(j, null, J(ue.value, (h) => (i(), c("div", {
                   key: h.seq + ":" + h.n,
                   class: "pim-history-row"
                 }, [
@@ -3144,7 +3144,7 @@ const ai = {
               ]),
               v("div", Xi, [
                 A.value.is_item ? he.value.length === 0 ? (i(), c("div", en, "No requirement sets.")) : I("", !0) : (i(), c("div", Zi, "Readiness is evaluated on items.")),
-                (i(!0), c(j, null, W(he.value, ([h, p]) => (i(), c("div", {
+                (i(!0), c(j, null, J(he.value, ([h, p]) => (i(), c("div", {
                   key: h,
                   class: "row"
                 }, [
@@ -3155,8 +3155,8 @@ const ai = {
                   v("span", tn, T(p.length ? p.length + " to fix" : "ready"), 1)
                 ]))), 128)),
                 he.value.some(([, h]) => h.length) ? (i(), c("ul", rn, [
-                  (i(!0), c(j, null, W(he.value, ([h, p]) => (i(), c(j, { key: h }, [
-                    (i(!0), c(j, null, W(p, (n, l) => (i(), c("li", {
+                  (i(!0), c(j, null, J(he.value, ([h, p]) => (i(), c(j, { key: h }, [
+                    (i(!0), c(j, null, J(p, (n, l) => (i(), c("li", {
                       key: h + l
                     }, T(ne(n)), 1))), 128))
                   ], 64))), 128))
