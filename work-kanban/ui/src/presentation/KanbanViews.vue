@@ -167,6 +167,8 @@ watch(() => props.route.tab, tab => {
   uncertain.value = undefined
   pages.activate(props.sequence)
 }, { immediate: true })
+// A shared view tab opened from a link is known only after the board's shared views are read.
+watch(() => props.sharedView?.view_id, view => { if (view) pages.activate(props.sequence) })
 watch(() => props.schema.generation, () => invalidate())
 watch(() => props.board.access.write, writable => {
   if (writable) return
