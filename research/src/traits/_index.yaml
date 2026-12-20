@@ -12,6 +12,7 @@ entries:
     kind: function.lua
     meta:
       type: tool
+      approval: { required: true, approve_all: true }
       title: Deep Research
       comment: Run a web research run and wait for the sourced markdown report.
       tags: [research, web, tool]
