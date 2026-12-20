@@ -1,5 +1,5 @@
-import { u as N, b as S, a as V, i as C, v as E, s as O } from "./api-DM1Va4fF.js";
-import { defineComponent as U, ref as g, computed as s, watch as B, onUnmounted as D, openBlock as l, createElementBlock as c, toDisplayString as b, Fragment as J, renderList as R, createVNode as T, unref as k, createTextVNode as j, createBlock as A } from "vue";
+import { u as N, b as S, a as V, i as C, v as E, s as O } from "./api-DHd09S7T.js";
+import { defineComponent as U, ref as g, computed as c, watch as B, onUnmounted as D, openBlock as l, createElementBlock as u, toDisplayString as b, Fragment as J, renderList as R, createVNode as T, unref as h, createTextVNode as j, createBlock as A } from "vue";
 import I from "primevue/select";
 import L from "primevue/checkbox";
 import { on as P } from "@wippy-fe/proxy";
@@ -14,7 +14,7 @@ const F = {
 }, $ = /* @__PURE__ */ U({
   __name: "LocationPicker",
   setup(G) {
-    const n = N(), v = S(), r = g([]), i = g(""), f = q(), h = s(() => {
+    const n = N(), f = S(), r = g([]), i = g(""), m = q(), k = c(() => {
       const e = n.value.value;
       if (typeof e != "string" || e === "") return null;
       try {
@@ -22,8 +22,8 @@ const F = {
       } catch {
         return null;
       }
-    }), _ = s(() => n.value.cardinality === "list" || n.value.cardinality === "set"), m = s(() => n.value.readonly === !0), u = s(() => {
-      const e = h.value, o = (a) => a && typeof a == "object" && "ref" in a ? a.ref[1] : null;
+    }), _ = c(() => n.value.cardinality === "list" || n.value.cardinality === "set"), d = c(() => n.value.readonly === !0), s = c(() => {
+      const e = k.value, o = (a) => a && typeof a == "object" && "ref" in a ? a.ref[1] : null;
       if (Array.isArray(e)) return e.map(o).filter((a) => !!a);
       const t = o(e);
       return t ? [t] : [];
@@ -32,15 +32,15 @@ const F = {
       return { ref: [n.value.kind ?? "inventory.location", e] };
     }
     function w(e) {
-      n.value.readonly || v("change", { value: e ? y(e) : void 0 });
+      n.value.readonly || f("change", { value: e ? y(e) : void 0 });
     }
     function x(e, o) {
       if (n.value.readonly) return;
-      const t = u.value.filter((a) => a !== e);
-      o && t.push(e), v("change", { value: t.map(y) });
+      const t = s.value.filter((a) => a !== e);
+      o && t.push(e), f("change", { value: t.map(y) });
     }
-    async function d() {
-      const e = f(), o = n.value.catalogId;
+    async function p() {
+      const e = m(), o = n.value.catalogId;
       if (!o) {
         r.value = [];
         return;
@@ -53,38 +53,41 @@ const F = {
         e() && (i.value = t instanceof Error ? t.message : "Could not load locations.");
       }
     }
-    let p = () => {
+    let v = () => {
     };
     return B(() => n.value.catalogId, (e, o) => {
-      p(), p = e ? P(`component.${e}`, () => {
-        d();
+      v(), v = e ? P(`component.${e}`, () => {
+        p();
       }) : () => {
-      }, o !== void 0 && d();
-    }, { immediate: !0 }), V(d), D(() => {
-      p(), f();
-    }), (e, o) => i.value ? (l(), c("div", F, b(i.value), 1)) : _.value ? (l(), c("div", H, [
-      (l(!0), c(J, null, R(r.value, (t) => (l(), c("label", {
+      }, o !== void 0 && p();
+    }, { immediate: !0 }), V(p), D(() => {
+      v(), m();
+    }), (e, o) => i.value ? (l(), u("div", F, b(i.value), 1)) : _.value ? (l(), u("div", H, [
+      (l(!0), u(J, null, R(r.value, (t) => (l(), u("label", {
         key: t.location_id,
         class: "row"
       }, [
-        T(k(L), {
-          "model-value": u.value.includes(t.location_id),
-          disabled: m.value,
+        T(h(L), {
+          "model-value": s.value.includes(t.location_id),
+          disabled: d.value,
           "onUpdate:modelValue": (a) => x(t.location_id, a),
           binary: ""
         }, null, 8, ["model-value", "disabled", "onUpdate:modelValue"]),
         j(" " + b(t.title), 1)
       ]))), 128))
-    ])) : (l(), A(k(I), {
+    ])) : (l(), A(h(I), {
       key: 2,
-      "model-value": u.value[0] ?? "",
-      disabled: m.value,
+      class: "pim-picker",
+      "model-value": s.value[0] ?? null,
+      placeholder: "No location",
+      "show-clear": !d.value && s.value.length > 0,
+      disabled: d.value,
       "onUpdate:modelValue": o[0] || (o[0] = (t) => w(t)),
-      options: [{ value: "", label: "No location" }, ...r.value.map((t) => ({ value: t.location_id, label: String(t.title) + (t.active ? "" : " (inactive)") }))],
+      options: r.value.map((t) => ({ value: t.location_id, label: String(t.title) + (t.active ? "" : " (inactive)") })),
       "option-label": "label",
       "option-value": "value",
       appendTo: "self"
-    }, null, 8, ["model-value", "disabled", "options"]));
+    }, null, 8, ["model-value", "show-clear", "disabled", "options"]));
   }
 }), z = E(import.meta.url, $, {
   type: "object",

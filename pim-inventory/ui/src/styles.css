@@ -18,6 +18,7 @@
   line-height: 1.45;
 }
 *, *::before, *::after { box-sizing: border-box; }
+.pim-picker { width: 100%; }
 
 .muted { color: var(--p-text-muted-color); }
 .small { font-size: 12px; }

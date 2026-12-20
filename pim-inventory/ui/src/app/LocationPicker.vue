@@ -34,7 +34,7 @@ const selected = computed<string[]>(() => {
 })
 
 function refOf(id: string): Ref { return { ref: [props.value.kind ?? 'inventory.location', id] } }
-function pick(id: string) {
+function pick(id: string | null) {
   if (props.value.readonly) return
   emit('change', { value: id ? refOf(id) : undefined })
 }
@@ -73,5 +73,5 @@ onUnmounted(() => { stop(); begin() })
       <Checkbox :model-value="selected.includes(l.location_id)" :disabled="readonly" @update:model-value="toggle(l.location_id, $event)" binary /> {{ l.title }}
     </label>
   </div>
-  <Select v-else :model-value="selected[0] ?? ''" :disabled="readonly" @update:model-value="pick($event)" :options="[{ value: '', label: 'No location' }, ...(locations).map((l) => ({ value: l.location_id, label: String(l.title) + (!l.active ? ' (inactive)' : '') }))]" option-label="label" option-value="value" appendTo="self" />
+  <Select v-else class="pim-picker" :model-value="selected[0] ?? null" placeholder="No location" :show-clear="!readonly && selected.length > 0" :disabled="readonly" @update:model-value="pick($event)" :options="locations.map((l) => ({ value: l.location_id, label: String(l.title) + (!l.active ? ' (inactive)' : '') }))" option-label="label" option-value="value" appendTo="self" />
 </template>
