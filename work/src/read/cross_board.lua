@@ -25,9 +25,9 @@ end
 
 function M.selection(selection: domain.BoardSelection): ({ string }?, error?)
     if selection == "readable" then
-        local boards, err = boards.readable(51)
+        local boards, err, more = boards.readable(50)
         if err or not boards then return nil, err end
-        if #boards > 50 then return nil, invalid("cross-board query cap is 50 boards") end
+        if more then return nil, invalid("cross-board query cap is 50 boards") end
         local ids: { string } = {}
         for _, board in ipairs(boards) do ids[#ids + 1] = board.board_id end
         table.sort(ids)

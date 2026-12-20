@@ -95,8 +95,7 @@ function M.page(page: types.QueryPage, redact: types.Redactor): error?
 end
 
 function M.visible(board_id: string, item_id: string?, required_type: string?): (boolean, error?)
-    local _, err = component.validate_access(board_id, component.ACCESS.READ :: integer)
-    local admitted, aerr = failure.authorization(err :: error?)
+    local admitted, aerr = failure.authorization(access.admit(board_id))
     if aerr or not admitted then return false, aerr end
     if not item_id then return true, nil end
     local result, rerr = access.with_snapshot(board_id, nil, function(tx: storage_types.Executor, board: domain.Board, _dialect: string): ({ visible: boolean, as_of: integer?, generation: integer? }?, error?)

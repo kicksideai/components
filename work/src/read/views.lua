@@ -165,8 +165,8 @@ end
 function M.get(request: { view_id: string }): (domain.SavedView?, error?)
     local context, err = M.load(request.view_id, component.ACCESS.READ :: integer)
     if err or not context then return nil, err end
-    local _, aerr = component.validate_access(context.board_id, component.ACCESS.READ)
-    if aerr then return nil, aerr :: error end
+    local aerr = access.admit(context.board_id)
+    if aerr then return nil, aerr end
     local selected_err = selection_error(context.view)
     if selected_err then return nil, selected_err end
     local rows, rerr = component.query({ component_ids = { request.view_id }, include = { meta = true }, limit = 1 })
@@ -178,8 +178,8 @@ function M.get(request: { view_id: string }): (domain.SavedView?, error?)
 end
 
 function M.list(request: domain.ListViewsRequest): (domain.ViewList?, error?)
-    local _, aerr = component.validate_access(request.board_id, component.ACCESS.READ)
-    if aerr then return nil, aerr :: error end
+    local aerr = access.admit(request.board_id)
+    if aerr then return nil, aerr end
     local offset = request.after == nil and 0 or math.tointeger(tonumber(request.after))
     if not offset or offset < 0 then return nil, failure.invalid("after is a view-list cursor", { code = "invalid_view" }) end
     local limit = request.limit or 100
