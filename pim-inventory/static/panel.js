@@ -1,74 +1,72 @@
-import { u as M, a as F, i as h, k as G, A as Q, v as J, s as K } from "./api-C2CX0yjU.js";
-import { defineComponent as W, ref as r, computed as P, watch as q, onUnmounted as X, openBlock as i, createElementBlock as u, createVNode as v, createElementVNode as o, toDisplayString as d, createCommentVNode as I, Fragment as A, renderList as B, createTextVNode as w, normalizeClass as Y, unref as m, withCtx as N, withModifiers as Z } from "vue";
-import j from "primevue/tag";
-import ee from "primevue/inputnumber";
-import te from "primevue/selectbutton";
-import le from "primevue/inputtext";
-import ae from "primevue/select";
-import H from "primevue/button";
-import { _ as oe } from "./PageHead.vue_vue_type_script_setup_true_lang-Dr8LNmuK.js";
-import { on as ne } from "@wippy-fe/proxy";
-import { r as se } from "./requests-DURZVYr8.js";
-function ie(S) {
-  const n = new Date(S);
-  return Number.isNaN(n.getTime()) ? S : n.toLocaleString(void 0, { dateStyle: "medium", timeStyle: "short" });
+import { u as M, a as F, i as k, k as Q, A as G, v as J, s as K } from "./api-BqRnBl3w.js";
+import { defineComponent as W, ref as d, computed as R, watch as q, onUnmounted as X, openBlock as u, createElementBlock as r, createElementVNode as l, createVNode as v, unref as c, toDisplayString as n, createCommentVNode as I, createBlock as Y, Fragment as A, renderList as j, createTextVNode as w, normalizeClass as Z, withCtx as x, withModifiers as ee } from "vue";
+import H from "primevue/tag";
+import te from "primevue/inputnumber";
+import le from "primevue/selectbutton";
+import ae from "primevue/inputtext";
+import oe from "primevue/select";
+import O from "primevue/button";
+import { _ as ne } from "./EmptyState.vue_vue_type_script_setup_true_lang-g4VEanZH.js";
+import { Icon as ie } from "@iconify/vue";
+import { on as se } from "@wippy-fe/proxy";
+import { l as ue } from "./latestRequest-CNHIcZBr.js";
+function de(N) {
+  const i = new Date(N);
+  return Number.isNaN(i.getTime()) ? N : i.toLocaleString(void 0, { dateStyle: "medium", timeStyle: "short" });
 }
-const ue = { class: "pim-stock-surface" }, de = { class: "pim-page-body pim-stack" }, re = {
+const re = { class: "pim-stock-surface" }, ce = { class: "pim-panel-head" }, me = { class: "muted small" }, ve = { class: "pim-panel-body pim-stack" }, pe = {
   key: 0,
-  class: "kx-err"
-}, ce = {
-  key: 1,
-  class: "kx-empty"
-}, ve = {
+  class: "kx-err",
+  role: "alert"
+}, fe = {
   key: 2,
   class: "pim-grid"
-}, me = { class: "muted small mono" }, pe = { class: "num" }, fe = { class: "num" }, ye = { key: 0 }, be = { class: "num" }, ge = {
+}, be = ["title"], ye = { class: "muted small mono" }, ge = { class: "num" }, _e = { class: "num" }, he = { key: 0 }, ke = { class: "num" }, we = {
   key: 4,
-  class: "pim-stack",
-  style: { gap: "6px" }
-}, _e = { class: "muted" }, ke = /* @__PURE__ */ W({
+  class: "pim-stack tight"
+}, Ve = ["title"], Ie = { class: "muted pim-one-line" }, xe = /* @__PURE__ */ W({
   __name: "StockPanel",
-  setup(S) {
-    const n = M(), p = r([]), C = r([]), T = r([]), f = r(""), s = r(!1), b = r("receive"), g = r(""), _ = r(null), V = r(""), c = r(null), x = se(), U = P(() => p.value.filter((l) => l.active || C.value.some((e) => e.location_id === l.location_id)).map((l) => {
-      const e = C.value.find((t) => t.location_id === l.location_id);
-      return { location: l, on_hand: e?.on_hand ?? 0, reserved: e?.reserved ?? 0, available: e?.available ?? 0 };
-    })), R = P(() => U.value.reduce((l, e) => l + e.available, 0)), L = P(() => p.value.filter((l) => l.active));
-    function O(l) {
-      return p.value.find((e) => e.location_id === l)?.title || "Unknown location";
+  setup(N) {
+    const i = M(), p = d([]), C = d([]), S = d([]), f = d(""), s = d(!1), y = d("receive"), g = d(""), _ = d(null), V = d(""), m = d(null), U = ue(), T = R(() => p.value.filter((a) => a.active || C.value.some((e) => e.location_id === a.location_id)).map((a) => {
+      const e = C.value.find((t) => t.location_id === a.location_id);
+      return { location: a, on_hand: e?.on_hand ?? 0, reserved: e?.reserved ?? 0, available: e?.available ?? 0 };
+    })), L = R(() => T.value.reduce((a, e) => a + e.available, 0)), P = R(() => p.value.filter((a) => a.active));
+    function B(a) {
+      return p.value.find((e) => e.location_id === a)?.title || "Unknown location";
     }
-    async function k() {
-      const l = n.value.catalogId, e = n.value.productId;
-      if (!l || !e) return;
-      const t = x.begin();
+    async function h() {
+      const a = i.value.catalogId, e = i.value.productId;
+      if (!a || !e) return;
+      const t = U();
       f.value = "";
       try {
-        const [a, y] = await Promise.all([h.locations(l), h.stock(l, [e])]);
-        if (!x.current(t)) return;
-        p.value = a, C.value = y.stock, T.value = y.held, !g.value && a.length && (g.value = (a.find((D) => D.active) ?? a[0]).location_id);
-      } catch (a) {
-        x.current(t) && (f.value = a instanceof Error ? a.message : "Could not load the stock.");
+        const [o, b] = await Promise.all([k.locations(a), k.stock(a, [e])]);
+        if (!t()) return;
+        p.value = o, C.value = b.stock, S.value = b.held, !g.value && o.length && (g.value = (o.find((D) => D.active) ?? o[0]).location_id);
+      } catch (o) {
+        t() && (f.value = o instanceof Error ? o.message : "Could not load the stock.");
       }
     }
     async function $() {
-      const l = n.value.catalogId, e = n.value.productId, t = Number(_.value);
-      if (!l || !e || _.value === null || !g.value || !Number.isSafeInteger(t) || s.value) return;
-      c.value ??= { catalog: l, product: e, mode: b.value, location: g.value, amount: t, note: V.value || void 0, key: G() };
-      const a = c.value;
+      const a = i.value.catalogId, e = i.value.productId, t = Number(_.value);
+      if (!a || !e || _.value === null || !g.value || !Number.isSafeInteger(t) || s.value) return;
+      m.value ??= { catalog: a, product: e, mode: y.value, location: g.value, amount: t, note: V.value || void 0, key: Q() };
+      const o = m.value;
       s.value = !0, f.value = "";
       try {
-        a.mode === "receive" ? await h.receive(a.catalog, a.product, a.location, a.amount, a.key, a.note) : await h.adjust(a.catalog, a.product, a.location, a.amount, a.key, a.note), c.value = null, _.value = null, V.value = "", await k();
-      } catch (y) {
-        y instanceof Q && ["unknown_location", "product_not_found", "plugin_disabled", "reserved_exceeds", "insufficient_stock", "idempotency_mismatch"].includes(String(y.details?.code)) && (c.value = null), f.value = y instanceof Error ? y.message : "Could not complete the command.";
+        o.mode === "receive" ? await k.receive(o.catalog, o.product, o.location, o.amount, o.key, o.note) : await k.adjust(o.catalog, o.product, o.location, o.amount, o.key, o.note), m.value = null, _.value = null, V.value = "", await h();
+      } catch (b) {
+        b instanceof G && ["unknown_location", "product_not_found", "plugin_disabled", "reserved_exceeds", "insufficient_stock", "idempotency_mismatch"].includes(String(b.details?.code)) && (m.value = null), f.value = b instanceof Error ? b.message : "Could not complete the command.";
       } finally {
         s.value = !1;
       }
     }
-    async function z(l) {
-      const e = n.value.catalogId;
+    async function z(a) {
+      const e = i.value.catalogId;
       if (e) {
         s.value = !0;
         try {
-          await h.release(e, l.reservation_id), await k();
+          await k.release(e, a.reservation_id), await h();
         } catch (t) {
           f.value = t instanceof Error ? t.message : "The release was refused.";
         } finally {
@@ -76,110 +74,120 @@ const ue = { class: "pim-stock-surface" }, de = { class: "pim-page-body pim-stac
         }
       }
     }
-    q(() => [n.value.catalogId, n.value.productId], () => {
-      k();
+    q(() => [i.value.catalogId, i.value.productId], () => {
+      h();
     });
     let E = () => {
     };
-    return q(() => n.value.catalogId, (l) => {
-      E(), E = l ? ne(`component.${l}`, () => {
-        k();
+    return q(() => i.value.catalogId, (a) => {
+      E(), E = a ? se(`component.${a}`, () => {
+        h();
       }) : () => {
       };
-    }, { immediate: !0 }), F(k), X(() => {
-      E(), x.begin();
-    }), (l, e) => (i(), u("div", ue, [
-      v(oe, {
-        pane: "",
-        title: "Stock",
-        subtitle: R.value + " available · " + p.value.length + (p.value.length === 1 ? " location" : " locations"),
-        icon: "tabler:building-warehouse"
-      }, null, 8, ["subtitle"]),
-      o("div", de, [
-        f.value ? (i(), u("div", re, d(f.value), 1)) : I("", !0),
-        p.value.length === 0 ? (i(), u("div", ce, "No locations yet. Add them from the catalog page.")) : (i(), u("table", ve, [
-          e[7] || (e[7] = o("thead", null, [
-            o("tr", null, [
-              o("th", null, "Location"),
-              o("th", { class: "num" }, "On hand"),
-              o("th", { class: "num" }, "Held"),
-              o("th", { class: "num" }, "Available")
+    }, { immediate: !0 }), F(h), X(() => {
+      E(), U();
+    }), (a, e) => (u(), r("div", re, [
+      l("header", ce, [
+        v(c(ie), {
+          icon: "tabler:building-warehouse",
+          "aria-hidden": "true"
+        }),
+        e[4] || (e[4] = l("h3", null, "Stock", -1)),
+        l("span", me, n(L.value) + " available · " + n(p.value.length) + " " + n(p.value.length === 1 ? "location" : "locations"), 1)
+      ]),
+      l("div", ve, [
+        f.value ? (u(), r("div", pe, n(f.value), 1)) : I("", !0),
+        p.value.length === 0 ? (u(), Y(ne, {
+          key: 1,
+          icon: "tabler:map-pin",
+          title: "No locations yet",
+          hint: "A catalog administrator adds them from Locations on the catalog page."
+        })) : (u(), r("table", fe, [
+          e[8] || (e[8] = l("thead", null, [
+            l("tr", null, [
+              l("th", null, "Location"),
+              l("th", { class: "num" }, "On hand"),
+              l("th", { class: "num" }, "Held"),
+              l("th", { class: "num" }, "Available")
             ])
           ], -1)),
-          o("tbody", null, [
-            (i(!0), u(A, null, B(U.value, (t) => (i(), u("tr", {
+          l("tbody", null, [
+            (u(!0), r(A, null, j(T.value, (t) => (u(), r("tr", {
               key: t.location.location_id
             }, [
-              o("td", null, [
-                w(d(t.location.title) + " ", 1),
-                o("span", me, d(t.location.code), 1)
-              ]),
-              o("td", pe, d(t.on_hand), 1),
-              o("td", {
-                class: Y(["num", { muted: t.reserved === 0 }])
-              }, d(t.reserved), 3),
-              o("td", fe, [
-                v(m(j), {
+              l("td", {
+                class: "pim-one-line",
+                title: t.location.title
+              }, [
+                w(n(t.location.title) + " ", 1),
+                l("span", ye, n(t.location.code), 1)
+              ], 8, be),
+              l("td", ge, n(t.on_hand), 1),
+              l("td", {
+                class: Z(["num", { muted: t.reserved === 0 }])
+              }, n(t.reserved), 3),
+              l("td", _e, [
+                v(c(H), {
                   class: "kx-tag-sm",
                   severity: t.available > 0 ? "success" : "warn"
                 }, {
-                  default: N(() => [
-                    w(d(t.available), 1)
+                  default: x(() => [
+                    w(n(t.available), 1)
                   ]),
                   _: 2
                 }, 1032, ["severity"])
               ])
             ]))), 128))
           ]),
-          U.value.length > 1 ? (i(), u("tfoot", ye, [
-            o("tr", null, [
-              e[4] || (e[4] = o("td", { class: "muted small" }, "Total available", -1)),
-              e[5] || (e[5] = o("td", null, null, -1)),
-              e[6] || (e[6] = o("td", null, null, -1)),
-              o("td", be, d(R.value), 1)
+          T.value.length > 1 ? (u(), r("tfoot", he, [
+            l("tr", null, [
+              e[5] || (e[5] = l("td", { class: "muted small" }, "Total available", -1)),
+              e[6] || (e[6] = l("td", null, null, -1)),
+              e[7] || (e[7] = l("td", null, null, -1)),
+              l("td", ke, n(L.value), 1)
             ])
           ])) : I("", !0)
         ])),
-        L.value.length ? (i(), u("form", {
+        P.value.length ? (u(), r("form", {
           key: 3,
           id: "stock-change",
           class: "pim-stock-command",
-          onSubmit: Z($, ["prevent"])
+          onSubmit: ee($, ["prevent"])
         }, [
-          v(m(te), {
-            disabled: s.value || !!c.value,
-            modelValue: b.value,
-            "onUpdate:modelValue": e[0] || (e[0] = (t) => b.value = t),
+          v(c(le), {
+            disabled: s.value || !!m.value,
+            modelValue: y.value,
+            "onUpdate:modelValue": e[0] || (e[0] = (t) => y.value = t),
             options: [{ label: "Receive", value: "receive" }, { label: "Count", value: "adjust" }],
             "option-label": "label",
             "option-value": "value",
             "allow-empty": !1,
             "aria-label": "Change"
           }, null, 8, ["disabled", "modelValue"]),
-          v(m(ee), {
-            disabled: s.value || !!c.value,
+          v(c(te), {
+            disabled: s.value || !!m.value,
             modelValue: _.value,
             "onUpdate:modelValue": e[1] || (e[1] = (t) => _.value = t),
-            min: b.value === "receive" ? 1 : 0,
-            placeholder: b.value === "receive" ? "Units" : "On hand",
+            min: y.value === "receive" ? 1 : 0,
+            placeholder: y.value === "receive" ? "Units" : "On hand",
             "aria-label": "Quantity",
             required: "",
             class: "pim-stock-quantity",
             step: 1,
             "use-grouping": !1
           }, null, 8, ["disabled", "modelValue", "min", "placeholder"]),
-          v(m(ae), {
-            disabled: s.value || !!c.value,
+          v(c(oe), {
+            disabled: s.value || !!m.value,
             modelValue: g.value,
             "onUpdate:modelValue": e[2] || (e[2] = (t) => g.value = t),
             "aria-label": "Location",
-            options: [...L.value.map((t) => ({ value: t.location_id, label: String(t.title) }))],
+            options: [...P.value.map((t) => ({ value: t.location_id, label: String(t.title) }))],
             "option-label": "label",
             "option-value": "value",
             appendTo: "self"
           }, null, 8, ["disabled", "modelValue", "options"]),
-          v(m(le), {
-            disabled: s.value || !!c.value,
+          v(c(ae), {
+            disabled: s.value || !!m.value,
             modelValue: V.value,
             "onUpdate:modelValue": e[3] || (e[3] = (t) => V.value = t),
             type: "text",
@@ -187,43 +195,46 @@ const ue = { class: "pim-stock-surface" }, de = { class: "pim-page-body pim-stac
             "aria-label": "Note",
             class: "pim-stock-note"
           }, null, 8, ["disabled", "modelValue"]),
-          v(m(H), {
+          v(c(O), {
             type: "submit",
             disabled: s.value || _.value === null
           }, {
-            default: N(() => [
-              w(d(c.value ? "Retry command" : b.value === "receive" ? "Receive stock" : "Record count"), 1)
+            default: x(() => [
+              w(n(m.value ? "Retry command" : y.value === "receive" ? "Receive stock" : "Record count"), 1)
             ]),
             _: 1
           }, 8, ["disabled"])
         ], 32)) : I("", !0),
-        T.value.length ? (i(), u("div", ge, [
-          e[10] || (e[10] = o("div", { class: "small muted" }, "Holds in flight", -1)),
-          (i(!0), u(A, null, B(T.value, (t) => (i(), u("div", {
+        S.value.length ? (u(), r("div", we, [
+          e[11] || (e[11] = l("div", { class: "small muted" }, "Holds in flight", -1)),
+          (u(!0), r(A, null, j(S.value, (t) => (u(), r("div", {
             key: t.reservation_id,
-            class: "row small"
+            class: "row small pim-hold"
           }, [
-            v(m(j), {
+            v(c(H), {
               class: "kx-tag-sm",
               severity: "warn"
             }, {
-              default: N(() => [
-                w(d(t.qty), 1)
+              default: x(() => [
+                w(n(t.qty), 1)
               ]),
               _: 2
             }, 1024),
-            o("span", null, d(O(t.location_id)), 1),
-            o("span", _e, "until " + d(m(ie)(t.expires_at)), 1),
-            e[9] || (e[9] = o("span", { style: { flex: "1" } }, null, -1)),
-            v(m(H), {
+            l("span", {
+              class: "pim-one-line",
+              title: B(t.location_id)
+            }, n(B(t.location_id)), 9, Ve),
+            l("span", Ie, "until " + n(c(de)(t.expires_at)), 1),
+            e[10] || (e[10] = l("span", { class: "pim-grow" }, null, -1)),
+            v(c(O), {
               type: "button",
               disabled: s.value,
-              onClick: (a) => z(t),
+              onClick: (o) => z(t),
               text: "",
               severity: "secondary",
               size: "small"
             }, {
-              default: N(() => [...e[8] || (e[8] = [
+              default: x(() => [...e[9] || (e[9] = [
                 w("Release", -1)
               ])]),
               _: 1
@@ -233,8 +244,7 @@ const ue = { class: "pim-stock-surface" }, de = { class: "pim-page-body pim-stac
       ])
     ]));
   }
-});
-J(import.meta.url, ke, {
+}), Ne = J(import.meta.url, xe, {
   type: "object",
   properties: {
     "catalog-id": {
@@ -254,4 +264,9 @@ J(import.meta.url, ke, {
     }
   }
 }, K);
-//# sourceMappingURL=panel.js.map
+async function He() {
+  return Ne;
+}
+export {
+  He as webComponent
+};

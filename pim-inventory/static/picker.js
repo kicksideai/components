@@ -1,20 +1,20 @@
-import { u as N, b as S, a as V, i as C, v as O, s as U } from "./api-C2CX0yjU.js";
-import { defineComponent as B, ref as g, computed as c, watch as D, onUnmounted as E, openBlock as r, createElementBlock as u, toDisplayString as b, Fragment as J, renderList as T, createVNode as j, unref as k, createTextVNode as A, createBlock as I } from "vue";
-import L from "primevue/select";
-import P from "primevue/checkbox";
-import { on as R } from "@wippy-fe/proxy";
-import { r as q } from "./requests-DURZVYr8.js";
+import { u as N, b as S, a as V, i as C, v as E, s as O } from "./api-BqRnBl3w.js";
+import { defineComponent as U, ref as g, computed as s, watch as B, onUnmounted as D, openBlock as l, createElementBlock as c, toDisplayString as b, Fragment as J, renderList as R, createVNode as T, unref as k, createTextVNode as j, createBlock as A } from "vue";
+import I from "primevue/select";
+import L from "primevue/checkbox";
+import { on as P } from "@wippy-fe/proxy";
+import { l as q } from "./latestRequest-CNHIcZBr.js";
 const F = {
   key: 0,
   class: "kx-err"
-}, G = {
+}, H = {
   key: 1,
   class: "row",
   style: { "flex-wrap": "wrap", gap: "6px" }
-}, H = /* @__PURE__ */ B({
+}, $ = /* @__PURE__ */ U({
   __name: "LocationPicker",
-  setup($) {
-    const n = N(), f = S(), l = g([]), i = g(""), s = q(), h = c(() => {
+  setup(G) {
+    const n = N(), v = S(), r = g([]), i = g(""), f = q(), h = s(() => {
       const e = n.value.value;
       if (typeof e != "string" || e === "") return null;
       try {
@@ -22,72 +22,71 @@ const F = {
       } catch {
         return null;
       }
-    }), _ = c(() => n.value.cardinality === "list" || n.value.cardinality === "set"), y = c(() => n.value.readonly === !0), d = c(() => {
+    }), _ = s(() => n.value.cardinality === "list" || n.value.cardinality === "set"), m = s(() => n.value.readonly === !0), u = s(() => {
       const e = h.value, o = (a) => a && typeof a == "object" && "ref" in a ? a.ref[1] : null;
       if (Array.isArray(e)) return e.map(o).filter((a) => !!a);
       const t = o(e);
       return t ? [t] : [];
     });
-    function m(e) {
+    function y(e) {
       return { ref: [n.value.kind ?? "inventory.location", e] };
     }
     function w(e) {
-      n.value.readonly || f("change", { value: e ? m(e) : void 0 });
+      n.value.readonly || v("change", { value: e ? y(e) : void 0 });
     }
     function x(e, o) {
       if (n.value.readonly) return;
-      const t = d.value.filter((a) => a !== e);
-      o && t.push(e), f("change", { value: t.map(m) });
+      const t = u.value.filter((a) => a !== e);
+      o && t.push(e), v("change", { value: t.map(y) });
     }
-    async function p() {
-      const e = s.begin(), o = n.value.catalogId;
+    async function d() {
+      const e = f(), o = n.value.catalogId;
       if (!o) {
-        l.value = [];
+        r.value = [];
         return;
       }
       i.value = "";
       try {
         const t = await C.locations(o);
-        s.current(e) && (l.value = t);
+        e() && (r.value = t);
       } catch (t) {
-        s.current(e) && (i.value = t instanceof Error ? t.message : "Could not load locations.");
+        e() && (i.value = t instanceof Error ? t.message : "Could not load locations.");
       }
     }
-    let v = () => {
+    let p = () => {
     };
-    return D(() => n.value.catalogId, (e, o) => {
-      v(), v = e ? R(`component.${e}`, () => {
-        p();
+    return B(() => n.value.catalogId, (e, o) => {
+      p(), p = e ? P(`component.${e}`, () => {
+        d();
       }) : () => {
-      }, o !== void 0 && p();
-    }, { immediate: !0 }), V(p), E(() => {
-      v(), s.begin();
-    }), (e, o) => i.value ? (r(), u("div", F, b(i.value), 1)) : _.value ? (r(), u("div", G, [
-      (r(!0), u(J, null, T(l.value, (t) => (r(), u("label", {
+      }, o !== void 0 && d();
+    }, { immediate: !0 }), V(d), D(() => {
+      p(), f();
+    }), (e, o) => i.value ? (l(), c("div", F, b(i.value), 1)) : _.value ? (l(), c("div", H, [
+      (l(!0), c(J, null, R(r.value, (t) => (l(), c("label", {
         key: t.location_id,
         class: "row"
       }, [
-        j(k(P), {
-          "model-value": d.value.includes(t.location_id),
-          disabled: y.value,
+        T(k(L), {
+          "model-value": u.value.includes(t.location_id),
+          disabled: m.value,
           "onUpdate:modelValue": (a) => x(t.location_id, a),
           binary: ""
         }, null, 8, ["model-value", "disabled", "onUpdate:modelValue"]),
-        A(" " + b(t.title), 1)
+        j(" " + b(t.title), 1)
       ]))), 128))
-    ])) : (r(), I(k(L), {
+    ])) : (l(), A(k(I), {
       key: 2,
-      "model-value": d.value[0] ?? "",
-      disabled: y.value,
+      "model-value": u.value[0] ?? "",
+      disabled: m.value,
       "onUpdate:modelValue": o[0] || (o[0] = (t) => w(t)),
-      options: [{ value: "", label: "No location" }, ...l.value.map((t) => ({ value: t.location_id, label: String(t.title) + (t.active ? "" : " (inactive)") }))],
+      options: [{ value: "", label: "No location" }, ...r.value.map((t) => ({ value: t.location_id, label: String(t.title) + (t.active ? "" : " (inactive)") }))],
       "option-label": "label",
       "option-value": "value",
       appendTo: "self"
     }, null, 8, ["model-value", "disabled", "options"]));
   }
-});
-O(import.meta.url, H, {
+}), z = E(import.meta.url, $, {
   type: "object",
   properties: {
     "catalog-id": {
@@ -121,5 +120,10 @@ O(import.meta.url, H, {
       description: "JSON value context of the edited attribute."
     }
   }
-}, U);
-//# sourceMappingURL=picker.js.map
+}, O);
+async function Z() {
+  return z;
+}
+export {
+  Z as webComponent
+};
