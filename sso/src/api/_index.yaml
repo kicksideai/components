@@ -118,9 +118,12 @@ entries:
       - security
       - registry
       - contract
+      - logger
     imports:
       sso_consts: kickside.sso:consts
       sso_providers_registry: kickside.sso:providers_registry
+      sso_config: kickside.sso:config
+      sso_providers: kickside.sso.connectors:providers
     method: handler
 
   - name: list_admin_providers.endpoint

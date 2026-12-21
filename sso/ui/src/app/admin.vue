@@ -28,7 +28,7 @@ interface Setting {
 }
 interface SettingMeta { namespace: string, key: string, value_type: Setting['value_type'], schema?: FieldSchema | null, description?: string, has_value?: boolean, value?: unknown }
 interface ProviderUi { accent?: string, intro?: string, docs_url?: string, docs_label?: string }
-interface Provider { id: string, label: string, icon?: string, engine: string, namespace: string, ui_component?: string, ui?: ProviderUi, fields: string[] }
+interface Provider { id: string, label: string, icon?: string, engine: string, namespace: string, ui_component?: string, ui?: ProviderUi, fields: string[], group_mapping_applies?: boolean }
 interface ScopeOption { id: string, label: string }
 
 type Kind = 'bool' | 'secret' | 'list' | 'group' | 'mapping' | 'text'
@@ -83,15 +83,17 @@ const visibleProviders = computed(() => providers.value.filter(p => p.id === pin
 // The Global card: a master enable switch in the header, the rest grouped like a
 // provider card. Keys absent from the registry are simply skipped.
 const MASTER_KEY = 'enabled'
+const GROUP_SYNC = 'Group sync'
 const GLOBAL_GROUPS: { title: string, icon: string, keys: string[] }[] = [
   { title: 'Provisioning', icon: 'tabler:user-plus', keys: ['auto_provision', 'allowed_email_domains', 'default_group'] },
-  { title: 'Group sync', icon: 'tabler:users-group', keys: ['group_claim_name', 'group_mapping'] },
+  { title: GROUP_SYNC, icon: 'tabler:users-group', keys: ['group_claim_name', 'group_mapping'] },
   { title: 'Redirects', icon: 'tabler:route', keys: ['post_login_redirect_allowlist'] },
 ]
 const masterId = computed(() => cid(globalNs.value, MASTER_KEY))
 const globalGroups = computed(() =>
   GLOBAL_GROUPS.map(g => ({ ...g, ids: g.keys.map(k => cid(globalNs.value, k)).filter(id => !!get(id)) }))
     .filter(g => g.ids.length))
+const unmappedProviders = computed(() => providers.value.filter(p => p.group_mapping_applies === false))
 const globalDirty = computed(() => globalIds.value.some(id => { const s = get(id); return s && changed(s) }))
 const globalSaved = computed(() => globalIds.value.some(id => savedKeys[id]))
 
@@ -236,7 +238,7 @@ async function persist(ids: readonly string[], scopeId: string) {
       }
     }
     if (saved.length) {
-      await refetchSettings()
+      providers.value = await refetchSettings()
       for (const id of saved) { const s = get(id); if (s) seed(s) }
       setTimeout(() => { for (const id of saved) delete savedKeys[id] }, 2500)
     }
@@ -298,6 +300,11 @@ onMounted(load)
 
           <div v-for="g in globalGroups" :key="g.title" class="pv-group">
             <h3 class="pv-group-title"><Icon :icon="g.icon" aria-hidden="true" /> {{ g.title }}</h3>
+            <template v-if="g.title === GROUP_SYNC">
+              <p v-for="p in unmappedProviders" :key="p.id" class="ap-note">
+                The group mapping does not apply to {{ p.label }} with its current tenant setting. Set your own tenant in the {{ p.label }} settings to use it. Groups people already have stay until you change them in Users.
+              </p>
+            </template>
 
             <div v-for="id in g.ids" :key="id" class="pv-field">
               <template v-if="kindOf(get(id)!) === 'bool'">

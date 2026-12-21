@@ -224,7 +224,7 @@ local run = test.run_cases(function()
                 test.is_true(is_admin(id))
             end)
 
-            test.it("grants a linked person of another tenant nothing for its " .. claim .. " claim", function()
+            test.it("applies no " .. claim .. " mapping to a linked person when tenants share an issuer", function()
                 set("kickside.sso", consts.KEY.GROUP_CLAIM_NAME, claim)
                 set("kickside.sso", consts.KEY.GROUP_MAPPING, { Admin = "app.security:admin" })
                 local id, email = account(false)
@@ -234,7 +234,7 @@ local run = test.run_cases(function()
                 test.is_false(is_admin(id))
             end)
 
-            test.it("grants a new person of another tenant nothing for its " .. claim .. " claim", function()
+            test.it("applies no " .. claim .. " mapping to a new person when tenants share an issuer", function()
                 set("kickside.sso", consts.KEY.GROUP_CLAIM_NAME, claim)
                 set("kickside.sso", consts.KEY.GROUP_MAPPING, { Admin = "app.security:admin" })
                 local email = subject() .. "@" .. DOMAIN
@@ -244,6 +244,43 @@ local run = test.run_cases(function()
                 test.is_false(is_admin(created.user_id))
             end)
         end
+
+        test.it("leaves the groups a person has while tenants share an issuer", function()
+            set("kickside.sso", consts.KEY.GROUP_CLAIM_NAME, "groups")
+            set("kickside.sso", consts.KEY.GROUP_MAPPING, { Admin = "app.security:admin" })
+            set(NS, "tenant", HOME)
+            local id, email = account(false)
+            local sub = subject()
+            signed_in_as(id, sign_in(HOME, { sub = sub, email = email, groups = { "Admin" } }))
+            test.is_true(is_admin(id))
+            set(NS, "tenant", SHARED)
+            signed_in_as(id, sign_in(HOME, { sub = sub, email = email }))
+            test.is_true(is_admin(id))
+            set(NS, "tenant", HOME)
+            signed_in_as(id, sign_in(HOME, { sub = sub, email = email }))
+            test.is_false(is_admin(id))
+        end)
+
+        test.it("reports to an administrator whether the group mapping applies to a provider", function()
+            local id = account(true)
+            local minted = assert(session.mint({ user_id = id }, { sso_provider = PROVIDER }))
+            local function applies()
+                local reply = assert(http_client.get(host() .. "/api/v1/sso/providers", {
+                    headers = { Authorization = "Bearer " .. minted.token },
+                }))
+                test.eq(reply.status_code, 200, tostring(reply.body))
+                for _, provider in ipairs(assert(json.decode(reply.body)).providers) do
+                    if provider.id == PROVIDER then return provider.group_mapping_applies end
+                end
+                error("provider is not listed")
+            end
+            set("kickside.sso", consts.KEY.GROUP_MAPPING, {})
+            test.is_nil(applies())
+            set("kickside.sso", consts.KEY.GROUP_MAPPING, { Admin = "app.security:admin" })
+            test.is_false(applies())
+            set(NS, "tenant", HOME)
+            test.is_true(applies())
+        end)
 
         test.it("trusts the addresses of one fixed tenant", function()
             set(NS, "tenant", HOME)

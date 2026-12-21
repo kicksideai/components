@@ -6,7 +6,9 @@
 -- namespace; each provider is a submodule owning its credentials in its own
 -- namespace (descriptor.settings_ns). Returns:
 --   providers: every discovered descriptor (enabled or not) + its settings
---              namespace and the ordered local field keys it owns.
+--              namespace and the ordered local field keys it owns; with a group
+--              mapping set, group_mapping_applies tells whether an enabled
+--              provider's sign-ins use it.
 --   settings:  per-field metadata (value_type, schema, description, has_value) and
 --              the current value, keyed by "<namespace>|<key>" — except secrets,
 --              which return has_value only.
@@ -20,6 +22,9 @@ local registry = require("registry")
 local contract = require("contract")
 local consts = require("sso_consts")
 local providers_registry = require("sso_providers_registry")
+local config = require("sso_config")
+local connectors = require("sso_providers")
+local logger = require("logger"):named("kickside.sso.admin")
 
 local DEFINITION_TYPE = "kickside.settings:definition"
 
@@ -89,6 +94,19 @@ local function is_present(v)
     return true
 end
 
+-- group_mapping_applies returns nil when no mapping is set, the provider is not
+-- enabled, or its issuer cannot be read.
+local function group_mapping_applies(name, mapped)
+    if not mapped then return nil end
+    local provider = config.provider(name)
+    if not provider or not provider.enabled or not provider.has_creds then return nil end
+    local applies, err = connectors.maps_groups(name)
+    if err then
+        logger:warn("provider issuer unavailable", { provider = name, reason = err })
+    end
+    return applies
+end
+
 local function handler()
     local res = http.response()
     res:set_content_type(http.CONTENT.JSON)
@@ -126,6 +144,8 @@ local function handler()
         settings[id] = entry
     end
 
+    local mapped = next(config.global().group_mapping) ~= nil
+
     local providers = {}
     for _, d in ipairs(descriptors) do
         providers[#providers + 1] = {
@@ -137,6 +157,7 @@ local function handler()
             ui_component = d.ui_component,
             ui = d.ui,
             fields = ordered_fields(d),
+            group_mapping_applies = group_mapping_applies(d.id, mapped),
         }
     end
 

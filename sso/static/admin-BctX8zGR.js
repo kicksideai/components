@@ -1,11 +1,11 @@
-import { defineComponent as se, ref as k, onMounted as oe, watch as me, onBeforeUnmount as he, openBlock as s, createElementBlock as o, toDisplayString as v, computed as p, reactive as J, createCommentVNode as _, createVNode as h, unref as y, createTextVNode as R, Fragment as S, renderList as P, createBlock as te, createElementVNode as r, normalizeClass as $ } from "vue";
-import { Icon as b } from "@iconify/vue";
-import { loadByTagName as ye, api as z } from "@wippy-fe/proxy";
-import { u as be } from "./wc-runtime-CuuaQDIp.js";
-const ke = { class: "ks-wcmount" }, we = {
+import { defineComponent as oe, ref as w, onMounted as le, watch as ye, onBeforeUnmount as be, openBlock as s, createElementBlock as o, toDisplayString as d, computed as v, reactive as J, createCommentVNode as g, createVNode as h, unref as y, createTextVNode as R, Fragment as b, renderList as E, createBlock as te, createElementVNode as r, normalizeClass as $ } from "vue";
+import { Icon as k } from "@iconify/vue";
+import { loadByTagName as ke, api as Y } from "@wippy-fe/proxy";
+import { u as we } from "./wc-runtime-CuuaQDIp.js";
+const Ce = { class: "ks-wcmount" }, Se = {
   key: 0,
   class: "ks-wcmount-fail"
-}, ae = /* @__PURE__ */ se({
+}, ae = /* @__PURE__ */ oe({
   __name: "WcMount",
   props: {
     tag: {},
@@ -13,89 +13,89 @@ const ke = { class: "ks-wcmount" }, we = {
   },
   emits: ["change"],
   setup(x, { emit: I }) {
-    const u = x, T = I, E = k(null), m = k(!1);
-    let d = null;
-    function N(f) {
-      T("change", f.detail);
+    const u = x, D = I, L = w(null), m = w(!1);
+    let p = null;
+    function N(_) {
+      D("change", _.detail);
     }
-    async function j(f) {
-      if (!customElements.get(f))
+    async function G(_) {
+      if (!customElements.get(_))
         try {
-          await ye(f, { timeoutMs: 8e3 });
+          await ke(_, { timeoutMs: 8e3 });
         } catch {
         }
     }
-    async function g() {
-      if (m.value = !1, !!E.value) {
-        if (d && (d.removeEventListener("config-changed", N), d = null), E.value.innerHTML = "", !u.tag) {
+    async function f() {
+      if (m.value = !1, !!L.value) {
+        if (p && (p.removeEventListener("config-changed", N), p = null), L.value.innerHTML = "", !u.tag) {
           m.value = !0;
           return;
         }
         try {
-          await j(u.tag), d = document.createElement(u.tag);
+          await G(u.tag), p = document.createElement(u.tag);
           try {
-            d.setAttribute("config", JSON.stringify(u.config || {}));
+            p.setAttribute("config", JSON.stringify(u.config || {}));
           } catch {
           }
-          d.addEventListener("config-changed", N), d.style.display = "block", E.value.appendChild(d), m.value = !customElements.get(u.tag);
+          p.addEventListener("config-changed", N), p.style.display = "block", L.value.appendChild(p), m.value = !customElements.get(u.tag);
         } catch {
           m.value = !0;
         }
       }
     }
-    return oe(g), me(() => u.tag, g), he(() => {
-      d && d.removeEventListener("config-changed", N);
-    }), (f, D) => (s(), o("div", ke, [
-      m.value ? (s(), o("div", we, "Provider card “" + v(x.tag) + "” is not available.", 1)) : (s(), o("div", {
+    return le(f), ye(() => u.tag, f), be(() => {
+      p && p.removeEventListener("config-changed", N);
+    }), (_, j) => (s(), o("div", Ce, [
+      m.value ? (s(), o("div", Se, "Provider card “" + d(x.tag) + "” is not available.", 1)) : (s(), o("div", {
         key: 1,
         ref_key: "host",
-        ref: E
+        ref: L
       }, null, 512))
     ]));
   }
-}), Ce = { class: "ap" }, Se = {
+}), Ee = { class: "ap" }, Le = {
   key: 0,
   class: "ap-providers"
-}, Ee = {
+}, Ae = {
   key: 0,
   class: "ap-msg ap-err"
-}, Le = {
+}, Be = {
   key: 1,
   class: "ap-loading"
-}, Ae = {
+}, Pe = {
   key: 1,
   class: "ap-body"
-}, Be = {
+}, Ne = {
   key: 0,
   class: "ap-bar"
-}, Pe = {
+}, Ge = {
   key: 0,
   class: "ap-saved"
-}, Ne = ["disabled"], je = ["disabled"], Oe = {
+}, Oe = ["disabled"], Re = ["disabled"], je = {
   key: 1,
   class: "ap-msg ap-err"
-}, Re = {
+}, Te = {
   key: 2,
   class: "ap-loading"
-}, Ge = {
+}, $e = {
   key: 3,
   class: "ap-cards"
-}, $e = { class: "ap-card" }, xe = { class: "ap-h" }, Ie = {
+}, xe = { class: "ap-card" }, Ie = { class: "ap-h" }, De = {
   key: 0,
   class: "ap-toggle-row"
-}, Te = { class: "ap-toggle-text" }, De = {
+}, Ue = { class: "ap-toggle-text" }, Me = {
   key: 0,
   class: "ap-toggle-desc"
-}, Me = ["aria-checked"], Ke = { class: "pv-group-title" }, Ue = {
+}, Ke = ["aria-checked"], Ve = { class: "pv-group-title" }, Fe = {
   key: 0,
   class: "ap-toggle-row"
-}, Ve = { class: "ap-toggle-text" }, Fe = { class: "ap-toggle-name" }, Je = ["aria-checked", "onClick"], ze = { class: "ap-blabel" }, Ye = ["value", "onChange"], He = ["value"], We = {
+}, Je = { class: "ap-toggle-text" }, Ye = { class: "ap-toggle-name" }, ze = ["aria-checked", "onClick"], He = { class: "ap-blabel" }, We = ["value", "onChange"], qe = ["value"], Qe = {
   key: 1,
   class: "ks-map"
-}, qe = ["value", "onInput"], Qe = ["value", "onChange"], Xe = ["value"], Ze = ["onClick"], et = ["onClick"], tt = ["placeholder", "value", "onInput"], at = {
+}, Xe = ["value", "onInput"], Ze = ["value", "onChange"], et = ["value"], tt = ["onClick"], at = ["onClick"], nt = ["placeholder", "value", "onInput"], st = {
   key: 3,
   class: "ap-hint ap-hint-err"
-}, nt = "kickside.sso", ne = "kickside-sso-provider", st = "enabled", ct = /* @__PURE__ */ se({
+}, ot = "kickside.sso", ne = "kickside-sso-provider", lt = "enabled", se = "Group sync", pt = /* @__PURE__ */ oe({
   __name: "admin",
   setup(x) {
     const I = [
@@ -110,26 +110,26 @@ const ke = { class: "ks-wcmount" }, we = {
     function u(e, t) {
       return `${e}|${t}`;
     }
-    const T = be(), E = p(() => T.value?.config || {}), m = p(() => {
-      const e = E.value.provider;
+    const D = we(), L = v(() => D.value?.config || {}), m = v(() => {
+      const e = L.value.provider;
       return typeof e == "string" && e.length ? e : "";
-    }), d = p(() => !m.value && E.value.scope === "global"), N = p(() => !!m.value), j = k(!0), g = k(""), f = k(nt), D = k([]), G = k([]), M = k([]), l = J({}), O = J({}), K = J({}), L = k(""), le = p(() => {
+    }), p = v(() => !m.value && L.value.scope === "global"), N = v(() => !!m.value), G = w(!0), f = w(""), _ = w(ot), j = w([]), T = w([]), U = w([]), l = J({}), O = J({}), M = J({}), A = w(""), ie = v(() => {
       const e = {};
-      for (const t of G.value) e[u(t.namespace, t.key)] = t;
+      for (const t of T.value) e[u(t.namespace, t.key)] = t;
       return e;
     });
     function c(e) {
-      return le.value[e];
+      return ie.value[e];
     }
-    const U = p(() => I.map((e) => u(f.value, e)).filter((e) => !!c(e))), Y = p(() => D.value.filter((e) => e.id === m.value)), ie = [
+    const K = v(() => I.map((e) => u(_.value, e)).filter((e) => !!c(e))), z = v(() => j.value.filter((e) => e.id === m.value)), re = [
       { title: "Provisioning", icon: "tabler:user-plus", keys: ["auto_provision", "allowed_email_domains", "default_group"] },
-      { title: "Group sync", icon: "tabler:users-group", keys: ["group_claim_name", "group_mapping"] },
+      { title: se, icon: "tabler:users-group", keys: ["group_claim_name", "group_mapping"] },
       { title: "Redirects", icon: "tabler:route", keys: ["post_login_redirect_allowlist"] }
-    ], A = p(() => u(f.value, st)), re = p(() => ie.map((e) => ({ ...e, ids: e.keys.map((t) => u(f.value, t)).filter((t) => !!c(t)) })).filter((e) => e.ids.length)), H = p(() => U.value.some((e) => {
+    ], B = v(() => u(_.value, lt)), ce = v(() => re.map((e) => ({ ...e, ids: e.keys.map((t) => u(_.value, t)).filter((t) => !!c(t)) })).filter((e) => e.ids.length)), ue = v(() => j.value.filter((e) => e.group_mapping_applies === !1)), H = v(() => K.value.some((e) => {
       const t = c(e);
       return t && Q(t);
-    })), ce = p(() => U.value.some((e) => K[e]));
-    function w(e) {
+    })), pe = v(() => K.value.some((e) => M[e]));
+    function C(e) {
       if (e.value_type === "bool") return "bool";
       if (e.value_type === "secret") return "secret";
       const t = e.schema?.kind;
@@ -138,12 +138,12 @@ const ke = { class: "ks-wcmount" }, we = {
     function W(e) {
       return Array.isArray(e) ? e.map((t) => String(t)).filter(Boolean) : typeof e == "string" ? e.split(/[\s,]+/).map((t) => t.trim()).filter(Boolean) : [];
     }
-    function ue(e) {
+    function de(e) {
       return e && typeof e == "object" && !Array.isArray(e) ? Object.entries(e).map(([t, n]) => ({ k: t, v: String(n ?? "") })) : [];
     }
     function V(e) {
       const t = u(e.namespace, e.key);
-      switch (w(e)) {
+      switch (C(e)) {
         case "bool":
           l[t] = !!e.value;
           break;
@@ -154,7 +154,7 @@ const ke = { class: "ks-wcmount" }, we = {
           l[t] = W(e.value).join(" ");
           break;
         case "mapping":
-          l[t] = ue(e.value);
+          l[t] = de(e.value);
           break;
         default:
           l[t] = String(e.value ?? "");
@@ -162,7 +162,7 @@ const ke = { class: "ks-wcmount" }, we = {
     }
     function q(e) {
       const t = u(e.namespace, e.key);
-      switch (w(e)) {
+      switch (C(e)) {
         case "bool":
           return !!l[t];
         case "secret":
@@ -183,8 +183,8 @@ const ke = { class: "ks-wcmount" }, we = {
           return String(l[t] ?? "");
       }
     }
-    function de(e) {
-      switch (w(e)) {
+    function ve(e) {
+      switch (C(e)) {
         case "bool":
           return !!e.value;
         case "list": {
@@ -199,12 +199,12 @@ const ke = { class: "ks-wcmount" }, we = {
     }
     function Q(e) {
       const t = q(e);
-      return t === void 0 ? !1 : w(e) === "secret" ? !0 : JSON.stringify(t) !== JSON.stringify(de(e));
+      return t === void 0 ? !1 : C(e) === "secret" ? !0 : JSON.stringify(t) !== JSON.stringify(ve(e));
     }
-    function pe(e) {
+    function ge(e) {
       l[e].push({ k: "", v: "" });
     }
-    function ve(e, t) {
+    function fe(e, t) {
       l[e].splice(t, 1);
     }
     function X(e) {
@@ -222,11 +222,11 @@ const ke = { class: "ks-wcmount" }, we = {
       return { namespace: e.namespace, label: e.label, icon: e.icon, engine: e.engine, ui: e.ui ?? null, fields: t };
     }
     async function F() {
-      const { data: e } = await z.get("/api/v1/sso/providers");
+      const { data: e } = await Y.get("/api/v1/sso/providers");
       if (!e?.success) throw new Error(e?.error || "failed to load providers");
-      typeof e.global_namespace == "string" && (f.value = e.global_namespace);
+      typeof e.global_namespace == "string" && (_.value = e.global_namespace);
       const t = e.settings || {};
-      return G.value = Object.values(t).map((n) => ({
+      return T.value = Object.values(t).map((n) => ({
         namespace: n.namespace,
         key: n.key,
         value_type: n.value_type,
@@ -237,27 +237,27 @@ const ke = { class: "ks-wcmount" }, we = {
       })), e.providers;
     }
     async function Z() {
-      j.value = !0, g.value = "";
+      G.value = !0, f.value = "";
       try {
         const [e, t] = await Promise.all([
           F(),
-          z.get("/api/v1/users/assignable-scopes").catch(() => ({ data: { success: !1 } }))
+          Y.get("/api/v1/users/assignable-scopes").catch(() => ({ data: { success: !1 } }))
         ]);
-        D.value = e;
+        j.value = e;
         const n = t.data?.success ? t.data.scopes : [];
-        M.value = n.map((a) => ({ id: a.id, label: a.label || a.id }));
-        for (const a of G.value) V(a);
+        U.value = n.map((a) => ({ id: a.id, label: a.label || a.id }));
+        for (const a of T.value) V(a);
       } catch (e) {
-        g.value = e instanceof Error ? e.message : String(e);
+        f.value = e instanceof Error ? e.message : String(e);
       } finally {
-        j.value = !1;
+        G.value = !1;
       }
     }
-    function ge(e) {
+    function _e(e) {
       return e?.response?.data?.error || e?.message || "save failed";
     }
-    async function fe(e, t) {
-      L.value = t, g.value = "";
+    async function me(e, t) {
+      A.value = t, f.value = "";
       const n = [];
       try {
         for (const a of e) {
@@ -265,131 +265,135 @@ const ke = { class: "ks-wcmount" }, we = {
           if (!(!i || !Q(i))) {
             delete O[a];
             try {
-              const { data: B } = await z.put("/api/v1/settings", { namespace: i.namespace, key: i.key, value: q(i) });
-              B?.success ? (n.push(a), K[a] = !0) : O[a] = B?.error || "save failed";
-            } catch (B) {
-              O[a] = ge(B);
+              const { data: P } = await Y.put("/api/v1/settings", { namespace: i.namespace, key: i.key, value: q(i) });
+              P?.success ? (n.push(a), M[a] = !0) : O[a] = P?.error || "save failed";
+            } catch (P) {
+              O[a] = _e(P);
             }
           }
         }
         if (n.length) {
-          await F();
+          j.value = await F();
           for (const a of n) {
             const i = c(a);
             i && V(i);
           }
           setTimeout(() => {
-            for (const a of n) delete K[a];
+            for (const a of n) delete M[a];
           }, 2500);
         }
       } finally {
-        L.value = "";
+        A.value = "";
       }
     }
-    async function _e() {
-      await fe(U.value, "global");
+    async function he() {
+      await me(K.value, "global");
     }
     async function ee() {
       try {
         await F();
-        for (const e of G.value) V(e);
+        for (const e of T.value) V(e);
       } catch {
       }
     }
-    return oe(Z), (e, t) => (s(), o("div", Ce, [
-      N.value && !d.value ? (s(), o("div", Se, [
-        g.value ? (s(), o("div", Ee, v(g.value), 1)) : _("", !0),
-        j.value ? (s(), o("div", Le, [
-          h(y(b), {
+    return le(Z), (e, t) => (s(), o("div", Ee, [
+      N.value && !p.value ? (s(), o("div", Le, [
+        f.value ? (s(), o("div", Ae, d(f.value), 1)) : g("", !0),
+        G.value ? (s(), o("div", Be, [
+          h(y(k), {
             icon: "tabler:loader-2",
             class: "spin",
             "aria-hidden": "true"
           }),
           t[1] || (t[1] = R(" Loading…", -1))
-        ])) : _("", !0),
-        (s(!0), o(S, null, P(Y.value, (n) => (s(), te(ae, {
+        ])) : g("", !0),
+        (s(!0), o(b, null, E(z.value, (n) => (s(), te(ae, {
           key: n.id,
           tag: n.ui_component || ne,
           config: X(n),
           onChange: ee
         }, null, 8, ["tag", "config"]))), 128))
-      ])) : (s(), o("div", Ae, [
-        d.value ? (s(), o("header", Be, [
-          ce.value ? (s(), o("span", Pe, [
-            h(y(b), {
+      ])) : (s(), o("div", Pe, [
+        p.value ? (s(), o("header", Ne, [
+          pe.value ? (s(), o("span", Ge, [
+            h(y(k), {
               icon: "tabler:check",
               "aria-hidden": "true"
             }),
             t[2] || (t[2] = R(" Saved", -1))
-          ])) : _("", !0),
+          ])) : g("", !0),
           r("button", {
             class: "ap-btn ap-btn-ghost",
-            disabled: !H.value || L.value === "global",
+            disabled: !H.value || A.value === "global",
             onClick: Z
-          }, "Discard", 8, Ne),
+          }, "Discard", 8, Oe),
           r("button", {
             class: "ap-btn ap-btn-primary",
-            disabled: !H.value || L.value === "global",
-            onClick: _e
+            disabled: !H.value || A.value === "global",
+            onClick: he
           }, [
-            h(y(b), {
-              icon: L.value === "global" ? "tabler:loader-2" : "tabler:device-floppy",
-              class: $(L.value === "global" && "spin"),
+            h(y(k), {
+              icon: A.value === "global" ? "tabler:loader-2" : "tabler:device-floppy",
+              class: $(A.value === "global" && "spin"),
               "aria-hidden": "true"
             }, null, 8, ["icon", "class"]),
-            R(" " + v(L.value === "global" ? "Saving…" : "Save"), 1)
-          ], 8, je)
-        ])) : _("", !0),
-        g.value ? (s(), o("div", Oe, v(g.value), 1)) : _("", !0),
-        j.value ? (s(), o("div", Re, [
-          h(y(b), {
+            R(" " + d(A.value === "global" ? "Saving…" : "Save"), 1)
+          ], 8, Re)
+        ])) : g("", !0),
+        f.value ? (s(), o("div", je, d(f.value), 1)) : g("", !0),
+        G.value ? (s(), o("div", Te, [
+          h(y(k), {
             icon: "tabler:loader-2",
             class: "spin",
             "aria-hidden": "true"
           }),
           t[3] || (t[3] = R(" Loading…", -1))
-        ])) : d.value ? (s(), o("div", Ge, [
-          r("section", $e, [
-            r("header", xe, [
-              h(y(b), {
+        ])) : p.value ? (s(), o("div", $e, [
+          r("section", xe, [
+            r("header", Ie, [
+              h(y(k), {
                 icon: "tabler:shield-lock",
                 "aria-hidden": "true"
               }),
               t[4] || (t[4] = R(" Single sign-on", -1))
             ]),
-            c(A.value) ? (s(), o("div", Ie, [
-              r("div", Te, [
+            c(B.value) ? (s(), o("div", De, [
+              r("div", Ue, [
                 t[5] || (t[5] = r("span", { class: "ap-toggle-name" }, "Enabled", -1)),
-                c(A.value).description ? (s(), o("span", De, v(c(A.value).description), 1)) : _("", !0)
+                c(B.value).description ? (s(), o("span", Me, d(c(B.value).description), 1)) : g("", !0)
               ]),
               r("button", {
                 type: "button",
-                class: $(["ks-switch", { on: l[A.value] }]),
+                class: $(["ks-switch", { on: l[B.value] }]),
                 role: "switch",
-                "aria-checked": !!l[A.value],
-                onClick: t[0] || (t[0] = (n) => l[A.value] = !l[A.value])
+                "aria-checked": !!l[B.value],
+                onClick: t[0] || (t[0] = (n) => l[B.value] = !l[B.value])
               }, [...t[6] || (t[6] = [
                 r("span", { class: "ks-switch-knob" }, null, -1)
-              ])], 10, Me)
-            ])) : _("", !0),
-            (s(!0), o(S, null, P(re.value, (n) => (s(), o("div", {
+              ])], 10, Ke)
+            ])) : g("", !0),
+            (s(!0), o(b, null, E(ce.value, (n) => (s(), o("div", {
               key: n.title,
               class: "pv-group"
             }, [
-              r("h3", Ke, [
-                h(y(b), {
+              r("h3", Ve, [
+                h(y(k), {
                   icon: n.icon,
                   "aria-hidden": "true"
                 }, null, 8, ["icon"]),
-                R(" " + v(n.title), 1)
+                R(" " + d(n.title), 1)
               ]),
-              (s(!0), o(S, null, P(n.ids, (a) => (s(), o("div", {
+              n.title === se ? (s(!0), o(b, { key: 0 }, E(ue.value, (a) => (s(), o("p", {
+                key: a.id,
+                class: "ap-note"
+              }, " The group mapping does not apply to " + d(a.label) + " with its current tenant setting. Set your own tenant in the " + d(a.label) + " settings to use it. Groups people already have stay until you change them in Users. ", 1))), 128)) : g("", !0),
+              (s(!0), o(b, null, E(n.ids, (a) => (s(), o("div", {
                 key: a,
                 class: "pv-field"
               }, [
-                w(c(a)) === "bool" ? (s(), o("div", Ue, [
-                  r("div", Ve, [
-                    r("span", Fe, v(c(a).description || c(a).key), 1)
+                C(c(a)) === "bool" ? (s(), o("div", Fe, [
+                  r("div", Je, [
+                    r("span", Ye, d(c(a).description || c(a).key), 1)
                   ]),
                   r("button", {
                     type: "button",
@@ -399,32 +403,32 @@ const ke = { class: "ks-wcmount" }, we = {
                     onClick: (i) => l[a] = !l[a]
                   }, [...t[7] || (t[7] = [
                     r("span", { class: "ks-switch-knob" }, null, -1)
-                  ])], 10, Je)
-                ])) : (s(), o(S, { key: 1 }, [
-                  r("label", ze, v(c(a).description || c(a).key), 1),
-                  w(c(a)) === "group" ? (s(), o("select", {
+                  ])], 10, ze)
+                ])) : (s(), o(b, { key: 1 }, [
+                  r("label", He, d(c(a).description || c(a).key), 1),
+                  C(c(a)) === "group" ? (s(), o("select", {
                     key: 0,
                     class: "ap-binput",
                     value: l[a],
                     onChange: (i) => l[a] = i.target.value
                   }, [
                     t[8] || (t[8] = r("option", { value: "" }, "— none —", -1)),
-                    (s(!0), o(S, null, P(M.value, (i) => (s(), o("option", {
+                    (s(!0), o(b, null, E(U.value, (i) => (s(), o("option", {
                       key: i.id,
                       value: i.id
-                    }, v(i.label), 9, He))), 128))
-                  ], 40, Ye)) : w(c(a)) === "mapping" ? (s(), o("div", We, [
-                    (s(!0), o(S, null, P(l[a], (i, B) => (s(), o("div", {
-                      key: B,
+                    }, d(i.label), 9, qe))), 128))
+                  ], 40, We)) : C(c(a)) === "mapping" ? (s(), o("div", Qe, [
+                    (s(!0), o(b, null, E(l[a], (i, P) => (s(), o("div", {
+                      key: P,
                       class: "ks-map-row"
                     }, [
                       r("input", {
                         class: "ap-binput",
                         placeholder: "IdP group",
                         value: i.k,
-                        onInput: (C) => i.k = C.target.value
-                      }, null, 40, qe),
-                      h(y(b), {
+                        onInput: (S) => i.k = S.target.value
+                      }, null, 40, Xe),
+                      h(y(k), {
                         icon: "tabler:arrow-right",
                         class: "ks-map-arrow",
                         "aria-hidden": "true"
@@ -432,64 +436,64 @@ const ke = { class: "ks-wcmount" }, we = {
                       r("select", {
                         class: "ap-binput",
                         value: i.v,
-                        onChange: (C) => i.v = C.target.value
+                        onChange: (S) => i.v = S.target.value
                       }, [
                         t[9] || (t[9] = r("option", { value: "" }, "— select group —", -1)),
-                        (s(!0), o(S, null, P(M.value, (C) => (s(), o("option", {
-                          key: C.id,
-                          value: C.id
-                        }, v(C.label), 9, Xe))), 128))
-                      ], 40, Qe),
+                        (s(!0), o(b, null, E(U.value, (S) => (s(), o("option", {
+                          key: S.id,
+                          value: S.id
+                        }, d(S.label), 9, et))), 128))
+                      ], 40, Ze),
                       r("button", {
                         type: "button",
                         class: "ap-icon-btn",
                         title: "Remove",
                         "aria-label": "Remove mapping",
-                        onClick: (C) => ve(a, B)
+                        onClick: (S) => fe(a, P)
                       }, [
-                        h(y(b), {
+                        h(y(k), {
                           icon: "tabler:trash",
                           "aria-hidden": "true"
                         })
-                      ], 8, Ze)
+                      ], 8, tt)
                     ]))), 128)),
                     r("button", {
                       type: "button",
                       class: "ap-icon-btn ks-map-add",
                       title: "Add mapping",
                       "aria-label": "Add mapping",
-                      onClick: (i) => pe(a)
+                      onClick: (i) => ge(a)
                     }, [
-                      h(y(b), {
+                      h(y(k), {
                         icon: "tabler:plus",
                         "aria-hidden": "true"
                       })
-                    ], 8, et)
+                    ], 8, at)
                   ])) : (s(), o("input", {
                     key: 2,
                     type: "text",
                     class: $(["ap-binput", { "ap-binput-invalid": O[a] }]),
-                    placeholder: w(c(a)) === "list" ? "space or comma separated" : "",
+                    placeholder: C(c(a)) === "list" ? "space or comma separated" : "",
                     value: l[a],
                     onInput: (i) => l[a] = i.target.value
-                  }, null, 42, tt)),
-                  O[a] ? (s(), o("p", at, v(O[a]), 1)) : _("", !0)
+                  }, null, 42, nt)),
+                  O[a] ? (s(), o("p", st, d(O[a]), 1)) : g("", !0)
                 ], 64))
               ]))), 128))
             ]))), 128))
           ]),
-          N.value ? (s(!0), o(S, { key: 0 }, P(Y.value, (n) => (s(), te(ae, {
+          N.value ? (s(!0), o(b, { key: 0 }, E(z.value, (n) => (s(), te(ae, {
             key: n.id,
             tag: n.ui_component || ne,
             config: X(n),
             onChange: ee
-          }, null, 8, ["tag", "config"]))), 128)) : _("", !0)
-        ])) : _("", !0)
+          }, null, 8, ["tag", "config"]))), 128)) : g("", !0)
+        ])) : g("", !0)
       ]))
     ]));
   }
 });
 export {
-  ct as default
+  pt as default
 };
-//# sourceMappingURL=admin-BB7kFNiQ.js.map
+//# sourceMappingURL=admin-BctX8zGR.js.map
