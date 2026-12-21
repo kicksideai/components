@@ -5,7 +5,7 @@ entries:
   - name: fixtures
     kind: library.lua
     source: &fixtures_source file://fixtures.lua
-    modules: &fixtures_modules [contract, funcs, http_client, json, security, system, uuid]
+    modules: &fixtures_modules [contract, funcs, http_client, json, security, system, time, uuid]
     imports: &fixtures_imports
       identity: kickside.execution:execution_identity
       reconcile: kickside.security:trigger_reconcile

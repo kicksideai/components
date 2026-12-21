@@ -5,13 +5,26 @@ local http = require("http_client")
 local json = require("json")
 local security = require("security")
 local system = require("system")
+local time = require("time")
 local uuid = require("uuid")
 local identity = require("identity")
 local reconcile = require("reconcile")
 
+local PROJECTOR = "kickside.security.service:scope_projection.service"
+
+-- The supervised projector registers its name asynchronously after boot.
+local function await_projector()
+    local deadline = time.now():add(30 * time.SECOND)
+    while not process.registry.lookup(PROJECTOR) do
+        assert(time.now():before(deadline), "The scope projector did not register within 30s")
+        time.sleep("50ms")
+    end
+end
+
 local projected = false
 local function role_scope(groups, extra_policies)
     if not projected then
+        await_projector()
         assert(reconcile.trigger())
         projected = true
     end
