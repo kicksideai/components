@@ -575,11 +575,7 @@ entries:
     component: kickside.component:component
     envelope: kickside.component:envelope
     component_types: kickside.component:types
-    identifiers: kickside.work.domain:identifiers
-    automations: kickside.automation:automation
-    failure: kickside.work.domain:failure
     writer: kickside.work.command:writer
-    ownership: kickside.work.command:launcher_ownership
 - name: schema_plan
   kind: library.lua
   source: file://schema_plan.lua
