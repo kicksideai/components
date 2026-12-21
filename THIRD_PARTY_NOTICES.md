@@ -175,7 +175,7 @@ Lockfiles: `work-kanban/ui/package-lock.json`
 
 License: LicenseRef-KickSide-Community-1.0
 
-Lockfiles: `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`
+Lockfiles: `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`
 
 ### npm: @lezer/common@1.5.6
 

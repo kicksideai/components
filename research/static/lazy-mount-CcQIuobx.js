@@ -1,5 +1,5 @@
-import { defineComponent as le, ref as _, computed as ce, onMounted as ue, onBeforeUnmount as de, resolveComponent as W, openBlock as i, createElementBlock as r, createElementVNode as n, createVNode as p, unref as c, withModifiers as he, withDirectives as Y, vModelText as j, normalizeClass as w, createTextVNode as g, toDisplayString as o, createCommentVNode as x, createBlock as K, Fragment as b, renderList as A } from "vue";
-import { Icon as k } from "@iconify/vue";
+import { defineComponent as le, ref as g, computed as ce, onMounted as ue, onBeforeUnmount as de, resolveComponent as W, openBlock as i, createElementBlock as r, createElementVNode as n, createVNode as u, unref as o, withModifiers as he, withDirectives as Y, vModelText as j, normalizeClass as w, createTextVNode as _, toDisplayString as l, createCommentVNode as x, createBlock as K, Fragment as b, renderList as A } from "vue";
+import { Icon as d } from "@iconify/vue";
 import { loadByTagName as $, on as pe, api as T } from "@wippy-fe/proxy";
 const z = {
   request: "kickside.research.events:request",
@@ -7,32 +7,32 @@ const z = {
   result: "kickside.research.events:result",
   failed: "kickside.research.events:failed"
 }, ke = Object.fromEntries(
-  Object.keys(z).map((u) => [z[u], u])
+  Object.keys(z).map((h) => [z[h], h])
 );
-function N(u) {
-  return ke[String(u?.type ?? "")] ?? "progress";
+function N(h) {
+  return ke[String(h?.type ?? "")] ?? "progress";
 }
-function G(u) {
-  const m = typeof u == "string" ? u : "";
+function G(h) {
+  const m = typeof h == "string" ? h : "";
   return m.trim() ? m : "";
 }
-function fe(u, m) {
-  for (const d of u) {
-    if (N(d) !== "result") continue;
-    const f = G(d.body?.markdown);
+function fe(h, m) {
+  for (const p of h) {
+    if (N(p) !== "result") continue;
+    const f = G(p.body?.markdown);
     if (f) return f;
   }
   return G(m);
 }
-function me(u) {
-  return u === "failed" ? "No report was produced." : u === "complete" ? "This run completed without a report." : "The report will appear here when the run completes.";
+function me(h) {
+  return h === "failed" ? "No report was produced." : h === "complete" ? "This run completed without a report." : "The report will appear here when the run completes.";
 }
 const ve = { class: "kx" }, _e = { class: "kx-head" }, ge = { class: "kx-head-icon" }, xe = { class: "kx-body" }, ye = ["disabled"], be = { class: "kx-controls" }, we = { class: "kx-field" }, Te = { class: "kx-field" }, Ne = ["disabled"], Ee = ["disabled"], Ce = {
   key: 0,
   class: "kx-err"
 }, Se = {
   key: 1,
-  class: "kx-empty"
+  class: "kx-loading"
 }, Ae = {
   key: 2,
   class: "kx-section"
@@ -64,10 +64,10 @@ const ve = { class: "kx" }, _e = { class: "kx-head" }, ge = { class: "kx-head-ic
 }, ot = {
   key: 3,
   class: "kx-empty"
-}, U = "kickside.research.agents:researcher", lt = "kickside.threads", ct = /* @__PURE__ */ le({
+}, lt = { class: "kx-empty-ico" }, U = "kickside.research.agents:researcher", ct = "kickside.threads", ut = /* @__PURE__ */ le({
   __name: "research",
-  setup(u) {
-    const m = _(""), d = _(!1), f = _(""), R = _(U), I = _(20), E = _([]), v = _(""), y = _([]), B = _(!0);
+  setup(h) {
+    const m = g(""), p = g(!1), f = g(""), R = g(U), I = g(20), E = g([]), v = g(""), y = g([]), B = g(!0);
     let P = null, C = null;
     async function V() {
       if (T)
@@ -81,8 +81,8 @@ const ve = { class: "kx" }, _e = { class: "kx-head" }, ge = { class: "kx-head-ic
         }
     }
     function J(e) {
-      const t = e.detail, l = t && Array.isArray(t.selected) ? t.selected.map(String) : [];
-      R.value = l[0] || U;
+      const t = e.detail, c = t && Array.isArray(t.selected) ? t.selected.map(String) : [];
+      R.value = c[0] || U;
     }
     async function M(e) {
       if (!(!T || !e))
@@ -99,25 +99,25 @@ const ve = { class: "kx" }, _e = { class: "kx-head" }, ge = { class: "kx-head-ic
     }
     async function H() {
       const e = m.value.trim();
-      if (!(!e || d.value || !T)) {
-        d.value = !0, f.value = "";
+      if (!(!e || p.value || !T)) {
+        p.value = !0, f.value = "";
         try {
-          const t = R.value || U, l = Math.max(1, Math.min(Number(I.value) || 20, 50)), { data: h } = await T.post("/api/v1/research", { prompt: e, agent_id: t, max_iterations: l });
-          if (!h?.success) {
-            f.value = h?.error || "failed to start research";
+          const t = R.value || U, c = Math.max(1, Math.min(Number(I.value) || 20, 50)), { data: k } = await T.post("/api/v1/research", { prompt: e, agent_id: t, max_iterations: c });
+          if (!k?.success) {
+            f.value = k?.error || "failed to start research";
             return;
           }
           m.value = "", E.value.unshift({
-            research_id: h.research_id,
-            thread_id: h.thread_id,
+            research_id: k.research_id,
+            thread_id: k.thread_id,
             agent_id: t,
-            status: h.status || "running",
+            status: k.status || "running",
             title: e
-          }), v.value = h.research_id, y.value = [], M(h.research_id);
+          }), v.value = k.research_id, y.value = [], M(k.research_id);
         } catch (t) {
           f.value = t?.message || "request failed";
         } finally {
-          d.value = !1;
+          p.value = !1;
         }
       }
     }
@@ -132,12 +132,12 @@ const ve = { class: "kx" }, _e = { class: "kx-head" }, ge = { class: "kx-head-ic
       return y.value.filter((e) => N(e) !== "result");
     }
     function Z(e) {
-      const t = N(e), l = e.body || {};
-      return t === "request" ? "Brief received" : t === "failed" ? "Run failed" : t === "result" ? "Report ready" : l.status ? String(l.status) : "Progress update";
+      const t = N(e), c = e.body || {};
+      return t === "request" ? "Brief received" : t === "failed" ? "Run failed" : t === "result" ? "Report ready" : c.status ? String(c.status) : "Progress update";
     }
     function ee(e) {
-      const t = e.body || {}, l = N(e);
-      return l === "request" ? t.prompt || "The research brief was queued." : l === "progress" ? t.step || "Working through the research plan." : l === "failed" ? t.error || "The research run failed." : "The final report is ready.";
+      const t = e.body || {}, c = N(e);
+      return c === "request" ? t.prompt || "The research brief was queued." : c === "progress" ? t.step || "Working through the research plan." : c === "failed" ? t.error || "The research run failed." : "The final report is ready.";
     }
     function te(e) {
       const t = N(e);
@@ -153,13 +153,13 @@ const ve = { class: "kx" }, _e = { class: "kx-head" }, ge = { class: "kx-head-ic
       return fe(y.value, e?.result_md);
     }
     function S(e) {
-      const t = /* @__PURE__ */ new Set(), l = [], h = (s) => {
+      const t = /* @__PURE__ */ new Set(), c = [], k = (s) => {
         const a = String(s || "").trim();
-        !a || t.has(a) || (t.add(a), l.push(a));
+        !a || t.has(a) || (t.add(a), c.push(a));
       };
-      for (const s of e.urls || []) h(s);
-      for (const s of y.value) for (const a of se(s)) h(a);
-      return l;
+      for (const s of e.urls || []) k(s);
+      for (const s of y.value) for (const a of se(s)) k(a);
+      return c;
     }
     function ne(e) {
       try {
@@ -184,7 +184,7 @@ const ve = { class: "kx" }, _e = { class: "kx-head" }, ge = { class: "kx-head-ic
       try {
         $("wc-agent-picker", { timeoutMs: 8e3 }).catch(() => {
         }), $("wc-render-markdown", { timeoutMs: 8e3 }).catch(() => {
-        }), await V(), P = pe(lt, Q);
+        }), await V(), P = pe(ct, Q);
       } catch (e) {
         f.value = e instanceof Error ? e.message : "host API unavailable", B.value = !1;
       }
@@ -196,18 +196,18 @@ const ve = { class: "kx" }, _e = { class: "kx-head" }, ge = { class: "kx-head-ic
         }
       C && clearTimeout(C);
     }), (e, t) => {
-      const l = W("wc-agent-picker"), h = W("wc-render-markdown");
+      const c = W("wc-agent-picker"), k = W("wc-render-markdown");
       return i(), r("div", ve, [
         n("header", _e, [
           n("div", ge, [
-            p(c(k), {
+            u(o(d), {
               icon: "tabler:world-search",
               "aria-hidden": "true"
             })
           ]),
           t[2] || (t[2] = n("div", { class: "kx-head-text" }, [
             n("h1", { class: "kx-title" }, "Research"),
-            n("p", { class: "kx-sub" }, "Enter a prompt — an agent researches it and reports back here live.")
+            n("p", { class: "kx-head-sub" }, "Enter a prompt — an agent researches it and reports back here live.")
           ], -1))
         ]),
         n("div", xe, [
@@ -220,14 +220,14 @@ const ve = { class: "kx" }, _e = { class: "kx-head" }, ge = { class: "kx-head-ic
               rows: "2",
               class: "kx-input kx-prompt",
               placeholder: "What should the agent research? e.g. The economic impact of solar power in 2026",
-              disabled: d.value
+              disabled: p.value
             }, null, 8, ye), [
               [j, m.value]
             ]),
             n("div", be, [
               n("label", we, [
                 t[3] || (t[3] = n("span", { class: "kx-field-label" }, "Agent", -1)),
-                p(l, {
+                u(c, {
                   placeholder: "Pick an agent…",
                   multi: "false",
                   selected: JSON.stringify([R.value]),
@@ -242,7 +242,7 @@ const ve = { class: "kx" }, _e = { class: "kx-head" }, ge = { class: "kx-head-ic
                   min: "1",
                   max: "50",
                   class: "kx-input kx-iter-input",
-                  disabled: d.value
+                  disabled: p.value
                 }, null, 8, Ne), [
                   [
                     j,
@@ -255,24 +255,29 @@ const ve = { class: "kx" }, _e = { class: "kx-head" }, ge = { class: "kx-head-ic
               n("button", {
                 type: "submit",
                 class: "kx-btn kx-btn-primary kx-controls-btn",
-                disabled: d.value || !m.value.trim()
+                disabled: p.value || !m.value.trim()
               }, [
-                p(c(k), {
-                  icon: d.value ? "tabler:loader-2" : "tabler:search",
-                  class: w(d.value && "spin"),
+                u(o(d), {
+                  icon: p.value ? "tabler:loader-2" : "tabler:search",
+                  class: w(p.value && "spin"),
                   "aria-hidden": "true"
                 }, null, 8, ["icon", "class"]),
-                g(" " + o(d.value ? "Starting…" : "Research"), 1)
+                _(" " + l(p.value ? "Starting…" : "Research"), 1)
               ], 8, Ee)
             ])
           ], 32),
-          f.value ? (i(), r("div", Ce, o(f.value), 1)) : x("", !0),
-          B.value ? (i(), r("div", Se, [...t[5] || (t[5] = [
-            n("div", { class: "kx-empty-sub" }, "Loading…", -1)
-          ])])) : E.value.length ? (i(), r("section", Ae, [
+          f.value ? (i(), r("div", Ce, l(f.value), 1)) : x("", !0),
+          B.value ? (i(), r("div", Se, [
+            u(o(d), {
+              icon: "tabler:loader-2",
+              class: "spin",
+              "aria-hidden": "true"
+            }),
+            t[5] || (t[5] = _(" Loading…", -1))
+          ])) : E.value.length ? (i(), r("section", Ae, [
             n("h2", Re, [
-              t[6] || (t[6] = g(" Your research ", -1)),
-              re.value ? (i(), K(c(k), {
+              t[6] || (t[6] = _(" Your research ", -1)),
+              re.value ? (i(), K(o(d), {
                 key: 0,
                 icon: "tabler:loader-2",
                 class: "spin kx-live",
@@ -288,7 +293,7 @@ const ve = { class: "kx" }, _e = { class: "kx-head" }, ge = { class: "kx-head-ic
                   class: "kx-row-head",
                   onClick: (a) => X(s.research_id)
                 }, [
-                  p(c(k), {
+                  u(o(d), {
                     icon: O(s.status),
                     class: w(["kx-row-ico", s.status, (s.status === "running" || s.status === "pending") && "spin"]),
                     "aria-hidden": "true"
@@ -297,18 +302,18 @@ const ve = { class: "kx" }, _e = { class: "kx-head" }, ge = { class: "kx-head-ic
                     n("div", {
                       class: "kx-name",
                       title: s.title
-                    }, o(s.title || "Untitled research"), 9, Me),
+                    }, l(s.title || "Untitled research"), 9, Me),
                     n("div", Ue, [
                       s.status === "complete" ? (i(), r(b, { key: 0 }, [
-                        g("Complete")
+                        _("Complete")
                       ], 64)) : s.status === "failed" ? (i(), r(b, { key: 1 }, [
-                        g("Failed" + o(s.latest_step ? ": " + s.latest_step : ""), 1)
+                        _("Failed" + l(s.latest_step ? ": " + s.latest_step : ""), 1)
                       ], 64)) : (i(), r(b, { key: 2 }, [
-                        g(o(s.latest_step || "Researching…"), 1)
+                        _(l(s.latest_step || "Researching…"), 1)
                       ], 64))
                     ])
                   ]),
-                  p(c(k), {
+                  u(o(d), {
                     icon: v.value === s.research_id ? "tabler:chevron-up" : "tabler:chevron-down",
                     class: "kx-chev",
                     "aria-hidden": "true"
@@ -320,14 +325,14 @@ const ve = { class: "kx" }, _e = { class: "kx-head" }, ge = { class: "kx-head-ic
                       n("span", {
                         class: w(["kx-status-pill", s.status])
                       }, [
-                        p(c(k), {
+                        u(o(d), {
                           icon: O(s.status),
                           class: w((s.status === "running" || s.status === "pending") && "spin"),
                           "aria-hidden": "true"
                         }, null, 8, ["icon", "class"]),
-                        g(" " + o(ie(s.status)), 1)
+                        _(" " + l(ie(s.status)), 1)
                       ], 2),
-                      F(s.updated_at || s.created_at) ? (i(), r("span", De, o(F(s.updated_at || s.created_at)), 1)) : x("", !0)
+                      F(s.updated_at || s.created_at) ? (i(), r("span", De, l(F(s.updated_at || s.created_at)), 1)) : x("", !0)
                     ]),
                     S(s).length ? (i(), r("div", Fe, [
                       (i(!0), r(b, null, A(S(s).slice(0, 6), (a) => (i(), r("a", {
@@ -337,95 +342,101 @@ const ve = { class: "kx" }, _e = { class: "kx-head" }, ge = { class: "kx-head-ic
                         target: "_blank",
                         rel: "noreferrer"
                       }, [
-                        p(c(k), {
+                        u(o(d), {
                           icon: "tabler:link",
                           "aria-hidden": "true"
                         }),
-                        g(" " + o(ne(a)), 1)
+                        _(" " + l(ne(a)), 1)
                       ], 8, Oe))), 128)),
-                      S(s).length > 6 ? (i(), r("span", We, "+" + o(S(s).length - 6), 1)) : x("", !0)
+                      S(s).length > 6 ? (i(), r("span", We, "+" + l(S(s).length - 6), 1)) : x("", !0)
                     ])) : x("", !0)
                   ]),
                   n("div", Ye, [
                     n("section", je, [
                       n("div", Ke, [
-                        p(c(k), {
+                        u(o(d), {
                           icon: "tabler:timeline-event",
                           "aria-hidden": "true"
                         }),
-                        t[7] || (t[7] = g(" Progress ", -1))
+                        t[7] || (t[7] = _(" Progress ", -1))
                       ]),
                       n("ol", $e, [
                         (i(!0), r(b, null, A(q(), (a) => (i(), r("li", {
                           key: a.seq,
-                          class: w(["kx-timeline-row", c(N)(a)])
+                          class: w(["kx-timeline-row", o(N)(a)])
                         }, [
                           n("div", ze, [
-                            p(c(k), {
+                            u(o(d), {
                               icon: te(a),
                               "aria-hidden": "true"
                             }, null, 8, ["icon"])
                           ]),
                           n("div", Ge, [
-                            n("div", Je, o(Z(a)), 1),
-                            n("div", Qe, o(ee(a)), 1),
+                            n("div", Je, l(Z(a)), 1),
+                            n("div", Qe, l(ee(a)), 1),
                             L(a).length ? (i(), r("ul", He, [
-                              (i(!0), r(b, null, A(L(a), (ae, oe) => (i(), r("li", { key: oe }, o(ae), 1))), 128))
+                              (i(!0), r(b, null, A(L(a), (ae, oe) => (i(), r("li", { key: oe }, l(ae), 1))), 128))
                             ])) : x("", !0),
-                            a.body && a.body.eta ? (i(), r("div", Xe, "Next: " + o(a.body.eta), 1)) : x("", !0)
+                            a.body && a.body.eta ? (i(), r("div", Xe, "Next: " + l(a.body.eta), 1)) : x("", !0)
                           ])
                         ], 2))), 128)),
                         s.status === "running" || s.status === "pending" ? (i(), r("li", Ze, [
                           n("div", et, [
-                            p(c(k), {
+                            u(o(d), {
                               icon: "tabler:loader-2",
                               class: "spin",
                               "aria-hidden": "true"
                             })
                           ]),
                           n("div", tt, [
-                            n("div", st, o(q().length ? "Agent working" : "Waiting for first update"), 1),
-                            n("div", nt, o(s.latest_step || "The run is active. Progress appears here as the agent reports back."), 1)
+                            n("div", st, l(q().length ? "Agent working" : "Waiting for first update"), 1),
+                            n("div", nt, l(s.latest_step || "The run is active. Progress appears here as the agent reports back."), 1)
                           ])
                         ])) : x("", !0)
                       ])
                     ]),
                     n("section", it, [
                       n("div", rt, [
-                        p(c(k), {
+                        u(o(d), {
                           icon: "tabler:file-analytics",
                           "aria-hidden": "true"
                         }),
-                        t[8] || (t[8] = g(" Report ", -1))
+                        t[8] || (t[8] = _(" Report ", -1))
                       ]),
-                      D(s) ? (i(), K(h, {
+                      D(s) ? (i(), K(k, {
                         key: 0,
                         class: "kx-result",
                         source: D(s)
                       }, null, 8, ["source"])) : (i(), r("div", at, [
-                        p(c(k), {
+                        u(o(d), {
                           icon: "tabler:hourglass",
                           "aria-hidden": "true"
                         }),
-                        n("span", null, o(c(me)(s.status)), 1)
+                        n("span", null, l(o(me)(s.status)), 1)
                       ]))
                     ])
                   ])
                 ])) : x("", !0)
               ], 2))), 128))
             ])
-          ])) : (i(), r("div", ot, [...t[9] || (t[9] = [
-            n("div", { class: "kx-empty-title" }, "No research yet", -1),
-            n("div", { class: "kx-empty-sub" }, "Enter a prompt above to run a research pass. Progress appears here live.", -1)
-          ])]))
+          ])) : (i(), r("div", ot, [
+            n("div", lt, [
+              u(o(d), {
+                icon: "tabler:world-search",
+                "aria-hidden": "true"
+              })
+            ]),
+            t[9] || (t[9] = n("div", { class: "kx-empty-title" }, "No research yet", -1)),
+            t[10] || (t[10] = n("div", { class: "kx-empty-sub" }, "Enter a prompt above to run a research pass. Progress appears here live.", -1))
+          ]))
         ])
       ]);
     };
   }
-}), pt = {
-  rootComponent: ct
+}), kt = {
+  rootComponent: ut
 };
 export {
-  pt as mountConfig
+  kt as mountConfig
 };
-//# sourceMappingURL=lazy-mount-BokUDA_s.js.map
+//# sourceMappingURL=lazy-mount-CcQIuobx.js.map

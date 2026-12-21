@@ -44,6 +44,8 @@ jobs:
         hub-url: https://hub.wippy.ai
     - name: Materialize locked Docscout UI Kit for license provenance
       run: make -C docscout ui-kit
+    - name: Materialize locked Research UI Kit for license provenance
+      run: make -C research ui-kit
     - name: Materialize locked PIM admin UI Kit for license provenance
       run: make -C pim-admin ui-kit
     - name: Materialize locked PIM product pages UI Kit for license provenance
@@ -145,8 +147,7 @@ jobs:
             source_root="$PWD"
             export TMPDIR="$source_root/.scratch"
             mkdir -p "$TMPDIR"
-            npm --prefix research/ui ci
-            npm --prefix research/ui run build
+            make -C research build
             make -C research lockrefresh
             cd research/test
             wippy lint --ns kickside.research --ns 'kickside.research.*'
@@ -163,8 +164,7 @@ jobs:
             source_root="$PWD"
             export TMPDIR="$source_root/.scratch"
             mkdir -p "$TMPDIR"
-            npm --prefix research/ui ci
-            npm --prefix research/ui run build
+            make -C research build
             make -C research lockrefresh
             cd research/test
             databases=()

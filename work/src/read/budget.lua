@@ -26,7 +26,7 @@ function M.expired(allowance: types.ReadAllowance): boolean
 end
 function M.check(allowance: types.ReadAllowance, now: time.Time?): error?
     if clock.passed(allowance.deadline, now or time.now()) then
-        return errors.new({ kind = errors.TIMEOUT, message = "read deadline passed", details = { code = "read_deadline" } })
+        return clock.read_deadline()
     end
     return nil
 end

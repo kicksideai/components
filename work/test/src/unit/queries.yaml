@@ -14,6 +14,7 @@ entries:
   - time
   - uuid
   - sql
+  - json
   imports:
     board_repo: kickside.work.persist:board_repo
     storage_types: kickside.work.persist:types
