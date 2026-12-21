@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.mailbox.read
+entries:
+  - name: drivers
+    kind: library.lua
+    source: file://drivers.lua
+    modules: [contract, registry]
+    imports:
+      types: kickside.mailbox:types
+  - name: mailbox
+    kind: library.lua
+    source: file://mailbox.lua
+    modules: [contract, security, time]
+    imports:
+      component: kickside.component:component
+      drivers: kickside.mailbox.read:drivers
+      reply: kickside.mailbox.domain:reply
+      types: kickside.mailbox:types
