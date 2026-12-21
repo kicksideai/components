@@ -2,7 +2,7 @@
 import { nextTick, onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue'
 import type { ItemSummary } from '../presentation/query'
 import type { BoardColumn } from '../presentation/usePages'
-import { moveIntent, type MoveIntent } from './window'
+import { moveIntent, rowAt, type MoveIntent, type RowLayout } from './window'
 
 interface Slot { column: string; row: number }
 interface Pick {
@@ -33,8 +33,9 @@ interface Options {
   columns: () => readonly BoardColumn[]
   columnElement: (index: number) => HTMLElement | null | undefined
   columnStride: () => number
-  rowStride: () => number
   rowGap: () => number
+  // The rows of a column as they stand now, the open place of the picked card included.
+  rows: (column: string) => RowLayout
   canMove: (id: string) => boolean
   hold: (columns: string[]) => void
   move: (intent: MoveIntent) => Promise<MoveResult>
@@ -130,14 +131,12 @@ export function useBoardMove(options: Options) {
     if (!target || !scroll) return
     const scrollRect = scroll.getBoundingClientRect()
     const oldY = scroll.scrollTop
-    const stride = options.rowStride()
-    const maximum = target.items.length - Number(target.id === current.source.column)
-    let offset = y - scrollRect.top - options.rowGap() + oldY
-    const prior = current.target.column === target.id ? current.target.row : undefined
-    if (prior !== undefined && offset >= prior * stride) {
-      offset = Math.max(prior * stride, offset - stride)
-    }
-    setTarget({ column: target.id, row: clamp(Math.floor(offset / stride + .5), 0, maximum) })
+    const offset = y - scrollRect.top - options.rowGap() + oldY
+    // The open place stands among the other cards, so rows after it count one less.
+    const layout = options.rows(target.id)
+    const open = current.target.column === target.id ? current.target.row : layout.tops.length
+    const row = rowAt(offset, layout)
+    setTarget({ column: target.id, row: row > open ? row - 1 : row })
     const dx = edgeSpeed(x, rect.left, rect.right)
     const dy = edgeSpeed(y, scrollRect.top, rect.bottom)
     const maxX = dx ? viewport.scrollWidth - viewport.clientWidth : 0
@@ -191,10 +190,11 @@ export function useBoardMove(options: Options) {
     if (!node) return
     const track = node.querySelector('.kanban-row-track')?.getBoundingClientRect()
     if (!track) return
-    const top = track.top + slot.row * options.rowStride()
+    const layout = options.rows(slot.column)
+    const top = track.top + (layout.tops[slot.row] ?? layout.size)
     const clip = node.getBoundingClientRect()
     const viewport = options.viewport.value?.getBoundingClientRect()
-    if (!viewport || top + options.rowStride() < clip.top || top > clip.bottom || track.right < viewport.left || track.left > viewport.right) return
+    if (!viewport || top + (layout.heights[slot.row] ?? 0) < clip.top || top > clip.bottom || track.right < viewport.left || track.left > viewport.right) return
     return { x: track.left, y: top }
   }
   async function glide(target?: Point) {
