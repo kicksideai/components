@@ -770,6 +770,9 @@ entries:
       fixture: app:fixture
       steps: app:steps
       types: kickside.pim:types
+      index_query: kickside.pim.persist:index_query
+      layout: kickside.pim.persist:layout
+      persist_types: kickside.pim.persist:types
 
   - name: shelf_plugin_manifest
     kind: registry.entry
