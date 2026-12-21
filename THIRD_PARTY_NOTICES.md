@@ -169,13 +169,7 @@ Lockfiles: `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.js
 
 License: LicenseRef-KickSide-Community-1.0
 
-Lockfiles: `work-kanban/ui/package-lock.json`
-
-### npm: @kickside/ui-kit@1.8.1
-
-License: LicenseRef-KickSide-Community-1.0
-
-Lockfiles: `research/ui/package-lock.json`
+Lockfiles: `research/ui/package-lock.json`, `work-kanban/ui/package-lock.json`
 
 ### npm: @lezer/common@1.5.6
 
