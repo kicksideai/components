@@ -82,9 +82,14 @@ existing System → Settings tab automatically.
 
 PKCE (S256), `state` CSRF cookie, OIDC `nonce`, `id_token` `iss`/`aud`/`exp` and
 signature validation (RS256 or ES256 when a JWKS key can be derived),
-`email_verified` required before any auto-provision or link unless
-the provider has an explicit email-trust setting, and a post-login redirect
-allowlist (open-redirect guard).
+a verified email required before any auto-provision or link by address, and a
+post-login redirect allowlist (open-redirect guard).
+
+An email is verified by `email_verified`, or by the provider's email-trust setting,
+when the issuer belongs to one tenant. Under an issuer shared by many tenants (one
+with a `{tenantid}` placeholder, or listed in the descriptor's `shared_issuers`)
+only the claim named by the descriptor's `email_verified_claim` verifies it. People
+who are already linked sign in without a verified email.
 
 ES256 verification supports EC P-256 JWKs and requires Runtime **v0.3.56a or
 later**. RSA keys continue to use RS256. In a mixed JWKS, key selection matches
