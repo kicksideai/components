@@ -83,7 +83,8 @@ local function plan_comment(ctx: types.PrepareContext, op: domain.Op): domain.Op
         return plan_rules.result("invalid", group, "unknown_comment", "unknown comment " .. id, "comment")
     end
     if op.expect_comment_version ~= nil and op.expect_comment_version ~= comment.version then
-        local conflict = plan_rules.result("conflict", group, "version_mismatch", "comment " .. id .. " is at version " .. comment.version,
+        local conflict = plan_rules.result("conflict", group, "version_mismatch",
+            "comment " .. id .. " changed since you read it, now version " .. comment.version .. "; read it again before acting",
             "expect_comment_version")
         conflict.item, conflict.comment = item.item_id, id
         return conflict

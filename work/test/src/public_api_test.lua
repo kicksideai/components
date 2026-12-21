@@ -218,6 +218,8 @@ local function define()
             }))
             test.eq(result.outcomes[1].status, "conflict")
             test.eq(result.outcomes[1].findings[1].code, "version_mismatch")
+            test.eq(result.outcomes[1].findings[1].message, "comment " .. created.comment
+                .. " changed since you read it, now version " .. fresh.version .. "; read it again before acting")
             local stale_delete = data(post(owner, board, "apply", {
                 ops = { { op = "comment", item = item, comment = created.comment, delete = true, expect_comment_version = original.version } },
             }))
