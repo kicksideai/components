@@ -25,9 +25,14 @@ function linkOf(value: unknown): string | undefined {
   }
 }
 
+function outputName(key: string): string {
+  const words = key.replace(/[_-]+/g, ' ').trim()
+  return words ? words[0].toUpperCase() + words.slice(1) : key
+}
+
 export function runOutputs(run: StageRun): { key: string; text: string; href?: string }[] {
   return Object.entries(run.outputs ?? {}).map(([key, value]) => ({
-    key, text: typeof value === 'string' ? value : JSON.stringify(value), href: linkOf(value),
+    key: outputName(key), text: typeof value === 'string' ? value : JSON.stringify(value), href: linkOf(value),
   }))
 }
 

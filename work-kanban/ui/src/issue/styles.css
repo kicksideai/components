@@ -147,7 +147,8 @@
   transition: border-color var(--kanban-motion);
 }
 .kanban-issue-scroll[data-scrolled] .kanban-issue-header { border-block-end-color: var(--p-content-border-color); }
-.kanban-issue-identity { font-variant-numeric: tabular-nums; }
+/* The panel moves focus here when it opens; the key itself is not a control. */
+.kanban-issue-identity { font-variant-numeric: tabular-nums; outline: none; }
 .kanban-issue-header-actions { display: flex; align-items: center; gap: var(--kanban-quarter); margin-inline-start: auto; }
 .kanban-issue-kind {
   margin: 0;
@@ -350,4 +351,5 @@ button.kanban-rich-empty:hover { color: var(--p-text-color); }
 .issue-run-head time { flex: none; color: var(--p-text-muted-color); font-size: 12px; }
 .issue-run-outputs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px .75rem; margin: 0; font-size: 12px; }
 .issue-run-outputs dt { color: var(--p-text-muted-color); }
+.issue-run-outputs a { color: var(--p-text-color); text-decoration: underline; text-underline-offset: .16em; }
 .issue-run-outputs dd { margin: 0; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

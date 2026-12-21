@@ -35,10 +35,10 @@ describe('stage runs', () => {
   it('links only http outputs and shows other values as text', () => {
     const outputs = runOutputs(run({ outputs: { log: 'https://ci.example.test/run/1', artifact: 'bundle', count: 2, script: 'javascript:alert(1)' } }))
     expect(outputs).toEqual([
-      { key: 'log', text: 'https://ci.example.test/run/1', href: 'https://ci.example.test/run/1' },
-      { key: 'artifact', text: 'bundle', href: undefined },
-      { key: 'count', text: '2', href: undefined },
-      { key: 'script', text: 'javascript:alert(1)', href: undefined },
+      { key: 'Log', text: 'https://ci.example.test/run/1', href: 'https://ci.example.test/run/1' },
+      { key: 'Artifact', text: 'bundle', href: undefined },
+      { key: 'Count', text: '2', href: undefined },
+      { key: 'Script', text: 'javascript:alert(1)', href: undefined },
     ])
   })
 })

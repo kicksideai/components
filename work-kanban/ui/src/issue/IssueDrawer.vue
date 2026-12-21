@@ -417,7 +417,7 @@ function saveMove() {
     <div :id="id + '-panel'" class="kanban-issue-scroll" :data-scrolled="scrolled || undefined" @scroll.passive="onScroll">
       <header class="kx-drawer-h kanban-issue-header">
         <IssueType v-if="item" :type="item.type" :label="kind?.title" />
-        <div :id="id + '-identity'" ref="header" class="kx-drawer-title kx-focus-outline kanban-issue-identity" tabindex="-1">
+        <div :id="id + '-identity'" ref="header" class="kx-drawer-title kanban-issue-identity" tabindex="-1">
           <span>{{ item?.key ?? 'Issue details' }}</span>
         </div>
         <span v-if="kind" class="kanban-issue-kind kx-head-sub" :title="kind.title">{{ kind.title }}</span>

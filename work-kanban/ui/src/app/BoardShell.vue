@@ -34,7 +34,6 @@ watch(() => props.refreshing, (refreshing, _, cleanup) => {
   const timer = setTimeout(() => { showRefresh.value = true }, 200)
   cleanup(() => clearTimeout(timer))
 }, { immediate: true })
-const description = computed(() => props.summary ?? 'Track and plan issues.')
 const pickerParts = {
   label: { class: 'kanban-picker-title' },
   pcFilter: { root: { 'aria-label': 'Search boards' } },
@@ -90,7 +89,7 @@ function changeTab(value: string) {
             </div>
           </template>
         </Select>
-        <p class="kx-head-sub" :title="description">{{ description }}</p>
+        <p v-if="summary" class="kx-head-sub" :title="summary">{{ summary }}</p>
       </div>
       <div class="kx-head-actions kanban-actions">
         <Button v-if="active && tab === 'board'" class="kanban-icon-action" type="button" text severity="secondary"
