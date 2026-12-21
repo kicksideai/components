@@ -24,13 +24,6 @@ local function matches(state: component_types.JsonMap, board_id: string): boolea
         and type(source) == "table" and source.port == SOURCE and source.thread_id == board_id
 end
 
-function M.matches(child: component_types.ComponentRow, board_id: string, access: integer): (boolean?, error?)
-    if child.parent_id ~= board_id or child.impl_id ~= SYNC then return false, nil end
-    local state, err = automations.read_state(child.component_id, access)
-    if not state then return nil, err :: error? end
-    return matches(state :: component_types.JsonMap, board_id), nil
-end
-
 local function occupied(): error
     return errors.new({ kind = errors.CONFLICT, message = "owned launcher ID is occupied", details = { code = "stage_launcher_occupied" } })
 end
@@ -118,7 +111,7 @@ function M.selected(request: command_types.StageBindingRequest): (boolean?, erro
         title = "Work stage launcher", enabled = true,
         trigger = { v = 2, source = SOURCE, config = { thread_id = request.board_id }, backfill = "none", poll = poll },
         sink_port = SINK, sink_config = { board_id = request.board_id }, transform = { kind = "none" },
-    }, { component_id = id, parent_id = request.board_id, request_id = "work/stage-launcher/v1", principal = principal })
+    }, { component_id = id, parent_id = request.board_id, owned = true, request_id = "work/stage-launcher/v1", principal = principal })
     if install_err then return nil, install_err :: error end
     if not installed then return nil, unacknowledged() end
     -- A success receipt can outlive the original placement.

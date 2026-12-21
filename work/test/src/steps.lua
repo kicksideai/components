@@ -263,6 +263,8 @@ local function component_exists(id: string): boolean
 end
 
 -- deleted waits until the component deletion job has removed the component.
+M.exists = component_exists
+
 function M.deleted(id: string, what: string?, job_id: string?)
     if not component_exists(id) then return end
     if not job_id then

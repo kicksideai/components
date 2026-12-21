@@ -22,6 +22,7 @@ import { workFailure } from '../work/errors'
 import GlyphSprite from '../presentation/GlyphSprite.vue'
 import BoardShell from './BoardShell.vue'
 import KanbanSkeleton from './KanbanSkeleton.vue'
+import OpenByKey from './OpenByKey.vue'
 import { boardPanels, panelRole, usePage } from './usePage'
 
 const CreateIssue = defineAsyncComponent(() => import('../create/CreateIssue.vue'))
@@ -173,20 +174,18 @@ watch(() => ready.value && board.value?.board_id, (target, _, cleanup) => {
 })
 const issueKeys = new Map<string, Promise<string>>()
 watch(() => board.value?.board_id, () => issueKeys.clear())
-provideMarkdown({
-  board: computed(() => board.value?.board_id), schema,
-  resolve(key) {
-    const target = board.value?.board_id
-    if (!target) return Promise.reject(new Error('No board is open.'))
-    let request = issueKeys.get(key)
-    if (!request) {
-      request = work.boardRead<{ item: { id: string } }>(target, 'get', { item: { key } }).then(detail => detail.item.id)
-      request.catch(() => issueKeys.delete(key))
-      issueKeys.set(key, request)
-    }
-    return request
-  },
-})
+function resolveKey(key: string) {
+  const target = board.value?.board_id
+  if (!target) return Promise.reject(new Error('No board is open.'))
+  let request = issueKeys.get(key)
+  if (!request) {
+    request = work.boardRead<{ item: { id: string } }>(target, 'get', { item: { key } }).then(detail => detail.item.id)
+    request.catch(() => issueKeys.delete(key))
+    issueKeys.set(key, request)
+  }
+  return request
+}
+provideMarkdown({ board: computed(() => board.value?.board_id), schema, resolve: resolveKey })
 const placements = computed(() => board.value ? checkPlacements(schema.value?.extensions, board.value.access) : [])
 const panels = computed(() => boardPanels(schema.value, board.value?.access))
 const panel = computed(() => panels.value.find(entry => panelRole(entry) === route.value?.tab))
@@ -283,6 +282,9 @@ async function copy(kind: 'board' | 'issue') {
       @select="page.select" @load-more="page.loadMore" @create="openNewBoard" @copy="copy" @tab="page.openTab"
       @density="compact = !compact" @refresh="refresh"
     >
+      <template v-if="ready && board" #open-key>
+        <OpenByKey :key="board.board_id" :prefix="schema?.key_prefix ?? board.key_prefix" :resolve="resolveKey" @open="openIssue" />
+      </template>
       <template v-if="ready && viewTab" #filters>
         <div ref="filterHost" class="kanban-filter-host" />
       </template>

@@ -100,6 +100,7 @@ function changeTab(value: string) {
             <Icon :icon="compact ? 'tabler:layout-list' : 'tabler:layout-rows'" :class="iconClass" aria-hidden="true" />
           </template>
         </Button>
+        <slot name="open-key" />
         <slot name="filters" />
         <Button v-if="active" type="button" text severity="secondary" class="kanban-icon-action"
           aria-label="Refresh issues" title="Refresh issues" :loading="showRefresh" :disabled="refreshing" @click="emit('refresh')">
