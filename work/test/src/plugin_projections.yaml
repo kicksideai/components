@@ -68,14 +68,6 @@ entries:
   method: query_fence
   modules: *projection_test_modules
   imports: *projection_test_imports
-- name: fold_gate_events
-  kind: security.policy
-  meta: {private: true, service_only: true, producers: [app:plugin_projection_worker]}
-  policy: {resources: ['*'], actions: process.send, effect: allow}
-- name: fold_gate_scope
-  kind: security.policy
-  meta: {private: true, service_only: true, producers: [app:plugin_projection_worker]}
-  policy: {resources: ['work.fixture.operation.*', 'app:fixture_gate_scope'], actions: [pg.open, pg.join, pg.leave], effect: allow}
 - name: plugin_projection_worker
   kind: function.lua
   meta: {type: projection.worker}
@@ -86,9 +78,6 @@ entries:
     types: kickside.work:types
     board: kickside.work:client
     component: kickside.component:component
-    admission: app:admission_gate
-  security:
-    policies: [app:fold_gate_events, app:fold_gate_scope]
 - name: plugin_event_worker
   kind: function.lua
   meta: {type: projection.worker}
@@ -149,7 +138,9 @@ entries:
   source: file://plugin_projection_worker.lua
   method: match
   modules: *fold_worker_modules
-  imports: *fold_worker_imports
+  imports:
+    <<: *fold_worker_imports
+    admission: app:admission_gate
   security:
     policies: [app:realtime_capture_events, app:fixture_gate_registry]
 - name: resolve_fold_ids

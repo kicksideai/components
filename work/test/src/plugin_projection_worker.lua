@@ -96,10 +96,6 @@ function M.run(input: Input): (Map?, error?)
     if feed.config.fail then
         return nil, errors.new({ kind = errors.INVALID, message = "plugin fold refuses this configuration", details = { code = "plugin_fold_refused" } })
     end
-    if feed.config.marker == "held" then
-        local err = require("admission").block(input.thread_id, input.projection.kind, 0)
-        if err then return nil, err end
-    end
     local db, err = sql.get("app:db")
     if err or not db then return nil, err end
     local derr = ensure(db)
