@@ -364,11 +364,3 @@ wippy-loading, wippy-error { height: 100%; }
     padding-left: 16px;
   }
 }
-
-/* Canonical primary-button contrast: the theme's dark-mode contrast token is
-   near-black, which is muddy and low-contrast on the mid-tone brand primary.
-   Correct the token at the shadow host in dark mode -- every primary CTA in this
-   component (whatever its class) inherits white text. Token-driven, not per-button. */
-@media (prefers-color-scheme: dark) {
-  :host { --p-primary-contrast-color: var(--p-surface-0) !important; }
-}
