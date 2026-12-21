@@ -126,15 +126,6 @@ entries:
     meta: { comment: "Rows, requests and results." }
     source: file://types.lua
 
-  - name: requests
-    kind: library.lua
-    meta: { comment: Parses inventory requests against their contract method's input schema. }
-    source: file://requests.lua
-    modules: [contract, json, registry]
-    imports:
-      consts: kickside.pim.inventory.domain:consts
-      types: kickside.pim.inventory:types
-
   # ─── Contract ─────────────────────────────────────────────────────────
   - name: inventory
     kind: contract.definition

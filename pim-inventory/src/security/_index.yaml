@@ -74,17 +74,17 @@ entries:
         - kickside.pim.inventory.api:get_reservation.endpoint
         - kickside.pim.inventory.api:list_reservations.endpoint
         - kickside.pim.inventory.api:sweep.endpoint
-        - kickside.pim.inventory.service:list_locations
-        - kickside.pim.inventory.service:upsert_location
-        - kickside.pim.inventory.service:get_stock
-        - kickside.pim.inventory.service:receive
-        - kickside.pim.inventory.service:adjust
-        - kickside.pim.inventory.service:reserve
-        - kickside.pim.inventory.service:commit
-        - kickside.pim.inventory.service:release
-        - kickside.pim.inventory.service:get_reservation
-        - kickside.pim.inventory.service:list_reservations
-        - kickside.pim.inventory.service:sweep
+        - kickside.pim.inventory.read:list_locations
+        - kickside.pim.inventory.command:upsert_location
+        - kickside.pim.inventory.read:get_stock
+        - kickside.pim.inventory.command:receive
+        - kickside.pim.inventory.command:adjust
+        - kickside.pim.inventory.command:reserve
+        - kickside.pim.inventory.command:commit
+        - kickside.pim.inventory.command:release
+        - kickside.pim.inventory.read:get_reservation
+        - kickside.pim.inventory.read:list_reservations
+        - kickside.pim.inventory.command:sweep
       actions: [registry.get, funcs.call]
       effect: allow
 

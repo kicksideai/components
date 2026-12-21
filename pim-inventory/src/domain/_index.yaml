@@ -17,11 +17,7 @@ entries:
   - name: ledger
     kind: library.lua
     meta:
-      comment: The stock ledger - every decision on a stock row under its lock, with the movement row that explains it.
+      comment: Pure stock ledger arithmetic, replay checks and state transitions.
     source: file://ledger.lua
-    modules: [uuid]
     imports:
-      store: kickside.pim.inventory.persist:store
-      consts: kickside.pim.inventory.domain:consts
-      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types

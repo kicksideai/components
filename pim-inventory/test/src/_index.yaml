@@ -365,7 +365,7 @@ entries:
       faults: app:faults
       store: kickside.pim.inventory.persist:store
       types: kickside.pim.inventory:types
-      ledger: kickside.pim.inventory.domain:ledger
+      ledger: kickside.pim.inventory.command:ledger
       jobs: kickside.core.jobs:jobs
       job_clock: kickside.core.jobs:clock
       clock: kickside.pim.inventory.domain:clock
@@ -381,7 +381,7 @@ entries:
       test: wippy.test:test
       inv: app:inv
       store: kickside.pim.inventory.persist:store
-      ledger: kickside.pim.inventory.domain:ledger
+      ledger: kickside.pim.inventory.command:ledger
       clock: kickside.pim.inventory.domain:clock
       persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
