@@ -12,12 +12,13 @@ shift
 name=${TEST_POSTGRES_CONTAINER:-components-test-pg-$$-$RANDOM}
 image=pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
 
-# Size WAL for a full suite so write volume does not force repeated checkpoints.
+# Size WAL for a full suite so write volume does not force repeated checkpoints. The server lives for one run, so its commits do not
+# wait for the disk; synchronous_commit keeps its default, which tests may read.
 id=$(docker create --name "$name" --publish "$PGHOST:${PGPORT:-}:5432" \
   --env POSTGRES_USER="$PGUSER" --env POSTGRES_PASSWORD="$PGPASSWORD" --env POSTGRES_DB="$PGDATABASE" \
   "$image" \
   -c max_wal_size=6GB -c checkpoint_timeout=5min -c checkpoint_completion_target=0.9 \
-  -c fsync=on -c synchronous_commit=on -c full_page_writes=on -c wal_sync_method=fdatasync \
+  -c fsync=off -c synchronous_commit=on -c full_page_writes=off \
   -c log_checkpoints=on -c track_wal_io_timing=on -c log_min_duration_statement=150)
 ready=false
 
