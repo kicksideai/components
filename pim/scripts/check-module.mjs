@@ -105,6 +105,7 @@ const storageTestImports = new Map(Object.entries({
   'test/src/_index.yaml:idempotency_test': ['receipt_repo'],
   'test/src/_index.yaml:migration_shape_test': ['maintenance_repo', 'release_job_repo'],
   'test/src/_index.yaml:model_release_test': ['maintenance_repo'],
+  'test/src/_index.yaml:query_plan_test': ['index_query', 'layout'],
   'test/src/_index.yaml:trash_retention_test': ['history_repo', 'maintenance_repo', 'product_repo'],
   'test/src/_index.yaml:full_schema_media_cases': ['asset_repo'],
   'test/src/_index.yaml:archive_retention_test': ['catalog_repo', 'maintenance_repo'],
