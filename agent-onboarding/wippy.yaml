@@ -1,7 +1,7 @@
 organization: kickside
 module: agent-onboarding
 type: plugin
-description: Per-user first-agent onboarding with the installed agents capability catalog.
+description: "Helps each new person create their first agent."
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components
 embed:
