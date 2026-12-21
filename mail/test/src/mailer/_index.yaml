@@ -350,6 +350,17 @@ entries:
     method: POST
     path: /messages
     func: app.mail_harness:relay_stub
+  - name: agent_names
+    kind: function.lua
+    source: file://agent_names.lua
+    method: resolve
+  - name: agent_resolver
+    kind: contract.binding
+    contracts:
+      - contract: wippy.agent:resolver
+        default: true
+        methods:
+          resolve: app.mail_harness:agent_names
   - name: relay_stub
     kind: function.lua
     source: file://relay_stub.lua
