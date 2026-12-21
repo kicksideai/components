@@ -138,6 +138,7 @@ const G = { class: "pim-stack" }, H = { class: "muted small" }, J = {
                 modelValue: c.value,
                 "onUpdate:modelValue": e[0] || (e[0] = (t) => c.value = t),
                 type: "text",
+                autofocus: "",
                 placeholder: "Code",
                 "aria-label": "Location code",
                 pattern: "[a-z0-9][a-z0-9_\\-]*",

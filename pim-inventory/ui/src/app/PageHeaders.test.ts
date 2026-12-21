@@ -87,3 +87,9 @@ it('keeps catalog, product and location identifiers out of every inventory surfa
     if (component !== AvailableCell) expect(text).toContain('Main warehouse')
   }
 })
+
+it('starts in the code of a new location when the Locations dialog opens', async () => {
+  const wrapper = mount(LocationsAction, { attachTo: document.body }); wrappers.push(wrapper)
+  await wrapper.get('button').trigger('click'); await flushPromises()
+  expect(document.activeElement?.getAttribute('aria-label')).toBe('Location code')
+})
