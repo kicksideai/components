@@ -26,6 +26,11 @@ function M.passed(d: types.Deadline, now: time.Time): boolean
     return now:unix_nano() >= d.ns
 end
 
+-- read_deadline is the error of a read that used up its time.
+function M.read_deadline(): error
+    return errors.new({ kind = errors.TIMEOUT, message = "read deadline passed", details = { code = "read_deadline" } })
+end
+
 -- timestamp formats an instant as canonical RFC3339 UTC.
 function M.timestamp(now: time.Time): string
     return now:utc():format(STAMP)

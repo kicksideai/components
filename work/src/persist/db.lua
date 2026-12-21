@@ -2,6 +2,7 @@
 local registry = require("registry")
 local sql = require("sql")
 local time = require("time")
+local clock = require("clock")
 local types = require("types")
 
 local M = {}
@@ -43,10 +44,9 @@ function M.read_snapshot(tx: sql.Transaction, deadline: types.Deadline?, dialect
         if err then return err end
     end
     if not deadline then return nil end
-    local remaining = math.floor((deadline.ns - time.now():unix_nano()) / 1000000)
-    if remaining < 1 then
-        return errors.new({ kind = errors.TIMEOUT, message = "read deadline passed", details = { code = "read_deadline" } })
-    end
+    -- Rounded up, so a statement stopped by this limit has always passed the deadline.
+    local remaining = math.ceil((deadline.ns - time.now():unix_nano()) / 1000000)
+    if remaining < 1 then return clock.read_deadline() end
     if dialect == sql.type.POSTGRES then
         local _, err = tx:execute("SET LOCAL statement_timeout = '" .. remaining .. "ms'", {})
         return err
@@ -61,6 +61,8 @@ local function transaction<T>(snapshot: boolean, deadline: types.Deadline?, run:
         local result: T?
         if snapshot then err = M.read_snapshot(tx, deadline, dialect) end
         if not err then result, err = run(tx, dialect) end
+        -- PostgreSQL reports a statement stopped by statement_timeout as canceled; the limit is this read's deadline.
+        if err and deadline and errors.is(err, errors.CANCELED) and clock.passed(deadline, time.now()) then err = clock.read_deadline() end
         local finish_err: error?
         if err or snapshot then
             local _, rollback_err = tx:rollback()

@@ -9,6 +9,7 @@ local uuid = require("uuid")
 local scoped = require("scoped")
 local fixture = require("fixture")
 local board_repo = require("board_repo")
+local http_errors = require("http_errors")
 
 local function define()
     test.describe("Work persistence", function()
@@ -38,6 +39,22 @@ local function define()
             test.eq(assert(err):kind(), errors.TIMEOUT)
             test.eq(err:details().code, "read_deadline")
             test.is_false(called)
+        end)
+
+        test.it("answers a read the database stops at its deadline with the read deadline", function()
+            local connection = assert(db.open())
+            local dialect = connection:type()
+            connection:release()
+            if dialect ~= "postgres" then return end
+            local result, err = db.with_snapshot(clock.deadline(150, time.now()), function(tx: sql.Transaction): (boolean?, error?)
+                local _, sleep_err = tx:query("SELECT pg_sleep(5)", {})
+                if sleep_err then return nil, sleep_err end
+                return true, nil
+            end)
+            test.is_nil(result)
+            test.eq(assert(err):kind(), errors.TIMEOUT)
+            test.eq(err:details().code, "read_deadline")
+            test.eq((http_errors.classify(err)), 504)
         end)
 
         test.it("reads pack metadata from the supplied transaction", function()

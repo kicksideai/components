@@ -11,6 +11,7 @@ entries:
   source: file://db.lua
   modules: [registry, sql, time]
   imports:
+    clock: kickside.work.domain:clock
     types: kickside.work:types
 - name: bulk
   kind: library.lua

@@ -10,6 +10,7 @@ entries:
   modules: [registry, sql, uuid, time]
   imports: &persist_boundary_imports
     board_repo: kickside.work.persist:board_repo
+    http_errors: kickside.contract:http_errors
     test: wippy.test:test
     db: kickside.work.persist:db
     clock: kickside.work.domain:clock
