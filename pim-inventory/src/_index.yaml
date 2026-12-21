@@ -121,17 +121,6 @@ entries:
         path: .meta.server
 
   # ─── Libraries ────────────────────────────────────────────────────────
-  - name: consts
-    kind: library.lua
-    meta: { comment: Fixed names and limits. }
-    source: file://consts.lua
-
-  - name: clock
-    kind: library.lua
-    meta: { comment: Canonical RFC3339 UTC timestamps. }
-    source: file://clock.lua
-    modules: [time]
-
   - name: types
     kind: library.lua
     meta: { comment: "Rows, requests and results." }
@@ -143,7 +132,7 @@ entries:
     source: file://requests.lua
     modules: [contract, json, registry]
     imports:
-      consts: kickside.pim.inventory:consts
+      consts: kickside.pim.inventory.domain:consts
       types: kickside.pim.inventory:types
 
   # ─── Contract ─────────────────────────────────────────────────────────
@@ -248,7 +237,6 @@ entries:
     kind: library.lua
     source: file://client.lua
     modules: [contract, security]
-    imports: { consts: 'kickside.pim.inventory:consts' }
 
   - name: ui_fs
     kind: fs.directory

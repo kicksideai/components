@@ -3,6 +3,17 @@ version: "1.0"
 namespace: kickside.pim.inventory.domain
 
 entries:
+  - name: consts
+    kind: library.lua
+    meta: { comment: Fixed names and limits. }
+    source: file://consts.lua
+
+  - name: clock
+    kind: library.lua
+    meta: { comment: Canonical RFC3339 UTC timestamps. }
+    source: file://clock.lua
+    modules: [time]
+
   - name: ledger
     kind: library.lua
     meta:
@@ -11,6 +22,6 @@ entries:
     modules: [uuid]
     imports:
       store: kickside.pim.inventory.persist:store
-      consts: kickside.pim.inventory:consts
+      consts: kickside.pim.inventory.domain:consts
       persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types

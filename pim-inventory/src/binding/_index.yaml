@@ -15,7 +15,7 @@ entries:
     imports:
       component: kickside.component:component
       identity: kickside.execution:execution_identity
-      consts: kickside.pim.inventory:consts
+      consts: kickside.pim.inventory.domain:consts
       store: kickside.pim.inventory.persist:store
       persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
@@ -126,7 +126,7 @@ entries:
     source: file://plugin.lua
     method: describe
     imports: &plugin_imports
-      consts: kickside.pim.inventory:consts
+      consts: kickside.pim.inventory.domain:consts
 
   - name: validate_config
     kind: function.lua
@@ -142,7 +142,7 @@ entries:
     method: attached
     modules: [contract]
     imports: &lifecycle_imports
-      consts: kickside.pim.inventory:consts
+      consts: kickside.pim.inventory.domain:consts
       store: kickside.pim.inventory.persist:store
       persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
@@ -179,7 +179,7 @@ entries:
       policies: [kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
     imports:
       state_map: kickside.pim.inventory.binding:state_map
-      consts: kickside.pim.inventory:consts
+      consts: kickside.pim.inventory.domain:consts
       types: kickside.pim.inventory:types
       catalog_client: kickside.pim:client
 
@@ -189,8 +189,8 @@ entries:
     imports:
       store: kickside.pim.inventory.persist:store
       ledger: kickside.pim.inventory.domain:ledger
-      clock: kickside.pim.inventory:clock
-      consts: kickside.pim.inventory:consts
+      clock: kickside.pim.inventory.domain:clock
+      consts: kickside.pim.inventory.domain:consts
       persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
     modules: [security]

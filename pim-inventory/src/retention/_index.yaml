@@ -18,7 +18,7 @@ entries:
         - kickside.pim.inventory.security:storage_config
         - kickside.pim.inventory.security:expiry_dispatch
     imports:
-      clock: kickside.pim.inventory:clock
+      clock: kickside.pim.inventory.domain:clock
       store: kickside.pim.inventory.persist:store
       persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types

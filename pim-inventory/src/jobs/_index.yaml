@@ -12,7 +12,7 @@ entries:
     imports: &expiry_imports
       component: kickside.component:component
       execution_identity: kickside.execution:execution_identity
-      clock: kickside.pim.inventory:clock
+      clock: kickside.pim.inventory.domain:clock
       maintenance: kickside.pim.inventory.service:maintenance
       publish: kickside.pim.inventory.service:publish
       store: kickside.pim.inventory.persist:store

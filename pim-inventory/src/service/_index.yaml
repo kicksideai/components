@@ -10,7 +10,7 @@ entries:
     source: file://config.lua
     imports:
       catalog_client: kickside.pim:client
-      consts: kickside.pim.inventory:consts
+      consts: kickside.pim.inventory.domain:consts
       types: kickside.pim.inventory:types
 
   - name: catalog
@@ -20,7 +20,7 @@ entries:
     source: file://catalog.lua
     imports:
       catalog_client: kickside.pim:client
-      consts: kickside.pim.inventory:consts
+      consts: kickside.pim.inventory.domain:consts
       types: kickside.pim.inventory:types
 
   - name: publish
@@ -31,8 +31,8 @@ entries:
     modules: [contract]
     imports:
       error_envelope: kickside.contract:error_envelope
-      clock: kickside.pim.inventory:clock
-      consts: kickside.pim.inventory:consts
+      clock: kickside.pim.inventory.domain:clock
+      consts: kickside.pim.inventory.domain:consts
       store: kickside.pim.inventory.persist:store
       persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
@@ -45,9 +45,9 @@ entries:
     modules: &inventory_modules [security, uuid, time]
     imports: &inventory_imports
       component: kickside.component:component
-      clock: kickside.pim.inventory:clock
+      clock: kickside.pim.inventory.domain:clock
       requests: kickside.pim.inventory:requests
-      consts: kickside.pim.inventory:consts
+      consts: kickside.pim.inventory.domain:consts
       store: kickside.pim.inventory.persist:store
       ledger: kickside.pim.inventory.domain:ledger
       config: kickside.pim.inventory.service:config
@@ -162,9 +162,9 @@ entries:
     source: file://maintenance.lua
     imports:
       jobs: kickside.core.jobs:jobs
-      clock: kickside.pim.inventory:clock
+      clock: kickside.pim.inventory.domain:clock
       store: kickside.pim.inventory.persist:store
       ledger: kickside.pim.inventory.domain:ledger
-      consts: kickside.pim.inventory:consts
+      consts: kickside.pim.inventory.domain:consts
       persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
