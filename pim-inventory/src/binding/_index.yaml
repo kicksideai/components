@@ -95,8 +95,8 @@ entries:
     contracts:
       - contract: kickside.pim:link_target
         methods:
-          resolve: kickside.pim.inventory.link:resolve
-          describe: kickside.pim.inventory.link:describe
+          resolve: kickside.pim.inventory.binding:location_resolve
+          describe: kickside.pim.inventory.binding:location_describe
 
   # kickside.pim.inventory.binding:service - the default inventory implementation.
   - name: service
@@ -182,6 +182,32 @@ entries:
       consts: kickside.pim.inventory.domain:consts
       types: kickside.pim.inventory:types
       catalog_client: kickside.pim:client
+
+  - name: location_resolve
+    kind: function.lua
+    meta:
+      comment: Link target resolve - the active locations of the catalog among the ids asked, to a catalog reader.
+    source: file://link_target.lua
+    method: resolve
+    modules: [security]
+    security:
+      policies: [kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports: &link_target_imports
+      component: kickside.component:component
+      store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
+      types: kickside.pim.inventory:types
+
+  - name: location_describe
+    kind: function.lua
+    meta:
+      comment: Link target describe - the label and code of each location, embedded into release snapshots.
+    source: file://link_target.lua
+    method: describe
+    modules: [security]
+    security:
+      policies: [kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports: *link_target_imports
 
   - name: state_map
     kind: library.lua

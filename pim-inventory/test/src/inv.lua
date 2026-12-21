@@ -184,7 +184,7 @@ function M.retain(done: ((RetentionResult) -> boolean)?): (RetentionResult?, err
     local total: RetentionResult = { success = true, deleted = 0, blocked = blocked }
     local completed = 0
     for _ = 1, 100 do
-        local out, err = funcs.call("kickside.pim.inventory.retention:owner", {})
+        local out, err = funcs.call("kickside.pim.inventory.jobs:owner", {})
         if err then return nil, err end
         local result = out :: RetentionResult
         assert(result.success, "inventory retention succeeds")

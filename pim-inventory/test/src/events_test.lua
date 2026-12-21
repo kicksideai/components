@@ -85,7 +85,7 @@ local function define()
             local ports = assert(registry.find({ [".kind"] = "registry.entry", ["meta.type"] = "kickside.automation.port" })) :: List
             local seen: { [string]: boolean } = {}
             for _, p in ipairs(ports) do
-                if tostring(p.id):find("^kickside%.pim%.inventory%.ports:") then
+                if tostring(p.id):find("^kickside%.pim%.inventory%.events:") then
                     local data = p.data :: Map
                     test.eq(data.binding, OUTPUTS, tostring(p.id))
                     test.is_true(outputs[data.event :: string] == true, tostring(p.id) .. " names a declared output")
@@ -269,7 +269,7 @@ local function define()
             test.is_true(resources[OUTPUTS] == true, OUTPUTS)
             for _, name in ipairs(EVENT_TYPES) do
                 test.is_true(resources[NS .. name] == true, NS .. name)
-                test.is_true(resources["kickside.pim.inventory.ports:" .. name:gsub("%.", "_")] == true, "port of " .. name)
+                test.is_true(resources["kickside.pim.inventory.events:" .. name:gsub("%.", "_") .. "_port"] == true, "port of " .. name)
             end
             for _, name in ipairs({ "get_stock", "receive", "adjust", "reserve", "commit", "release" }) do
                 test.is_nil(resources["kickside.pim.inventory.blocks:" .. name], "no duplicate block grant")
