@@ -176,6 +176,14 @@ entries:
     visibility_repo: kickside.work.persist:visibility_repo
     threads: kickside.work.read:threads
     budget: kickside.work.read:budget
+- name: feed_token
+  kind: library.lua
+  source: file://feed_token.lua
+  modules: [json]
+  imports:
+    access: kickside.work.read:access
+    domain: kickside.work:types
+    types: kickside.work.read:types
 - name: feed
   kind: library.lua
   meta: {private: true}
@@ -188,6 +196,7 @@ entries:
     access: kickside.work.read:access
     budget: kickside.work.read:budget
     feeds: kickside.work.read:feeds
+    feed_token: kickside.work.read:feed_token
     limits: kickside.work.settings:limits
     catalog: kickside.work.plugins:catalog
     plugin_rows: kickside.work.persist:plugin_repo
@@ -267,6 +276,7 @@ entries:
     scopes: kickside.work.plugins:scopes
     scope_types: kickside.work.plugins:types
     threads: kickside.work.read:threads
+    feed_token: kickside.work.read:feed_token
     component: kickside.component:component
 - name: related
   kind: library.lua
@@ -404,13 +414,13 @@ entries:
 - name: plugins
   kind: library.lua
   source: file://plugins.lua
-  modules: [json, contract]
+  modules: [contract]
   imports:
     consts: kickside.work.domain:consts
     plugin_rules: kickside.work.domain:plugin_rules
     defaults: kickside.work.settings:defaults
     catalog: kickside.work.plugins:catalog
-    feed: kickside.work.read:feed
+    feed_token: kickside.work.read:feed_token
     read_types: kickside.work.read:types
     threads: kickside.work.read:threads
     types: kickside.work:types
