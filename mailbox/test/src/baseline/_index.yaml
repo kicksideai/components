@@ -36,7 +36,7 @@ entries:
     meta: {comment: Call admitted public contracts using the runtime's method-name resources.}
     groups: [app.security:user]
     policy:
-      resources: [resolve]
+      resources: [delete, get, get_access_context, get_status, grant_subtree, query, register, resolve, revoke_subtree, set_meta, validate_access]
       actions: contract.call
       effect: allow
 
