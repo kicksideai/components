@@ -6,7 +6,9 @@ import Catalogs from './Catalogs.vue'
 import CatalogShell from './CatalogShell.vue'
 import ProductEditor from './ProductEditor.vue'
 import { pim } from '../api'
-import { createProduct, createSchema } from '../test/fixtures'
+import { createProduct, createSchema, withPlacements } from '../test/fixtures'
+import ProductsGrid from './ProductsGrid.vue'
+import { slotsOf } from '../placements'
 
 vi.mock('../api', () => ({ pim: Object.fromEntries(['administration', 'schema', 'product', 'history', 'listCatalogs', 'catalogSummary', 'invalidateTerms', 'termsPage', 'apply', 'query', 'schemaOptions', 'principalLabels'].map(name => [name, vi.fn()])) }))
 const wrappers: VueWrapper[] = []
@@ -106,7 +108,36 @@ it('shows and offers columns in the order the catalog declares its fields', asyn
   vi.mocked(pim.query).mockResolvedValue({ items: [{ ...createProduct().product, values: {} }], total: 1, as_of: 1, rebuilding: false })
   const wrapper = mount(CatalogShell, { props: { catalogId: 'ordered' } }); wrappers.push(wrapper)
   await flushPromises()
-  expect(wrapper.findAll('table.pim-grid th').map(cell => cell.text()).slice(0, 5)).toEqual(['SKU', 'Name', 'Price', 'Brand', 'Reorder'])
+  expect(wrapper.findAll('table.pim-grid th').map(cell => cell.text()).slice(0, 4)).toEqual(['SKU', 'Name', 'Price', 'Brand'])
+})
+
+it('fills the cells of a plugin column that is turned on while the grid is open', async () => {
+  vi.mocked(pim.query).mockResolvedValue({ items: [{ ...createProduct().product, values: {} }], total: 1, as_of: 1, rebuilding: false })
+  const wrapper = mount(ProductsGrid, { props: { catalogId: 'cat', schema: createSchema(), slots: slotsOf(createSchema()) } }); wrappers.push(wrapper)
+  await flushPromises()
+  expect(wrapper.find('kickside-stock-cell').exists()).toBe(false)
+  const view = withPlacements([{ slot: 'column', tag: 'kickside-stock-cell', title: 'Stock', access: 'read' }])
+  await wrapper.setProps({ schema: view, slots: slotsOf(view) }); await flushPromises()
+  expect(wrapper.findAll('table.pim-grid th').map(cell => cell.text())).toContain('Stock')
+  expect(wrapper.get('kickside-stock-cell').attributes('product-id')).toBe('p1')
+})
+
+it('leaves the version and the fields of plugins to the Columns drawer', async () => {
+  const base = createSchema(), field = { ...base.attributes['core.name'], index: 'text' as const }
+  vi.mocked(pim.schema).mockResolvedValue({ ...base, attributes: { 'core.name': field, 'stock.reorder': { ...field, id: 2 } } })
+  vi.mocked(pim.query).mockResolvedValue({ items: [{ ...createProduct().product, values: {} }], total: 1, as_of: 1, rebuilding: false })
+  const wrapper = mount(CatalogShell, { props: { catalogId: 'plain' } }); wrappers.push(wrapper)
+  await flushPromises()
+  const heads = () => wrapper.findAll('table.pim-grid th').map(cell => cell.text())
+  expect(heads()).toEqual(['SKU', 'Name', 'Family', 'Status'])
+  await wrapper.findAll('.pim-toolbar button').find(button => button.text() === 'Columns')!.trigger('click'); await flushPromises()
+  for (const label of ['Version', 'Reorder']) {
+    // The drawer renders on the page, outside the grid's element.
+    const option = [...document.querySelectorAll('.pim-column-option')].find(entry => entry.textContent?.trim() === label)!
+    option.querySelector('input')!.click(); await flushPromises()
+  }
+  expect(heads()).toEqual(['SKU', 'Name', 'Reorder', 'Family', 'Status', 'Version'])
+  expect(vi.mocked(pim.query).mock.lastCall?.[1].columns).toEqual(['core.name', 'stock.reorder'])
 })
 
 it('tells an empty catalog from a search without a match', async () => {

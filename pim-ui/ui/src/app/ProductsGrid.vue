@@ -87,7 +87,8 @@ const families = computed(() => Object.keys(props.schema.families).filter((f) =>
 const statusOptions = [{ value: '', label: 'Any status' }, { value: 'active', label: 'Active' }, { value: 'draft', label: 'Draft' }, { value: 'archived', label: 'Archived' }]
 
 // Column choice is a per-viewer convenience kept in the browser; the default
-// shows the first four indexed attributes.
+// shows the first four indexed fields the catalog itself declares; the version and a plugin's fields are a choice.
+const versionColumn = 'version'
 const storageKey = `pim.columns.${props.catalogId}`
 const attributeCodes = computed(() => Object.keys(props.schema.attributes).sort(declaredOrder(props.schema)))
 const aspects = computed(() => {
@@ -99,16 +100,19 @@ const aspects = computed(() => {
   return [...groups.entries()].map(([aspect, codes]) => ({ aspect, codes }))
 })
 function defaultColumns(): string[] {
-  return attributeCodes.value.filter((c) => props.schema.attributes[c].index !== 'none').slice(0, 4)
+  const declared = new Set((props.schema.declaration.aspects ?? []).flatMap(aspect => (aspect.attributes ?? []).map(attribute => aspect.namespace + '.' + attribute.code)))
+  return attributeCodes.value.filter((c) => declared.has(c) && props.schema.attributes[c].index !== 'none').slice(0, 4)
 }
 function storedColumns(): string[] | null {
   try {
     const raw = localStorage.getItem(storageKey)
     const parsed = raw ? (JSON.parse(raw) as unknown) : null
-    return Array.isArray(parsed) ? parsed.filter((c): c is string => typeof c === 'string' && c in props.schema.attributes) : null
+    return Array.isArray(parsed) ? parsed.filter((c): c is string => typeof c === 'string' && (c === versionColumn || c in props.schema.attributes)) : null
   } catch { return null }
 }
-const columnsChosen = ref<string[]>(storedColumns() ?? defaultColumns())
+const stored = storedColumns()
+const columnsChosen = ref<string[]>(stored?.filter(c => c !== versionColumn) ?? defaultColumns())
+const versionShown = ref(!!stored?.includes(versionColumn))
 const choosing = ref(false)
 const terms = ref<Record<string, TermRow[]>>({})
 function toggleColumn(code: string, on: boolean) {
@@ -116,8 +120,15 @@ function toggleColumn(code: string, on: boolean) {
   if (on) next.push(code)
   columnsChosen.value = attributeCodes.value.filter((c) => next.includes(c)).slice(0, 12)
   if (sort.value && !columnsChosen.value.includes(sort.value.field)) sort.value = undefined
-  try { localStorage.setItem(storageKey, JSON.stringify(columnsChosen.value)) } catch { /* per-viewer convenience only */ }
+  storeColumns()
   resetPage()
+}
+function toggleVersion(on: boolean) {
+  versionShown.value = on
+  storeColumns()
+}
+function storeColumns() {
+  try { localStorage.setItem(storageKey, JSON.stringify([...columnsChosen.value, ...(versionShown.value ? [versionColumn] : [])])) } catch { /* per-viewer convenience only */ }
 }
 const context = computed(() => Object.fromEntries(props.schema.dimensions.map((d) => [d.name, d.members[0]])))
 // The catalog sorts by one key or number it indexes in the context the grid shows.
@@ -194,10 +205,15 @@ async function create() {
   }
 }
 
+const beginMount = latestRequest()
 async function mountColumns() {
-  const tags = await Promise.all(props.slots.columns.map(async (c) => ((await ensureTag(c.tag)) ? c.tag : null)))
-  columns.value = tags.filter((t): t is string => t !== null)
-  actions.value = (await Promise.all(selectionActions.value.map(async action => await ensureTag(action.tag) ? action.tag : null))).filter((tag): tag is string => tag !== null)
+  const current = beginMount()
+  const loaded = async (entries: { tag: string }[]) =>
+    (await Promise.all(entries.map(async entry => await ensureTag(entry.tag) ? entry.tag : null))).filter((tag): tag is string => tag !== null)
+  const [cells, buttons] = await Promise.all([loaded(props.slots.columns), loaded(selectionActions.value)])
+  if (!current()) return
+  columns.value = cells
+  actions.value = buttons
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -207,11 +223,12 @@ watch(() => props.schema.schema_generation, () => { if (sort.value && !sortable(
 watch(() => props.schema.access.write, allowed => { if (!allowed) creating.value = false })
 onMounted(async () => {
   try { scopeOptions.value = (await pim.schemaOptions(props.catalogId)).scopes } catch (e) { error.value = e instanceof Error ? e.message : 'Could not load scope filters.' }
-  void mountColumns()
 })
+// A plugin can be turned on or off while the grid is open, so its views load whenever the placements change.
+watch(() => props.slots, () => { void mountColumns() }, { immediate: true })
 const unsubscribe = on(`component.${props.catalogId}`, () => { pim.invalidateTerms(props.catalogId); terms.value = {}; void load() })
 useHostVisibilityRefresh(load)
-onUnmounted(() => { unsubscribe(); clearTimeout(timer); begin() })
+onUnmounted(() => { unsubscribe(); clearTimeout(timer); begin(); beginMount() })
 </script>
 
 <template>
@@ -245,6 +262,10 @@ onUnmounted(() => { unsubscribe(); clearTimeout(timer); begin() })
       <h3>{{ humanize(g.aspect) }}</h3>
       <label v-for="code in g.codes" :key="code" class="pim-column-option"><Checkbox binary :model-value="columnsChosen.includes(code)" @update:model-value="toggleColumn(code, $event)" /> {{ humanize(code) }}</label>
     </section>
+    <section class="pim-column-group">
+      <h3>Product</h3>
+      <label class="pim-column-option"><Checkbox binary :model-value="versionShown" @update:model-value="toggleVersion($event)" /> Version</label>
+    </section>
   </Drawer>
   <div v-show="scopeFilters" id="scope-filters" class="pim-scope-filters-row">
     <section v-for="scope in adoptedScopes" :key="scope.id" class="pim-table pim-scope-filters">
@@ -264,7 +285,7 @@ onUnmounted(() => { unsubscribe(); clearTimeout(timer); begin() })
   </div>
   <div v-else class="pim-table">
     <table class="pim-grid">
-      <thead><tr><th v-if="selectionActions.length" class="pim-select-col"><span class="pim-visually-hidden">Select</span></th><th>SKU</th><th v-for="code in columnsChosen" :key="code" :class="{ num: isNumeric(schema.attributes[code]) }" :aria-sort="sort?.field === code ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined"><Button v-if="sortable(code)" unstyled type="button" class="pim-sort kx-focus-outline" :title="'Sort by ' + humanize(code)" @click="sortBy(code)"><span>{{ humanize(code) }}</span><Icon :icon="sort?.field !== code ? 'tabler:arrows-sort' : sort.dir === 'asc' ? 'tabler:sort-ascending' : 'tabler:sort-descending'" aria-hidden="true" /></Button><template v-else>{{ humanize(code) }}</template></th><th>Family</th><th>Status</th><th class="num">Version</th><th v-for="c in slots.columns" :key="c.tag" class="num">{{ c.title }}</th></tr></thead>
+      <thead><tr><th v-if="selectionActions.length" class="pim-select-col"><span class="pim-visually-hidden">Select</span></th><th>SKU</th><th v-for="code in columnsChosen" :key="code" :class="{ num: isNumeric(schema.attributes[code]) }" :aria-sort="sort?.field === code ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined"><Button v-if="sortable(code)" unstyled type="button" class="pim-sort kx-focus-outline" :title="'Sort by ' + humanize(code)" @click="sortBy(code)"><span>{{ humanize(code) }}</span><Icon :icon="sort?.field !== code ? 'tabler:arrows-sort' : sort.dir === 'asc' ? 'tabler:sort-ascending' : 'tabler:sort-descending'" aria-hidden="true" /></Button><template v-else>{{ humanize(code) }}</template></th><th>Family</th><th>Status</th><th v-if="versionShown" class="num">Version</th><th v-for="c in slots.columns" :key="c.tag" class="num">{{ c.title }}</th></tr></thead>
       <tbody>
         <tr v-for="p in items" :key="p.product_id">
           <td v-if="selectionActions.length" class="pim-select-col"><Checkbox :aria-label="'Select ' + p.sku" :model-value="selected.includes(p.product_id)" @update:model-value="select(p.product_id, $event)" binary /></td>
@@ -272,7 +293,7 @@ onUnmounted(() => { unsubscribe(); clearTimeout(timer); begin() })
           <td v-for="code in columnsChosen" :key="code" :class="{ muted: !cell(p, code), num: isNumeric(schema.attributes[code]) }" :title="cell(p, code)">{{ cell(p, code) || '—' }}</td>
           <td :title="humanize(p.family)">{{ humanize(p.family) }}</td>
           <td><Tag class="kx-tag-sm" :severity="statusTone(p.status)">{{ statusLabel(p.status) }}</Tag></td>
-          <td class="num muted">v{{ p.version }}</td>
+          <td v-if="versionShown" class="num muted">{{ p.version }}</td>
           <td v-for="c in slots.columns" :key="c.tag" class="num">
             <component :is="c.tag" v-if="columns.includes(c.tag)" :catalog-id="catalogId" :product-ids="JSON.stringify(pageIds)" :product-id="p.product_id" :revision="revision" />
           </td>
