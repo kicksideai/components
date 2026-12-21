@@ -20,7 +20,7 @@ entries:
     title: Dispatch badge
     tag_name: example-dispatch-badge
     base_path: example-dispatch
-    entry_point: dispatch.js
+    entry_point: badge.js
     announced: true
     auto_register: true
 - name: board
@@ -29,3 +29,4 @@ entries:
     <<: *component
     title: Dispatch board
     tag_name: example-dispatch-board
+    entry_point: board.js

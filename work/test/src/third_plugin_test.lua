@@ -38,10 +38,15 @@ local function define()
             local plugin = assert(find(options.plugins, "plugin", PLUGIN), "Dispatch plugin is discoverable")
             test.eq(plugin.active, false)
             test.eq(assert(find(options.ui_apps, "id", APP)).title, "Dispatch")
-            test.eq(assert(registry.get("example.dispatch.ui:board")).meta.tag_name, "example-dispatch-board")
-            local asset = assert(http_client.request("GET", gateway.url("/example-dispatch/dispatch.js")))
-            test.eq(asset.status_code, 200)
-            test.is_true(asset.body:find("example-dispatch-board", 1, true) ~= nil)
+            for _, name in ipairs({ "badge", "board" }) do
+                local component = assert(registry.get("example.dispatch.ui:" .. name)).meta
+                test.eq(component.tag_name, "example-dispatch-" .. name)
+                local asset = assert(http_client.request("GET", gateway.url("/example-dispatch/" .. component.entry_point)))
+                test.eq(asset.status_code, 200)
+                local defined = {}
+                for tag in asset.body:gmatch("customElements%.define%('([^']+)'") do defined[#defined + 1] = tag end
+                test.eq(table.concat(defined, ","), component.tag_name)
+            end
             test.eq(assert(find(options.field_types, "id", FIELD_TYPE)).form, "text")
             local pack = assert(find(assert(admin.call("list_packs", {})).packs, "id", PACK))
             test.is_nil(pack.problem)

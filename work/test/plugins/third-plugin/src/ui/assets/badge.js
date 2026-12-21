@@ -4,9 +4,3 @@ customElements.define('example-dispatch-badge', class extends HTMLElement {
     this.textContent = value?.values?.dispatch_code ?? ''
   }
 })
-
-customElements.define('example-dispatch-board', class extends HTMLElement {
-  connectedCallback() {
-    this.textContent = 'Dispatch'
-  }
-})
