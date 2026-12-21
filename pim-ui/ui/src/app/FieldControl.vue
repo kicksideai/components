@@ -168,6 +168,7 @@ function dropProduct(id: string) {
   set(multi.value ? rest : undefined)
 }
 async function resolveSkus() {
+  if (kind.value !== 'product') return
   for (const r of productRefs.value) {
     if (skus.value[r.ref[1]]) continue
     try { skus.value[r.ref[1]] = (await pim.product(props.catalogId, { id: r.ref[1] })).product.sku } catch { skus.value[r.ref[1]] = r.ref[1] }
@@ -242,7 +243,8 @@ function onChange(e: Event) {
       <Tag v-for="r in productRefs" :key="r.ref[1]" class="kx-tag-sm mono" severity="secondary">{{ skus[r.ref[1]] ?? '…' }}<Button v-if="!disabled && !readonly" type="button" :aria-label="'Remove ' + (skus[r.ref[1]] ?? r.ref[1])" @click="dropProduct(r.ref[1])" size="small" text severity="secondary"><Icon icon="tabler:x" /></Button></Tag>
     </div>
     <p v-if="readonly && !productRefs.length" class="pim-read muted">Not set</p>
-    <AutoComplete v-if="!disabled && !readonly && (multi || !productRefs.length)" :input-id="id" v-model="search" :suggestions="hits" option-label="sku" appendTo="self" placeholder="Search products by SKU or text" :delay="200" @complete="lookup" @item-select="pickProduct($event.value)" />
+    <!-- Hidden rather than removed: the field still handles the click that picked its product. -->
+    <AutoComplete v-if="!disabled && !readonly" v-show="multi || !productRefs.length" :input-id="id" v-model="search" :suggestions="hits" option-label="sku" appendTo="self" placeholder="Search products by SKU or text" :delay="200" @complete="lookup" @item-select="pickProduct($event.value)" />
   </div>
 
   <p v-else-if="readonly && attribute.form === 'ref' && (kind === 'component' || linkTag)" class="pim-read" :class="{ muted: !productRefs.length }">

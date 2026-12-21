@@ -8,6 +8,7 @@ import { pim } from '../src/api'
 import ProductEditor from '../src/app/ProductEditor.vue'
 import FieldControl from '../src/app/FieldControl.vue'
 import ProductsGrid from '../src/app/ProductsGrid.vue'
+import CatalogShell from '../src/app/CatalogShell.vue'
 import { emptySlots, slotsOf } from '../src/placements'
 import { route } from '../src/app/route'
 import { host } from '@wippy-fe/proxy'
@@ -176,8 +177,9 @@ describe('product grid', () => {
     expect(mock.query.mock.calls.at(-1)?.[1]).not.toHaveProperty('after')
   })
   it('refetches visible rows on catalog notifications', async () => {
-    render(ProductsGrid, { catalogId: 'c', schema: view(), slots: emptySlots() }); await flushPromises()
+    render(CatalogShell, { catalogId: 'c' }); await flushPromises()
     const before = mock.query.mock.calls.length
+    mock.schema.mockResolvedValue(view())
     events.get('component.c')?.(); await flushPromises()
     expect(mock.query.mock.calls.length).toBe(before + 1)
   })
@@ -207,5 +209,28 @@ describe('product grid', () => {
     const cell = w.get('kickside-cell')
     expect(cell.attributes('product-ids')).toBe('["p1"]')
     expect(cell.attributes('revision')).toBe('1')
+  })
+})
+
+describe('a catalog that changes while its grid is open', () => {
+  it('reads the products again only once the changed schema is known', async () => {
+    render(CatalogShell, { catalogId: 'c' }); await flushPromises()
+    const before = mock.query.mock.calls.length
+    const changed = deferred<ReturnType<typeof view>>()
+    mock.schema.mockReturnValue(changed.promise)
+    events.get('component.c')!(); await flushPromises()
+    expect(mock.query.mock.calls.length).toBe(before)
+    changed.resolve({ ...view(), schema_generation: 2 }); await flushPromises()
+    expect(mock.query.mock.calls.length).toBe(before + 1)
+  })
+})
+
+describe('references', () => {
+  it('looks up products only for a reference to a product', async () => {
+    const term = { ...a, form: 'ref', type: 'kickside.pim.types:select', vocabulary: 'colors', config: { target: 'term' } }
+    render(FieldControl, { catalogId: 'c', attribute: term, modelValue: { ref: ['term', 'colors:moss'] } }); await flushPromises()
+    expect(mock.product).not.toHaveBeenCalled()
+    render(FieldControl, { catalogId: 'c', attribute: { ...a, form: 'ref', type: 'kickside.pim.types:reference', config: { target: 'product' } }, modelValue: { ref: ['product', 'p2'] } }); await flushPromises()
+    expect(mock.product).toHaveBeenCalledWith('c', { id: 'p2' })
   })
 })

@@ -11,8 +11,6 @@ import InputText from 'primevue/inputtext'
 import EmptyState from '@kickside/ui-kit/EmptyState.vue'
 import { latestRequest } from '@kickside/ui-kit/latestRequest'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { on } from '@wippy-fe/proxy'
-import { useHostVisibilityRefresh } from '@wippy-fe/webcomponent-vue'
 import ScopeFilterForm from './ScopeFilterForm.vue'
 import { Icon } from '@iconify/vue'
 import { pim } from '../api'
@@ -219,16 +217,22 @@ async function mountColumns() {
 let timer: ReturnType<typeof setTimeout> | undefined
 watch(text, () => { begin(); clearTimeout(timer); timer = setTimeout(resetPage, 250) })
 watch([family, status], resetPage)
-watch(() => props.schema.schema_generation, () => { if (sort.value && !sortable(sort.value.field)) sort.value = undefined; resetPage() })
+// The page around the grid reads the schema on every change of the catalog; the products follow it, so no plugin view
+// that has just been turned off asks for its data.
+watch(() => props.schema, (schema, before) => {
+  pim.invalidateTerms(props.catalogId)
+  terms.value = {}
+  if (!before || schema.schema_generation === before.schema_generation) { void load(); return }
+  if (sort.value && !sortable(sort.value.field)) sort.value = undefined
+  resetPage()
+}, { immediate: true })
 watch(() => props.schema.access.write, allowed => { if (!allowed) creating.value = false })
 onMounted(async () => {
   try { scopeOptions.value = (await pim.schemaOptions(props.catalogId)).scopes } catch (e) { error.value = e instanceof Error ? e.message : 'Could not load scope filters.' }
 })
 // A plugin can be turned on or off while the grid is open, so its views load whenever the placements change.
 watch(() => props.slots, () => { void mountColumns() }, { immediate: true })
-const unsubscribe = on(`component.${props.catalogId}`, () => { pim.invalidateTerms(props.catalogId); terms.value = {}; void load() })
-useHostVisibilityRefresh(load)
-onUnmounted(() => { unsubscribe(); clearTimeout(timer); begin(); beginMount() })
+onUnmounted(() => { clearTimeout(timer); begin(); beginMount() })
 </script>
 
 <template>
