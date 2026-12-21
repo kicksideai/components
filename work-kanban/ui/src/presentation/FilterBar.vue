@@ -9,7 +9,7 @@ import { computed, ref, useId } from 'vue'
 import ExtensionElement from '../extensions/ExtensionElement.vue'
 import { extensionFilter } from '../extensions/placements'
 import type { WorkExtension } from '../work/types'
-import { indexedField, type PresentationContext } from './context'
+import { boardStates, indexedField, type PresentationContext } from './context'
 import type { FilterSelection } from './query'
 
 const noun = useNoun()
@@ -35,7 +35,7 @@ const choices = computed(() => {
   const indexed = props.context.fields.filter(indexedField)
   const fields = [
     { id: 'type', title: 'Type', options: props.context.itemTypes.map(row => ({ id: row.id, label: row.title })) },
-    { id: 'state', title: 'Status', options: props.context.statuses.map(row => ({ id: row.id, label: row.name })) },
+    { id: 'state', title: 'Status', options: boardStates(props.context).map(id => ({ id, label: props.context.statusLabels[id] })) },
     ...indexed.filter(row => row.code === 'priority' && row.options?.length)
       .map(row => ({ id: row.code, title: row.title ?? row.code, options: row.options ?? [] })),
   ]
