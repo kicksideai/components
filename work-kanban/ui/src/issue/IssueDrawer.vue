@@ -224,9 +224,14 @@ function retryIssue() {
   void load()
 }
 
+// The status menu closes itself on Escape before the key reaches the panel, so the panel notes that it was open.
+let statusWasOpen = false
+function noteStatus() {
+  statusWasOpen = statusOpen.value
+}
 function escape(event: KeyboardEvent) {
   if (event.defaultPrevented || busy.value) return
-  if (statusOpen.value) statusPopover.value?.hide()
+  if (statusWasOpen) statusPopover.value?.hide()
   else if (form.value) cancelMove()
   else close()
 }
@@ -360,7 +365,7 @@ function saveMove() {
 <template>
   <aside v-if="issue" class="kx-drawer kanban-issue-drawer" :data-full-page="fullPage || undefined"
     :style="{ '--kanban-issue-width': pane.width.value + 'px' }" :role="fullPage ? 'region' : 'dialog'"
-    :aria-labelledby="id + '-identity'" @keydown.esc="escape">
+    :aria-labelledby="id + '-identity'" @keydown.esc.capture="noteStatus" @keydown.esc="escape">
     <div v-if="!fullPage" class="kanban-issue-resizer" role="separator" tabindex="0"
       aria-label="Issue panel width" aria-orientation="vertical" :aria-controls="id + '-panel'"
       :aria-valuemin="pane.minimum" :aria-valuemax="pane.available.value" :aria-valuenow="pane.width.value"

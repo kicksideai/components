@@ -1,17 +1,17 @@
-import { defineComponent as $e, ref as K, computed as P, openBlock as i, createElementBlock as n, Fragment as V, renderList as Y, createBlock as D, unref as e, withCtx as ae, createElementVNode as k, toDisplayString as p, createCommentVNode as m, useId as _e, watch as be, nextTick as ze, createVNode as g, isRef as Ye, resolveDynamicComponent as qt, normalizeClass as st, createTextVNode as G, shallowRef as oe, withModifiers as Me, shallowReactive as Dt, onScopeDispose as Et, withKeys as Lt, normalizeStyle as Mt, mergeProps as Ee, normalizeProps as Ot, guardReactiveProps as Nt, renderSlot as Kt } from "vue";
+import { defineComponent as $e, ref as K, computed as S, openBlock as i, createElementBlock as n, Fragment as V, renderList as Y, createBlock as D, unref as e, withCtx as ae, createElementVNode as k, toDisplayString as p, createCommentVNode as m, useId as _e, watch as be, nextTick as ze, createVNode as g, isRef as Qe, resolveDynamicComponent as Lt, normalizeClass as rt, createTextVNode as G, shallowRef as oe, withModifiers as Oe, shallowReactive as Ot, onScopeDispose as Mt, withKeys as Ze, normalizeStyle as Nt, mergeProps as Ee, normalizeProps as Kt, guardReactiveProps as Tt, renderSlot as _t } from "vue";
 import { Icon as ue } from "@iconify/vue";
-import { _ as Tt } from "./Disclosure.vue_vue_type_script_setup_true_lang-Dr2H22gw.js";
-import { d as Oe, _ as ot, e as _t, r as Ft, u as ge, a as ie, i as Ne, w as rt, g as ut, h as Bt, j as Vt, k as Ke, l as Te, t as Ie, s as Ae, q as Ut, c as jt, m as fe, n as Ht, o as Qe, v as Wt, x as Jt, y as Xt, z as Gt, A as Ze, B as et, C as tt, D as Yt, K as Qt, E as Zt, p as ea, b as ta, F as at } from "./kanban-page-Ctig5VgD.js";
+import { _ as Ft } from "./Disclosure.vue_vue_type_script_setup_true_lang-Dr2H22gw.js";
+import { d as Me, _ as ut, e as Bt, r as Vt, u as ge, a as ie, i as Ne, w as dt, g as ct, h as Ut, j as jt, k as Ke, l as Te, t as Ie, s as Ae, q as Wt, c as Ht, m as fe, n as Jt, o as et, v as Xt, x as Gt, y as Yt, z as Qt, A as tt, B as at, C as it, D as Zt, K as ea, E as ta, p as aa, b as ia, F as lt } from "./kanban-page-DMIEAvdi.js";
 import R from "primevue/button";
-import aa from "primevue/popover";
-import { _ as ia } from "./IssueStatus.vue_vue_type_script_setup_true_lang-DGHjBxZ-.js";
-import { _ as dt, a as ct, e as qe, r as he, b as it } from "./FieldControl.vue_vue_type_script_setup_true_lang-BKXEUUeD.js";
-import vt from "primevue/tag";
-import { api as la } from "@wippy-fe/proxy";
-const na = {
+import la from "primevue/popover";
+import { _ as na } from "./IssueStatus.vue_vue_type_script_setup_true_lang-DGHjBxZ-.js";
+import { _ as vt, a as mt, e as qe, r as he, b as nt } from "./FieldControl.vue_vue_type_script_setup_true_lang-B65nHeO0.js";
+import ft from "primevue/tag";
+import { api as sa } from "@wippy-fe/proxy";
+const oa = {
   key: 0,
   class: "issue-field-values"
-}, sa = { dir: "auto" }, oa = {
+}, ra = { dir: "auto" }, ua = {
   key: 3,
   class: "issue-field-value",
   dir: "auto"
@@ -24,10 +24,10 @@ const na = {
     marks: { type: Boolean }
   },
   setup(a) {
-    const z = a, r = K(!1), c = P(() => Array.isArray(z.value) ? z.value.slice(0, r.value ? void 0 : 4) : []), I = P(() => z.marks && !Array.isArray(z.value) ? Oe(z.value) : void 0), y = P(() => Array.isArray(z.value) ? z.value.length - 4 : 0);
-    function S(v) {
+    const z = a, r = K(!1), c = S(() => Array.isArray(z.value) ? z.value.slice(0, r.value ? void 0 : 4) : []), I = S(() => z.marks && !Array.isArray(z.value) ? Me(z.value) : void 0), y = S(() => Array.isArray(z.value) ? z.value.length - 4 : 0);
+    function P(v) {
       if (v == null || v === "") return "—";
-      const w = Oe(v);
+      const w = Me(v);
       if (w) return z.name?.(w) ?? (w.kind === "group" ? "Group unavailable" : "Person unavailable");
       if (typeof v == "object") return "Referenced item";
       if (typeof v == "boolean") return v ? "Yes" : "No";
@@ -39,14 +39,14 @@ const na = {
       }
       return String(v);
     }
-    return (v, w) => Array.isArray(a.value) && a.value.length ? (i(), n("span", na, [
-      (i(!0), n(V, null, Y(c.value, (f, $) => (i(), D(e(vt), {
+    return (v, w) => Array.isArray(a.value) && a.value.length ? (i(), n("span", oa, [
+      (i(!0), n(V, null, Y(c.value, (f, $) => (i(), D(e(ft), {
         key: $,
         class: "kx-tag-sm",
         severity: "secondary"
       }, {
         default: ae(() => [
-          k("span", sa, p(S(f)), 1)
+          k("span", ra, p(P(f)), 1)
         ]),
         _: 2
       }, 1024))), 128)),
@@ -60,31 +60,31 @@ const na = {
         "aria-expanded": r.value,
         onClick: w[0] || (w[0] = (f) => r.value = !r.value)
       }, null, 8, ["label", "aria-label", "aria-expanded"])) : m("", !0)
-    ])) : I.value ? (i(), D(ot, {
+    ])) : I.value ? (i(), D(ut, {
       key: 1,
       id: I.value.id,
-      name: S(I.value),
+      name: P(I.value),
       text: ""
-    }, null, 8, ["id", "name"])) : a.marks && a.field?.code === "priority" && typeof a.value == "string" && a.value ? (i(), D(_t, {
+    }, null, 8, ["id", "name"])) : a.marks && a.field?.code === "priority" && typeof a.value == "string" && a.value ? (i(), D(Bt, {
       key: 2,
       priority: a.value,
-      label: S(a.value),
+      label: P(a.value),
       text: ""
-    }, null, 8, ["priority", "label"])) : (i(), n("span", oa, p(S(Array.isArray(a.value) ? void 0 : a.value)), 1));
+    }, null, 8, ["priority", "label"])) : (i(), n("span", ua, p(P(Array.isArray(a.value) ? void 0 : a.value)), 1));
   }
-}), ra = {
+}), da = {
   key: 0,
   class: "kanban-issue-form-actions"
-}, ua = {
+}, ca = {
   key: 1,
   class: "kanban-rich-field"
-}, da = ["aria-disabled"], ca = {
+}, va = ["aria-disabled"], ma = {
   key: 2,
   class: "kanban-rich-empty"
-}, va = ["aria-label", "title", "aria-disabled"], ma = ["aria-label", "aria-disabled"], fa = ["id"], ya = ["id"], ba = {
+}, fa = ["aria-label", "title", "aria-disabled"], ya = ["aria-label", "aria-disabled"], ba = ["id"], ka = ["id"], pa = {
   key: 3,
   class: "kanban-inline-static"
-}, Se = /* @__PURE__ */ $e({
+}, Pe = /* @__PURE__ */ $e({
   __name: "IssueField",
   props: {
     field: {},
@@ -99,17 +99,17 @@ const na = {
   },
   emits: ["edit", "commit", "cancel", "input"],
   setup(a, { emit: z }) {
-    const r = a, c = z, I = K(), y = K(), S = K(), v = _e(), w = P(() => Array.isArray(r.value) && r.value.length > 4), f = P(() => Ft.includes(r.field.code)), $ = P(() => typeof r.value == "string" ? r.value : "");
+    const r = a, c = z, I = K(), y = K(), P = K(), v = _e(), w = S(() => Array.isArray(r.value) && r.value.length > 4), f = S(() => Vt.includes(r.field.code)), $ = S(() => typeof r.value == "string" ? r.value : "");
     let h = !1;
     be(() => r.editing, async (A) => {
-      await ze(), A ? S.value?.focus() : h && y.value?.focus({ preventScroll: !0 }), h = !1;
+      await ze(), A ? P.value?.focus() : h && y.value?.focus({ preventScroll: !0 }), h = !1;
     });
     function U(A) {
       A.relatedTarget instanceof Node && I.value?.contains(A.relatedTarget) || ze(() => {
         r.editing && c("commit");
       });
     }
-    function W(A) {
+    function H(A) {
       if (!r.saving) {
         if (A.key === "Escape") {
           A.preventDefault(), A.stopPropagation(), h = !0, c("cancel");
@@ -120,26 +120,26 @@ const na = {
         }));
       }
     }
-    return (A, M) => a.editing ? (i(), n("div", {
+    return (A, O) => a.editing ? (i(), n("div", {
       key: 0,
       ref_key: "editor",
       ref: I,
       class: "kanban-inline-editor",
       onFocusout: U,
-      onKeydownCapture: W
+      onKeydownCapture: H
     }, [
-      g(dt, {
+      g(vt, {
         ref_key: "control",
-        ref: S,
+        ref: P,
         field: a.field,
         "model-value": a.value,
         board: a.board,
         work: a.work,
         inline: "",
         disabled: a.saving,
-        "onUpdate:modelValue": M[0] || (M[0] = (b) => c("input", b))
+        "onUpdate:modelValue": O[0] || (O[0] = (b) => c("input", b))
       }, null, 8, ["field", "model-value", "board", "work", "disabled"]),
-      f.value ? (i(), n("div", ra, [
+      f.value ? (i(), n("div", da, [
         g(e(R), {
           type: "button",
           label: "Cancel",
@@ -147,8 +147,8 @@ const na = {
           text: "",
           size: "small",
           disabled: a.saving,
-          onClick: M[1] || (M[1] = (b) => {
-            Ye(h) ? h.value = !0 : h = !0, c("cancel");
+          onClick: O[1] || (O[1] = (b) => {
+            Qe(h) ? h.value = !0 : h = !0, c("cancel");
           })
         }, null, 8, ["disabled"]),
         g(e(R), {
@@ -156,13 +156,13 @@ const na = {
           label: "Save",
           size: "small",
           loading: a.saving,
-          onClick: M[2] || (M[2] = (b) => {
-            Ye(h) ? h.value = !0 : h = !0, c("commit");
+          onClick: O[2] || (O[2] = (b) => {
+            Qe(h) ? h.value = !0 : h = !0, c("commit");
           })
         }, null, 8, ["loading"])
       ])) : m("", !0)
-    ], 544)) : f.value && a.heading === void 0 ? (i(), n("div", ua, [
-      $.value ? (i(), D(ct, {
+    ], 544)) : f.value && a.heading === void 0 ? (i(), n("div", ca, [
+      $.value ? (i(), D(mt, {
         key: 0,
         source: $.value,
         collapsible: a.field.code === "description"
@@ -171,8 +171,8 @@ const na = {
         type: "button",
         class: "kanban-rich-empty kx-focus-outline",
         "aria-disabled": a.saving || void 0,
-        onClick: M[3] || (M[3] = (b) => !a.saving && c("edit"))
-      }, "Add " + p(a.field.title.toLowerCase()) + "…", 9, da)) : (i(), n("p", ca, "No " + p(a.field.title.toLowerCase()) + ".", 1)),
+        onClick: O[3] || (O[3] = (b) => !a.saving && c("edit"))
+      }, "Add " + p(a.field.title.toLowerCase()) + "…", 9, va)) : (i(), n("p", ma, "No " + p(a.field.title.toLowerCase()) + ".", 1)),
       a.editable && $.value ? (i(), n("button", {
         key: 3,
         ref_key: "trigger",
@@ -182,16 +182,16 @@ const na = {
         "aria-label": "Edit " + a.field.title,
         title: "Edit " + a.field.title,
         "aria-disabled": a.saving || void 0,
-        onClick: M[4] || (M[4] = (b) => !a.saving && c("edit"))
+        onClick: O[4] || (O[4] = (b) => !a.saving && c("edit"))
       }, [
         g(e(ue), {
           icon: "tabler:pencil",
           "aria-hidden": "true"
         })
-      ], 8, va)) : m("", !0)
-    ])) : (i(), D(qt(a.heading !== void 0 ? "h2" : "div"), {
+      ], 8, fa)) : m("", !0)
+    ])) : (i(), D(Lt(a.heading !== void 0 ? "h2" : "div"), {
       key: 2,
-      class: st({ "kanban-issue-title kx-title": a.heading !== void 0 }),
+      class: rt({ "kanban-issue-title kx-title": a.heading !== void 0 }),
       "aria-labelledby": a.heading !== void 0 ? e(v) : void 0
     }, {
       default: ae(() => [
@@ -209,13 +209,13 @@ const na = {
           class: "kanban-inline-value kx-focus-outline",
           "aria-label": "Edit " + a.field.title,
           "aria-disabled": a.saving || void 0,
-          onClick: M[5] || (M[5] = (b) => !a.saving && c("edit"))
+          onClick: O[5] || (O[5] = (b) => !a.saving && c("edit"))
         }, [
           a.heading !== void 0 ? (i(), n("span", {
             key: 0,
             id: e(v),
             dir: "auto"
-          }, p(a.heading), 9, fa)) : w.value ? (i(), D(e(ue), {
+          }, p(a.heading), 9, ba)) : w.value ? (i(), D(e(ue), {
             key: 1,
             icon: "tabler:pencil",
             "aria-hidden": "true"
@@ -226,11 +226,11 @@ const na = {
             name: a.name,
             marks: ""
           }, null, 8, ["field", "value", "name"]))
-        ], 8, ma)) : a.heading !== void 0 ? (i(), n("span", {
+        ], 8, ya)) : a.heading !== void 0 ? (i(), n("span", {
           key: 2,
           id: e(v),
           dir: "auto"
-        }, p(a.heading), 9, ya)) : (i(), n("span", ba, [
+        }, p(a.heading), 9, ka)) : (i(), n("span", pa, [
           g(we, {
             field: a.field,
             value: a.value,
@@ -244,25 +244,25 @@ const na = {
   }
 });
 let Re;
-async function ka() {
-  const { data: a } = await la.get("/api/v1/user/me");
+async function ga() {
+  const { data: a } = await sa.get("/api/v1/user/me");
   return a.user?.id;
 }
-function mt() {
-  const a = Re ?? ka();
+function yt() {
+  const a = Re ?? ga();
   return Re = a, a.catch(() => {
     Re === a && (Re = void 0);
   }), a;
 }
-const pa = {
+const ha = {
   passed: { label: "Passed", severity: "success" },
   failed: { label: "Failed", severity: "danger" },
   canceled: { label: "Canceled", severity: "secondary" }
 };
-function lt(a) {
-  return a.outcome ? pa[a.outcome] ?? { label: a.outcome.replace(/_/g, " "), severity: "secondary" } : a.retry_at ? { label: "Retry scheduled", severity: "warn" } : { label: "Running", severity: "info" };
+function st(a) {
+  return a.outcome ? ha[a.outcome] ?? { label: a.outcome.replace(/_/g, " "), severity: "secondary" } : a.retry_at ? { label: "Retry scheduled", severity: "warn" } : { label: "Running", severity: "info" };
 }
-function ga(a) {
+function wa(a) {
   if (typeof a == "string")
     try {
       const z = new URL(a);
@@ -271,34 +271,34 @@ function ga(a) {
       return;
     }
 }
-function nt(a) {
+function ot(a) {
   return Object.entries(a.outputs ?? {}).map(([z, r]) => ({
     key: z,
     text: typeof r == "string" ? r : JSON.stringify(r),
-    href: ga(r)
+    href: wa(r)
   }));
 }
-function ha(a, z) {
+function $a(a, z) {
   const r = a.item_types.find((c) => c.id === z)?.process;
   return a.processes.some((c) => c.id === r && c.states.some((I) => I.kind === "automated"));
 }
-const wa = { class: "issue-runs" }, $a = {
+const xa = { class: "issue-runs" }, Ca = {
   key: 0,
   role: "status",
   class: "kanban-issue-pending"
-}, xa = {
+}, Sa = {
   key: 1,
   role: "alert"
-}, Ca = {
+}, Pa = {
   key: 2,
   class: "kanban-rich-empty"
-}, Pa = {
+}, Ra = {
   key: 3,
   class: "issue-stream-list issue-run-list"
-}, Sa = { class: "issue-run-head" }, Ra = ["title"], za = ["datetime", "title"], Ia = {
+}, za = { class: "issue-run-head" }, Ia = ["title"], Aa = ["datetime", "title"], qa = {
   key: 0,
   class: "issue-run-outputs"
-}, Aa = ["title"], qa = ["href"], Da = /* @__PURE__ */ $e({
+}, Da = ["title"], Ea = ["href"], La = /* @__PURE__ */ $e({
   __name: "IssueRuns",
   props: {
     work: {},
@@ -315,13 +315,13 @@ const wa = { class: "issue-runs" }, $a = {
         "list_stage_runs",
         { item: { id: r.item.id }, limit: Ne, after: v }
       );
-      return { rows: rt(w.stage_runs), after: w.after };
-    }, (v) => v.visit + ":" + v.attempt, (v) => c("denied", v)), S = P(() => new Map(r.schema.processes.flatMap((v) => v.states.map((w) => [w.id, w.name]))));
+      return { rows: dt(w.stage_runs), after: w.after };
+    }, (v) => v.visit + ":" + v.attempt, (v) => c("denied", v)), P = S(() => new Map(r.schema.processes.flatMap((v) => v.states.map((w) => [w.id, w.name]))));
     return be([() => r.item.id, () => r.sequence], ([v], [w]) => {
       I.value = Date.now(), v !== w && y.reset(), y.load();
-    }, { immediate: !0 }), (v, w) => (i(), n("div", wa, [
-      e(y).pending.value && !e(y).loaded.value ? (i(), n("p", $a, "Loading runs…")) : m("", !0),
-      e(y).error.value ? (i(), n("div", xa, [
+    }, { immediate: !0 }), (v, w) => (i(), n("div", xa, [
+      e(y).pending.value && !e(y).loaded.value ? (i(), n("p", Ca, "Loading runs…")) : m("", !0),
+      e(y).error.value ? (i(), n("div", Sa, [
         G(p(e(ie)(e(y).error.value).message) + " ", 1),
         g(e(R), {
           text: "",
@@ -329,28 +329,28 @@ const wa = { class: "issue-runs" }, $a = {
           label: "Retry runs",
           onClick: w[0] || (w[0] = (f) => e(y).retry())
         })
-      ])) : e(y).loaded.value && !e(y).rows.value.length ? (i(), n("p", Ca, "No runs yet.")) : m("", !0),
-      e(y).rows.value.length ? (i(), n("ol", Pa, [
+      ])) : e(y).loaded.value && !e(y).rows.value.length ? (i(), n("p", Pa, "No runs yet.")) : m("", !0),
+      e(y).rows.value.length ? (i(), n("ol", Ra, [
         (i(!0), n(V, null, Y(e(y).rows.value, (f) => (i(), n("li", {
           key: f.visit + ":" + f.attempt,
           class: "issue-run"
         }, [
-          k("div", Sa, [
+          k("div", za, [
             k("span", {
               class: "issue-run-title",
-              title: (S.value.get(f.state) ?? f.state) + ", attempt " + f.attempt
-            }, p(S.value.get(f.state) ?? f.state) + " · Attempt " + p(f.attempt), 9, Ra),
-            g(e(vt), {
-              value: e(lt)(f).label,
-              severity: e(lt)(f).severity
+              title: (P.value.get(f.state) ?? f.state) + ", attempt " + f.attempt
+            }, p(P.value.get(f.state) ?? f.state) + " · Attempt " + p(f.attempt), 9, Ia),
+            g(e(ft), {
+              value: e(st)(f).label,
+              severity: e(st)(f).severity
             }, null, 8, ["value", "severity"]),
             k("time", {
               datetime: f.finished_at ?? f.started_at,
               title: e(qe)(f.finished_at ?? f.started_at)
-            }, p(e(he)(f.finished_at ?? f.started_at, I.value)), 9, za)
+            }, p(e(he)(f.finished_at ?? f.started_at, I.value)), 9, Aa)
           ]),
-          e(nt)(f).length ? (i(), n("dl", Ia, [
-            (i(!0), n(V, null, Y(e(nt)(f), ($) => (i(), n(V, {
+          e(ot)(f).length ? (i(), n("dl", qa, [
+            (i(!0), n(V, null, Y(e(ot)(f), ($) => (i(), n(V, {
               key: $.key
             }, [
               k("dt", null, p($.key), 1),
@@ -362,10 +362,10 @@ const wa = { class: "issue-runs" }, $a = {
                   href: $.href,
                   target: "_blank",
                   rel: "noopener noreferrer"
-                }, p($.text), 9, qa)) : (i(), n(V, { key: 1 }, [
+                }, p($.text), 9, Ea)) : (i(), n(V, { key: 1 }, [
                   G(p($.text), 1)
                 ], 64))
-              ], 8, Aa)
+              ], 8, Da)
             ], 64))), 128))
           ])) : m("", !0)
         ]))), 128))
@@ -380,55 +380,55 @@ const wa = { class: "issue-runs" }, $a = {
       }, null, 8, ["loading"])) : m("", !0)
     ]));
   }
-}), Ea = {
+}), Oa = {
   class: "issue-streams",
   "aria-label": "Issue activity"
-}, La = ["id"], Ma = {
+}, Ma = ["id"], Na = {
   class: "issue-activity-filter",
   role: "group",
   "aria-label": "Show activity"
-}, Oa = {
+}, Ka = {
   key: 1,
   role: "status",
   class: "kanban-issue-pending"
-}, Na = {
+}, Ta = {
   key: 2,
   role: "alert"
-}, Ka = {
+}, _a = {
   key: 3,
   role: "alert"
-}, Ta = {
+}, Fa = {
   key: 4,
   class: "kanban-rich-empty"
-}, _a = {
+}, Ba = {
   key: 5,
   class: "issue-timeline"
-}, Fa = { class: "issue-comment-card" }, Ba = { class: "issue-comment-head" }, Va = ["datetime", "title"], Ua = ["title"], ja = {
+}, Va = { class: "issue-comment-card" }, Ua = { class: "issue-comment-head" }, ja = ["datetime", "title"], Wa = ["title"], Ha = {
   key: 1,
   class: "issue-comment-actions"
-}, Ha = {
+}, Ja = {
   key: 0,
   class: "kx-notice issue-comment-confirm",
   role: "alert"
-}, Wa = { class: "issue-event-text" }, Ja = ["datetime", "title"], Xa = ["id"], Ga = {
+}, Xa = { class: "issue-event-text" }, Ga = ["datetime", "title"], Ya = ["id"], Qa = {
   key: 0,
   role: "status"
-}, Ya = {
+}, Za = {
   key: 1,
   role: "alert"
-}, Qa = { key: 2 }, Za = {
+}, ei = { key: 2 }, ti = {
   key: 3,
   class: "issue-stream-list"
-}, ei = ["href", "onClick"], ti = {
+}, ai = ["href", "onClick"], ii = {
   key: 5,
   role: "status"
-}, ai = {
+}, li = {
   key: 6,
   role: "alert"
-}, ii = { key: 7 }, li = {
+}, ni = { key: 7 }, si = {
   key: 8,
   class: "issue-stream-list"
-}, ni = ["href", "aria-label", "onClick"], si = { key: 1 }, oi = ["id"], ri = /* @__PURE__ */ $e({
+}, oi = ["href", "aria-label", "onClick"], ri = { key: 1 }, ui = ["id"], di = /* @__PURE__ */ $e({
   __name: "IssueStreams",
   props: {
     work: {},
@@ -442,48 +442,48 @@ const wa = { class: "issue-runs" }, $a = {
   },
   emits: ["open", "denied"],
   setup(a, { emit: z }) {
-    const r = a, c = z, I = _e(), y = P(() => [
+    const r = a, c = z, I = _e(), y = S(() => [
       { value: "activity", label: "Activity" },
       { value: "relationships", label: "Relationships" },
-      ...ha(r.schema, r.item.type) ? [{ value: "runs", label: "Runs" }] : []
-    ]), S = K("activity"), v = K(""), w = oe([]), f = K("all"), $ = K(), h = K(), U = K(""), W = oe([]), A = K(Date.now());
-    mt().then((o) => {
+      ...$a(r.schema, r.item.type) ? [{ value: "runs", label: "Runs" }] : []
+    ]), P = K("activity"), v = K(""), w = oe([]), f = K("all"), $ = K(), h = K(), U = K(""), H = oe([]), A = K(Date.now());
+    yt().then((o) => {
       $.value = o;
     }, () => {
     });
-    const M = () => ({ item: { id: r.item.id }, limit: Ne }), b = (o) => c("denied", o), C = ge(async (o) => {
-      const s = await r.work.boardRead(r.board, "list_comments", { ...M(), after: o });
+    const O = () => ({ item: { id: r.item.id }, limit: Ne }), b = (o) => c("denied", o), C = ge(async (o) => {
+      const s = await r.work.boardRead(r.board, "list_comments", { ...O(), after: o });
       return { rows: s.comments, after: s.after };
     }, (o) => o.id, b), L = ge(async (o) => {
-      const s = await r.work.boardRead(r.board, "list_history", { ...M(), before: o });
+      const s = await r.work.boardRead(r.board, "list_history", { ...O(), before: o });
       return { rows: s.entries, after: s.next };
-    }, (o) => o.seq + ":" + o.n, b), O = ge((o) => Ut(r.work, r.board, {
+    }, (o) => o.seq + ":" + o.n, b), M = ge((o) => Wt(r.work, r.board, {
       where: { field: "parent", op: "eq", value: r.item.id },
       order: [{ field: "rank", dir: "asc" }],
       limit: Ne,
       after: o
     }), (o) => o.id, b), T = ge(async (o) => {
-      const s = await r.work.boardRead(r.board, "list_links", { ...M(), after: o });
+      const s = await r.work.boardRead(r.board, "list_links", { ...O(), after: o });
       return { rows: s.links, after: s.after };
-    }, (o) => JSON.stringify([o.type, o.source, o.target]), b), H = ut(() => [
+    }, (o) => JSON.stringify([o.type, o.source, o.target]), b), W = ct(() => [
       ...C.rows.value.map((o) => o.author),
       ...L.rows.value.map((o) => o.actor)
-    ]), le = P(() => T.rows.value.map((o) => {
+    ]), le = S(() => T.rows.value.map((o) => {
       const s = "item" in o.source && o.source.board === r.board && o.source.item === r.item.id, l = r.schema.relation_types.find((E) => E.id === o.type);
       return { label: (s ? l?.outward : l?.inward) ?? o.type, peer: s ? o.target : o.source };
     }));
     function Q(o, s = !1) {
-      S.value = o;
+      P.value = o;
       const l = (E) => {
         (s || !E.loaded.value && !E.pending.value) && E.load();
       };
-      o === "activity" && (l(C), l(L)), o === "relationships" && (l(O), l(T));
+      o === "activity" && (l(C), l(L)), o === "relationships" && (l(M), l(T));
     }
     be(() => r.item.id, () => {
-      for (const o of [C, L, O, T]) o.reset();
+      for (const o of [C, L, M, T]) o.reset();
       v.value = "", w.value = [], h.value = void 0, Q("activity");
     }, { immediate: !0 }), be(() => r.sequence, () => {
-      A.value = Date.now(), Q(S.value, !0);
+      A.value = Date.now(), Q(P.value, !0);
     });
     async function _() {
       const o = v.value.trim();
@@ -493,21 +493,21 @@ const wa = { class: "issue-runs" }, $a = {
         v.value = "", w.value = [], C.load();
       });
     }
-    const F = P(() => {
+    const F = S(() => {
       const o = [];
       if (f.value !== "history")
         for (const s of C.rows.value) o.push({ kind: "comment", at: s.created_at, key: "c" + s.id, comment: s });
       if (f.value !== "comments")
-        for (const s of Bt(r.schema, r.item, L.rows.value))
+        for (const s of Ut(r.schema, r.item, L.rows.value))
           o.push({ kind: "history", at: s.entry.at, key: "h" + s.entry.seq + ":" + s.entry.n, ...s });
       return o.sort((s, l) => s.at.localeCompare(l.at));
     });
     function x(o) {
-      h.value = o.id, U.value = o.body, W.value = o.mentions ?? [];
+      h.value = o.id, U.value = o.body, H.value = o.mentions ?? [];
     }
     async function ne(o) {
       const s = U.value.trim();
-      r.locked || !s || await r.submit([{ op: "comment", item: r.item.id, comment: o.id, body: s, mentions: W.value }], () => {
+      r.locked || !s || await r.submit([{ op: "comment", item: r.item.id, comment: o.id, body: s, mentions: H.value }], () => {
         h.value = void 0, C.load();
       });
     }
@@ -523,21 +523,21 @@ const wa = { class: "issue-runs" }, $a = {
     function ke({ entry: o, field: s }) {
       return o.kind === "state" ? "Changed status" : o.field ? "Changed " + (s?.title ?? o.field) : o.kind === "approval.recorded" ? "Recorded an approval" : o.kind === "created" ? "Created the issue" : o.kind.replace(/[._]/g, " ");
     }
-    return (o, s) => (i(), n("section", Ea, [
-      g(Vt, {
-        value: S.value,
+    return (o, s) => (i(), n("section", Oa, [
+      g(jt, {
+        value: P.value,
         label: "Issue sections",
         items: y.value.map((l) => ({ ...l, controls: e(I) + "-" + l.value })),
         "onUpdate:value": Q
       }, null, 8, ["value", "items"]),
-      S.value === "activity" ? (i(), n("div", {
+      P.value === "activity" ? (i(), n("div", {
         key: 0,
         id: e(I) + "-activity",
         role: "tabpanel",
         "aria-label": "Activity",
         class: "issue-activity"
       }, [
-        k("div", Ma, [
+        k("div", Na, [
           (i(), n(V, null, Y(["all", "comments", "history"], (l) => g(e(R), {
             key: l,
             type: "button",
@@ -557,8 +557,8 @@ const wa = { class: "issue-runs" }, $a = {
           loading: e(L).pending.value,
           onClick: s[0] || (s[0] = (l) => e(L).load(!0))
         }, null, 8, ["loading"])) : m("", !0),
-        e(C).pending.value && !e(C).loaded.value || e(L).pending.value && !e(L).loaded.value ? (i(), n("p", Oa, "Loading activity…")) : m("", !0),
-        e(C).error.value ? (i(), n("div", Na, [
+        e(C).pending.value && !e(C).loaded.value || e(L).pending.value && !e(L).loaded.value ? (i(), n("p", Ka, "Loading activity…")) : m("", !0),
+        e(C).error.value ? (i(), n("div", Ta, [
           G(p(e(ie)(e(C).error.value).message) + " ", 1),
           g(e(R), {
             text: "",
@@ -567,7 +567,7 @@ const wa = { class: "issue-runs" }, $a = {
             onClick: s[1] || (s[1] = (l) => e(C).retry())
           })
         ])) : m("", !0),
-        e(L).error.value ? (i(), n("div", Ka, [
+        e(L).error.value ? (i(), n("div", _a, [
           G(p(e(ie)(e(L).error.value).message) + " ", 1),
           g(e(R), {
             text: "",
@@ -575,30 +575,30 @@ const wa = { class: "issue-runs" }, $a = {
             label: "Retry history",
             onClick: s[2] || (s[2] = (l) => e(L).retry())
           })
-        ])) : e(C).loaded.value && e(L).loaded.value && !F.value.length ? (i(), n("p", Ta, p(f.value === "history" ? "No history yet." : "No comments yet."), 1)) : m("", !0),
-        F.value.length ? (i(), n("ol", _a, [
+        ])) : e(C).loaded.value && e(L).loaded.value && !F.value.length ? (i(), n("p", Fa, p(f.value === "history" ? "No history yet." : "No comments yet."), 1)) : m("", !0),
+        F.value.length ? (i(), n("ol", Ba, [
           (i(!0), n(V, null, Y(F.value, (l) => (i(), n("li", {
             key: l.key,
-            class: st(l.kind === "comment" ? "issue-comment-entry" : "issue-event-entry")
+            class: rt(l.kind === "comment" ? "issue-comment-entry" : "issue-event-entry")
           }, [
             l.kind === "comment" ? (i(), n(V, { key: 0 }, [
-              g(ot, {
+              g(ut, {
                 id: l.comment.author,
-                name: e(H)(l.comment.author)
+                name: e(W)(l.comment.author)
               }, null, 8, ["id", "name"]),
-              k("div", Fa, [
-                k("div", Ba, [
-                  k("strong", null, p(e(H)(l.comment.author) ?? "Person unavailable"), 1),
+              k("div", Va, [
+                k("div", Ua, [
+                  k("strong", null, p(e(W)(l.comment.author) ?? "Person unavailable"), 1),
                   k("time", {
                     datetime: l.comment.created_at,
                     title: e(qe)(l.comment.created_at)
-                  }, p(e(he)(l.comment.created_at, A.value)), 9, Va),
+                  }, p(e(he)(l.comment.created_at, A.value)), 9, ja),
                   l.comment.edited_at ? (i(), n("span", {
                     key: 0,
                     class: "issue-comment-edited",
                     title: "Edited " + e(qe)(l.comment.edited_at)
-                  }, "edited", 8, Ua)) : m("", !0),
-                  a.writable && $.value === l.comment.author && h.value !== l.comment.id ? (i(), n("span", ja, [
+                  }, "edited", 8, Wa)) : m("", !0),
+                  a.writable && $.value === l.comment.author && h.value !== l.comment.id ? (i(), n("span", Ha, [
                     g(e(R), {
                       type: "button",
                       text: "",
@@ -621,7 +621,7 @@ const wa = { class: "issue-runs" }, $a = {
                     }, null, 8, ["aria-label", "disabled", "onClick"])
                   ])) : m("", !0)
                 ]),
-                de.value === l.comment.id ? (i(), n("div", Ha, [
+                de.value === l.comment.id ? (i(), n("div", Ja, [
                   s[16] || (s[16] = k("span", null, "Delete this comment?", -1)),
                   g(e(R), {
                     type: "button",
@@ -640,12 +640,12 @@ const wa = { class: "issue-runs" }, $a = {
                     onClick: s[3] || (s[3] = (E) => de.value = void 0)
                   })
                 ])) : m("", !0),
-                h.value === l.comment.id ? (i(), D(it, {
+                h.value === l.comment.id ? (i(), D(nt, {
                   key: 1,
                   modelValue: U.value,
                   "onUpdate:modelValue": s[5] || (s[5] = (E) => U.value = E),
-                  mentions: W.value,
-                  "onUpdate:mentions": s[6] || (s[6] = (E) => W.value = E),
+                  mentions: H.value,
+                  "onUpdate:mentions": s[6] || (s[6] = (E) => H.value = E),
                   label: "Edit comment",
                   "submit-label": "Save",
                   autofocus: "",
@@ -671,7 +671,7 @@ const wa = { class: "issue-runs" }, $a = {
                     }, null, 8, ["disabled", "onClick"])
                   ]),
                   _: 2
-                }, 1032, ["modelValue", "mentions", "disabled", "onSubmit"])) : (i(), D(ct, {
+                }, 1032, ["modelValue", "mentions", "disabled", "onSubmit"])) : (i(), D(mt, {
                   key: 2,
                   source: l.comment.body
                 }, null, 8, ["source"]))
@@ -681,26 +681,26 @@ const wa = { class: "issue-runs" }, $a = {
                 class: "issue-event-dot",
                 "aria-hidden": "true"
               }, null, -1)),
-              k("span", Wa, [
-                k("strong", null, p(e(H)(l.entry.actor) ?? "Person unavailable"), 1),
+              k("span", Xa, [
+                k("strong", null, p(e(W)(l.entry.actor) ?? "Person unavailable"), 1),
                 G(" " + p(ke(l).charAt(0).toLowerCase() + ke(l).slice(1)) + " ", 1),
                 l.entry.kind !== "created" && (l.entry.before != null || l.entry.after != null) ? (i(), n(V, { key: 0 }, [
                   g(we, {
                     field: l.field,
                     value: l.entry.before,
-                    name: e(H)
+                    name: e(W)
                   }, null, 8, ["field", "value", "name"]),
                   s[17] || (s[17] = k("span", { "aria-label": "changed to" }, "→", -1)),
                   g(we, {
                     field: l.field,
                     value: l.entry.after,
-                    name: e(H)
+                    name: e(W)
                   }, null, 8, ["field", "value", "name"])
                 ], 64)) : m("", !0),
                 k("time", {
                   datetime: l.entry.at,
                   title: e(qe)(l.entry.at)
-                }, p(e(he)(l.entry.at, A.value)), 9, Ja)
+                }, p(e(he)(l.entry.at, A.value)), 9, Ga)
               ])
             ], 64))
           ], 2))), 128))
@@ -716,9 +716,9 @@ const wa = { class: "issue-runs" }, $a = {
         a.writable && f.value !== "history" ? (i(), n("form", {
           key: 7,
           class: "issue-comment",
-          onSubmit: Me(_, ["prevent"])
+          onSubmit: Oe(_, ["prevent"])
         }, [
-          g(it, {
+          g(nt, {
             modelValue: v.value,
             "onUpdate:modelValue": s[9] || (s[9] = (l) => v.value = l),
             mentions: w.value,
@@ -743,46 +743,46 @@ const wa = { class: "issue-runs" }, $a = {
             _: 1
           }, 8, ["modelValue", "mentions", "disabled"])
         ], 32)) : m("", !0)
-      ], 8, La)) : S.value === "relationships" ? (i(), n("div", {
+      ], 8, Ma)) : P.value === "relationships" ? (i(), n("div", {
         key: 1,
         id: e(I) + "-relationships",
         role: "tabpanel",
         "aria-label": "Relationships"
       }, [
         s[19] || (s[19] = k("h3", null, "Child issues", -1)),
-        e(O).pending.value && !e(O).loaded.value ? (i(), n("p", Ga, "Loading child issues…")) : m("", !0),
-        e(O).error.value ? (i(), n("div", Ya, [
-          G(p(e(ie)(e(O).error.value).message) + " ", 1),
+        e(M).pending.value && !e(M).loaded.value ? (i(), n("p", Qa, "Loading child issues…")) : m("", !0),
+        e(M).error.value ? (i(), n("div", Za, [
+          G(p(e(ie)(e(M).error.value).message) + " ", 1),
           g(e(R), {
             text: "",
             size: "small",
             label: "Retry child issues",
-            onClick: s[12] || (s[12] = (l) => e(O).retry())
+            onClick: s[12] || (s[12] = (l) => e(M).retry())
           })
-        ])) : e(O).loaded.value && !e(O).rows.value.length ? (i(), n("p", Qa, "No child issues.")) : m("", !0),
-        e(O).rows.value.length ? (i(), n("ul", Za, [
-          (i(!0), n(V, null, Y(e(O).rows.value, (l) => (i(), n("li", {
+        ])) : e(M).loaded.value && !e(M).rows.value.length ? (i(), n("p", ei, "No child issues.")) : m("", !0),
+        e(M).rows.value.length ? (i(), n("ul", ti, [
+          (i(!0), n(V, null, Y(e(M).rows.value, (l) => (i(), n("li", {
             key: l.id
           }, [
             k("a", {
               class: "kanban-issue-link",
               href: e(Ke) + "/" + e(Te)(a.board, l.id),
               onClick: (E) => Z(E, l.id)
-            }, p(l.key) + " · " + p(e(Ie)(l)), 9, ei),
+            }, p(l.key) + " · " + p(e(Ie)(l)), 9, ai),
             k("small", null, p(e(Ae)(a.schema, l)), 1)
           ]))), 128))
         ])) : m("", !0),
-        e(O).after.value ? (i(), D(e(R), {
+        e(M).after.value ? (i(), D(e(R), {
           key: 4,
           text: "",
           label: "Load more children",
           size: "small",
-          loading: e(O).pending.value,
-          onClick: s[13] || (s[13] = (l) => e(O).load(!0))
+          loading: e(M).pending.value,
+          onClick: s[13] || (s[13] = (l) => e(M).load(!0))
         }, null, 8, ["loading"])) : m("", !0),
         s[20] || (s[20] = k("h3", null, "Linked issues", -1)),
-        e(T).pending.value && !e(T).loaded.value ? (i(), n("p", ti, "Loading links…")) : m("", !0),
-        e(T).error.value ? (i(), n("div", ai, [
+        e(T).pending.value && !e(T).loaded.value ? (i(), n("p", ii, "Loading links…")) : m("", !0),
+        e(T).error.value ? (i(), n("div", li, [
           G(p(e(ie)(e(T).error.value).message) + " ", 1),
           g(e(R), {
             text: "",
@@ -790,8 +790,8 @@ const wa = { class: "issue-runs" }, $a = {
             label: "Retry links",
             onClick: s[14] || (s[14] = (l) => e(T).retry())
           })
-        ])) : e(T).loaded.value && !le.value.length ? (i(), n("p", ii, "No linked issues.")) : m("", !0),
-        le.value.length ? (i(), n("ul", li, [
+        ])) : e(T).loaded.value && !le.value.length ? (i(), n("p", ni, "No linked issues.")) : m("", !0),
+        le.value.length ? (i(), n("ul", si, [
           (i(!0), n(V, null, Y(le.value, (l, E) => (i(), n("li", { key: E }, [
             G(p(l.label) + " ", 1),
             "item" in l.peer ? (i(), n("a", {
@@ -800,7 +800,7 @@ const wa = { class: "issue-runs" }, $a = {
               href: e(Ke) + "/" + e(Te)(l.peer.board, l.peer.item),
               "aria-label": l.label + ", open linked issue " + (E + 1),
               onClick: (pe) => Z(pe, l.peer.item, l.peer.board)
-            }, "Open issue", 8, ni)) : (i(), n("span", si, "Unavailable issue"))
+            }, "Open issue", 8, oi)) : (i(), n("span", ri, "Unavailable issue"))
           ]))), 128))
         ])) : m("", !0),
         e(T).after.value ? (i(), D(e(R), {
@@ -811,13 +811,13 @@ const wa = { class: "issue-runs" }, $a = {
           loading: e(T).pending.value,
           onClick: s[15] || (s[15] = (l) => e(T).load(!0))
         }, null, 8, ["loading"])) : m("", !0)
-      ], 8, Xa)) : S.value === "runs" ? (i(), n("div", {
+      ], 8, Ya)) : P.value === "runs" ? (i(), n("div", {
         key: 2,
         id: e(I) + "-runs",
         role: "tabpanel",
         "aria-label": "Runs"
       }, [
-        g(Da, {
+        g(La, {
           work: a.work,
           board: a.board,
           item: a.item,
@@ -825,13 +825,13 @@ const wa = { class: "issue-runs" }, $a = {
           sequence: a.sequence,
           onDenied: b
         }, null, 8, ["work", "board", "item", "schema", "sequence"])
-      ], 8, oi)) : m("", !0)
+      ], 8, ui)) : m("", !0)
     ]));
   }
-}), ye = 320, Le = 760, ui = 320;
-function di(a) {
-  const z = K(480), r = K(Le), c = P(() => Math.max(ye, Math.min(r.value, z.value)));
-  let I, y = !1, S = !1, v;
+}), ye = 320, Le = 760, ci = 320;
+function vi(a) {
+  const z = K(480), r = K(Le), c = S(() => Math.max(ye, Math.min(r.value, z.value)));
+  let I, y = !1, P = !1, v;
   function w() {
     if (I)
       try {
@@ -841,9 +841,9 @@ function di(a) {
   }
   async function f() {
     try {
-      const b = await mt();
+      const b = await yt();
       if (!b) return;
-      if (I = "work-kanban.issue-panel-width." + b, S) w();
+      if (I = "work-kanban.issue-panel-width." + b, P) w();
       else {
         const C = Number(localStorage.getItem(I));
         Number.isFinite(C) && C >= ye && C <= Le && (z.value = C);
@@ -853,13 +853,13 @@ function di(a) {
   }
   be(a, (b, C, L) => {
     if (!b) return;
-    const O = (H) => {
-      r.value = Math.max(ye, Math.min(Le, H - ui));
-    }, T = new ResizeObserver(([H]) => O(H.contentRect.width));
+    const M = (W) => {
+      r.value = Math.max(ye, Math.min(Le, W - ci));
+    }, T = new ResizeObserver(([W]) => M(W.contentRect.width));
     T.observe(b), L(() => T.disconnect()), y || (y = !0, f());
   }, { immediate: !0, flush: "post" });
   function $(b) {
-    z.value = Math.max(ye, Math.min(r.value, Math.round(b))), S = !0;
+    z.value = Math.max(ye, Math.min(r.value, Math.round(b))), P = !0;
   }
   function h() {
     const b = a();
@@ -870,13 +870,13 @@ function di(a) {
     const C = b.currentTarget;
     C.focus({ preventScroll: !0 }), C.setPointerCapture(b.pointerId), v = { id: b.pointerId, x: b.clientX, width: c.value, direction: h() }, b.preventDefault();
   }
-  function W(b) {
+  function H(b) {
     v?.id === b.pointerId && $(v.width + (v.x - b.clientX) * v.direction);
   }
   function A(b) {
-    v?.id === b.pointerId && (v = void 0, S && w());
+    v?.id === b.pointerId && (v = void 0, P && w());
   }
-  function M(b) {
+  function O(b) {
     const C = (b.shiftKey ? 64 : 16) * h(), L = {
       ArrowLeft: c.value + C,
       ArrowRight: c.value - C,
@@ -885,39 +885,39 @@ function di(a) {
     };
     Object.hasOwn(L, b.key) && (b.preventDefault(), $(L[b.key]), w());
   }
-  return { width: c, minimum: ye, available: r, start: U, move: W, stop: A, key: M };
+  return { width: c, minimum: ye, available: r, start: U, move: H, stop: A, key: O };
 }
-const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls", "aria-valuemin", "aria-valuemax", "aria-valuenow"], mi = ["id", "data-scrolled"], fi = { class: "kx-drawer-h kanban-issue-header" }, yi = ["id"], bi = ["title"], ki = { class: "kanban-issue-header-actions" }, pi = { class: "kx-drawer-b kanban-issue-body" }, gi = {
+const mi = ["data-full-page", "role", "aria-labelledby"], fi = ["aria-controls", "aria-valuemin", "aria-valuemax", "aria-valuenow"], yi = ["id", "data-scrolled"], bi = { class: "kx-drawer-h kanban-issue-header" }, ki = ["id"], pi = ["title"], gi = { class: "kanban-issue-header-actions" }, hi = { class: "kx-drawer-b kanban-issue-body" }, wi = {
   key: 0,
   class: "kx-notice error kanban-issue-problem",
   role: "alert"
-}, hi = {
+}, $i = {
   key: 0,
   class: "kanban-issue-breadcrumb",
   "aria-label": "Parent issue"
-}, wi = ["href", "aria-disabled"], $i = {
+}, xi = ["href", "aria-disabled"], Ci = {
   key: 2,
   class: "kanban-issue-pending",
   role: "status"
-}, xi = {
+}, Si = {
   key: 2,
   class: "kanban-issue-title kx-title",
   dir: "auto"
-}, Ci = {
+}, Pi = {
   key: 3,
   class: "kx-notice error kanban-issue-problem",
   role: "alert"
-}, Pi = { key: 0 }, Si = { class: "kanban-issue-fields" }, Ri = {
+}, Ri = { key: 0 }, zi = { class: "kanban-issue-fields" }, Ii = {
   key: 0,
   class: "kanban-status-anchor"
-}, zi = ["data-status-tone"], Ii = { class: "kanban-status-options" }, Ai = ["id"], qi = {
+}, Ai = ["data-status-tone"], qi = { class: "kanban-status-options" }, Di = ["id"], Ei = {
   key: 2,
   class: "kanban-issue-approval"
-}, Di = { key: 0 }, Ei = { class: "kx-head-sub" }, Li = { class: "kanban-issue-form-actions" }, Mi = { class: "kanban-issue-fields" }, Oi = { class: "kx-head-sub" }, Ni = {
+}, Li = { key: 0 }, Oi = { class: "kx-head-sub" }, Mi = { class: "kanban-issue-form-actions" }, Ni = { class: "kanban-issue-fields" }, Ki = { class: "kx-head-sub" }, Ti = {
   key: 7,
   class: "kanban-issue-description",
   "aria-label": "Description"
-}, Ki = { class: "kx-head-sub" }, Xi = /* @__PURE__ */ $e({
+}, _i = { class: "kx-head-sub" }, Yi = /* @__PURE__ */ $e({
   __name: "IssueDrawer",
   props: {
     board: {},
@@ -935,39 +935,39 @@ const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls",
   },
   emits: ["close", "open", "copy", "changed", "denied", "moveFinished", "fullPage"],
   setup(a, { expose: z, emit: r }) {
-    const c = a, I = r, y = oe(), S = oe(), v = K(!1), w = oe(), f = oe(), $ = oe(), h = di(() => c.surface), U = K(), W = K(!1), A = K(), M = K(!1);
+    const c = a, I = r, y = oe(), P = oe(), v = K(!1), w = oe(), f = oe(), $ = oe(), h = vi(() => c.surface), U = K(), H = K(!1), A = K(), O = K(!1);
     function b(t) {
-      M.value = t.currentTarget.scrollTop > 0;
+      O.value = t.currentTarget.scrollTop > 0;
     }
-    const C = _e(), L = at(), O = at(), T = Dt(/* @__PURE__ */ new Map()), H = P(() => c.issue ? T.get(c.issue) : void 0), le = P(() => H.value?.saving ?? !1), Q = P(() => H.value?.command.uncertain ?? !1), _ = P(() => le.value || Q.value), F = P(() => jt(c.schema)), x = P(() => {
+    const C = _e(), L = lt(), M = lt(), T = Ot(/* @__PURE__ */ new Map()), W = S(() => c.issue ? T.get(c.issue) : void 0), le = S(() => W.value?.saving ?? !1), Q = S(() => W.value?.command.uncertain ?? !1), _ = S(() => le.value || Q.value), F = S(() => Ht(c.schema)), x = S(() => {
       const t = c.summaryItem;
       if (y.value?.item.id === c.issue) return y.value?.item;
       if (!t || t.id !== c.issue || fe(f.value)) return;
-      const { id: d, key: u, type: q, state: J, version: B, parent: X } = t, N = { title: Ht(t) };
-      Object.hasOwn(t.values, "assignee") && (N.assignee = Qe(t.values.assignee));
+      const { id: d, key: u, type: q, state: J, version: B, parent: X } = t, N = { title: Jt(t) };
+      Object.hasOwn(t.values, "assignee") && (N.assignee = et(t.values.assignee));
       const te = Object.fromEntries(Object.keys(N).map((me) => [me, "visible"]));
       return { id: d, key: u, type: q, state: J, version: B, parent: X, values: N, value_states: te };
-    }), ne = P(() => F.value.item_types.find((t) => t.id === x.value?.type)), de = P(() => F.value.processes.find((t) => t.id === ne.value?.process)), re = P(() => de.value?.states.find((t) => t.id === x.value?.state)), Z = P(() => x.value ? Wt(F.value, x.value) : []), ke = P(() => Z.value.filter((t) => y.value?.field_edit?.[t.code] === "editable")), o = P(() => Z.value.filter((t) => Jt(t) || re.value?.require?.includes(t.code))), s = P(() => Z.value.filter((t) => !o.value.includes(t))), l = P(() => y.value ? Xt(F.value, y.value) : []), E = P(() => Z.value.find((t) => t.code === "title") ?? Z.value.find((t) => t.code === "name")), pe = P(() => Z.value.find((t) => t.code === "description")), ft = P(() => o.value.filter((t) => !["title", "name", "description"].includes(t.code))), ee = oe(), se = P(() => c.board.access.write && y.value?.access.write === !0), yt = P(() => c.summaryAssignee && Qe(c.summaryItem?.values.assignee));
+    }), ne = S(() => F.value.item_types.find((t) => t.id === x.value?.type)), de = S(() => F.value.processes.find((t) => t.id === ne.value?.process)), re = S(() => de.value?.states.find((t) => t.id === x.value?.state)), Z = S(() => x.value ? Xt(F.value, x.value) : []), ke = S(() => Z.value.filter((t) => y.value?.field_edit?.[t.code] === "editable")), o = S(() => Z.value.filter((t) => Gt(t) || re.value?.require?.includes(t.code))), s = S(() => Z.value.filter((t) => !o.value.includes(t))), l = S(() => y.value ? Yt(F.value, y.value) : []), E = S(() => Z.value.find((t) => t.code === "title") ?? Z.value.find((t) => t.code === "name")), pe = S(() => Z.value.find((t) => t.code === "description")), bt = S(() => o.value.filter((t) => !["title", "name", "description"].includes(t.code))), ee = oe(), se = S(() => c.board.access.write && y.value?.access.write === !0), kt = S(() => c.summaryAssignee && et(c.summaryItem?.values.assignee));
     function Fe(t) {
-      const d = yt.value, u = Oe(t);
+      const d = kt.value, u = Me(t);
       if (d && u?.id === d.id && u.kind === d.kind) return c.summaryAssignee;
     }
-    const bt = ut(() => [
+    const pt = ct(() => [
       ...Z.value.filter((t) => t.type === "principal" || t.form === "principal").map((t) => x.value?.values[t.code]),
       ...x.value?.gate?.approvals.map((t) => t.principal) ?? []
-    ].filter((t) => !Fe(t))), kt = (t) => Fe(t) ?? bt(t), j = K(), pt = P(() => F.value.fields.filter((t) => j.value?.fields.includes(t.code))), gt = P(() => c.plannedMove?.operations.find((t) => t.op === "transition"));
+    ].filter((t) => !Fe(t))), gt = (t) => Fe(t) ?? pt(t), j = K(), ht = S(() => F.value.fields.filter((t) => j.value?.fields.includes(t.code))), wt = S(() => c.plannedMove?.operations.find((t) => t.op === "transition"));
     function Be() {
-      y.value = void 0, S.value = void 0, j.value = void 0, ee.value = void 0;
+      y.value = void 0, P.value = void 0, j.value = void 0, ee.value = void 0;
     }
     function Ve(t) {
-      fe(t) && (L(), O(), Be(), v.value = !1, f.value = t, I("denied", t));
+      fe(t) && (L(), M(), Be(), v.value = !1, f.value = t, I("denied", t));
     }
     async function Ue(t) {
-      const d = O();
-      if (w.value = void 0, S.value = void 0, !!t)
+      const d = M();
+      if (w.value = void 0, P.value = void 0, !!t)
         try {
-          const u = await tt(c.work, c.board.board_id, t);
-          d() && (S.value = u.item);
+          const u = await it(c.work, c.board.board_id, t);
+          d() && (P.value = u.item);
         } catch (u) {
           d() && !fe(u) && (w.value = u);
         }
@@ -978,13 +978,13 @@ const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls",
       const J = L();
       v.value = !0, f.value = void 0;
       try {
-        const B = c.board.board_id, X = c.board.access.write, te = await ((d ? c.initialIssue?.(B, q, X, t) : void 0) ?? tt(c.work, B, q, X, t, u));
+        const B = c.board.board_id, X = c.board.access.write, te = await ((d ? c.initialIssue?.(B, q, X, t) : void 0) ?? it(c.work, B, q, X, t, u));
         if (!J()) return;
-        y.value = te, !te.access.write && !Q.value && (j.value = void 0, ee.value = void 0), (t === void 0 || S.value?.id !== te.item.parent) && Ue(te.item.parent);
-        const me = gt.value;
+        y.value = te, !te.access.write && !Q.value && (j.value = void 0, ee.value = void 0), (t === void 0 || P.value?.id !== te.item.parent) && Ue(te.item.parent);
+        const me = wt.value;
         if (me && me.item === q && !j.value) {
-          const Ge = rt(te.transitions).find((Pe) => Pe.id === me.transition && Pe.region === me.region);
-          Ge ? Xe(Ge, c.plannedMove?.operations.map((Pe) => ({ ...Pe }))) : $.value = new Error("This issue cannot move to that status. Review its workflow and try again.");
+          const Ye = dt(te.transitions).find((Se) => Se.id === me.transition && Se.region === me.region);
+          Ye ? Ge(Ye, c.plannedMove?.operations.map((Se) => ({ ...Se }))) : $.value = new Error("This issue cannot move to that status. Review its workflow and try again.");
         }
       } catch (B) {
         J() && (f.value = B, Ve(B));
@@ -993,13 +993,13 @@ const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls",
       }
     }
     z({
-      openedItem: P(() => y.value?.item),
+      openedItem: S(() => y.value?.item),
       refresh: (t) => {
         if (c.issue && !fe(f.value)) return ce(t);
       }
     });
-    function ht(t) {
-      L(), O(), U.value?.hide(), Be(), v.value = !1, w.value = void 0, f.value = void 0, $.value = H.value?.problem, t && (ce(c.sequence, !0), ze(() => {
+    function $t(t) {
+      L(), M(), U.value?.hide(), Be(), v.value = !1, w.value = void 0, f.value = void 0, $.value = W.value?.problem, t && (ce(c.sequence, !0), ze(() => {
         A.value?.focus({ preventScroll: !0 });
         const d = A.value?.parentElement;
         d && (d.scrollTop = 0);
@@ -1008,31 +1008,35 @@ const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls",
     be(
       [() => c.issue, () => c.sequence, () => c.board.access.write, () => c.plannedMove],
       ([t, d, u, q], [J, B, X, N]) => {
-        t !== J ? ht(t) : t && (d !== B || u !== X || q && q !== N) && ce(d);
+        t !== J ? $t(t) : t && (d !== B || u !== X || q && q !== N) && ce(d);
       },
       { immediate: !0 }
-    ), Et(() => {
-      L(), O();
+    ), Mt(() => {
+      L(), M();
     });
     function je(t, d) {
       _.value || I("open", t, d);
     }
-    function wt(t) {
-      t.ctrlKey || t.metaKey || t.shiftKey || t.altKey || (t.preventDefault(), S.value && je(S.value.id));
+    function xt(t) {
+      t.ctrlKey || t.metaKey || t.shiftKey || t.altKey || (t.preventDefault(), P.value && je(P.value.id));
     }
-    function He() {
+    function We() {
       _.value || I("close");
     }
-    function $t() {
+    function Ct() {
       A.value?.focus({ preventScroll: !0 }), ce();
     }
-    function xt(t) {
-      t.defaultPrevented || _.value || (W.value ? U.value?.hide() : j.value ? De() : He());
+    let He = !1;
+    function St() {
+      He = H.value;
     }
-    function Ct(t) {
-      !x.value || !We(t) || _.value || j.value || ee.value || (ee.value = { field: t.code, item: x.value, value: x.value.values[t.code] }, $.value = void 0);
+    function Pt(t) {
+      t.defaultPrevented || _.value || (He ? U.value?.hide() : j.value ? De() : We());
     }
-    function We(t) {
+    function Rt(t) {
+      !x.value || !Je(t) || _.value || j.value || ee.value || (ee.value = { field: t.code, item: x.value, value: x.value.values[t.code] }, $.value = void 0);
+    }
+    function Je(t) {
       return se.value && ke.value.includes(t);
     }
     function xe(t) {
@@ -1040,48 +1044,48 @@ const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls",
       return {
         field: t,
         value: u ? d.value : x.value?.values[t.code],
-        editable: We(t),
+        editable: Je(t),
         editing: u,
         saving: _.value || !!j.value,
         board: c.board.board_id,
         work: c.work,
-        name: kt,
-        onEdit: () => Ct(t),
-        onInput: Pt,
-        onCommit: St,
+        name: gt,
+        onEdit: () => Rt(t),
+        onInput: zt,
+        onCommit: It,
         onCancel: Ce
       };
     }
-    function Pt(t) {
+    function zt(t) {
       ee.value && (ee.value = { ...ee.value, value: t });
     }
     function Ce() {
       ee.value = void 0, $.value = void 0;
     }
-    async function St() {
+    async function It() {
       const t = ee.value;
       if (!t || _.value) return;
       if (!ke.value.some((u) => u.code === t.field)) return Ce();
-      const d = Yt(t.item.values, { [t.field]: t.value }, [t.field]);
+      const d = Zt(t.item.values, { [t.field]: t.value }, [t.field]);
       if (!d.values && !d.clear) return Ce();
       await ve([{ op: "set", item: t.item.id, expect_version: t.item.version, ...d }], Ce);
     }
     function De() {
       j.value = void 0, $.value = void 0, c.plannedMove && I("moveFinished");
     }
-    function Je(t) {
+    function Xe(t) {
       return [C, "transition", t.id, t.region].filter(Boolean).join("-");
     }
-    function Rt(t) {
-      U.value?.hide(), Xe(t);
+    function At(t) {
+      U.value?.hide(), Ge(t);
     }
-    function zt() {
+    function qt() {
       U.value?.hide(), x.value && ve([{ op: "approve", item: x.value.id, visit: x.value.visit, decision: "approve" }]);
     }
     async function ve(t, d, u = !1) {
       if (!se.value || le.value || !x.value || Q.value && !u) return !1;
-      const q = x.value.id, J = c.board.board_id, B = H.value ?? {
-        command: new Qt((N) => ta(c.work, J, N)),
+      const q = x.value.id, J = c.board.board_id, B = W.value ?? {
+        command: new ea((N) => ia(c.work, J, N)),
         saving: !1,
         success: d
       };
@@ -1096,19 +1100,19 @@ const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls",
         B.command.uncertain ? T.set(q, { ...B, saving: !1, problem: X }) : T.delete(q);
       }
     }
-    async function It() {
+    async function Dt() {
       Q.value && await ve([], void 0, !0);
     }
-    function Xe(t, d) {
+    function Ge(t, d) {
       if (!y.value || !se.value || _.value) return;
-      const u = Zt(F.value, y.value, t.id, t.region);
+      const u = ta(F.value, y.value, t.id, t.region);
       if (!u) return;
       const q = y.value.item, [J, ...B] = d ?? [{ op: "transition", item: q.id, transition: t.id, region: t.region }], X = [{ ...J, expect_version: q.version }, ...B];
       !u.length && !d ? ve(X) : j.value = { fields: u.map((N) => N.code), values: {}, operations: X };
     }
-    function At() {
+    function Et() {
       const t = j.value;
-      if (!t || !se.value || _.value || t.fields.some((q) => !ea(t.values[q]))) return;
+      if (!t || !se.value || _.value || t.fields.some((q) => !aa(t.values[q]))) return;
       const [d, ...u] = t.operations;
       ve([{ ...d, values: t.values }, ...u], De);
     }
@@ -1116,10 +1120,11 @@ const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls",
       key: 0,
       class: "kx-drawer kanban-issue-drawer",
       "data-full-page": a.fullPage || void 0,
-      style: Mt({ "--kanban-issue-width": e(h).width.value + "px" }),
+      style: Nt({ "--kanban-issue-width": e(h).width.value + "px" }),
       role: a.fullPage ? "region" : "dialog",
       "aria-labelledby": e(C) + "-identity",
-      onKeydown: Lt(xt, ["esc"])
+      onKeydownCapture: Ze(St, ["esc"]),
+      onKeydown: Ze(Pt, ["esc"])
     }, [
       a.fullPage ? m("", !0) : (i(), n("div", {
         key: 0,
@@ -1144,15 +1149,15 @@ const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls",
         (...u) => e(h).stop && e(h).stop(...u)),
         onKeydown: d[5] || (d[5] = //@ts-ignore
         (...u) => e(h).key && e(h).key(...u))
-      }, null, 40, vi)),
+      }, null, 40, fi)),
       k("div", {
         id: e(C) + "-panel",
         class: "kanban-issue-scroll",
-        "data-scrolled": M.value || void 0,
+        "data-scrolled": O.value || void 0,
         onScrollPassive: b
       }, [
-        k("header", fi, [
-          x.value ? (i(), D(Gt, {
+        k("header", bi, [
+          x.value ? (i(), D(Qt, {
             key: 0,
             type: x.value.type,
             label: ne.value?.title
@@ -1165,13 +1170,13 @@ const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls",
             tabindex: "-1"
           }, [
             k("span", null, p(x.value?.key ?? "Issue details"), 1)
-          ], 8, yi),
+          ], 8, ki),
           ne.value ? (i(), n("span", {
             key: 1,
             class: "kanban-issue-kind kx-head-sub",
             title: ne.value.title
-          }, p(ne.value.title), 9, bi)) : m("", !0),
-          k("div", ki, [
+          }, p(ne.value.title), 9, pi)) : m("", !0),
+          k("div", gi, [
             x.value ? (i(), D(e(R), {
               key: 0,
               type: "button",
@@ -1217,7 +1222,7 @@ const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls",
               "aria-label": "Close issue details",
               title: "Close issue details",
               disabled: _.value,
-              onClick: He
+              onClick: We
             }, {
               icon: ae(() => [
                 g(e(ue), {
@@ -1229,35 +1234,35 @@ const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls",
             }, 8, ["disabled"])
           ])
         ]),
-        k("div", pi, [
-          f.value ? (i(), n("div", gi, [
+        k("div", hi, [
+          f.value ? (i(), n("div", wi, [
             G(p(e(ie)(f.value, F.value).message) + " ", 1),
             g(e(R), {
               type: "button",
               text: "",
               size: "small",
               label: "Retry issue",
-              onClick: $t
+              onClick: Ct
             })
           ])) : m("", !0),
-          v.value && !x.value ? (i(), D(Ze, {
+          v.value && !x.value ? (i(), D(tt, {
             key: 1,
             variant: "issue",
             label: "Loading issue…"
           })) : m("", !0),
           x.value ? (i(), n(V, { key: 2 }, [
-            x.value.parent ? (i(), n("nav", hi, [
+            x.value.parent ? (i(), n("nav", $i, [
               g(e(ue), {
                 icon: "tabler:hierarchy-2",
                 "aria-hidden": "true"
               }),
-              S.value ? (i(), n("a", {
+              P.value ? (i(), n("a", {
                 key: 0,
                 class: "kanban-issue-link",
-                href: e(Ke) + "/" + e(Te)(a.board.board_id, S.value.id),
+                href: e(Ke) + "/" + e(Te)(a.board.board_id, P.value.id),
                 "aria-disabled": _.value || void 0,
-                onClick: wt
-              }, p(S.value.key) + " · " + p(e(Ie)(S.value)), 9, wi)) : w.value ? (i(), n(V, { key: 1 }, [
+                onClick: xt
+              }, p(P.value.key) + " · " + p(e(Ie)(P.value)), 9, xi)) : w.value ? (i(), n(V, { key: 1 }, [
                 d[12] || (d[12] = k("span", null, "Parent issue could not be loaded.", -1)),
                 g(e(R), {
                   type: "button",
@@ -1266,14 +1271,14 @@ const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls",
                   label: "Retry parent",
                   onClick: d[8] || (d[8] = (u) => Ue(x.value.parent))
                 })
-              ], 64)) : (i(), n("span", $i, "Loading parent issue…"))
+              ], 64)) : (i(), n("span", Ci, "Loading parent issue…"))
             ])) : m("", !0),
-            E.value ? (i(), D(Se, Ee({ key: 1 }, xe(E.value), {
+            E.value ? (i(), D(Pe, Ee({ key: 1 }, xe(E.value), {
               heading: e(Ie)(x.value)
-            }), null, 16, ["heading"])) : (i(), n("h2", xi, p(e(Ie)(x.value)), 1)),
-            $.value ? (i(), n("div", Ci, [
+            }), null, 16, ["heading"])) : (i(), n("h2", Si, p(e(Ie)(x.value)), 1)),
+            $.value ? (i(), n("div", Pi, [
               G(p(e(ie)($.value, F.value).message) + " ", 1),
-              e(ie)($.value, F.value).code ? (i(), n("small", Pi, p(e(ie)($.value, F.value).code), 1)) : m("", !0),
+              e(ie)($.value, F.value).code ? (i(), n("small", Ri, p(e(ie)($.value, F.value).code), 1)) : m("", !0),
               Q.value ? (i(), D(e(R), {
                 key: 1,
                 type: "button",
@@ -1281,14 +1286,14 @@ const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls",
                 size: "small",
                 label: "Retry change",
                 loading: le.value,
-                onClick: It
+                onClick: Dt
               }, null, 8, ["loading"])) : m("", !0)
             ])) : m("", !0),
-            k("dl", Si, [
+            k("dl", zi, [
               k("div", null, [
                 d[13] || (d[13] = k("dt", { class: "kx-head-sub" }, "Status", -1)),
                 k("dd", null, [
-                  se.value && (l.value.length || x.value.gate?.can_approve) ? (i(), n("div", Ri, [
+                  se.value && (l.value.length || x.value.gate?.can_approve) ? (i(), n("div", Ii, [
                     g(e(R), {
                       type: "button",
                       size: "small",
@@ -1296,16 +1301,16 @@ const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls",
                       class: "kanban-status-trigger",
                       "aria-label": "Status: " + e(Ae)(F.value, x.value),
                       "aria-haspopup": "dialog",
-                      "aria-expanded": W.value,
+                      "aria-expanded": H.value,
                       disabled: _.value || !!j.value,
-                      onClick: d[9] || (d[9] = Me((u) => U.value?.toggle(u), ["stop"]))
+                      onClick: d[9] || (d[9] = Oe((u) => U.value?.toggle(u), ["stop"]))
                     }, {
                       default: ae(() => [
                         k("span", {
                           class: "kanban-column-signal",
-                          "data-status-tone": e(et)(re.value),
+                          "data-status-tone": e(at)(re.value),
                           "aria-hidden": "true"
-                        }, null, 8, zi),
+                        }, null, 8, Ai),
                         k("span", null, p(e(Ae)(F.value, x.value)), 1),
                         g(e(ue), {
                           icon: "tabler:chevron-down",
@@ -1314,17 +1319,17 @@ const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls",
                       ]),
                       _: 1
                     }, 8, ["aria-label", "aria-expanded", "disabled"]),
-                    g(e(aa), {
+                    g(e(la), {
                       ref_key: "statusPopover",
                       ref: U,
                       "append-to": "self",
                       "aria-label": "Change status",
                       pt: { root: { class: "kanban-status-popover" } },
-                      onShow: d[10] || (d[10] = (u) => W.value = !0),
-                      onHide: d[11] || (d[11] = (u) => W.value = !1)
+                      onShow: d[10] || (d[10] = (u) => H.value = !0),
+                      onHide: d[11] || (d[11] = (u) => H.value = !1)
                     }, {
                       default: ae(() => [
-                        k("ul", Ii, [
+                        k("ul", qi, [
                           (i(!0), n(V, null, Y(l.value, ({ edge: u, reason: q }, J) => (i(), n("li", {
                             key: u.id + ":" + (u.region ?? "")
                           }, [
@@ -1336,13 +1341,13 @@ const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls",
                               label: u.name,
                               autofocus: J === 0,
                               "aria-disabled": q ? !0 : void 0,
-                              "aria-describedby": q ? Je(u) : void 0,
-                              onClick: (B) => !q && Rt(u)
+                              "aria-describedby": q ? Xe(u) : void 0,
+                              onClick: (B) => !q && At(u)
                             }, null, 8, ["label", "autofocus", "aria-disabled", "aria-describedby", "onClick"]),
                             q ? (i(), n("small", {
                               key: 0,
-                              id: Je(u)
-                            }, p(q), 9, Ai)) : m("", !0)
+                              id: Xe(u)
+                            }, p(q), 9, Di)) : m("", !0)
                           ]))), 128))
                         ]),
                         x.value.gate?.can_approve ? (i(), D(e(R), {
@@ -1352,32 +1357,32 @@ const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls",
                           severity: "secondary",
                           size: "small",
                           label: "Approve",
-                          onClick: zt
+                          onClick: qt
                         })) : m("", !0)
                       ]),
                       _: 1
                     }, 512)
-                  ])) : (i(), D(ia, {
+                  ])) : (i(), D(na, {
                     key: 1,
                     label: e(Ae)(F.value, x.value),
-                    tone: e(et)(re.value)
+                    tone: e(at)(re.value)
                   }, null, 8, ["label", "tone"])),
-                  x.value.gate ? (i(), n("small", qi, [
+                  x.value.gate ? (i(), n("small", Ei, [
                     G(p(x.value.gate.approvals.filter((u) => u.decision === "approve").length) + " approvals", 1),
-                    re.value?.release_when?.approvals ? (i(), n("span", Di, " of " + p(re.value.release_when.approvals.min) + " required", 1)) : m("", !0)
+                    re.value?.release_when?.approvals ? (i(), n("span", Li, " of " + p(re.value.release_when.approvals.min) + " required", 1)) : m("", !0)
                   ])) : m("", !0)
                 ])
               ]),
-              (i(!0), n(V, null, Y(ft.value, (u) => (i(), n("div", {
+              (i(!0), n(V, null, Y(bt.value, (u) => (i(), n("div", {
                 key: u.code
               }, [
-                k("dt", Ei, p(u.title), 1),
+                k("dt", Oi, p(u.title), 1),
                 k("dd", null, [
-                  g(Se, Ee({ ref_for: !0 }, xe(u)), null, 16)
+                  g(Pe, Ee({ ref_for: !0 }, xe(u)), null, 16)
                 ])
               ]))), 128))
             ]),
-            v.value && !y.value ? (i(), D(Ze, {
+            v.value && !y.value ? (i(), D(tt, {
               key: 4,
               variant: "issue",
               label: "Loading issue details…"
@@ -1385,10 +1390,10 @@ const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls",
             j.value ? (i(), n("form", {
               key: 5,
               class: "kanban-issue-edit",
-              onSubmit: Me(At, ["prevent"])
+              onSubmit: Oe(Et, ["prevent"])
             }, [
               d[14] || (d[14] = k("h3", null, "Confirm status change", -1)),
-              (i(!0), n(V, null, Y(pt.value, (u) => (i(), D(dt, {
+              (i(!0), n(V, null, Y(ht.value, (u) => (i(), D(vt, {
                 key: u.code,
                 modelValue: j.value.values[u.code],
                 "onUpdate:modelValue": (q) => j.value.values[u.code] = q,
@@ -1398,7 +1403,7 @@ const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls",
                 required: "",
                 disabled: _.value || !se.value
               }, null, 8, ["modelValue", "onUpdate:modelValue", "field", "work", "board", "disabled"]))), 128)),
-              k("div", Li, [
+              k("div", Mi, [
                 g(e(R), {
                   type: "button",
                   label: "Cancel",
@@ -1417,29 +1422,29 @@ const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls",
                 }, null, 8, ["loading", "disabled"])
               ])
             ], 32)) : m("", !0),
-            s.value.length ? (i(), D(Tt, {
+            s.value.length ? (i(), D(Ft, {
               key: 6,
               label: "More fields"
             }, {
               default: ae(() => [
-                k("dl", Mi, [
+                k("dl", Ni, [
                   (i(!0), n(V, null, Y(s.value, (u) => (i(), n("div", {
                     key: u.code
                   }, [
-                    k("dt", Oi, p(u.title), 1),
+                    k("dt", Ki, p(u.title), 1),
                     k("dd", null, [
-                      g(Se, Ee({ ref_for: !0 }, xe(u)), null, 16)
+                      g(Pe, Ee({ ref_for: !0 }, xe(u)), null, 16)
                     ])
                   ]))), 128))
                 ])
               ]),
               _: 1
             })) : m("", !0),
-            pe.value ? (i(), n("section", Ni, [
-              k("h3", Ki, p(pe.value.title), 1),
-              g(Se, Ot(Nt(xe(pe.value))), null, 16)
+            pe.value ? (i(), n("section", Ti, [
+              k("h3", _i, p(pe.value.title), 1),
+              g(Pe, Kt(Tt(xe(pe.value))), null, 16)
             ])) : m("", !0),
-            y.value ? (i(), D(ri, {
+            y.value ? (i(), D(di, {
               key: 8,
               item: y.value.item,
               schema: F.value,
@@ -1452,15 +1457,15 @@ const ci = ["data-full-page", "role", "aria-labelledby"], vi = ["aria-controls",
               onOpen: je,
               onDenied: Ve
             }, null, 8, ["item", "schema", "board", "work", "writable", "locked", "sequence"])) : m("", !0),
-            y.value ? Kt(t.$slots, "extensions", {
+            y.value ? _t(t.$slots, "extensions", {
               issue: y.value.item
             }, void 0, void 0, 9) : m("", !0)
           ], 64)) : m("", !0)
         ])
-      ], 40, mi)
-    ], 44, ci)) : m("", !0);
+      ], 40, yi)
+    ], 44, mi)) : m("", !0);
   }
 });
 export {
-  Xi as default
+  Yi as default
 };
