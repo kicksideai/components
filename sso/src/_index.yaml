@@ -232,7 +232,7 @@ entries:
     value_type: json
     default: {}
     title: Group mapping
-    description: Provider group on the left, KickSide group on the right.
+    description: Provider group, then KickSide group.
     scope: global
     editable: true
     visible: false
