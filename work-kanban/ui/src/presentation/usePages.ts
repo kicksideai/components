@@ -5,7 +5,7 @@ import type { KanbanTab } from '../route'
 import { isAccessLoss, type WorkClient } from '../work/client'
 import type { BoardOption, BoardSchema } from '../work/types'
 import type { Invalidation } from '../live/coordinator'
-import { presentationContext } from './context'
+import { boardStates, presentationContext } from './context'
 import {
   and, backlogPageSize, boardFirstPageSize, bucketQuery, columnPageSize, createViewReader, pageIdentity,
   queryFor, requireComplete, viewType, type Cursor, type FilterSelection, type FirstViewRead, type ItemSummary,
@@ -75,7 +75,7 @@ function subgroupPredicate(field: string, value: Json | undefined): Predicate {
 
 function groupColumns(context: ReturnType<typeof presentationContext>, groups: QueryBucket[], asOf: number, lane?: Predicate) {
   const byStatus = new Map(groups.filter(group => typeof group.value === 'string').map(group => [group.value as string, group]))
-  const states = [...new Set([...context.statuses.map(state => state.id), ...byStatus.keys()])]
+  const states = [...new Set([...boardStates(context), ...byStatus.keys()])]
   return states.map((state): BoardColumn => {
     const group = byStatus.get(state)
     return {
