@@ -34,7 +34,7 @@ describe('the Kanban page controller', () => {
     const reads = { ...viewReads(), boardRead: vi.fn().mockResolvedValue({ views: [saved, list] }) }
     const scope = effectScope()
     try {
-      const page = scope.run(() => usePage(route, { boards, schema, ...reads }, vi.fn(), vi.fn()))!
+      const page = scope.run(() => usePage(route, { boards, schema, systemTabs: vi.fn(), ...reads }, vi.fn(), vi.fn()))!
       expect(page.sharedLoaded.value).toBe(false)
       await flush()
       await flush()
@@ -53,7 +53,7 @@ describe('the Kanban page controller', () => {
     const reads = viewReads()
     const scope = effectScope()
     try {
-      const page = scope.run(() => usePage(route, { boards, schema, ...reads }, vi.fn(), vi.fn()))!
+      const page = scope.run(() => usePage(route, { boards, schema, systemTabs: vi.fn(), ...reads }, vi.fn(), vi.fn()))!
       expect(schema).toHaveBeenCalledWith('linked')
       expect(reads.boardRead).toHaveBeenCalledWith('linked', 'list_views', { limit: 50, after: undefined })
       expect(reads.runView).not.toHaveBeenCalled()
@@ -76,7 +76,7 @@ describe('the Kanban page controller', () => {
     const reads = { boardRead: vi.fn().mockRejectedValue(new WorkError(undefined, 403)), runView: vi.fn() }
     const scope = effectScope()
     try {
-      const page = scope.run(() => usePage(route, { boards, schema, ...reads }, vi.fn(), vi.fn()))!
+      const page = scope.run(() => usePage(route, { boards, schema, systemTabs: vi.fn(), ...reads }, vi.fn(), vi.fn()))!
       await flush()
       await flush()
       expect(page.board.value).toBeUndefined()
@@ -86,24 +86,31 @@ describe('the Kanban page controller', () => {
     } finally { scope.stop() }
   })
 
-  it('tells a readable board that has no app apart from one that is gone', async () => {
+  it.each([
+    ['offers administration to a board admin who has the Work tab', true, ['work'], true],
+    ['offers none where Work administration is not installed', true, ['settings'], false],
+    ['offers none to a person who does not administer the board', false, ['work'], false],
+  ])('tells a readable board that has no app apart from one that is gone and %s', async (_name, admin, keys, offered) => {
     const route = ref<KanbanRoute>({ tab: 'board', board: 'appless' })
-    const appless = { ...option('appless'), access: { read: true, write: true, delete: true, admin: true } }
+    const appless = { ...option('appless'), access: { read: true, write: true, delete: true, admin } }
     const boards = vi.fn(async (_after?: number, every?: boolean) => ({ boards: every ? [option('other'), appless] : [option('other')] }))
     const schema = vi.fn().mockResolvedValue(snapshot)
+    const systemTabs = vi.fn().mockResolvedValue(keys.map(key => ({ key })))
     const scope = effectScope()
     try {
-      const page = scope.run(() => usePage(route, { boards, schema, ...viewReads() }, vi.fn(), vi.fn()))!
+      const page = scope.run(() => usePage(route, { boards, schema, systemTabs, ...viewReads() }, vi.fn(), vi.fn()))!
       await flush()
       await flush()
       expect(page.missing.value).toBe(true)
       expect(page.appless.value).toEqual(appless)
+      expect(page.administration.value).toBe(offered)
       expect(page.boards.value).toEqual([option('other')])
       route.value = { tab: 'board', board: 'deleted' }
       await page.refresh()
       await flush()
       expect(page.missing.value).toBe(true)
       expect(page.appless.value).toBeUndefined()
+      expect(page.administration.value).toBe(false)
     } finally { scope.stop() }
   })
 
@@ -113,7 +120,7 @@ describe('the Kanban page controller', () => {
     const schema = vi.fn().mockResolvedValue(snapshot)
     const scope = effectScope()
     try {
-      const page = scope.run(() => usePage(route, { boards, schema, ...viewReads() }, vi.fn(), vi.fn()))!
+      const page = scope.run(() => usePage(route, { boards, schema, systemTabs: vi.fn(), ...viewReads() }, vi.fn(), vi.fn()))!
       await flush()
       await flush()
       expect(page.missing.value).toBe(true)
@@ -135,7 +142,7 @@ describe('the Kanban page controller', () => {
     })
     const scope = effectScope()
     try {
-      const page = scope.run(() => usePage(route, { boards, schema, ...reads }, vi.fn(), subscribe))!
+      const page = scope.run(() => usePage(route, { boards, schema, systemTabs: vi.fn(), ...reads }, vi.fn(), subscribe))!
       await flush()
       expect(page.board.value?.board_id).toBe('linked')
       const calls = [boards.mock.calls.length, schema.mock.calls.length, reads.boardRead.mock.calls.length, reads.runView.mock.calls.length]
@@ -157,7 +164,7 @@ describe('the Kanban page controller', () => {
     const reads = viewReads()
     const scope = effectScope()
     try {
-      scope.run(() => usePage(route, { boards, schema, ...reads }, vi.fn(), vi.fn()))
+      scope.run(() => usePage(route, { boards, schema, systemTabs: vi.fn(), ...reads }, vi.fn(), vi.fn()))
       await flush()
       expect(schema).toHaveBeenCalledOnce()
       expect(reads.boardRead).toHaveBeenCalledExactlyOnceWith('linked', 'list_views', { limit: 50, after: undefined })
@@ -174,7 +181,7 @@ describe('the Kanban page controller', () => {
     const reads = viewReads()
     const scope = effectScope()
     try {
-      const page = scope.run(() => usePage(route, { boards, schema, ...reads }, vi.fn(), vi.fn()))!
+      const page = scope.run(() => usePage(route, { boards, schema, systemTabs: vi.fn(), ...reads }, vi.fn(), vi.fn()))!
       await flush()
       expect(page.schema.value).toBe(snapshot)
       route.value = { tab: 'board', board: 'second' }
@@ -229,7 +236,7 @@ describe('the Kanban page controller', () => {
     const subscribe = vi.fn((_board: string, _refresh: () => Promise<void>) => undefined)
     const scope = effectScope()
     try {
-      const page = scope.run(() => usePage(route, { boards, schema, ...viewReads() }, navigate, subscribe))!
+      const page = scope.run(() => usePage(route, { boards, schema, systemTabs: vi.fn(), ...viewReads() }, navigate, subscribe))!
       await flush()
       await subscribe.mock.calls[0][1]()
       expect(subscribe).toHaveBeenCalledTimes(1)
@@ -255,7 +262,7 @@ describe('the Kanban page controller', () => {
     })
     const scope = effectScope()
     try {
-      const page = scope.run(() => usePage(route, { boards, schema, ...viewReads() }, vi.fn(), subscribe))!
+      const page = scope.run(() => usePage(route, { boards, schema, systemTabs: vi.fn(), ...viewReads() }, vi.fn(), subscribe))!
       await flush()
       route.value = { tab: 'reports', board: 'second' }
       await flush()
@@ -278,7 +285,7 @@ describe('the Kanban page controller', () => {
     const navigate = vi.fn()
     const scope = effectScope()
     try {
-      const page = scope.run(() => usePage(route, { boards, schema, ...viewReads() }, navigate, () => undefined))!
+      const page = scope.run(() => usePage(route, { boards, schema, systemTabs: vi.fn(), ...viewReads() }, navigate, () => undefined))!
       await flush()
       expect(page.board.value?.board_id).toBe('linked')
       await page.refresh(true)

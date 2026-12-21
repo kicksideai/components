@@ -32,7 +32,7 @@ const visitedBoards = 3
 
 export function usePage(
   route: Readonly<Ref<KanbanRoute | undefined>>,
-  work: Pick<WorkClient, 'boards' | 'schema' | 'boardRead' | 'runView'>,
+  work: Pick<WorkClient, 'boards' | 'schema' | 'boardRead' | 'runView'> & Pick<WorkClient, 'systemTabs'>,
   navigate: (request: Navigate) => void,
   subscribe: (board: string, revalidate: () => Promise<void>, gone: () => void) => (() => void) | undefined,
 ) {
@@ -50,6 +50,8 @@ export function usePage(
   const missing = ref(false)
   // A requested board the person reads that no app opens.
   const appless = shallowRef<BoardOption>()
+  // Whether this person can give that board an app in Work administration.
+  const administration = ref(false)
   const paging = ref(false)
   const pagingError = shallowRef<unknown>()
   const hasMore = ref(true)
@@ -90,6 +92,7 @@ export function usePage(
     loading.value = false
     error.value = undefined
     appless.value = undefined
+    administration.value = false
     missing.value = true
   }
 
@@ -126,6 +129,7 @@ export function usePage(
     }
     missing.value = false
     appless.value = undefined
+    administration.value = false
     error.value = undefined
     loading.value = true
     const source = revalidate ? new BoardDirectory(work.boards) : directory
@@ -157,7 +161,11 @@ export function usePage(
         clearSelection()
         const unlisted = requested ? await new BoardDirectory(after => work.boards(after, true)).resolve(requested) : undefined
         if (!current()) return
-        appless.value = unlisted?.ui_app ? undefined : unlisted
+        const orphan = unlisted?.ui_app ? undefined : unlisted
+        const offered = !!orphan?.access.admin && (await work.systemTabs()).some(entry => entry.key === 'work')
+        if (!current()) return
+        appless.value = orphan
+        administration.value = offered
         missing.value = !!requested
         return
       }
@@ -267,7 +275,7 @@ export function usePage(
   }
 
   return {
-    boards, board, schema, firstView, readView, sharedViews, sharedLoaded, sharedError, allowedTabs, loading, error, missing, appless, paging, pagingError, hasMore,
+    boards, board, schema, firstView, readView, sharedViews, sharedLoaded, sharedError, allowedTabs, loading, error, missing, appless, administration, paging, pagingError, hasMore,
     refresh, loadMore, openTab, openIssue, closeIssue, links,
     select: (id: string) => id !== board.value?.board_id ? refresh(false, id) : undefined,
     created: (id: string) => refresh(true, id),

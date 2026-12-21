@@ -99,7 +99,7 @@ const page = usePage(route, work, navigate, (id, revalidate, gone) => {
     }
   }
 })
-const { boards, board, schema, firstView, readView, sharedViews, sharedLoaded, sharedError, allowedTabs, loading, error, missing, appless, hasMore, paging, pagingError } = page
+const { boards, board, schema, firstView, readView, sharedViews, sharedLoaded, sharedError, allowedTabs, loading, error, missing, appless, administration, hasMore, paging, pagingError } = page
 const ready = computed(() => !!route.value && board.value?.board_id === route.value.board && !!schema.value)
 const sharedView = computed(() => sharedViews.value.find(view => sharedTab(view) === route.value?.tab))
 // A shared view tab is known once the board's shared views are read.
@@ -314,7 +314,8 @@ async function copy(kind: 'board' | 'issue') {
           </div>
           <div v-if="!route" class="kanban-notice" role="status">This Kanban link is not valid.</div>
           <EmptyState v-else-if="appless" role="status" icon="tabler:layout-kanban" title="This board has no app yet."
-            hint="Choose one in Work administration." :cta="appless.access.admin ? 'Open Work administration' : undefined"
+            :hint="administration ? 'Choose one in Work administration.' : 'An administrator can choose one.'"
+            :cta="administration ? 'Open Work administration' : undefined"
             cta-icon="tabler:adjustments" @cta="openAdministration" />
           <EmptyState v-else-if="missing" role="status" icon="tabler:layout-kanban" title="This board is no longer available in Kanban."
             hint="It was deleted, or it is not shared with you. Choose another board above." />

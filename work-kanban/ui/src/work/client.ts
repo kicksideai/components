@@ -59,6 +59,21 @@ export function createWorkClient(request: Request) {
     return body.data
   }
 
+  // The System tabs this person sees, one for each installed administration page.
+  async function systemTabs(): Promise<{ key: string }[]> {
+    const url = '/api/v1/settings/tabs'
+    let response: { data: unknown }
+    try {
+      response = await request({ method: 'get', url })
+    } catch (error) {
+      const reply = (error as { response?: { status?: number, data?: Failure } } | undefined)?.response
+      throw new WorkError(reply?.data, reply?.status)
+    }
+    const body = response.data as (Failure & { success?: boolean, tabs?: { key: string }[] }) | undefined
+    if (body?.success !== true || !body.tabs) throw new WorkError(body, 200)
+    return body.tabs
+  }
+
   function boardRead<T>(board: string, operation: string, body: unknown = {}): Promise<T> {
     return read<T>('post', `${base}/boards/${encodeURIComponent(board)}/${operation}`, body)
   }
@@ -70,6 +85,7 @@ export function createWorkClient(request: Request) {
       const continuation = after === undefined ? '' : '&after=' + encodeURIComponent(after)
       return read('get', `${base}/boards?${scope}${continuation}`)
     },
+    systemTabs,
     packs: () => read<PackCatalog>('get', `${base}/packs`),
     createBoard: (body: CreateBoardRequest) => read<CreateBoardResult>('post', `${base}/boards`, body),
     schema: (board: string) => boardRead<BoardSchema>(board, 'get_schema', { include_extensions: true }),

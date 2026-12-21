@@ -13,6 +13,12 @@ describe('the Work HTTP client', () => {
       [{ method: 'get', url: base + '&after=76' }]])
   })
 
+  it('reads the System tabs the person sees', async () => {
+    const request = vi.fn(async () => ({ data: { success: true, tabs: [{ key: 'work' }] } }))
+    await expect(createWorkClient(request).systemTabs()).resolves.toEqual([{ key: 'work' }])
+    expect(request.mock.calls).toEqual([[{ method: 'get', url: '/api/v1/settings/tabs' }]])
+  })
+
   it('sends the exact packed create request, omitting a blank prefix and keeping the retry key', async () => {
     const request = vi.fn(async () => ({ data: { success: true, data: { board_id: 'b', generation: 1 } } }))
     const work = createWorkClient(request)
