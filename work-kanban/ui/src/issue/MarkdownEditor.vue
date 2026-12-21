@@ -134,8 +134,8 @@ defineExpose({ focus: () => area()?.focus() })
     @focusin="focused = true" @focusout="blur">
     <div v-if="open" class="kanban-editor-bar" role="toolbar" :aria-label="label + ' formatting'">
       <div class="kanban-editor-modes" role="group" aria-label="Editor mode">
-        <Button type="button" text size="small" label="Write" :aria-pressed="mode === 'write'" @click="mode = 'write'" />
-        <Button type="button" text size="small" label="Preview" :aria-pressed="mode === 'preview'" :disabled="!model.trim()"
+        <Button type="button" :text="mode !== 'write'" severity="secondary" size="small" label="Write" :aria-pressed="mode === 'write'" @click="mode = 'write'" />
+        <Button type="button" :text="mode !== 'preview'" severity="secondary" size="small" label="Preview" :aria-pressed="mode === 'preview'" :disabled="!model.trim()"
           @click="mode = 'preview'" />
       </div>
       <div v-show="mode === 'write'" class="kanban-editor-tools">

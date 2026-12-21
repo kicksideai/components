@@ -44,6 +44,8 @@ jobs:
         hub-url: https://hub.wippy.ai
     - name: Materialize locked Docscout UI Kit for license provenance
       run: make -C docscout ui-kit
+    - name: Materialize locked Research UI Kit for license provenance
+      run: make -C research ui-kit
     - name: Materialize locked PIM admin UI Kit for license provenance
       run: make -C pim-admin ui-kit
     - name: Materialize locked Work admin UI Kit for license provenance
@@ -141,8 +143,7 @@ jobs:
             source_root="$PWD"
             export TMPDIR="$source_root/.scratch"
             mkdir -p "$TMPDIR"
-            npm --prefix research/ui ci
-            npm --prefix research/ui run build
+            make -C research build
             make -C research lockrefresh
             cd research/test
             wippy lint --ns kickside.research --ns 'kickside.research.*'
@@ -159,8 +160,7 @@ jobs:
             source_root="$PWD"
             export TMPDIR="$source_root/.scratch"
             mkdir -p "$TMPDIR"
-            npm --prefix research/ui ci
-            npm --prefix research/ui run build
+            make -C research build
             make -C research lockrefresh
             cd research/test
             databases=()
@@ -350,6 +350,36 @@ jobs:
             trap 'dropdb "$database"' EXIT
             make -C work-agent-queue setup
             make -C work-agent-queue test TEST_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
+        - module: work-pack-case
+          engine: sqlite
+          commands: |
+            make -C work-pack-case verify
+            version=$(jq -r '."work-pack-case" // "0.1.0"' .release-please-manifest.json)
+            wippy publish --config work-pack-case --version "$version" --dry-run --create --module-visibility public --module-type plugin
+        - module: work-pack-case
+          engine: postgres
+          commands: |
+            set -euo pipefail
+            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_work_pack_case"
+            createdb "$database"
+            trap 'dropdb "$database"' EXIT
+            make -C work-pack-case setup
+            make -C work-pack-case test TEST_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
+        - module: work-pack-cicd
+          engine: sqlite
+          commands: |
+            make -C work-pack-cicd verify
+            version=$(jq -r '."work-pack-cicd" // "0.1.0"' .release-please-manifest.json)
+            wippy publish --config work-pack-cicd --version "$version" --dry-run --create --module-visibility public --module-type plugin
+        - module: work-pack-cicd
+          engine: postgres
+          commands: |
+            set -euo pipefail
+            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_work_pack_cicd"
+            createdb "$database"
+            trap 'dropdb "$database"' EXIT
+            make -C work-pack-cicd setup
+            make -C work-pack-cicd test TEST_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
         - module: work-planning
           engine: sqlite
           commands: |

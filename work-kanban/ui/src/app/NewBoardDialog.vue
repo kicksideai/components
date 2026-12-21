@@ -5,9 +5,11 @@ import { latestRequest } from '@kickside/ui-kit/latestRequest'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
+import RadioButton from 'primevue/radiobutton'
 import { computed, ref, shallowRef, useId, watch } from 'vue'
 import type { WorkClient } from '../work/client'
 import { workFailure } from '../work/errors'
+import { kanbanPack } from '../work/client'
 import { BoardCreation, useKeyPrefix, type BoardCreationReadiness } from './newBoard'
 
 const props = defineProps<{ visible: boolean, work: Pick<WorkClient, 'packs' | 'createBoard'> }>()
@@ -15,12 +17,14 @@ const emit = defineEmits<{ 'update:visible': [value: boolean], created: [board: 
 const id = useId()
 const title = ref('')
 const { prefix, suggestion, valid: validPrefix, accept: acceptSuggestion } = useKeyPrefix(() => title.value)
+const packId = ref(kanbanPack)
 const loading = ref(false)
 const saving = ref(false)
 const uncertain = ref(false)
 const readiness = shallowRef<BoardCreationReadiness>()
 const catalogFailure = shallowRef<ReturnType<typeof workFailure>>()
 const createFailure = shallowRef<ReturnType<typeof workFailure>>()
+const kind = computed(() => readiness.value?.kinds.find(entry => entry.pack.id === packId.value))
 const begin = latestRequest()
 const creation = new BoardCreation(props.work.createBoard, () => crypto.randomUUID())
 const prefixRefused = computed(() => createFailure.value?.code === 'key_prefix_taken')
@@ -32,7 +36,9 @@ async function loadCatalog() {
   catalogFailure.value = undefined
   try {
     const catalog = await props.work.packs()
-    if (current()) readiness.value = creation.configure(catalog)
+    if (!current()) return
+    readiness.value = creation.configure(catalog)
+    if (!kind.value) packId.value = readiness.value.kinds[0]?.pack.id ?? kanbanPack
   } catch (error) {
     if (current()) catalogFailure.value = workFailure(error)
   } finally {
@@ -50,11 +56,11 @@ watch(() => props.visible, visible => {
 }, { immediate: true })
 
 async function submit() {
-  if (saving.value || (!uncertain.value && (!readiness.value?.enabled || !validPrefix.value))) return
+  if (saving.value || (!uncertain.value && (!readiness.value?.enabled || !kind.value || kind.value.message || !validPrefix.value))) return
   saving.value = true
   createFailure.value = undefined
   try {
-    const board = await creation.submit(title.value, prefix.value)
+    const board = await creation.submit(title.value, prefix.value, packId.value)
     if (!board) return
     title.value = ''
     prefix.value = ''
@@ -71,7 +77,7 @@ async function submit() {
 
 <template>
   <Dialog
-    :visible="visible" modal append-to="self" :draggable="false"
+    :visible="visible" modal :draggable="false"
     :closable="!saving" :close-on-escape="!saving" :aria-labelledby="id + '-heading'"
     class="kanban-new-board"
     @update:visible="emit('update:visible', $event)"
@@ -87,6 +93,15 @@ async function submit() {
         <label :for="id + '-name'">Board name</label>
         <InputText :id="id + '-name'" v-model="title" required maxlength="255" autofocus :disabled="saving || uncertain" />
       </div>
+      <fieldset v-if="readiness && readiness.kinds.length > 1" class="kanban-board-kinds" :disabled="saving || uncertain">
+        <legend>Kind of board</legend>
+        <label v-for="entry in readiness.kinds" :key="entry.pack.id" class="kanban-board-kind" :data-selected="entry.pack.id === packId || undefined">
+          <RadioButton v-model="packId" :input-id="id + '-' + entry.pack.id" :name="id + '-kind'" :value="entry.pack.id"
+            :disabled="!!entry.message || saving || uncertain" />
+          <Icon :icon="entry.pack.icon ?? 'tabler:layout-kanban'" aria-hidden="true" />
+          <span class="kanban-board-kind-text"><strong>{{ entry.pack.title }}</strong><small>{{ entry.message ?? entry.pack.description }}</small></span>
+        </label>
+      </fieldset>
       <div class="kanban-board-field">
         <label :for="id + '-prefix'">Key prefix (optional)</label>
         <InputText
@@ -104,8 +119,7 @@ async function submit() {
           :label="'Use ' + suggestion" :disabled="saving || uncertain" @click="acceptSuggestion"
         />
       </div>
-      <p v-if="loading" role="status">Checking the Kanban pack…</p>
-      <p v-else-if="readiness?.pack">{{ readiness.pack.title }} · {{ readiness.pack.version }}</p>
+      <p v-if="loading" role="status">Loading the kinds of board…</p>
       <p v-if="readiness?.message" role="status">{{ readiness.message }}</p>
       <div v-if="catalogFailure" role="alert">
         {{ catalogFailure.message }}
@@ -120,7 +134,7 @@ async function submit() {
       <Button label="Cancel" severity="secondary" outlined :disabled="saving" @click="emit('update:visible', false)" />
       <Button
         type="submit" :form="id + '-form'" :label="uncertain ? 'Retry creation' : 'Create board'"
-        :loading="saving" :disabled="!uncertain && (!title.trim() || !validPrefix || !readiness?.enabled)"
+        :loading="saving" :disabled="!uncertain && (!title.trim() || !validPrefix || !readiness?.enabled || !kind || !!kind.message)"
       />
     </template>
   </Dialog>

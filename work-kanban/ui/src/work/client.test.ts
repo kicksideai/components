@@ -16,7 +16,7 @@ describe('the Work HTTP client', () => {
   it('sends the exact packed create request, omitting a blank prefix and keeping the retry key', async () => {
     const request = vi.fn(async () => ({ data: { success: true, data: { board_id: 'b', generation: 1 } } }))
     const work = createWorkClient(request)
-    const draft = newBoardRequest('  Delivery  ', '  ', '1.0.0', 'key')
+    const draft = newBoardRequest('  Delivery  ', '  ', { id: kanbanPack, version: '1.0.0' }, 'key')
     await work.createBoard(draft)
     await work.createBoard(draft)
     const data = {
@@ -24,14 +24,14 @@ describe('the Work HTTP client', () => {
     }
     const call = { method: 'post', url: '/api/v1/work/boards', data }
     expect(request.mock.calls).toEqual([[call], [call]])
-    expect(newBoardRequest('Delivery', ' OPS ', '1.0.0', 'key')).toEqual({ ...data, declaration: { key_prefix: 'OPS' } })
+    expect(newBoardRequest('Delivery', ' OPS ', { id: kanbanPack, version: '1.0.0' }, 'key')).toEqual({ ...data, declaration: { key_prefix: 'OPS' } })
   })
 
   it('preserves the Work code and HTTP status on a denied write', async () => {
     const work = createWorkClient(async () => {
       throw { response: { status: 403, data: { code: 'board_creation_denied' } } }
     })
-    await expect(work.createBoard(newBoardRequest('Delivery', '', '1.0.0', 'key')))
+    await expect(work.createBoard(newBoardRequest('Delivery', '', { id: kanbanPack, version: '1.0.0' }, 'key')))
       .rejects.toMatchObject({ code: 'board_creation_denied', status: 403 })
   })
 })

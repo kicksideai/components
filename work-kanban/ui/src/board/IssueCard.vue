@@ -47,7 +47,7 @@ const labels = computed(() => {
     </button>
     <div class="kanban-card-meta">
       <IssueType :type="item.type" :label="context.typeLabels[item.type]" />
-      <span class="kanban-card-key">{{ item.key }}</span>
+      <span class="kanban-card-key" :title="item.key">{{ item.key }}</span>
       <IssuePriority v-if="priority" :priority="priority" :label="context.priorityLabels[priority]" />
       <div v-if="badges.length || labels.length || parent" class="kanban-card-badges">
         <span v-if="parent" class="kanban-card-chip kx-tag-sm kx-tone-violet" data-parent

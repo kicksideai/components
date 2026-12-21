@@ -266,6 +266,32 @@
         ["make", "check"]
       ]
     },
+    "work-pack-case": {
+      "path": "work-pack-case",
+      "organization": "kickside",
+      "module": "work-pack-case",
+      "type": "plugin",
+      "visibility": "public",
+      "embed": [],
+      "targets": ["setup", "lint", "typecheck", "check", "test", "test-pg", "verify", "structure"],
+      "harness": "test",
+      "profiles": ["postgres"],
+      "pg_database": "kickside_test_work_pack_case",
+      "extra_tests": []
+    },
+    "work-pack-cicd": {
+      "path": "work-pack-cicd",
+      "organization": "kickside",
+      "module": "work-pack-cicd",
+      "type": "plugin",
+      "visibility": "public",
+      "embed": [],
+      "targets": ["setup", "lint", "typecheck", "check", "test", "test-pg", "verify", "structure"],
+      "harness": "test",
+      "profiles": ["postgres"],
+      "pg_database": "kickside_test_work_pack_cicd",
+      "extra_tests": []
+    },
     "work-search": {
       "path": "work-search",
       "organization": "kickside",

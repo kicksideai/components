@@ -2,7 +2,7 @@
 organization: kickside
 module: work-agent-queue
 type: plugin
-description: Version-fenced task claims and automatic expiry for KickSide Work boards.
+description: Let agents take tasks from your boards, one agent per task.
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components
 homepage: https://wippy.ai

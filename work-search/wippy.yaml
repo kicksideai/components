@@ -2,7 +2,7 @@
 organization: kickside
 module: work-search
 type: plugin
-description: Optional lexical search for KickSide Work boards.
+description: Search the tasks on your boards by key, title and description.
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components
 homepage: https://wippy.ai

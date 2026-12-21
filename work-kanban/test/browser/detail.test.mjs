@@ -61,7 +61,7 @@ test('creates an issue with Work’s root default, patches in the drawer, posts 
     await button(issue, 'Status: To Do').click()
     const menu = issue.getByRole('dialog', { name: 'Change status' })
     expect(await button(menu, 'Mark blocked').getAttribute('aria-disabled')).toBe('true')
-    await menu.getByText('Link an open blocker to use this transition.', { exact: true }).waitFor()
+    await menu.getByText('Nothing blocks this issue yet.', { exact: true }).waitFor()
     await button(menu, 'Start work').click()
     await button(issue, 'Status: In Progress').waitFor()
     await issue.getByRole('textbox', { name: 'Add a comment' }).fill('The drawer keeps this comment.')

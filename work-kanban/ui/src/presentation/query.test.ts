@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { expect, it, vi } from 'vitest'
 import type { WorkClient } from '../work/client'
-import { bucketQuery, pageIdentity, queryFor, readItemDetail, type SavedView } from './query'
+import { bucketQuery, createViewReader, pageIdentity, queryFor, readItemDetail, sharedTab, type SavedView } from './query'
 
 const cursor = { id: 'issue-21', value: 'work-rank' }
 const view: SavedView = {
@@ -33,4 +33,23 @@ it('reads item detail with Work’s typed item reference and includes only reque
   const work = { boardRead } as unknown as WorkClient
   await readItemDetail(work, 'board', 'issue-21', ['transitions'])
   expect(boardRead).toHaveBeenCalledExactlyOnceWith('board', 'get', { item: { id: 'issue-21' }, include: ['transitions'] })
+})
+
+it('reads every page of shared list and table views in Work order and keeps Board and Backlog lookups', async () => {
+  const board = { view_id: 'b0', board_id: 'board', title: 'Board', view: { type: 'kanban_board', group_by: 'state' } }
+  const list = { view_id: 'l1', board_id: 'board', title: 'Open requests', view: { type: 'kanban_list', columns: ['title', 'state'] } }
+  const crossBoard = { view_id: 'x1', board_id: 'board', title: 'Everything', view: { type: 'kanban_table', boards: ['board', 'other'] } }
+  const table = { view_id: 't2', board_id: 'board', title: 'Details', view: { type: 'kanban_table' } }
+  const odd = { view_id: 'NOT VALID', board_id: 'board', title: 'Odd', view: { type: 'kanban_list' } }
+  const boardRead = vi.fn()
+    .mockResolvedValueOnce({ views: [board, list, crossBoard], after: 'p2' })
+    .mockResolvedValueOnce({ views: [{ status: 'unavailable' }, table, odd] })
+  const reader = createViewReader({ boardRead } as unknown as WorkClient, 'board')
+  expect(await reader('kanban_board')).toBe(board)
+  const shared = await reader.shared()
+  expect(shared.map(view => view.view_id)).toEqual(['l1', 't2'])
+  expect(shared.map(sharedTab)).toEqual(['view-l1', 'view-t2'])
+  expect(boardRead).toHaveBeenNthCalledWith(2, 'board', 'list_views', { limit: 50, after: 'p2' })
+  await expect(reader('kanban_backlog')).rejects.toThrow('This board needs a shared Backlog view.')
+  expect(boardRead).toHaveBeenCalledTimes(2)
 })

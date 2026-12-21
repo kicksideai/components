@@ -1,0 +1,13 @@
+{
+  "templateVersion": 1,
+  "initialized": true,
+  "identity": {
+    "organization": "kickside",
+    "module": "work-pack-cicd",
+    "namespace": "kickside.work.pack.cicd",
+    "tag": "kickside-work-pack-cicd",
+    "route": "work-pack-cicd",
+    "title": "Release pipeline",
+    "githubOwner": "kicksideai"
+  }
+}

@@ -7,7 +7,11 @@ Each active plugin's board panel adds a tab after Board and Backlog.
 The switcher lists readable Work boards bound to `kickside.work.kanban:board_app`.
 It searches the loaded pages and can load the next Work directory page.
 
-Use **Filter** to narrow the Board or Backlog. On the Board, drag by the
+Each shared list or table view of the board opens as its own tab after Board
+and Backlog, titled by the view. It shows the view's columns in the Backlog
+table, one row per issue, and pages like the Backlog.
+
+Use **Filter** to narrow the Board, Backlog or a shared view. On the Board, drag by the
 grip or focus it and press Space to pick up an issue. Use the arrow keys
 to choose a position, Space to drop, and Escape to cancel. Enter opens
 the move menu. If Work refuses the move, the card returns to its original
@@ -20,12 +24,16 @@ handle. Kanban remembers the width locally for your account. **Open full page**
 expands the same issue at the same address. **Copy link** copies that address.
 Use Back to return to the preceding issue or view.
 
-Open the status control to see named transitions. Select an editable value to
-change it. Enter or leaving the field saves the change, and Escape discards
+An issue whose process has an automated state shows a **Runs** tab with each
+stage attempt: its state, attempt number, outcome (Running, Retry scheduled,
+Passed, Failed or Canceled), time and the named outputs the run recorded.
+
+Open the status control to see named transitions. Select an editable value, or the
+pencil beside a title or description, to change it. Choosing an option, Enter or leaving the field saves the change, and Escape discards
 the draft. Work supplies the available transitions and field permissions.
 
 The **New board** dialog uses Work's board creation capability, installs
-`kickside.work.kanban:pack` version 1.1.0 and opens the created board.
+`kickside.work.kanban:pack` version 1.2.0 and opens the created board.
 The pack supplies the board app binding and creates an empty board. Work
 generates a key prefix when the dialog leaves it blank.
 

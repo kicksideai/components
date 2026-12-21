@@ -590,6 +590,12 @@ it('exposes field controls by their labels and separates the keyboard reorder ha
     await page.keyboard.press('Escape')
     expect(await disclosure.getByRole('button').count()).toBe(0)
     const handle = row.getByRole('button', { name: /use the arrow keys to reorder/ })
+    const drawn = await handle.evaluate(element => {
+      const button = element.getBoundingClientRect(), column = element.parentElement!.getBoundingClientRect()
+      return { icon: element.querySelector('svg')!.getBoundingClientRect().width, inside: button.left >= column.left - 1 && button.right <= column.right + 1 }
+    })
+    expect(drawn.icon, 'the grip is drawn at the size of an icon').toBeGreaterThanOrEqual(12)
+    expect(drawn.inside, 'the handle stays in its column').toBe(true)
     await handle.focus()
     await page.keyboard.press('Tab')
     expect(await disclosure.evaluate(element => (element.getRootNode() as Document | ShadowRoot).activeElement === element)).toBe(true)

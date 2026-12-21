@@ -24,6 +24,7 @@ export interface SavedView {
     sub_group_by?: string
     order?: Sort | Sort[]
     boards?: string | string[]
+    columns?: string[]
   }
 }
 export interface ItemSummary {
@@ -130,10 +131,27 @@ export function bucketQuery(query: ReturnType<typeof queryFor>, bucket: BucketPo
   }
 }
 
-export type ViewReader = (type: 'kanban_board' | 'kanban_backlog') => Promise<SavedView>
+export type ViewReader = ((type: 'kanban_board' | 'kanban_backlog') => Promise<SavedView>) & {
+  // Shared list and table views of the board in Work's order; each opens as its own tab.
+  shared: () => Promise<SavedView[]>
+}
+
+const sharedTypes = new Set(['kanban_list', 'kanban_table'])
+const sharedTabPrefix = 'view-'
+
+// The tab of a shared list or table view; undefined when its id cannot form a Kanban route segment.
+export function sharedTab(view: SavedView): string | undefined {
+  const tab = sharedTabPrefix + view.view_id
+  return /^[a-z][a-z0-9_-]*$/.test(tab) ? tab : undefined
+}
+
+export function isSharedTab(tab: string) {
+  return tab.startsWith(sharedTabPrefix)
+}
 
 export function createViewReader(work: Pick<WorkClient, 'boardRead'>, board: string): ViewReader {
   const views = new Map<string, SavedView>()
+  const shared: SavedView[] = []
   let after: string | undefined
   let exhausted = false
   let pending: Promise<void> | undefined
@@ -145,16 +163,19 @@ export function createViewReader(work: Pick<WorkClient, 'boardRead'>, board: str
       if (!('view' in entry)) continue
       const type = entry.view?.type
       if ((type === 'kanban_board' || type === 'kanban_backlog') && !views.has(type)) views.set(type, entry)
+      if (sharedTypes.has(type) && !entry.view.boards && sharedTab(entry)) shared.push(entry)
     }
     after = page.after
     exhausted = !after
   }
 
-  return async type => {
-    while (!views.has(type) && !exhausted) {
-      pending ??= load().finally(() => { pending = undefined })
-      await pending
-    }
+  async function next() {
+    pending ??= load().finally(() => { pending = undefined })
+    await pending
+  }
+
+  async function read(type: 'kanban_board' | 'kanban_backlog') {
+    while (!views.has(type) && !exhausted) await next()
     const match = views.get(type)
     if (match) {
       if (match.view.boards || (type === 'kanban_board' && match.view.group_by !== 'state')) {
@@ -164,6 +185,13 @@ export function createViewReader(work: Pick<WorkClient, 'boardRead'>, board: str
     }
     throw new Error(type === 'kanban_board' ? 'This board needs a shared Board view.' : 'This board needs a shared Backlog view.')
   }
+
+  return Object.assign(read, {
+    async shared() {
+      while (!exhausted) await next()
+      return [...shared]
+    },
+  })
 }
 
 export type ViewTab = 'board' | 'backlog'

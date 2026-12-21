@@ -27,7 +27,7 @@ Work reads the key for private continuation tokens through the `kickside.work:en
 
 Board summaries report `error` when a migration or rebuild fails, `migrating` while a follow migration is pending or running, `reindexing` while index or rollup rebuilds are active, and `ready` otherwise, in that order of precedence. `get_schema` reports the parked migration message as `migration_error`. Pass `include_counts = false` to read board summaries without waiting for visibility indexes to rebuild.
 
-Board discovery, saved-view listing and pack fleet listing page by offset over live Component results. Inserts, deletes or access changes before the offset can repeat or skip entries between calls. Restart from the first page to refresh a traversal.
+Board discovery, saved-view listing and pack fleet listing page by offset over live Component results. Saved views list the board's shared views first, in board position (a pack's views in declared order, then views added later), then the caller's personal views in creation order. Inserts, deletes or access changes before the offset can repeat or skip entries between calls. Restart from the first page to refresh a traversal.
 
 A successful `create` always establishes an initial schema generation. Omitting `declaration` creates an empty declaration with prefix `W` followed by the first nine hexadecimal characters of the deterministic board ID, uppercased. Work checks the first declaration and whether its prefix is already held before registering the board. Work reserves the prefix before appending the schema event. The projection confirms the claim when it folds that event. A claim can take over a pending reservation once its owner's projection covers the sequence reserved for the schema event. Until then, a competing claim receives `key_prefix_taken`. Board ADMIN can change the prefix. Confirmed prefixes remain with the board across renames. An existing board’s next recorded change, such as a title update, frees a reservation from a losing attempt if the projection reaches the reserved sequence, and deletion also frees that reservation. Board teardown frees the board's pending and confirmed prefixes. If teardown completes after a schema command passes the live-board check and before it reserves the prefix, a pending reservation can remain for the deleted board and the prefix stays reserved. A schema-less board with an available prefix can apply its first declaration at expected generation 0.
 
@@ -238,7 +238,7 @@ Work settings in namespace `kickside.work` can be saved from **Work application 
 - `plugin_batches_per_run`: default 1, inclusive range 1–100.
 - `plugin_projection_batch`: default 20, inclusive range 1–100, registrations per plugin callback.
 - `plugin_discovery_batch`: default 200, inclusive range 1–200, projection discovery/removal and plugin state-feed pages.
-- `cleanup_batch`: default 100, inclusive range 1–5000, lifecycle deletion and retention board enumeration.
+- `cleanup_batch`: default 1000, inclusive range 1–5000, lifecycle deletion and retention board enumeration.
 - `storage_batch`: default 100, inclusive range 1–1000, rows grouped into internal read, index, interval, predicate, rollup and bulk SQL statements. The SQL bind-parameter limit also bounds each bulk statement. This grouping does not alter atomic event validation or split admitted facts.
 
 An operational settings lookup that returns no data or error fails with

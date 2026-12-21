@@ -4,6 +4,7 @@ namespace: kickside.work.admin
 entries:
 - name: definition
   kind: ns.definition
+  readme: file://README.md
   meta:
     title: KickSide Work administration
     description: Board configuration on the platform System surface.

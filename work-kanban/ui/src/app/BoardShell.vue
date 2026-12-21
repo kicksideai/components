@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
+import { useNoun } from '../presentation/noun'
 import { Icon } from '@iconify/vue'
 import SystemTabs from '@kickside/ui-kit/SystemTabs.vue'
 import Button from 'primevue/button'
@@ -7,6 +8,8 @@ import Select from 'primevue/select'
 import { computed, ref, watch } from 'vue'
 import type { KanbanTab } from '../route'
 import type { BoardOption } from '../work/types'
+
+const noun = useNoun()
 
 const props = defineProps<{
   boards: BoardOption[]
@@ -34,7 +37,6 @@ watch(() => props.refreshing, (refreshing, _, cleanup) => {
   const timer = setTimeout(() => { showRefresh.value = true }, 200)
   cleanup(() => clearTimeout(timer))
 }, { immediate: true })
-const description = computed(() => props.summary ?? 'Track and plan issues.')
 const pickerParts = {
   label: { class: 'kanban-picker-title' },
   pcFilter: { root: { 'aria-label': 'Search boards' } },
@@ -84,13 +86,13 @@ function changeTab(value: string) {
               <Button v-if="active" type="button" size="small" text severity="secondary" label="Copy board link" @click.stop="copy('board')">
                 <template #icon><Icon icon="tabler:link" aria-hidden="true" /></template>
               </Button>
-              <Button v-if="issueOpen" type="button" size="small" text severity="secondary" label="Copy issue link" @click.stop="copy('issue')">
+              <Button v-if="issueOpen" type="button" size="small" text severity="secondary" :label="'Copy ' + noun.one + ' link'" @click.stop="copy('issue')">
                 <template #icon><Icon icon="tabler:link" aria-hidden="true" /></template>
               </Button>
             </div>
           </template>
         </Select>
-        <p class="kx-head-sub" :title="description">{{ description }}</p>
+        <p v-if="summary" class="kx-head-sub" :title="summary">{{ summary }}</p>
       </div>
       <div class="kx-head-actions kanban-actions">
         <Button v-if="active && tab === 'board'" class="kanban-icon-action" type="button" text severity="secondary"
@@ -100,15 +102,16 @@ function changeTab(value: string) {
             <Icon :icon="compact ? 'tabler:layout-list' : 'tabler:layout-rows'" :class="iconClass" aria-hidden="true" />
           </template>
         </Button>
+        <slot name="open-key" />
         <slot name="filters" />
         <Button v-if="active" type="button" text severity="secondary" class="kanban-icon-action"
           aria-label="Refresh issues" title="Refresh issues" :loading="showRefresh" :disabled="refreshing" @click="emit('refresh')">
           <template #icon="{ class: iconClass }"><Icon icon="tabler:refresh" :class="iconClass" aria-hidden="true" /></template>
         </Button>
-        <slot name="create-issue" />
+        <div class="kanban-head-create"><slot name="create-issue" /></div>
       </div>
     </header>
-    <SystemTabs
+    <SystemTabs v-if="active || refreshing"
       class="kanban-tabs" :value="tab ?? ''" label="Work views"
       :items="props.tabs.map(tab => ({ ...tab, controls: panel }))"
       @update:value="changeTab"
