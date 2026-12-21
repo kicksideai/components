@@ -96,6 +96,8 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
 /* Dialog */
 .pim-dialog { width: min(480px, calc(100vw - 32px)); }
 .pim-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+/* Two fields never scroll: the list of a select reaches past the edge instead of being cut at it. */
+.pim-dialog-open > .p-dialog-content { overflow: visible; }
 .kx-err.inline { margin: 0; }
 
 /* Product editor */

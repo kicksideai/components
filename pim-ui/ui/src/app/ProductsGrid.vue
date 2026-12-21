@@ -309,7 +309,7 @@ onUnmounted(() => { unsubscribe(); clearTimeout(timer); begin(); beginMount() })
     </div>
   </div>
 
-  <Dialog :visible="creating" modal :draggable="false" :closable="!busy" :close-on-escape="!busy" header="New product" class="pim-dialog" append-to="self" @update:visible="creating = $event">
+  <Dialog :visible="creating" modal :draggable="false" :closable="!busy" :close-on-escape="!busy" header="New product" class="pim-dialog pim-dialog-open" append-to="self" @update:visible="creating = $event">
     <form class="pim-stack" @submit.prevent="create">
       <label class="pim-stack tight"><span class="small muted">SKU</span><InputText v-model="newSku" autofocus placeholder="SKU-001" /></label>
       <label class="pim-stack tight"><span class="small muted">Family</span>

@@ -86,7 +86,7 @@ async function toggle(l: Location) {
           </tbody>
         </table>
         <form id="location-create" class="pim-location-form" @submit.prevent="add">
-          <InputText v-model="code" type="text" placeholder="code" aria-label="Location code" pattern="[a-z0-9][a-z0-9_-]*" required class="mono" />
+          <InputText v-model="code" type="text" placeholder="code" aria-label="Location code" pattern="[a-z0-9][a-z0-9_\-]*" required class="mono" />
           <InputText v-model="title" type="text" placeholder="Title" aria-label="Location title" required />
           <Button type="submit" :disabled="busy">Add</Button>
         </form>
