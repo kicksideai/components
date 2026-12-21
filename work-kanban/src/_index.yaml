@@ -107,7 +107,7 @@ entries:
   meta:
     type: kickside.work.pack
     title: Kanban
-    version: 1.1.0
+    version: 1.2.0
     icon: tabler:layout-kanban
     description: Track issues and defects on a Work board.
   data:
@@ -186,9 +186,9 @@ entries:
       states:
       - &todo {id: todo, name: To Do, category: unstarted, require: [title]}
       - &doing {id: doing, name: In Progress, category: started}
+      - &blocked {id: blocked, name: Blocked, category: started}
       - {id: review, name: In Review, category: started}
       - &done {id: done, name: Done, category: completed, require: [resolution]}
-      - &blocked {id: blocked, name: Blocked, category: started}
       transitions:
       - &start {id: start, name: Start work, from: [todo], to: doing}
       - &review {id: review, name: Request review, from: [doing], to: review}
@@ -230,6 +230,7 @@ entries:
       states:
       - *todo
       - *doing
+      - *blocked
       - id: review
         name: In Review
         category: started
@@ -241,7 +242,6 @@ entries:
             - {field: resolution, op: is_null, value: false}
             - *no_blockers
       - *done
-      - *blocked
       transitions:
       - *start
       - *review

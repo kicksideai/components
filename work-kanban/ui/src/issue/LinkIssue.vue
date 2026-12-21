@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
+import { useNoun } from '../presentation/noun'
 import Button from 'primevue/button'
 import Select from 'primevue/select'
 import { computed, onMounted, ref, useId, watch } from 'vue'
@@ -8,6 +9,8 @@ import { linkOperation, relationChoices, type LinkRow } from './links'
 import { issuePageLimit, issueProblem, title } from './model'
 import type { Issue, Operation, QueryCursor, Schema } from './types'
 import { queryIssues, readIssueByKey, type IssueWork } from './work'
+
+const noun = useNoun()
 
 const props = defineProps<{
   work: IssueWork; board: string; schema: Schema; item: string; linked: readonly LinkRow[]; locked: boolean; relation?: string
@@ -41,16 +44,16 @@ function submit() {
 </script>
 
 <template>
-  <form class="issue-link-form" aria-label="Link an issue" @submit.prevent="submit">
+  <form class="issue-link-form" :aria-label="'Link ' + noun.a" @submit.prevent="submit">
     <Select v-model="relationId" :input-id="id + '-relation'" aria-label="Relationship" :options="choices" option-label="label" option-value="id"
       size="small" :disabled="locked" class="issue-field-select" />
-    <Select v-model="other" :input-id="id + '-issue'" aria-label="Issue" :options="options" option-label="label" option-value="id" filter
-      size="small" placeholder="Choose an issue" filter-placeholder="Title or key" :loading="issues.pending.value" :disabled="locked"
-      class="issue-field-select" empty-message="No other issues" empty-filter-message="No match. Type a full key to find any issue."
+    <Select v-model="other" :input-id="id + '-issue'" :aria-label="noun.One" :options="options" option-label="label" option-value="id" filter
+      size="small" :placeholder="'Choose ' + noun.a" filter-placeholder="Title or key" :loading="issues.pending.value" :disabled="locked"
+      class="issue-field-select" :empty-message="'No other ' + noun.many" empty-filter-message="No match. Type a full key to find any other."
       @filter="find($event.value)">
       <template v-if="issues.after.value || issues.error.value" #footer>
         <Button type="button" size="small" text :loading="issues.pending.value"
-          :label="issues.error.value ? issueProblem(issues.error.value).message + ' Retry' : 'Load more issues'"
+          :label="issues.error.value ? issueProblem(issues.error.value).message + ' Retry' : 'Load more ' + noun.many"
           @click.stop="issues.error.value ? issues.retry() : issues.load(true)" />
       </template>
     </Select>

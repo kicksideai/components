@@ -45,8 +45,8 @@ watch([() => props.item.id, () => props.sequence], ([id], [previous]) => {
             {{ relativeTime(run.finished_at ?? run.started_at, now) }}
           </time>
         </div>
-        <dl v-if="runOutputs(run).length" class="issue-run-outputs">
-          <template v-for="output in runOutputs(run)" :key="output.key">
+        <dl v-if="runOutputs(run, schema.fields).length" class="issue-run-outputs">
+          <template v-for="output in runOutputs(run, schema.fields)" :key="output.key">
             <dt>{{ output.key }}</dt>
             <dd :title="output.text">
               <a v-if="output.href" :href="output.href" target="_blank" rel="noopener noreferrer">{{ output.text }}</a>

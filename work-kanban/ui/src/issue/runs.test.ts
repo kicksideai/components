@@ -40,5 +40,6 @@ describe('stage runs', () => {
       { key: 'Count', text: '2', href: undefined },
       { key: 'Script', text: 'javascript:alert(1)', href: undefined },
     ])
+    expect(runOutputs(run({ outputs: { artifact: 'bundle' } }), [{ code: 'artifact', title: 'Build artifact', form: 'text' }] as never)[0].key).toBe('Build artifact')
   })
 })

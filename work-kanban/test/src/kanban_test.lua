@@ -53,7 +53,7 @@ local function ok(status: number, body: Map): Map
 end
 
 local function draft(title: string): Map
-    return { idempotency_key = (uuid.v4()), title = title, pack = PACK, version = "1.1.0", starter = false }
+    return { idempotency_key = (uuid.v4()), title = title, pack = PACK, version = "1.2.0", starter = false }
 end
 
 local function apply(owner, board: string, op: Map): Map
@@ -93,13 +93,18 @@ local function define()
         test.it("creates the Kanban pack without activating plugins or declaring planning periods", function()
             local owner = session("admin")
             local board = ok(owner.http("POST", BOARDS, {
-                idempotency_key = (uuid.v4()), title = "Independent Kanban", pack = PACK, version = "1.1.0",
+                idempotency_key = (uuid.v4()), title = "Independent Kanban", pack = PACK, version = "1.2.0",
             })).board_id :: string
             local schema = ok(owner.http("POST", BOARDS .. "/" .. board .. "/get_schema", {}))
             for _, kind in ipairs(schema.compiled.item_types) do
                 test.is_true(kind.id ~= "sprint" and kind.id ~= "milestone", kind.id)
             end
             for _, plugin in ipairs(schema.plugins) do test.eq(plugin.active, false) end
+            for _, process in ipairs(schema.compiled.processes) do
+                local states: { string } = {}
+                for i, state in ipairs(process.states) do states[i] = state.id end
+                test.eq(table.concat(states, " "), "todo doing blocked review done", process.id)
+            end
         end)
 
         test.it("files stories, tasks and bugs without a parent and keeps sub-tasks under an issue", function()
@@ -133,7 +138,7 @@ local function define()
             test.eq(ok(member.http("GET", "/api/v1/work/packs")).can_create_board, false)
             local pack
             for _, entry in ipairs(catalog.packs) do if entry.id == PACK then pack = entry end end
-            test.eq(assert(pack).version, "1.1.0")
+            test.eq(assert(pack).version, "1.2.0")
             test.eq(pack.ui_app, "kickside.work.kanban:board_app")
             test.is_nil(pack.problem)
             local app = checked(member.call("registry_get", { id = APP }))

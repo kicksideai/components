@@ -20,7 +20,7 @@ export class WorkError extends Error {
 
   constructor(body?: Failure, readonly status?: number) {
     super(status === 403 ? 'You do not have access to do that.'
-      : status === 404 ? 'That board or issue is no longer available.'
+      : status === 404 ? 'That is no longer available.'
       : status ? 'Work could not complete the request. Try again.'
       : 'Could not reach Work. Check your connection and try again.')
     this.name = 'WorkError'

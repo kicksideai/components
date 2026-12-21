@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { expect, it } from 'vitest'
-import { boardWindow, moveIntent, rowAt, rowLayout, rowWindow } from './window'
+import { boardWindow, columnStride, moveIntent, rowAt, rowLayout, rowWindow } from './window'
 
 const uniform = (count: number, height: number, gap = 6) => rowLayout(Array.from({ length: count }, () => height), gap)
 
@@ -52,4 +52,17 @@ it('preserves Work neighbor IDs when moving across a virtual window', () => {
     item: 'a', source: 'todo', target: 'done', after: 'c', before: 'd',
   })
   expect(moveIntent('only', 'todo', 'todo', ['only'], 'only', 'before')).toBeUndefined()
+})
+
+it('fills the board with up to five columns and shows the edge of the next one when there are more', () => {
+  const stride = (width: number, count: number) => columnStride(width, count, 12, 216, 40)
+  expect(stride(1168, 5)).toBe(236)
+  expect(stride(1168, 3)).toBeCloseTo((1168 + 12) / 3)
+  const six = stride(1168, 6)
+  expect(1168 - 5 * six).toBeCloseTo(40 - 12 + 0)
+  const narrow = stride(700, 5)
+  expect(narrow).toBeGreaterThanOrEqual(228)
+  const shown = Math.floor((700 + 12) / narrow)
+  expect(shown).toBeLessThan(5)
+  expect(700 - shown * narrow).toBeGreaterThanOrEqual(28)
 })

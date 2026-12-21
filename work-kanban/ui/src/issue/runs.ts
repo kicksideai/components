@@ -25,14 +25,17 @@ function linkOf(value: unknown): string | undefined {
   }
 }
 
-function outputName(key: string): string {
+// An output that carries a field of the board reads by that field's title.
+function outputName(key: string, fields: Schema['fields']): string {
+  const title = fields.find(field => field.code === key)?.title
+  if (title) return title
   const words = key.replace(/[_-]+/g, ' ').trim()
   return words ? words[0].toUpperCase() + words.slice(1) : key
 }
 
-export function runOutputs(run: StageRun): { key: string; text: string; href?: string }[] {
+export function runOutputs(run: StageRun, fields: Schema['fields'] = []): { key: string; text: string; href?: string }[] {
   return Object.entries(run.outputs ?? {}).map(([key, value]) => ({
-    key: outputName(key), text: typeof value === 'string' ? value : JSON.stringify(value), href: linkOf(value),
+    key: outputName(key, fields), text: typeof value === 'string' ? value : JSON.stringify(value), href: linkOf(value),
   }))
 }
 

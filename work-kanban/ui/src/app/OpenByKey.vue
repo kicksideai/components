@@ -1,11 +1,14 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
+import { useNoun } from '../presentation/noun'
 import { Icon } from '@iconify/vue'
 import InputText from 'primevue/inputtext'
 import { ref, useId, watch } from 'vue'
 import { isAccessLoss } from '../work/client'
 import { workFailure } from '../work/errors'
 import { issueKey } from './issueKey'
+
+const noun = useNoun()
 
 const props = defineProps<{ prefix?: string; resolve: (key: string) => Promise<string> }>()
 const emit = defineEmits<{ open: [issue: string] }>()
@@ -35,9 +38,9 @@ async function open() {
 </script>
 
 <template>
-  <form class="kanban-open-key" role="search" aria-label="Open an issue by its key" @submit.prevent="open">
+  <form class="kanban-open-key" role="search" :aria-label="'Open ' + noun.a + ' by its key'" @submit.prevent="open">
     <Icon icon="tabler:hash" aria-hidden="true" />
-    <InputText v-model="text" :placeholder="(prefix ?? 'ABC') + '-12'" aria-label="Issue key" title="Open an issue by its key"
+    <InputText v-model="text" :placeholder="(prefix ?? 'ABC') + '-12'" :aria-label="noun.One + ' key'" :title="'Open ' + noun.a + ' by its key'"
       autocomplete="off" spellcheck="false" :invalid="!!problem" :readonly="looking" :aria-describedby="problem ? id : undefined"
       @keydown.esc="text = ''" />
     <small v-if="problem" :id="id" role="alert">{{ problem }}</small>

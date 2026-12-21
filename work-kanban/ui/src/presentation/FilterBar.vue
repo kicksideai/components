@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
+import { useNoun } from './noun'
 import { Icon } from '@iconify/vue'
 import Button from 'primevue/button'
 import Popover from 'primevue/popover'
@@ -10,6 +11,8 @@ import { extensionFilter } from '../extensions/placements'
 import type { WorkExtension } from '../work/types'
 import { indexedField, type PresentationContext } from './context'
 import type { FilterSelection } from './query'
+
+const noun = useNoun()
 
 export interface ActiveFilter {
   id: string
@@ -78,12 +81,12 @@ function focusFilters() {
     <div ref="anchor" class="kanban-filter-anchor">
       <Button class="kanban-filter-trigger" label="Filter" :badge="selection.length ? String(selection.length) : undefined"
         :aria-label="'Filter' + (selection.length ? ', ' + selection.length + ' active' : '')"
-        aria-haspopup="dialog" :aria-expanded="open" title="Filter issues"
+        aria-haspopup="dialog" :aria-expanded="open" :title="'Filter ' + noun.many"
         type="button" severity="secondary" outlined @click.stop="popover?.toggle($event)">
         <template #icon="{ class: iconClass }"><Icon icon="tabler:filter" :class="iconClass" aria-hidden="true" /></template>
       </Button>
       <Popover ref="popover" append-to="self" :pt="{ root: { class: 'kanban-filter-popover' } }"
-        aria-label="Issue filters" @show="focusFilters" @hide="open = false">
+        :aria-label="noun.One + ' filters'" @show="focusFilters" @hide="open = false">
         <div class="kanban-filter-fields">
           <div v-for="field in choices" :key="field.id" class="kanban-filter-field">
             <label :for="id + '-' + field.id">{{ field.title }}</label>

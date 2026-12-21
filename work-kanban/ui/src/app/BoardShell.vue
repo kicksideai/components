@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
+import { useNoun } from '../presentation/noun'
 import { Icon } from '@iconify/vue'
 import SystemTabs from '@kickside/ui-kit/SystemTabs.vue'
 import Button from 'primevue/button'
@@ -7,6 +8,8 @@ import Select from 'primevue/select'
 import { computed, ref, watch } from 'vue'
 import type { KanbanTab } from '../route'
 import type { BoardOption } from '../work/types'
+
+const noun = useNoun()
 
 const props = defineProps<{
   boards: BoardOption[]
@@ -83,7 +86,7 @@ function changeTab(value: string) {
               <Button v-if="active" type="button" size="small" text severity="secondary" label="Copy board link" @click.stop="copy('board')">
                 <template #icon><Icon icon="tabler:link" aria-hidden="true" /></template>
               </Button>
-              <Button v-if="issueOpen" type="button" size="small" text severity="secondary" label="Copy issue link" @click.stop="copy('issue')">
+              <Button v-if="issueOpen" type="button" size="small" text severity="secondary" :label="'Copy ' + noun.one + ' link'" @click.stop="copy('issue')">
                 <template #icon><Icon icon="tabler:link" aria-hidden="true" /></template>
               </Button>
             </div>

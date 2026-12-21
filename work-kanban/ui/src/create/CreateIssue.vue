@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
+import { useNoun } from '../presentation/noun'
 import { Icon } from '@iconify/vue'
 import Disclosure from '@kickside/ui-kit/Disclosure.vue'
 import Button from 'primevue/button'
@@ -13,6 +14,8 @@ import type { Operation, QueryCursor, Values } from '../issue/types'
 import { applyIssue, queryIssues, type IssueWork } from '../issue/work'
 import type { BoardOption, BoardSchema } from '../work/types'
 import { createFields, initialIssueType, issueTypes, needsParent, parentQuery } from './model'
+
+const noun = useNoun()
 
 const props = defineProps<{ board: BoardOption; schema: BoardSchema; work: IssueWork }>()
 const emit = defineEmits<{ created: [id: string, sequence?: number, token?: string]; denied: [problem: unknown] }>()
@@ -117,7 +120,7 @@ async function create() {
     <template #header>
       <div class="kanban-modal-heading">
         <span class="kx-modal-head-icon"><Icon icon="tabler:plus" aria-hidden="true" /></span>
-        <span class="kx-modal-head-text"><span class="kx-modal-head-title" :id="id + '-heading'">Create issue</span></span>
+        <span class="kx-modal-head-text"><span class="kx-modal-head-title" :id="id + '-heading'">Create {{ noun.one }}</span></span>
       </div>
     </template>
     <form :id="id + '-form'" class="issue-create-form" @submit.prevent="create">
@@ -127,8 +130,8 @@ async function create() {
       </div>
       <div class="issue-create-context">
         <div class="issue-create-field">
-          <label :for="id + '-type'">Issue type</label>
-          <Select class="issue-field-select" :input-id="id + '-type'" aria-label="Issue type" :model-value="typeId" :options="types"
+          <label :for="id + '-type'">{{ noun.One }} type</label>
+          <Select class="issue-field-select" :input-id="id + '-type'" :aria-label="noun.One + ' type'" :model-value="typeId" :options="types"
             option-label="title" option-value="id" fluid :disabled="busy || uncertain" @update:model-value="chooseType" />
         </div>
         <div v-if="parentTypes.length" class="issue-create-field">
@@ -161,7 +164,7 @@ async function create() {
     </form>
     <template #footer>
       <Button type="button" label="Cancel" severity="secondary" outlined :disabled="busy || uncertain" @click="dismiss(false)" />
-      <Button type="submit" :form="id + '-form'" :label="uncertain ? 'Retry creation' : 'Create issue'"
+      <Button type="submit" :form="id + '-form'" :label="uncertain ? 'Retry creation' : 'Create ' + noun.one"
         :loading="busy" :disabled="!uncertain && invalid" />
     </template>
   </Dialog>

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
+import { useNoun } from '../presentation/noun'
 import { Icon } from '@iconify/vue'
 import SystemTabs from '@kickside/ui-kit/SystemTabs.vue'
 import Button from 'primevue/button'
@@ -20,6 +21,8 @@ import { unlinkOperation, type LinkRow } from './links'
 import { hasRuns } from './runs'
 import type { Comment, History, IssueDetail, Operation, Principal, QueryCursor, Schema } from './types'
 import { queryIssues, type IssueWork } from './work'
+
+const noun = useNoun()
 
 const props = defineProps<{
   work: IssueWork; board: string; item: IssueDetail; schema: Schema; writable: boolean; locked: boolean; sequence?: number;
@@ -160,14 +163,14 @@ function historyLabel({ entry, field }: HistoryRow) {
   if (entry.kind === 'state') return 'Changed status'
   if (entry.field) return 'Changed ' + (field?.title ?? entry.field)
   if (entry.kind === 'approval.recorded') return 'Recorded an approval'
-  if (entry.kind === 'created') return 'Created the issue'
+  if (entry.kind === 'created') return 'Created the ' + noun.value.one
   return entry.kind.replace(/[._]/g, ' ')
 }
 </script>
 
 <template>
-  <section class="issue-streams" aria-label="Issue activity">
-    <SystemTabs :value="selection" label="Issue sections" :items="tabs.map(tab => ({ ...tab, controls: id + '-' + tab.value }))"
+  <section class="issue-streams" :aria-label="noun.One + ' activity'">
+    <SystemTabs :value="selection" :label="noun.One + ' sections'" :items="tabs.map(tab => ({ ...tab, controls: id + '-' + tab.value }))"
       @update:value="show" />
     <div v-if="selection === 'activity'" :id="id + '-activity'" role="tabpanel" aria-label="Activity" class="issue-activity">
       <div class="issue-activity-filter" role="group" aria-label="Show activity">
@@ -246,12 +249,12 @@ function historyLabel({ entry, field }: HistoryRow) {
       </form>
     </div>
     <div v-else-if="selection === 'relationships'" :id="id + '-relationships'" role="tabpanel" aria-label="Relationships">
-      <h3>Child issues</h3>
-      <p v-if="children.pending.value && !children.loaded.value" role="status">Loading child issues…</p>
+      <h3>Child {{ noun.many }}</h3>
+      <p v-if="children.pending.value && !children.loaded.value" role="status">Loading child {{ noun.many }}…</p>
       <div v-if="children.error.value" role="alert">{{ issueProblem(children.error.value).message }}
-        <Button text size="small" label="Retry child issues" @click="children.retry()" />
+        <Button text size="small" :label="'Retry child ' + noun.many" @click="children.retry()" />
       </div>
-      <p v-else-if="children.loaded.value && !children.rows.value.length">No child issues.</p>
+      <p v-else-if="children.loaded.value && !children.rows.value.length">No child {{ noun.many }}.</p>
       <ul v-if="children.rows.value.length" class="issue-stream-list">
         <li v-for="child in children.rows.value" :key="child.id">
           <a class="kanban-issue-link" :href="kanbanRoot + '/' + issuePath(board, child.id)"
@@ -261,8 +264,8 @@ function historyLabel({ entry, field }: HistoryRow) {
       </ul>
       <Button v-if="children.after.value" text label="Load more children" size="small" :loading="children.pending.value" @click="children.load(true)" />
       <div class="issue-section-head">
-        <h3>Linked issues</h3>
-        <Button v-if="writable && schema.relation_types.length && linking === undefined" type="button" label="Link an issue" text size="small"
+        <h3>Linked {{ noun.many }}</h3>
+        <Button v-if="writable && schema.relation_types.length && linking === undefined" type="button" :label="'Link ' + noun.a" text size="small"
           :disabled="locked" @click="linking = ''">
           <template #icon="{ class: iconClass }"><Icon icon="tabler:plus" :class="iconClass" aria-hidden="true" /></template>
         </Button>
@@ -274,18 +277,18 @@ function historyLabel({ entry, field }: HistoryRow) {
       <div v-if="links.error.value" role="alert">{{ issueProblem(links.error.value).message }}
         <Button text size="small" label="Retry links" @click="links.retry()" />
       </div>
-      <p v-else-if="links.loaded.value && !rels.length && linking === undefined">No linked issues.</p>
+      <p v-else-if="links.loaded.value && !rels.length && linking === undefined">No linked {{ noun.many }}.</p>
       <ul v-if="rels.length" class="issue-stream-list">
         <li v-for="(link, index) in rels" :key="link.type + link.outward + (link.item ?? index)" class="issue-link-row">
           <span class="issue-link-relation">{{ link.label }}</span>
           <a v-if="link.item && link.board" class="kanban-issue-link" :href="kanbanRoot + '/' + issuePath(link.board, link.item)"
             :title="link.peer ? title(link.peer) : undefined"
-            :aria-label="link.peer ? undefined : link.label + ', open linked issue ' + (index + 1)"
-            @click="follow($event, link.item, link.board)">{{ link.peer ? link.peer.key + ' · ' + title(link.peer) : 'Open issue' }}</a>
-          <span v-else class="issue-link-hidden">An issue you cannot see</span>
+            :aria-label="link.peer ? undefined : link.label + ', open linked ' + noun.one + ' ' + (index + 1)"
+            @click="follow($event, link.item, link.board)">{{ link.peer ? link.peer.key + ' · ' + title(link.peer) : 'Open ' + noun.one }}</a>
+          <span v-else class="issue-link-hidden">{{ noun.One }} you cannot see</span>
           <small v-if="link.peer">{{ stateLabel(schema, link.peer) }}</small>
           <Button v-if="writable && unlinkOperation(board, item.id, link)" type="button" text size="small" severity="secondary" class="issue-unlink"
-            :aria-label="'Remove link: ' + link.label + ' ' + (link.peer?.key ?? 'issue')" title="Remove link" :disabled="locked" @click="unlink(link)">
+            :aria-label="'Remove link: ' + link.label + ' ' + (link.peer?.key ?? noun.one)" title="Remove link" :disabled="locked" @click="unlink(link)">
             <template #icon><Icon icon="tabler:x" aria-hidden="true" /></template>
           </Button>
         </li>

@@ -1,6 +1,6 @@
-import { ref as C, computed as R, defineComponent as $, useId as j, shallowRef as A, watch as W, openBlock as v, createBlock as Z, unref as a, withCtx as D, createElementVNode as n, withModifiers as J, createVNode as g, createElementBlock as p, Fragment as H, renderList as O, toDisplayString as _, createCommentVNode as y, isRef as Q, createTextVNode as X } from "vue";
+import { ref as C, computed as R, defineComponent as j, useId as G, shallowRef as A, watch as W, openBlock as v, createBlock as Z, unref as a, withCtx as D, createElementVNode as n, withModifiers as H, createVNode as g, createElementBlock as p, Fragment as J, renderList as O, toDisplayString as _, createCommentVNode as y, isRef as Q, createTextVNode as X } from "vue";
 import { Icon as z } from "@iconify/vue";
-import { I as V, J as Y, L as ee, W as ae, M as E, G as le } from "./kanban-page-SfQrORnC.js";
+import { J as V, L as Y, M as ee, W as ae, N as E, H as le } from "./kanban-page-DoI6yhEA.js";
 import U from "primevue/button";
 import te from "primevue/dialog";
 import L from "primevue/inputtext";
@@ -62,7 +62,7 @@ const de = { class: "kanban-modal-heading" }, re = { class: "kx-modal-head-icon"
 }, Ve = {
   key: 4,
   role: "alert"
-}, qe = { key: 0 }, De = /* @__PURE__ */ $({
+}, qe = { key: 0 }, De = /* @__PURE__ */ j({
   __name: "NewBoardDialog",
   props: {
     visible: { type: Boolean },
@@ -70,7 +70,7 @@ const de = { class: "kanban-modal-heading" }, re = { class: "kx-modal-head-icon"
   },
   emits: ["update:visible", "created"],
   setup(h, { emit: l }) {
-    const t = h, u = l, e = j(), o = C(""), { prefix: b, suggestion: x, valid: d, accept: S } = oe(() => o.value), w = C(V), I = C(!1), c = C(!1), f = C(!1), m = A(), N = A(), k = A(), q = R(() => m.value?.kinds.find((r) => r.pack.id === w.value)), F = le(), P = new ne(t.work.createBoard, () => crypto.randomUUID()), B = R(() => k.value?.code === "key_prefix_taken");
+    const t = h, u = l, e = G(), o = C(""), { prefix: b, suggestion: x, valid: d, accept: S } = oe(() => o.value), w = C(V), I = C(!1), c = C(!1), f = C(!1), m = A(), N = A(), k = A(), q = R(() => m.value?.kinds.find((r) => r.pack.id === w.value)), F = le(), P = new ne(t.work.createBoard, () => crypto.randomUUID()), B = R(() => k.value?.code === "key_prefix_taken");
     async function K() {
       const r = F();
       I.value = !0, m.value = void 0, N.value = void 0;
@@ -150,7 +150,7 @@ const de = { class: "kanban-modal-heading" }, re = { class: "kx-modal-head-icon"
         n("form", {
           id: a(e) + "-form",
           class: "kanban-board-form",
-          onSubmit: J(T, ["prevent"])
+          onSubmit: H(T, ["prevent"])
         }, [
           n("div", me, [
             n("label", {
@@ -172,14 +172,14 @@ const de = { class: "kanban-modal-heading" }, re = { class: "kx-modal-head-icon"
             disabled: c.value || f.value
           }, [
             i[5] || (i[5] = n("legend", null, "Kind of board", -1)),
-            (v(!0), p(H, null, O(m.value.kinds, (s) => (v(), p("label", {
+            (v(!0), p(J, null, O(m.value.kinds, (s) => (v(), p("label", {
               key: s.pack.id,
               class: "kanban-board-kind",
               "data-selected": s.pack.id === w.value || void 0
             }, [
               g(a(ie), {
                 modelValue: w.value,
-                "onUpdate:modelValue": i[1] || (i[1] = (G) => w.value = G),
+                "onUpdate:modelValue": i[1] || (i[1] = ($) => w.value = $),
                 "input-id": a(e) + "-" + s.pack.id,
                 name: a(e) + "-kind",
                 value: s.pack.id,

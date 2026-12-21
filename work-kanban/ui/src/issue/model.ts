@@ -75,8 +75,8 @@ function blockedReason(edge: DeclaredTransition, kind?: string, blockers: readon
   if (when?.rel === 'blocks' && when.dir === 'inward' && when.where?.field === 'category'
     && when.where.op === 'nin' && when.where.value?.length === 2
     && when.where.value.includes('completed') && when.where.value.includes('canceled')) {
-    if (when.q === 'some') return 'Nothing blocks this issue yet.'
-    if (when.q === 'none') return blockers.length ? 'Still blocked by ' + blockers.join(', ') + '.' : 'Resolve or remove what blocks this issue first.'
+    if (when.q === 'some') return 'Nothing blocks this yet.'
+    if (when.q === 'none') return blockers.length ? 'Still blocked by ' + blockers.join(', ') + '.' : 'Resolve or remove what blocks this first.'
   }
   return 'The current workflow rules or destination capacity block this transition.'
 }
@@ -148,15 +148,15 @@ export function checkedWrite(result: WriteResult): WriteResult {
 const issueMessages: Record<string, string> = {
   required_field: 'Fill in the required field to continue.',
   field_required: 'Fill in the required field to continue.',
-  when_failed: 'This issue does not meet the conditions for that move.',
+  when_failed: 'The conditions for that move are not met.',
   gate_release_required: 'Finish the required review before moving this issue.',
-  wip_limit: 'The destination is at capacity. Move an issue out before trying again.',
-  wip_limit_exceeded: 'The destination is at capacity. Move an issue out before trying again.',
-  item_not_found: 'This issue is no longer available.',
-  parent_required: 'Select a parent issue to continue.',
-  parent_type: 'Select a parent of an eligible issue type.',
+  wip_limit: 'The destination is at capacity. Move something out before trying again.',
+  wip_limit_exceeded: 'The destination is at capacity. Move something out before trying again.',
+  item_not_found: 'This is no longer available.',
+  parent_required: 'Select a parent to continue.',
+  parent_type: 'Select a parent of an eligible type.',
   parent_trashed: 'Select a parent that is still on the board.',
-  version_mismatch: 'This issue changed while you were editing. Review the current issue before saving again.',
+  version_mismatch: 'This changed while you were editing. Review the current version before saving again.',
 }
 
 export function issueProblem(error: unknown, schema?: Schema) {

@@ -1,6 +1,16 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 export const maxMountedColumns = 8
 
+// columnStride is a column's width with its gap: up to five columns fill the board, and when there are more, or not all
+// fit at their smallest width, the edge of the next one stays visible.
+export function columnStride(width: number, count: number, gap: number, smallest: number, edge: number) {
+  const least = smallest + gap
+  const fill = (width + gap) / (count || 1)
+  if (count <= 5 && fill >= least) return fill
+  const shown = Math.max(1, Math.min(5, count, Math.floor((width + gap - edge) / least)))
+  return Math.max(least, (width + gap - edge) / shown)
+}
+
 export function boardWindow(offset: number, width: number, stride: number, count: number, pinned?: number) {
   const start = Math.max(0, Math.floor(offset / stride) - 1)
   const end = Math.min(count, start + maxMountedColumns, Math.ceil((offset + width) / stride) + 1)

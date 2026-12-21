@@ -23,6 +23,8 @@ import GlyphSprite from '../presentation/GlyphSprite.vue'
 import BoardShell from './BoardShell.vue'
 import KanbanSkeleton from './KanbanSkeleton.vue'
 import OpenByKey from './OpenByKey.vue'
+import { presentationContext } from '../presentation/context'
+import { nounOf, provideNoun } from '../presentation/noun'
 import { boardPanels, panelRole, usePage } from './usePage'
 
 const CreateIssue = defineAsyncComponent(() => import('../create/CreateIssue.vue'))
@@ -185,6 +187,8 @@ function resolveKey(key: string) {
   }
   return request
 }
+const noun = computed(() => nounOf(schema.value ? presentationContext(schema.value).itemTypes : []))
+provideNoun(() => noun.value)
 provideMarkdown({ board: computed(() => board.value?.board_id), schema, resolve: resolveKey })
 const placements = computed(() => board.value ? checkPlacements(schema.value?.extensions, board.value.access) : [])
 const panels = computed(() => boardPanels(schema.value, board.value?.access))
@@ -266,7 +270,7 @@ async function copy(kind: 'board' | 'issue') {
   if (!path) return
   try {
     await navigator.clipboard.writeText(new URL(path, document.baseURI).href)
-    copyStatus.value = kind === 'board' ? 'Board link copied.' : 'Issue link copied.'
+    copyStatus.value = kind === 'board' ? 'Board link copied.' : noun.value.One + ' link copied.'
   } catch {
     copyStatus.value = 'Could not copy the link.'
   }
@@ -289,7 +293,7 @@ async function copy(kind: 'board' | 'issue') {
         <div ref="filterHost" class="kanban-filter-host" />
       </template>
       <template v-if="ready && board && schema && board.access.write" #create-issue>
-        <Button type="button" label="Create issue" @click="openCreate">
+        <Button type="button" :label="'Create ' + noun.one" @click="openCreate">
           <template #icon="{ class: iconClass }"><Icon icon="tabler:plus" :class="iconClass" aria-hidden="true" /></template>
         </Button>
         <CreateIssue v-if="createBoardId === board.board_id" v-model:visible="creatingIssue" :key="board.board_id"

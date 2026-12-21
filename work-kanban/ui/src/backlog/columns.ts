@@ -8,10 +8,10 @@ export const defaultColumns = ['title', 'state', 'priority', 'assignee', 'story_
 export type ColumnKind = 'issue' | 'status' | 'priority' | 'principal' | 'number' | 'text'
 export interface TableColumn { code: string, header: string, kind: ColumnKind, field?: FieldDescriptor }
 
-export function tableColumns(codes: readonly string[] | undefined, fields: readonly FieldDescriptor[]): TableColumn[] {
+export function tableColumns(codes: readonly string[] | undefined, fields: readonly FieldDescriptor[], item = 'Issue'): TableColumn[] {
   const byCode = new Map(fields.map(field => [field.code, field]))
   const requested = codes?.length ? codes : defaultColumns
-  const columns: TableColumn[] = [{ code: 'title', header: 'Issue', kind: 'issue' }]
+  const columns: TableColumn[] = [{ code: 'title', header: item, kind: 'issue' }]
   for (const code of requested) {
     if (code === 'title' || columns.some(column => column.code === code)) continue
     if (code === 'state') {

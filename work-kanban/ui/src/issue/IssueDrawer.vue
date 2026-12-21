@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
+import { useNoun } from '../presentation/noun'
 import { Icon } from '@iconify/vue'
 import { host } from '@wippy-fe/proxy'
 import Disclosure from '@kickside/ui-kit/Disclosure.vue'
@@ -27,6 +28,8 @@ import { principal, usePrincipalNames } from './principals'
 import type { Detail, Field, FieldValue, Issue, Link, Operation, Transition, Values } from './types'
 import { applyIssue, readIssue, type IssueWork } from './work'
 import { usePanelSize } from './usePanelSize'
+
+const noun = useNoun()
 
 const props = defineProps<{
   board: BoardOption; schema: BoardSchema; work: IssueWork; issue?: string; sequence?: number;
@@ -180,7 +183,7 @@ async function load(minSeq?: number, first = false, token?: string) {
     if (planned && planned.item === issue && !form.value) {
       const edge = workRows(detail.transitions).find(row => row.id === planned.transition && row.region === planned.region)
       if (edge) openTransition(edge, props.plannedMove?.operations.map(op => ({ ...op })))
-      else writeError.value = new Error('This issue cannot move to that status. Review its workflow and try again.')
+      else writeError.value = new Error('It cannot move to that status. Review the workflow and try again.')
     }
   } catch (error) {
     if (current()) {
@@ -254,13 +257,13 @@ async function remove() {
   writeError.value = undefined
   let message: string
   try {
-    message = await removalMessage(props.work, props.board.board_id, target)
+    message = await removalMessage(props.work, props.board.board_id, target, noun.value)
   } catch (error) {
     if (props.issue === target.id) writeError.value = error
     return
   }
   const accepted = await host.confirm({
-    header: 'Delete issue', message, icon: 'tabler:alert-triangle',
+    header: 'Delete ' + noun.value.one, message, icon: 'tabler:alert-triangle',
     acceptLabel: 'Delete', rejectLabel: 'Cancel', acceptClass: 'p-button-danger',
   })
   if (accepted) await submit([{ op: 'delete', item: target.id }], () => emit('close'))
@@ -410,7 +413,7 @@ function saveMove() {
     :style="{ '--kanban-issue-width': pane.width.value + 'px' }" :role="fullPage ? 'region' : 'dialog'"
     :aria-labelledby="id + '-identity'" @keydown.esc.capture="noteStatus" @keydown.esc="escape">
     <div v-if="!fullPage" class="kanban-issue-resizer" role="separator" tabindex="0"
-      aria-label="Issue panel width" aria-orientation="vertical" :aria-controls="id + '-panel'"
+      :aria-label="noun.One + ' panel width'" aria-orientation="vertical" :aria-controls="id + '-panel'"
       :aria-valuemin="pane.minimum" :aria-valuemax="pane.available.value" :aria-valuenow="pane.width.value"
       @pointerdown="pane.start" @pointermove="pane.move" @pointerup="pane.stop"
       @pointercancel="pane.stop" @lostpointercapture="pane.stop" @keydown="pane.key" />
@@ -418,7 +421,7 @@ function saveMove() {
       <header class="kx-drawer-h kanban-issue-header">
         <IssueType v-if="item" :type="item.type" :label="kind?.title" />
         <div :id="id + '-identity'" ref="header" class="kx-drawer-title kanban-issue-identity" tabindex="-1">
-          <span>{{ item?.key ?? 'Issue details' }}</span>
+          <span>{{ item?.key ?? noun.One + ' details' }}</span>
         </div>
         <span v-if="kind" class="kanban-issue-kind kx-head-sub" :title="kind.title">{{ kind.title }}</span>
         <div class="kanban-issue-header-actions">
@@ -430,14 +433,14 @@ function saveMove() {
           </Button>
           <Button v-if="item" type="button" severity="secondary" text class="kanban-icon-action"
             aria-label="Copy link" :title="copyStatus || 'Copy link'" @click="emit('copy')">
-            <template #icon><Icon :icon="copyStatus === 'Issue link copied.' ? 'tabler:check' : 'tabler:link'" aria-hidden="true" /></template>
+            <template #icon><Icon :icon="copyStatus?.endsWith(' link copied.') ? 'tabler:check' : 'tabler:link'" aria-hidden="true" /></template>
           </Button>
           <Button v-if="selected?.access.delete" type="button" severity="secondary" text class="kanban-icon-action"
-            aria-label="Delete issue" title="Delete issue" :disabled="busy" @click="remove">
+            :aria-label="'Delete ' + noun.one" :title="'Delete ' + noun.one" :disabled="busy" @click="remove">
             <template #icon><Icon icon="tabler:trash" aria-hidden="true" /></template>
           </Button>
           <Button type="button" severity="secondary" text class="kanban-icon-action"
-            aria-label="Close issue details" title="Close issue details" :disabled="busy" @click="close">
+            :aria-label="'Close ' + noun.one + ' details'" :title="'Close ' + noun.one + ' details'" :disabled="busy" @click="close">
             <template #icon><Icon icon="tabler:x" aria-hidden="true" /></template>
           </Button>
         </div>
@@ -445,7 +448,7 @@ function saveMove() {
       <div class="kx-drawer-b kanban-issue-body">
         <div v-if="readError" class="kx-notice error kanban-issue-problem" role="alert">
           {{ issueProblem(readError, schema).message }}
-          <Button type="button" text size="small" label="Retry issue" @click="retryIssue" />
+          <Button type="button" text size="small" label="Retry" @click="retryIssue" />
         </div>
         <KanbanSkeleton v-if="loading && !item" variant="issue" label="Loading issue…" />
         <template v-if="item">
@@ -454,7 +457,7 @@ function saveMove() {
             <a v-if="parent" class="kanban-issue-link" :href="kanbanRoot + '/' + issuePath(board.board_id, parent.id)"
               :aria-disabled="busy || undefined" @click="openParent">{{ parent.key }} · {{ title(parent) }}</a>
             <template v-else-if="parentError">
-              <span>Parent issue could not be loaded.</span>
+              <span>The parent could not be loaded.</span>
               <Button type="button" text size="small" label="Retry parent" @click="loadParent(item.parent)" />
             </template>
             <span v-else class="kanban-issue-pending" role="status">Loading parent issue…</span>
@@ -517,7 +520,7 @@ function saveMove() {
               <dd><IssueField v-bind="fieldBindings(field)" /></dd>
             </div>
           </dl>
-          <KanbanSkeleton v-if="loading && !selected" variant="issue" label="Loading issue details…" />
+          <KanbanSkeleton v-if="loading && !selected" variant="issue" :label="'Loading ' + noun.one + ' details…'" />
           <form v-if="form" class="kanban-issue-edit" @submit.prevent="saveMove">
             <h3>Confirm status change</h3>
             <FieldControl v-for="field in formFields" :key="field.code" v-model="form.values[field.code]"

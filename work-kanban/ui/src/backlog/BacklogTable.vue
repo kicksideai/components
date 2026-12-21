@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
+import { useNoun } from '../presentation/noun'
 import { Icon } from '@iconify/vue'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
@@ -15,6 +16,8 @@ import IssueType from '../presentation/IssueType.vue'
 import { titleOf, type ItemSummary, type QueryPage } from '../presentation/query'
 import { cellText, tableColumns } from './columns'
 
+const noun = useNoun()
+
 const props = defineProps<{
   page: QueryPage
   pageIndex: number
@@ -27,7 +30,7 @@ const props = defineProps<{
   pendingIds: ReadonlySet<string>
   person: (item: ItemSummary, field: string) => string | undefined
 }>()
-const columns = computed(() => tableColumns(props.columns, props.context.fields))
+const columns = computed(() => tableColumns(props.columns, props.context.fields, noun.value.One))
 // Titles start on one line: every key takes the width of the longest key on the page.
 const keyWidth = computed(() => Math.max(0, ...props.page.items.map(item => item.key.length)) + 'ch')
 const emit = defineEmits<{
@@ -59,8 +62,8 @@ function cellClass(kind: string) {
 <template>
   <section ref="viewport" class="kanban-backlog kx-focus-outline" :aria-label="label" tabindex="-1" :aria-busy="fetching">
     <DataTable :value="page.items" data-key="id" size="small" class="kanban-backlog-table" :style="{ '--kanban-key-width': keyWidth }"
-      :pt="{ table: { 'aria-label': label + ' issues' } }">
-      <template #empty><slot name="empty">No issues in the backlog.</slot></template>
+      :pt="{ table: { 'aria-label': label + ' ' + noun.many } }">
+      <template #empty><slot name="empty">No {{ noun.many }} in the backlog.</slot></template>
       <Column v-for="column in columns" :key="column.code" :header="column.header"
         :header-class="cellClass(column.kind)" :body-class="cellClass(column.kind)">
         <template #body="{ data }">

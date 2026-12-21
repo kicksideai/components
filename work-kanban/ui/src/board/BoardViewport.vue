@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
+import { useNoun } from '../presentation/noun'
 import { Icon } from '@iconify/vue'
 import Button from 'primevue/button'
 import Menu from 'primevue/menu'
@@ -14,7 +15,9 @@ import { titleOf, type ItemSummary } from '../presentation/query'
 import type { BoardColumn } from '../presentation/usePages'
 import IssueCard from './IssueCard.vue'
 import { useBoardMove, type MoveResult } from './useBoardMove'
-import { boardWindow, maxMountedColumns, rowAtOffset, rowLayout, rowWindow, type MoveIntent, type RowLayout } from './window'
+import { boardWindow, columnStride, maxMountedColumns, rowAtOffset, rowLayout, rowWindow, type MoveIntent, type RowLayout } from './window'
+
+const noun = useNoun()
 
 const props = defineProps<{
   columns: BoardColumn[]
@@ -56,8 +59,8 @@ const layoutWidth = ref(0)
 watch(width, next => {
   if (!props.frozen || !layoutWidth.value) layoutWidth.value = next
 }, { immediate: true })
-const stride = computed(() => Math.max((mobile.value ? 260 : 216) + gap.value,
-  (layoutWidth.value + gap.value) / Math.min(5, props.columns.length || 1)))
+const stride = computed(() => mobile.value ? Math.max(260 + gap.value, (layoutWidth.value + gap.value) / Math.min(5, props.columns.length || 1))
+  : columnStride(layoutWidth.value, props.columns.length, gap.value, 216, 40))
 const contentWidth = computed(() => Math.max(width.value, stride.value * props.columns.length - gap.value))
 const issueColumn = computed(() => {
   const state = props.openIssueState
@@ -494,7 +497,7 @@ function pageProblem(column: BoardColumn) {
 
 <template>
   <Teleport :to="statusHost" :disabled="!statusHost" :defer="true">
-    <div v-if="active && columns.length > 5" class="kanban-window-tools">
+    <div v-if="active && mobile && columns.length > 5" class="kanban-window-tools">
       <Select :model-value="activeColumn" :options="jumpOptions"
         option-value="id" option-label="title" aria-label="Jump to status" size="small" @update:model-value="jump" />
     </div>
@@ -519,7 +522,7 @@ function pageProblem(column: BoardColumn) {
         <header class="kanban-column-head">
           <span class="kanban-column-signal" :data-status-tone="statusTones[column.state] ?? 'secondary'" aria-hidden="true" />
           <h2 :title="column.title">{{ column.title }}</h2>
-          <span class="kanban-column-count" :aria-label="count + ' issues'">{{ count }}</span>
+          <span class="kanban-column-count" :aria-label="count + ' ' + noun.many">{{ count }}</span>
         </header>
         <div v-column-scroll="column.id" class="kanban-column-body" @scroll.passive="scrollRows(column.id, $event)">
           <div class="kanban-row-track" :style="{ height: size + 'px' }">
@@ -543,15 +546,15 @@ function pageProblem(column: BoardColumn) {
           </div>
           <div v-if="column.after" class="kanban-column-footer">
             <p v-if="pageProblem(column)" role="alert">{{ pageProblem(column) }}</p>
-            <Button :label="pageProblem(column) ? 'Retry' : 'Load more issues'" text size="small" severity="secondary"
+            <Button :label="pageProblem(column) ? 'Retry' : 'Load more ' + noun.many" text size="small" severity="secondary"
               :loading="paging.get(column.id) === true" @click="emit('more', column)" />
           </div>
           <div v-else-if="unused && writable && !index" class="kanban-column-empty">
-            <Button label="Create the first issue" text size="small" @click="emit('create')">
+            <Button :label="'Create the first ' + noun.one" text size="small" @click="emit('create')">
               <template #icon="{ class: iconClass }"><Icon icon="tabler:plus" :class="iconClass" aria-hidden="true" /></template>
             </Button>
           </div>
-          <p v-else-if="!slots" class="kanban-column-empty"><Icon icon="tabler:inbox" aria-hidden="true" /> No issues</p>
+          <p v-else-if="!slots" class="kanban-column-empty"><Icon icon="tabler:inbox" aria-hidden="true" /> No {{ noun.many }}</p>
         </div>
       </section>
     </div>
