@@ -160,7 +160,21 @@ async function loadParent(parentId?: string) {
   }
 }
 
-async function load(minSeq?: number, first = false, token?: string) {
+// A later read of the issue replaces an earlier one, such as the read of a live update the read of a write.
+let newestRead: Promise<void> = Promise.resolve()
+function load(minSeq?: number, first = false, token?: string) {
+  return newestRead = read(minSeq, first, token)
+}
+
+// A write ends with the newest read, so the next edit starts from the version the panel shows.
+async function loadWritten(seq?: number, token?: string) {
+  void load(seq, false, token)
+  let last: Promise<void>
+  do await (last = newestRead)
+  while (last !== newestRead)
+}
+
+async function read(minSeq?: number, first = false, token?: string) {
   const issue = props.issue
   if (!issue) return
   const current = begin()
@@ -366,7 +380,7 @@ async function submit(ops: Operation[], onSuccess?: () => void, retry = false): 
     const seq = result.seq ?? result.as_of
     if (props.issue === target) {
       action.success?.()
-      if (!action.removes) await load(seq, false, result.token)
+      if (!action.removes) await loadWritten(seq, result.token)
     }
     emit('changed', seq, false, result.token)
     return true

@@ -129,7 +129,9 @@ label.work-stack, .work-settings-grid label, .work-chip-picker legend { font-siz
   .work-definition-toggle { grid-area: 1 / 1 / 2 / -1; }
   .work-definition-has-handle .work-definition-toggle { grid-column: 2 / -1; }
   .work-definition-toggle .work-row-title { white-space: normal; overflow-wrap: anywhere; }
-  .work-definition-details { grid-area: 2 / 1 / 3 / 3; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; overflow-wrap: anywhere; }
+  /* The second line starts under the name, past the chevron and its gap. */
+  .work-definition-details { grid-area: 2 / 1 / 3 / 3; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; margin-inline-start: 24px; overflow-wrap: anywhere; }
+  .work-definition-has-handle .work-definition-details { grid-column: 2 / 3; }
   .work-definition-kind { order: -1; }
   .work-definition-kind-label { display: inline; margin-inline-end: 3px; }
   .work-definition-details > :empty { display: none; }
@@ -138,7 +140,7 @@ label.work-stack, .work-settings-grid label, .work-chip-picker legend { font-siz
   .work-definition-description { padding-left: 0; overflow-wrap: anywhere; }
   .work-definitions-types .work-definition-head { grid-template-columns: minmax(0, 1fr); row-gap: 2px; padding-block: 8px; }
   .work-definitions-types .work-definition-toggle .work-row-title { white-space: nowrap; }
-  .work-definitions-types .work-definition-details { grid-area: 2 / 1; flex-wrap: nowrap; margin-inline-start: 24px; }
+  .work-definitions-types .work-definition-details { grid-area: 2 / 1; flex-wrap: nowrap; }
   .work-definitions-types :is(.work-definition-kind, .work-definition-meta) { white-space: nowrap; }
   .work-definitions-types .work-definition-kind { flex: none; max-inline-size: 55%; }
   .work-definitions-types :is(.work-definition-usage, .work-definition-meta, .work-definition-meta > :last-child) { min-width: 0; }
@@ -408,7 +410,7 @@ button.work-content-action { padding: 0; border: 0; background: transparent; }
 .work-ia-card-row > div, .work-ia-toolbar > div:first-child { flex: 1 0 min(220px, 100%); }
 .work-board-details .work-settings-row { flex-wrap: nowrap; gap: 12px; }
 .work-board-details .work-settings-row > .work-row-main { flex: 1; }
-.work-board-details .work-settings-row > :is(.p-inputtext, .p-select) { width: clamp(118px, 44%, 260px); min-width: 0; }
+.work-board-details .work-settings-row > :is(.p-inputtext, .p-select) { width: clamp(118px, 44%, 360px); min-width: 0; }
 .work-board-details .work-settings-row:has(+ .work-board-appearance) { border-bottom: 0; }
 .work-board-details .work-board-appearance { margin: 0 16px 12px; }
 .work-board-summary { padding-inline: 2px; }

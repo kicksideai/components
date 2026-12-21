@@ -7,7 +7,7 @@ import qe from "primevue/inputnumber";
 import se from "primevue/inputtext";
 import $e from "primevue/multiselect";
 import de from "primevue/select";
-import { I as Ne, m as Me, n as Be, j as Ee, r as Ie, a as Le, t as Te, e as _, q as ze } from "./kanban-page-B081xNnL.js";
+import { I as Ne, m as Me, n as Be, j as Ee, r as Ie, a as Le, t as Te, e as _, q as ze } from "./kanban-page-CeK3z3OE.js";
 import { Icon as ue } from "@iconify/vue";
 import De from "primevue/popover";
 import Pe from "primevue/textarea";

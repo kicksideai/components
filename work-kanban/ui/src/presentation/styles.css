@@ -373,7 +373,7 @@ button.kanban-backlog-title {
   cursor: pointer;
 }
 button.kanban-backlog-title:hover .kanban-backlog-summary { color: var(--p-primary-color); }
-.kanban-backlog-key { flex: none; min-inline-size: var(--kanban-key-width); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 500; color: var(--p-text-muted-color); }
+.kanban-backlog-key { flex: none; font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 500; color: var(--p-text-muted-color); }
 .kanban-backlog-summary { flex: 1 1 auto; min-inline-size: 0; font-weight: 500; }
 /* Every cell of a table row centres its content on one line. */
 .kanban-backlog-table :is(td, th) { vertical-align: middle; }
@@ -381,12 +381,13 @@ button.kanban-backlog-title:hover .kanban-backlog-summary { color: var(--p-prima
 /* Column headers stay on one line. The issue column takes the width the other columns leave and cuts its title,
    so a row never grows wider than the page. */
 .kanban-backlog-table th { white-space: nowrap; }
-.kanban-backlog-table .kanban-backlog-issue-cell { inline-size: 100%; min-inline-size: 15rem; max-inline-size: 0; }
+.kanban-backlog-table .kanban-backlog-issue-cell { inline-size: 100%; min-inline-size: clamp(18rem, 27vw, 24rem); max-inline-size: 0; }
 /* One line box for every value, so chips and text centre on the same line. */
 .kanban-backlog-table td :is(span, button) { line-height: 20px; }
-.kanban-backlog-table :is(th, td) + :is(th, td) { padding-inline-start: 20px; }
+.kanban-backlog-table.p-datatable-sm .p-datatable-thead > tr > th + th,
+.kanban-backlog-table.p-datatable-sm .p-datatable-tbody > tr > td + td { padding-inline-start: 20px; }
 .kanban-backlog-status { inline-size: 9rem; }
-.kanban-backlog-text { display: block; max-inline-size: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kanban-backlog-text { display: block; max-inline-size: 16rem; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kanban-backlog-actions { inline-size: 44px; }
 .kanban-backlog-actions .p-button { color: var(--p-text-muted-color); }
 .kanban-backlog-actions .p-button svg { inline-size: 1rem; block-size: 1rem; }
@@ -420,6 +421,8 @@ button.kanban-backlog-title:hover .kanban-backlog-summary { color: var(--p-prima
   .kanban-backlog-status { inline-size: 6.5rem; }
   .kanban-backlog-status .kanban-status-value { max-inline-size: 7rem; }
   .kanban-backlog-table .kanban-backlog-issue-cell { min-inline-size: 0; }
+  .kanban-backlog-table.p-datatable-sm .p-datatable-thead > tr > th + th,
+  .kanban-backlog-table.p-datatable-sm .p-datatable-tbody > tr > td + td { padding-inline-start: 8px; }
   .kanban-backlog .kanban-backlog-secondary { display: none; }
 }
 

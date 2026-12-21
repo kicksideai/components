@@ -1,7 +1,7 @@
 import { defineComponent as S, shallowRef as O, ref as h, computed as j, watch as D, openBlock as a, createBlock as p, unref as s, withCtx as R, createElementBlock as d, createCommentVNode as f, createTextVNode as U, toDisplayString as C, createVNode as x, Fragment as B, createElementVNode as N, withModifiers as $, renderList as z, resolveDynamicComponent as F } from "vue";
 import b from "primevue/button";
 import J from "primevue/dialog";
-import { O as I, N as y } from "./kanban-page-B081xNnL.js";
+import { O as I, N as y } from "./kanban-page-CeK3z3OE.js";
 function L(e, k, c) {
   const i = {}, l = [];
   for (const o of c) {
