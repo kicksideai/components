@@ -3,6 +3,18 @@ local types = require("types")
 local client = require("client")
 local ctx = require("ctx")
 
+local function list_templates(): (types.ToolTemplateList?, error?)
+    local mailer, err = client.mailer()
+    if not mailer then return nil, err end
+    local result, list_err = mailer:list_templates()
+    if list_err then return nil, list_err end
+    local rows = {}
+    for i, template in ipairs(result.templates) do
+        rows[i] = {name = template.name, title = template.title, description = template.description}
+    end
+    return {templates = rows}, nil
+end
+
 -- Who is sending, as the call context states it. A workflow run names itself over the agent inside it. The context
 -- names an agent by id alone; its title is read where history is shown.
 local function call_origin(): types.Origin?
