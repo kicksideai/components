@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
-import type { BoardPage, BoardSchema, CreateBoardRequest, CreateBoardResult, PackCatalog } from './types'
+import type { BoardPage, BoardSchema, CreateBoardRequest, CreateBoardResult, PackCatalog, PackSummary } from './types'
 
 const base = '/api/v1/work'
 export const kanbanPack = 'kickside.work.kanban:pack'
@@ -20,7 +20,7 @@ export class WorkError extends Error {
 
   constructor(body?: Failure, readonly status?: number) {
     super(status === 403 ? 'You do not have access to do that.'
-      : status === 404 ? 'That board or issue is no longer available.'
+      : status === 404 ? 'That is no longer available.'
       : status ? 'Work could not complete the request. Try again.'
       : 'Could not reach Work. Check your connection and try again.')
     this.name = 'WorkError'
@@ -33,12 +33,12 @@ export function isAccessLoss(error: unknown): boolean {
   return error instanceof WorkError && [401, 403, 404].includes(error.status ?? 0)
 }
 
-export function newBoardRequest(title: string, prefix: string, version: string, key: string): CreateBoardRequest {
+export function newBoardRequest(title: string, prefix: string, pack: Pick<PackSummary, 'id' | 'version'>, key: string): CreateBoardRequest {
   const keyPrefix = prefix.trim()
   return {
     title: title.trim(),
-    pack: kanbanPack,
-    version,
+    pack: pack.id,
+    version: pack.version,
     starter: false,
     idempotency_key: key,
     ...(keyPrefix ? { declaration: { key_prefix: keyPrefix } } : {}),

@@ -68,7 +68,10 @@ function save() {
         <component v-for="field in fields" :is="fieldControl" :key="field.code" :field="field" :board="board" :work="work"
           :model-value="Object.hasOwn(draft, field.code) ? draft[field.code] : detail.item.values[field.code]"
           :disabled="pending || locked" @update:model-value="(value?: Json) => { draft[field.code] = value ?? null }" />
-        <Button type="submit" label="Save" size="small" :loading="pending" :disabled="locked" />
+        <div class="kanban-row-actions">
+          <Button type="button" label="Cancel" severity="secondary" outlined :disabled="pending" @click="emit('close')" />
+          <Button type="submit" label="Save" :loading="pending" :disabled="locked" />
+        </div>
       </form>
       <p v-else>Points and assignee are read-only.</p>
     </template>

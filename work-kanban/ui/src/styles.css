@@ -46,6 +46,7 @@ wippy-loading, wippy-error { height: 100%; }
   font-family: var(--kx-font-body);
   background: var(--p-content-background);
 }
+:where(button, input, optgroup, select, textarea) { font-family: inherit; }
 
 .kanban-body {
   display: flex;
@@ -72,6 +73,7 @@ wippy-loading, wippy-error { height: 100%; }
 .kanban-head { column-gap: 8px; }
 .kanban-head .kx-head-icon { margin-inline-end: 4px; }
 .kanban-head .kx-head-actions { display: contents; }
+.kanban-head-create:empty { display: none; }
 .kanban-tabs { max-inline-size: 100%; --kickside-system-surface-gutter: var(--kanban-gutter); }
 /* The shell's document reset does not cross into the component shadow root. */
 :where(.kanban-tabs [role='tab']) { margin: 0; border: 0 solid; background: transparent; font: inherit; }
@@ -131,6 +133,26 @@ wippy-loading, wippy-error { height: 100%; }
 .kanban-page .kanban-actions .p-button { box-sizing: border-box; block-size: var(--kx-control-height); }
 .kanban-icon-action[aria-pressed='true'] { background: var(--kx-wash-primary); color: var(--p-primary-color); }
 
+/* As wide as the example it shows: the header measures its tools by their width, not by a flex basis. */
+.kanban-open-key { position: relative; flex: none; inline-size: calc(var(--kanban-key-length) * 1.15ch + 42px); font-size: 13px; }
+.kanban-open-key > svg { position: absolute; inset-block-start: calc(var(--kx-control-height) / 2 - 7px); inset-inline-start: 9px; inline-size: 14px; block-size: 14px; color: var(--p-text-muted-color); pointer-events: none; }
+.kanban-page .kanban-open-key .p-inputtext { box-sizing: border-box; inline-size: 100%; block-size: var(--kx-control-height); padding-inline-start: 28px; font-size: 13px; }
+/* The answer stands below the field and moves nothing. */
+.kanban-open-key > small {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-start: 0;
+  inline-size: max-content;
+  max-inline-size: 16rem;
+  padding: 6px 10px;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--kx-radius-6);
+  background: var(--p-content-background);
+  box-shadow: var(--kx-shadow-md);
+  font-size: 12px;
+}
+
 .kanban-notice, .kanban-copy-status { margin: var(--kanban-half) var(--kanban-gutter); }
 .kanban-notice[role='alert'] { align-items: center; }
 .kanban-notice[role='alert'] > span { flex: 1; }
@@ -143,14 +165,35 @@ wippy-loading, wippy-error { height: 100%; }
 .kanban-board-form :is(p, small) { margin: 0; color: var(--p-text-muted-color); }
 .kanban-board-form [role='alert'] { padding-block: var(--kanban-quarter); }
 .kanban-board-suggestion { justify-self: start; }
+.kanban-board-kinds { display: grid; gap: var(--kanban-quarter); min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.kanban-board-kinds legend { padding: 0; margin-block-end: var(--kanban-quarter); font-weight: 600; }
+.kanban-board-form .kanban-board-kind {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--kanban-half);
+  padding: 10px 12px;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--kx-radius-10);
+  font-weight: 400;
+  cursor: pointer;
+}
+.kanban-board-form .kanban-board-kind[data-selected] { border-color: var(--p-primary-color); background: var(--kx-wash-primary); }
+.kanban-board-kind > svg { inline-size: 20px; block-size: 20px; color: var(--p-text-muted-color); }
+.kanban-board-kind-text { display: grid; gap: 2px; min-inline-size: 0; }
 
 @container kanban-page (max-width: 679px) {
   .kanban-body { display: grid; grid-template: 'content' minmax(0, 1fr) / minmax(0, 1fr); }
   .kanban-main { grid-area: content; }
   .kanban-page[data-issue-open='true'] .kanban-content { visibility: hidden; }
-  .kanban-head { flex-wrap: wrap; row-gap: var(--kanban-half); }
-  .kanban-head { justify-content: flex-end; }
-  .kanban-head .kx-head-text { flex: 1 1 calc(100% - 52px); }
+  /* The board and Create issue share the first row; the board's tools take the second. */
+  .kanban-head { flex-wrap: wrap; row-gap: var(--kanban-quarter); }
+  .kanban-head .kx-head-icon { display: none; }
+  .kanban-head .kx-head-text { flex: 1 1 0; }
+  .kanban-head::after { content: ''; flex-basis: 100%; }
+  .kanban-head::after, .kanban-head-create { order: 1; }
+  .kanban-actions > :not(.kanban-head-create), .kanban-filter-anchor { order: 2; }
+  .kanban-open-key { flex: 1 1 0; }
 }
 
 @media (max-width: 640px) {

@@ -195,6 +195,26 @@
         "mail-admin/ui/coverage",
         "mail-admin/ui/dist"
       ]
+    },
+    "work-pack-case": {
+      "component": "work-pack-case",
+      "changelog-path": "CHANGELOG.md",
+      "initial-version": "0.1.0",
+      "exclude-paths": [
+        "work-pack-case/test",
+        "work-pack-case/.wippy",
+        "work-pack-case/wippy.lock"
+      ]
+    },
+    "work-pack-cicd": {
+      "component": "work-pack-cicd",
+      "changelog-path": "CHANGELOG.md",
+      "initial-version": "0.1.0",
+      "exclude-paths": [
+        "work-pack-cicd/test",
+        "work-pack-cicd/.wippy",
+        "work-pack-cicd/wippy.lock"
+      ]
     }
   }
 }

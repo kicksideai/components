@@ -1,0 +1,13 @@
+{
+  "templateVersion": 1,
+  "initialized": true,
+  "identity": {
+    "organization": "kickside",
+    "module": "work-pack-case",
+    "namespace": "kickside.work.pack.case",
+    "tag": "kickside-work-pack-case",
+    "route": "work-pack-case",
+    "title": "Support queue",
+    "githubOwner": "kicksideai"
+  }
+}

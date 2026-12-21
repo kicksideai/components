@@ -14,6 +14,10 @@ export function readIssue(work: IssueWork, board: string, id: string, transition
   })
 }
 
+export function readIssueByKey(work: IssueWork, board: string, key: string) {
+  return work.boardRead<Detail>(board, 'get', { item: { key } })
+}
+
 export async function queryIssues(work: IssueWork, board: string, body: Record<string, unknown>) {
   return completeItemPage(await work.boardRead<ItemPage>(board, 'query', body))
 }

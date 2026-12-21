@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: '1.0'
+namespace: kickside.work.pack.case.security
+entries:
+- name: module_access
+  kind: security.policy
+  meta:
+    title: Support queue
+    surface: kickside.work.pack.case
+    intent: module_access
+  groups: []
+  policy:
+    resources:
+    - kickside.work.pack.case:pack
+    actions:
+    - registry.get
+    - registry.find
+    effect: allow
+- name: user_security_scope
+  kind: ns.requirement
+  default: kickside.security.groups:members
+  meta:
+    value_kind: security.scope
+    description: Member scope that discovers this pack.
+  targets:
+  - entry: kickside.work.pack.case.security:module_access
+    path: .groups +=

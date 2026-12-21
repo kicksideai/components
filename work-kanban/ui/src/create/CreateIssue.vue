@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
+import { useNoun } from '../presentation/noun'
 import { Icon } from '@iconify/vue'
 import Disclosure from '@kickside/ui-kit/Disclosure.vue'
 import Button from 'primevue/button'
@@ -8,11 +9,13 @@ import Select from 'primevue/select'
 import { computed, ref, shallowRef, useId, watch } from 'vue'
 import FieldControl from '../issue/FieldControl.vue'
 import { useCursorPage } from '../issue/cursor'
-import { compiledSchema, issueProblem, KeyedWrite, provided, title } from '../issue/model'
+import { compiledSchema, emptyList, issueList, issueProblem, issueTitle, KeyedWrite, provided, title } from '../issue/model'
 import type { Operation, QueryCursor, Values } from '../issue/types'
 import { applyIssue, queryIssues, type IssueWork } from '../issue/work'
 import type { BoardOption, BoardSchema } from '../work/types'
 import { createFields, initialIssueType, issueTypes, needsParent, parentQuery } from './model'
+
+const noun = useNoun()
 
 const props = defineProps<{ board: BoardOption; schema: BoardSchema; work: IssueWork }>()
 const emit = defineEmits<{ created: [id: string, sequence?: number, token?: string]; denied: [problem: unknown] }>()
@@ -37,6 +40,7 @@ const parents = useCursorPage((after?: QueryCursor) =>
 item => item.id)
 const { rows: parentRows, after: moreParents, pending: loadingParents, error: parentError } = parents
 const parentOptions = computed(() => parentRows.value.map(row => ({ id: row.id, label: row.key + ' · ' + title(row) })))
+const noParents = computed(() => emptyList(parents, 'Loading parents…', 'No eligible parents'))
 const invalid = computed(() => !kind.value || needsParent(kind.value) && !parent.value
   || fields.value.required.some(field => !provided(draft.value[field.code])
     || typeof draft.value[field.code] === 'string' && !String(draft.value[field.code]).trim()))
@@ -117,7 +121,7 @@ async function create() {
     <template #header>
       <div class="kanban-modal-heading">
         <span class="kx-modal-head-icon"><Icon icon="tabler:plus" aria-hidden="true" /></span>
-        <span class="kx-modal-head-text"><span class="kx-modal-head-title" :id="id + '-heading'">Create issue</span></span>
+        <span class="kx-modal-head-text"><span class="kx-modal-head-title" :id="id + '-heading'">Create {{ noun.one }}</span></span>
       </div>
     </template>
     <form :id="id + '-form'" class="issue-create-form" @submit.prevent="create">
@@ -127,18 +131,19 @@ async function create() {
       </div>
       <div class="issue-create-context">
         <div class="issue-create-field">
-          <label :for="id + '-type'">Issue type</label>
-          <Select class="issue-field-select" :input-id="id + '-type'" aria-label="Issue type" :model-value="typeId" :options="types"
+          <label :for="id + '-type'">{{ noun.One }} type</label>
+          <Select class="issue-field-select" :input-id="id + '-type'" :aria-label="noun.One + ' type'" :model-value="typeId" :options="types"
             option-label="title" option-value="id" fluid :disabled="busy || uncertain" @update:model-value="chooseType" />
         </div>
         <div v-if="parentTypes.length" class="issue-create-field">
           <label :for="id + '-parent'">Parent <span v-if="needsParent(kind)" aria-hidden="true">*</span></label>
           <Select v-model="parent" class="issue-field-select" :input-id="id + '-parent'" aria-label="Parent" :aria-required="needsParent(kind)"
-            :options="parentOptions" option-label="label" option-value="id" filter fluid placeholder="Select a parent"
-            :show-clear="!needsParent(kind)" :disabled="busy || uncertain" :loading="loadingParents"
-            empty-message="No eligible parents" @show="!parents.loaded.value && parents.load()">
+            :options="parentOptions" option-label="label" option-value="id" filter fluid v-bind="issueList" placeholder="Select a parent"
+            :show-clear="!needsParent(kind)" :disabled="busy || uncertain"
+            :empty-message="noParents" :empty-filter-message="loadingParents || parentError ? noParents : undefined" @before-show="!parents.loaded.value && parents.load()">
+            <template #option="{ option }"><span :style="issueTitle" :title="option.label">{{ option.label }}</span></template>
             <template #footer>
-              <span v-if="parentError" role="alert">Could not load eligible parents.</span>
+              <span v-if="parentError && parentRows.length" role="alert">{{ issueProblem(parentError).message }}</span>
               <Button v-if="moreParents || parentError" type="button" size="small" text
                 :label="parentError ? 'Retry' : 'Load more parents'" @click.stop="parentError ? parents.retry() : parents.load(true)" />
             </template>
@@ -161,7 +166,7 @@ async function create() {
     </form>
     <template #footer>
       <Button type="button" label="Cancel" severity="secondary" outlined :disabled="busy || uncertain" @click="dismiss(false)" />
-      <Button type="submit" :form="id + '-form'" :label="uncertain ? 'Retry creation' : 'Create issue'"
+      <Button type="submit" :form="id + '-form'" :label="uncertain ? 'Retry creation' : 'Create ' + noun.one"
         :loading="busy" :disabled="!uncertain && invalid" />
     </template>
   </Dialog>

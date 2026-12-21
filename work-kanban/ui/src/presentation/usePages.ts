@@ -36,6 +36,8 @@ interface Options {
   work: WorkClient
   firstView?: FirstViewRead
   readView?: () => ViewReader | undefined
+  // The shared list or table view the current tab shows, when it is not Board or Backlog.
+  sharedView?: () => SavedView | undefined
   accessLost: () => void
 }
 
@@ -206,12 +208,15 @@ export function usePages(options: Options) {
     return Math.max(sequence, invalidatedThrough, minSeq ?? 0) || undefined
   }
 
+  // Backlog and shared list or table views page as one table.
+  const tableTab = (tab: KanbanTab) => tab === 'backlog' || !!options.sharedView?.()
+
   function activate(minSeq?: number) {
     const tab = options.tab()
-    if (tab !== 'board' && tab !== 'backlog') return
+    if (tab !== 'board' && !tableTab(tab)) return
     if (fetching.value) return
     const required = Math.max(invalidatedThrough, minSeq ?? 0)
-    const fresh = tab === 'backlog' ? !!backlog.value && backlog.value.as_of >= required
+    const fresh = tab !== 'board' ? !!backlog.value && backlog.value.as_of >= required
       : !!lanes.value.length && lanes.value.every(lane => lane.columns.every(column =>
         (!visible.value.length || visible.value.includes(column.id)) ? (column.asOf ?? 0) >= required : true))
     if (!error.value && fresh) return
@@ -225,7 +230,7 @@ export function usePages(options: Options) {
       views.clear()
     }
     const kind = options.tab()
-    if (kind !== 'board' && kind !== 'backlog') return
+    if (kind !== 'board' && !tableTab(kind)) return
     const board = options.board()
     if (!board.access.read) {
       reset()
@@ -235,13 +240,14 @@ export function usePages(options: Options) {
     const current = begin()
     const oldView = saved.value
     const selected = filters.value
+    const shared = kind === 'board' || kind === 'backlog' ? undefined : options.sharedView?.()
     const initial = !revalidate && firstView?.board === board.board_id && firstView.tab === kind ? firstView : undefined
     firstView = undefined
     fetching.value = true
     error.value = undefined
     try {
       const reader = options.readView?.() ?? createViewReader(options.work, board.board_id)
-      const view = (!revalidate && views.get(key)) || await (initial?.view ?? reader(viewType(kind)))
+      const view = shared ?? ((!revalidate && views.get(key)) || await (initial?.view ?? reader(viewType(kind === 'board' ? 'board' : 'backlog'))))
       if (!current()) return
       if (oldView && pageIdentity(board.board_id, options.schema().generation, oldView, selected)
           !== pageIdentity(board.board_id, options.schema().generation, view, selected)) {
@@ -259,7 +265,7 @@ export function usePages(options: Options) {
       const prefetched = initial && !selected.length ? await initial.page : undefined
       if (!current()) return
       const firstPage = !token && prefetched && prefetched.as_of >= (min_seq ?? 0) ? prefetched : undefined
-      if (kind === 'backlog') {
+      if (kind !== 'board') {
         const pageIndex = targetPage ?? backlogIndex.value
         const after = anchors.value[pageIndex]
         const limit = backlogPageSize
@@ -397,7 +403,7 @@ export function usePages(options: Options) {
   }
 
   return {
-    context, lanes, backlog, backlogIndex, error, fetching, paging, subgroupLimited, visible, held,
+    context, saved, lanes, backlog, backlogIndex, error, fetching, paging, subgroupLimited, visible, held,
     select, activate, refresh, more, pageBacklog, visibleRow, visibleNeedsRefresh,
   }
 }

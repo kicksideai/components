@@ -4,6 +4,7 @@ namespace: kickside.work.templates
 entries:
 - name: definition
   kind: ns.definition
+  readme: file://README.md
   meta: {title: Work Templates}
 - name: dep.work
   kind: ns.dependency

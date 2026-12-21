@@ -17,6 +17,7 @@
       const sheet = document.createElement('style')
       sheet.textContent = styles
       const root = document.createElement('div')
+      root.className = 'work-settings-content work-ia'
       shadow.append(sheet, root)
       const draft = { fields: [
         { code: 'short', title: 'A', form: 'text' },

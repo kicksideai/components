@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
+import { useNoun } from '../presentation/noun'
 import { Icon } from '@iconify/vue'
 import Button from 'primevue/button'
 import Menu from 'primevue/menu'
@@ -10,11 +11,13 @@ import type { WorkExtension } from '../work/types'
 import { workFailure } from '../work/errors'
 import { statusSeverity, type PresentationContext } from '../presentation/context'
 import type { Issue } from '../issue/types'
-import type { ItemSummary } from '../presentation/query'
+import { titleOf, type ItemSummary } from '../presentation/query'
 import type { BoardColumn } from '../presentation/usePages'
 import IssueCard from './IssueCard.vue'
 import { useBoardMove, type MoveResult } from './useBoardMove'
-import { boardWindow, maxMountedColumns, rowWindow, type MoveIntent } from './window'
+import { boardWindow, columnStride, maxMountedColumns, rowAtOffset, rowLayout, rowWindow, type MoveIntent, type RowLayout } from './window'
+
+const noun = useNoun()
 
 const props = defineProps<{
   columns: BoardColumn[]
@@ -24,6 +27,8 @@ const props = defineProps<{
   active: boolean
   compact?: boolean
   frozen?: boolean
+  // The board holds no issue yet, so its first column offers to create one.
+  unused?: boolean
   openIssueState?: Issue['state']
   statusHost?: HTMLElement
   move: (intent: MoveIntent) => Promise<MoveResult>
@@ -34,7 +39,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   open: [item: ItemSummary], more: [column: BoardColumn], prefetch: [item: string], cancelPrefetch: [],
-  visible: [ids: string[]], hold: [ids: string[]], window: [column: string, firstRow: number],
+  create: [], visible: [ids: string[]], hold: [ids: string[]], window: [column: string, firstRow: number],
 }>()
 const viewport = ref<HTMLElement>()
 const menu = ref<InstanceType<typeof Menu>>()
@@ -48,15 +53,14 @@ const instructions = useId()
 const columnsPerFrame = 2
 const gap = ref(0)
 const rowGap = ref(0)
-const rowStride = computed(() => (props.compact ? 60 : 80) + rowGap.value)
 const mobile = computed(() => width.value <= 520)
 // Lanes keep their width while the issue panel narrows the viewport.
 const layoutWidth = ref(0)
 watch(width, next => {
   if (!props.frozen || !layoutWidth.value) layoutWidth.value = next
 }, { immediate: true })
-const stride = computed(() => Math.max((mobile.value ? 260 : 216) + gap.value,
-  (layoutWidth.value + gap.value) / Math.min(5, props.columns.length || 1)))
+const stride = computed(() => mobile.value ? Math.max(260 + gap.value, (layoutWidth.value + gap.value) / Math.min(5, props.columns.length || 1))
+  : columnStride(layoutWidth.value, props.columns.length, gap.value, 216, 40))
 const contentWidth = computed(() => Math.max(width.value, stride.value * props.columns.length - gap.value))
 const issueColumn = computed(() => {
   const state = props.openIssueState
@@ -69,11 +73,92 @@ watch([issueColumn, width, stride], ([index]) => {
 }, { flush: 'post' })
 const motion = useBoardMove({
   viewport, active: () => props.active, columns: () => props.columns, columnElement,
-  columnStride: () => stride.value, rowStride: () => rowStride.value, rowGap: () => rowGap.value,
+  columnStride: () => stride.value, rowGap: () => rowGap.value,
+  rows: id => layoutOf(props.columns.find(column => column.id === id)!).rows,
   canMove, hold: ids => emit('hold', ids), move: intent => props.move(intent), reveal,
   focus: (id, state) => restore(id, state, true),
 })
 const { pick, moving, lift, liftItem, liftBox, landing, announcement } = motion
+
+// Cards are as high as their content. A mounted card is measured; until then its height follows from its title.
+const heights = shallowRef<ReadonlyMap<string, number>>(new Map())
+const lineHeight = 18
+const cardFrame = 44
+const titleCharacter = 7
+function heightOf(item: ItemSummary) {
+  const measured = heights.value.get(item.id)
+  if (measured) return measured
+  const titleWidth = stride.value - gap.value - 4 * rowGap.value - 26
+  const lines = props.compact || titleOf(item).length * titleCharacter <= titleWidth ? 1 : 2
+  return cardFrame + lines * lineHeight
+}
+interface ColumnLayout { base: RowLayout; rows: RowLayout; remove: number; insertion: number }
+// base places the column's cards; rows places them with the picked card taken out and its open place put in.
+function layoutOf(column: BoardColumn): ColumnLayout {
+  const base = rowLayout(column.items.map(heightOf), rowGap.value)
+  const current = pick.value
+  const source = current?.source.column === column.id
+  const target = current?.target.column === column.id
+  let remove = -1
+  if (current && (source || target && current.placed)) {
+    const row = current.source.row
+    remove = column.items[row]?.id === current.item.id ? row : column.items.findIndex(item => item.id === current.item.id)
+  }
+  if (!current || remove < 0 && !target) return { base, rows: base, remove, insertion: -1 }
+  const rows = base.heights.filter((_, row) => row !== remove)
+  const insertion = target ? Math.min(current.target.row, rows.length) : -1
+  if (insertion >= 0) rows.splice(insertion, 0, heightOf(current.item))
+  return { base, rows: rowLayout(rows, rowGap.value), remove, insertion }
+}
+const measuredCards = new Map<Element, string>()
+let cardObserver: ResizeObserver | undefined
+const vMeasure = {
+  mounted(element: HTMLElement, { value }: { value?: string }) {
+    if (!value) return
+    measuredCards.set(element, value)
+    cardObserver?.observe(element)
+  },
+  beforeUnmount(element: HTMLElement) {
+    measuredCards.delete(element)
+    cardObserver?.unobserve(element)
+  },
+}
+function measureCards(entries: ResizeObserverEntry[]) {
+  let next: Map<string, number> | undefined
+  for (const { target, borderBoxSize } of entries) {
+    const id = measuredCards.get(target)
+    const height = borderBoxSize[0]?.blockSize
+    if (!id || !height || heights.value.get(id) === height) continue
+    next ??= new Map(heights.value)
+    next.set(id, height)
+  }
+  if (next) void keepInPlace(() => { heights.value = next })
+}
+// The first card in view stays where it is when the heights of other cards change.
+async function keepInPlace(change: () => void) {
+  const anchors = visible.value.flatMap(index => {
+    const column = props.columns[index]
+    const offset = pendingScroll.get(column.id) ?? y.value.get(column.id) ?? 0
+    if (!offset) return []
+    const { base } = layoutOf(column)
+    const row = rowAtOffset(offset, base)
+    return row < base.tops.length ? [{ id: column.id, item: column.items[row].id, within: offset - base.tops[row] }] : []
+  })
+  change()
+  const offsets = new Map(y.value)
+  let moved = false
+  for (const { id, item, within } of anchors) {
+    const column = props.columns.find(column => column.id === id)
+    const row = column?.items.findIndex(entry => entry.id === item) ?? -1
+    if (!column || row < 0) continue
+    const offset = layoutOf(column).base.tops[row] + within
+    if (offset === (pendingScroll.get(id) ?? y.value.get(id))) continue
+    pendingScroll.delete(id)
+    offsets.set(id, offset)
+    moved = true
+  }
+  if (moved) await applyOffsets(offsets)
+}
 const windowed = computed<number[]>(prior => {
   if (!width.value || !height.value) return []
   const indices = boardWindow(x.value, width.value, stride.value, props.columns.length)
@@ -133,29 +218,31 @@ watch(() => visible.value.map(index => props.columns[index].id).join('\0'), () =
 }, { immediate: true })
 watch(() => props.columns, async (next, previous) => {
   const offsets = new Map(y.value)
-  const stride = rowStride.value
   for (const index of visible.value) {
     const column = next[index]
     const prior = previous.find(row => row.id === column.id)
     const body = columnElement(index)?.querySelector<HTMLElement>('.kanban-column-body')
     if (!prior || !body || prior === column || !body.scrollTop) continue
     if (pick.value?.source.column === column.id || pick.value?.target.column === column.id) continue
-    const oldIndex = Math.floor(body.scrollTop / stride)
+    const before = layoutOf(prior).base
+    const oldIndex = rowAtOffset(body.scrollTop, before)
     const anchor = prior.items[oldIndex]
-    const newIndex = anchor && column.items.findIndex(item => item.id === anchor.id)
-    if (newIndex !== undefined && newIndex >= 0 && oldIndex !== newIndex) {
-      offsets.set(column.id, body.scrollTop + (newIndex - oldIndex) * stride)
-    }
+    const newIndex = anchor ? column.items.findIndex(item => item.id === anchor.id) : -1
+    if (newIndex < 0) continue
+    const offset = body.scrollTop + layoutOf(column).base.tops[newIndex] - before.tops[oldIndex]
+    if (offset !== body.scrollTop) offsets.set(column.id, offset)
   }
   if ([...offsets].every(([id, offset]) => y.value.get(id) === offset)) return
   await applyOffsets(offsets)
 })
-watch(rowStride, (next, prior) => {
-  const offsets = new Map([...y.value, ...pendingScroll])
-  pendingScroll.clear()
-  for (const [id, offset] of offsets) offsets.set(id, offset * next / prior)
-  void applyOffsets(offsets)
-})
+// Another card width or density gives every card a new height: the cards in view are measured again.
+watch([stride, () => props.compact], () => keepInPlace(() => {
+  heights.value = new Map()
+  for (const element of measuredCards.keys()) {
+    cardObserver?.unobserve(element)
+    cardObserver?.observe(element)
+  }
+}))
 onMounted(() => {
   const element = viewport.value
   if (!element) return
@@ -167,6 +254,8 @@ onMounted(() => {
     height.value = element.clientHeight
   }
   measure()
+  cardObserver = new ResizeObserver(measureCards)
+  for (const card of measuredCards.keys()) cardObserver.observe(card)
   observer = new ResizeObserver(([size]) => {
     if (!size || size.contentRect.width <= 0) return
     measure()
@@ -184,6 +273,7 @@ watch(() => props.active, active => {
 })
 onScopeDispose(() => {
   observer?.disconnect()
+  cardObserver?.disconnect()
   cancelAnimationFrame(frame)
   cancelAnimationFrame(mountFrame)
   menuRequest++
@@ -192,8 +282,9 @@ onScopeDispose(() => {
 interface RenderedColumn {
   column: BoardColumn
   index: number
-  rows: { row: number; base: number; item?: ItemSummary }[]
+  rows: { row: number; top: number; shift: number; item?: ItemSummary }[]
   window: number[]
+  size: number
   slots: number
   count: number
   target: boolean
@@ -216,32 +307,28 @@ const rendered = computed<RenderedColumn[]>(prior => {
     const current = pick.value
     const source = current?.source.column === column.id
     const target = current?.target.column === column.id
-    let remove = -1
-    if (current && (source || target && current.placed)) {
-      const row = current.source.row
-      remove = column.items[row]?.id === current.item.id ? row : column.items.findIndex(item => item.id === current.item.id)
-    }
-    const length = column.items.length - Number(remove >= 0)
-    const insertion = current && target ? Math.min(current.target.row, length) : -1
-    const slots = length + Number(insertion >= 0)
-    const visibleRows = rowWindow(y.value.get(column.id) ?? 0, Math.max(0, height.value - 40), rowStride.value, slots)
+    const { base, rows: layout, remove, insertion } = layoutOf(column)
+    const slots = layout.tops.length
+    const visibleRows = rowWindow(y.value.get(column.id) ?? 0, Math.max(0, height.value - 40), layout)
     const preview = source || target ? current : undefined
     const delta = current?.placed ? Number(target && remove < 0) - Number(source && !target && remove >= 0) : 0
     const count = column.count + delta
-    const existing = prior?.find(entry => entry.index === index)
-    if (existing?.column.items === column.items && existing.preview === preview
-      && visibleRows.length === existing.window.length
-      && visibleRows[0] === existing.window[0] && existing.slots === slots) {
-      if (existing.column === column) return existing
-      return { ...existing, column, count }
-    }
     const rows = visibleRows.map(row => {
-      if (row === insertion) return { row, base: row, item: current?.placed ? current.item : undefined }
-      const index = row - Number(insertion >= 0 && row > insertion)
-      const base = index + Number(remove >= 0 && index >= remove)
-      return { row, base, item: column.items[base] }
+      const top = layout.tops[row]
+      if (row === insertion) return { row, top, shift: 0, item: current?.placed ? current.item : undefined }
+      const other = row - Number(insertion >= 0 && row > insertion)
+      const place = other + Number(remove >= 0 && other >= remove)
+      return { row, top: base.tops[place], shift: top - base.tops[place], item: column.items[place] }
     })
-    return { column, index, rows, window: visibleRows, slots, count, target: target && !current?.placed, preview }
+    const existing = prior?.find(entry => entry.index === index)
+    if (existing && existing.size === layout.size && existing.preview === preview && existing.rows.length === rows.length
+      && rows.every((entry, at) => {
+        const was = existing.rows[at]
+        return was.row === entry.row && was.item === entry.item && was.top === entry.top && was.shift === entry.shift
+      })) {
+      return existing.column === column ? existing : { ...existing, column, count }
+    }
+    return { column, index, rows, window: visibleRows, size: layout.size, slots, count, target: target && !current?.placed, preview }
   }
 })
 // A column re-renders for focus only when its roving tab stop changes.
@@ -276,7 +363,10 @@ function scheduleWindow() {
     }
     if (pendingScroll.size) {
       y.value = new Map([...y.value, ...pendingScroll])
-      for (const [id, offset] of pendingScroll) emit('window', id, Math.floor(offset / rowStride.value))
+      for (const [id, offset] of pendingScroll) {
+        const column = props.columns.find(column => column.id === id)
+        if (column) emit('window', id, rowAtOffset(offset, layoutOf(column).rows))
+      }
       pendingScroll.clear()
     }
   })
@@ -311,9 +401,11 @@ async function reveal(id: string, row: number) {
   await nextTick()
   const body = columnElement(index)?.querySelector<HTMLElement>('.kanban-column-body')
   if (!body || row < 0) return
-  const top = row * rowStride.value
+  const layout = layoutOf(props.columns[index]).rows
+  const top = layout.tops[row] ?? layout.size
+  const bottom = top + (layout.heights[row] ?? 0) + 2 * rowGap.value
   if (top < body.scrollTop) body.scrollTop = top
-  else if (top + rowStride.value > body.scrollTop + body.clientHeight) body.scrollTop = top + rowStride.value - body.clientHeight
+  else if (bottom > body.scrollTop + body.clientHeight) body.scrollTop = bottom - body.clientHeight
   y.value = new Map(y.value).set(id, body.scrollTop)
   await nextTick()
 }
@@ -405,22 +497,22 @@ function pageProblem(column: BoardColumn) {
 
 <template>
   <Teleport :to="statusHost" :disabled="!statusHost" :defer="true">
-    <div v-if="active && columns.length > 5" class="kanban-window-tools">
+    <div v-if="active && mobile && columns.length > 5" class="kanban-window-tools">
       <Select :model-value="activeColumn" :options="jumpOptions"
         option-value="id" option-label="title" aria-label="Jump to status" size="small" @update:model-value="jump" />
     </div>
     <nav v-else-if="active && mobile && columns.length > 1" class="kanban-status-nav" aria-label="Jump to status">
       <Button v-for="column in columns" :key="column.id" :label="column.title"
         :aria-current="activeColumn === column.id ? 'true' : undefined" size="small"
-        outlined severity="secondary" @click="jump(column.id)" />
+        outlined :severity="activeColumn === column.id ? undefined : 'secondary'" @click="jump(column.id)" />
     </nav>
   </Teleport>
   <section ref="viewport" class="kanban-board-viewport kx-focus-outline"
     :data-moving="!!pick || moving || undefined" :data-compact="compact || undefined"
     aria-label="Workflow board" tabindex="0" @scroll.passive="horizontal" @keydown="motion.keyboard">
     <div class="kanban-board-track" :style="{ width: contentWidth + 'px' }">
-      <section v-for="{ column, index, rows, slots, count, target } in rendered" :key="column.id"
-        v-memo="[column, index, rows, slots, count, target, stride, rowStride, context, placements, compact, writable,
+      <section v-for="{ column, index, rows, size, slots, count, target } in rendered" :key="column.id"
+        v-memo="[column, index, rows, size, slots, count, target, stride, unused, context, placements, compact, writable,
           pendingIds, paging, focusKey(index, rows), ...rows.map(({ item }) => item && person(item)),
           ...rows.map(({ item }) => item && parentOf(item))]"
         class="kanban-column kx-focus-outline"
@@ -430,14 +522,14 @@ function pageProblem(column: BoardColumn) {
         <header class="kanban-column-head">
           <span class="kanban-column-signal" :data-status-tone="statusTones[column.state] ?? 'secondary'" aria-hidden="true" />
           <h2 :title="column.title">{{ column.title }}</h2>
-          <span class="kanban-column-count" :aria-label="count + ' issues'">{{ count }}</span>
+          <span class="kanban-column-count" :aria-label="count + ' ' + noun.many">{{ count }}</span>
         </header>
         <div v-column-scroll="column.id" class="kanban-column-body" @scroll.passive="scrollRows(column.id, $event)">
-          <div class="kanban-row-track" :style="{ height: slots * rowStride + 'px' }">
-            <div v-for="{ row, base, item } in rows" :key="item?.id ?? 'drop-slot'"
+          <div class="kanban-row-track" :style="{ height: size + 'px' }">
+            <div v-for="{ row, top, shift, item } in rows" :key="item?.id ?? 'drop-slot'" v-measure="item?.id"
               class="kanban-row" :style="{
-                insetBlockStart: base * rowStride + 'px', height: rowStride - rowGap + 'px',
-                transform: row === base ? undefined : 'translateY(' + (row - base) * rowStride + 'px)',
+                insetBlockStart: top + 'px', height: item || !liftBox ? undefined : liftBox.height,
+                transform: shift ? 'translateY(' + shift + 'px)' : undefined,
               }"
               @keydown="item && rove($event, index, row)">
               <IssueCard v-if="item" :item="item" :context="context" :placements="placements" :compact="compact"
@@ -448,16 +540,21 @@ function pageProblem(column: BoardColumn) {
                 @prefetch="emit('prefetch', item.id)" @cancel-prefetch="emit('cancelPrefetch')"
                 @menu="openMenu($event, column, item, row)"
                 @pickup="motion.pickup($event, { column: column.id, row }, item)"
-                @pointer="motion.begin($event, { column: column.id, row }, item)" />
+                @pointer="motion.begin($event, item)" />
               <div v-else class="kanban-drop-slot" aria-hidden="true" />
             </div>
           </div>
           <div v-if="column.after" class="kanban-column-footer">
             <p v-if="pageProblem(column)" role="alert">{{ pageProblem(column) }}</p>
-            <Button :label="pageProblem(column) ? 'Retry' : 'Load more issues'" text size="small" severity="secondary"
+            <Button :label="pageProblem(column) ? 'Retry' : 'Load more ' + noun.many" text size="small" severity="secondary"
               :loading="paging.get(column.id) === true" @click="emit('more', column)" />
           </div>
-          <p v-else-if="!slots" class="kanban-column-empty"><Icon icon="tabler:inbox" aria-hidden="true" /> No issues</p>
+          <div v-else-if="unused && writable && !index" class="kanban-column-empty">
+            <Button :label="'Create the first ' + noun.one" text size="small" @click="emit('create')">
+              <template #icon="{ class: iconClass }"><Icon icon="tabler:plus" :class="iconClass" aria-hidden="true" /></template>
+            </Button>
+          </div>
+          <p v-else-if="!slots" class="kanban-column-empty"><Icon icon="tabler:inbox" aria-hidden="true" /> No {{ noun.many }}</p>
         </div>
       </section>
     </div>

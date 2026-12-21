@@ -159,7 +159,7 @@ test('board and issue loading reserve content space and recover from a view read
     await app.getByRole('table', { name: 'Backlog issues' }).waitFor()
     await error.waitFor({ state: 'hidden' })
     await go(release.empty)
-    await app.getByText('No issues on this board.', { exact: true }).waitFor()
+    await app.getByRole('button', { name: 'Create the first issue', exact: true }).waitFor()
   } finally {
     await context.close()
   }

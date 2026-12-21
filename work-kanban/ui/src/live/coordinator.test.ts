@@ -65,3 +65,22 @@ it('keeps the token for the highest local write when acknowledgments arrive out 
   expect(refresh).toHaveBeenCalledExactlyOnceWith({ minSeq: 13, revalidate: false, token: 'newer' })
   live.stop()
 })
+
+it('reads a write of this page at once and holds other changes to one read a second', async () => {
+  vi.useFakeTimers()
+  try {
+    const refresh = vi.fn().mockResolvedValue(undefined)
+    const coordinator = createCoordinator(refresh)
+    coordinator.invalidate(1)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(refresh).toHaveBeenCalledTimes(1)
+    coordinator.invalidate(2)
+    await vi.advanceTimersByTimeAsync(100)
+    expect(refresh).toHaveBeenCalledTimes(1)
+    coordinator.invalidate(3, false, 'token-3')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(refresh).toHaveBeenCalledTimes(2)
+    expect(refresh).toHaveBeenLastCalledWith({ minSeq: 3, revalidate: false, token: 'token-3' })
+    coordinator.stop()
+  } finally { vi.useRealTimers() }
+})

@@ -318,7 +318,7 @@
     "schema_287": {"type":"object","properties":{},"required":[],"additionalProperties":false},
     "schema_288": {"type":"array","items":{"$work_ref":"schema_138"}},
     "schema_289": {"type":"object","properties":{"code":{"type":"string","description":"Stable declaration failure code."},"message":{"type":"string","description":"Declaration failure explanation."}},"required":["code","message"],"additionalProperties":false},
-    "schema_290": {"id":{"type":"string"},"title":{"type":"string"},"version":{"type":"string"},"icon":{"type":"string"},"description":{"type":"string"},"digest":{"type":"string"},"requires":{"type":"array","items":{"type":"string"}},"plugins":{"$work_ref":"schema_288"},"problem":{"$work_ref":"schema_289"}},
+    "schema_290": {"id":{"type":"string"},"title":{"type":"string"},"version":{"type":"string"},"icon":{"type":"string"},"description":{"type":"string"},"ui_app":{"type":"string","description":"Interface that opens boards made from this pack."},"digest":{"type":"string"},"requires":{"type":"array","items":{"type":"string"}},"plugins":{"$work_ref":"schema_288"},"problem":{"$work_ref":"schema_289"}},
     "schema_291": {"type":"object","properties":{"$work_ref":"schema_290"},"required":["id"],"additionalProperties":false},
     "schema_292": {"type":"array","items":{"$work_ref":"schema_291"},"description":"Visible pack metadata with exact ids, versions and digests."},
     "schema_293": {"type":"object","properties":{"packs":{"$work_ref":"schema_292"}},"required":["packs"],"additionalProperties":false},

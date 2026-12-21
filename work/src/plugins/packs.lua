@@ -113,7 +113,7 @@ function M.list(): (types.PackDiscovery?, error?)
                 problem = { code = "invalid_pack", message = perr:message() } }
         elseif pack then
             packs[#packs + 1] = { id = id, title = pack.title, version = pack.version, icon = pack.icon,
-                description = pack.description, digest = pack.digest, requires = pack.requires, plugins = pack.plugins }
+                description = pack.description, ui_app = pack.data.ui_app, digest = pack.digest, requires = pack.requires, plugins = pack.plugins }
         end
     end
     table.sort(packs, function(a: types.PackSummary, b: types.PackSummary): boolean return a.id < b.id end)

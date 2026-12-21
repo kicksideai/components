@@ -2,6 +2,7 @@
 local access = require("access")
 local budget = require("budget")
 local component = require("component")
+local component_types = require("component_types")
 local catalog = require("catalog")
 local contract = require("contract")
 local cross_board = require("cross_board")
@@ -177,15 +178,36 @@ function M.get(request: { view_id: string }): (domain.SavedView?, error?)
     return { view_id = request.view_id, board_id = context.board_id, title = meta.title or "View", view = context.view }, nil
 end
 
+-- One page of the board's saved views: its shared views in board position (a pack's views in declared order, then
+-- views added later), then the caller's personal views in creation order. Positions order siblings only, so each
+-- section is read on its own and the offset runs over both.
+local function page(board_id: string, offset: integer, limit: integer): ({ component_types.ComponentRow }?, error?)
+    local shared = { impl_ids = { KIND }, access_mask = component.ACCESS.READ :: integer, parent_id = board_id }
+    local shared_total, cerr = component.count(shared)
+    if cerr or not shared_total then return nil, cerr :: error? end
+    local rows: { component_types.ComponentRow } = {}
+    if offset < shared_total then
+        local found, err = component.query({ impl_ids = shared.impl_ids, access_mask = shared.access_mask, parent_id = board_id,
+            include = { meta = true }, order_by = "position", offset = offset, limit = limit })
+        if err or not found then return nil, err :: error? end
+        rows = found
+    end
+    if #rows >= limit then return rows, nil end
+    local personal, perr = component.query({ impl_ids = { KIND }, access_mask = component.ACCESS.READ :: integer,
+        meta = { board_id = board_id, personal = "true" }, include = { meta = true },
+        order_by = { field = "created_at", direction = "ASC" }, offset = math.max(0, offset - shared_total), limit = limit - #rows })
+    if perr or not personal then return nil, perr :: error? end
+    for _, row in ipairs(personal) do rows[#rows + 1] = row end
+    return rows, nil
+end
+
 function M.list(request: domain.ListViewsRequest): (domain.ViewList?, error?)
     local aerr = access.admit(request.board_id)
     if aerr then return nil, aerr end
     local offset = request.after == nil and 0 or math.tointeger(tonumber(request.after))
     if not offset or offset < 0 then return nil, failure.invalid("after is a view-list cursor", { code = "invalid_view" }) end
     local limit = request.limit or 100
-    local rows, err = component.query({ impl_ids = { KIND }, access_mask = component.ACCESS.READ :: integer,
-        meta = { board_id = request.board_id }, include = { meta = true },
-        order_by = { field = "created_at", direction = "ASC" }, offset = offset, limit = limit + 1 })
+    local rows, err = page(request.board_id, offset, limit + 1)
     if err or not rows then return nil, err :: error? end
     local views: { domain.ViewListEntry } = {}
     for i = 1, math.min(#rows, limit) do

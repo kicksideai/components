@@ -12,7 +12,7 @@ export async function applyWork(work: WorkClient, board: string, request: WorkCo
   if (failure) {
     const code = failure.findings?.[0]?.code ?? failure.error?.code ?? failure.status
     const error = new WorkError({ code, retryable: false }, failure.status === 'denied' ? 403 : 409)
-    const message = code === 'version_mismatch' ? 'This issue changed. Open it again to review the latest version before saving.'
+    const message = code === 'version_mismatch' ? 'This changed. Open it again to review the latest version before saving.'
       : failure.findings?.[0]?.message
     if (message) error.message = message
     throw error

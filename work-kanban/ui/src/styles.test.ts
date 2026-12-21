@@ -32,4 +32,18 @@ describe('Module styles', () => {
       if (inline) expect(rule.body, rule.selector).toContain('--p-button-sm-padding-x:')
     }
   })
+
+  it('sets the space between list columns with more weight than the cell padding of the theme', () => {
+    const weight = (selector: string) => (selector.match(/\.[\w-]+/g)?.length ?? 0) * 100
+      + (selector.replace(/[.#][\w-]+/g, '').match(/[a-z]+/g)?.length ?? 0)
+    const theme = declarations(readFileSync(new URL('../node_modules/@wippy-fe/theme/primevue/datatable.css', import.meta.url), 'utf8'))
+    const table = declarations(sheets[1]).filter(rule => rule.selector.startsWith('.kanban-backlog-table') && /padding-inline-start/.test(rule.body))
+      .flatMap(rule => rule.selector.split(',').map(selector => selector.trim()))
+    for (const cell of ['thead > tr > th', 'tbody > tr > td']) {
+      const padding = theme.find(rule => rule.selector === `.p-datatable.p-datatable-sm .p-datatable-${cell}`)!
+      const gap = table.find(selector => selector.includes(cell))
+      expect(gap, cell).toBeDefined()
+      expect(weight(gap!), cell).toBeGreaterThan(weight(padding.selector))
+    }
+  })
 })

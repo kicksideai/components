@@ -1,0 +1,337 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: '1.0'
+namespace: app
+entries:
+- kind: ns.definition
+  meta:
+    title: work-pack-cicd harness
+  name: definition
+- file: ./.wippy/pack-test.sqlite
+  foreign_keys: true
+  kind: db.sql.sqlite
+  meta:
+    comment: Test database; the postgres profile replaces it.
+  name: db
+- auto_create: true
+  file_path: ./.wippy/test.env
+  kind: env.storage.file
+  meta:
+    type: envstorage
+  name: env_storage
+- kind: process.host
+  lifecycle:
+    auto_start: true
+  name: processes
+- addr: :19272
+  kind: http.service
+  lifecycle:
+    auto_start: true
+  name: gateway
+- kind: http.router
+  meta:
+    server: gateway
+  middleware:
+  - token_auth
+  name: api
+  options:
+    token_store: kickside.users.security:tokens
+  post_middleware:
+  - endpoint_firewall
+  prefix: /api
+- kind: security.scope
+  meta:
+    comment: Work administrator group as an installation composes it - the Member policies and the work administration
+      policy.
+  name: work_admin
+  policies: []
+- group_id: app.security:work_admin
+  groups:
+  - kickside.security.groups:members
+  kind: registry.entry
+  meta:
+    type: kickside.security.group_composition
+  name: work_admin_composition
+  policies:
+  - kickside.work.security:work_admin
+- groups:
+  - app.security:work_test
+  kind: security.policy
+  meta:
+    comment: Lets a harness actor run the harness caller function and nothing else; stands for a caller outside
+      the module member group.
+  name: caller_only
+  policy:
+    actions:
+    - funcs.call
+    - funcs.security
+    effect: allow
+    resources:
+    - app:work_call
+- component: wippy/test
+  kind: ns.dependency
+  name: dep.test
+  version: '*'
+- component: wippy/migration
+  kind: ns.dependency
+  name: dep.migration
+  parameters:
+  - name: wippy.migration:app_db
+    value: app:db
+  version: '*'
+- component: kickside/users
+  kind: ns.dependency
+  name: dep.users
+  parameters:
+  - name: kickside.users:target_db
+    value: app:db
+  - name: kickside.users:env_storage
+    value: app:env_storage
+  - name: kickside.users:api_router
+    value: app:api
+  - name: kickside.users:public_router
+    value: app:api
+  - name: kickside.users:ui_server
+    value: app:gateway
+  - name: kickside.users:user_security_scope
+    value: app.security:work_test
+  - name: kickside.users:admin_security_scope
+    value: app.security:work_test
+  - name: kickside.users:login_role_resource
+    value: app:user
+  version: '*'
+- component: kickside/settings
+  kind: ns.dependency
+  name: dep.settings
+  parameters:
+  - name: kickside.settings:target_db
+    value: app:db
+  - name: kickside.settings:api_router
+    value: app:api
+  - name: kickside.settings:ui_server
+    value: app:gateway
+  version: '*'
+- component: kickside/component
+  kind: ns.dependency
+  name: dep.component
+  parameters:
+  - name: kickside.component:target_db
+    value: app:db
+  - name: kickside.component:api_router
+    value: app:api
+  - name: kickside.component:lifecycle_impl
+    value: kickside.core.lifecycle:component_lifecycle_impl
+  version: '*'
+- component: kickside/jobs
+  kind: ns.dependency
+  name: dep.jobs
+  parameters:
+  - name: kickside.core.jobs:target_db
+    value: app:db
+  - name: kickside.core.jobs:process_host
+    value: app:processes
+  version: '*'
+- component: kickside/core
+  kind: ns.dependency
+  name: dep.core
+  parameters:
+  - name: kickside.core:target_db
+    value: app:db
+  - name: kickside.core.lifecycle:process_host
+    value: app:processes
+  - name: kickside.core.threads:api_router
+    value: app:api
+  - name: kickside.core.threads:process_host
+    value: app:processes
+  - name: kickside.core.projections:api_router
+    value: app:api
+  - name: kickside.core.retention:api_router
+    value: app:api
+  - name: kickside.core.retention:process_host
+    value: app:processes
+  - name: kickside.core.lifecycle:admin_lifecycle_grant
+    value:
+      access_mask: 11
+      subject_id: app.security:work_admin
+      subject_type: group
+  - name: kickside.core.lifecycle:user_lifecycle_grant
+    value:
+      access_mask: 2
+      subject_id: app:user
+      subject_type: group
+  version: '*'
+- component: kickside/contract
+  kind: ns.dependency
+  name: dep.contract
+  version: '*'
+- component: kickside/security
+  kind: ns.dependency
+  name: dep.security
+  parameters:
+  - name: kickside.security:target_db
+    value: app:db
+  - name: kickside.security:api_router
+    value: app:api
+  - name: kickside.security:ui_server
+    value: app:gateway
+  - name: kickside.security:process_host
+    value: app:processes
+  version: '*'
+- component: kickside/work
+  kind: ns.dependency
+  name: dep.module
+  parameters:
+  - name: kickside.work:target_db
+    value: app:db
+  - name: kickside.work:api_router
+    value: app:api
+  - name: kickside.work:registry_admin_grant
+    value:
+      access_mask: 3
+      subject_id: app.security:work_admin
+      subject_type: group
+  version: '*'
+- component: wippy/bootloader
+  kind: ns.dependency
+  name: dep.bootloader
+  parameters:
+  - name: wippy.bootloader:application_host
+    value: app:processes
+  - name: wippy.bootloader:env_storage
+    value: app:env_storage
+  version: '*'
+- component: wippy/views
+  kind: ns.dependency
+  name: dep.views
+  parameters:
+  - name: wippy.views:api_router
+    value: app:api
+  - name: wippy.views:env_storage
+    value: app:env_storage
+  version: '*'
+- name: dep.pack
+  kind: ns.dependency
+  version: '*'
+  component: kickside/work-pack-cicd
+- name: work_call
+  kind: function.lua
+  source: file://caller.lua
+  method: run
+  modules:
+  - contract
+  - security
+  imports:
+    component: kickside.component:component
+    envelope: kickside.component:envelope
+    component_types: kickside.component:types
+- name: fixture
+  kind: library.lua
+  source: file://fixture.lua
+  modules:
+  - sql
+  - security
+  - funcs
+  - uuid
+  - time
+  - json
+  - process
+  imports:
+    component: kickside.component:component
+- name: pack_test
+  kind: function.lua
+  source: file://pack_test.lua
+  method: run
+  meta:
+    type: test
+    suite: work_pack_cicd
+    timeout: 300s
+  modules:
+  - registry
+  - json
+  - uuid
+  imports:
+    test: wippy.test:test
+    fixture: app:fixture
+    reconcile: kickside.security:trigger_reconcile
+  security:
+    policies:
+    - kickside.security.service:reconcile_request_access
+- name: process_test
+  kind: function.lua
+  source: file://process_test.lua
+  method: run
+  meta:
+    type: test
+    suite: work_pack_cicd
+    timeout: 300s
+  modules:
+  - registry
+  - json
+  - uuid
+  imports:
+    test: wippy.test:test
+    fixture: app:fixture
+    reconcile: kickside.security:trigger_reconcile
+  security:
+    policies:
+    - kickside.security.service:reconcile_request_access
+- name: dep.automation
+  kind: ns.dependency
+  version: '*'
+  component: kickside/automation
+  parameters:
+  - name: kickside.automation:target_db
+    value: app:db
+  - name: kickside.automation:api_router
+    value: app:api
+  - name: kickside.automation:ui_server
+    value: app:gateway
+- name: dep.sync
+  kind: ns.dependency
+  version: '*'
+  component: kickside/sync
+  parameters:
+  - {name: 'kickside.sync:ui_server', value: 'app:gateway'}
+- name: dep.workflows
+  kind: ns.dependency
+  version: '*'
+  component: kickside/workflows
+  parameters:
+  - {name: 'kickside.workflows:target_db', value: 'app:db'}
+  - {name: 'kickside.workflows:api_router', value: 'app:api'}
+  - {name: 'kickside.workflows:ui_server', value: 'app:gateway'}
+  - {name: 'kickside.workflows:process_host', value: 'app:processes'}
+- name: dep.transform
+  kind: ns.dependency
+  version: '*'
+  component: kickside/transform
+  parameters:
+  - {name: 'kickside.transform:api_router', value: 'app:api'}
+  - {name: 'kickside.transform:ui_server', value: 'app:gateway'}
+- name: dep.blocks
+  kind: ns.dependency
+  version: '*'
+  component: kickside/blocks
+  parameters:
+  - {name: 'kickside.blocks:process_host', value: 'app:processes'}
+- name: dep.session
+  kind: ns.dependency
+  version: '*'
+  component: wippy/session
+  parameters:
+  - {name: 'wippy.session:env_storage', value: 'app:env_storage'}
+  - {name: 'wippy.session:database_resource', value: 'app:db'}
+  - {name: 'wippy.session:api_router', value: 'app:api'}
+  - {name: 'wippy.session:default_host', value: 'app:processes'}
+- name: dep.llm
+  kind: ns.dependency
+  version: '*'
+  component: wippy/llm
+  parameters:
+  - {name: 'wippy.llm:env_storage', value: 'app:env_storage'}
+  - {name: 'wippy.llm:process_host', value: 'app:processes'}
+- name: dep.kanban
+  kind: ns.dependency
+  version: '*'
+  component: kickside/work-kanban
+  parameters:
+  - {name: 'kickside.work.kanban:ui_server', value: 'app:gateway'}

@@ -31,13 +31,18 @@ export function createCoordinator(refresh: (invalidation: Invalidation) => Promi
         active = false
         schedule()
       }
-    }, Math.max(0, 1000 - (Date.now() - lastStart)))
+    }, token ? 0 : Math.max(0, 1000 - (Date.now() - lastStart)))
   }
 
   function invalidate(seq?: number, access = false, writeToken?: string) {
     if (seq !== undefined && (!Number.isSafeInteger(seq) || seq < 0)) return
     if (!access && !writeToken && seq !== undefined && highWater !== undefined && seq <= highWater) return
-    if (writeToken && (seq ?? 0) >= (token?.seq ?? 0)) token = { value: writeToken, seq: seq ?? 0 }
+    if (writeToken && (seq ?? 0) >= (token?.seq ?? 0)) {
+      token = { value: writeToken, seq: seq ?? 0 }
+      // The board waits for its own write, so that read skips the pause between reads.
+      clearTimeout(timer)
+      timer = undefined
+    }
     revalidate ||= access
     if (seq !== undefined) highWater = Math.max(highWater ?? 0, seq)
     pending = true

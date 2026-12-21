@@ -1,0 +1,306 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: '1.0'
+namespace: kickside.work.pack.cicd
+entries:
+- name: definition
+  kind: ns.definition
+  readme: file://README.md
+  meta:
+    title: Release pipeline
+    description: Plan a software release, get it approved, build it and check it.
+- name: dep.work
+  kind: ns.dependency
+  version: '*'
+  component: kickside/work
+- name: dep.kanban
+  kind: ns.dependency
+  version: '*'
+  component: kickside/work-kanban
+- name: pack
+  kind: registry.entry
+  meta:
+    type: kickside.work.pack
+    title: Release pipeline
+    version: 1.0.0
+    icon: tabler:route
+    description: Plan a software release, get it approved, build it and check it.
+  data:
+    ui_app: kickside.work.kanban:board_app
+    schema:
+      fields:
+      - code: title
+        title: Title
+        form: text
+        index: key
+        track: true
+      - code: description
+        title: Description
+        form: text
+      - code: assignee
+        title: Assignee
+        type: principal
+        form: ref
+        index: key
+        track: true
+      - code: priority
+        title: Priority
+        type: option
+        form: text
+        index: key
+        track: true
+        options:
+        - id: low
+          label: Low
+          order: 0
+        - id: normal
+          label: Normal
+          order: 1
+        - id: high
+          label: High
+          order: 2
+      - code: due
+        title: Due date
+        form: time
+        config:
+          format: date
+      - code: labels
+        title: Labels
+        form: text
+        cardinality: set
+        index: key
+      - code: version
+        title: Release version
+        form: text
+        index: key
+        track: true
+      - code: artifact
+        title: Artifact reference
+        form: text
+        index: key
+      item_types:
+      - id: release
+        title: Release
+        process: release
+        fields:
+        - title
+        - description
+        - assignee
+        - priority
+        - due
+        - labels
+        - version
+        - artifact
+        parent_types: []
+      relation_types:
+      - id: relates
+        outward: relates to
+        inward: relates to
+        symmetric: true
+      - id: blocks
+        outward: blocks
+        inward: blocked by
+      policy:
+        wip:
+          building:
+            limit: 5
+            hard: false
+    processes:
+    - id: release
+      name: Release pipeline flow
+      initial: planned
+      migration: pin
+      states:
+      - id: planned
+        name: Planned
+        category: unstarted
+        stage: plan
+      - id: review
+        name: Review checkpoint
+        category: started
+        kind: gate
+        stage: review
+        release_when:
+          approvals:
+            min: 1
+            from:
+              group: kickside.security.groups:members
+            prevent_self: true
+      - id: building
+        name: Building
+        category: started
+        kind: automated
+        stage: build
+        run:
+          stage: build
+          retry:
+            max: 3
+            backoff: PT1S
+          on_fail: failed
+      - id: verifying
+        name: Verifying
+        category: started
+        kind: parallel
+        stage: verify
+        regions:
+        - id: functional
+          initial: functional_check
+        - id: safety
+          initial: safety_check
+        join: all
+      - id: functional_check
+        name: Functional check
+        category: started
+        stage: verify
+      - id: safety_check
+        name: Safety check
+        category: started
+        stage: verify
+      - id: checked
+        name: Check complete
+        category: completed
+        stage: verify
+      - id: released
+        name: Released
+        category: completed
+        stage: release
+      - id: failed
+        name: Build failed
+        category: canceled
+        stage: build
+      - id: canceled
+        name: Canceled
+        category: canceled
+        stage: release
+      transitions:
+      - id: submit
+        name: Request approval
+        from:
+        - planned
+        to: review
+        require:
+        - version
+      - id: approve_release
+        name: Approve release
+        from:
+        - review
+        to: building
+        auto: true
+        default: true
+      - id: reject
+        name: Return to planning
+        from:
+        - review
+        to: planned
+      - id: passed
+        name: Build passed
+        from:
+        - building
+        to: verifying
+      - id: failed
+        name: Build failed
+        from:
+        - building
+        to: failed
+      - id: canceled
+        name: Cancel build
+        from:
+        - building
+        to: canceled
+      - id: check_pass
+        name: Confirm check
+        from:
+        - functional_check
+        - safety_check
+        to: checked
+      - id: verification_complete
+        name: Release verified build
+        from:
+        - verifying
+        to: released
+        auto: true
+        default: true
+      - id: retry
+        name: Plan another attempt
+        from:
+        - failed
+        - canceled
+        to: planned
+    views:
+    - id: backlog
+      title: Planned releases
+      view:
+        type: kanban_backlog
+        columns:
+        - title
+        - version
+        - priority
+        - assignee
+        order:
+        - field: rank
+        where:
+          field: state
+          op: eq
+          value: planned
+    - id: board
+      title: Release pipeline
+      view:
+        type: kanban_board
+        columns:
+        - title
+        - version
+        - assignee
+        - priority
+        order:
+        - field: rank
+        group_by: state
+    - id: list
+      title: All releases
+      view:
+        type: kanban_list
+        columns:
+        - title
+        - version
+        - state
+        - assignee
+        order:
+        - field: rank
+    - id: table
+      title: Release details
+      view:
+        type: kanban_table
+        columns:
+        - title
+        - version
+        - state
+        - assignee
+        - artifact
+        - due
+        order:
+        - field: rank
+    automations: []
+    traits: []
+    requires: []
+    starter:
+      items:
+      - op: create
+        type: release
+        values:
+          title: Prepare the first release
+          description: Confirm scope and ask another board member to approve the build.
+          version: 1.0.0
+          priority: high
+      - op: create
+        type: release
+        values:
+          title: Verify a maintenance release
+          description: Build the artifact and complete both functional and safety checks.
+          version: 1.0.1
+          priority: normal
+      - op: create
+        type: release
+        values:
+          title: Plan the next delivery
+          description: Collect the next release outcome before requesting approval.
+          version: 1.1.0
+          priority: low
+      default: false

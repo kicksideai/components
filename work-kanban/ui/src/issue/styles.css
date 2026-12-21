@@ -30,6 +30,38 @@
 .issue-streams p { margin: var(--kanban-quarter) 0; }
 .issue-streams button[role='tab'] { margin: 0; background: transparent; font: inherit; }
 .issue-stream-list li { padding-block: var(--kanban-quarter); }
+.issue-section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--kanban-half); min-block-size: 28px; }
+.issue-section-head h3 { margin: 0; }
+/* Relation, issue, its status and the remove control share one line; the issue's title gives way. */
+.issue-link-row { display: flex; align-items: center; gap: var(--kanban-quarter); min-inline-size: 0; min-block-size: 32px; }
+.issue-link-row > :is(small, .issue-link-relation) { flex: none; color: var(--p-text-muted-color); }
+.issue-link-row > :is(a, .issue-link-hidden) { flex: 1 1 0; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.issue-link-row > a { color: var(--p-text-color); }
+.issue-link-hidden { color: var(--p-text-muted-color); }
+.issue-link-row > .issue-unlink { flex: none; }
+.issue-link-form { display: grid; grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) auto; gap: var(--kanban-quarter); margin-block: var(--kanban-quarter) var(--kanban-half); }
+.issue-link-actions { display: flex; justify-content: flex-end; gap: var(--kanban-quarter); }
+@container kanban-issue (max-width: 460px) {
+  .issue-link-form { grid-template-columns: minmax(0, 1fr); }
+}
+.kanban-issue-blockers {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: var(--kanban-quarter);
+  margin-block-end: var(--kanban-half);
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--p-danger-500) 30%, var(--p-content-border-color));
+  border-radius: var(--kx-radius-10);
+  background: color-mix(in srgb, var(--p-danger-500) 7%, var(--p-content-background));
+  font-size: 13px;
+  line-height: 20px;
+}
+.kanban-issue-blockers > svg { inline-size: 16px; block-size: 20px; color: var(--p-danger-500); }
+.kanban-issue-blockers > span { font-weight: 600; }
+.kanban-issue-blockers ul { display: grid; gap: 2px; min-inline-size: 0; margin: 0; padding: 0; list-style: none; }
+.kanban-issue-blockers li { display: flex; gap: var(--kanban-quarter); min-inline-size: 0; }
+.kanban-issue-blockers a { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--p-text-color); }
+.kanban-issue-blockers small { flex: none; color: var(--p-text-muted-color); }
 
 .kanban-issue-drawer {
   position: relative;
@@ -115,7 +147,8 @@
   transition: border-color var(--kanban-motion);
 }
 .kanban-issue-scroll[data-scrolled] .kanban-issue-header { border-block-end-color: var(--p-content-border-color); }
-.kanban-issue-identity { font-variant-numeric: tabular-nums; }
+/* The panel moves focus here when it opens; the key itself is not a control. */
+.kanban-issue-identity { font-variant-numeric: tabular-nums; outline: none; }
 .kanban-issue-header-actions { display: flex; align-items: center; gap: var(--kanban-quarter); margin-inline-start: auto; }
 .kanban-issue-kind {
   margin: 0;
@@ -128,7 +161,7 @@
 .kanban-issue-breadcrumb { display: flex; align-items: center; gap: var(--kanban-quarter); min-block-size: 24px; margin-block-end: var(--kanban-quarter); min-inline-size: 0; font-size: 13px; color: var(--p-text-muted-color); }
 /* The host theme pads small buttons from these tokens, so each padding override sets them too. */
 .kanban-issue-breadcrumb .p-button { padding-block: 0; --p-button-sm-padding-y: 0; }
-.kanban-issue-pending { color: var(--kx-text-faint); }
+.kanban-issue-pending { color: var(--p-text-muted-color); }
 .kanban-issue-breadcrumb svg { flex: none; align-self: center; color: var(--p-text-muted-color); }
 .kanban-issue-link { color: var(--p-text-muted-color); text-decoration: none; overflow-wrap: anywhere; }
 .kanban-issue-link:hover { color: var(--p-text-color); text-decoration: underline; text-underline-offset: .16em; }
@@ -136,31 +169,30 @@
   margin: 0 0 var(--kanban-half);
   overflow-wrap: anywhere;
 }
-.kanban-issue-title > button { font: inherit; }
-.kanban-issue-title .kanban-inline-value, .kanban-issue-title > span {
-  display: block;
-  min-block-size: 0;
-  margin-inline-start: 0;
-  padding: 0;
-}
+div.kanban-issue-title { display: flex; align-items: flex-start; gap: var(--kanban-quarter); }
+div.kanban-issue-title > h2 { flex: 1; min-inline-size: 0; margin: 0; }
+div.kanban-issue-title > button { flex: none; }
 .kanban-issue-problem { margin-block: var(--kanban-half); }
 .kanban-issue-problem small { display: block; margin-block-start: .25rem; }
 
+/* The label column has one width, so the values of both field lists start on one line. */
 .kanban-issue-fields {
   display: grid;
-  grid-template-columns: minmax(5.5rem, max-content) minmax(0, 1fr);
+  grid-template-columns: 8.75rem minmax(0, 1fr);
   align-items: center;
   gap: var(--kanban-quarter) var(--kanban-half);
   margin: 0;
 }
 .kanban-issue-fields > div { display: contents; }
-.kanban-issue-fields dt { margin: 0; }
-.kanban-issue-fields dd { min-inline-size: 0; margin: 0; }
+.kanban-issue-fields dt { min-inline-size: 0; margin: 0; overflow-wrap: anywhere; }
+.kanban-issue-fields dd { min-inline-size: 0; margin: 0; font-size: 13px; }
+.kanban-issue-fields dd .kanban-rich-empty { padding-inline: 6px; }
+/* Editable and read-only values share one inset, so both start at one edge inside their cell. */
+.kanban-inline-static { display: inline-flex; align-items: center; min-block-size: 28px; padding: 2px 6px; box-sizing: border-box; }
 .kanban-inline-value {
   min-block-size: 28px;
   max-inline-size: 100%;
   padding: 2px 6px;
-  margin-inline-start: -6px;
   border: 0;
   border-radius: var(--kx-radius-4);
   background: transparent;
@@ -174,13 +206,13 @@
 .kanban-inline-editor { padding-block: 2px; }
 .kanban-issue-body > .kanban-inline-editor { margin-block: var(--kanban-half); }
 .kanban-issue-body .kx-disclosure { margin-block: var(--kanban-half); }
-.kanban-issue-body .kx-disclosure-toggle.p-accordionheader {
+:is(.kanban-issue-body, .issue-create-form) .kx-disclosure-toggle.p-accordionheader {
   padding: var(--kanban-quarter) 0;
   font-size: 13px;
   font-weight: 600;
   color: var(--p-text-muted-color);
 }
-.kanban-issue-body .kx-disclosure .p-accordioncontent-content { padding: var(--kanban-quarter) 0 0; }
+:is(.kanban-issue-body, .issue-create-form) .kx-disclosure .p-accordioncontent-content { padding: var(--kanban-quarter) 0 var(--kanban-half); }
 .kanban-issue-description { margin-block: var(--kanban-half) 0; }
 .kanban-issue-description h3 { margin: 0; }
 .kanban-issue-description .kanban-inline-value { padding-block: 4px; }
@@ -254,7 +286,6 @@ button.kanban-rich-empty:hover { color: var(--p-text-color); }
   border-block-end: 1px solid var(--p-content-border-color);
 }
 .kanban-editor-modes, .kanban-editor-tools { display: flex; align-items: center; gap: 2px; }
-.kanban-editor-modes .p-button[aria-pressed='true'] { color: var(--p-text-color); background: var(--kx-overlay-hover); }
 .kanban-editor .kanban-editor-tool.p-button {
   inline-size: 28px;
   block-size: 28px;
@@ -263,7 +294,8 @@ button.kanban-rich-empty:hover { color: var(--p-text-color); }
   --p-button-sm-padding-x: 0;
 }
 .kanban-editor-tool svg { inline-size: 15px; block-size: 15px; }
-.kanban-editor .kanban-editor-input.p-textarea {
+/* The editor's frame holds the background, in both color schemes. */
+.kanban-editor .kanban-editor-input.p-textarea.p-textarea {
   border: 0;
   box-shadow: none;
   background: transparent;
@@ -282,12 +314,11 @@ button.kanban-rich-empty:hover { color: var(--p-text-color); }
   gap: var(--kanban-quarter);
   padding: var(--kanban-quarter);
 }
-.kanban-editor-hint { margin-inline-end: auto; padding-inline-start: var(--kanban-quarter); font-size: 11.5px; color: var(--kx-text-faint); }
+.kanban-editor-hint { margin-inline-end: auto; padding-inline-start: var(--kanban-quarter); font-size: 11.5px; color: var(--p-text-muted-color); }
 .kanban-mention-popover { inline-size: min(18rem, 80cqi); }
 
 .issue-activity { display: grid; gap: var(--kanban-half); }
 .issue-activity-filter { display: flex; gap: 2px; }
-.issue-activity-filter .p-button[aria-pressed='true'] { color: var(--p-text-color); background: var(--kx-overlay-hover); }
 .issue-timeline { display: grid; gap: var(--kanban-half); margin: 0; padding: 0; list-style: none; }
 .issue-comment-entry { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--kanban-half); align-items: start; }
 .issue-comment-entry > .kanban-assignee { margin-block-start: 6px; }
@@ -307,6 +338,15 @@ button.kanban-rich-empty:hover { color: var(--p-text-color); }
 .issue-event-text { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 6px; min-inline-size: 0; }
 .issue-event-text strong { font-weight: 600; color: var(--p-text-color); }
 .issue-event-text .kx-tag-sm, .issue-event-text .issue-field-value { color: var(--p-text-color); }
-.issue-event-text time { color: var(--kx-text-faint); }
+.issue-event-text time { color: var(--p-text-muted-color); }
 .issue-comment { display: block; }
 .kanban-issue-description .kanban-rich-field { margin-block-start: var(--kanban-quarter); }
+
+.issue-run { display: grid; gap: var(--kanban-quarter); }
+.issue-run-head { display: flex; align-items: center; gap: .5rem; min-inline-size: 0; }
+.issue-run-title { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.issue-run-head time { flex: none; color: var(--p-text-muted-color); font-size: 12px; }
+.issue-run-outputs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px .75rem; margin: 0; font-size: 12px; }
+.issue-run-outputs dt { color: var(--p-text-muted-color); }
+.issue-run-outputs a { color: var(--p-primary-color); text-decoration: underline; text-underline-offset: .16em; }
+.issue-run-outputs dd { margin: 0; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

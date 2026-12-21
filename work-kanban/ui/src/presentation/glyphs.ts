@@ -6,12 +6,12 @@ export const typeIcons: Record<string, string> = {
 }
 
 export const priorityIcons: Record<string, string> = {
-  highest: 'tabler:chevrons-up', high: 'tabler:chevron-up', medium: 'tabler:equal',
+  highest: 'tabler:chevrons-up', high: 'tabler:chevron-up', medium: 'tabler:equal', normal: 'tabler:equal',
   low: 'tabler:chevron-down', lowest: 'tabler:chevrons-down',
 }
 
 export function typeIcon(type: string) {
-  return typeIcons[type] ?? 'tabler:point'
+  return typeIcons[type] ?? 'tabler:ticket'
 }
 
 const avatarTones = ['blue', 'violet', 'amber', 'success', 'info']
@@ -28,7 +28,7 @@ export function initials(name?: string) {
 
 export const spriteGlyphs = [
   ...new Set([...Object.values(typeIcons), ...Object.values(priorityIcons),
-    'tabler:point', 'tabler:flag', 'tabler:user', 'tabler:grip-vertical']),
+    'tabler:ticket', 'tabler:flag', 'tabler:user', 'tabler:grip-vertical']),
 ]
 
 export function glyphId(name: string) {

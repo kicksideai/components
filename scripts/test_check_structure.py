@@ -402,6 +402,20 @@ entries:
         self.assertIsNone(check_structure.foreign_private(fake, "acme.good.security:plugins", [peer], "groups"))
         self.assertIsNotNone(check_structure.foreign_private(fake, "acme.good.security:plugins", [peer]))
 
+    def test_peer_ui_app_declaration_is_bindable_by_id(self):
+        with tempfile.TemporaryDirectory(dir=HERE) as root:
+            src = Path(root, "app", "src")
+            src.mkdir(parents=True)
+            Path(root, "app", "wippy.yaml").write_text("organization: acme\nmodule: app\n")
+            src.joinpath("_index.yaml").write_text(
+                "version: '1.0'\nnamespace: acme.app\nentries:\n"
+                "- name: board_app\n  kind: registry.entry\n  meta: {type: kickside.work.ui.app, title: App}\n"
+                "- name: page\n  kind: registry.entry\n  meta: {type: view.component}\n")
+            peer = check_structure.Module(str(Path(root, "app")))
+            fake = check_structure.Module(fixture("bad"))
+            self.assertIsNone(check_structure.foreign_private(fake, "acme.app:board_app", [peer]))
+            self.assertIsNotNone(check_structure.foreign_private(fake, "acme.app:page", [peer]))
+
     def test_platform_index_records_entry_facts(self):
         p = check_structure.Platform(PLATFORM)
         self.assertEqual({m.root_ns for m in p.modules}, {"kplat.jobs", "kickside.settings"})

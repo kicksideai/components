@@ -64,22 +64,24 @@ export function transitionInputs(schema: Schema, detail: Detail, id: string, reg
 export interface StatusChoice {
   edge: Transition
   reason?: string
+  // The move waits for a link to the issue that blocks this one.
+  needsBlocker?: boolean
 }
 
-function blockedReason(edge: DeclaredTransition, kind?: string) {
+function blockedReason(edge: DeclaredTransition, kind?: string, blockers: readonly string[] = []) {
   if (kind === 'gate' && edge.id !== 'reject') return 'Finish the required review before moving this issue.'
   if (kind === 'parallel') return 'Complete the required workflow branches before moving this issue.'
   const when = edge.when
   if (when?.rel === 'blocks' && when.dir === 'inward' && when.where?.field === 'category'
     && when.where.op === 'nin' && when.where.value?.length === 2
     && when.where.value.includes('completed') && when.where.value.includes('canceled')) {
-    if (when.q === 'some') return 'Link an open blocker to use this transition.'
-    if (when.q === 'none') return 'Resolve or remove open blockers before using this transition.'
+    if (when.q === 'some') return 'Nothing blocks this yet.'
+    if (when.q === 'none') return blockers.length ? 'Still blocked by ' + blockers.join(', ') + '.' : 'Resolve or remove what blocks this first.'
   }
   return 'The current workflow rules or destination capacity block this transition.'
 }
 
-export function statusChoices(schema: Schema, detail: Detail): StatusChoice[] {
+export function statusChoices(schema: Schema, detail: Detail, blockers: readonly string[] = []): StatusChoice[] {
   if (!detail.access.write) return []
   const { type, state } = detail.item
   const process = schema.processes.find(row => row.id === schema.item_types.find(kind => kind.id === type)?.process)
@@ -96,7 +98,8 @@ export function statusChoices(schema: Schema, detail: Detail): StatusChoice[] {
         || edge.people !== true && (edge.auto || automatic.has(edge.id))
       if (internal || !edge.any && !workRows(edge.from).includes(current)
         || edges.some(candidate => candidate.id === edge.id && candidate.region === region)) continue
-      choices.push({ edge: { ...edge, region }, reason: blockedReason(edge, kind) })
+      const needsBlocker = kind !== 'gate' && kind !== 'parallel' && edge.when?.rel === 'blocks' && edge.when.dir === 'inward' && edge.when.q === 'some'
+      choices.push({ edge: { ...edge, region }, reason: blockedReason(edge, kind, blockers), ...(needsBlocker ? { needsBlocker } : {}) })
     }
   }
   return choices
@@ -124,7 +127,20 @@ export interface HistoryRow {
 export function historyRows(schema: Schema, issue: Pick<IssueDetail, 'created_seq'>, entries: History[]): HistoryRow[] {
   return entries
     .filter(entry => !entry.kind.startsWith('comment') && !(entry.field && entry.seq === issue.created_seq))
-    .map(entry => ({ entry, field: entry.field ? schema.fields.find(field => field.code === entry.field) : undefined }))
+    .map(entry => entry.kind === 'state'
+      ? { entry: { ...entry, before: branches(entry.before), after: branches(entry.after) }, field: statusField(schema) }
+      : { entry, field: entry.field ? schema.fields.find(field => field.code === entry.field) : undefined })
+}
+
+// The status as a field, so that a change of it reads with the names of the board's columns.
+function statusField(schema: Schema): Field {
+  const names = new Map(schema.processes.flatMap(process => process.states).map(state => [state.id, state.name]))
+  return { code: 'state', title: 'Status', form: 'enum', options: [...names].map(([id, label]) => ({ id, label })) }
+}
+
+// In a parallel stage the status is the state of each branch.
+function branches(state: History['before']): History['before'] {
+  return state && typeof state === 'object' && !Array.isArray(state) ? Object.values(state) as History['before'] : state
 }
 
 export class RefusedWrite extends WorkError {
@@ -145,23 +161,39 @@ export function checkedWrite(result: WriteResult): WriteResult {
 const issueMessages: Record<string, string> = {
   required_field: 'Fill in the required field to continue.',
   field_required: 'Fill in the required field to continue.',
-  when_failed: 'This issue does not meet the conditions for that move.',
+  when_failed: 'The conditions for that move are not met.',
   gate_release_required: 'Finish the required review before moving this issue.',
-  wip_limit: 'The destination is at capacity. Move an issue out before trying again.',
-  wip_limit_exceeded: 'The destination is at capacity. Move an issue out before trying again.',
-  item_not_found: 'This issue is no longer available.',
-  parent_required: 'Select a parent issue to continue.',
-  parent_type: 'Select a parent of an eligible issue type.',
+  wip_limit: 'The destination is at capacity. Move something out before trying again.',
+  wip_limit_exceeded: 'The destination is at capacity. Move something out before trying again.',
+  item_not_found: 'This is no longer available.',
+  parent_required: 'Select a parent to continue.',
+  parent_type: 'Select a parent of an eligible type.',
   parent_trashed: 'Select a parent that is still on the board.',
-  version_mismatch: 'This issue changed while you were editing. Review the current issue before saving again.',
+  version_mismatch: 'This changed while you were editing. Review the current version before saving again.',
 }
 
+// The code goes to support when the message is a general one; a sentence that explains the problem stands alone.
 export function issueProblem(error: unknown, schema?: Schema) {
   const failure = workFailure(error)
   const code = failure.code
   const field = error instanceof RefusedWrite && schema?.fields.find(row => row.code === error.finding?.field)
-  const message = code && Object.hasOwn(issueMessages, code) ? issueMessages[code]! : failure.message
-  return { code, message: field ? `${field.title}. ${message}` : message }
+  const explained = code !== undefined && Object.hasOwn(issueMessages, code)
+  const message = explained ? issueMessages[code]! : failure.message
+  return { code: explained ? undefined : code, message: field ? `${field.title}. ${message}` : message }
+}
+
+// A list of issues is rendered on the page, where the module's sheet does not apply. It opens before its rows arrive, so
+// its width does not depend on them, and a long title is cut with an ellipsis and carries its full text.
+export const issueList = {
+  overlayStyle: { width: 'min(24rem, calc(100vw - 2rem))' },
+}
+export const issueTitle = { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const
+
+// What an open list without rows says: that it loads, why it could not, or that there is nothing. A select marked as
+// loading ignores clicks, so a list opens at once and says it here.
+export function emptyList(page: { pending: { value: boolean }; error: { value: unknown } }, loading: string, none: string) {
+  if (page.pending.value) return loading
+  return page.error.value ? issueProblem(page.error.value).message : none
 }
 
 export class KeyedWrite<Body extends object, Result> {

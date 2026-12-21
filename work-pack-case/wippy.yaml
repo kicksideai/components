@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+organization: kickside
+module: work-pack-case
+type: plugin
+description: Answer support requests on a board, from first reply to solved.
+license: LicenseRef-KickSide-Community-1.0
+repository: https://github.com/kicksideai/components
+homepage: https://wippy.ai
+keywords: [kickside, work, pack, support]
+exclude_meta:
+  type:
+  - test
+exclude:
+- wippy.lock
+- app:**
+- app.security:**
+- test/**
+- test:**
+- .wippy/**
+- .wippy:**

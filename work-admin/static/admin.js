@@ -1,5 +1,5 @@
 import { W as o, l as r } from "./wc-runtime-DvT3xAp0.js";
-import { s as i } from "./styles-B5gm6NeE.js";
+import { s as i } from "./styles-C7iA8d0s.js";
 import { define as n } from "@wippy-fe/proxy";
 const s = { type: "object", properties: { route: { type: "string", default: "" } } };
 class e extends o {

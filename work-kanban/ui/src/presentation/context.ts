@@ -71,6 +71,15 @@ export function statusSeverity(status: StatusDescriptor | undefined) {
   return 'secondary'
 }
 
+// An item in a parallel stage stands in one state of each branch.
+export function statusOf(context: PresentationContext, state: string | Record<string, string>) {
+  const ids = typeof state === 'string' ? [state] : Object.values(state)
+  return {
+    label: ids.map(id => context.statusLabels[id] ?? id).join(', '),
+    tone: statusSeverity(context.statuses.find(status => status.id === ids[0])),
+  }
+}
+
 export function principalRef(value: Json | undefined): { kind: 'user' | 'group', id: string } | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return
   const { kind, id } = value
