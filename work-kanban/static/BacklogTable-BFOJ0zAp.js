@@ -1,5 +1,5 @@
 import { defineComponent as V, computed as w, ref as E, shallowRef as D, onDeactivated as L, openBlock as r, createElementBlock as k, createVNode as y, unref as s, withCtx as f, Fragment as q, renderList as F, createBlock as x, createElementVNode as v, normalizeStyle as R, toDisplayString as p, mergeProps as j, createCommentVNode as z, renderSlot as J, createTextVNode as K } from "vue";
-import { u as G, B as H, v as B, P as Q, g as U, x as T, _ as W } from "./kanban-page-CeK3z3OE.js";
+import { u as G, B as H, v as B, P as Q, g as U, x as T, _ as W } from "./kanban-page-DrPvbhrR.js";
 import { Icon as X } from "@iconify/vue";
 import S from "primevue/button";
 import A from "primevue/column";

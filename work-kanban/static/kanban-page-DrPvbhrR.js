@@ -274,8 +274,8 @@ const bn = {
   version_mismatch: "This changed while you were editing. Review the current version before saving again."
 };
 function zs(e, t) {
-  const a = it(e), n = a.code, i = e instanceof Wn && t?.fields.find((o) => o.code === e.finding?.field), s = n && Object.hasOwn(bn, n) ? bn[n] : a.message;
-  return { code: n, message: i ? `${i.title}. ${s}` : s };
+  const a = it(e), n = a.code, i = e instanceof Wn && t?.fields.find((c) => c.code === e.finding?.field), s = n !== void 0 && Object.hasOwn(bn, n), o = s ? bn[n] : a.message;
+  return { code: s ? void 0 : n, message: i ? `${i.title}. ${o}` : o };
 }
 class Vs {
   constructor(t, a = () => crypto.randomUUID()) {
@@ -2300,7 +2300,7 @@ const So = ["aria-label"], $o = {
   },
   emits: ["openIssue", "prefetchIssue", "cancelPrefetch", "moveForm", "accessLost", "createIssue"],
   setup(e, { expose: t, emit: a }) {
-    const n = qt(), i = ht(() => import("./BacklogEditor-CPY7ZSYd.js")), s = ht(() => import("./BacklogTable-DT4PvwZv.js")), o = e, c = a, f = de([]), v = /* @__PURE__ */ new Map(), l = N(""), h = N(), $ = N(), O = N(), W = de(), H = de(/* @__PURE__ */ new Set()), A = de(), R = de(), S = de(), L = D(() => o.board.access.read && o.board.access.write), Ce = D(() => un(o.schema.extensions, o.board.access)), re = xo({
+    const n = qt(), i = ht(() => import("./BacklogEditor-CqPr2fQ7.js")), s = ht(() => import("./BacklogTable-BFOJ0zAp.js")), o = e, c = a, f = de([]), v = /* @__PURE__ */ new Map(), l = N(""), h = N(), $ = N(), O = N(), W = de(), H = de(/* @__PURE__ */ new Set()), A = de(), R = de(), S = de(), L = D(() => o.board.access.read && o.board.access.write), Ce = D(() => un(o.schema.extensions, o.board.access)), re = xo({
       board: () => o.board,
       schema: () => o.schema,
       tab: () => o.route.tab,
@@ -3256,7 +3256,7 @@ const es = ["data-issue-full", "data-issue-open"], ts = ["inert"], ns = ["id", "
 }, ds = /* @__PURE__ */ Ne({
   __name: "KanbanPage",
   setup(e) {
-    const t = ht(() => import("./CreateIssue-yiDPg3RA.js")), a = ht(() => import("./FieldControl-M5v8ZmTq.js")), n = () => import("./IssueDrawer-DhORIC7F.js"), i = ht(n), s = ht(() => import("./NewBoardDialog-CXNNqwP1.js")), o = la(), c = jt(), f = ua(), v = N(), l = D((y) => {
+    const t = ht(() => import("./CreateIssue-CYU8xbjj.js")), a = ht(() => import("./FieldControl-Fttb7tFD.js")), n = () => import("./IssueDrawer-BI2gVn-O.js"), i = ht(n), s = ht(() => import("./NewBoardDialog-MkI9voA9.js")), o = la(), c = jt(), f = ua(), v = N(), l = D((y) => {
       const M = Pn(v.value ?? o.value.route, y);
       return M?.board === y?.board && M?.tab === y?.tab && M?.issue === y?.issue ? y : M;
     });

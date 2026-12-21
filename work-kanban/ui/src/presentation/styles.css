@@ -273,7 +273,7 @@
 .kanban-card-key { flex: 0 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; white-space: nowrap; }
 /* A chip shows from 40px on; one without that room wraps below the row and is cut. */
 .kanban-card-badges { flex: 1 1 0; flex-wrap: wrap; block-size: 20px; overflow: hidden; }
-.kanban-card-badges::before { content: ''; inline-size: 0; margin-inline-end: calc(-1 * var(--kanban-quarter)); }
+.kanban-card-badges::before { content: ''; inline-size: 0; block-size: 20px; margin-inline-end: calc(-1 * var(--kanban-quarter)); }
 .kanban-card-chip.kx-tag-sm { flex: 1 1 40px; box-sizing: border-box; block-size: 20px; max-inline-size: max-content; padding-inline: 5px; gap: 3px; }
 .kanban-card-chip > svg { flex: none; }
 @container kanban-lane (max-width: 238px) {

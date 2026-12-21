@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { describe, expect, it, vi } from 'vitest'
 import { WorkError } from '../work/client'
-import { checkedWrite, historyRows, KeyedWrite, transitionInputs, visibleFields, fieldChanges, statusChoices } from './model'
+import { checkedWrite, historyRows, issueProblem, KeyedWrite, transitionInputs, visibleFields, fieldChanges, statusChoices } from './model'
 import { completeItemPage } from './work'
 import type { Detail, History, Schema } from './types'
 
@@ -129,4 +129,11 @@ describe('issue field and command mapping', () => {
     expect(row?.field).toBe(priority)
     expect(row?.field?.options?.find(option => option.id === row.entry.after)?.label).toBe('Low')
   })
+})
+
+it('names the code of a problem only when no sentence of its own explains it', () => {
+  expect(issueProblem(new WorkError({ code: 'version_mismatch' }, 409)))
+    .toEqual({ message: 'This changed while you were editing. Review the current version before saving again.' })
+  expect(issueProblem(new WorkError({ code: 'projection_paused' }, 409)))
+    .toEqual({ code: 'projection_paused', message: 'Work could not complete the request. Try again.' })
 })

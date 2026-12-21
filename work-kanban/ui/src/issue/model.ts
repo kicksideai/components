@@ -172,12 +172,14 @@ const issueMessages: Record<string, string> = {
   version_mismatch: 'This changed while you were editing. Review the current version before saving again.',
 }
 
+// The code goes to support when the message is a general one; a sentence that explains the problem stands alone.
 export function issueProblem(error: unknown, schema?: Schema) {
   const failure = workFailure(error)
   const code = failure.code
   const field = error instanceof RefusedWrite && schema?.fields.find(row => row.code === error.finding?.field)
-  const message = code && Object.hasOwn(issueMessages, code) ? issueMessages[code]! : failure.message
-  return { code, message: field ? `${field.title}. ${message}` : message }
+  const explained = code !== undefined && Object.hasOwn(issueMessages, code)
+  const message = explained ? issueMessages[code]! : failure.message
+  return { code: explained ? undefined : code, message: field ? `${field.title}. ${message}` : message }
 }
 
 export class KeyedWrite<Body extends object, Result> {
