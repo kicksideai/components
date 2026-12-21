@@ -116,6 +116,8 @@ local function define()
                 test.is_false(result.applied)
                 test.eq(result.outcomes[1].status, "conflict")
                 test.eq(result.outcomes[1].findings[1].code, "version_mismatch")
+                test.eq(result.outcomes[1].findings[1].message,
+                    "item " .. id .. " changed since you read it, now version 2; read it again before acting")
                 test.eq(#probe.calls(h.id), 2)
                 test.eq(steps.version(h, id), 2)
                 test.eq(assert(steps.get(h, id)).item.values.title, "Winner")

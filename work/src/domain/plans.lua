@@ -64,7 +64,7 @@ end
 function M.stale(op: types.Op, item: types.Item): types.OpPlan?
     if op.expect_version ~= nil and op.expect_version ~= item.version then
         local plan = M.result("conflict", M.item_group(item.item_id), "version_mismatch",
-            "item " .. item.item_id .. " is at version " .. item.version)
+            "item " .. item.item_id .. " changed since you read it, now version " .. item.version .. "; read it again before acting")
         plan.item = item.item_id
         plan.version = item.version
         return plan
