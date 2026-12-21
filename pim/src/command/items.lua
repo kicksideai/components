@@ -154,10 +154,10 @@ end
 local function plan_delete(st: command_types.State, p: types.Product, seq: integer?): (types.Event?, types.Outcome?, error?)
     local has, herr = item_state.has_children(st, p.product_id)
     if herr then return nil, nil, herr end
-    if has then return nil, domain_items.fail("invalid", "products with descendants cannot be deleted"), nil end
+    if has then return nil, domain_items.fail("invalid", "products with descendants cannot be deleted", { code = "product_has_variants" }), nil end
     local refs, rerr = item_state.count_refs(st, "product", p.product_id, p.product_id)
     if rerr then return nil, nil, rerr end
-    if (refs :: integer) > 0 then return nil, domain_items.fail("invalid", "product is referenced by " .. refs .. " values"), nil end
+    if (refs :: integer) > 0 then return nil, domain_items.fail("invalid", "product is referenced by " .. refs .. " values", { code = "product_referenced" }), nil end
     p.state = "trashed"
     if p.parent_id then st.descendant_delta[p.root_id] = (st.descendant_delta[p.root_id] or 0) - 1 end
     st.gone[p.product_id] = true

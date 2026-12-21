@@ -114,10 +114,28 @@ function toggleColumn(code: string, on: boolean) {
   const next = columnsChosen.value.filter((c) => c !== code)
   if (on) next.push(code)
   columnsChosen.value = attributeCodes.value.filter((c) => next.includes(c)).slice(0, 12)
+  if (sort.value && !columnsChosen.value.includes(sort.value.field)) sort.value = undefined
   try { localStorage.setItem(storageKey, JSON.stringify(columnsChosen.value)) } catch { /* per-viewer convenience only */ }
   resetPage()
 }
 const context = computed(() => Object.fromEntries(props.schema.dimensions.map((d) => [d.name, d.members[0]])))
+// The catalog sorts by one key or number it indexes in the context the grid shows.
+function sortable(code: string): boolean {
+  const a = props.schema.attributes[code]
+  if (!a || a.cardinality !== 'one' || !['key', 'number'].includes(a.index)) return false
+  if (!a.scope.length) return true
+  const shown = props.schema.dimensions.filter(d => a.scope.includes(d.name)).map(d => d.name + '=' + context.value[d.name]).join(';')
+  return a.index_contexts.includes(shown)
+}
+const sort = ref<{ field: string; dir: 'asc' | 'desc' }>()
+function sortBy(code: string) {
+  sort.value = sort.value?.field !== code ? { field: code, dir: 'asc' } : sort.value.dir === 'asc' ? { field: code, dir: 'desc' } : undefined
+  resetPage()
+}
+function sortContext(code: string) {
+  const scope = props.schema.attributes[code].scope
+  return scope.length ? { ctx: Object.fromEntries(scope.map(name => [name, context.value[name]])) } : {}
+}
 function cell(p: ProductRow, code: string): string {
   return display(p.values?.[code], terms.value, props.schema.attributes[code])
 }
@@ -137,6 +155,7 @@ async function load() {
     if (text.value.trim()) request.text = text.value.trim()
     if (family.value) request.family = family.value
     if (status.value) request.status = status.value
+    if (sort.value) request.sort = { ...sort.value, ...sortContext(sort.value.field) }
     const scopes = scopeQueries()
     if (scopes.length) request.scopes = scopes
     const [out] = await Promise.all([pim.query(props.catalogId, request), loadTerms()])
@@ -180,7 +199,7 @@ async function mountColumns() {
 let timer: ReturnType<typeof setTimeout> | undefined
 watch(text, () => { begin(); clearTimeout(timer); timer = setTimeout(resetPage, 250) })
 watch([family, status], resetPage)
-watch(() => props.schema.schema_generation, resetPage)
+watch(() => props.schema.schema_generation, () => { if (sort.value && !sortable(sort.value.field)) sort.value = undefined; resetPage() })
 watch(() => props.schema.access.write, allowed => { if (!allowed) creating.value = false })
 onMounted(async () => {
   try { scopeOptions.value = (await pim.schemaOptions(props.catalogId)).scopes } catch (e) { error.value = e instanceof Error ? e.message : 'Could not load scope filters.' }
@@ -240,7 +259,7 @@ onUnmounted(() => { unsubscribe(); clearTimeout(timer); begin() })
   </div>
   <div v-else class="pim-table">
     <table class="pim-grid">
-      <thead><tr><th v-if="selectionActions.length" class="pim-select-col"><span class="pim-visually-hidden">Select</span></th><th>SKU</th><th v-for="code in columnsChosen" :key="code" :class="{ num: isNumeric(schema.attributes[code]) }">{{ humanize(code) }}</th><th>Family</th><th>Status</th><th class="num">Version</th><th v-for="c in slots.columns" :key="c.tag" class="num">{{ c.title }}</th></tr></thead>
+      <thead><tr><th v-if="selectionActions.length" class="pim-select-col"><span class="pim-visually-hidden">Select</span></th><th>SKU</th><th v-for="code in columnsChosen" :key="code" :class="{ num: isNumeric(schema.attributes[code]) }" :aria-sort="sort?.field === code ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined"><Button v-if="sortable(code)" unstyled type="button" class="pim-sort kx-focus-outline" :title="'Sort by ' + humanize(code)" @click="sortBy(code)"><span>{{ humanize(code) }}</span><Icon :icon="sort?.field !== code ? 'tabler:arrows-sort' : sort.dir === 'asc' ? 'tabler:sort-ascending' : 'tabler:sort-descending'" aria-hidden="true" /></Button><template v-else>{{ humanize(code) }}</template></th><th>Family</th><th>Status</th><th class="num">Version</th><th v-for="c in slots.columns" :key="c.tag" class="num">{{ c.title }}</th></tr></thead>
       <tbody>
         <tr v-for="p in items" :key="p.product_id">
           <td v-if="selectionActions.length" class="pim-select-col"><Checkbox :aria-label="'Select ' + p.sku" :model-value="selected.includes(p.product_id)" @update:model-value="select(p.product_id, $event)" binary /></td>

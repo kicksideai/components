@@ -9,6 +9,8 @@ import ProductEditor from '../src/app/ProductEditor.vue'
 import FieldControl from '../src/app/FieldControl.vue'
 import ProductsGrid from '../src/app/ProductsGrid.vue'
 import { emptySlots, slotsOf } from '../src/placements'
+import { route } from '../src/app/route'
+import { host } from '@wippy-fe/proxy'
 
 vi.mock('../src/api', () => ({ pim: Object.fromEntries(['administration', 'schema', 'product', 'history', 'listCatalogs', 'catalogSummary', 'invalidateTerms', 'termsPage', 'apply', 'query', 'schemaOptions', 'principalLabels'].map(name => [name, vi.fn()])) }))
 const mock = vi.mocked(pim)
@@ -97,6 +99,57 @@ describe('field values', () => {
     await w.setProps({ modelValue: [{ x: 2 }] })
     expect((w.find('textarea').element as HTMLTextAreaElement).value).toBe('{')
     expect(w.emitted('validity')?.at(-1)).toEqual([false])
+  })
+})
+
+describe('sorting the grid', () => {
+  const sortable = () => { const schema = view(); schema.attributes = { 'core.name': { ...a, id: 1, index: 'text' }, 'core.price': { ...a, id: 2, form: 'dec', type: 'kickside.pim.types:money', index: 'number' }, 'core.note': { ...a, id: 3, index: 'none' },
+    'core.rank': { ...a, id: 4, form: 'int', index: 'number', scope: ['locale'], index_contexts: ['locale=fr'] } }; schema.dimensions = [{ name: 'locale', members: ['en', 'fr'], fallback: {} }]; return schema }
+  it('offers sorting only where the catalog can sort, and asks the server for the order', async () => {
+    localStorage.setItem('pim.columns.sorted', JSON.stringify(['core.name', 'core.price', 'core.note', 'core.rank']))
+    const w = render(ProductsGrid, { catalogId: 'sorted', schema: sortable(), slots: emptySlots() }); await flushPromises()
+    expect(w.findAll('th button').map(b => b.text())).toEqual(['Price'])
+    await w.get('th button').trigger('click'); await flushPromises()
+    expect(mock.query.mock.lastCall?.[1].sort).toEqual({ field: 'core.price', dir: 'asc' })
+    expect(w.get('th[aria-sort]').attributes('aria-sort')).toBe('ascending')
+    await w.get('th button').trigger('click'); await flushPromises()
+    expect(mock.query.mock.lastCall?.[1].sort).toEqual({ field: 'core.price', dir: 'desc' })
+    await w.get('th button').trigger('click'); await flushPromises()
+    expect(mock.query.mock.lastCall?.[1]).not.toHaveProperty('sort')
+  })
+  it('starts from the first page when the order changes', async () => {
+    localStorage.setItem('pim.columns.sorted', JSON.stringify(['core.price']))
+    const w = render(ProductsGrid, { catalogId: 'sorted', schema: sortable(), slots: emptySlots() }); await flushPromises()
+    await w.findAll('button').find(b => b.text().includes('Next page'))!.trigger('click'); await flushPromises()
+    await w.get('th button').trigger('click'); await flushPromises()
+    expect(mock.query.mock.lastCall?.[1]).not.toHaveProperty('after')
+  })
+})
+
+describe('the status and the end of a product', () => {
+  it('changes the status against the version on the screen', async () => {
+    const w = render(ProductEditor, { catalogId: 'c', productId: 'p1' }); await flushPromises()
+    mock.apply.mockResolvedValue({ applied: true, outcomes: [{ outcome: 'updated', version: 2 }] })
+    w.findAllComponents(Select).find(s => s.props('ariaLabel') === 'Status' || s.attributes('aria-label') === 'Status')!.vm.$emit('update:modelValue', 'archived'); await flushPromises()
+    expect(mock.apply.mock.lastCall).toEqual(['c', [{ product: { id: 'p1' }, expect_version: 1, status: 'archived' }]])
+  })
+  it('deletes only after the person agrees, and goes back to the catalog', async () => {
+    const w = render(ProductEditor, { catalogId: 'c', productId: 'p1' }); await flushPromises()
+    vi.mocked(host.confirm).mockResolvedValueOnce(false)
+    await w.get('button[aria-label="Delete product"]').trigger('click'); await flushPromises()
+    expect(mock.apply).not.toHaveBeenCalled()
+    vi.mocked(host.confirm).mockResolvedValueOnce(true)
+    mock.apply.mockResolvedValue({ applied: true, outcomes: [{ outcome: 'updated', version: 2 }] })
+    await w.get('button[aria-label="Delete product"]').trigger('click'); await flushPromises()
+    expect(mock.apply.mock.lastCall).toEqual(['c', [{ product: { id: 'p1' }, expect_version: 1, delete: true }]])
+    expect(route.view).toEqual({ name: 'catalog', id: 'c' })
+  })
+  it('stays and says why when the catalog refuses the delete', async () => {
+    const w = render(ProductEditor, { catalogId: 'c', productId: 'p1' }); await flushPromises()
+    vi.mocked(host.confirm).mockResolvedValueOnce(true)
+    mock.apply.mockResolvedValue({ applied: false, outcomes: [{ outcome: 'invalid', findings: [{ code: 'product_has_variants', message: 'products with descendants cannot be deleted' }] }] })
+    await w.get('button[aria-label="Delete product"]').trigger('click'); await flushPromises()
+    expect(w.get('[role=alert]').text()).toContain('This product has variants. Delete them first.')
   })
 })
 

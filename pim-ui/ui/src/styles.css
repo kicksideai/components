@@ -144,6 +144,15 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
 .pim-history-by > time::before { content: '· '; }
 .pim-history-row:last-child { border-bottom: 0; }
 .pim-dot { flex: none; width: 10px; height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--p-text-color) 16%, transparent); }
+.pim-dot[data-status='active'] { background: var(--p-success-500); }
+.pim-dot[data-status='draft'] { background: var(--p-warn-500); }
+.pim-status { min-width: 128px; }
+.pim-status-value { display: inline-flex; align-items: center; gap: 8px; }
+.pim-sort { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.pim-sort svg { width: 14px; height: 14px; opacity: .55; }
+.pim-sort:hover, [aria-sort] > .pim-sort { color: var(--p-text-color); }
+[aria-sort] > .pim-sort svg { opacity: 1; }
+.pim-grid .num > .pim-sort { flex-direction: row-reverse; }
 .pim-dot.ok { background: var(--p-success-500); }
 .pim-dot.bad { background: var(--p-danger-500); }
 

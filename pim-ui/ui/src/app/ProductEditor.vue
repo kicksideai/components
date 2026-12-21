@@ -5,12 +5,13 @@ import TabList from 'primevue/tablist'
 import Tab from 'primevue/tab'
 import SelectButton from 'primevue/selectbutton'
 
+import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import Button from 'primevue/button'
 import EmptyState from '@kickside/ui-kit/EmptyState.vue'
 import { latestRequest } from '@kickside/ui-kit/latestRequest'
 import { computed, onUnmounted, ref } from 'vue'
-import { on } from '@wippy-fe/proxy'
+import { host, on } from '@wippy-fe/proxy'
 import { useHostVisibilityRefresh } from '@wippy-fe/webcomponent-vue'
 import { Icon } from '@iconify/vue'
 import { pim } from '../api'
@@ -143,6 +144,48 @@ function note(code: string, a: AttributeView): string {
   if (a.cardinality !== 'one' && !readonly(code)) parts.push(a.cardinality === 'set' ? 'several' : 'in order')
   if (a.scope.length) parts.push('per ' + a.scope.join(' and '))
   return parts.join(' · ')
+}
+
+const statusOptions = ['active', 'draft', 'archived'].map(value => ({ value, label: statusLabel(value) }))
+const refusals: Record<string, string> = {
+  product_has_variants: 'This product has variants. Delete them first.',
+  product_referenced: 'Other products refer to this one. Remove those references first.',
+}
+// command writes one change of the product itself against the version on the screen.
+async function command(change: Pick<ApplyItem, 'status' | 'delete'>): Promise<boolean> {
+  if (!product.value || busy.value || dirty.value.size) return false
+  busy.value = true
+  error.value = ''
+  try {
+    const out = await pim.apply(props.catalogId, [{ product: { id: product.value.product_id }, expect_version: product.value.version, ...change }])
+    const first = out.outcomes[0]
+    if (first?.outcome === 'updated' || first?.outcome === 'unchanged') return true
+    if (first?.outcome === 'conflict') {
+      await load()
+      error.value = 'Someone else changed this product. It is reloaded; try again.'
+      return false
+    }
+    const finding = first?.findings?.[0]
+    error.value = (finding?.code && refusals[finding.code]) || finding?.message || 'The catalog did not accept the change.'
+    return false
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Could not change the product.'
+    return false
+  } finally {
+    busy.value = false
+  }
+}
+async function setStatus(status: string) {
+  if (status !== product.value?.status && await command({ status })) await load()
+}
+async function remove() {
+  if (!product.value) return
+  const accepted = await host.confirm({
+    header: 'Delete product',
+    message: `${product.value.sku} “${productTitle.value}” goes to the trash with its values and history, and leaves every channel it is published to. An agent can restore it until the catalog empties its trash.`,
+    icon: 'tabler:alert-triangle', acceptLabel: 'Delete', rejectLabel: 'Cancel', acceptClass: 'p-button-danger',
+  })
+  if (accepted && await command({ delete: true })) go({ name: 'catalog', id: props.catalogId })
 }
 
 async function save() {
@@ -323,7 +366,7 @@ onUnmounted(() => { unsubscribe(); begin() })
     <div class="kx-head-text">
       <div class="pim-title-line">
         <h1 class="kx-title pim-one-line" :title="productTitle">{{ productTitle }}</h1>
-        <template v-if="product"><code class="mono">{{ product.sku }}</code><Tag class="kx-tag-sm" severity="secondary" :value="humanize(product.family)" /><Tag class="kx-tag-sm" :severity="statusTone(product.status)" :value="statusLabel(product.status)" /></template>
+        <template v-if="product"><code class="mono">{{ product.sku }}</code><Tag class="kx-tag-sm" severity="secondary" :value="humanize(product.family)" /><Tag v-if="!schema?.access.write" class="kx-tag-sm" :severity="statusTone(product.status)" :value="statusLabel(product.status)" /></template>
       </div>
       <p class="kx-head-sub">{{ [catalogTitle || 'Catalog', product ? 'Version ' + product.version : ''].filter(Boolean).join(' · ') }}</p>
     </div>
@@ -332,6 +375,13 @@ onUnmounted(() => { unsubscribe(); begin() })
     <span v-else-if="saved" class="muted small" role="status">{{ saved }}</span>
     <template v-for="a in slots.actions.filter(a => a.target === 'product')" :key="a.tag">
       <component :is="a.tag" v-if="product && mounted.includes(a.tag)" :catalog-id="catalogId" :product-ids="JSON.stringify([product.product_id])" target="product" @navigate="follow" />
+    </template>
+    <template v-if="product && schema?.access.write">
+      <Select class="pim-status" aria-label="Status" :model-value="product.status" :options="statusOptions" option-label="label" option-value="value" append-to="self"
+        :disabled="busy || loading || dirty.size > 0" :title="dirty.size ? 'Save or discard your changes first' : 'Status'" @update:model-value="setStatus">
+        <template #value="{ value }"><span class="pim-status-value"><span class="pim-dot" :data-status="value" aria-hidden="true"></span>{{ statusLabel(value) }}</span></template>
+      </Select>
+      <Button type="button" severity="secondary" text aria-label="Delete product" :title="dirty.size ? 'Save or discard your changes first' : 'Delete product'" :disabled="busy || loading || dirty.size > 0" @click="remove"><Icon icon="tabler:trash" aria-hidden="true" /></Button>
     </template>
     <Button v-if="schema?.access.write" type="button" :disabled="!dirty.size || busy" class="pim-discard" @click="discard" severity="secondary" outlined><Icon icon="tabler:restore" aria-hidden="true" /> Discard</Button>
     <Button v-if="schema?.access.write" type="button" :disabled="!dirty.size || busy || loading || invalid.size > 0" class="pim-primary" @click="save">Save</Button>
@@ -361,7 +411,7 @@ onUnmounted(() => { unsubscribe(); begin() })
                 <span v-else-if="note(code, a)" class="pim-f-note">{{ note(code, a) }}</span>
                 <Button v-if="dirty.has(key(code))" type="button" :aria-label="'Revert ' + humanize(code)" title="Revert" :disabled="busy" @click="revert(code)" class="revert" text severity="secondary" size="small"><Icon icon="tabler:arrow-back-up" /></Button>
               </div>
-              <FieldControl :catalog-id="catalogId" :revision="termRevision" :attribute="a" :model-value="current(code)" :editor-tag="editorFor(a)" :link-tag="linkFor(a)" :disabled="busy || loading" :readonly="readonly(code)" :context="context" :detail-tag="detailFor(a)" @validity="validity(code, $event)" @update:model-value="edit(code, $event)" />
+              <FieldControl :catalog-id="catalogId" :revision="termRevision" :attribute="a" :model-value="current(code)" :editor-tag="editorFor(a)" :link-tag="linkFor(a)" :disabled="busy || loading" :readonly="readonly(code)" :context="context" :detail-tag="detailFor(a)" :label="humanize(code)" @validity="validity(code, $event)" @update:model-value="edit(code, $event)" />
             </div>
           </div>
         </section>

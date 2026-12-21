@@ -39,9 +39,10 @@ it('term fields offer the loaded choices and load the next page on request', asy
 })
 it('a field with one choice keeps a term no loaded page holds and clears to nothing', async () => {
   vi.mocked(api.get).mockResolvedValue({ data: { success: true, data: { terms: [{ code: 'red', labels: { en: 'Red' }, retired: false }], as_of: 1 } } })
-  const w = mount(FieldControl, { props: { catalogId: 'term-single', attribute: { ...attribute, form: 'ref', vocabulary: 'color', config: { target: 'term' } }, modelValue: { ref: ['term', 'color:old'] } } })
+  const w = mount(FieldControl, { props: { catalogId: 'term-single', attribute: { ...attribute, form: 'ref', vocabulary: 'color', config: { target: 'term' } }, label: 'Colour', modelValue: { ref: ['term', 'color:old'] } } })
   await flushPromises()
   const picker = w.findComponent(Select)
+  expect(w.get('[role=combobox]').attributes('aria-label')).toBe('Colour')
   expect(picker.props('modelValue')).toBe('old')
   expect(picker.props('options')).toEqual([{ value: 'old', label: 'old' }, { value: 'red', label: 'Red' }])
   picker.vm.$emit('update:modelValue', null)

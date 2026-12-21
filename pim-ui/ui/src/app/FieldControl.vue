@@ -28,6 +28,8 @@ const props = defineProps<{
   detailTag?: string
   context?: Record<string, string>
   inputId?: string
+  // Names the controls a label element cannot reach.
+  label?: string
   disabled?: boolean
   // The reader may not change this value here: it shows as text.
   readonly?: boolean
@@ -219,12 +221,12 @@ function onChange(e: Event) {
 
   <div v-else-if="attribute.form === 'quantity'" class="pim-quantity">
     <InputText :id="id" type="text" inputmode="decimal" :value="qty.amount" :disabled="disabled" @input="setQty(($event.target as HTMLInputElement).value, qty.unit)" />
-    <Select :model-value="qty.unit" :disabled="disabled" @update:model-value="setQty(qty.amount, $event)" class="unit" :options="[...(units).map((u) => ({ value: u, label: String(u) }))]" option-label="label" option-value="value" appendTo="self" />
+    <Select :model-value="qty.unit" :disabled="disabled" @update:model-value="setQty(qty.amount, $event)" class="unit" :aria-label="label && label + ' unit'" :options="[...(units).map((u) => ({ value: u, label: String(u) }))]" option-label="label" option-value="value" appendTo="self" />
   </div>
 
   <InputText v-else-if="attribute.form === 'time'" :id="id" :type="isDate(attribute) ? 'date' : 'datetime-local'" :value="dateValue" :disabled="disabled" @input="setDate(($event.target as HTMLInputElement).value)" />
 
-  <TermPicker v-else-if="attribute.form === 'ref' && kind === 'term'" :readonly="readonly" :catalog-id="catalogId" :attribute="attribute" :model-value="modelValue" :disabled="disabled" :revision="revision" :input-id="id" @update:model-value="set" />
+  <TermPicker v-else-if="attribute.form === 'ref' && kind === 'term'" :readonly="readonly" :catalog-id="catalogId" :attribute="attribute" :model-value="modelValue" :disabled="disabled" :revision="revision" :input-id="id" :label="label" @update:model-value="set" />
 
   <p v-else-if="attribute.form === 'ref' && kind === 'asset'" class="pim-media muted">
     <Icon icon="tabler:photo" aria-hidden="true" />
