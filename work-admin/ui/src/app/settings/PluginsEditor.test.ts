@@ -31,6 +31,8 @@ it.each([
   [{ last_seq: 10, parked: false, bootstrapping: false }, 'Up to date'],
   [{ last_seq: 4, parked: false, bootstrapping: false }, 'Catching up'],
   [{ last_seq: 4, parked: true, bootstrapping: false, error: 'Worker unavailable' }, 'Stopped: Worker unavailable'],
+  [{ last_seq: 4, parked: false, bootstrapping: true }, 'Initializing'],
+  [{ last_seq: 4, parked: true, bootstrapping: true, error: 'Worker unavailable' }, 'Stopped: Worker unavailable'],
 ] as const)('shows projection health and position against the board head', async (projection, label) => {
   const view = { ...schema(), as_of: 10, plugins: [{ plugin: 'app:plugin', installed: true, active: true, lifecycle: { state: 'ready' as const }, projections: { index: projection }, requires: [], tools: [] }] }
   const w = mount(PluginsEditor, { props: { boardId: 'b', schema: view, draft: { plugins: [{ use: 'app:plugin' }] }, options: [{ plugin: 'app:plugin', installed: true, active: false, lifecycle: { state: 'ready' as const }, projections: {}, requires: [], tools: [], title: 'Search', config_schema: {} }], configs: reactive({}) } })
