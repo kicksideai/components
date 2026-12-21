@@ -92,6 +92,13 @@ local function signed_in_as(user_id, outcome, value)
     test.eq(actor:id(), user_id)
 end
 
+local function is_admin(user_id)
+    for _, group in ipairs(assert(groups.get_user_groups(user_id)).groups) do
+        if group == "app.security:admin" then return true end
+    end
+    return false
+end
+
 local function subject()
     return assert(crypto.random.uuid())
 end
@@ -105,6 +112,8 @@ local run = test.run_cases(function()
             for _, item in ipairs({
                 { "kickside.sso", consts.KEY.AUTO_PROVISION, true },
                 { "kickside.sso", consts.KEY.ALLOWED_EMAIL_DOMAINS, { DOMAIN } },
+                { "kickside.sso", consts.KEY.GROUP_CLAIM_NAME, "groups" },
+                { "kickside.sso", consts.KEY.GROUP_MAPPING, {} },
                 { NS, "client_id", "fixture-client" },
                 { NS, "client_secret", "fixture-secret" },
                 { NS, "enabled", true },
@@ -204,6 +213,37 @@ local run = test.run_cases(function()
             test.eq(outcome, "sso_linked", tostring(value))
             signed_in_as(id, sign_in(OTHER, { sub = sub, email = email }))
         end)
+
+        for _, claim in ipairs({ "groups", "roles" }) do
+            test.it("maps the " .. claim .. " claim of the fixed tenant", function()
+                set(NS, "tenant", HOME)
+                set("kickside.sso", consts.KEY.GROUP_CLAIM_NAME, claim)
+                set("kickside.sso", consts.KEY.GROUP_MAPPING, { Admin = "app.security:admin" })
+                local id, email = account(false)
+                signed_in_as(id, sign_in(HOME, { sub = subject(), email = email, [claim] = { "Admin" } }))
+                test.is_true(is_admin(id))
+            end)
+
+            test.it("grants a linked person of another tenant nothing for its " .. claim .. " claim", function()
+                set("kickside.sso", consts.KEY.GROUP_CLAIM_NAME, claim)
+                set("kickside.sso", consts.KEY.GROUP_MAPPING, { Admin = "app.security:admin" })
+                local id, email = account(false)
+                local sub = subject()
+                test.not_nil((identities.create({ provider = PROVIDER, subject = sub, user_id = id, email = email, email_verified = true })))
+                signed_in_as(id, sign_in(OTHER, { sub = sub, email = email, [claim] = { "Admin" } }))
+                test.is_false(is_admin(id))
+            end)
+
+            test.it("grants a new person of another tenant nothing for its " .. claim .. " claim", function()
+                set("kickside.sso", consts.KEY.GROUP_CLAIM_NAME, claim)
+                set("kickside.sso", consts.KEY.GROUP_MAPPING, { Admin = "app.security:admin" })
+                local email = subject() .. "@" .. DOMAIN
+                sign_in(OTHER, { sub = subject(), email = email, directory_email_confirmed = true, [claim] = { "Admin" } })
+                local created = assert(users.get(email))
+                accounts[#accounts + 1] = created.user_id
+                test.is_false(is_admin(created.user_id))
+            end)
+        end
 
         test.it("trusts the addresses of one fixed tenant", function()
             set(NS, "tenant", HOME)
