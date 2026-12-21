@@ -758,6 +758,19 @@ entries:
       steps: app:steps
       types: kickside.pim:types
 
+  - name: query_plan_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim, timeout: 300s, comment: "The database plan of the text query." }
+    source: file://query_plan_test.lua
+    method: run
+    imports:
+      database: app:database
+      test: wippy.test:test
+      fixture: app:fixture
+      types: kickside.pim:types
+      index_query: kickside.pim.persist:index_query
+      layout: kickside.pim.persist:layout
+
   - name: query_test
     kind: function.lua
     meta: { type: test, suite: kickside_pim, timeout: 300s, comment: "Item-table filters, keyset paging, text search and the get, explain and links views." }
@@ -770,9 +783,6 @@ entries:
       fixture: app:fixture
       steps: app:steps
       types: kickside.pim:types
-      index_query: kickside.pim.persist:index_query
-      layout: kickside.pim.persist:layout
-      persist_types: kickside.pim.persist:types
 
   - name: shelf_plugin_manifest
     kind: registry.entry
