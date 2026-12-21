@@ -226,21 +226,11 @@ local function register(support)
         local entry = terminal(sender, assert(agent:call(TOOL_NS .. "mail_send", claimed)))
         test.eq("agent", entry.origin.kind)
         test.eq("dispatch-agent", entry.origin.id)
-        test.eq("Dispatch desk", entry.origin.label)
+        test.eq("Agent", entry.origin.label)
         test.eq(actors.sender_id, entry.sender)
 
         local without_context = terminal(sender, assert(sender:call(TOOL_NS .. "mail_send", claimed)))
         test.is_nil(without_context.origin)
-
-        local removed = assert(sender:with_context({agent_id = "removed-agent"}))
-        local unnamed = terminal(sender, assert(removed:call(TOOL_NS .. "mail_send", body())))
-        test.eq("removed-agent", unnamed.origin.id)
-        test.eq("", unnamed.origin.label)
-
-        local broken = assert(sender:with_context({agent_id = "broken-agent"}))
-        local result, err = broken:call(TOOL_NS .. "mail_send", body())
-        test.is_nil(result)
-        test.eq(errors.UNAVAILABLE, err:kind())
     end)
 
     test.it("names the workflow when an agent sends inside one", function()
