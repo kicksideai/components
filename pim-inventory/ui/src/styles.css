@@ -43,13 +43,18 @@
 .pim-grid tr:last-child td { border-bottom: 0; }
 .pim-grid .num { text-align: right; }
 .pim-grid th:last-child, .pim-grid td:last-child { padding-right: 0; }
-/* One line box per cell, so chips, switches and text share a centre. */
+/* One line box per cell, so chips, switches and text share a center. */
 .pim-grid td { line-height: 20px; vertical-align: middle; }
 .pim-grid td > * { vertical-align: middle; }
-/* A chip or a title with its code takes the cell's line box exactly, so its centre is the text centre. */
+/* A chip or a title with its code takes the cell's line box exactly, so its center is the text center. */
 .pim-grid td > .p-tag, .pim-location-cell { box-sizing: border-box; height: 20px; vertical-align: top; }
 .pim-location-cell { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; }
 .pim-location-cell > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 520px) {
+  .pim-stock-grid :is(th, td):not(:first-child) { width: 56px; padding: 0 0 0 4px; }
+  .pim-stock-grid :is(th, td):last-child { width: 64px; }
+  .pim-stock-grid :is(th, td):first-child { width: auto; }
+}
 .pim-stock-command { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pim-stock-command > .pim-stock-quantity { flex: 0 1 100px; min-width: 80px; }
 .pim-stock-quantity .p-inputnumber-input { width: 100%; }
@@ -68,7 +73,8 @@
 .pim-dialog .pim-grid :is(th, td):first-child { width: 30%; }
 .pim-dialog .pim-grid :is(th, td):last-child { width: 48px; }
 /* Code, title and Add share one row at every width. */
-.pim-location-form { display: grid; grid-template-columns: minmax(5.5rem, 9rem) minmax(0, 1fr) auto; gap: 8px; }
+.pim-location-form { display: grid; grid-template-columns: minmax(5.5rem, 9rem) minmax(0, 1fr); gap: 8px; }
+.pim-location-form > .pim-dialog-actions { grid-column: 1 / -1; margin-top: 8px; }
 .pim-location-form > * { min-width: 0; }
 .pim-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .p-togglebutton:not(:disabled) { color: var(--p-text-color); }

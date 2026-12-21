@@ -52,6 +52,8 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
 .pim-title-line > code, .pim-title-line > .p-tag { flex: none; }
 .pim-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 0 var(--pim-gutter) 12px; }
 .pim-toolbar .p-select { min-width: 150px; }
+.pim-toolbar.pim-sections { position: sticky; top: 0; z-index: 2; background: var(--p-content-background); }
+.pim-aspect { scroll-margin-top: 56px; }
 .pim-toolbar-end { display: flex; gap: 4px; margin-left: auto; }
 .pim-page > .pim-table, .pim-page > .pim-editor, .pim-page > .kx-err, .pim-page > .kx-loading { margin: 0 var(--pim-gutter) 20px; }
 .pim-more { display: flex; justify-content: center; padding: 0 var(--pim-gutter) 20px; }
@@ -72,10 +74,10 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
 .pim-grid { width: 100%; border-collapse: collapse; }
 .pim-grid th { text-align: left; font-size: 12px; font-weight: 600; color: var(--p-text-muted-color); white-space: nowrap; }
 .pim-grid th, .pim-grid td { height: 44px; max-width: 280px; padding: 0 12px; border-bottom: 1px solid var(--p-content-border-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
-/* One line box per cell, so chips and text share a centre. */
+/* One line box per cell, so chips and text share a center. */
 .pim-grid td { line-height: 20px; }
 .pim-grid td > * { vertical-align: middle; }
-/* A chip takes the cell's line box exactly, so its centre is the text centre. */
+/* A chip takes the cell's line box exactly, so its center is the text center. */
 .pim-grid td > .p-tag { box-sizing: border-box; height: 20px; vertical-align: top; }
 .pim-grid tbody tr:hover { background: var(--kx-overlay-hover); }
 .pim-grid tr:last-child td { border-bottom: 0; }
@@ -155,7 +157,10 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
 .pim-status { min-width: 128px; }
 .pim-status-value { display: inline-flex; align-items: center; gap: 8px; }
 .pim-sort { display: inline-flex; align-items: center; vertical-align: top; gap: 4px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-.pim-sort svg { width: 14px; height: 14px; opacity: .55; }
+/* The arrow shows the order of the sorted column, and on the way to it what a click would do. */
+.pim-sort svg { width: 14px; height: 14px; opacity: 0; }
+.pim-sort:is(:hover, :focus-visible) svg { opacity: .55; }
+@media (hover: none) { .pim-sort svg { opacity: .55; } }
 .pim-sort:hover, [aria-sort] > .pim-sort { color: var(--p-text-color); }
 [aria-sort] > .pim-sort svg { opacity: 1; }
 .pim-grid .num > .pim-sort { flex-direction: row-reverse; }

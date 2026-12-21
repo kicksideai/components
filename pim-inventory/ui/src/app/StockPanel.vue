@@ -117,7 +117,7 @@ onUnmounted(() => { unsubscribe(); begin() })
     <div class="pim-panel-body pim-stack">
       <div v-if="error" class="kx-err" role="alert">{{ error }}</div>
       <EmptyState v-if="locations.length === 0" icon="tabler:map-pin" title="No locations yet" hint="A catalog administrator adds them from Locations on the catalog page." />
-      <table v-else class="pim-grid">
+      <table v-else class="pim-grid pim-stock-grid">
         <thead><tr><th>Location</th><th class="num">On hand</th><th class="num">Held</th><th class="num">Available</th></tr></thead>
         <tbody>
           <tr v-for="r in rows" :key="r.location.location_id">

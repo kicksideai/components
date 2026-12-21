@@ -21,6 +21,7 @@ import { emptySlots, slotsOf, slotTags } from '../placements'
 import { follow, go } from './route'
 import { ensureTag } from './mount'
 import FieldControl from './FieldControl.vue'
+import { useSections } from './sections'
 import { coordinateKey } from '../state'
 
 const props = defineProps<{ catalogId: string; productId: string }>()
@@ -37,7 +38,6 @@ const error = ref('')
 const busy = ref(false)
 const loading = ref(false)
 const saved = ref('')
-const aspect = ref('')
 const catalogTitle = ref('')
 const baseVersion = ref<number | null>(null)
 const begin = latestRequest()
@@ -255,7 +255,6 @@ async function load() {
     void loadLineage()
     void loadHistory()
     if (!catalogTitle.value) catalogTitle.value = (await pim.catalogSummary(props.catalogId)).title
-    if (!aspect.value && groups.value.length) aspect.value = groups.value[0].aspect
     const ok = await Promise.all(slotTags(slots.value).map(async (t) => ((await ensureTag(t)) ? t : null)))
     if (!current()) return
     mounted.value = ok.filter((t): t is string => t !== null)
@@ -285,13 +284,9 @@ function setContext(dim: string, member: string) {
   void load()
 }
 
-// The editor lives in a shadow root, so the aspect sections are found from
-// the editor's own element, never from document.
 const editorEl = ref<HTMLElement | null>(null)
-function jump(ns: string) {
-  aspect.value = ns
-  editorEl.value?.querySelector(`[data-aspect="${ns}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-}
+const barEl = ref<HTMLElement | null>(null)
+const { current: section, scrolls, jump } = useSections(editorEl, barEl)
 
 const readiness = computed(() => Object.entries(result.value?.readiness ?? {}))
 
@@ -391,8 +386,8 @@ onUnmounted(() => { unsubscribe(); begin() })
     <Button v-if="schema?.access.write" type="button" :disabled="!dirty.size || busy || loading || invalid.size > 0" class="pim-primary" @click="save">Save</Button>
     </div>
   </header>
-  <div v-if="product && schema" class="pim-toolbar" aria-label="Product sections">
-    <Tabs :value="aspect" @update:value="jump(String($event))"><TabList><Tab v-for="g in groups" :key="g.aspect" :value="g.aspect">{{ humanize(g.aspect) }}</Tab></TabList></Tabs>
+  <div v-if="product && schema && (scrolls && groups.length > 1 || dimensions.length)" ref="barEl" class="pim-toolbar" :class="{ 'pim-sections': scrolls }">
+    <Tabs v-if="scrolls && groups.length > 1" :value="section" @update:value="jump(String($event))"><TabList :pt="{ tabList: { 'aria-label': 'Product sections' } }"><Tab v-for="g in groups" :key="g.aspect" :value="g.aspect">{{ humanize(g.aspect) }}</Tab></TabList></Tabs>
     <label v-for="d in dimensions" :key="d.name" class="row"><span class="small muted">{{ humanize(d.name) }}</span><SelectButton :model-value="context[d.name]" :options="d.members" :allow-empty="false" :aria-label="d.name" @update:model-value="setContext(d.name, $event)" /></label>
   </div>
   <div v-if="error" class="kx-err" role="alert">{{ error }}</div>

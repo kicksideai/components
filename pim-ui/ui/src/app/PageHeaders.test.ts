@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { flushPromises, mount, type VueWrapper, DOMWrapper } from '@vue/test-utils'
 import { host } from '@wippy-fe/proxy'
 import Catalogs from './Catalogs.vue'
 import CatalogShell from './CatalogShell.vue'
@@ -77,13 +77,16 @@ it('places search and the primary action in the catalog header and collapses sco
   expect(wrapper.get('#scope-filters').attributes('style') || '').not.toContain('display: none')
 })
 
+// A dialog renders on the page, outside the element that opens it.
+const onPage = () => new DOMWrapper(document.body)
+
 it('creates a product from the dialog and opens it', async () => {
   vi.mocked(pim.apply).mockResolvedValue({ applied: true, outcomes: [{ outcome: 'created', product_id: 'p9' }] })
   const wrapper = mount(CatalogShell, { props: { catalogId: 'cat' } }); wrappers.push(wrapper)
   await flushPromises()
   await wrapper.findAll('.kx-head-actions button').find(button => button.text().includes('New product'))!.trigger('click'); await flushPromises()
-  await wrapper.get('.pim-dialog input').setValue('SKU-9')
-  await wrapper.get('.pim-dialog form').trigger('submit'); await flushPromises()
+  await onPage().get('.pim-dialog input').setValue('SKU-9')
+  await onPage().get('.pim-dialog form').trigger('submit'); await flushPromises()
   expect(vi.mocked(pim.apply).mock.lastCall).toEqual(['cat', [{ product: { sku: 'SKU-9' }, create: {} }]])
 })
 
@@ -92,11 +95,11 @@ it('says that another product has the SKU and keeps the dialog', async () => {
   const wrapper = mount(CatalogShell, { props: { catalogId: 'cat' } }); wrappers.push(wrapper)
   await flushPromises()
   await wrapper.findAll('.kx-head-actions button').find(button => button.text().includes('New product'))!.trigger('click')
-  await wrapper.get('input[placeholder="SKU-001"]').setValue('TAKEN')
-  await wrapper.get('form.pim-stack').trigger('submit')
+  await onPage().get('input[placeholder="SKU-001"]').setValue('TAKEN')
+  await onPage().get('form.pim-stack').trigger('submit')
   await flushPromises()
-  expect(wrapper.get('form.pim-stack [role=alert]').text()).toBe('Another product has this SKU.')
-  expect((wrapper.get('input[placeholder="SKU-001"]').element as HTMLInputElement).value).toBe('TAKEN')
+  expect(onPage().get('form.pim-stack [role=alert]').text()).toBe('Another product has this SKU.')
+  expect((onPage().get('input[placeholder="SKU-001"]').element as HTMLInputElement).value).toBe('TAKEN')
 })
 
 it('shows and offers columns in the order the catalog declares its fields', async () => {

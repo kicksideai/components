@@ -1,4 +1,4 @@
-import { u as Q, a as G, i as k, k as J, A as K, v as W, s as X } from "./api-CMohaIF2.js";
+import { u as Q, a as G, i as k, k as J, A as K, v as W, s as X } from "./api-DailPlnc.js";
 import { defineComponent as Y, ref as d, computed as I, watch as A, onUnmounted as Z, openBlock as s, createElementBlock as r, createElementVNode as l, createVNode as v, unref as c, toDisplayString as n, createCommentVNode as w, createBlock as j, Fragment as H, renderList as O, normalizeClass as ee, withCtx as x, createTextVNode as N, withModifiers as te } from "vue";
 import $ from "primevue/tag";
 import le from "primevue/inputnumber";
@@ -20,7 +20,7 @@ const ce = { class: "pim-stock-surface" }, me = { class: "pim-panel-head" }, ve 
   role: "alert"
 }, ye = {
   key: 2,
-  class: "pim-grid"
+  class: "pim-grid pim-stock-grid"
 }, be = ["title"], ge = { class: "pim-location-cell" }, _e = { class: "muted small mono" }, he = { class: "num" }, ke = { class: "num" }, we = { key: 0 }, Ve = { class: "num" }, Ie = {
   key: 4,
   class: "pim-stack tight"
