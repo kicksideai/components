@@ -196,6 +196,7 @@ local function define()
             test.eq(out.rewritten, 500)
             test.eq(out.deferred, 20)
             local resume = await_merge()
+            steps.rebuilt(h)
             local before = assert(h.call("get_schema", {})).as_of
             local retargeted = assert(merge(h, "categories", "hiking", "other", "erp"))
             local after = assert(h.call("get_schema", {})).as_of
