@@ -49,13 +49,11 @@ function M.list(input: unknown): (work.ListResult?, error?)
     if err then return nil, err end
     local request = input :: work.ListRequest
     local limit, after = request.limit or 50, request.after or 0
-    local page, berr = boards.readable(limit + 1, after, request.ui_app)
+    local page, berr, next_offset = boards.readable(limit, after, request.ui_app)
     if berr or not page then return nil, berr end
-    local more = #page > limit
-    if more then table.remove(page) end
     local cerr = boards.summarize(page, request.include_counts ~= false)
     if cerr then return nil, cerr end
-    return { boards = page, next = more and (after + limit) or nil }, nil
+    return { boards = page, next = next_offset }, nil
 end
 
 function M.get(input: unknown): (work.GetResult?, error?)

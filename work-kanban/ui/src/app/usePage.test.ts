@@ -51,6 +51,52 @@ describe('the Kanban page controller', () => {
     } finally { scope.stop() }
   })
 
+  it('shows a linked board the directory does not list as gone, without an error', async () => {
+    const route = ref<KanbanRoute>({ tab: 'board', board: 'deleted' })
+    const boards = vi.fn().mockResolvedValue({ boards: [option('other')] })
+    const schema = vi.fn().mockRejectedValue(new WorkError(undefined, 403))
+    const reads = { boardRead: vi.fn().mockRejectedValue(new WorkError(undefined, 403)), runView: vi.fn() }
+    const scope = effectScope()
+    try {
+      const page = scope.run(() => usePage(route, { boards, schema, ...reads }, vi.fn(), vi.fn()))!
+      await flush()
+      await flush()
+      expect(page.board.value).toBeUndefined()
+      expect(page.missing.value).toBe(true)
+      expect(page.error.value).toBeUndefined()
+      expect(reads.runView).not.toHaveBeenCalled()
+    } finally { scope.stop() }
+  })
+
+  it('leaves a board whose deletion is announced without reading it again', async () => {
+    const route = ref<KanbanRoute>({ tab: 'board', board: 'linked' })
+    const boards = vi.fn().mockResolvedValue({ boards: [option('linked'), option('other')] })
+    const schema = vi.fn().mockResolvedValue(snapshot)
+    const reads = viewReads()
+    const events: string[] = []
+    let gone!: () => void
+    const subscribe = vi.fn((id: string, _revalidate: () => Promise<void>, leave: () => void) => {
+      events.push(id)
+      gone = leave
+      return () => events.push('stop:' + id)
+    })
+    const scope = effectScope()
+    try {
+      const page = scope.run(() => usePage(route, { boards, schema, ...reads }, vi.fn(), subscribe))!
+      await flush()
+      expect(page.board.value?.board_id).toBe('linked')
+      const calls = [boards.mock.calls.length, schema.mock.calls.length, reads.boardRead.mock.calls.length, reads.runView.mock.calls.length]
+      gone()
+      await flush()
+      expect(page.board.value).toBeUndefined()
+      expect(page.schema.value).toBeUndefined()
+      expect(page.missing.value).toBe(true)
+      expect(page.boards.value).toEqual([option('other')])
+      expect(events).toEqual(['linked', 'stop:linked'])
+      expect([boards.mock.calls.length, schema.mock.calls.length, reads.boardRead.mock.calls.length, reads.runView.mock.calls.length]).toEqual(calls)
+    } finally { scope.stop() }
+  })
+
   it('skips saved view reads on a board panel deep link', async () => {
     const route = ref<KanbanRoute>({ tab: 'reports', board: 'linked' })
     const boards = vi.fn().mockResolvedValue({ boards: [option('linked')] })

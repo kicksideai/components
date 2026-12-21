@@ -21,13 +21,26 @@ function M.describe(raw: unknown): (types.CatalogAccess?, error?)
         admin = (mask & component.ACCESS.ADMIN) ~= 0 }, nil
 end
 
--- reader admits the ambient caller to read catalog_id.
+local function denied(err: error): error
+    return failure.coded(errors.wrap(err, "catalog access denied"), "catalog_access_denied")
+end
+
+-- reader admits the ambient caller to read catalog_id. A catalog whose deletion
+-- is accepted is gone for every reader: it answers as a deleted catalog does,
+-- whichever teardown step has run.
 function M.reader(catalog_id: string): (types.Reader?, error?)
     if catalog_id == "" then return nil, failure.invalid("catalog_id required") end
-    local mask, err = component.validate_access(catalog_id, component.ACCESS.READ)
-    if err then return nil, failure.coded(errors.wrap(err, "catalog access denied"), "catalog_access_denied") end
-    local granted, gerr = M.describe(mask)
+    local snapshot, err = component.get_context_snapshot(catalog_id, component.ACCESS.READ, false)
+    if err then return nil, denied(err) end
+    if not snapshot then return nil, failure.corrupt("component access answers no result") end
+    if snapshot.deleting_at ~= nil then
+        return nil, denied(errors.new({ kind = errors.PERMISSION_DENIED, message = "Component not found or access denied" }))
+    end
+    local granted, gerr = M.describe(snapshot.access_level)
     if gerr or not granted then return nil, gerr end
+    if not granted.read then
+        return nil, denied(errors.new({ kind = errors.PERMISSION_DENIED, message = "insufficient access to component" }))
+    end
     local levels: { [string]: boolean } = { read = granted.read, write = granted.write, admin = granted.admin }
     local function allows(level: string): boolean
         return levels[level] == true

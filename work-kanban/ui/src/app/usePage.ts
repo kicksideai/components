@@ -33,7 +33,7 @@ export function usePage(
   route: Readonly<Ref<KanbanRoute | undefined>>,
   work: Pick<WorkClient, 'boards' | 'schema' | 'boardRead' | 'runView'>,
   navigate: (request: Navigate) => void,
-  subscribe: (board: string, revalidate: () => Promise<void>) => (() => void) | undefined,
+  subscribe: (board: string, revalidate: () => Promise<void>, gone: () => void) => (() => void) | undefined,
 ) {
   let directory = new BoardDirectory(work.boards)
   let stopSubscription: (() => void) | undefined
@@ -70,7 +70,20 @@ export function usePage(
     if (subscribed === next) return
     stopSubscription?.()
     subscribed = next
-    stopSubscription = next ? subscribe(next, () => refresh(true, next)) : undefined
+    stopSubscription = next ? subscribe(next, () => refresh(true, next), () => leave(next)) : undefined
+  }
+
+  // leave ends the page of a board whose deletion was announced, without reading it again.
+  function leave(id: string) {
+    if (board.value?.board_id !== id) return
+    begin()
+    visited.delete(id)
+    directory.remove(id)
+    syncDirectory()
+    clearSelection()
+    loading.value = false
+    error.value = undefined
+    missing.value = true
   }
 
   function clearSelection() {

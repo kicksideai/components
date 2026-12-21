@@ -87,9 +87,9 @@ function M.member(extra_group: string?): Session
     return open(actor, actors.scope(actor))
 end
 
--- admin is a user of the Members group and the work administration group.
-function M.admin(extra_policy: string?): Session
-    local actor = actors.user(true)
+-- admin is a user of the Members group and the work administration group, optionally in one more group.
+function M.admin(extra_policy: string?, extra_group: string?): Session
+    local actor = actors.user(true, extra_group)
     return open(actor, actors.scope(actor, extra_policy))
 end
 

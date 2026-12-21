@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+organization: acme
+module: consumer
+
+description: Declares a platform group in a function security frame.
