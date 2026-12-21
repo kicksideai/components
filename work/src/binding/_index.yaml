@@ -35,6 +35,8 @@ entries:
       kickside.work.binding:view:
       - kickside.work.binding:create_view
       - kickside.work.jobs:operation_batch
+      kickside.sync:sync:
+      - kickside.work.command:stage_binding_selected
     root_attachment_producers:
       kickside.work.attachment:
       - kickside.work.jobs:plugins_batch
