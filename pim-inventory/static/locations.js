@@ -141,7 +141,7 @@ const G = { class: "pim-stack" }, H = { class: "muted small" }, J = {
                 type: "text",
                 placeholder: "code",
                 "aria-label": "Location code",
-                pattern: "[a-z0-9][a-z0-9_-]*",
+                pattern: "[a-z0-9][a-z0-9_\\-]*",
                 required: "",
                 class: "mono"
               }, null, 8, ["modelValue"]),
