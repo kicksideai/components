@@ -1,0 +1,262 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+-- Sign-in by email address through the public start and callback endpoints with a
+-- directory provider that serves one tenant or many.
+local test = require("test")
+local registry = require("registry")
+local http_client = require("http_client")
+local json = require("json")
+local crypto = require("crypto")
+local contract = require("contract")
+local security = require("security")
+local users = require("user_repo")
+local groups = require("user_groups_repo")
+local lifecycle = require("user_lifecycle_repo")
+local identities = require("identities_repo")
+local session = require("sso_session")
+local consts = require("sso_consts")
+local oauth_fixture = require("oauth_fixture")
+local jwks_fixture = require("oidc_jwks_fixture")
+
+local PROVIDER = "directory"
+local NS = "kickside.sso.providers.directory"
+local SHARED = "organizations"
+local HOME = "home-tenant"
+local OTHER = "other-tenant"
+local DOMAIN = "directory-allowed.com"
+
+local settings
+local saved_settings = {}
+local accounts = {}
+
+local function set(ns, key, value)
+    local result = settings:set({ namespace = ns, key = key, value = value })
+    test.is_true(result.success, key .. ": " .. tostring(result.error and json.encode(result.error)))
+end
+
+local function account(admin)
+    local id = assert(crypto.random.uuid())
+    local email = id .. "@" .. DOMAIN
+    local user, err = users.create({ user_id = id, email = email, password = "sso-email-fixture-password", status = "active" })
+    test.is_nil(err)
+    test.not_nil(user)
+    accounts[#accounts + 1] = id
+    test.not_nil((groups.assign_user_to_group(id, admin and "app.security:admin" or "app.security:user")))
+    return id, email
+end
+
+local function host()
+    local port = assert(tostring(assert(registry.get("app:gateway")).data.addr):match(":(%d+)$"))
+    return "http://127.0.0.1:" .. port
+end
+
+-- callback completes a started flow with an id_token the tenant issued and returns
+-- the decoded outcome the browser lands on.
+local function callback(authorize_url, tenant, claims, userinfo)
+    local state = assert(authorize_url:match("[?&]state=([^&]+)"), authorize_url)
+    local token_claims = {
+        iss = oauth_fixture.issuer(tenant), tid = tenant, aud = "fixture-client",
+        nonce = assert(authorize_url:match("[?&]nonce=([^&]+)")), exp = os.time() + 60,
+        _header = { kid = jwks_fixture.ec_jwk.kid },
+    }
+    for name, value in pairs(claims) do token_claims[name] = value end
+    oauth_fixture.set_jwks({ jwks_fixture.ec_jwk })
+    local code = oauth_fixture.issue({ id_token = jwks_fixture.sign_es256(token_claims), userinfo = userinfo or {} })
+    local reply, err = http_client.get(host() .. "/api/public/sso/" .. PROVIDER .. "/callback?state=" .. state .. "&code=" .. code, {
+        headers = { Cookie = consts.FLOW_COOKIE .. "=" .. state },
+    })
+    oauth_fixture.cleanup(code)
+    test.is_nil(err, tostring(err))
+    test.eq(reply.status_code, 200, tostring(reply.body))
+    local outcome, value = reply.url:match("#(sso_%a+)=(.+)$")
+    return outcome, value and assert(http_client.decode_uri(value)) or reply.url
+end
+
+local function sign_in(tenant, claims, userinfo)
+    local reply, err = http_client.get(host() .. "/api/public/sso/" .. PROVIDER .. "/start?redirect=/api/public/fixture/landing")
+    test.is_nil(err, tostring(err))
+    test.eq(reply.status_code, 200, tostring(reply.body))
+    return callback(reply.url, tenant, claims, userinfo)
+end
+
+local function refused(outcome, value)
+    test.eq(outcome, "sso_error", "signed in: " .. tostring(value))
+    test.eq(value, consts.ERROR.EMAIL_UNVERIFIED)
+end
+
+local function signed_in_as(user_id, outcome, value)
+    test.eq(outcome, "sso_token", tostring(value))
+    local tokens = assert(security.token_store("kickside.users.security:tokens"))
+    local actor, _, err = tokens:validate(value)
+    tokens:close()
+    test.is_nil(err)
+    test.eq(actor:id(), user_id)
+end
+
+local function subject()
+    return assert(crypto.random.uuid())
+end
+
+local run = test.run_cases(function()
+    test.describe("sign-in by email address", function()
+        test.before_all(function()
+            settings = assert(assert(contract.get("kickside.settings:settings"))
+                :with_actor(security.new_actor("test", {}))
+                :with_scope(assert(security.new_scope({ assert(security.policy("app:admin_scope")) }))):open())
+            for _, item in ipairs({
+                { "kickside.sso", consts.KEY.AUTO_PROVISION, true },
+                { "kickside.sso", consts.KEY.ALLOWED_EMAIL_DOMAINS, { DOMAIN } },
+                { NS, "client_id", "fixture-client" },
+                { NS, "client_secret", "fixture-secret" },
+                { NS, "enabled", true },
+            }) do
+                local previous = settings:get({ namespace = item[1], key = item[2] })
+                test.is_true(previous.success, tostring(previous.error))
+                table.insert(saved_settings, 1, { item[1], item[2], previous.value })
+                set(item[1], item[2], item[3])
+            end
+        end)
+        test.after_all(function()
+            for _, item in ipairs(saved_settings) do set(item[1], item[2], item[3]) end
+        end)
+        test.before_each(function()
+            set(NS, "tenant", SHARED)
+            set(NS, "trust_email", true)
+        end)
+        test.after_each(function()
+            for _, id in ipairs(accounts) do
+                local deleted, err = lifecycle.delete(id)
+                test.is_nil(err)
+                test.not_nil(deleted)
+            end
+            accounts = {}
+        end)
+
+        for role, admin in pairs({ member = false, administrator = true }) do
+            test.it("asks an existing " .. role .. " for a confirmed address when tenants share an issuer", function()
+                local id, email = account(admin)
+                refused(sign_in(OTHER, { sub = subject(), email = email }))
+                test.eq(identities.count_by_user(id), 0)
+            end)
+        end
+
+        test.it("counts only the claim the provider names when tenants share an issuer", function()
+            local id, email = account(true)
+            refused(sign_in(OTHER, { sub = subject(), email = email, email_verified = true }))
+            test.eq(identities.count_by_user(id), 0)
+        end)
+
+        test.it("creates an account only for a confirmed address", function()
+            local email = subject() .. "@" .. DOMAIN
+            local outcome, value = sign_in(OTHER, { sub = subject(), email = email })
+            local created = users.get(email)
+            if created then accounts[#accounts + 1] = created.user_id end
+            refused(outcome, value)
+            test.is_nil(created)
+        end)
+
+        test.it("asks for a confirmed address when the provider declares its issuer shared", function()
+            set(NS, "tenant", "everyone")
+            local id, email = account(false)
+            refused(sign_in("everyone", { sub = subject(), email = email }))
+            test.eq(identities.count_by_user(id), 0)
+        end)
+
+        test.it("accepts an address confirmed by the claim the provider names", function()
+            for _, confirmed in ipairs({ true, "1" }) do
+                local id, email = account(false)
+                signed_in_as(id, sign_in(OTHER, { sub = subject(), email = email, directory_email_confirmed = confirmed }))
+            end
+        end)
+
+        test.it("asks for a confirmed address when the named claim denies it", function()
+            for _, denied in ipairs({ false, "0" }) do
+                local _, email = account(false)
+                refused(sign_in(OTHER, { sub = subject(), email = email, directory_email_confirmed = denied }))
+            end
+        end)
+
+        test.it("creates an account for a confirmed address of an allowed domain", function()
+            local email = subject() .. "@" .. DOMAIN
+            local outcome, value = sign_in(OTHER, { sub = subject(), email = email, directory_email_confirmed = true })
+            local created = users.get(email)
+            test.not_nil(created, tostring(value))
+            accounts[#accounts + 1] = created.user_id
+            signed_in_as(created.user_id, outcome, value)
+        end)
+
+        test.it("signs a linked person in whatever the address says", function()
+            local id, email = account(false)
+            local sub = subject()
+            test.not_nil((identities.create({ provider = PROVIDER, subject = sub, user_id = id, email = email, email_verified = true })))
+            signed_in_as(id, sign_in(OTHER, { sub = sub, email = email }))
+            signed_in_as(id, sign_in(OTHER, { sub = sub }))
+        end)
+
+        test.it("connects a provider to a signed-in account and then signs in with it", function()
+            local id, email = account(false)
+            local minted = assert(session.mint({ user_id = id }, { sso_provider = PROVIDER }))
+            local reply = assert(http_client.post(host() .. "/api/v1/sso/" .. PROVIDER .. "/link?redirect=/api/public/fixture/landing", {
+                headers = { Authorization = "Bearer " .. minted.token }, body = "{}",
+            }))
+            test.eq(reply.status_code, 200, tostring(reply.body))
+            local sub = subject()
+            local outcome, value = callback(assert(json.decode(reply.body)).url, OTHER, { sub = sub, email = email })
+            test.eq(outcome, "sso_linked", tostring(value))
+            signed_in_as(id, sign_in(OTHER, { sub = sub, email = email }))
+        end)
+
+        test.it("trusts the addresses of one fixed tenant", function()
+            set(NS, "tenant", HOME)
+            local id, email = account(false)
+            signed_in_as(id, sign_in(HOME, { sub = subject(), email = email }))
+        end)
+
+        test.it("admits only the people of a fixed tenant", function()
+            set(NS, "tenant", HOME)
+            local id, email = account(false)
+            local sub = subject()
+            test.not_nil((identities.create({ provider = PROVIDER, subject = sub, user_id = id, email = email, email_verified = true })))
+            local outcome, value = sign_in(OTHER, { sub = sub, email = email })
+            test.eq(outcome, "sso_error")
+            test.contains(value, "issuer mismatch")
+        end)
+
+        test.it("applies a userinfo verdict only to the address it names", function()
+            set(NS, "tenant", HOME)
+            set(NS, "trust_email", false)
+            local id, email = account(true)
+            local sub = subject()
+            refused(sign_in(HOME, { sub = sub, email = email },
+                { sub = sub, email = "someone-else@" .. DOMAIN, email_verified = true }))
+            test.eq(identities.count_by_user(id), 0)
+            signed_in_as(id, sign_in(HOME, { sub = sub, email = email }, { sub = sub, email = email, email_verified = true }))
+        end)
+
+        test.it("matches the userinfo address whatever its letter case", function()
+            set(NS, "tenant", HOME)
+            set(NS, "trust_email", false)
+            local id, email = account(false)
+            local sub = subject()
+            signed_in_as(id, sign_in(HOME, { sub = sub, email = email:upper() }, { sub = sub, email = email, email_verified = true }))
+        end)
+
+        test.it("applies an id_token verdict only to the address it carries", function()
+            set(NS, "tenant", HOME)
+            set(NS, "trust_email", false)
+            local id, email = account(true)
+            local sub = subject()
+            refused(sign_in(HOME, { sub = sub, email_verified = true }, { sub = sub, email = email }))
+            test.eq(identities.count_by_user(id), 0)
+        end)
+
+        test.it("takes address and verdict together from userinfo", function()
+            set(NS, "tenant", HOME)
+            set(NS, "trust_email", false)
+            local id, email = account(false)
+            local sub = subject()
+            signed_in_as(id, sign_in(HOME, { sub = sub }, { sub = sub, email = email, email_verified = true }))
+        end)
+    end)
+end)
+
+return { run = run }
