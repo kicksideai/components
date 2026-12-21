@@ -64,8 +64,9 @@ export function createWorkClient(request: Request) {
   }
 
   return {
-    boards(after?: number): Promise<BoardPage> {
-      const scope = `ui_app=${encodeURIComponent(kanbanUiApp)}&include_counts=false&limit=50`
+    // The boards Kanban opens, or with everyApp all boards the person can read.
+    boards(after?: number, everyApp?: boolean): Promise<BoardPage> {
+      const scope = `${everyApp ? '' : `ui_app=${encodeURIComponent(kanbanUiApp)}&`}include_counts=false&limit=50`
       const continuation = after === undefined ? '' : '&after=' + encodeURIComponent(after)
       return read('get', `${base}/boards?${scope}${continuation}`)
     },

@@ -86,6 +86,41 @@ describe('the Kanban page controller', () => {
     } finally { scope.stop() }
   })
 
+  it('tells a readable board that has no app apart from one that is gone', async () => {
+    const route = ref<KanbanRoute>({ tab: 'board', board: 'appless' })
+    const appless = { ...option('appless'), access: { read: true, write: true, delete: true, admin: true } }
+    const boards = vi.fn(async (_after?: number, every?: boolean) => ({ boards: every ? [option('other'), appless] : [option('other')] }))
+    const schema = vi.fn().mockResolvedValue(snapshot)
+    const scope = effectScope()
+    try {
+      const page = scope.run(() => usePage(route, { boards, schema, ...viewReads() }, vi.fn(), vi.fn()))!
+      await flush()
+      await flush()
+      expect(page.missing.value).toBe(true)
+      expect(page.appless.value).toEqual(appless)
+      expect(page.boards.value).toEqual([option('other')])
+      route.value = { tab: 'board', board: 'deleted' }
+      await page.refresh()
+      await flush()
+      expect(page.missing.value).toBe(true)
+      expect(page.appless.value).toBeUndefined()
+    } finally { scope.stop() }
+  })
+
+  it('calls a board of another app gone', async () => {
+    const route = ref<KanbanRoute>({ tab: 'board', board: 'elsewhere' })
+    const boards = vi.fn(async (_after?: number, every?: boolean) => ({ boards: every ? [{ ...option('elsewhere'), ui_app: 'other:app' }] : [] }))
+    const schema = vi.fn().mockResolvedValue(snapshot)
+    const scope = effectScope()
+    try {
+      const page = scope.run(() => usePage(route, { boards, schema, ...viewReads() }, vi.fn(), vi.fn()))!
+      await flush()
+      await flush()
+      expect(page.missing.value).toBe(true)
+      expect(page.appless.value).toBeUndefined()
+    } finally { scope.stop() }
+  })
+
   it('leaves a board whose deletion is announced without reading it again', async () => {
     const route = ref<KanbanRoute>({ tab: 'board', board: 'linked' })
     const boards = vi.fn().mockResolvedValue({ boards: [option('linked'), option('other')] })

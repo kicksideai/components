@@ -48,6 +48,8 @@ export function usePage(
   const loading = ref(false)
   const error = shallowRef<unknown>()
   const missing = ref(false)
+  // A requested board the person reads that no app opens.
+  const appless = shallowRef<BoardOption>()
   const paging = ref(false)
   const pagingError = shallowRef<unknown>()
   const hasMore = ref(true)
@@ -87,6 +89,7 @@ export function usePage(
     clearSelection()
     loading.value = false
     error.value = undefined
+    appless.value = undefined
     missing.value = true
   }
 
@@ -122,6 +125,7 @@ export function usePage(
       }
     }
     missing.value = false
+    appless.value = undefined
     error.value = undefined
     loading.value = true
     const source = revalidate ? new BoardDirectory(work.boards) : directory
@@ -151,6 +155,9 @@ export function usePage(
       if (!found) {
         if (requested) visited.delete(requested)
         clearSelection()
+        const unlisted = requested ? await new BoardDirectory(after => work.boards(after, true)).resolve(requested) : undefined
+        if (!current()) return
+        appless.value = unlisted?.ui_app ? undefined : unlisted
         missing.value = !!requested
         return
       }
@@ -260,7 +267,7 @@ export function usePage(
   }
 
   return {
-    boards, board, schema, firstView, readView, sharedViews, sharedLoaded, sharedError, allowedTabs, loading, error, missing, paging, pagingError, hasMore,
+    boards, board, schema, firstView, readView, sharedViews, sharedLoaded, sharedError, allowedTabs, loading, error, missing, appless, paging, pagingError, hasMore,
     refresh, loadMore, openTab, openIssue, closeIssue, links,
     select: (id: string) => id !== board.value?.board_id ? refresh(false, id) : undefined,
     created: (id: string) => refresh(true, id),

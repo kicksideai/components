@@ -11,6 +11,7 @@ export interface BoardOption {
   title: string
   key_prefix?: string
   status?: string
+  ui_app?: string
   access: BoardAccess
 }
 

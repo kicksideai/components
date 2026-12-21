@@ -1,11 +1,11 @@
 import { defineComponent as ue, useId as ce, useModel as ve, ref as M, shallowRef as me, computed as b, watch as T, openBlock as n, createBlock as C, unref as e, withCtx as P, createElementVNode as p, withModifiers as Y, createElementBlock as _, createTextVNode as Z, toDisplayString as S, createCommentVNode as k, createVNode as O, mergeProps as pe, normalizeStyle as fe, Fragment as E, renderList as $, normalizeClass as be, mergeModels as ee } from "vue";
-import { f as ye, i as _e, u as he, c as ge, a as ke, t as we, e as Ve, p as ae, b as L, d as qe, g as xe, K as Ce, h as Pe, q as Se } from "./kanban-page-CVi5nPZe.js";
+import { f as ye, i as _e, u as he, c as ge, a as ke, t as we, e as Ve, p as ae, b as L, d as qe, g as xe, K as Ce, h as Pe, q as Se } from "./kanban-page-jZ9dHtxp.js";
 import { Icon as Ue } from "@iconify/vue";
 import { _ as Ie } from "./Disclosure.vue_vue_type_script_setup_true_lang-Dr2H22gw.js";
 import j from "primevue/button";
 import Me from "primevue/dialog";
 import te from "primevue/select";
-import { _ as R } from "./FieldControl.vue_vue_type_script_setup_true_lang-BMwSQJc7.js";
+import { _ as R } from "./FieldControl.vue_vue_type_script_setup_true_lang-BSSVpdRs.js";
 function oe(o) {
   return o.item_types.filter((v) => !v.plugin);
 }
