@@ -224,7 +224,7 @@ async function save() {
       // A reason about an edited field stands at that field; the others name theirs above the form.
       const others = (first?.findings ?? []).filter(f => {
         if (!f.attribute || !dirty.value.has(key(f.attribute))) return true
-        refused.value.set(key(f.attribute), refusal(f))
+        refused.value.set(key(f.attribute), refusal(f, schema.value?.attributes[f.attribute], current(f.attribute)))
         return false
       })
       if (refused.value.size && !others.length) return
@@ -383,7 +383,7 @@ onUnmounted(() => { unsubscribe(); begin() })
       <p class="kx-head-sub">{{ [catalogTitle || 'Catalog', product ? 'Version ' + product.version : ''].filter(Boolean).join(' · ') }}</p>
     </div>
     <div class="kx-head-actions">
-    <Tag v-if="dirty.size" class="kx-tag-sm" severity="warn" value="Unsaved changes" />
+    <Tag v-if="dirty.size" class="kx-tag-sm pim-unsaved" severity="warn" value="Unsaved changes" />
     <span v-else-if="saved" class="muted small" role="status">{{ saved }}</span>
     <template v-for="a in slots.actions.filter(a => a.target === 'product')" :key="a.tag">
       <component :is="a.tag" v-if="product && mounted.includes(a.tag)" :catalog-id="catalogId" :product-ids="JSON.stringify([product.product_id])" target="product" @navigate="follow" />
@@ -416,7 +416,7 @@ onUnmounted(() => { unsubscribe(); begin() })
         <section v-for="g in groups" :key="g.aspect" class="pim-aspect" :data-aspect="g.aspect">
           <header class="pim-aspect-head"><h3>{{ humanize(g.aspect) }}</h3></header>
           <div class="pim-fields">
-            <div v-for="[code, a] in g.attributes" :key="code" class="pim-f" :class="['pim-w-' + a.width, { dirty: dirty.has(key(code)), locked: readonly(code) }]">
+            <div v-for="[code, a] in g.attributes" :key="code" class="pim-f" :class="['pim-w-' + a.width, { dirty: dirty.has(key(code)), locked: readonly(code), refused: refused.has(key(code)) }]">
               <div class="pim-f-label">
                 <label :for="'f-' + a.id">{{ humanize(code) }}<span v-if="needed(code).length && schema.access.write" class="pim-req" :title="'Required for ' + needed(code).join(', ')" :aria-label="'required for ' + needed(code).join(', ')">*</span></label>
                 <span v-if="dirty.has(key(code))" class="pim-f-note on">edited</span>

@@ -14,7 +14,7 @@ import { ensureTag } from './mount'
 import { parseRecord } from '../state'
 import { pim } from '../api'
 import type { AttributeView, ProductRow } from '../types'
-import { currencyOf, dateText, decimalText, display, isDate, members, target, termCode, unitsOf, type Dec, type Quantity, type Ref } from '../forms'
+import { currencyOf, decimalText, display, isDate, members, target, termCode, unitsOf, type Dec, type Quantity, type Ref } from '../forms'
 
 // One control per attribute form. modelValue is the canonical value the
 // product holds (or the edited one); the control emits the value apply takes.
@@ -55,7 +55,6 @@ const multi = computed(() => a.value.cardinality !== 'one')
 const plain = computed(() => props.readonly && !props.editorTag && a.value.form !== 'ref')
 const readText = computed(() => {
   const v = props.modelValue
-  if (a.value.form === 'time') return members(a.value, v).map(value => dateText(String(value), isDate(a.value))).join(', ')
   return display(v, undefined, a.value)
 })
 const mediaText = computed(() => {

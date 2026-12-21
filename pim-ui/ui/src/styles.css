@@ -115,6 +115,9 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
 .pim-f-label .pim-req { margin-left: 2px; color: var(--p-warn-700); font-weight: 600; cursor: help; }
 .pim-f-note { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: color-mix(in srgb, var(--p-text-muted-color) 80%, transparent); }
 .pim-f-note.on { color: var(--p-primary-color); }
+.pim-f .revert.p-button { height: 22px; padding-block: 0; }
+.pim-f .kx-err.inline { padding: 0; border: 0; background: none; font-size: 12px; line-height: 17px; color: color-mix(in srgb, var(--p-danger-500) 62%, var(--p-text-color)); }
+.pim-page .pim-f.refused :is(.p-inputtext, .p-textarea):is(input, textarea) { border-color: var(--p-danger-500); }
 .pim-f.dirty::before { content: ''; position: absolute; left: -10px; top: 22px; bottom: 0; width: 2px; border-radius: 2px; background: var(--p-primary-color); }
 .pim-f .p-inputtext, .pim-f .p-textarea, .pim-f .p-select, .pim-f .p-inputnumber, .pim-f .p-autocomplete { width: 100%; min-width: 0; }
 .pim-quantity { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 8px; }
@@ -165,7 +168,7 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
   .pim-head::after { content: ''; flex-basis: 100%; }
   .pim-head::after, .pim-head .pim-primary { order: 1; }
   .pim-head .kx-head-actions > :not(.pim-primary) { order: 2; }
-  .pim-head .pim-discard:disabled { display: none; }
+  .pim-head .pim-discard:disabled, .pim-head .pim-unsaved { display: none; }
   .pim-head .kx-head-actions > .search { flex: 1 1 0; }
   .pim-toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: 0; }
   .pim-toolbar > * { flex: none; }

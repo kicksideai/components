@@ -2,17 +2,17 @@ import Er from "primevue/config";
 import zr from "primevue/contextmenu";
 import Tr from "primevue/menu";
 import Or from "primevue/portal";
-import { renderSlot as lt, createCommentVNode as T, h as Ir, Teleport as Ar, ref as k, inject as Ot, onMounted as Ye, onUnmounted as Ne, watch as fe, createApp as Pr, reactive as Nr, defineComponent as $e, openBlock as l, createElementBlock as p, createElementVNode as h, normalizeClass as Se, createVNode as y, unref as c, toDisplayString as $, createTextVNode as j, createBlock as N, createSlots as ir, withCtx as L, computed as R, Fragment as P, renderList as H, withDirectives as Lr, vShow as Rr, resolveDynamicComponent as he, withModifiers as nr, resolveComponent as jr, mergeProps as Oe } from "vue";
-import { addCollection as Ur, Icon as M } from "@iconify/vue";
+import { renderSlot as lt, createCommentVNode as T, h as Ir, Teleport as Ar, ref as k, inject as Ot, onMounted as Ye, onUnmounted as Ne, watch as he, createApp as Pr, reactive as Nr, defineComponent as $e, openBlock as l, createElementBlock as p, createElementVNode as h, normalizeClass as Se, createVNode as y, unref as c, toDisplayString as $, createTextVNode as U, createBlock as N, createSlots as ir, withCtx as L, computed as R, Fragment as P, renderList as H, withDirectives as Lr, vShow as Rr, resolveDynamicComponent as ge, withModifiers as nr, resolveComponent as jr, mergeProps as Oe } from "vue";
+import { addCollection as Ur, Icon as F } from "@iconify/vue";
 import { config as Ut, addIcons as Mr, on as Xe, applyThemeMode as tt, host as It, hostCss as Fr, loadCss as Dr, api as mt, loadByTagName as Br, define as qr } from "@wippy-fe/proxy";
 import { getActivePinia as Hr, createPinia as Wr, setActivePinia as Jr } from "pinia";
 import Ce from "primevue/inputtext";
 import D from "primevue/button";
 import Kr from "primevue/drawer";
 import Yr from "primevue/dialog";
-import qe from "primevue/tag";
+import Be from "primevue/tag";
 import Mt from "primevue/checkbox";
-import He from "primevue/select";
+import qe from "primevue/select";
 import Gr from "primevue/message";
 import Qr from "primevue/tabs";
 import Zr from "primevue/tablist";
@@ -437,9 +437,9 @@ var Aa = class {
     };
     return t?.signal?.addEventListener("abort", r, { once: !0 }), r;
   }
-}, it, Pa = class extends HTMLElement {
+}, ot, Pa = class extends HTMLElement {
   constructor() {
-    super(), Y(this, "_internals"), Y(this, "_contentObserver", null), Y(this, "_initialized", !1), Y(this, "_container", null), ka(this, it, null), Y(this, "_attachment", 0), Y(this, "_reactive", null), Y(this, "_lastProps", null), Y(this, "_lastErrors", []), Y(this, "_lastContent", null), Y(this, "_themeUnsub", null), Y(this, "_hostVisible", null), this._internals = this.attachInternals(), this._hostVisible = Qt(this);
+    super(), Y(this, "_internals"), Y(this, "_contentObserver", null), Y(this, "_initialized", !1), Y(this, "_container", null), ka(this, ot, null), Y(this, "_attachment", 0), Y(this, "_reactive", null), Y(this, "_lastProps", null), Y(this, "_lastErrors", []), Y(this, "_lastContent", null), Y(this, "_themeUnsub", null), Y(this, "_hostVisible", null), this._internals = this.attachInternals(), this._hostVisible = Qt(this);
   }
   /**
    * Override to provide the component's configuration.
@@ -538,7 +538,7 @@ var Aa = class {
     const e = ++this._attachment;
     this._internals.states.add("loading");
     try {
-      const t = this.constructor.wippyConfig, r = this._initialized, i = ya(this, it) ?? wa(this, it, this.shadowRoot ?? this.attachShadow({ mode: t.shadowMode ?? "open" }));
+      const t = this.constructor.wippyConfig, r = this._initialized, i = ya(this, ot) ?? wa(this, ot, this.shadowRoot ?? this.attachShadow({ mode: t.shadowMode ?? "open" }));
       let s;
       if (this._container)
         s = this._container;
@@ -661,7 +661,7 @@ var Aa = class {
   onContentChanged(e) {
   }
 };
-it = /* @__PURE__ */ new WeakMap();
+ot = /* @__PURE__ */ new WeakMap();
 function Na(e) {
   return e.__wippyHostBus ?? null;
 }
@@ -722,7 +722,7 @@ function vt(e) {
   }
   return Ye(() => (r = !0, d())), Ne(() => {
     r = !1, s = !1;
-  }), fe(t, (u, v) => {
+  }), he(t, (u, v) => {
     if (r && v === !1 && u === !0)
       return d();
   }), t;
@@ -862,7 +862,7 @@ class Ge extends Error {
     super(t.message ?? t.error ?? `${r} failed`), this.name = "ApiError", this.kind = t.kind, this.details = t.details, this.retryable = t.retryable, this.status = i;
   }
 }
-function nt(e) {
+function it(e) {
   return typeof e == "object" && e !== null && !Array.isArray(e);
 }
 function gr(e, t, r) {
@@ -870,13 +870,13 @@ function gr(e, t, r) {
     message: typeof e.message == "string" ? e.message : void 0,
     error: typeof e.error == "string" ? e.error : void 0,
     kind: typeof e.kind == "string" ? e.kind : void 0,
-    details: nt(e.details) ? e.details : void 0,
+    details: it(e.details) ? e.details : void 0,
     retryable: typeof e.retryable == "boolean" ? e.retryable : void 0
   }, t, r);
 }
 function xr(e, t) {
   if (e instanceof Ge) return e;
-  if (nt(e) && nt(e.response) && nt(e.response.data)) {
+  if (it(e) && it(e.response) && it(e.response.data)) {
     const { data: r, status: i } = e.response;
     return gr(r, t, typeof i == "number" ? i : void 0);
   }
@@ -946,12 +946,12 @@ const Q = {
     if (r?.success !== !0 || !Array.isArray(r.principals)) throw new Ge({ error: r?.error }, "People");
     return Object.fromEntries(r.principals.filter((i) => i.label && i.label !== i.id).map((i) => [i.id, i.label]));
   }
-}, Vt = Nr({ view: { name: "catalogs" } }), st = [];
+}, Vt = Nr({ view: { name: "catalogs" } }), nt = [];
 function Ya(e) {
   const t = { navigate: e };
-  return st.push(t), () => {
-    const r = st.indexOf(t);
-    r >= 0 && st.splice(r, 1);
+  return nt.push(t), () => {
+    const r = nt.indexOf(t);
+    r >= 0 && nt.splice(r, 1);
   };
 }
 function Ga(e) {
@@ -969,7 +969,7 @@ function kr(e) {
   return t.length === 0 ? { name: "catalogs" } : t.length === 1 ? { name: "catalog", id: t[0] } : t.length === 3 && t[1] === "p" ? { name: "product", id: t[0], product: t[2] } : { name: "catalog", id: t[0] };
 }
 function _e(e) {
-  Vt.view = e, st.at(-1)?.navigate(Ga(e));
+  Vt.view = e, nt.at(-1)?.navigate(Ga(e));
 }
 function Et(e) {
   const t = e.detail?.route;
@@ -1006,7 +1006,7 @@ const Qa = ["role"], Za = { class: "kx-empty-title" }, Xa = {
       h("div", {
         class: Se(["kx-empty-ico", e.tone])
       }, [
-        y(c(M), {
+        y(c(F), {
           icon: e.icon,
           "aria-hidden": "true"
         }, null, 8, ["icon"])
@@ -1014,7 +1014,7 @@ const Qa = ["role"], Za = { class: "kx-empty-title" }, Xa = {
       h("div", Za, $(e.title), 1),
       e.hint || t.$slots.hint ? (l(), p("p", Xa, [
         lt(t.$slots, "hint", {}, () => [
-          j($(e.hint), 1)
+          U($(e.hint), 1)
         ])
       ])) : T("", !0),
       e.cta ? (l(), N(c(D), {
@@ -1025,7 +1025,7 @@ const Qa = ["role"], Za = { class: "kx-empty-title" }, Xa = {
         e.ctaIcon ? {
           name: "icon",
           fn: L(({ class: i }) => [
-            y(c(M), {
+            y(c(F), {
               icon: e.ctaIcon,
               class: Se(i),
               "aria-hidden": "true"
@@ -1107,7 +1107,7 @@ const eo = { class: "kx-head" }, to = { class: "kx-head-icon" }, ro = { class: "
     }), (w, V) => (l(), p(P, null, [
       h("header", eo, [
         h("div", to, [
-          y(c(M), {
+          y(c(F), {
             icon: "tabler:packages",
             "aria-hidden": "true"
           })
@@ -1132,7 +1132,7 @@ const eo = { class: "kx-head" }, to = { class: "kx-head-icon" }, ro = { class: "
         ])
       ]),
       d.value && !i.value.length ? (l(), p("div", oo, "Loading…")) : u.value ? (l(), p("div", io, [
-        j($(u.value) + " ", 1),
+        U($(u.value) + " ", 1),
         y(c(D), {
           type: "button",
           onClick: V[1] || (V[1] = (E) => x()),
@@ -1141,11 +1141,11 @@ const eo = { class: "kx-head" }, to = { class: "kx-head-icon" }, ro = { class: "
           size: "small"
         }, {
           default: L(() => [
-            y(c(M), {
+            y(c(F), {
               icon: "tabler:refresh",
               "aria-hidden": "true"
             }),
-            V[4] || (V[4] = j(" Retry", -1))
+            V[4] || (V[4] = U(" Retry", -1))
           ]),
           _: 1
         })
@@ -1169,7 +1169,7 @@ const eo = { class: "kx-head" }, to = { class: "kx-head-icon" }, ro = { class: "
             default: L(() => [
               h("span", so, [
                 h("span", lo, [
-                  y(c(M), {
+                  y(c(F), {
                     icon: "tabler:packages",
                     "aria-hidden": "true"
                   })
@@ -1202,7 +1202,7 @@ const eo = { class: "kx-head" }, to = { class: "kx-head-icon" }, ro = { class: "
             onClick: (K) => c(zt)(E.catalog_id)
           }, {
             default: L(() => [
-              y(c(M), {
+              y(c(F), {
                 icon: "tabler:settings",
                 "aria-hidden": "true"
               })
@@ -1227,11 +1227,11 @@ const eo = { class: "kx-head" }, to = { class: "kx-head-icon" }, ro = { class: "
           size: "small"
         }, {
           default: L(() => [
-            y(c(M), {
+            y(c(F), {
               icon: "tabler:chevron-down",
               "aria-hidden": "true"
             }),
-            V[5] || (V[5] = j(" Load more catalogs", -1))
+            V[5] || (V[5] = U(" Load more catalogs", -1))
           ]),
           _: 1
         }, 8, ["disabled"])
@@ -1285,7 +1285,7 @@ function go(e) {
   ])];
 }
 const wt = /* @__PURE__ */ new Map();
-function We(e) {
+function He(e) {
   let t = wt.get(e);
   return t || (t = Promise.resolve().then(() => Br(e)).then(() => !0, () => (wt.delete(e), !1)), wt.set(e, t)), t;
 }
@@ -1303,7 +1303,7 @@ const xo = { class: "pim-stack tight" }, bo = ["schema", "config"], yo = {
   setup(e, { emit: t }) {
     const r = e, i = t, s = k("pending");
     async function d() {
-      s.value = "pending", s.value = await We("wc-schema-form") ? "ready" : "failed";
+      s.value = "pending", s.value = await He("wc-schema-form") ? "ready" : "failed";
     }
     Ye(d);
     function u(v) {
@@ -1322,7 +1322,7 @@ const xo = { class: "pim-stack tight" }, bo = ["schema", "config"], yo = {
         severity: "error"
       }, {
         default: L(() => [
-          g[2] || (g[2] = j("Filters could not be loaded. ", -1)),
+          g[2] || (g[2] = U("Filters could not be loaded. ", -1)),
           y(c(D), {
             type: "button",
             onClick: d,
@@ -1331,7 +1331,7 @@ const xo = { class: "pim-stack tight" }, bo = ["schema", "config"], yo = {
             size: "small"
           }, {
             default: L(() => [...g[1] || (g[1] = [
-              j("Retry", -1)
+              U("Retry", -1)
             ])]),
             _: 1
           })
@@ -1348,11 +1348,11 @@ const xo = { class: "pim-stack tight" }, bo = ["schema", "config"], yo = {
         size: "small"
       }, {
         default: L(() => [
-          y(c(M), {
+          y(c(F), {
             icon: "tabler:filter-off",
             "aria-hidden": "true"
           }),
-          g[3] || (g[3] = j(" Clear filters", -1))
+          g[3] || (g[3] = U(" Clear filters", -1))
         ]),
         _: 1
       }, 8, ["disabled"])
@@ -1402,9 +1402,11 @@ function G(e) {
   const r = (e.includes(".") ? e.slice(e.indexOf(".") + 1) : e).replace(/[_-]+/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").trim();
   return r ? r[0].toUpperCase() + r.slice(1) : e;
 }
-function or(e) {
-  const t = e.message ?? e.code ?? "The catalog did not accept this value.", r = e.attribute && t.startsWith(e.attribute + ": ") ? t.slice(e.attribute.length + 2) : t;
-  return r[0].toUpperCase() + r.slice(1);
+const So = /^\s*[-+]?(\d+(\.\d*)?|\.\d+)\s*$/;
+function or(e, t, r) {
+  if ((t?.form === "int" || t?.form === "dec") && typeof r == "string" && !So.test(r)) return "Enter a number.";
+  const i = e.message ?? e.code ?? "The catalog did not accept this value.", s = e.attribute && i.startsWith(e.attribute + ": ") ? i.slice(e.attribute.length + 2) : i;
+  return s[0].toUpperCase() + s.slice(1);
 }
 function Rt(e) {
   const [t, r] = e.ref;
@@ -1414,20 +1416,20 @@ function dt(e) {
   const t = e.config?.target;
   return typeof t == "string" ? t : e.form === "ref" ? e.vocabulary ? "term" : "product" : "";
 }
-function So(e) {
+function $o(e) {
   const t = e.config?.units ?? {}, r = e.config?.canonical, i = Object.keys(t);
   return typeof r == "string" && i.includes(r) ? [r, ...i.filter((s) => s !== r)] : i;
 }
-function $o(e, t) {
+function Vo(e, t) {
   return (e?.requirements ?? []).filter((r) => r.require.includes(t) || r.authored.includes(t)).map((r) => r.id);
 }
-function Vo(e, t) {
+function Eo(e, t) {
   return Object.values(e.channels).filter((r) => r.requirements.some((i) => t.includes(i))).map((r) => r.id);
 }
-function ot(e) {
+function st(e) {
   return e.type.endsWith(":date");
 }
-function Be(e, t) {
+function Ke(e, t) {
   return t == null ? [] : e.cardinality === "one" ? [t] : Array.isArray(t) ? t : [];
 }
 function ut(e, t, r) {
@@ -1446,51 +1448,51 @@ function ut(e, t, r) {
       const d = s;
       return Ze(d.v) + " " + d.u;
     }
-    return typeof s == "object" && "m" in s ? Co(s, r) : typeof s == "boolean" ? s ? "Yes" : "No" : typeof s == "object" ? JSON.stringify(s) : Lt(String(s), "Linked record");
+    return typeof s == "object" && "m" in s ? Co(s, r) : typeof s == "boolean" ? s ? "Yes" : "No" : typeof s == "object" ? JSON.stringify(s) : r?.form === "time" ? wo(String(s), st(r)) : Lt(String(s), "Linked record");
   };
   return Array.isArray(e) ? e.map(i).join(", ") : i(e);
 }
 function $r(e) {
   return e.labels.en ?? Object.values(e.labels)[0] ?? e.code;
 }
-function Eo(e, t, r, i, s) {
+function zo(e, t, r, i, s) {
   const d = ut(t, s, i), u = ut(r, s, i);
   return !u && d ? `${e} cleared (was ${d})` : d ? `${e}: ${d} → ${u}` : `${e} set to ${u}`;
 }
-const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = { class: "kx-head-text" }, Io = ["title"], Ao = ["title"], Po = { class: "kx-head-actions" }, No = {
+const To = { class: "kx-head pim-head" }, Oo = { class: "kx-head-icon" }, Io = { class: "kx-head-text" }, Ao = ["title"], Po = ["title"], No = { class: "kx-head-actions" }, Lo = {
   class: "pim-toolbar",
   "aria-label": "Product filters"
-}, Lo = { class: "pim-toolbar-end" }, Ro = {
+}, Ro = { class: "pim-toolbar-end" }, jo = {
   id: "scope-filters",
   class: "pim-scope-filters-row"
-}, jo = { class: "small muted" }, Uo = {
+}, Uo = { class: "small muted" }, Mo = {
   key: 0,
   class: "pim-selection"
-}, Mo = {
+}, Fo = {
   key: 1,
   class: "kx-err",
   role: "alert"
-}, Fo = {
+}, Do = {
   key: 2,
   class: "kx-loading",
   role: "status"
-}, Do = {
+}, Bo = {
   key: 3,
   class: "pim-table"
-}, Bo = {
+}, qo = {
   key: 4,
   class: "pim-table"
-}, qo = { class: "pim-grid" }, Ho = {
+}, Ho = { class: "pim-grid" }, Wo = {
   key: 0,
   class: "pim-select-col"
-}, Wo = ["aria-sort"], Jo = {
+}, Jo = ["aria-sort"], Ko = {
   key: 0,
   class: "pim-select-col"
-}, Ko = ["title"], Yo = ["title"], Go = { class: "num muted" }, Qo = { class: "pim-table-foot" }, Zo = ["title"], Xo = { class: "row pim-foot-pages" }, ei = { class: "pim-stack tight" }, ti = { class: "pim-stack tight" }, ri = {
+}, Yo = ["title"], Go = ["title"], Qo = { class: "num muted" }, Zo = { class: "pim-table-foot" }, Xo = ["title"], ei = { class: "row pim-foot-pages" }, ti = { class: "pim-stack tight" }, ri = { class: "pim-stack tight" }, ai = {
   key: 0,
   class: "kx-err inline",
   role: "alert"
-}, ai = { class: "pim-dialog-actions" }, oi = /* @__PURE__ */ $e({
+}, oi = { class: "pim-dialog-actions" }, ii = /* @__PURE__ */ $e({
   __name: "ProductsGrid",
   props: {
     catalogId: {},
@@ -1503,7 +1505,7 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
     function i(n, o, a = o + "s") {
       return n + " " + (n === 1 ? o : a);
     }
-    const s = R(() => [i(Object.keys(t.schema.attributes).length, "field"), i(Object.keys(t.schema.families).filter((n) => n !== "generic").length, "family", "families"), t.schema.rebuilding ? "Search is catching up" : ""].filter(Boolean).join(" · ")), d = k([]), u = k(), v = R(() => u.value === void 0 ? d.value.length + " on this page" : i(u.value, "product") + " · " + d.value.length + " on this page"), g = k(!0), C = k(""), A = k(""), S = k(""), O = k(""), x = k(!1), z = k(!1), w = k(""), V = k(""), E = k(!1), K = k([]), X = k(), I = k(), Z = k(0), re = k([]), te = k([]), Ve = k([]), B = k({}), ge = et(), Ee = R(() => d.value.map((n) => n.product_id)), de = R(() => t.slots.actions.filter((n) => n.target === "selection")), W = R(() => Ve.value.filter((n) => t.schema.declaration.scopes?.includes(n.id)));
+    const s = R(() => [i(Object.keys(t.schema.attributes).length, "field"), i(Object.keys(t.schema.families).filter((n) => n !== "generic").length, "family", "families"), t.schema.rebuilding ? "Search is catching up" : ""].filter(Boolean).join(" · ")), d = k([]), u = k(), v = R(() => u.value === void 0 ? d.value.length + " on this page" : i(u.value, "product") + " · " + d.value.length + " on this page"), g = k(!0), C = k(""), A = k(""), S = k(""), O = k(""), x = k(!1), z = k(!1), w = k(""), V = k(""), E = k(!1), K = k([]), X = k(), I = k(), Z = k(0), re = k([]), te = k([]), Ve = k([]), B = k({}), de = et(), Ee = R(() => d.value.map((n) => n.product_id)), ue = R(() => t.slots.actions.filter((n) => n.target === "selection")), W = R(() => Ve.value.filter((n) => t.schema.declaration.scopes?.includes(n.id)));
     function Ae(n) {
       return { type: "object", properties: Object.fromEntries(Object.entries(n.filters).flatMap(([o, a]) => a.ops.map((f) => [o + "." + f, {
         title: G(o) + " " + f,
@@ -1515,11 +1517,11 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
         const o = {};
         for (const [a, f] of Object.entries(B.value[n.id] ?? {})) {
           if (f === void 0 || f === "") continue;
-          const [U, q] = a.split("."), F = n.filters[U];
-          if (!F || !F.ops.includes(q)) throw new Error("Unsupported scope filter: " + a);
+          const [M, q] = a.split("."), j = n.filters[M];
+          if (!j || !j.ops.includes(q)) throw new Error("Unsupported scope filter: " + a);
           const ae = q === "in" ? f : [f];
-          if (!Array.isArray(ae) || !ae.length || ae.some((ve) => F.type === "integer" ? !Number.isSafeInteger(ve) : typeof ve != "string")) throw new Error("Invalid scope filter: " + a);
-          (o[U] ??= {})[q] = f;
+          if (!Array.isArray(ae) || !ae.length || ae.some((fe) => j.type === "integer" ? !Number.isSafeInteger(fe) : typeof fe != "string")) throw new Error("Invalid scope filter: " + a);
+          (o[M] ??= {})[q] = f;
         }
         return Object.keys(o).length ? [{ id: n.id, where: o }] : [];
       });
@@ -1536,7 +1538,7 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
     function be(n, o) {
       re.value = o ? [...re.value, n] : re.value.filter((a) => a !== n);
     }
-    const ue = k(!1), ze = R(() => Object.keys(t.schema.families).filter((n) => n !== "generic").sort()), ee = [{ value: "", label: "Any status" }, { value: "active", label: "Active" }, { value: "draft", label: "Draft" }, { value: "archived", label: "Archived" }], ce = `pim.columns.${t.catalogId}`, ne = R(() => Object.keys(t.schema.attributes).sort()), Je = R(() => {
+    const me = k(!1), ze = R(() => Object.keys(t.schema.families).filter((n) => n !== "generic").sort()), ee = [{ value: "", label: "Any status" }, { value: "active", label: "Active" }, { value: "draft", label: "Draft" }, { value: "archived", label: "Archived" }], ce = `pim.columns.${t.catalogId}`, ne = R(() => Object.keys(t.schema.attributes).sort()), We = R(() => {
       const n = /* @__PURE__ */ new Map();
       for (const o of ne.value) {
         const a = o.slice(0, o.indexOf("."));
@@ -1555,7 +1557,7 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
         return null;
       }
     }
-    const se = k(Ue() ?? je()), me = k(!1), ye = k({});
+    const se = k(Ue() ?? je()), ve = k(!1), ye = k({});
     function ke(n, o) {
       const a = se.value.filter((f) => f !== n);
       o && a.push(n), se.value = ne.value.filter((f) => a.includes(f)).slice(0, 12), m.value && !se.value.includes(m.value.field) && (m.value = void 0);
@@ -1594,16 +1596,16 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
       o.length && (ye.value = { ...ye.value, ...Object.fromEntries(o) });
     }
     async function le() {
-      const n = ge();
+      const n = de();
       g.value = !0, C.value = "";
       try {
         const o = { limit: 100, count: !0, columns: se.value, context: pe.value, ...X.value == null ? {} : { after: X.value } };
         A.value.trim() && (o.text = A.value.trim()), S.value && (o.family = S.value), O.value && (o.status = O.value), m.value && (o.sort = { ...m.value, ...J(m.value.field) });
         const a = Le();
         a.length && (o.scopes = a);
-        const f = !!(o.text || o.family || o.status || o.scopes || o.after), [U] = await Promise.all([Q.query(t.catalogId, o), ie()]);
+        const f = !!(o.text || o.family || o.status || o.scopes || o.after), [M] = await Promise.all([Q.query(t.catalogId, o), ie()]);
         if (!n()) return;
-        d.value = U.items, ue.value = f, I.value = U.after, Z.value++, u.value = U.total;
+        d.value = M.items, me.value = f, I.value = M.after, Z.value++, u.value = M.total;
       } catch (o) {
         n() && (C.value = o instanceof Error ? o.message : "Could not load products.");
       } finally {
@@ -1627,15 +1629,15 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
       }
     }
     async function ft() {
-      const n = await Promise.all(t.slots.columns.map(async (o) => await We(o.tag) ? o.tag : null));
-      K.value = n.filter((o) => o !== null), te.value = (await Promise.all(de.value.map(async (o) => await We(o.tag) ? o.tag : null))).filter((o) => o !== null);
+      const n = await Promise.all(t.slots.columns.map(async (o) => await He(o.tag) ? o.tag : null));
+      K.value = n.filter((o) => o !== null), te.value = (await Promise.all(ue.value.map(async (o) => await He(o.tag) ? o.tag : null))).filter((o) => o !== null);
     }
-    let Ke;
-    fe(A, () => {
-      ge(), clearTimeout(Ke), Ke = setTimeout(oe, 250);
-    }), fe([S, O], oe), fe(() => t.schema.schema_generation, () => {
+    let Je;
+    he(A, () => {
+      de(), clearTimeout(Je), Je = setTimeout(oe, 250);
+    }), he([S, O], oe), he(() => t.schema.schema_generation, () => {
       m.value && !Te(m.value.field) && (m.value = void 0), oe();
-    }), fe(() => t.schema.access.write, (n) => {
+    }), he(() => t.schema.access.write, (n) => {
       n || (z.value = !1);
     }), Ye(async () => {
       try {
@@ -1649,9 +1651,9 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
       Q.invalidateTerms(t.catalogId), ye.value = {}, le();
     });
     return vt(le), Ne(() => {
-      ht(), clearTimeout(Ke), ge();
+      ht(), clearTimeout(Je), de();
     }), (n, o) => (l(), p(P, null, [
-      h("header", zo, [
+      h("header", To, [
         y(c(D), {
           type: "button",
           text: "",
@@ -1661,30 +1663,30 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
           onClick: o[0] || (o[0] = (a) => c(_e)({ name: "catalogs" }))
         }, {
           default: L(() => [
-            y(c(M), {
+            y(c(F), {
               icon: "tabler:arrow-left",
               "aria-hidden": "true"
             })
           ]),
           _: 1
         }),
-        h("div", To, [
-          y(c(M), {
+        h("div", Oo, [
+          y(c(F), {
             icon: "tabler:packages",
             "aria-hidden": "true"
           })
         ]),
-        h("div", Oo, [
+        h("div", Io, [
           h("h1", {
             class: "kx-title pim-one-line",
             title: e.title
-          }, $(e.title || "Untitled catalog"), 9, Io),
+          }, $(e.title || "Untitled catalog"), 9, Ao),
           h("p", {
             class: "kx-head-sub",
             title: s.value
-          }, $(s.value), 9, Ao)
+          }, $(s.value), 9, Po)
         ]),
-        h("div", Po, [
+        h("div", No, [
           y(c(Ce), {
             modelValue: A.value,
             "onUpdate:modelValue": o[1] || (o[1] = (a) => A.value = a),
@@ -1701,18 +1703,18 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
             onClick: o[2] || (o[2] = (a) => z.value = !0)
           }, {
             default: L(() => [
-              y(c(M), {
+              y(c(F), {
                 icon: "tabler:plus",
                 "aria-hidden": "true"
               }),
-              o[14] || (o[14] = j(" New product", -1))
+              o[14] || (o[14] = U(" New product", -1))
             ]),
             _: 1
           })) : T("", !0)
         ])
       ]),
-      h("div", No, [
-        y(c(He), {
+      h("div", Lo, [
+        y(c(qe), {
           modelValue: S.value,
           "onUpdate:modelValue": o[3] || (o[3] = (a) => S.value = a),
           "aria-label": "Family",
@@ -1722,7 +1724,7 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
           "option-value": "value",
           appendTo: "self"
         }, null, 8, ["modelValue", "options"]),
-        y(c(He), {
+        y(c(qe), {
           modelValue: O.value,
           "onUpdate:modelValue": o[4] || (o[4] = (a) => O.value = a),
           "aria-label": "Status",
@@ -1735,15 +1737,15 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
         y(c(D), {
           severity: "secondary",
           outlined: "",
-          "aria-expanded": me.value,
-          onClick: o[5] || (o[5] = (a) => me.value = !me.value)
+          "aria-expanded": ve.value,
+          onClick: o[5] || (o[5] = (a) => ve.value = !ve.value)
         }, {
           default: L(() => [
-            y(c(M), {
+            y(c(F), {
               icon: "tabler:columns-3",
               "aria-hidden": "true"
             }),
-            o[15] || (o[15] = j(" Columns", -1))
+            o[15] || (o[15] = U(" Columns", -1))
           ]),
           _: 1
         }, 8, ["aria-expanded"]),
@@ -1757,15 +1759,15 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
           outlined: ""
         }, {
           default: L(() => [
-            y(c(M), {
+            y(c(F), {
               icon: "tabler:filter",
               "aria-hidden": "true"
             }),
-            o[16] || (o[16] = j(" Filters", -1))
+            o[16] || (o[16] = U(" Filters", -1))
           ]),
           _: 1
         }, 8, ["aria-expanded"])) : T("", !0),
-        h("span", Lo, [
+        h("span", Ro, [
           e.schema.access.admin && c(r) ? (l(), p(P, { key: 0 }, [
             y(c(D), {
               severity: "secondary",
@@ -1773,11 +1775,11 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
               onClick: o[7] || (o[7] = (a) => c(zt)(e.catalogId))
             }, {
               default: L(() => [
-                y(c(M), {
+                y(c(F), {
                   icon: "tabler:settings",
                   "aria-hidden": "true"
                 }),
-                o[17] || (o[17] = j(" Settings", -1))
+                o[17] || (o[17] = U(" Settings", -1))
               ]),
               _: 1
             }),
@@ -1787,11 +1789,11 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
               onClick: o[8] || (o[8] = (a) => c(zt)(e.catalogId, "form-layout"))
             }, {
               default: L(() => [
-                y(c(M), {
+                y(c(F), {
                   icon: "tabler:layout",
                   "aria-hidden": "true"
                 }),
-                o[18] || (o[18] = j(" Form layout", -1))
+                o[18] || (o[18] = U(" Form layout", -1))
               ]),
               _: 1
             })
@@ -1799,13 +1801,13 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
         ])
       ]),
       y(c(Kr), {
-        visible: me.value,
-        "onUpdate:visible": o[9] || (o[9] = (a) => me.value = a),
+        visible: ve.value,
+        "onUpdate:visible": o[9] || (o[9] = (a) => ve.value = a),
         header: "Columns",
         position: "right"
       }, {
         default: L(() => [
-          (l(!0), p(P, null, H(Je.value, (a) => (l(), p("section", {
+          (l(!0), p(P, null, H(We.value, (a) => (l(), p("section", {
             key: a.aspect,
             class: "pim-column-group"
           }, [
@@ -1817,20 +1819,20 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
               y(c(Mt), {
                 binary: "",
                 "model-value": se.value.includes(f),
-                "onUpdate:modelValue": (U) => ke(f, U)
+                "onUpdate:modelValue": (M) => ke(f, M)
               }, null, 8, ["model-value", "onUpdate:modelValue"]),
-              j(" " + $(c(G)(f)), 1)
+              U(" " + $(c(G)(f)), 1)
             ]))), 128))
           ]))), 128))
         ]),
         _: 1
       }, 8, ["visible"]),
-      Lr(h("div", Ro, [
+      Lr(h("div", jo, [
         (l(!0), p(P, null, H(W.value, (a) => (l(), p("section", {
           key: a.id,
           class: "pim-table pim-scope-filters"
         }, [
-          h("h2", jo, $(c(Lt)(a.title, "Scope")) + " filters", 1),
+          h("h2", Uo, $(c(Lt)(a.title, "Scope")) + " filters", 1),
           y(ko, {
             schema: Ae(a),
             "model-value": B.value[a.id] ?? {},
@@ -1840,9 +1842,9 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
       ], 512), [
         [Rr, x.value]
       ]),
-      re.value.length ? (l(), p("div", Uo, [
+      re.value.length ? (l(), p("div", Mo, [
         h("span", null, $(re.value.length) + " selected", 1),
-        (l(!0), p(P, null, H(de.value.filter((a) => te.value.includes(a.tag)), (a) => (l(), N(he(a.tag), {
+        (l(!0), p(P, null, H(ue.value.filter((a) => te.value.includes(a.tag)), (a) => (l(), N(ge(a.tag), {
           key: a.tag,
           "catalog-id": e.catalogId,
           "product-ids": JSON.stringify(re.value.filter((f) => Ee.value.includes(f))),
@@ -1850,9 +1852,9 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
           onDone: le
         }, null, 40, ["catalog-id", "product-ids"]))), 128))
       ])) : T("", !0),
-      C.value && !z.value ? (l(), p("div", Mo, $(C.value), 1)) : T("", !0),
-      g.value ? (l(), p("div", Fo, "Loading…")) : d.value.length === 0 ? (l(), p("div", Do, [
-        ue.value ? (l(), N(Qe, {
+      C.value && !z.value ? (l(), p("div", Fo, $(C.value), 1)) : T("", !0),
+      g.value ? (l(), p("div", Do, "Loading…")) : d.value.length === 0 ? (l(), p("div", Bo, [
+        me.value ? (l(), N(Qe, {
           key: 0,
           icon: "tabler:package-off",
           title: "No products match",
@@ -1863,11 +1865,11 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
           title: "No products yet",
           hint: e.schema.access.write ? "Create the first one with New product." : "Products appear here once somebody adds them."
         }, null, 8, ["hint"]))
-      ])) : (l(), p("div", Bo, [
-        h("table", qo, [
+      ])) : (l(), p("div", qo, [
+        h("table", Ho, [
           h("thead", null, [
             h("tr", null, [
-              de.value.length ? (l(), p("th", Ho, [...o[19] || (o[19] = [
+              ue.value.length ? (l(), p("th", Wo, [...o[19] || (o[19] = [
                 h("span", { class: "pim-visually-hidden" }, "Select", -1)
               ])])) : T("", !0),
               o[20] || (o[20] = h("th", null, "SKU", -1)),
@@ -1886,16 +1888,16 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
                 }, {
                   default: L(() => [
                     h("span", null, $(c(G)(a)), 1),
-                    y(c(M), {
+                    y(c(F), {
                       icon: m.value?.field !== a ? "tabler:arrows-sort" : m.value.dir === "asc" ? "tabler:sort-ascending" : "tabler:sort-descending",
                       "aria-hidden": "true"
                     }, null, 8, ["icon"])
                   ]),
                   _: 2
                 }, 1032, ["title", "onClick"])) : (l(), p(P, { key: 1 }, [
-                  j($(c(G)(a)), 1)
+                  U($(c(G)(a)), 1)
                 ], 64))
-              ], 10, Wo))), 128)),
+              ], 10, Jo))), 128)),
               o[21] || (o[21] = h("th", null, "Family", -1)),
               o[22] || (o[22] = h("th", null, "Status", -1)),
               o[23] || (o[23] = h("th", { class: "num" }, "Version", -1)),
@@ -1909,7 +1911,7 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
             (l(!0), p(P, null, H(d.value, (a) => (l(), p("tr", {
               key: a.product_id
             }, [
-              de.value.length ? (l(), p("td", Jo, [
+              ue.value.length ? (l(), p("td", Ko, [
                 y(c(Mt), {
                   "aria-label": "Select " + a.sku,
                   "model-value": re.value.includes(a.product_id),
@@ -1931,27 +1933,27 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
                 key: f,
                 class: Se({ muted: !_(a, f), num: c(ar)(e.schema.attributes[f]) }),
                 title: _(a, f)
-              }, $(_(a, f) || "—"), 11, Ko))), 128)),
+              }, $(_(a, f) || "—"), 11, Yo))), 128)),
               h("td", {
                 title: c(G)(a.family)
-              }, $(c(G)(a.family)), 9, Yo),
+              }, $(c(G)(a.family)), 9, Go),
               h("td", null, [
-                y(c(qe), {
+                y(c(Be), {
                   class: "kx-tag-sm",
                   severity: c(Sr)(a.status)
                 }, {
                   default: L(() => [
-                    j($(c(De)(a.status)), 1)
+                    U($(c(De)(a.status)), 1)
                   ]),
                   _: 2
                 }, 1032, ["severity"])
               ]),
-              h("td", Go, "v" + $(a.version), 1),
+              h("td", Qo, "v" + $(a.version), 1),
               (l(!0), p(P, null, H(e.slots.columns, (f) => (l(), p("td", {
                 key: f.tag,
                 class: "num"
               }, [
-                K.value.includes(f.tag) ? (l(), N(he(f.tag), {
+                K.value.includes(f.tag) ? (l(), N(ge(f.tag), {
                   key: 0,
                   "catalog-id": e.catalogId,
                   "product-ids": JSON.stringify(Ee.value),
@@ -1962,12 +1964,12 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
             ]))), 128))
           ])
         ]),
-        h("div", Qo, [
+        h("div", Zo, [
           h("span", {
             class: "pim-foot-count",
             title: v.value
-          }, $(v.value), 9, Zo),
-          h("span", Xo, [
+          }, $(v.value), 9, Xo),
+          h("span", ei, [
             y(c(D), {
               type: "button",
               disabled: g.value || X.value === void 0,
@@ -1978,7 +1980,7 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
               "aria-label": "First page"
             }, {
               default: L(() => [
-                y(c(M), {
+                y(c(F), {
                   icon: "tabler:chevrons-left",
                   "aria-hidden": "true"
                 }),
@@ -1997,7 +1999,7 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
             }, {
               default: L(() => [
                 o[25] || (o[25] = h("span", { class: "pim-foot-label" }, "Next page", -1)),
-                y(c(M), {
+                y(c(F), {
                   icon: "tabler:chevron-right",
                   "aria-hidden": "true"
                 })
@@ -2023,7 +2025,7 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
             class: "pim-stack",
             onSubmit: nr(Me, ["prevent"])
           }, [
-            h("label", ei, [
+            h("label", ti, [
               o[26] || (o[26] = h("span", { class: "small muted" }, "SKU", -1)),
               y(c(Ce), {
                 modelValue: w.value,
@@ -2032,9 +2034,9 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
                 placeholder: "SKU-001"
               }, null, 8, ["modelValue"])
             ]),
-            h("label", ti, [
+            h("label", ri, [
               o[27] || (o[27] = h("span", { class: "small muted" }, "Family", -1)),
-              y(c(He), {
+              y(c(qe), {
                 modelValue: V.value,
                 "onUpdate:modelValue": o[11] || (o[11] = (a) => V.value = a),
                 placeholder: "Generic",
@@ -2044,8 +2046,8 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
                 appendTo: "self"
               }, null, 8, ["modelValue", "options"])
             ]),
-            C.value ? (l(), p("div", ri, $(C.value), 1)) : T("", !0),
-            h("div", ai, [
+            C.value ? (l(), p("div", ai, $(C.value), 1)) : T("", !0),
+            h("div", oi, [
               y(c(D), {
                 type: "button",
                 disabled: E.value,
@@ -2054,7 +2056,7 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
                 outlined: ""
               }, {
                 default: L(() => [...o[28] || (o[28] = [
-                  j("Cancel", -1)
+                  U("Cancel", -1)
                 ])]),
                 _: 1
               }, 8, ["disabled"]),
@@ -2063,7 +2065,7 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
                 disabled: E.value || !w.value.trim()
               }, {
                 default: L(() => [...o[29] || (o[29] = [
-                  j("Create", -1)
+                  U("Create", -1)
                 ])]),
                 _: 1
               }, 8, ["disabled"])
@@ -2074,15 +2076,15 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
       }, 8, ["visible", "closable", "close-on-escape"])
     ], 64));
   }
-}), ii = { class: "kx-head" }, ni = { class: "kx-head-icon" }, si = { class: "kx-head-text" }, li = { class: "kx-title" }, ci = {
+}), ni = { class: "kx-head" }, si = { class: "kx-head-icon" }, li = { class: "kx-head-text" }, ci = { class: "kx-title" }, pi = {
   key: 0,
   class: "kx-err",
   role: "alert"
-}, pi = {
+}, di = {
   key: 1,
   class: "kx-loading",
   role: "status"
-}, di = /* @__PURE__ */ $e({
+}, ui = /* @__PURE__ */ $e({
   __name: "CatalogShell",
   props: {
     catalogId: {}
@@ -2090,7 +2092,7 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
   setup(e) {
     const t = e, r = k(null), i = k(Nt()), s = k(""), d = k(""), u = k([]), v = et(), g = R(() => i.value.actions.filter((O) => O.target === "catalog"));
     async function C(O) {
-      const x = await Promise.all(g.value.map(async (z) => await We(z.tag) ? z.tag : null));
+      const x = await Promise.all(g.value.map(async (z) => await He(z.tag) ? z.tag : null));
       O() && (u.value = x.filter((z) => z !== null));
     }
     async function A() {
@@ -2109,7 +2111,7 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
     });
     return vt(A), Ne(() => {
       S(), v();
-    }), (O, x) => r.value ? (l(), N(oi, {
+    }), (O, x) => r.value ? (l(), N(ii, {
       key: 0,
       "catalog-id": e.catalogId,
       schema: r.value,
@@ -2120,7 +2122,7 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
         (l(!0), p(P, null, H(g.value, (z) => (l(), p(P, {
           key: z.tag
         }, [
-          u.value.includes(z.tag) ? (l(), N(he(z.tag), {
+          u.value.includes(z.tag) ? (l(), N(ge(z.tag), {
             key: 0,
             "catalog-id": e.catalogId,
             "product-ids": "[]",
@@ -2132,7 +2134,7 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
       ]),
       _: 1
     }, 8, ["catalog-id", "schema", "slots", "title"])) : (l(), p(P, { key: 1 }, [
-      h("header", ii, [
+      h("header", ni, [
         y(c(D), {
           type: "button",
           text: "",
@@ -2142,26 +2144,26 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
           onClick: x[0] || (x[0] = (z) => c(_e)({ name: "catalogs" }))
         }, {
           default: L(() => [
-            y(c(M), {
+            y(c(F), {
               icon: "tabler:arrow-left",
               "aria-hidden": "true"
             })
           ]),
           _: 1
         }),
-        h("div", ni, [
-          y(c(M), {
+        h("div", si, [
+          y(c(F), {
             icon: "tabler:packages",
             "aria-hidden": "true"
           })
         ]),
-        h("div", si, [
-          h("h1", li, $(s.value || "Catalog"), 1),
+        h("div", li, [
+          h("h1", ci, $(s.value || "Catalog"), 1),
           x[1] || (x[1] = h("p", { class: "kx-head-sub" }, "Products", -1))
         ])
       ]),
-      d.value ? (l(), p("div", ci, [
-        j($(d.value) + " ", 1),
+      d.value ? (l(), p("div", pi, [
+        U($(d.value) + " ", 1),
         y(c(D), {
           type: "button",
           onClick: A,
@@ -2170,22 +2172,22 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
           size: "small"
         }, {
           default: L(() => [
-            y(c(M), {
+            y(c(F), {
               icon: "tabler:refresh",
               "aria-hidden": "true"
             }),
-            x[2] || (x[2] = j(" Retry", -1))
+            x[2] || (x[2] = U(" Retry", -1))
           ]),
           _: 1
         })
-      ])) : (l(), p("div", pi, "Loading…"))
+      ])) : (l(), p("div", di, "Loading…"))
     ], 64));
   }
-}), ui = { class: "pim-stack tight" }, mi = {
+}), mi = { class: "pim-stack tight" }, vi = {
   key: 2,
   class: "kx-err inline",
   role: "alert"
-}, vi = /* @__PURE__ */ $e({
+}, fi = /* @__PURE__ */ $e({
   __name: "TermPicker",
   props: {
     catalogId: {},
@@ -2199,7 +2201,7 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
   },
   emits: ["update:modelValue"],
   setup(e, { emit: t }) {
-    const r = e, i = t, s = k([]), d = k(), u = k(""), v = k(!1), g = et(), C = R(() => r.attribute.cardinality !== "one"), A = R(() => Be(r.attribute, r.modelValue).map((x) => typeof x == "string" ? x : Rt(x))), S = R(() => {
+    const r = e, i = t, s = k([]), d = k(), u = k(""), v = k(!1), g = et(), C = R(() => r.attribute.cardinality !== "one"), A = R(() => Ke(r.attribute, r.modelValue).map((x) => typeof x == "string" ? x : Rt(x))), S = R(() => {
       const x = s.value.filter((w) => !w.retired || A.value.includes(w.code)).map((w) => ({ value: w.code, label: $r(w) })), z = new Set(x.map((w) => w.value));
       return [...A.value.filter((w) => !z.has(w)).map((w) => ({ value: w, label: w })), ...x];
     });
@@ -2216,15 +2218,15 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
         z() && (v.value = !1);
       }
     }
-    return fe(() => [r.catalogId, r.attribute.vocabulary, r.revision], () => {
+    return he(() => [r.catalogId, r.attribute.vocabulary, r.revision], () => {
       O();
     }, { immediate: !0 }), Ne(() => {
       g();
-    }), (x, z) => (l(), p("div", ui, [
+    }), (x, z) => (l(), p("div", mi, [
       e.readonly ? (l(), p("p", {
         key: 0,
         class: Se(["pim-read", { muted: !A.value.length }])
-      }, $(S.value.filter((w) => A.value.includes(w.value)).map((w) => w.label).join(", ") || "Not set"), 3)) : (l(), N(he(C.value ? c(aa) : c(He)), {
+      }, $(S.value.filter((w) => A.value.includes(w.value)).map((w) => w.label).join(", ") || "Not set"), 3)) : (l(), N(ge(C.value ? c(aa) : c(qe)), {
         key: 1,
         "input-id": e.inputId,
         "aria-label": e.label,
@@ -2260,56 +2262,56 @@ const zo = { class: "kx-head pim-head" }, To = { class: "kx-head-icon" }, Oo = {
           key: "0"
         } : void 0
       ]), 1032, ["input-id", "aria-label", "model-value", "options", "display", "placeholder", "disabled", "loading"])),
-      u.value ? (l(), p("div", mi, $(u.value), 1)) : T("", !0)
+      u.value ? (l(), p("div", vi, $(u.value), 1)) : T("", !0)
     ]));
   }
 });
-function fi(e, t, r) {
+function hi(e, t, r) {
   return e + "|" + JSON.stringify(Object.fromEntries([...t].sort().map((i) => [i, r[i] ?? "*"])));
 }
-function hi(e) {
+function gi(e) {
   const t = JSON.parse(e);
   if (!t || typeof t != "object" || Array.isArray(t)) throw new Error("Enter a JSON object.");
   return t;
 }
-const gi = {
+const xi = {
   key: 1,
   class: "pim-stack"
-}, xi = {
+}, bi = {
   key: 3,
   class: "row"
-}, bi = {
+}, yi = {
   key: 4,
   class: "pim-money"
-}, yi = {
+}, ki = {
   class: "pim-currency",
   "aria-hidden": "true"
-}, ki = {
+}, wi = {
   key: 6,
   class: "pim-quantity"
-}, wi = {
+}, Ci = {
   key: 9,
   class: "pim-media muted"
-}, Ci = {
+}, _i = {
   key: 10,
   class: "pim-picker"
-}, _i = {
+}, Si = {
   key: 0,
   class: "kx-err",
   role: "alert"
-}, Si = {
+}, $i = {
   key: 1,
   class: "pim-chips"
-}, $i = {
+}, Vi = {
   key: 2,
   class: "pim-read muted"
-}, Vi = ["inert"], Ei = {
+}, Ei = ["inert"], zi = {
   key: 0,
   class: "pim-chips"
-}, zi = ["value"], Ti = {
+}, Ti = ["value"], Oi = {
   key: 2,
   class: "muted small"
-}, Oi = ["id"], Ii = /* @__PURE__ */ $e({
+}, Ii = ["id"], Ai = /* @__PURE__ */ $e({
   __name: "FieldControl",
   props: {
     catalogId: {},
@@ -2330,7 +2332,7 @@ const gi = {
   setup(e, { emit: t }) {
     const r = e, i = t, s = k(!1);
     Ye(async () => {
-      dt(r.attribute) === "component" && (s.value = await We("wc-component-picker"));
+      dt(r.attribute) === "component" && (s.value = await He("wc-component-picker"));
     });
     function d(m) {
       const J = m.detail?.thread_id;
@@ -2341,15 +2343,15 @@ const gi = {
       const _ = { ref: ["component", J] };
       W(C.value ? [...ee.value.filter((ie) => ie.ref[1] !== J), _] : _);
     }
-    const u = R(() => r.attribute), v = R(() => dt(u.value)), g = R(() => Be(u.value, r.modelValue).map((m) => typeof m == "string" ? m : Rt(m))), C = R(() => u.value.cardinality !== "one"), A = R(() => r.readonly && !r.editorTag && u.value.form !== "ref"), S = R(() => {
+    const u = R(() => r.attribute), v = R(() => dt(u.value)), g = R(() => Ke(u.value, r.modelValue).map((m) => typeof m == "string" ? m : Rt(m))), C = R(() => u.value.cardinality !== "one"), A = R(() => r.readonly && !r.editorTag && u.value.form !== "ref"), S = R(() => {
       const m = r.modelValue;
-      return u.value.form === "time" ? Be(u.value, m).map((b) => wo(String(b), ot(u.value))).join(", ") : ut(m, void 0, u.value);
+      return ut(m, void 0, u.value);
     }), O = R(() => {
-      const m = Be(u.value, r.modelValue).length;
+      const m = Ke(u.value, r.modelValue).length;
       return (m ? m + (m === 1 ? " file." : " files.") : "No file.") + " Agents and imports set it; it cannot be changed here.";
     }), x = R(() => r.inputId ?? "f-" + u.value.id), z = R(() => Array.isArray(r.modelValue) ? r.modelValue : []), w = k([]);
     let V = 0, E = null;
-    fe(() => r.modelValue, () => {
+    he(() => r.modelValue, () => {
       w.value = E?.length === z.value.length ? E : z.value.map((m, b) => w.value[b] ?? V++), E = null;
     }, { immediate: !0 });
     function K(m, b) {
@@ -2367,16 +2369,16 @@ const gi = {
     function re(m) {
       I.delete(w.value[m]), i("validity", I.size === 0), E = w.value.filter((b, J) => J !== m), W(z.value.filter((b, J) => J !== m));
     }
-    const te = k(""), Ve = R(() => te.value || r.problem || ""), B = R(() => Ve.value ? { "aria-invalid": !0, "aria-describedby": x.value + "-problem" } : {}), ge = k("");
+    const te = k(""), Ve = R(() => te.value || r.problem || ""), B = R(() => Ve.value ? { "aria-invalid": !0, "aria-describedby": x.value + "-problem" } : {}), de = k("");
     let Ee = "";
-    fe(() => r.modelValue, (m) => {
+    he(() => r.modelValue, (m) => {
       const b = JSON.stringify(m ?? {}, null, 1);
-      b !== Ee && (Ee = b, ge.value = b, te.value = "", u.value.form === "record" && !C.value && i("validity", !0));
+      b !== Ee && (Ee = b, de.value = b, te.value = "", u.value.form === "record" && !C.value && i("validity", !0));
     }, { immediate: !0 });
-    function de(m) {
-      ge.value = m;
+    function ue(m) {
+      de.value = m;
       try {
-        const b = hi(m);
+        const b = gi(m);
         Ee = JSON.stringify(b, null, 1), te.value = "", i("validity", !0), W(b);
       } catch (b) {
         te.value = b instanceof Error ? b.message : "Enter a JSON object.", i("validity", !1);
@@ -2388,7 +2390,7 @@ const gi = {
     const Ae = R(() => typeof r.modelValue == "string" ? r.modelValue : r.modelValue == null ? "" : String(r.modelValue)), Le = R(() => {
       const m = r.modelValue;
       return m == null ? "" : typeof m == "string" || typeof m == "number" ? String(m) : Ze(m);
-    }), xe = R(() => So(u.value)), oe = R(() => {
+    }), xe = R(() => $o(u.value)), oe = R(() => {
       const m = r.modelValue;
       if (m && typeof m == "object" && "v" in m) {
         const b = m;
@@ -2403,23 +2405,23 @@ const gi = {
     function Re(m, b) {
       W(m.trim() === "" ? void 0 : `${m.trim()} ${b}`);
     }
-    const be = k(""), ue = k([]), ze = k(""), ee = R(() => Be(u.value, r.modelValue).filter((m) => !!m && typeof m == "object" && "ref" in m)), ce = k({});
+    const be = k(""), me = k([]), ze = k(""), ee = R(() => Ke(u.value, r.modelValue).filter((m) => !!m && typeof m == "object" && "ref" in m)), ce = k({});
     async function ne() {
       const m = typeof be.value == "string" ? be.value.trim() : "";
       if (!m) {
-        ue.value = [];
+        me.value = [];
         return;
       }
       try {
-        ue.value = (await Q.query(r.catalogId, { text: m, limit: 8 })).items;
+        me.value = (await Q.query(r.catalogId, { text: m, limit: 8 })).items;
       } catch (b) {
         ze.value = b instanceof Error ? b.message : "Could not search products.";
       }
     }
-    function Je(m) {
+    function We(m) {
       ce.value[m.product_id] = m.sku;
       const b = { ref: ["product", m.product_id] };
-      W(C.value ? [...ee.value.filter((J) => J.ref[1] !== m.product_id), b] : b), be.value = "", ue.value = [];
+      W(C.value ? [...ee.value.filter((J) => J.ref[1] !== m.product_id), b] : b), be.value = "", me.value = [];
     }
     function je(m) {
       const b = ee.value.filter((J) => J.ref[1] !== m);
@@ -2434,17 +2436,17 @@ const gi = {
             ce.value[m.ref[1]] = m.ref[1];
           }
     }
-    Ye(Ue), fe(ee, Ue);
+    Ye(Ue), he(ee, Ue);
     function se(m) {
       const b = m.split(",").map((_) => _.trim()).filter(Boolean);
       if (!b.length) return W(void 0);
       const J = b.map((_) => ({ ref: [v.value, _] }));
       W(C.value ? J : J[0]);
     }
-    const me = R(() => typeof r.modelValue == "string" ? r.modelValue.slice(0, ot(u.value) ? 10 : 16) : "");
+    const ve = R(() => typeof r.modelValue == "string" ? r.modelValue.slice(0, st(u.value) ? 10 : 16) : "");
     function ye(m) {
       if (!m) return W(void 0);
-      W(ot(u.value) ? m : m + ":00Z");
+      W(st(u.value) ? m : m + ":00Z");
     }
     const ke = R(() => JSON.stringify(r.modelValue ?? null)), pe = R(() => JSON.stringify(r.attribute.config ?? {}));
     function Te(m) {
@@ -2457,7 +2459,7 @@ const gi = {
         A.value ? (l(), p("p", {
           key: 0,
           class: Se(["pim-read", { muted: !S.value }])
-        }, $(S.value || "Not set"), 3)) : C.value && e.attribute.form !== "ref" && !e.editorTag ? (l(), p("div", gi, [
+        }, $(S.value || "Not set"), 3)) : C.value && e.attribute.form !== "ref" && !e.editorTag ? (l(), p("div", xi, [
           (l(!0), p(P, null, H(z.value, (_, ie) => (l(), p("div", {
             key: w.value[ie],
             class: "row"
@@ -2482,11 +2484,11 @@ const gi = {
               outlined: ""
             }, {
               default: L(() => [
-                y(c(M), {
+                y(c(F), {
                   icon: "tabler:x",
                   "aria-hidden": "true"
                 }),
-                b[12] || (b[12] = j(" Remove", -1))
+                b[12] || (b[12] = U(" Remove", -1))
               ]),
               _: 1
             }, 8, ["disabled", "aria-label", "onClick"])
@@ -2499,15 +2501,15 @@ const gi = {
             outlined: ""
           }, {
             default: L(() => [
-              y(c(M), {
+              y(c(F), {
                 icon: "tabler:plus",
                 "aria-hidden": "true"
               }),
-              b[13] || (b[13] = j(" Add value", -1))
+              b[13] || (b[13] = U(" Add value", -1))
             ]),
             _: 1
           }, 8, ["disabled"])
-        ])) : e.editorTag ? (l(), N(he(e.editorTag), {
+        ])) : e.editorTag ? (l(), N(ge(e.editorTag), {
           key: 2,
           "catalog-id": e.catalogId,
           value: ke.value,
@@ -2517,7 +2519,7 @@ const gi = {
           label: e.label,
           readonly: e.disabled || void 0,
           onChange: Te
-        }, null, 40, ["catalog-id", "value", "config", "context", "cardinality", "label", "readonly"])) : e.attribute.form === "bool" ? (l(), p("label", xi, [
+        }, null, 40, ["catalog-id", "value", "config", "context", "cardinality", "label", "readonly"])) : e.attribute.form === "bool" ? (l(), p("label", bi, [
           y(c(ra), {
             "input-id": x.value,
             "model-value": e.modelValue === !0,
@@ -2525,7 +2527,7 @@ const gi = {
             "onUpdate:modelValue": b[0] || (b[0] = (_) => W(_))
           }, null, 8, ["input-id", "model-value", "disabled"]),
           h("span", null, $(e.modelValue === !0 ? "Yes" : e.modelValue === !1 ? "No" : "Not set"), 1)
-        ])) : c(Tt)(e.attribute) ? (l(), p("div", bi, [
+        ])) : c(Tt)(e.attribute) ? (l(), p("div", yi, [
           y(c(Ce), Oe(B.value, {
             id: x.value,
             type: "text",
@@ -2534,7 +2536,7 @@ const gi = {
             disabled: e.disabled,
             onInput: b[1] || (b[1] = (_) => W(_.target.value === "" ? void 0 : _.target.value))
           }), null, 16, ["id", "value", "disabled"]),
-          h("span", yi, $(c(Tt)(e.attribute)), 1)
+          h("span", ki, $(c(Tt)(e.attribute)), 1)
         ])) : e.attribute.form === "int" || e.attribute.form === "dec" ? (l(), N(c(Ce), Oe({ key: 5 }, B.value, {
           id: x.value,
           type: "text",
@@ -2542,7 +2544,7 @@ const gi = {
           value: Le.value,
           disabled: e.disabled,
           onInput: b[2] || (b[2] = (_) => W(_.target.value === "" ? void 0 : _.target.value))
-        }), null, 16, ["id", "value", "disabled"])) : e.attribute.form === "quantity" ? (l(), p("div", ki, [
+        }), null, 16, ["id", "value", "disabled"])) : e.attribute.form === "quantity" ? (l(), p("div", wi, [
           y(c(Ce), Oe(B.value, {
             id: x.value,
             type: "text",
@@ -2551,7 +2553,7 @@ const gi = {
             disabled: e.disabled,
             onInput: b[3] || (b[3] = (_) => Re(_.target.value, oe.value.unit))
           }), null, 16, ["id", "value", "disabled"]),
-          y(c(He), {
+          y(c(qe), {
             "model-value": oe.value.unit,
             disabled: e.disabled,
             "onUpdate:modelValue": b[4] || (b[4] = (_) => Re(oe.value.amount, _)),
@@ -2564,11 +2566,11 @@ const gi = {
           }, null, 8, ["model-value", "disabled", "aria-label", "options"])
         ])) : e.attribute.form === "time" ? (l(), N(c(Ce), Oe({ key: 7 }, B.value, {
           id: x.value,
-          type: c(ot)(e.attribute) ? "date" : "datetime-local",
-          value: me.value,
+          type: c(st)(e.attribute) ? "date" : "datetime-local",
+          value: ve.value,
           disabled: e.disabled,
           onInput: b[5] || (b[5] = (_) => ye(_.target.value))
-        }), null, 16, ["id", "type", "value", "disabled"])) : e.attribute.form === "ref" && v.value === "term" ? (l(), N(vi, {
+        }), null, 16, ["id", "type", "value", "disabled"])) : e.attribute.form === "ref" && v.value === "term" ? (l(), N(fi, {
           key: 8,
           readonly: e.readonly,
           "catalog-id": e.catalogId,
@@ -2579,22 +2581,22 @@ const gi = {
           "input-id": x.value,
           label: e.label,
           "onUpdate:modelValue": W
-        }, null, 8, ["readonly", "catalog-id", "attribute", "model-value", "disabled", "revision", "input-id", "label"])) : e.attribute.form === "ref" && v.value === "asset" ? (l(), p("p", wi, [
-          y(c(M), {
+        }, null, 8, ["readonly", "catalog-id", "attribute", "model-value", "disabled", "revision", "input-id", "label"])) : e.attribute.form === "ref" && v.value === "asset" ? (l(), p("p", Ci, [
+          y(c(F), {
             icon: "tabler:photo",
             "aria-hidden": "true"
           }),
           h("span", null, $(O.value), 1)
-        ])) : e.attribute.form === "ref" && v.value === "product" ? (l(), p("div", Ci, [
-          ze.value ? (l(), p("div", _i, $(ze.value), 1)) : T("", !0),
-          ee.value.length ? (l(), p("div", Si, [
-            (l(!0), p(P, null, H(ee.value, (_) => (l(), N(c(qe), {
+        ])) : e.attribute.form === "ref" && v.value === "product" ? (l(), p("div", _i, [
+          ze.value ? (l(), p("div", Si, $(ze.value), 1)) : T("", !0),
+          ee.value.length ? (l(), p("div", $i, [
+            (l(!0), p(P, null, H(ee.value, (_) => (l(), N(c(Be), {
               key: _.ref[1],
               class: "kx-tag-sm mono",
               severity: "secondary"
             }, {
               default: L(() => [
-                j($(ce.value[_.ref[1]] ?? "…"), 1),
+                U($(ce.value[_.ref[1]] ?? "…"), 1),
                 !e.disabled && !e.readonly ? (l(), N(c(D), {
                   key: 0,
                   type: "button",
@@ -2605,7 +2607,7 @@ const gi = {
                   severity: "secondary"
                 }, {
                   default: L(() => [
-                    y(c(M), { icon: "tabler:x" })
+                    y(c(F), { icon: "tabler:x" })
                   ]),
                   _: 1
                 }, 8, ["aria-label", "onClick"])) : T("", !0)
@@ -2613,47 +2615,47 @@ const gi = {
               _: 2
             }, 1024))), 128))
           ])) : T("", !0),
-          e.readonly && !ee.value.length ? (l(), p("p", $i, "Not set")) : T("", !0),
+          e.readonly && !ee.value.length ? (l(), p("p", Vi, "Not set")) : T("", !0),
           !e.disabled && !e.readonly && (C.value || !ee.value.length) ? (l(), N(c(ta), {
             key: 3,
             "input-id": x.value,
             modelValue: be.value,
             "onUpdate:modelValue": b[6] || (b[6] = (_) => be.value = _),
-            suggestions: ue.value,
+            suggestions: me.value,
             "option-label": "sku",
             appendTo: "self",
             placeholder: "Search products by SKU or text",
             delay: 200,
             onComplete: ne,
-            onItemSelect: b[7] || (b[7] = (_) => Je(_.value))
+            onItemSelect: b[7] || (b[7] = (_) => We(_.value))
           }, null, 8, ["input-id", "modelValue", "suggestions"])) : T("", !0)
         ])) : e.readonly && e.attribute.form === "ref" && (v.value === "component" || e.linkTag) ? (l(), p("p", {
           key: 11,
           class: Se(["pim-read", { muted: !ee.value.length }])
         }, [
-          ee.value.length ? e.detailTag ? (l(!0), p(P, { key: 1 }, H(ee.value, (_) => (l(), N(he(e.detailTag), {
+          ee.value.length ? e.detailTag ? (l(!0), p(P, { key: 1 }, H(ee.value, (_) => (l(), N(ge(e.detailTag), {
             key: _.ref[1],
             "catalog-id": e.catalogId,
             kind: v.value,
             target: _.ref[1]
           }, null, 8, ["catalog-id", "kind", "target"]))), 128)) : (l(), p(P, { key: 2 }, [
-            j($(S.value), 1)
+            U($(S.value), 1)
           ], 64)) : (l(), p(P, { key: 0 }, [
-            j("Not set")
+            U("Not set")
           ], 64))
         ], 2)) : e.attribute.form === "ref" && v.value === "component" && !e.linkTag ? (l(), p("div", {
           key: 12,
           class: "pim-stack",
           inert: e.disabled || void 0
         }, [
-          C.value ? (l(), p("div", Ei, [
-            (l(!0), p(P, null, H(ee.value, (_) => (l(), N(c(qe), {
+          C.value ? (l(), p("div", zi, [
+            (l(!0), p(P, null, H(ee.value, (_) => (l(), N(c(Be), {
               key: _.ref[1],
               class: "kx-tag-sm",
               severity: "secondary"
             }, {
               default: L(() => [
-                b[14] || (b[14] = j("Linked component", -1)),
+                b[14] || (b[14] = U("Linked component", -1)),
                 e.disabled ? T("", !0) : (l(), N(c(D), {
                   key: 0,
                   type: "button",
@@ -2664,7 +2666,7 @@ const gi = {
                   size: "small"
                 }, {
                   default: L(() => [
-                    y(c(M), {
+                    y(c(F), {
                       icon: "tabler:x",
                       "aria-hidden": "true"
                     })
@@ -2679,8 +2681,8 @@ const gi = {
             key: 1,
             value: JSON.stringify({ thread_id: C.value ? "" : ee.value[0]?.ref[1] ?? "" }),
             onChange: d
-          }, null, 40, zi)) : (l(), p("span", Ti, "Component picker is loading."))
-        ], 8, Vi)) : e.attribute.form === "ref" && e.linkTag ? (l(), N(he(e.linkTag), {
+          }, null, 40, Ti)) : (l(), p("span", Oi, "Component picker is loading."))
+        ], 8, Ei)) : e.attribute.form === "ref" && e.linkTag ? (l(), N(ge(e.linkTag), {
           key: 13,
           "catalog-id": e.catalogId,
           kind: v.value,
@@ -2700,9 +2702,9 @@ const gi = {
         }), null, 16, ["id", "value", "disabled", "placeholder"])) : e.attribute.form === "record" ? (l(), N(c(Ft), Oe({ key: 15 }, B.value, {
           id: x.value,
           rows: "3",
-          value: ge.value,
+          value: de.value,
           disabled: e.disabled,
-          onInput: b[9] || (b[9] = (_) => de(_.target.value)),
+          onInput: b[9] || (b[9] = (_) => ue(_.target.value)),
           class: "mono"
         }), null, 16, ["id", "value", "disabled"])) : e.attribute.type.endsWith(":rich_text") || e.attribute.type.endsWith(":text") && Ae.value.length > 80 ? (l(), N(c(Ft), Oe({ key: 16 }, B.value, {
           id: x.value,
@@ -2723,8 +2725,8 @@ const gi = {
           id: x.value + "-problem",
           class: "kx-err inline",
           role: "alert"
-        }, $(Ve.value), 9, Oi)) : T("", !0),
-        e.attribute.form === "ref" && e.detailTag && !e.linkTag && !e.readonly ? (l(!0), p(P, { key: 19 }, H(c(Be)(e.attribute, e.modelValue), (_) => (l(), N(he(e.detailTag), {
+        }, $(Ve.value), 9, Ii)) : T("", !0),
+        e.attribute.form === "ref" && e.detailTag && !e.linkTag && !e.readonly ? (l(!0), p(P, { key: 19 }, H(c(Ke)(e.attribute, e.modelValue), (_) => (l(), N(ge(e.detailTag), {
           key: _.ref[1],
           "catalog-id": e.catalogId,
           kind: v.value,
@@ -2733,57 +2735,57 @@ const gi = {
       ], 64);
     };
   }
-}), Ai = { class: "kx-head pim-head" }, Pi = { class: "kx-head-icon" }, Ni = { class: "kx-head-text" }, Li = { class: "pim-title-line" }, Ri = ["title"], ji = { class: "mono" }, Ui = { class: "kx-head-sub" }, Mi = { class: "kx-head-actions" }, Fi = {
+}), Pi = { class: "kx-head pim-head" }, Ni = { class: "kx-head-icon" }, Li = { class: "kx-head-text" }, Ri = { class: "pim-title-line" }, ji = ["title"], Ui = { class: "mono" }, Mi = { class: "kx-head-sub" }, Fi = { class: "kx-head-actions" }, Di = {
   key: 1,
   class: "muted small",
   role: "status"
-}, Di = { class: "pim-status-value" }, Bi = ["data-status"], qi = {
+}, Bi = { class: "pim-status-value" }, qi = ["data-status"], Hi = {
   key: 0,
   class: "pim-toolbar",
   "aria-label": "Product sections"
-}, Hi = { class: "small muted" }, Wi = {
+}, Wi = { class: "small muted" }, Ji = {
   key: 1,
   class: "kx-err",
   role: "alert"
-}, Ji = {
+}, Ki = {
   key: 2,
   class: "kx-loading"
-}, Ki = {
+}, Yi = {
   key: 0,
   class: "pim-lineage small muted"
-}, Yi = { key: 0 }, Gi = { class: "form pim-product-form" }, Qi = ["data-aspect"], Zi = { class: "pim-aspect-head" }, Xi = { class: "pim-fields" }, en = { class: "pim-f-label" }, tn = ["for"], rn = ["title", "aria-label"], an = {
+}, Gi = { key: 0 }, Qi = { class: "form pim-product-form" }, Zi = ["data-aspect"], Xi = { class: "pim-aspect-head" }, en = { class: "pim-fields" }, tn = { class: "pim-f-label" }, rn = ["for"], an = ["title", "aria-label"], on = {
   key: 0,
   class: "pim-f-note on"
-}, on = {
+}, nn = {
   key: 1,
   class: "pim-f-note"
-}, nn = {
+}, sn = {
   key: 0,
   class: "pim-extension-panel"
-}, sn = { class: "pim-stack" }, ln = { class: "pim-table" }, cn = { class: "pim-group-head" }, pn = { class: "pim-card-body pad pim-stack history" }, dn = {
+}, ln = { class: "pim-stack" }, cn = { class: "pim-table" }, pn = { class: "pim-group-head" }, dn = { class: "pim-card-body pad pim-stack history" }, un = {
   key: 0,
   class: "kx-err",
   role: "alert"
-}, un = {
+}, mn = {
   key: 1,
   class: "muted small"
-}, mn = {
+}, vn = {
   key: 2,
   class: "muted small",
   role: "status"
-}, vn = ["title"], fn = {
+}, fn = ["title"], hn = {
   key: 0,
   class: "muted small"
-}, hn = { class: "muted small pim-history-by" }, gn = ["datetime"], xn = { class: "pim-table" }, bn = { class: "pim-group-head" }, yn = { class: "pim-card-body pad pim-stack" }, kn = {
+}, gn = { class: "muted small pim-history-by" }, xn = ["datetime"], bn = { class: "pim-table" }, yn = { class: "pim-group-head" }, kn = { class: "pim-card-body pad pim-stack" }, wn = {
   key: 0,
   class: "muted small"
-}, wn = {
+}, Cn = {
   key: 1,
   class: "muted small"
-}, Cn = { class: "muted small" }, _n = {
+}, _n = { class: "muted small" }, Sn = {
   key: 2,
   class: "small muted pim-findings"
-}, Sn = /* @__PURE__ */ $e({
+}, $n = /* @__PURE__ */ $e({
   __name: "ProductEditor",
   props: {
     catalogId: {},
@@ -2800,23 +2802,23 @@ const gi = {
     }), re = R(() => r.value && I.value ? r.value.families[I.value.family] : void 0), te = R(() => {
       if (!r.value || !I.value || !i.value) return [];
       const n = I.value.product_id, o = i.value.values, a = /* @__PURE__ */ new Map();
-      for (const [F, ae] of Object.entries(r.value.attributes)) {
-        if (o[F]?.owner !== n) continue;
-        const ve = F.split(".")[0];
-        a.has(ve) || a.set(ve, []), a.get(ve).push([F, ae]);
+      for (const [j, ae] of Object.entries(r.value.attributes)) {
+        if (o[j]?.owner !== n) continue;
+        const fe = j.split(".")[0];
+        a.has(fe) || a.set(fe, []), a.get(fe).push([j, ae]);
       }
       const f = /* @__PURE__ */ new Map();
-      for (const F of r.value.declaration.aspects ?? []) {
-        f.set(F.namespace, f.size);
-        for (const ae of F.attributes ?? []) f.set(F.namespace + "." + ae.code, f.size);
+      for (const j of r.value.declaration.aspects ?? []) {
+        f.set(j.namespace, f.size);
+        for (const ae of j.attributes ?? []) f.set(j.namespace + "." + ae.code, f.size);
       }
-      const U = (F) => f.get(F) ?? Number.MAX_SAFE_INTEGER, q = (F, ae) => U(F) - U(ae) || F.localeCompare(ae);
-      return [...a.entries()].sort(([F], [ae]) => q(F, ae)).map(([F, ae]) => ({ aspect: F, attributes: ae.sort(([ve], [gt]) => q(ve, gt)) }));
+      const M = (j) => f.get(j) ?? Number.MAX_SAFE_INTEGER, q = (j, ae) => M(j) - M(ae) || j.localeCompare(ae);
+      return [...a.entries()].sort(([j], [ae]) => q(j, ae)).map(([j, ae]) => ({ aspect: j, attributes: ae.sort(([fe], [gt]) => q(fe, gt)) }));
     }), Ve = R(() => r.value?.dimensions ?? []);
     function B(n) {
-      return fi(n, r.value?.attributes[n]?.scope ?? [], v.value);
+      return hi(n, r.value?.attributes[n]?.scope ?? [], v.value);
     }
-    function ge(n) {
+    function de(n) {
       const o = g.value.get(B(n));
       return o ? o.clear ? void 0 : o.value : i.value?.values[n]?.value;
     }
@@ -2824,7 +2826,7 @@ const gi = {
       const o = i.value?.values[n];
       return !o || g.value.has(B(n)) ? "" : o.state === "inherited" ? "inherited" : o.state === "fallback" ? "falls back" : o.state === "default" ? "default" : o.state === "cleared" ? "intentionally empty" : o.source ? "from " + o.source : "";
     }
-    function de(n) {
+    function ue(n) {
       const o = i.value?.values[n];
       return !r.value?.access.write || !!o && o.state === "inherited";
     }
@@ -2839,18 +2841,18 @@ const gi = {
     }
     function xe(n) {
       if (!r.value) return [];
-      const o = $o(re.value, n), a = Vo(r.value, o);
+      const o = Vo(re.value, n), a = Eo(r.value, o);
       return a.length ? a : o;
     }
     function oe(n, o) {
       const a = [], f = Ee(n);
-      return f && a.push(f), o.cardinality !== "one" && !de(n) && a.push(o.cardinality === "set" ? "several" : "in order"), o.scope.length && a.push("per " + o.scope.join(" and ")), a.join(" · ");
+      return f && a.push(f), o.cardinality !== "one" && !ue(n) && a.push(o.cardinality === "set" ? "several" : "in order"), o.scope.length && a.push("per " + o.scope.join(" and ")), a.join(" · ");
     }
     const Re = ["active", "draft", "archived"].map((n) => ({ value: n, label: De(n) })), be = {
       product_has_variants: "This product has variants. Delete them first.",
       product_referenced: "Other products refer to this one. Remove those references first."
     };
-    async function ue(n) {
+    async function me(n) {
       if (!I.value || S.value || g.value.size) return !1;
       S.value = !0, A.value = "";
       try {
@@ -2867,7 +2869,7 @@ const gi = {
       }
     }
     async function ze(n) {
-      n !== I.value?.status && await ue({ status: n }) && await ne();
+      n !== I.value?.status && await me({ status: n }) && await ne();
     }
     async function ee() {
       if (!I.value) return;
@@ -2878,29 +2880,29 @@ const gi = {
         acceptLabel: "Delete",
         rejectLabel: "Cancel",
         acceptClass: "p-button-danger"
-      }) && await ue({ delete: !0 }) && _e({ name: "catalog", id: t.catalogId });
+      }) && await me({ delete: !0 }) && _e({ name: "catalog", id: t.catalogId });
     }
     async function ce() {
       if (!(!I.value || !r.value || K.value.size)) {
         S.value = !0, A.value = "", x.value = "", C.value.clear();
         try {
           const n = [], o = [];
-          for (const [q, F] of g.value) {
-            const [ae, ve] = q.split("|"), gt = r.value.attributes[ae], xt = { attr: ae }, jt = JSON.parse(ve), bt = {};
+          for (const [q, j] of g.value) {
+            const [ae, fe] = q.split("|"), gt = r.value.attributes[ae], xt = { attr: ae }, jt = JSON.parse(fe), bt = {};
             for (const yt of gt.scope) jt[yt] && (bt[yt] = jt[yt]);
-            Object.keys(bt).length && (xt.ctx = bt), F.clear ? o.push(xt) : n.push({ ...xt, value: F.value });
+            Object.keys(bt).length && (xt.ctx = bt), j.clear ? o.push(xt) : n.push({ ...xt, value: j.value });
           }
           const a = { product: { id: I.value.product_id }, expect_version: V.value ?? I.value.version };
           n.length && (a.set = n), o.length && (a.clear = o);
-          const U = (await Q.apply(t.catalogId, [a])).outcomes[0];
-          if (U?.outcome === "conflict")
+          const M = (await Q.apply(t.catalogId, [a])).outcomes[0];
+          if (M?.outcome === "conflict")
             throw new Error("Someone else changed this product. Your edits keep their original version; discard them to reload or reconcile them before saving.");
-          if (!U || U.outcome !== "updated" && U.outcome !== "unchanged") {
-            const q = (U?.findings ?? []).filter((F) => !F.attribute || !g.value.has(B(F.attribute)) ? !0 : (C.value.set(B(F.attribute), or(F)), !1));
+          if (!M || M.outcome !== "updated" && M.outcome !== "unchanged") {
+            const q = (M?.findings ?? []).filter((j) => !j.attribute || !g.value.has(B(j.attribute)) ? !0 : (C.value.set(B(j.attribute), or(j, r.value?.attributes[j.attribute], de(j.attribute))), !1));
             if (C.value.size && !q.length) return;
-            throw new Error(q.map((F) => (F.attribute ? G(F.attribute) + ": " : "") + or(F)).join("; ") || "The catalog did not accept the changes.");
+            throw new Error(q.map((j) => (j.attribute ? G(j.attribute) + ": " : "") + or(j)).join("; ") || "The catalog did not accept the changes.");
           }
-          g.value = /* @__PURE__ */ new Map(), V.value = null, x.value = U.outcome === "unchanged" ? "Nothing changed" : `Saved as version ${U.version}`, setTimeout(() => {
+          g.value = /* @__PURE__ */ new Map(), V.value = null, x.value = M.outcome === "unchanged" ? "Nothing changed" : `Saved as version ${M.version}`, setTimeout(() => {
             g.value.size === 0 && (x.value = "");
           }, 4e3), await ne();
         } catch (n) {
@@ -2922,9 +2924,9 @@ const gi = {
         const f = await Q.product(t.catalogId, { id: t.productId }, Object.keys(o).length ? o : void 0);
         if (!n()) return;
         v.value = o, r.value = a, i.value = f, s.value = Cr(a), ft(), ie(), w.value || (w.value = (await Q.catalogSummary(t.catalogId)).title), !z.value && te.value.length && (z.value = te.value[0].aspect);
-        const U = await Promise.all(go(s.value).map(async (q) => await We(q) ? q : null));
+        const M = await Promise.all(go(s.value).map(async (q) => await He(q) ? q : null));
         if (!n()) return;
-        d.value = U.filter((q) => q !== null);
+        d.value = M.filter((q) => q !== null);
       } catch (a) {
         if (!n()) return;
         A.value = a instanceof Error ? a.message : "Could not load the product.";
@@ -2932,7 +2934,7 @@ const gi = {
         n() && (O.value = !1);
       }
     }
-    function Je(n) {
+    function We(n) {
       const o = s.value.editors[n.type];
       return o && d.value.includes(o) ? o : void 0;
     }
@@ -2947,9 +2949,9 @@ const gi = {
     function se(n, o) {
       v.value = { ...v.value, [n]: o }, ne();
     }
-    const me = k(null);
+    const ve = k(null);
     function ye(n) {
-      z.value = n, me.value?.querySelector(`[data-aspect="${n}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      z.value = n, ve.value?.querySelector(`[data-aspect="${n}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
     const ke = R(() => Object.entries(i.value?.readiness ?? {})), pe = k([]), Te = k({}), m = k(""), b = k({});
     async function J() {
@@ -2977,7 +2979,7 @@ const gi = {
     }
     function le(n) {
       if (n.kind === "value" || n.attribute)
-        return Eo(n.attribute ? G(n.attribute) : "value", n.before, n.after, n.attribute ? r.value?.attributes[n.attribute] : void 0, b.value);
+        return zo(n.attribute ? G(n.attribute) : "value", n.before, n.after, n.attribute ? r.value?.attributes[n.attribute] : void 0, b.value);
       switch (n.kind) {
         case "created":
           return "Created";
@@ -3006,7 +3008,7 @@ const gi = {
         }
       Me.value = n;
     }
-    function Ke(n) {
+    function Je(n) {
       const o = n.context ? ` for ${n.context.replace(/;/g, ", ").replace(/=/g, " ")}` : "", a = n.attribute ? G(n.attribute) : "";
       return n.code === "missing" ? `${a} is missing${o}` : n.code === "not_authored" ? `${a} needs its own value${o}, not a fallback` : n.code === "check_unavailable" ? "A check could not run" : n.message ?? `${n.code ?? "finding"} ${a}${o}`;
     }
@@ -3016,7 +3018,7 @@ const gi = {
     return vt(ne), Ne(() => {
       ht(), E();
     }), (n, o) => (l(), p(P, null, [
-      h("header", Ai, [
+      h("header", Pi, [
         y(c(D), {
           type: "button",
           text: "",
@@ -3026,33 +3028,33 @@ const gi = {
           onClick: o[0] || (o[0] = (a) => c(_e)({ name: "catalog", id: e.catalogId }))
         }, {
           default: L(() => [
-            y(c(M), {
+            y(c(F), {
               icon: "tabler:arrow-left",
               "aria-hidden": "true"
             })
           ]),
           _: 1
         }, 8, ["aria-label"]),
-        h("div", Pi, [
-          y(c(M), {
+        h("div", Ni, [
+          y(c(F), {
             icon: "tabler:package",
             "aria-hidden": "true"
           })
         ]),
-        h("div", Ni, [
-          h("div", Li, [
+        h("div", Li, [
+          h("div", Ri, [
             h("h1", {
               class: "kx-title pim-one-line",
               title: Z.value
-            }, $(Z.value), 9, Ri),
+            }, $(Z.value), 9, ji),
             I.value ? (l(), p(P, { key: 0 }, [
-              h("code", ji, $(I.value.sku), 1),
-              y(c(qe), {
+              h("code", Ui, $(I.value.sku), 1),
+              y(c(Be), {
                 class: "kx-tag-sm",
                 severity: "secondary",
                 value: c(G)(I.value.family)
               }, null, 8, ["value"]),
-              r.value?.access.write ? T("", !0) : (l(), N(c(qe), {
+              r.value?.access.write ? T("", !0) : (l(), N(c(Be), {
                 key: 0,
                 class: "kx-tag-sm",
                 severity: c(Sr)(I.value.status),
@@ -3060,19 +3062,19 @@ const gi = {
               }, null, 8, ["severity", "value"]))
             ], 64)) : T("", !0)
           ]),
-          h("p", Ui, $([w.value || "Catalog", I.value ? "Version " + I.value.version : ""].filter(Boolean).join(" · ")), 1)
+          h("p", Mi, $([w.value || "Catalog", I.value ? "Version " + I.value.version : ""].filter(Boolean).join(" · ")), 1)
         ]),
-        h("div", Mi, [
-          g.value.size ? (l(), N(c(qe), {
+        h("div", Fi, [
+          g.value.size ? (l(), N(c(Be), {
             key: 0,
-            class: "kx-tag-sm",
+            class: "kx-tag-sm pim-unsaved",
             severity: "warn",
             value: "Unsaved changes"
-          })) : x.value ? (l(), p("span", Fi, $(x.value), 1)) : T("", !0),
+          })) : x.value ? (l(), p("span", Di, $(x.value), 1)) : T("", !0),
           (l(!0), p(P, null, H(s.value.actions.filter((a) => a.target === "product"), (a) => (l(), p(P, {
             key: a.tag
           }, [
-            I.value && d.value.includes(a.tag) ? (l(), N(he(a.tag), {
+            I.value && d.value.includes(a.tag) ? (l(), N(ge(a.tag), {
               key: 0,
               "catalog-id": e.catalogId,
               "product-ids": JSON.stringify([I.value.product_id]),
@@ -3081,7 +3083,7 @@ const gi = {
             }, null, 40, ["catalog-id", "product-ids", "onNavigate"])) : T("", !0)
           ], 64))), 128)),
           I.value && r.value?.access.write ? (l(), p(P, { key: 2 }, [
-            y(c(He), {
+            y(c(qe), {
               class: "pim-status",
               "aria-label": "Status",
               "model-value": I.value.status,
@@ -3094,13 +3096,13 @@ const gi = {
               "onUpdate:modelValue": ze
             }, {
               value: L(({ value: a }) => [
-                h("span", Di, [
+                h("span", Bi, [
                   h("span", {
                     class: "pim-dot",
                     "data-status": a,
                     "aria-hidden": "true"
-                  }, null, 8, Bi),
-                  j($(c(De)(a)), 1)
+                  }, null, 8, qi),
+                  U($(c(De)(a)), 1)
                 ])
               ]),
               _: 1
@@ -3115,7 +3117,7 @@ const gi = {
               onClick: ee
             }, {
               default: L(() => [
-                y(c(M), {
+                y(c(F), {
                   icon: "tabler:trash",
                   "aria-hidden": "true"
                 })
@@ -3133,11 +3135,11 @@ const gi = {
             outlined: ""
           }, {
             default: L(() => [
-              y(c(M), {
+              y(c(F), {
                 icon: "tabler:restore",
                 "aria-hidden": "true"
               }),
-              o[2] || (o[2] = j(" Discard", -1))
+              o[2] || (o[2] = U(" Discard", -1))
             ]),
             _: 1
           }, 8, ["disabled"])) : T("", !0),
@@ -3149,13 +3151,13 @@ const gi = {
             onClick: ce
           }, {
             default: L(() => [...o[3] || (o[3] = [
-              j("Save", -1)
+              U("Save", -1)
             ])]),
             _: 1
           }, 8, ["disabled"])) : T("", !0)
         ])
       ]),
-      I.value && r.value ? (l(), p("div", qi, [
+      I.value && r.value ? (l(), p("div", Hi, [
         y(c(Qr), {
           value: z.value,
           "onUpdate:value": o[1] || (o[1] = (a) => ye(String(a)))
@@ -3168,7 +3170,7 @@ const gi = {
                   value: a.aspect
                 }, {
                   default: L(() => [
-                    j($(c(G)(a.aspect)), 1)
+                    U($(c(G)(a.aspect)), 1)
                   ]),
                   _: 2
                 }, 1032, ["value"]))), 128))
@@ -3182,7 +3184,7 @@ const gi = {
           key: a.name,
           class: "row"
         }, [
-          h("span", Hi, $(c(G)(a.name)), 1),
+          h("span", Wi, $(c(G)(a.name)), 1),
           y(c(ea), {
             "model-value": v.value[a.name],
             options: a.members,
@@ -3192,10 +3194,10 @@ const gi = {
           }, null, 8, ["model-value", "options", "aria-label", "onUpdate:modelValue"])
         ]))), 128))
       ])) : T("", !0),
-      A.value ? (l(), p("div", Wi, $(A.value), 1)) : T("", !0),
-      !I.value || !r.value ? (l(), p("div", Ji, "Loading…")) : (l(), p(P, { key: 3 }, [
-        Me.value.length ? (l(), p("div", Ki, [
-          o[4] || (o[4] = j(" Belongs to ", -1)),
+      A.value ? (l(), p("div", Ji, $(A.value), 1)) : T("", !0),
+      !I.value || !r.value ? (l(), p("div", Ki, "Loading…")) : (l(), p(P, { key: 3 }, [
+        Me.value.length ? (l(), p("div", Yi, [
+          o[4] || (o[4] = U(" Belongs to ", -1)),
           (l(!0), p(P, null, H(Me.value, (a, f) => (l(), p(P, {
             key: a.product_id
           }, [
@@ -3204,17 +3206,17 @@ const gi = {
               size: "small",
               class: "pim-sku mono",
               label: a.sku,
-              onClick: (U) => c(_e)({ name: "product", id: e.catalogId, product: a.product_id })
+              onClick: (M) => c(_e)({ name: "product", id: e.catalogId, product: a.product_id })
             }, null, 8, ["label", "onClick"]),
-            f < Me.value.length - 1 ? (l(), p("span", Yi, " › ")) : T("", !0)
+            f < Me.value.length - 1 ? (l(), p("span", Gi, " › ")) : T("", !0)
           ], 64))), 128))
         ])) : T("", !0),
         h("div", {
           ref_key: "editorEl",
-          ref: me,
+          ref: ve,
           class: "pim-editor"
         }, [
-          h("section", Gi, [
+          h("section", Qi, [
             te.value.length === 0 ? (l(), N(Qe, {
               key: 0,
               icon: "tabler:forms",
@@ -3226,27 +3228,27 @@ const gi = {
               class: "pim-aspect",
               "data-aspect": a.aspect
             }, [
-              h("header", Zi, [
+              h("header", Xi, [
                 h("h3", null, $(c(G)(a.aspect)), 1)
               ]),
-              h("div", Xi, [
-                (l(!0), p(P, null, H(a.attributes, ([f, U]) => (l(), p("div", {
+              h("div", en, [
+                (l(!0), p(P, null, H(a.attributes, ([f, M]) => (l(), p("div", {
                   key: f,
-                  class: Se(["pim-f", ["pim-w-" + U.width, { dirty: g.value.has(B(f)), locked: de(f) }]])
+                  class: Se(["pim-f", ["pim-w-" + M.width, { dirty: g.value.has(B(f)), locked: ue(f), refused: C.value.has(B(f)) }]])
                 }, [
-                  h("div", en, [
+                  h("div", tn, [
                     h("label", {
-                      for: "f-" + U.id
+                      for: "f-" + M.id
                     }, [
-                      j($(c(G)(f)), 1),
+                      U($(c(G)(f)), 1),
                       xe(f).length && r.value.access.write ? (l(), p("span", {
                         key: 0,
                         class: "pim-req",
                         title: "Required for " + xe(f).join(", "),
                         "aria-label": "required for " + xe(f).join(", ")
-                      }, "*", 8, rn)) : T("", !0)
-                    ], 8, tn),
-                    g.value.has(B(f)) ? (l(), p("span", an, "edited")) : oe(f, U) ? (l(), p("span", on, $(oe(f, U)), 1)) : T("", !0),
+                      }, "*", 8, an)) : T("", !0)
+                    ], 8, rn),
+                    g.value.has(B(f)) ? (l(), p("span", on, "edited")) : oe(f, M) ? (l(), p("span", nn, $(oe(f, M)), 1)) : T("", !0),
                     g.value.has(B(f)) ? (l(), N(c(D), {
                       key: 2,
                       type: "button",
@@ -3260,22 +3262,22 @@ const gi = {
                       size: "small"
                     }, {
                       default: L(() => [
-                        y(c(M), { icon: "tabler:arrow-back-up" })
+                        y(c(F), { icon: "tabler:arrow-back-up" })
                       ]),
                       _: 1
                     }, 8, ["aria-label", "disabled", "onClick"])) : T("", !0)
                   ]),
-                  y(Ii, {
+                  y(Ai, {
                     "catalog-id": e.catalogId,
                     revision: u.value,
-                    attribute: U,
-                    "model-value": ge(f),
-                    "editor-tag": Je(U),
-                    "link-tag": je(U),
+                    attribute: M,
+                    "model-value": de(f),
+                    "editor-tag": We(M),
+                    "link-tag": je(M),
                     disabled: S.value || O.value,
-                    readonly: de(f),
+                    readonly: ue(f),
                     context: v.value,
-                    "detail-tag": Ue(U),
+                    "detail-tag": Ue(M),
                     label: c(G)(f),
                     problem: C.value.get(B(f)),
                     onValidity: (q) => X(f, q),
@@ -3283,12 +3285,12 @@ const gi = {
                   }, null, 8, ["catalog-id", "revision", "attribute", "model-value", "editor-tag", "link-tag", "disabled", "readonly", "context", "detail-tag", "label", "problem", "onValidity", "onUpdate:modelValue"])
                 ], 2))), 128))
               ])
-            ], 8, Qi))), 128)),
+            ], 8, Zi))), 128)),
             (l(!0), p(P, null, H(s.value.panels, (a) => (l(), p(P, {
               key: a.tag
             }, [
-              d.value.includes(a.tag) ? (l(), p("section", nn, [
-                (l(), N(he(a.tag), {
+              d.value.includes(a.tag) ? (l(), p("section", sn, [
+                (l(), N(ge(a.tag), {
                   "catalog-id": e.catalogId,
                   "product-id": I.value.product_id,
                   family: I.value.family,
@@ -3298,15 +3300,15 @@ const gi = {
               ])) : T("", !0)
             ], 64))), 128))
           ]),
-          h("aside", sn, [
-            h("div", ln, [
-              h("div", cn, [
-                y(c(M), { icon: "tabler:history" }),
+          h("aside", ln, [
+            h("div", cn, [
+              h("div", pn, [
+                y(c(F), { icon: "tabler:history" }),
                 o[5] || (o[5] = h("h3", null, "History", -1))
               ]),
-              h("div", pn, [
-                m.value ? (l(), p("div", dn, $(m.value), 1)) : pe.value.length === 0 ? (l(), p("div", un, "No changes recorded yet.")) : T("", !0),
-                _.value ? (l(), p("div", mn, "Names unavailable: " + $(_.value), 1)) : T("", !0),
+              h("div", dn, [
+                m.value ? (l(), p("div", un, $(m.value), 1)) : pe.value.length === 0 ? (l(), p("div", mn, "No changes recorded yet.")) : T("", !0),
+                _.value ? (l(), p("div", vn, "Names unavailable: " + $(_.value), 1)) : T("", !0),
                 (l(!0), p(P, null, H(pe.value, (a) => (l(), p("div", {
                   key: a.seq + ":" + a.n,
                   class: "pim-history-row"
@@ -3314,30 +3316,30 @@ const gi = {
                   h("div", {
                     title: le(a) + (a.ctx ? " · " + a.ctx : "")
                   }, [
-                    j($(le(a)), 1),
-                    a.ctx ? (l(), p("span", fn, " · " + $(a.ctx), 1)) : T("", !0)
-                  ], 8, vn),
-                  h("div", hn, [
+                    U($(le(a)), 1),
+                    a.ctx ? (l(), p("span", hn, " · " + $(a.ctx), 1)) : T("", !0)
+                  ], 8, fn),
+                  h("div", gn, [
                     h("span", null, [
-                      j($(Te.value[a.actor] ?? c(Lt)(a.actor, "Person")), 1),
+                      U($(Te.value[a.actor] ?? c(Lt)(a.actor, "Person")), 1),
                       a.source ? (l(), p(P, { key: 0 }, [
-                        j(" via " + $(a.source), 1)
+                        U(" via " + $(a.source), 1)
                       ], 64)) : T("", !0)
                     ]),
                     h("time", {
                       datetime: a.at
-                    }, $(c(_r)(a.at)), 9, gn)
+                    }, $(c(_r)(a.at)), 9, xn)
                   ])
                 ]))), 128))
               ])
             ]),
-            h("div", xn, [
-              h("div", bn, [
-                y(c(M), { icon: "tabler:circle-check" }),
+            h("div", bn, [
+              h("div", yn, [
+                y(c(F), { icon: "tabler:circle-check" }),
                 o[6] || (o[6] = h("h3", null, "Readiness", -1))
               ]),
-              h("div", yn, [
-                I.value.is_item ? ke.value.length === 0 ? (l(), p("div", wn, "No requirement sets.")) : T("", !0) : (l(), p("div", kn, "Readiness is evaluated on items.")),
+              h("div", kn, [
+                I.value.is_item ? ke.value.length === 0 ? (l(), p("div", Cn, "No requirement sets.")) : T("", !0) : (l(), p("div", wn, "Readiness is evaluated on items.")),
                 (l(!0), p(P, null, H(ke.value, ([a, f]) => (l(), p("div", {
                   key: a,
                   class: "row"
@@ -3346,13 +3348,13 @@ const gi = {
                     class: Se(["pim-dot", f.length ? "bad" : "ok"])
                   }, null, 2),
                   h("span", null, $(c(G)(a)), 1),
-                  h("span", Cn, $(f.length ? f.length + " to fix" : "Ready"), 1)
+                  h("span", _n, $(f.length ? f.length + " to fix" : "Ready"), 1)
                 ]))), 128)),
-                ke.value.some(([, a]) => a.length) ? (l(), p("ul", _n, [
+                ke.value.some(([, a]) => a.length) ? (l(), p("ul", Sn, [
                   (l(!0), p(P, null, H(ke.value, ([a, f]) => (l(), p(P, { key: a }, [
-                    (l(!0), p(P, null, H(f, (U, q) => (l(), p("li", {
+                    (l(!0), p(P, null, H(f, (M, q) => (l(), p("li", {
                       key: a + q
-                    }, $(Ke(U)), 1))), 128))
+                    }, $(Je(M)), 1))), 128))
                   ], 64))), 128))
                 ])) : T("", !0)
               ])
@@ -3362,14 +3364,14 @@ const gi = {
       ], 64))
     ], 64));
   }
-}), $n = { class: "pim-page" }, Vn = /* @__PURE__ */ $e({
+}), Vn = { class: "pim-page" }, En = /* @__PURE__ */ $e({
   __name: "PimApp",
   setup(e) {
     const t = qa(), r = Ha();
     function i(u) {
       return String(u ?? "").replace(/^\/+|\/+$/g, "");
     }
-    fe(() => t.value?.route, (u) => {
+    he(() => t.value?.route, (u) => {
       const v = i(u);
       Vt.view = kr(v);
     }, { immediate: !0 });
@@ -3378,36 +3380,36 @@ const gi = {
     });
     Ne(s);
     const d = R(() => Vt.view);
-    return (u, v) => (l(), p("div", $n, [
-      d.value.name === "catalogs" ? (l(), N(vo, { key: 0 })) : d.value.name === "catalog" ? (l(), N(di, {
+    return (u, v) => (l(), p("div", Vn, [
+      d.value.name === "catalogs" ? (l(), N(vo, { key: 0 })) : d.value.name === "catalog" ? (l(), N(ui, {
         key: d.value.id,
         "catalog-id": d.value.id
-      }, null, 8, ["catalog-id"])) : (l(), N(Sn, {
+      }, null, 8, ["catalog-id"])) : (l(), N($n, {
         key: d.value.id + d.value.product,
         "catalog-id": d.value.id,
         "product-id": d.value.product
       }, null, 8, ["catalog-id", "product-id"]))
     ]));
   }
-}), En = `:root{--p-form-field-padding-x: .75rem;--p-form-field-padding-y: .5rem;--p-form-field-sm-padding-x: .625rem;--p-form-field-sm-padding-y: .375rem;--p-form-field-lg-padding-x: .875rem;--p-form-field-lg-padding-y: .625rem;--p-form-field-border-radius: .375rem;--p-form-field-transition-duration: .2s;--p-form-field-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), 0 1px 2px 0 rgba(18, 18, 23, .05);--p-focus-ring-width: 1px;--p-focus-ring-style: solid;--p-focus-ring-color: color-mix(in srgb, var(--p-primary-color) 100%, transparent);--p-focus-ring-offset: 2px;--p-toggleswitch-width: 2.5rem;--p-toggleswitch-height: 1.5rem;--p-toggleswitch-border-radius: 30px;--p-toggleswitch-gap: .25rem;--p-toggleswitch-border-width: 1px;--p-toggleswitch-transition-duration: .2s;--p-toggleswitch-slide-duration: .2s;--p-toggleswitch-handle-size: 1rem;--p-toggleswitch-handle-border-radius: 9999px}:root{color-scheme:light dark;--p-primary: rgb(0, 95, 178);--p-primary-50: color-mix(in srgb, var(--p-primary) 5%, white);--p-primary-100: color-mix(in srgb, var(--p-primary) 10%, white);--p-primary-200: color-mix(in srgb, var(--p-primary) 20%, white);--p-primary-300: color-mix(in srgb, var(--p-primary) 30%, white);--p-primary-400: color-mix(in srgb, var(--p-primary) 40%, white);--p-primary-500: var(--p-primary);--p-primary-600: color-mix(in srgb, var(--p-primary) 80%, black);--p-primary-700: color-mix(in srgb, var(--p-primary) 70%, black);--p-primary-800: color-mix(in srgb, var(--p-primary) 60%, black);--p-primary-900: color-mix(in srgb, var(--p-primary) 50%, black);--p-primary-950: color-mix(in srgb, var(--p-primary) 40%, black);--p-secondary: #6f7385;--p-secondary-50: color-mix(in srgb, var(--p-secondary) 5%, white);--p-secondary-100: color-mix(in srgb, var(--p-secondary) 10%, white);--p-secondary-200: color-mix(in srgb, var(--p-secondary) 20%, white);--p-secondary-300: color-mix(in srgb, var(--p-secondary) 35%, white);--p-secondary-400: color-mix(in srgb, var(--p-secondary) 65%, white);--p-secondary-500: var(--p-secondary);--p-secondary-600: color-mix(in srgb, var(--p-secondary) 80%, black);--p-secondary-700: color-mix(in srgb, var(--p-secondary) 65%, black);--p-secondary-800: color-mix(in srgb, var(--p-secondary) 55%, black);--p-secondary-900: color-mix(in srgb, var(--p-secondary) 50%, black);--p-secondary-950: color-mix(in srgb, var(--p-secondary) 30%, black);--p-danger: rgb(239, 68, 68);--p-danger-50: color-mix(in srgb, var(--p-danger) 5%, white);--p-danger-100: color-mix(in srgb, var(--p-danger) 10%, white);--p-danger-200: color-mix(in srgb, var(--p-danger) 20%, white);--p-danger-300: color-mix(in srgb, var(--p-danger) 30%, white);--p-danger-400: color-mix(in srgb, var(--p-danger) 40%, white);--p-danger-500: var(--p-danger);--p-danger-600: color-mix(in srgb, var(--p-danger) 80%, black);--p-danger-700: color-mix(in srgb, var(--p-danger) 70%, black);--p-danger-800: color-mix(in srgb, var(--p-danger) 60%, black);--p-danger-900: color-mix(in srgb, var(--p-danger) 50%, black);--p-danger-950: color-mix(in srgb, var(--p-danger) 40%, black);--p-success: rgb(34, 197, 94);--p-success-50: color-mix(in srgb, var(--p-success) 5%, white);--p-success-100: color-mix(in srgb, var(--p-success) 10%, white);--p-success-200: color-mix(in srgb, var(--p-success) 20%, white);--p-success-300: color-mix(in srgb, var(--p-success) 30%, white);--p-success-400: color-mix(in srgb, var(--p-success) 40%, white);--p-success-500: var(--p-success);--p-success-600: color-mix(in srgb, var(--p-success) 80%, black);--p-success-700: color-mix(in srgb, var(--p-success) 70%, black);--p-success-800: color-mix(in srgb, var(--p-success) 60%, black);--p-success-900: color-mix(in srgb, var(--p-success) 50%, black);--p-success-950: color-mix(in srgb, var(--p-success) 40%, black);--p-warn: rgb(249, 115, 22);--p-warn-50: color-mix(in srgb, var(--p-warn) 5%, white);--p-warn-100: color-mix(in srgb, var(--p-warn) 10%, white);--p-warn-200: color-mix(in srgb, var(--p-warn) 20%, white);--p-warn-300: color-mix(in srgb, var(--p-warn) 30%, white);--p-warn-400: color-mix(in srgb, var(--p-warn) 40%, white);--p-warn-500: var(--p-warn);--p-warn-600: color-mix(in srgb, var(--p-warn) 80%, black);--p-warn-700: color-mix(in srgb, var(--p-warn) 70%, black);--p-warn-800: color-mix(in srgb, var(--p-warn) 60%, black);--p-warn-900: color-mix(in srgb, var(--p-warn) 50%, black);--p-warn-950: color-mix(in srgb, var(--p-warn) 40%, black);--p-info: rgb(14, 165, 233);--p-info-50: color-mix(in srgb, var(--p-info) 5%, white);--p-info-100: color-mix(in srgb, var(--p-info) 10%, white);--p-info-200: color-mix(in srgb, var(--p-info) 20%, white);--p-info-300: color-mix(in srgb, var(--p-info) 30%, white);--p-info-400: color-mix(in srgb, var(--p-info) 40%, white);--p-info-500: var(--p-info);--p-info-600: color-mix(in srgb, var(--p-info) 80%, black);--p-info-700: color-mix(in srgb, var(--p-info) 70%, black);--p-info-800: color-mix(in srgb, var(--p-info) 60%, black);--p-info-900: color-mix(in srgb, var(--p-info) 50%, black);--p-info-950: color-mix(in srgb, var(--p-info) 40%, black);--p-help: rgb(168, 85, 247);--p-help-50: color-mix(in srgb, var(--p-help) 5%, white);--p-help-100: color-mix(in srgb, var(--p-help) 10%, white);--p-help-200: color-mix(in srgb, var(--p-help) 20%, white);--p-help-300: color-mix(in srgb, var(--p-help) 30%, white);--p-help-400: color-mix(in srgb, var(--p-help) 40%, white);--p-help-500: var(--p-help);--p-help-600: color-mix(in srgb, var(--p-help) 80%, black);--p-help-700: color-mix(in srgb, var(--p-help) 70%, black);--p-help-800: color-mix(in srgb, var(--p-help) 60%, black);--p-help-900: color-mix(in srgb, var(--p-help) 50%, black);--p-help-950: color-mix(in srgb, var(--p-help) 40%, black);--p-accent: rgb(20, 184, 166);--p-accent-50: color-mix(in srgb, var(--p-accent) 5%, white);--p-accent-100: color-mix(in srgb, var(--p-accent) 10%, white);--p-accent-200: color-mix(in srgb, var(--p-accent) 20%, white);--p-accent-300: color-mix(in srgb, var(--p-accent) 30%, white);--p-accent-400: color-mix(in srgb, var(--p-accent) 40%, white);--p-accent-500: var(--p-accent);--p-accent-600: color-mix(in srgb, var(--p-accent) 80%, black);--p-accent-700: color-mix(in srgb, var(--p-accent) 70%, black);--p-accent-800: color-mix(in srgb, var(--p-accent) 60%, black);--p-accent-900: color-mix(in srgb, var(--p-accent) 50%, black);--p-accent-950: color-mix(in srgb, var(--p-accent) 40%, black);--p-surface-0: #ffffff;--p-surface-50: #fafafa;--p-surface-100: #f5f5f5;--p-surface-200: #e5e5e5;--p-surface-300: #d4d4d4;--p-surface-400: #a3a3a3;--p-surface-500: #737373;--p-surface-600: #525252;--p-surface-700: #404040;--p-surface-800: #262626;--p-surface-850: color-mix(in srgb, var(--p-surface-800) 50%, var(--p-surface-900));--p-surface-900: #171717;--p-surface-950: #0a0a0a;--p-content-border-radius: 6px;--p-font-heading-family: var(--v-font-family-head, Arial);--p-font-heading-scale: 1;--p-font-heading-line-height: 1.5;--p-font-heading-letter-spacing: normal;--p-font-heading-stretch: normal;--p-font-heading-variation-settings: normal;--p-font-body-scale: 1;--p-font-body-line-height: 1.5;--p-font-body-letter-spacing: normal;--p-font-body-stretch: normal;--p-font-body-variation-settings: normal;--p-font-mono-family: ui-monospace}:root{--p-primary-color: var(--p-primary-500);--p-primary-contrast-color: var(--p-surface-0);--p-primary-hover-color: var(--p-primary-600);--p-primary-active-color: var(--p-primary-700);--p-secondary-color: var(--p-secondary-500);--p-secondary-contrast-color: var(--p-surface-0);--p-secondary-hover-color: var(--p-secondary-600);--p-secondary-active-color: var(--p-secondary-700);--p-danger-color: var(--p-danger-500);--p-danger-contrast-color: var(--p-surface-0);--p-danger-hover-color: var(--p-danger-600);--p-danger-active-color: var(--p-danger-700);--p-success-color: var(--p-success-500);--p-success-contrast-color: var(--p-surface-0);--p-success-hover-color: var(--p-success-600);--p-success-active-color: var(--p-success-700);--p-warn-color: var(--p-warn-500);--p-warn-contrast-color: var(--p-surface-0);--p-warn-hover-color: var(--p-warn-600);--p-warn-active-color: var(--p-warn-700);--p-info-color: var(--p-info-500);--p-info-contrast-color: var(--p-surface-0);--p-info-hover-color: var(--p-info-600);--p-info-active-color: var(--p-info-700);--p-help-color: var(--p-help-500);--p-help-contrast-color: var(--p-surface-0);--p-help-hover-color: var(--p-help-600);--p-help-active-color: var(--p-help-700);--p-accent-color: var(--p-accent-500);--p-accent-contrast-color: var(--p-surface-0);--p-accent-hover-color: var(--p-accent-600);--p-accent-active-color: var(--p-accent-700);--p-content-border-color: var(--p-surface-200);--p-content-hover-background: var(--p-surface-100);--p-content-hover-color: var(--p-surface-800);--p-highlight-background: var(--p-primary-50);--p-highlight-color: var(--p-primary-700);--p-highlight-focus-background: var(--p-primary-100);--p-highlight-focus-color: var(--p-primary-800);--p-content-background: var(--p-surface-0);--p-text-color: var(--p-surface-700);--p-text-hover-color: var(--p-surface-800);--p-text-muted-color: var(--p-surface-500);--p-text-hover-muted-color: var(--p-surface-600)}@media(prefers-color-scheme:dark){:root:not(.w-theme-light){--p-surface-D: #fff;--p-surface-0: #fff;--p-surface-50: #fafafa;--p-surface-100: #f4f4f5;--p-surface-200: #e4e4e7;--p-surface-300: #d4d4d8;--p-surface-400: #a1a1aa;--p-surface-500: #71717a;--p-surface-600: #545250;--p-surface-700: #403e3c;--p-surface-800: #2b2927;--p-surface-850: color-mix(in srgb, var(--p-surface-800) 50%, var(--p-surface-900));--p-surface-900: #1c1a19;--p-surface-950: #0f0e0d;--p-primary: rgb(0, 125, 178);--p-primary-50: color-mix(in srgb, var(--p-primary) 5%, white);--p-primary-100: color-mix(in srgb, var(--p-primary) 10%, white);--p-primary-200: color-mix(in srgb, var(--p-primary) 20%, white);--p-primary-300: color-mix(in srgb, var(--p-primary) 30%, white);--p-primary-400: color-mix(in srgb, var(--p-primary) 40%, white);--p-primary-500: var(--p-primary);--p-primary-600: color-mix(in srgb, var(--p-primary) 80%, black);--p-primary-700: color-mix(in srgb, var(--p-primary) 70%, black);--p-primary-800: color-mix(in srgb, var(--p-primary) 60%, black);--p-primary-900: color-mix(in srgb, var(--p-primary) 50%, black);--p-primary-950: color-mix(in srgb, var(--p-primary) 40%, black);--p-primary-color: var(--p-primary-400);--p-primary-contrast-color: var(--p-surface-900);--p-primary-hover-color: var(--p-primary-300);--p-primary-active-color: var(--p-primary-200);--p-secondary-color: var(--p-secondary-400);--p-secondary-contrast-color: var(--p-surface-900);--p-secondary-hover-color: var(--p-secondary-300);--p-secondary-active-color: var(--p-secondary-200);--p-danger-color: var(--p-danger-400);--p-danger-contrast-color: var(--p-surface-900);--p-danger-hover-color: var(--p-danger-300);--p-danger-active-color: var(--p-danger-200);--p-success-color: var(--p-success-400);--p-success-contrast-color: var(--p-surface-900);--p-success-hover-color: var(--p-success-300);--p-success-active-color: var(--p-success-200);--p-warn-color: var(--p-warn-400);--p-warn-contrast-color: var(--p-surface-900);--p-warn-hover-color: var(--p-warn-300);--p-warn-active-color: var(--p-warn-200);--p-info-color: var(--p-info-400);--p-info-contrast-color: var(--p-surface-900);--p-info-hover-color: var(--p-info-300);--p-info-active-color: var(--p-info-200);--p-help-color: var(--p-help-400);--p-help-contrast-color: var(--p-surface-900);--p-help-hover-color: var(--p-help-300);--p-help-active-color: var(--p-help-200);--p-accent-color: var(--p-accent-400);--p-accent-contrast-color: var(--p-surface-900);--p-accent-hover-color: var(--p-accent-300);--p-accent-active-color: var(--p-accent-200);--p-content-border-color: var(--p-surface-700);--p-content-hover-background: var(--p-surface-800);--p-content-hover-color: var(--p-surface-0);--p-highlight-background: color-mix(in srgb, var(--p-primary-400), transparent 84%);--p-highlight-color: rgba(255, 255, 255, 87%);--p-highlight-focus-background: color-mix(in srgb, var(--p-primary-400), transparent 76%);--p-highlight-focus-color: rgba(255, 255, 255, 87%);--p-content-background: var(--p-surface-900);--p-text-color: var(--p-surface-0);--p-text-hover-color: var(--p-surface-0);--p-text-muted-color: var(--p-surface-400);--p-text-hover-muted-color: var(--p-surface-300)}}:root.w-theme-dark,.w-theme-dark{color-scheme:dark;--p-surface-D: #fff;--p-surface-0: #fff;--p-surface-50: #fafafa;--p-surface-100: #f4f4f5;--p-surface-200: #e4e4e7;--p-surface-300: #d4d4d8;--p-surface-400: #a1a1aa;--p-surface-500: #71717a;--p-surface-600: #545250;--p-surface-700: #403e3c;--p-surface-800: #2b2927;--p-surface-850: color-mix(in srgb, var(--p-surface-800) 50%, var(--p-surface-900));--p-surface-900: #1c1a19;--p-surface-950: #0f0e0d;--p-primary: rgb(0, 125, 178);--p-primary-50: color-mix(in srgb, var(--p-primary) 5%, white);--p-primary-100: color-mix(in srgb, var(--p-primary) 10%, white);--p-primary-200: color-mix(in srgb, var(--p-primary) 20%, white);--p-primary-300: color-mix(in srgb, var(--p-primary) 30%, white);--p-primary-400: color-mix(in srgb, var(--p-primary) 40%, white);--p-primary-500: var(--p-primary);--p-primary-600: color-mix(in srgb, var(--p-primary) 80%, black);--p-primary-700: color-mix(in srgb, var(--p-primary) 70%, black);--p-primary-800: color-mix(in srgb, var(--p-primary) 60%, black);--p-primary-900: color-mix(in srgb, var(--p-primary) 50%, black);--p-primary-950: color-mix(in srgb, var(--p-primary) 40%, black);--p-primary-color: var(--p-primary-400);--p-primary-contrast-color: var(--p-surface-900);--p-primary-hover-color: var(--p-primary-300);--p-primary-active-color: var(--p-primary-200);--p-secondary-color: var(--p-secondary-400);--p-secondary-contrast-color: var(--p-surface-900);--p-secondary-hover-color: var(--p-secondary-300);--p-secondary-active-color: var(--p-secondary-200);--p-danger-color: var(--p-danger-400);--p-danger-contrast-color: var(--p-surface-900);--p-danger-hover-color: var(--p-danger-300);--p-danger-active-color: var(--p-danger-200);--p-success-color: var(--p-success-400);--p-success-contrast-color: var(--p-surface-900);--p-success-hover-color: var(--p-success-300);--p-success-active-color: var(--p-success-200);--p-warn-color: var(--p-warn-400);--p-warn-contrast-color: var(--p-surface-900);--p-warn-hover-color: var(--p-warn-300);--p-warn-active-color: var(--p-warn-200);--p-info-color: var(--p-info-400);--p-info-contrast-color: var(--p-surface-900);--p-info-hover-color: var(--p-info-300);--p-info-active-color: var(--p-info-200);--p-help-color: var(--p-help-400);--p-help-contrast-color: var(--p-surface-900);--p-help-hover-color: var(--p-help-300);--p-help-active-color: var(--p-help-200);--p-accent-color: var(--p-accent-400);--p-accent-contrast-color: var(--p-surface-900);--p-accent-hover-color: var(--p-accent-300);--p-accent-active-color: var(--p-accent-200);--p-content-border-color: var(--p-surface-700);--p-content-hover-background: var(--p-surface-800);--p-content-hover-color: var(--p-surface-0);--p-highlight-background: color-mix(in srgb, var(--p-primary-400), transparent 84%);--p-highlight-color: rgba(255, 255, 255, 87%);--p-highlight-focus-background: color-mix(in srgb, var(--p-primary-400), transparent 76%);--p-highlight-focus-color: rgba(255, 255, 255, 87%);--p-content-background: var(--p-surface-900);--p-text-color: var(--p-surface-0);--p-text-hover-color: var(--p-surface-0);--p-text-muted-color: var(--p-surface-400);--p-text-hover-muted-color: var(--p-surface-300)}:root.w-theme-light,.w-theme-light{color-scheme:light;--p-surface-0: #ffffff;--p-surface-50: #fafafa;--p-surface-100: #f5f5f5;--p-surface-200: #e5e5e5;--p-surface-300: #d4d4d4;--p-surface-400: #a3a3a3;--p-surface-500: #737373;--p-surface-600: #525252;--p-surface-700: #404040;--p-surface-800: #262626;--p-surface-850: color-mix(in srgb, var(--p-surface-800) 50%, var(--p-surface-900));--p-surface-900: #171717;--p-surface-950: #0a0a0a;--p-primary: rgb(0, 95, 178);--p-primary-50: color-mix(in srgb, var(--p-primary) 5%, white);--p-primary-100: color-mix(in srgb, var(--p-primary) 10%, white);--p-primary-200: color-mix(in srgb, var(--p-primary) 20%, white);--p-primary-300: color-mix(in srgb, var(--p-primary) 30%, white);--p-primary-400: color-mix(in srgb, var(--p-primary) 40%, white);--p-primary-500: var(--p-primary);--p-primary-600: color-mix(in srgb, var(--p-primary) 80%, black);--p-primary-700: color-mix(in srgb, var(--p-primary) 70%, black);--p-primary-800: color-mix(in srgb, var(--p-primary) 60%, black);--p-primary-900: color-mix(in srgb, var(--p-primary) 50%, black);--p-primary-950: color-mix(in srgb, var(--p-primary) 40%, black);--p-primary-color: var(--p-primary-500);--p-primary-contrast-color: var(--p-surface-0);--p-primary-hover-color: var(--p-primary-600);--p-primary-active-color: var(--p-primary-700);--p-secondary-color: var(--p-secondary-500);--p-secondary-contrast-color: var(--p-surface-0);--p-secondary-hover-color: var(--p-secondary-600);--p-secondary-active-color: var(--p-secondary-700);--p-danger-color: var(--p-danger-500);--p-danger-contrast-color: var(--p-surface-0);--p-danger-hover-color: var(--p-danger-600);--p-danger-active-color: var(--p-danger-700);--p-success-color: var(--p-success-500);--p-success-contrast-color: var(--p-surface-0);--p-success-hover-color: var(--p-success-600);--p-success-active-color: var(--p-success-700);--p-warn-color: var(--p-warn-500);--p-warn-contrast-color: var(--p-surface-0);--p-warn-hover-color: var(--p-warn-600);--p-warn-active-color: var(--p-warn-700);--p-info-color: var(--p-info-500);--p-info-contrast-color: var(--p-surface-0);--p-info-hover-color: var(--p-info-600);--p-info-active-color: var(--p-info-700);--p-help-color: var(--p-help-500);--p-help-contrast-color: var(--p-surface-0);--p-help-hover-color: var(--p-help-600);--p-help-active-color: var(--p-help-700);--p-accent-color: var(--p-accent-500);--p-accent-contrast-color: var(--p-surface-0);--p-accent-hover-color: var(--p-accent-600);--p-accent-active-color: var(--p-accent-700);--p-content-border-color: var(--p-surface-200);--p-content-hover-background: var(--p-surface-100);--p-content-hover-color: var(--p-surface-800);--p-highlight-background: var(--p-primary-50);--p-highlight-color: var(--p-primary-700);--p-highlight-focus-background: var(--p-primary-100);--p-highlight-focus-color: var(--p-primary-800);--p-content-background: var(--p-surface-0);--p-text-color: var(--p-surface-700);--p-text-hover-color: var(--p-surface-800);--p-text-muted-color: var(--p-surface-500);--p-text-hover-muted-color: var(--p-surface-600)}:host,:root{--kx-surface-1: color-mix(in srgb, var(--p-content-background) 96%, var(--p-text-color) 4%);--kx-surface-2: color-mix(in srgb, var(--p-content-background) 92%, var(--p-text-color) 8%);--kx-surface-3: color-mix(in srgb, var(--p-content-background) 86%, var(--p-text-color) 14%);--kx-surface-4: color-mix(in srgb, var(--p-content-background) 78%, var(--p-text-color) 22%);--kx-border-strong: color-mix(in srgb, var(--p-content-border-color) 60%, var(--p-text-color) 40%);--kx-border-stronger: color-mix(in srgb, var(--p-content-border-color) 30%, var(--p-text-color) 70%);--kx-text-faint: color-mix(in srgb, var(--p-text-muted-color) 70%, var(--p-content-background) 30%);--kx-text-fainter: color-mix(in srgb, var(--p-text-muted-color) 45%, var(--p-content-background) 55%);--kx-wash-primary: color-mix(in srgb, var(--p-primary-color) 12%, var(--p-content-background) 88%);--kx-wash-success: color-mix(in srgb, var(--p-success-500) 12%, var(--p-content-background) 88%);--kx-wash-info: color-mix(in srgb, var(--p-info-500) 12%, var(--p-content-background) 88%);--kx-wash-warn: color-mix(in srgb, var(--p-warn-500) 12%, var(--p-content-background) 88%);--kx-wash-danger: color-mix(in srgb, var(--p-danger-500) 12%, var(--p-content-background) 88%);--kx-wash-help: color-mix(in srgb, var(--p-help-500) 12%, var(--p-content-background) 88%);--kx-font-heading: "Outfit", system-ui, sans-serif;--kx-font-body: "Inter", system-ui, sans-serif;--kx-radius-4: 4px;--kx-radius-6: 6px;--kx-radius-8: 8px;--kx-radius-10: 10px;--kx-radius-14: 14px;--kx-radius-16: 16px;--kx-radius-tag: var(--p-content-border-radius, 6px);--kx-control-height: 34px;--kx-control-height-sm: 30px;--kx-rail-width: 264px;--kx-reading-measure: 880px;--kx-row-height: 32px;--kx-shadow-sm: 0 1px 2px rgba(0, 0, 0, .08);--kx-shadow-md: 0 4px 24px rgba(0, 0, 0, .12);--kx-shadow-lg: 0 16px 60px rgba(0, 0, 0, .18);--kx-overlay-hover: color-mix(in srgb, var(--p-text-color) 7%, transparent);--kx-overlay-subtle: color-mix(in srgb, var(--p-text-color) 4%, transparent)}@media(prefers-color-scheme:dark){:host(:not(.w-theme-light)),:root:not(.w-theme-light){--kx-shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);--kx-shadow-md: 0 4px 24px rgba(0, 0, 0, .45);--kx-shadow-lg: 0 16px 60px rgba(0, 0, 0, .6)}}:host(.w-theme-dark),:root.w-theme-dark{--kx-shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);--kx-shadow-md: 0 4px 24px rgba(0, 0, 0, .45);--kx-shadow-lg: 0 16px 60px rgba(0, 0, 0, .6)}.kx-focus-halo:focus-visible{border-color:var(--p-focus-ring-color);outline:none;box-shadow:var(--p-focus-ring-shadow)}.kx-focus-outline:focus-visible{outline:var(--p-focus-ring-width) var(--p-focus-ring-style) var(--p-focus-ring-color);outline-offset:var(--p-focus-ring-offset);box-shadow:none}.p-button.kx-focus-halo:focus-visible{border-color:var(--p-focus-ring-color)!important;outline:none!important;box-shadow:var(--p-focus-ring-shadow)!important}.p-button.kx-focus-outline:focus-visible{outline:var(--p-focus-ring-width) var(--p-focus-ring-style) var(--p-focus-ring-color)!important;outline-offset:var(--p-focus-ring-offset)!important;box-shadow:none!important}.kx-head{display:flex;align-items:center;gap:12px;padding:20px 24px 14px;flex-wrap:wrap}.kx-head-icon{width:40px;height:40px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--p-primary-color) 14%,transparent);color:var(--p-primary-color)}.kx-head-icon svg{width:22px;height:22px}.kx-head-text{flex:1 1 12rem;min-width:0}.kx-title{font-size:17px;font-weight:700;color:var(--p-text-color);margin:0}.kx-head-sub{font-size:13px;color:var(--p-text-muted-color);margin:2px 0 0}.kx-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}@media(max-width:767px){.kx-head{padding:12px 16px;gap:8px}.kx-head-icon,.kx-head-text{display:none}.kx-head-actions{flex:1 1 100%;margin-left:0}.kx-head-actions .kx-search{flex:1 1 140px;min-width:0;width:auto;max-width:none}.kx-head-actions .kx-count-muted{display:none}}.kx-shell{flex:1;min-height:0;display:grid;grid-template-columns:var(--kx-rail-width) minmax(0,1fr);background:var(--p-content-background)}.kx-rail{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--p-content-border-color);background:color-mix(in srgb,var(--p-text-color) 2.5%,var(--p-content-background))}.kx-rail-body{flex:1;min-height:0;overflow-y:auto;padding:4px 8px 12px}.kx-main{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}.kx-main-scroll{flex:1;min-height:0;overflow-y:auto;padding:18px 28px 80px 24px;display:flex;flex-direction:column;gap:16px}@media(max-width:760px){.kx-shell{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto minmax(0,1fr)}.kx-rail{max-height:40vh;border-right:none;border-bottom:1px solid var(--p-content-border-color)}.kx-main-scroll{padding:20px 22px 64px}}.kx-railhead{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 10px;border-bottom:1px solid var(--p-content-border-color)}.kx-railhead-title{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--p-text-muted-color)}.kx-railhead-title b{color:var(--p-text-muted-color);margin-left:4px;font-variant-numeric:tabular-nums}.kx-railhead-acts{display:flex;align-items:center;gap:2px}.kx-railsec+.kx-railsec{border-top:1px solid var(--p-content-border-color)}.kx-railsec-h{display:flex;align-items:center;gap:6px;width:100%;padding:9px 12px 7px;background:none;border:none;cursor:pointer;font:inherit;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--p-text-muted-color)}.kx-railsec-h:hover{color:var(--p-text-muted-color)}.kx-railsec-chev{width:13px;height:13px;flex:none;transition:transform .15s ease}.kx-railsec:not(.closed) .kx-railsec-chev{transform:rotate(90deg)}.kx-railsec-ic{width:14px;height:14px;flex:none}.kx-railsec-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kx-railsec-h .count{margin-left:auto;color:var(--p-text-muted-color);font-variant-numeric:tabular-nums}.kx-railsec-b{padding:2px 0 8px}.kx-system-tabs.p-tabs{margin-bottom:0;flex:none;min-width:0;border-bottom:1px solid var(--p-content-border-color)}.kx-system-tabs .p-tablist-tab-list{padding-inline:var(--kickside-system-surface-gutter, 24px)}.kx-system-tab-count{padding-inline:6px;border-radius:999px;font-size:inherit;line-height:inherit;color:var(--p-text-color);background:color-mix(in srgb,var(--p-text-color) 8%,transparent);font-variant-numeric:tabular-nums}.kx-system-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:12px var(--kickside-system-surface-gutter, 24px);color:var(--p-text-muted-color);font-size:12.5px}.kx-system-pane{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:auto}.kx-system-tools{grid-row:1;min-width:0}.kx-system-body{grid-row:2;min-width:0;min-height:0;overflow:auto}.kx-system-pane:has(>.kx-system-body>.kx-empty){grid-template-rows:minmax(120px,auto) minmax(0,1fr)}.kx-rail-nav{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}.kx-rail-item{display:flex;align-items:center;gap:9px;width:100%;min-width:0;height:36px;padding:0 10px;border:1px solid transparent;border-radius:var(--kx-radius-8);cursor:pointer;color:var(--p-text-muted-color);background:transparent;font:inherit;font-size:13px;font-weight:550;text-align:left}.kx-rail-item svg{flex:none;width:17px;height:17px}.kx-rail-item>span{flex:1}.kx-rail-item:hover{color:var(--p-text-color);background:color-mix(in srgb,var(--p-text-color) 5%,transparent)}.kx-rail-item:focus-visible{outline:none;box-shadow:var(--p-focus-ring-shadow)}.kx-rail-item.on{color:var(--p-text-color);border-color:var(--p-content-border-color);background:var(--p-content-background);box-shadow:0 1px 2px color-mix(in srgb,var(--p-text-color) 8%,transparent);font-weight:650}.kx-rail-item.on svg{color:var(--p-primary-color)}.kx-iconbtn{width:28px;height:28px;flex:none;display:grid;place-items:center;cursor:pointer;border:1px solid transparent;border-radius:var(--kx-radius-8);background:transparent;color:var(--p-text-muted-color);transition:color .14s,background .14s,border-color .14s}.kx-iconbtn:hover:not(:disabled){color:var(--p-text-color);background:var(--kx-surface-2)}.kx-iconbtn.on{color:var(--p-primary-color);background:color-mix(in srgb,var(--p-primary-color) 14%,transparent)}.kx-iconbtn:disabled{opacity:.55;cursor:default}.kx-iconbtn svg{width:16px;height:16px}.kx-iconbtn.lg{width:var(--kx-control-height);height:var(--kx-control-height)}.kx-iconbtn.sm{width:var(--kx-control-height-sm);height:var(--kx-control-height-sm)}.kx-iconbtn.bordered{border-color:var(--p-content-border-color);background:var(--kx-surface-1);color:var(--p-text-muted-color)}.kx-iconbtn.bordered:hover:not(:disabled){border-color:color-mix(in srgb,var(--p-text-color) 18%,transparent)}.kx-iconbtn.danger:hover:not(:disabled),.kx-iconbtn.danger.on{background:color-mix(in srgb,var(--p-danger-500) 12%,transparent);color:var(--p-danger-500)}.kx-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:var(--kx-control-height);padding:0 14px;border-radius:var(--kx-radius-8);cursor:pointer;font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;border:1px solid transparent;transition:filter .15s,transform .15s,background .14s,border-color .14s,color .14s}.kx-btn svg{width:15px;height:15px}.kx-btn:disabled{opacity:.5;cursor:not-allowed}.kx-btn.sm{height:var(--kx-control-height-sm);padding:0 12px}.kx-btn-primary{background:var(--p-primary-color);color:var(--p-button-primary-color);border-color:var(--p-primary-color)}.kx-btn-primary:hover:not(:disabled){background:var(--p-primary-hover-color);color:var(--p-button-primary-hover-color);border-color:var(--p-primary-hover-color);transform:translateY(-1px)}.kx-btn-primary:active:not(:disabled){background:var(--p-primary-active-color);color:var(--p-button-primary-active-color);border-color:var(--p-primary-active-color);transform:translateY(0)}.kx-btn-ghost{background:transparent;color:var(--p-text-color);border-color:var(--p-content-border-color)}.kx-btn-ghost:hover:not(:disabled){background:var(--kx-surface-2);border-color:color-mix(in srgb,var(--p-text-color) 18%,transparent)}.kx-btn-soft{background:color-mix(in srgb,var(--p-primary-color) 14%,transparent);color:var(--p-primary-color);border-color:color-mix(in srgb,var(--p-primary-color) 30%,transparent)}.kx-btn-soft:hover:not(:disabled){background:color-mix(in srgb,var(--p-primary-color) 18%,transparent)}.kx-btn-danger{background:var(--p-danger-600);color:var(--p-danger-contrast-color);border-color:var(--p-danger-600)}.kx-btn-danger:hover:not(:disabled){background:var(--p-danger-700);border-color:var(--p-danger-700)}.p-button:not(.p-button-icon-only):not(.p-button-sm):not(.p-button-lg){height:var(--kx-control-height)}.p-button.p-button-icon-only:not(.p-button-sm):not(.p-button-lg){height:var(--kx-control-height);width:var(--kx-control-height);padding:0}.p-button.p-button-sm:not(.p-button-icon-only){height:var(--kx-control-height-sm)}.p-button.p-button-icon-only.p-button-sm{height:var(--kx-control-height-sm);width:var(--kx-control-height-sm);padding:0}.kx-search{position:relative;display:flex;align-items:center}.kx-search-ico{position:absolute;left:10px;width:15px;height:15px;color:var(--p-text-muted-color);pointer-events:none}.kx-search-input{width:100%;height:var(--kx-control-height);padding:0 30px 0 31px;font:inherit;font-size:13px;color:var(--p-text-color);background:var(--p-content-background);border:1px solid var(--p-content-border-color);border-radius:var(--kx-radius-8);transition:border-color .14s,box-shadow .14s}.kx-search-input::placeholder{color:var(--p-text-muted-color)}.kx-search-input::-webkit-search-cancel-button{display:none}.kx-search-bar{width:220px;max-width:40vw}@media(max-width:640px){.kx-search-bar{flex:1 1 156px;width:auto;min-width:min(156px,100%);max-width:none}}.kx-search-input:focus{outline:none;border-color:var(--p-focus-ring-color);box-shadow:var(--p-focus-ring-shadow)}.kx-search-clear{position:absolute;right:6px;width:22px;height:22px;border-radius:var(--kx-radius-8);display:grid;place-items:center;cursor:pointer;background:transparent;border:none;color:var(--p-text-muted-color)}.kx-search-clear:hover{color:var(--p-text-color);background:var(--kx-surface-2)}.kx-search-clear svg{width:14px;height:14px}.kx-chip{font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:var(--kx-radius-6);background:var(--kx-surface-2);color:var(--p-text-muted-color);border:1px solid var(--p-content-border-color)}.kx-count{min-width:18px;height:16px;padding:0 5px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--p-primary-color) 14%,transparent);color:color-mix(in srgb,var(--p-primary-color) 75%,var(--p-text-color))}.kx-btn-quiet{background:transparent;color:color-mix(in srgb,var(--p-danger-500) 65%,var(--p-text-color));border-color:transparent}.kx-btn-quiet:hover:not(:disabled){background:color-mix(in srgb,var(--p-danger-500) 12%,transparent);border-color:color-mix(in srgb,var(--p-danger-500) 30%,transparent)}.kx-tabs{display:flex;align-items:stretch;gap:2px;flex-wrap:wrap;width:100%;border-bottom:1px solid var(--p-content-border-color)}.kx-tab{position:relative;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px;margin-bottom:-1px;border:none;border-bottom:2px solid transparent;cursor:pointer;background:transparent;color:var(--p-text-muted-color);font:inherit;font-size:13px;font-weight:600;transition:color .14s,border-color .14s}.kx-tab:hover{color:var(--p-text-color)}.kx-tab.on{color:var(--p-primary-color);border-bottom-color:var(--p-primary-color)}.kx-tab:focus-visible{outline:none;box-shadow:var(--p-focus-ring-shadow);border-radius:var(--kx-radius-8)}.kx-tab svg{width:15px;height:15px}.kx-formfield{min-width:0;display:flex;flex-direction:column;gap:5px}.kx-formfield-label{color:var(--p-text-muted-color);font-size:11.5px;font-weight:680}.kx-formfield-help{color:var(--p-text-muted-color);font-size:11.5px;line-height:1.35}.kx-textinput{width:100%;min-width:0;height:var(--kx-control-height);padding:0 10px;border:1px solid var(--p-content-border-color);border-radius:var(--kx-radius-8);background:var(--p-content-background);color:var(--p-text-color);font:inherit;font-size:13px}.kx-textinput:focus{outline:none;border-color:var(--p-focus-ring-color);box-shadow:var(--p-focus-ring-shadow)}.kx-textinput:read-only{color:var(--p-text-muted-color);background:var(--kx-overlay-subtle)}.kx-textinput:disabled{opacity:.6}.kx-textinput.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}textarea.kx-textinput{height:auto;min-height:120px;padding:9px 10px;line-height:1.45;resize:vertical}.kx-ctx-overlay{position:fixed;inset:0;z-index:1200}.kx-ctx{position:absolute;min-width:168px;padding:4px;display:flex;flex-direction:column;background:var(--p-content-background);border:1px solid var(--p-content-border-color);border-radius:var(--kx-radius-10);box-shadow:0 10px 30px color-mix(in srgb,var(--p-text-color) 20%,transparent)}.kx-ctx-item{height:var(--kx-control-height-sm);padding:0 10px;border:0;border-radius:var(--kx-radius-6);text-align:start;background:transparent;color:var(--p-text-color);font:inherit;font-size:13px;cursor:pointer}.kx-ctx-item:hover:not(:disabled),.kx-ctx-item:focus-visible{background:var(--kx-surface-2);outline:none}.kx-ctx-item:disabled{color:var(--p-text-muted-color);cursor:default}.kx-ctx-item.danger{color:color-mix(in srgb,var(--p-danger-500) 65%,var(--p-text-color))}.kx-seg{display:inline-flex;padding:2px;gap:2px;border-radius:var(--kx-radius-8);background:var(--kx-surface-2);border:1px solid var(--p-content-border-color)}.kx-seg-opt{display:inline-flex;align-items:center;gap:6px;height:calc(var(--kx-control-height) - 8px);padding:0 12px;border:0;border-radius:var(--kx-radius-6);background:transparent;color:var(--p-text-muted-color);font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer}.kx-seg-opt:hover{color:var(--p-text-color)}.kx-seg-opt.on{background:var(--p-content-background);color:var(--p-text-color);box-shadow:0 1px 2px color-mix(in srgb,var(--p-text-color) 14%,transparent)}.kx-seg-opt:focus-visible{outline:none;box-shadow:var(--p-focus-ring-shadow)}.kx-seg-opt svg{width:15px;height:15px}.kx-seg-count{min-width:17px;height:17px;padding:0 4px;border-radius:var(--kx-radius-6);display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:var(--p-primary-color);background:color-mix(in srgb,var(--p-primary-color) 16%,transparent)}.kx-nativeselect{appearance:none;height:var(--kx-control-height);padding:0 30px 0 10px;font:inherit;font-size:13px;color:var(--p-text-color);border:1px solid var(--p-content-border-color);border-radius:var(--kx-radius-8);background:var(--p-content-background) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%239aa0a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6 -6'/></svg>") no-repeat right 8px center / 16px}.kx-nativeselect:focus{outline:none;border-color:var(--p-focus-ring-color);box-shadow:var(--p-focus-ring-shadow)}.kx-nativeselect:disabled{opacity:.6}.kx-switch{display:inline-flex;align-items:center;gap:9px;cursor:pointer;user-select:none}.kx-switch.disabled{opacity:.5;cursor:default}.kx-switch-track{position:relative;width:34px;height:20px;padding:0;border:0;border-radius:999px;cursor:inherit;background:color-mix(in srgb,var(--p-text-color) 22%,transparent);transition:background .14s}.kx-switch-track[aria-checked=true]{background:var(--p-primary-color)}.kx-switch-track:focus-visible{outline:none;box-shadow:var(--p-focus-ring-shadow)}.kx-switch-thumb{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--p-content-background);transition:transform .14s}.kx-switch-track[aria-checked=true] .kx-switch-thumb{transform:translate(14px)}.kx-switch-label{font-size:13px;color:var(--p-text-color)}.kx-card{position:relative;display:flex;flex-direction:column;gap:9px;padding:13px;cursor:pointer;border:1px solid var(--p-content-border-color);border-radius:14px;background:var(--p-content-background);transition:border-color .15s,box-shadow .15s,transform .15s}.kx-card:hover{border-color:color-mix(in srgb,var(--p-primary-color) 40%,var(--p-content-border-color));box-shadow:0 6px 20px color-mix(in srgb,var(--p-text-color) 8%,transparent);transform:translateY(-1px)}.kx-card-head{display:flex;align-items:center;gap:10px;min-width:0}.kx-card-id{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.kx-card-name{font-size:14px;font-weight:700;letter-spacing:-.01em;color:var(--p-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kx-card-meta{display:flex;gap:6px}.kx-card-desc{font-size:12px;color:var(--p-text-muted-color);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:17px}.kx-card-actions{position:absolute;top:9px;right:9px;display:flex;gap:3px;opacity:0;transition:opacity .12s;background:var(--p-content-background);border-radius:8px}.kx-card:hover .kx-card-actions,.kx-card:focus-within .kx-card-actions{opacity:1}.kx-card .p-button:not(:disabled):hover{transform:none}.kx-card:focus-visible{border-color:var(--p-focus-ring-color);outline:none;box-shadow:var(--p-focus-ring-shadow)}.kx-panel{display:flex;flex-direction:column;min-width:0;border:1px solid var(--p-content-border-color);border-radius:14px;background:var(--p-content-background)}.kx-panel-head{display:flex;align-items:center;gap:14px;min-height:54px;padding:12px 16px;border-bottom:1px solid var(--p-content-border-color)}.kx-panel-id{min-width:0;flex:1}.kx-panel-title{margin:0;color:var(--p-text-color);font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kx-panel-hint{margin:2px 0 0;color:var(--p-text-muted-color);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kx-panel-acts{display:flex;align-items:center;gap:6px;flex:none}.kx-panel-body{padding:12px 16px 14px;min-width:0}.kx-modal-head-icon{width:38px;height:38px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--p-primary-color) 14%,transparent);color:var(--p-primary-color)}.kx-modal-head-icon svg{width:20px;height:20px}.kx-modal-head-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.kx-modal-head-title{font-size:15.5px;font-weight:700;color:var(--p-text-color);line-height:1.2}.kx-modal-head-sub{font-size:12.5px;font-weight:400;color:var(--p-text-muted-color);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kx-notice{display:flex;align-items:flex-start;gap:9px;padding:11px 14px;border-radius:var(--kx-radius-14);font-size:13px;line-height:1.5;background:var(--kx-surface-2);color:var(--p-text-muted-color)}.kx-notice svg{width:16px;height:16px;flex:none;margin-top:1px}.kx-notice.info svg{color:var(--p-primary-color)}.kx-notice.warn{background:color-mix(in srgb,var(--p-warn-500) 12%,transparent);color:var(--p-text-color);border:1px solid color-mix(in srgb,var(--p-warn-500) 30%,transparent)}.kx-notice.error{background:color-mix(in srgb,var(--p-danger-500) 12%,transparent);color:var(--p-text-color);border:1px solid color-mix(in srgb,var(--p-danger-500) 30%,transparent)}.kx-notice.help{background:color-mix(in srgb,var(--p-help-500) 12%,transparent);color:var(--p-text-color);border:1px solid color-mix(in srgb,var(--p-help-500) 30%,transparent)}.kx-notice.success{background:color-mix(in srgb,var(--p-success-500) 12%,transparent);color:var(--p-text-color);border:1px solid color-mix(in srgb,var(--p-success-500) 30%,transparent)}.kx-notice.success svg{color:var(--p-success-500)}.kx-notice-text{flex:1;min-width:0}.kx-notice.warn svg{color:var(--p-warn-500)}.kx-notice.error svg{color:var(--p-danger-500)}.kx-notice.help svg{color:var(--p-help-500)}.kx-notice-action{margin-left:8px;padding:2px 10px;border-radius:var(--kx-radius-8);font-size:12px;font-weight:600;cursor:pointer;background:transparent;color:inherit;border:1px solid currentColor}.kx-notice-action:hover:not(:disabled){background:color-mix(in srgb,currentColor 10%,transparent)}.kx-notice-action:disabled{opacity:.6;cursor:default}.kx-drawer-mask{position:fixed;inset:0;z-index:1000;display:flex;justify-content:flex-end;overflow:clip;background:color-mix(in srgb,var(--p-text-color) 32%,transparent);backdrop-filter:blur(2px)}.kx-drawer{width:min(560px,100%);min-width:0;box-sizing:border-box;height:100%;display:flex;flex-direction:column;background:var(--p-content-background);border-left:1px solid var(--p-content-border-color);box-shadow:-16px 0 50px -12px color-mix(in srgb,var(--p-text-color) 40%,transparent)}.kx-drawer-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--p-content-border-color);flex:none}.kx-drawer-title{display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:var(--p-text-color)}.kx-drawer-title svg{width:18px;height:18px;color:var(--p-primary-color)}.kx-drawer-b{flex:1;min-height:0;overflow-y:auto;padding:20px 20px 36px}.kx-drawer-enter-active,.kx-drawer-leave-active{transition:opacity .22s ease}.kx-drawer-enter-active .kx-drawer,.kx-drawer-leave-active .kx-drawer{transition:transform .26s cubic-bezier(.4,0,.2,1)}.kx-drawer-enter-from,.kx-drawer-leave-to{opacity:0}.kx-drawer-enter-from .kx-drawer,.kx-drawer-leave-to .kx-drawer{transform:translate(100%)}.kx-modal-mask{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,var(--p-text-color) 45%,transparent)}.kx-modal{width:min(460px,100%);background:var(--p-content-background);border:1px solid var(--p-content-border-color);border-radius:var(--kx-radius-14);overflow:hidden;box-shadow:0 20px 60px color-mix(in srgb,var(--p-text-color) 28%,transparent)}.kx-modal-h{display:flex;align-items:center;gap:11px;padding:14px 16px 4px}.kx-modal-h-ico{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:var(--kx-radius-14);background:var(--kx-surface-2);color:var(--p-text-muted-color)}.kx-modal.danger .kx-modal-h-ico{background:color-mix(in srgb,var(--p-danger-500) 14%,transparent);color:var(--p-danger-500)}.kx-modal-h-ico svg{width:17px;height:17px}.kx-modal-h-text{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}.kx-modal-h-title{font-size:14px;font-weight:700;color:var(--p-text-color)}.kx-modal-h-sub{font-size:12px;color:var(--p-text-muted-color);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kx-modal-body{padding:8px 16px 14px;font-size:13px;line-height:1.55;color:var(--p-text-muted-color)}.kx-modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--p-content-border-color);background:var(--kx-surface-1)}.kx-modal-enter-active,.kx-modal-leave-active{transition:opacity .18s ease}.kx-modal-enter-from,.kx-modal-leave-to{opacity:0}.kx-drawer.wide{width:min(720px,100%)}.kx-drawer-f{flex:none;display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--p-content-border-color);background:var(--kx-surface-1)}.kx-empty{text-align:center;padding:44px 24px;display:flex;flex-direction:column;align-items:center;gap:8px}.kx-empty-ico{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--p-primary-color) 12%,transparent);color:var(--p-primary-color);margin-bottom:4px}.kx-empty-ico svg{width:28px;height:28px}.kx-empty-title{font-size:15px;font-weight:700;color:var(--p-text-color);margin:0}.kx-empty-sub{font-size:13px;color:var(--p-text-muted-color);max-width:380px;margin:0}.kx-empty>.p-button{margin-top:6px}.kx-empty-actions{display:flex;gap:8px;margin-top:6px}.kx-loading{display:flex;align-items:center;gap:8px;color:var(--p-text-muted-color);font-size:13px;padding:24px}.kx-err{margin:0 20px 8px;padding:9px 12px;border-radius:10px;font-size:13px;background:color-mix(in srgb,var(--p-danger-500) 12%,transparent);color:var(--p-text-color)}.kx-err.inline{margin:12px 0 0}.kx-empty.kx-empty-spacious{padding:60px 24px;gap:9px}.kx-empty-spacious .kx-empty-ico{width:58px;height:58px;margin-bottom:5px}.kx-empty-spacious .kx-empty-ico svg{width:27px;height:27px}.kx-empty-spacious .kx-empty-title{font-size:14.5px}.kx-empty-spacious .kx-empty-sub{font-size:12.5px;max-width:360px;line-height:1.55}.kx-empty-ico.primary{background:color-mix(in srgb,var(--p-primary-color) 14%,transparent);border:1px solid color-mix(in srgb,var(--p-primary-color) 28%,transparent)}.kx-empty-ico.muted{background:var(--kx-surface-2);color:color-mix(in srgb,var(--p-text-color) 45%,transparent);border:1px solid var(--p-content-border-color)}.kx-empty>.kx-empty-cta{margin-top:8px;padding-inline:16px}.kx-loading.kx-loading-centered{flex:1;display:grid;place-items:center;padding:64px 20px}.kx-loading-inner{display:flex;flex-direction:column;align-items:center;gap:12px;font-size:13px}.kx-loading-inner svg{width:24px;height:24px}.kx-empty-ico.error{background:color-mix(in srgb,var(--p-danger-500) 12%,transparent);color:var(--p-danger-500)}.kx-note{padding:10px 12px;color:var(--p-text-muted-color);font-size:12.5px;line-height:1.4}.kx-note.error{color:color-mix(in srgb,var(--p-danger-500) 65%,var(--p-text-color))}.kx-count-muted{font-size:12.5px;color:var(--p-text-muted-color);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.kx-tag-sm,.kx-tag-sm.kx-tag-sm{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:var(--kx-radius-tag, 6px);font-size:10.5px;font-weight:600;line-height:1.5;white-space:nowrap}.kx-tag-sm svg,.kx-tag-sm.kx-tag-sm svg{width:12px;height:12px}.kx-tag-caps,.kx-tag-caps.kx-tag-caps{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:var(--kx-radius-tag, 6px);font-size:9px;font-weight:700;line-height:1.5;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}.kx-tag-caps svg,.kx-tag-caps.kx-tag-caps svg{width:11px;height:11px}.kx-pill{max-width:190px}.kx-pill-dot{width:6px;height:6px;border-radius:50%;background:currentColor}*,:before,:after{--tw-border-spacing-x: 0;--tw-border-spacing-y: 0;--tw-translate-x: 0;--tw-translate-y: 0;--tw-rotate: 0;--tw-skew-x: 0;--tw-skew-y: 0;--tw-scale-x: 1;--tw-scale-y: 1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness: proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width: 0px;--tw-ring-offset-color: #fff;--tw-ring-color: rgb(59 130 246 / .5);--tw-ring-offset-shadow: 0 0 #0000;--tw-ring-shadow: 0 0 #0000;--tw-shadow: 0 0 #0000;--tw-shadow-colored: 0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x: 0;--tw-border-spacing-y: 0;--tw-translate-x: 0;--tw-translate-y: 0;--tw-rotate: 0;--tw-skew-x: 0;--tw-skew-y: 0;--tw-scale-x: 1;--tw-scale-y: 1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness: proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width: 0px;--tw-ring-offset-color: #fff;--tw-ring-color: rgb(59 130 246 / .5);--tw-ring-offset-shadow: 0 0 #0000;--tw-ring-shadow: 0 0 #0000;--tw-shadow: 0 0 #0000;--tw-shadow-colored: 0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }*,:before,:after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}:before,:after{--tw-content: ""}html,:host{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji",Segoe UI Symbol,"Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}ol,ul,menu{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}button,[role=button]{cursor:pointer}:disabled{cursor:default}img,svg,video,canvas,audio,iframe,embed,object{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}@supports (-moz-appearance:none){*{scrollbar-color:initial;scrollbar-width:initial}}:host{display:block;height:100%;min-height:0;container:pim-host / inline-size;color:var(--p-text-color);font-family:var(--kx-font-body);font-size:13px;line-height:1.45;--pim-gutter: var(--kickside-system-surface-gutter, 24px)}*,*:before,*:after{box-sizing:border-box}:host>div{height:100%;min-height:0}.muted{color:var(--p-text-muted-color)}.small{font-size:12px}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px}code.mono{padding:1px 6px;border-radius:6px;background:color-mix(in srgb,var(--p-text-color) 7%,transparent)}.pim-one-line{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pim-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.row{display:flex;align-items:center;gap:10px;min-width:0}.pim-stack{display:grid;gap:14px;min-width:0}.pim-stack.tight{gap:6px}.pim-interactive{appearance:none;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;padding:0}.pim-sku.p-button{max-width:100%;padding:0;--p-button-sm-padding-x: 0;--p-button-sm-padding-y: 0}.pim-sku .p-button-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pim-page{height:100%;overflow-y:auto;padding-bottom:32px}.kx-head-text{flex:1;min-width:0}.kx-head-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kx-head-actions .search{width:200px}.pim-title-line{display:flex;align-items:center;gap:8px;min-width:0}.pim-title-line>.kx-title{flex:0 1 auto}.pim-title-line>code,.pim-title-line>.p-tag{flex:none}.pim-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:0 var(--pim-gutter) 12px}.pim-toolbar .p-select{min-width:150px}.pim-toolbar-end{display:flex;gap:4px;margin-left:auto}.pim-page>.pim-table,.pim-page>.pim-editor,.pim-page>.kx-err,.pim-page>.kx-loading{margin:0 var(--pim-gutter) 20px}.pim-more{display:flex;justify-content:center;padding:0 var(--pim-gutter) 20px}.pim-entity-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;padding:4px var(--pim-gutter) 24px}.pim-entity-card{position:relative;padding:0;min-width:0}.pim-card-open{display:grid;gap:8px;width:100%;min-width:0;padding:16px}.pim-entity-card>.pim-card-settings{position:absolute;right:10px;top:12px}.pim-card-heading{display:flex;align-items:center;gap:12px;padding-right:32px;min-width:0}.pim-card-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;color:var(--p-primary-color);background:var(--kx-wash-primary)}.pim-card-desc,.pim-card-meta{font-size:12px;color:var(--p-text-muted-color)}.pim-grid-empty{grid-column:1 / -1}.pim-table{border:1px solid var(--p-content-border-color);border-radius:14px;overflow:auto;min-width:0}.pim-grid{width:100%;border-collapse:collapse}.pim-grid th{text-align:left;font-size:12px;font-weight:600;color:var(--p-text-muted-color);white-space:nowrap}.pim-grid th,.pim-grid td{height:44px;max-width:280px;padding:0 12px;border-bottom:1px solid var(--p-content-border-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}.pim-grid td{line-height:20px}.pim-grid td>*{vertical-align:middle}.pim-grid td>.p-tag{box-sizing:border-box;height:20px;vertical-align:top}.pim-grid tbody tr:hover{background:var(--kx-overlay-hover)}.pim-grid tr:last-child td{border-bottom:0}.pim-grid .num{text-align:right;font-variant-numeric:tabular-nums}.pim-grid .pim-select-col{width:44px}.pim-table-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px 6px 16px;border-top:1px solid var(--p-content-border-color);color:var(--p-text-muted-color);font-size:12px}.pim-foot-count{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pim-foot-pages{flex:none}.pim-foot-pages .p-button{gap:4px;white-space:nowrap}.pim-selection{display:flex;align-items:center;gap:10px;padding:0 var(--pim-gutter) 12px}.pim-column-group h3{margin:12px 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--p-text-muted-color)}.pim-column-option{display:flex;align-items:center;gap:8px;padding:6px 0}.pim-scope-filters-row{padding:0 var(--pim-gutter) 12px}.pim-scope-filters{padding:16px;margin-bottom:12px}.pim-scope-filters h2{margin:0 0 12px}.pim-filter-clear{justify-self:start}.pim-dialog{width:min(480px,calc(100vw - 32px))}.pim-dialog-actions{display:flex;justify-content:flex-end;gap:8px}.kx-err.inline{margin:0}.pim-editor{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}.pim-product-form{border:1px solid var(--p-content-border-color);border-radius:14px;min-width:0}.pim-aspect{padding:14px 20px 18px;border-top:1px solid var(--p-content-border-color)}.pim-aspect:first-child{border-top:0}.pim-aspect-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}.pim-aspect-head h3{margin:0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--p-text-muted-color)}.pim-fields{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px 16px}.pim-f{grid-column:span 6;display:grid;gap:4px;align-content:start;min-width:0;position:relative}.pim-f.pim-w-full{grid-column:1 / -1}.pim-f.pim-w-half{grid-column:span 6}.pim-f.pim-w-third{grid-column:span 4}.pim-f.pim-w-quarter{grid-column:span 3}.pim-f-label{display:flex;align-items:center;gap:8px;min-width:0;min-height:22px;font-size:11.5px;line-height:17px}.pim-f-label label{font-weight:680;color:var(--p-text-muted-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pim-f-label .pim-req{margin-left:2px;color:var(--p-warn-700);font-weight:600;cursor:help}.pim-f-note{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:color-mix(in srgb,var(--p-text-muted-color) 80%,transparent)}.pim-f-note.on{color:var(--p-primary-color)}.pim-f.dirty:before{content:"";position:absolute;left:-10px;top:22px;bottom:0;width:2px;border-radius:2px;background:var(--p-primary-color)}.pim-f .p-inputtext,.pim-f .p-textarea,.pim-f .p-select,.pim-f .p-inputnumber,.pim-f .p-autocomplete{width:100%;min-width:0}.pim-quantity{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px}.pim-money{position:relative}.pim-money .p-inputtext{padding-inline-end:52px}.pim-currency{position:absolute;inset-block:0;inset-inline-end:12px;display:grid;place-items:center;font-size:12px;color:var(--p-text-muted-color);pointer-events:none}.pim-read{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-height:34px;margin:0;overflow-wrap:anywhere;white-space:pre-wrap}.pim-media{display:flex;align-items:center;gap:8px;min-height:34px;margin:0}.pim-media svg{flex:none;width:16px;height:16px}.pim-picker{display:grid;gap:8px}.pim-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.pim-extension-panel{border-top:1px solid var(--p-content-border-color)}.pim-lineage{display:flex;align-items:center;gap:6px;padding:0 var(--pim-gutter) 12px}.pim-card-body{padding:10px 16px}.pim-card-body.pad{padding:14px 16px}.pim-group-head{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--p-content-border-color)}.pim-group-head h3{margin:0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--p-text-muted-color)}.pim-group-head svg{width:16px;height:16px;color:var(--p-text-muted-color)}.pim-findings{margin:0;padding-left:16px}.pim-history-row{display:grid;gap:2px;padding:6px 0;border-bottom:1px solid var(--p-content-border-color);min-width:0}.pim-history-row>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pim-history-row>.pim-history-by{display:flex;gap:6px}.pim-history-by>span{min-width:0;overflow:hidden;text-overflow:ellipsis}.pim-history-by>time{flex:none}.pim-history-by>time:before{content:"· "}.pim-history-row:last-child{border-bottom:0}.pim-dot{flex:none;width:10px;height:10px;border-radius:999px;background:color-mix(in srgb,var(--p-text-color) 16%,transparent)}.pim-dot[data-status=active]{background:var(--p-success-500)}.pim-dot[data-status=draft]{background:var(--p-warn-500)}.pim-status{min-width:128px}.pim-status-value{display:inline-flex;align-items:center;gap:8px}.pim-sort{display:inline-flex;align-items:center;gap:4px;padding:0;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;cursor:pointer}.pim-sort svg{width:14px;height:14px;opacity:.55}.pim-sort:hover,[aria-sort]>.pim-sort{color:var(--p-text-color)}[aria-sort]>.pim-sort svg{opacity:1}.pim-grid .num>.pim-sort{flex-direction:row-reverse}.pim-dot.ok{background:var(--p-success-500)}.pim-dot.bad{background:var(--p-danger-500)}@media(max-width:767px){.pim-head .kx-head-icon{display:none}.pim-head .kx-head-text{display:block;flex:1 1 0}.pim-head .kx-head-actions{display:contents}.pim-head:after{content:"";flex-basis:100%}.pim-head:after,.pim-head .pim-primary{order:1}.pim-head .kx-head-actions>:not(.pim-primary){order:2}.pim-head .pim-discard:disabled{display:none}.pim-head .kx-head-actions>.search{flex:1 1 0}.pim-toolbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:0}.pim-toolbar>*{flex:none}.pim-toolbar .p-select{min-width:124px}}@container pim-host (max-width: 1100px){.pim-editor{grid-template-columns:minmax(0,1fr)}.pim-f.pim-w-third,.pim-f.pim-w-quarter{grid-column:span 6}}@container pim-host (max-width: 720px){.pim-f,.pim-f.pim-w-half,.pim-f.pim-w-third,.pim-f.pim-w-quarter{grid-column:1 / -1}.kx-head-actions .search{flex:1 1 140px;width:auto;min-width:0}.pim-toolbar-end{margin-left:0}.pim-entity-grid{grid-template-columns:minmax(0,1fr)}.pim-foot-label{display:none}.pim-title-line{flex-wrap:wrap;row-gap:4px}.pim-title-line>.kx-title{flex:1 0 100%}.pim-aspect{padding-inline:14px}}`, zn = { props: { type: "object", properties: { route: { type: "string", default: "", description: "Address inside the pages: empty for the catalogs, a catalog id, or <catalog>/p/<product> for a product." } } } }, Tn = {
-  wippy: zn
+}), zn = `:root{--p-form-field-padding-x: .75rem;--p-form-field-padding-y: .5rem;--p-form-field-sm-padding-x: .625rem;--p-form-field-sm-padding-y: .375rem;--p-form-field-lg-padding-x: .875rem;--p-form-field-lg-padding-y: .625rem;--p-form-field-border-radius: .375rem;--p-form-field-transition-duration: .2s;--p-form-field-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), 0 1px 2px 0 rgba(18, 18, 23, .05);--p-focus-ring-width: 1px;--p-focus-ring-style: solid;--p-focus-ring-color: color-mix(in srgb, var(--p-primary-color) 100%, transparent);--p-focus-ring-offset: 2px;--p-toggleswitch-width: 2.5rem;--p-toggleswitch-height: 1.5rem;--p-toggleswitch-border-radius: 30px;--p-toggleswitch-gap: .25rem;--p-toggleswitch-border-width: 1px;--p-toggleswitch-transition-duration: .2s;--p-toggleswitch-slide-duration: .2s;--p-toggleswitch-handle-size: 1rem;--p-toggleswitch-handle-border-radius: 9999px}:root{color-scheme:light dark;--p-primary: rgb(0, 95, 178);--p-primary-50: color-mix(in srgb, var(--p-primary) 5%, white);--p-primary-100: color-mix(in srgb, var(--p-primary) 10%, white);--p-primary-200: color-mix(in srgb, var(--p-primary) 20%, white);--p-primary-300: color-mix(in srgb, var(--p-primary) 30%, white);--p-primary-400: color-mix(in srgb, var(--p-primary) 40%, white);--p-primary-500: var(--p-primary);--p-primary-600: color-mix(in srgb, var(--p-primary) 80%, black);--p-primary-700: color-mix(in srgb, var(--p-primary) 70%, black);--p-primary-800: color-mix(in srgb, var(--p-primary) 60%, black);--p-primary-900: color-mix(in srgb, var(--p-primary) 50%, black);--p-primary-950: color-mix(in srgb, var(--p-primary) 40%, black);--p-secondary: #6f7385;--p-secondary-50: color-mix(in srgb, var(--p-secondary) 5%, white);--p-secondary-100: color-mix(in srgb, var(--p-secondary) 10%, white);--p-secondary-200: color-mix(in srgb, var(--p-secondary) 20%, white);--p-secondary-300: color-mix(in srgb, var(--p-secondary) 35%, white);--p-secondary-400: color-mix(in srgb, var(--p-secondary) 65%, white);--p-secondary-500: var(--p-secondary);--p-secondary-600: color-mix(in srgb, var(--p-secondary) 80%, black);--p-secondary-700: color-mix(in srgb, var(--p-secondary) 65%, black);--p-secondary-800: color-mix(in srgb, var(--p-secondary) 55%, black);--p-secondary-900: color-mix(in srgb, var(--p-secondary) 50%, black);--p-secondary-950: color-mix(in srgb, var(--p-secondary) 30%, black);--p-danger: rgb(239, 68, 68);--p-danger-50: color-mix(in srgb, var(--p-danger) 5%, white);--p-danger-100: color-mix(in srgb, var(--p-danger) 10%, white);--p-danger-200: color-mix(in srgb, var(--p-danger) 20%, white);--p-danger-300: color-mix(in srgb, var(--p-danger) 30%, white);--p-danger-400: color-mix(in srgb, var(--p-danger) 40%, white);--p-danger-500: var(--p-danger);--p-danger-600: color-mix(in srgb, var(--p-danger) 80%, black);--p-danger-700: color-mix(in srgb, var(--p-danger) 70%, black);--p-danger-800: color-mix(in srgb, var(--p-danger) 60%, black);--p-danger-900: color-mix(in srgb, var(--p-danger) 50%, black);--p-danger-950: color-mix(in srgb, var(--p-danger) 40%, black);--p-success: rgb(34, 197, 94);--p-success-50: color-mix(in srgb, var(--p-success) 5%, white);--p-success-100: color-mix(in srgb, var(--p-success) 10%, white);--p-success-200: color-mix(in srgb, var(--p-success) 20%, white);--p-success-300: color-mix(in srgb, var(--p-success) 30%, white);--p-success-400: color-mix(in srgb, var(--p-success) 40%, white);--p-success-500: var(--p-success);--p-success-600: color-mix(in srgb, var(--p-success) 80%, black);--p-success-700: color-mix(in srgb, var(--p-success) 70%, black);--p-success-800: color-mix(in srgb, var(--p-success) 60%, black);--p-success-900: color-mix(in srgb, var(--p-success) 50%, black);--p-success-950: color-mix(in srgb, var(--p-success) 40%, black);--p-warn: rgb(249, 115, 22);--p-warn-50: color-mix(in srgb, var(--p-warn) 5%, white);--p-warn-100: color-mix(in srgb, var(--p-warn) 10%, white);--p-warn-200: color-mix(in srgb, var(--p-warn) 20%, white);--p-warn-300: color-mix(in srgb, var(--p-warn) 30%, white);--p-warn-400: color-mix(in srgb, var(--p-warn) 40%, white);--p-warn-500: var(--p-warn);--p-warn-600: color-mix(in srgb, var(--p-warn) 80%, black);--p-warn-700: color-mix(in srgb, var(--p-warn) 70%, black);--p-warn-800: color-mix(in srgb, var(--p-warn) 60%, black);--p-warn-900: color-mix(in srgb, var(--p-warn) 50%, black);--p-warn-950: color-mix(in srgb, var(--p-warn) 40%, black);--p-info: rgb(14, 165, 233);--p-info-50: color-mix(in srgb, var(--p-info) 5%, white);--p-info-100: color-mix(in srgb, var(--p-info) 10%, white);--p-info-200: color-mix(in srgb, var(--p-info) 20%, white);--p-info-300: color-mix(in srgb, var(--p-info) 30%, white);--p-info-400: color-mix(in srgb, var(--p-info) 40%, white);--p-info-500: var(--p-info);--p-info-600: color-mix(in srgb, var(--p-info) 80%, black);--p-info-700: color-mix(in srgb, var(--p-info) 70%, black);--p-info-800: color-mix(in srgb, var(--p-info) 60%, black);--p-info-900: color-mix(in srgb, var(--p-info) 50%, black);--p-info-950: color-mix(in srgb, var(--p-info) 40%, black);--p-help: rgb(168, 85, 247);--p-help-50: color-mix(in srgb, var(--p-help) 5%, white);--p-help-100: color-mix(in srgb, var(--p-help) 10%, white);--p-help-200: color-mix(in srgb, var(--p-help) 20%, white);--p-help-300: color-mix(in srgb, var(--p-help) 30%, white);--p-help-400: color-mix(in srgb, var(--p-help) 40%, white);--p-help-500: var(--p-help);--p-help-600: color-mix(in srgb, var(--p-help) 80%, black);--p-help-700: color-mix(in srgb, var(--p-help) 70%, black);--p-help-800: color-mix(in srgb, var(--p-help) 60%, black);--p-help-900: color-mix(in srgb, var(--p-help) 50%, black);--p-help-950: color-mix(in srgb, var(--p-help) 40%, black);--p-accent: rgb(20, 184, 166);--p-accent-50: color-mix(in srgb, var(--p-accent) 5%, white);--p-accent-100: color-mix(in srgb, var(--p-accent) 10%, white);--p-accent-200: color-mix(in srgb, var(--p-accent) 20%, white);--p-accent-300: color-mix(in srgb, var(--p-accent) 30%, white);--p-accent-400: color-mix(in srgb, var(--p-accent) 40%, white);--p-accent-500: var(--p-accent);--p-accent-600: color-mix(in srgb, var(--p-accent) 80%, black);--p-accent-700: color-mix(in srgb, var(--p-accent) 70%, black);--p-accent-800: color-mix(in srgb, var(--p-accent) 60%, black);--p-accent-900: color-mix(in srgb, var(--p-accent) 50%, black);--p-accent-950: color-mix(in srgb, var(--p-accent) 40%, black);--p-surface-0: #ffffff;--p-surface-50: #fafafa;--p-surface-100: #f5f5f5;--p-surface-200: #e5e5e5;--p-surface-300: #d4d4d4;--p-surface-400: #a3a3a3;--p-surface-500: #737373;--p-surface-600: #525252;--p-surface-700: #404040;--p-surface-800: #262626;--p-surface-850: color-mix(in srgb, var(--p-surface-800) 50%, var(--p-surface-900));--p-surface-900: #171717;--p-surface-950: #0a0a0a;--p-content-border-radius: 6px;--p-font-heading-family: var(--v-font-family-head, Arial);--p-font-heading-scale: 1;--p-font-heading-line-height: 1.5;--p-font-heading-letter-spacing: normal;--p-font-heading-stretch: normal;--p-font-heading-variation-settings: normal;--p-font-body-scale: 1;--p-font-body-line-height: 1.5;--p-font-body-letter-spacing: normal;--p-font-body-stretch: normal;--p-font-body-variation-settings: normal;--p-font-mono-family: ui-monospace}:root{--p-primary-color: var(--p-primary-500);--p-primary-contrast-color: var(--p-surface-0);--p-primary-hover-color: var(--p-primary-600);--p-primary-active-color: var(--p-primary-700);--p-secondary-color: var(--p-secondary-500);--p-secondary-contrast-color: var(--p-surface-0);--p-secondary-hover-color: var(--p-secondary-600);--p-secondary-active-color: var(--p-secondary-700);--p-danger-color: var(--p-danger-500);--p-danger-contrast-color: var(--p-surface-0);--p-danger-hover-color: var(--p-danger-600);--p-danger-active-color: var(--p-danger-700);--p-success-color: var(--p-success-500);--p-success-contrast-color: var(--p-surface-0);--p-success-hover-color: var(--p-success-600);--p-success-active-color: var(--p-success-700);--p-warn-color: var(--p-warn-500);--p-warn-contrast-color: var(--p-surface-0);--p-warn-hover-color: var(--p-warn-600);--p-warn-active-color: var(--p-warn-700);--p-info-color: var(--p-info-500);--p-info-contrast-color: var(--p-surface-0);--p-info-hover-color: var(--p-info-600);--p-info-active-color: var(--p-info-700);--p-help-color: var(--p-help-500);--p-help-contrast-color: var(--p-surface-0);--p-help-hover-color: var(--p-help-600);--p-help-active-color: var(--p-help-700);--p-accent-color: var(--p-accent-500);--p-accent-contrast-color: var(--p-surface-0);--p-accent-hover-color: var(--p-accent-600);--p-accent-active-color: var(--p-accent-700);--p-content-border-color: var(--p-surface-200);--p-content-hover-background: var(--p-surface-100);--p-content-hover-color: var(--p-surface-800);--p-highlight-background: var(--p-primary-50);--p-highlight-color: var(--p-primary-700);--p-highlight-focus-background: var(--p-primary-100);--p-highlight-focus-color: var(--p-primary-800);--p-content-background: var(--p-surface-0);--p-text-color: var(--p-surface-700);--p-text-hover-color: var(--p-surface-800);--p-text-muted-color: var(--p-surface-500);--p-text-hover-muted-color: var(--p-surface-600)}@media(prefers-color-scheme:dark){:root:not(.w-theme-light){--p-surface-D: #fff;--p-surface-0: #fff;--p-surface-50: #fafafa;--p-surface-100: #f4f4f5;--p-surface-200: #e4e4e7;--p-surface-300: #d4d4d8;--p-surface-400: #a1a1aa;--p-surface-500: #71717a;--p-surface-600: #545250;--p-surface-700: #403e3c;--p-surface-800: #2b2927;--p-surface-850: color-mix(in srgb, var(--p-surface-800) 50%, var(--p-surface-900));--p-surface-900: #1c1a19;--p-surface-950: #0f0e0d;--p-primary: rgb(0, 125, 178);--p-primary-50: color-mix(in srgb, var(--p-primary) 5%, white);--p-primary-100: color-mix(in srgb, var(--p-primary) 10%, white);--p-primary-200: color-mix(in srgb, var(--p-primary) 20%, white);--p-primary-300: color-mix(in srgb, var(--p-primary) 30%, white);--p-primary-400: color-mix(in srgb, var(--p-primary) 40%, white);--p-primary-500: var(--p-primary);--p-primary-600: color-mix(in srgb, var(--p-primary) 80%, black);--p-primary-700: color-mix(in srgb, var(--p-primary) 70%, black);--p-primary-800: color-mix(in srgb, var(--p-primary) 60%, black);--p-primary-900: color-mix(in srgb, var(--p-primary) 50%, black);--p-primary-950: color-mix(in srgb, var(--p-primary) 40%, black);--p-primary-color: var(--p-primary-400);--p-primary-contrast-color: var(--p-surface-900);--p-primary-hover-color: var(--p-primary-300);--p-primary-active-color: var(--p-primary-200);--p-secondary-color: var(--p-secondary-400);--p-secondary-contrast-color: var(--p-surface-900);--p-secondary-hover-color: var(--p-secondary-300);--p-secondary-active-color: var(--p-secondary-200);--p-danger-color: var(--p-danger-400);--p-danger-contrast-color: var(--p-surface-900);--p-danger-hover-color: var(--p-danger-300);--p-danger-active-color: var(--p-danger-200);--p-success-color: var(--p-success-400);--p-success-contrast-color: var(--p-surface-900);--p-success-hover-color: var(--p-success-300);--p-success-active-color: var(--p-success-200);--p-warn-color: var(--p-warn-400);--p-warn-contrast-color: var(--p-surface-900);--p-warn-hover-color: var(--p-warn-300);--p-warn-active-color: var(--p-warn-200);--p-info-color: var(--p-info-400);--p-info-contrast-color: var(--p-surface-900);--p-info-hover-color: var(--p-info-300);--p-info-active-color: var(--p-info-200);--p-help-color: var(--p-help-400);--p-help-contrast-color: var(--p-surface-900);--p-help-hover-color: var(--p-help-300);--p-help-active-color: var(--p-help-200);--p-accent-color: var(--p-accent-400);--p-accent-contrast-color: var(--p-surface-900);--p-accent-hover-color: var(--p-accent-300);--p-accent-active-color: var(--p-accent-200);--p-content-border-color: var(--p-surface-700);--p-content-hover-background: var(--p-surface-800);--p-content-hover-color: var(--p-surface-0);--p-highlight-background: color-mix(in srgb, var(--p-primary-400), transparent 84%);--p-highlight-color: rgba(255, 255, 255, 87%);--p-highlight-focus-background: color-mix(in srgb, var(--p-primary-400), transparent 76%);--p-highlight-focus-color: rgba(255, 255, 255, 87%);--p-content-background: var(--p-surface-900);--p-text-color: var(--p-surface-0);--p-text-hover-color: var(--p-surface-0);--p-text-muted-color: var(--p-surface-400);--p-text-hover-muted-color: var(--p-surface-300)}}:root.w-theme-dark,.w-theme-dark{color-scheme:dark;--p-surface-D: #fff;--p-surface-0: #fff;--p-surface-50: #fafafa;--p-surface-100: #f4f4f5;--p-surface-200: #e4e4e7;--p-surface-300: #d4d4d8;--p-surface-400: #a1a1aa;--p-surface-500: #71717a;--p-surface-600: #545250;--p-surface-700: #403e3c;--p-surface-800: #2b2927;--p-surface-850: color-mix(in srgb, var(--p-surface-800) 50%, var(--p-surface-900));--p-surface-900: #1c1a19;--p-surface-950: #0f0e0d;--p-primary: rgb(0, 125, 178);--p-primary-50: color-mix(in srgb, var(--p-primary) 5%, white);--p-primary-100: color-mix(in srgb, var(--p-primary) 10%, white);--p-primary-200: color-mix(in srgb, var(--p-primary) 20%, white);--p-primary-300: color-mix(in srgb, var(--p-primary) 30%, white);--p-primary-400: color-mix(in srgb, var(--p-primary) 40%, white);--p-primary-500: var(--p-primary);--p-primary-600: color-mix(in srgb, var(--p-primary) 80%, black);--p-primary-700: color-mix(in srgb, var(--p-primary) 70%, black);--p-primary-800: color-mix(in srgb, var(--p-primary) 60%, black);--p-primary-900: color-mix(in srgb, var(--p-primary) 50%, black);--p-primary-950: color-mix(in srgb, var(--p-primary) 40%, black);--p-primary-color: var(--p-primary-400);--p-primary-contrast-color: var(--p-surface-900);--p-primary-hover-color: var(--p-primary-300);--p-primary-active-color: var(--p-primary-200);--p-secondary-color: var(--p-secondary-400);--p-secondary-contrast-color: var(--p-surface-900);--p-secondary-hover-color: var(--p-secondary-300);--p-secondary-active-color: var(--p-secondary-200);--p-danger-color: var(--p-danger-400);--p-danger-contrast-color: var(--p-surface-900);--p-danger-hover-color: var(--p-danger-300);--p-danger-active-color: var(--p-danger-200);--p-success-color: var(--p-success-400);--p-success-contrast-color: var(--p-surface-900);--p-success-hover-color: var(--p-success-300);--p-success-active-color: var(--p-success-200);--p-warn-color: var(--p-warn-400);--p-warn-contrast-color: var(--p-surface-900);--p-warn-hover-color: var(--p-warn-300);--p-warn-active-color: var(--p-warn-200);--p-info-color: var(--p-info-400);--p-info-contrast-color: var(--p-surface-900);--p-info-hover-color: var(--p-info-300);--p-info-active-color: var(--p-info-200);--p-help-color: var(--p-help-400);--p-help-contrast-color: var(--p-surface-900);--p-help-hover-color: var(--p-help-300);--p-help-active-color: var(--p-help-200);--p-accent-color: var(--p-accent-400);--p-accent-contrast-color: var(--p-surface-900);--p-accent-hover-color: var(--p-accent-300);--p-accent-active-color: var(--p-accent-200);--p-content-border-color: var(--p-surface-700);--p-content-hover-background: var(--p-surface-800);--p-content-hover-color: var(--p-surface-0);--p-highlight-background: color-mix(in srgb, var(--p-primary-400), transparent 84%);--p-highlight-color: rgba(255, 255, 255, 87%);--p-highlight-focus-background: color-mix(in srgb, var(--p-primary-400), transparent 76%);--p-highlight-focus-color: rgba(255, 255, 255, 87%);--p-content-background: var(--p-surface-900);--p-text-color: var(--p-surface-0);--p-text-hover-color: var(--p-surface-0);--p-text-muted-color: var(--p-surface-400);--p-text-hover-muted-color: var(--p-surface-300)}:root.w-theme-light,.w-theme-light{color-scheme:light;--p-surface-0: #ffffff;--p-surface-50: #fafafa;--p-surface-100: #f5f5f5;--p-surface-200: #e5e5e5;--p-surface-300: #d4d4d4;--p-surface-400: #a3a3a3;--p-surface-500: #737373;--p-surface-600: #525252;--p-surface-700: #404040;--p-surface-800: #262626;--p-surface-850: color-mix(in srgb, var(--p-surface-800) 50%, var(--p-surface-900));--p-surface-900: #171717;--p-surface-950: #0a0a0a;--p-primary: rgb(0, 95, 178);--p-primary-50: color-mix(in srgb, var(--p-primary) 5%, white);--p-primary-100: color-mix(in srgb, var(--p-primary) 10%, white);--p-primary-200: color-mix(in srgb, var(--p-primary) 20%, white);--p-primary-300: color-mix(in srgb, var(--p-primary) 30%, white);--p-primary-400: color-mix(in srgb, var(--p-primary) 40%, white);--p-primary-500: var(--p-primary);--p-primary-600: color-mix(in srgb, var(--p-primary) 80%, black);--p-primary-700: color-mix(in srgb, var(--p-primary) 70%, black);--p-primary-800: color-mix(in srgb, var(--p-primary) 60%, black);--p-primary-900: color-mix(in srgb, var(--p-primary) 50%, black);--p-primary-950: color-mix(in srgb, var(--p-primary) 40%, black);--p-primary-color: var(--p-primary-500);--p-primary-contrast-color: var(--p-surface-0);--p-primary-hover-color: var(--p-primary-600);--p-primary-active-color: var(--p-primary-700);--p-secondary-color: var(--p-secondary-500);--p-secondary-contrast-color: var(--p-surface-0);--p-secondary-hover-color: var(--p-secondary-600);--p-secondary-active-color: var(--p-secondary-700);--p-danger-color: var(--p-danger-500);--p-danger-contrast-color: var(--p-surface-0);--p-danger-hover-color: var(--p-danger-600);--p-danger-active-color: var(--p-danger-700);--p-success-color: var(--p-success-500);--p-success-contrast-color: var(--p-surface-0);--p-success-hover-color: var(--p-success-600);--p-success-active-color: var(--p-success-700);--p-warn-color: var(--p-warn-500);--p-warn-contrast-color: var(--p-surface-0);--p-warn-hover-color: var(--p-warn-600);--p-warn-active-color: var(--p-warn-700);--p-info-color: var(--p-info-500);--p-info-contrast-color: var(--p-surface-0);--p-info-hover-color: var(--p-info-600);--p-info-active-color: var(--p-info-700);--p-help-color: var(--p-help-500);--p-help-contrast-color: var(--p-surface-0);--p-help-hover-color: var(--p-help-600);--p-help-active-color: var(--p-help-700);--p-accent-color: var(--p-accent-500);--p-accent-contrast-color: var(--p-surface-0);--p-accent-hover-color: var(--p-accent-600);--p-accent-active-color: var(--p-accent-700);--p-content-border-color: var(--p-surface-200);--p-content-hover-background: var(--p-surface-100);--p-content-hover-color: var(--p-surface-800);--p-highlight-background: var(--p-primary-50);--p-highlight-color: var(--p-primary-700);--p-highlight-focus-background: var(--p-primary-100);--p-highlight-focus-color: var(--p-primary-800);--p-content-background: var(--p-surface-0);--p-text-color: var(--p-surface-700);--p-text-hover-color: var(--p-surface-800);--p-text-muted-color: var(--p-surface-500);--p-text-hover-muted-color: var(--p-surface-600)}:host,:root{--kx-surface-1: color-mix(in srgb, var(--p-content-background) 96%, var(--p-text-color) 4%);--kx-surface-2: color-mix(in srgb, var(--p-content-background) 92%, var(--p-text-color) 8%);--kx-surface-3: color-mix(in srgb, var(--p-content-background) 86%, var(--p-text-color) 14%);--kx-surface-4: color-mix(in srgb, var(--p-content-background) 78%, var(--p-text-color) 22%);--kx-border-strong: color-mix(in srgb, var(--p-content-border-color) 60%, var(--p-text-color) 40%);--kx-border-stronger: color-mix(in srgb, var(--p-content-border-color) 30%, var(--p-text-color) 70%);--kx-text-faint: color-mix(in srgb, var(--p-text-muted-color) 70%, var(--p-content-background) 30%);--kx-text-fainter: color-mix(in srgb, var(--p-text-muted-color) 45%, var(--p-content-background) 55%);--kx-wash-primary: color-mix(in srgb, var(--p-primary-color) 12%, var(--p-content-background) 88%);--kx-wash-success: color-mix(in srgb, var(--p-success-500) 12%, var(--p-content-background) 88%);--kx-wash-info: color-mix(in srgb, var(--p-info-500) 12%, var(--p-content-background) 88%);--kx-wash-warn: color-mix(in srgb, var(--p-warn-500) 12%, var(--p-content-background) 88%);--kx-wash-danger: color-mix(in srgb, var(--p-danger-500) 12%, var(--p-content-background) 88%);--kx-wash-help: color-mix(in srgb, var(--p-help-500) 12%, var(--p-content-background) 88%);--kx-font-heading: "Outfit", system-ui, sans-serif;--kx-font-body: "Inter", system-ui, sans-serif;--kx-radius-4: 4px;--kx-radius-6: 6px;--kx-radius-8: 8px;--kx-radius-10: 10px;--kx-radius-14: 14px;--kx-radius-16: 16px;--kx-radius-tag: var(--p-content-border-radius, 6px);--kx-control-height: 34px;--kx-control-height-sm: 30px;--kx-rail-width: 264px;--kx-reading-measure: 880px;--kx-row-height: 32px;--kx-shadow-sm: 0 1px 2px rgba(0, 0, 0, .08);--kx-shadow-md: 0 4px 24px rgba(0, 0, 0, .12);--kx-shadow-lg: 0 16px 60px rgba(0, 0, 0, .18);--kx-overlay-hover: color-mix(in srgb, var(--p-text-color) 7%, transparent);--kx-overlay-subtle: color-mix(in srgb, var(--p-text-color) 4%, transparent)}@media(prefers-color-scheme:dark){:host(:not(.w-theme-light)),:root:not(.w-theme-light){--kx-shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);--kx-shadow-md: 0 4px 24px rgba(0, 0, 0, .45);--kx-shadow-lg: 0 16px 60px rgba(0, 0, 0, .6)}}:host(.w-theme-dark),:root.w-theme-dark{--kx-shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);--kx-shadow-md: 0 4px 24px rgba(0, 0, 0, .45);--kx-shadow-lg: 0 16px 60px rgba(0, 0, 0, .6)}.kx-focus-halo:focus-visible{border-color:var(--p-focus-ring-color);outline:none;box-shadow:var(--p-focus-ring-shadow)}.kx-focus-outline:focus-visible{outline:var(--p-focus-ring-width) var(--p-focus-ring-style) var(--p-focus-ring-color);outline-offset:var(--p-focus-ring-offset);box-shadow:none}.p-button.kx-focus-halo:focus-visible{border-color:var(--p-focus-ring-color)!important;outline:none!important;box-shadow:var(--p-focus-ring-shadow)!important}.p-button.kx-focus-outline:focus-visible{outline:var(--p-focus-ring-width) var(--p-focus-ring-style) var(--p-focus-ring-color)!important;outline-offset:var(--p-focus-ring-offset)!important;box-shadow:none!important}.kx-head{display:flex;align-items:center;gap:12px;padding:20px 24px 14px;flex-wrap:wrap}.kx-head-icon{width:40px;height:40px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--p-primary-color) 14%,transparent);color:var(--p-primary-color)}.kx-head-icon svg{width:22px;height:22px}.kx-head-text{flex:1 1 12rem;min-width:0}.kx-title{font-size:17px;font-weight:700;color:var(--p-text-color);margin:0}.kx-head-sub{font-size:13px;color:var(--p-text-muted-color);margin:2px 0 0}.kx-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}@media(max-width:767px){.kx-head{padding:12px 16px;gap:8px}.kx-head-icon,.kx-head-text{display:none}.kx-head-actions{flex:1 1 100%;margin-left:0}.kx-head-actions .kx-search{flex:1 1 140px;min-width:0;width:auto;max-width:none}.kx-head-actions .kx-count-muted{display:none}}.kx-shell{flex:1;min-height:0;display:grid;grid-template-columns:var(--kx-rail-width) minmax(0,1fr);background:var(--p-content-background)}.kx-rail{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--p-content-border-color);background:color-mix(in srgb,var(--p-text-color) 2.5%,var(--p-content-background))}.kx-rail-body{flex:1;min-height:0;overflow-y:auto;padding:4px 8px 12px}.kx-main{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}.kx-main-scroll{flex:1;min-height:0;overflow-y:auto;padding:18px 28px 80px 24px;display:flex;flex-direction:column;gap:16px}@media(max-width:760px){.kx-shell{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto minmax(0,1fr)}.kx-rail{max-height:40vh;border-right:none;border-bottom:1px solid var(--p-content-border-color)}.kx-main-scroll{padding:20px 22px 64px}}.kx-railhead{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 10px;border-bottom:1px solid var(--p-content-border-color)}.kx-railhead-title{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--p-text-muted-color)}.kx-railhead-title b{color:var(--p-text-muted-color);margin-left:4px;font-variant-numeric:tabular-nums}.kx-railhead-acts{display:flex;align-items:center;gap:2px}.kx-railsec+.kx-railsec{border-top:1px solid var(--p-content-border-color)}.kx-railsec-h{display:flex;align-items:center;gap:6px;width:100%;padding:9px 12px 7px;background:none;border:none;cursor:pointer;font:inherit;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--p-text-muted-color)}.kx-railsec-h:hover{color:var(--p-text-muted-color)}.kx-railsec-chev{width:13px;height:13px;flex:none;transition:transform .15s ease}.kx-railsec:not(.closed) .kx-railsec-chev{transform:rotate(90deg)}.kx-railsec-ic{width:14px;height:14px;flex:none}.kx-railsec-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kx-railsec-h .count{margin-left:auto;color:var(--p-text-muted-color);font-variant-numeric:tabular-nums}.kx-railsec-b{padding:2px 0 8px}.kx-system-tabs.p-tabs{margin-bottom:0;flex:none;min-width:0;border-bottom:1px solid var(--p-content-border-color)}.kx-system-tabs .p-tablist-tab-list{padding-inline:var(--kickside-system-surface-gutter, 24px)}.kx-system-tab-count{padding-inline:6px;border-radius:999px;font-size:inherit;line-height:inherit;color:var(--p-text-color);background:color-mix(in srgb,var(--p-text-color) 8%,transparent);font-variant-numeric:tabular-nums}.kx-system-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:12px var(--kickside-system-surface-gutter, 24px);color:var(--p-text-muted-color);font-size:12.5px}.kx-system-pane{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:auto}.kx-system-tools{grid-row:1;min-width:0}.kx-system-body{grid-row:2;min-width:0;min-height:0;overflow:auto}.kx-system-pane:has(>.kx-system-body>.kx-empty){grid-template-rows:minmax(120px,auto) minmax(0,1fr)}.kx-rail-nav{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}.kx-rail-item{display:flex;align-items:center;gap:9px;width:100%;min-width:0;height:36px;padding:0 10px;border:1px solid transparent;border-radius:var(--kx-radius-8);cursor:pointer;color:var(--p-text-muted-color);background:transparent;font:inherit;font-size:13px;font-weight:550;text-align:left}.kx-rail-item svg{flex:none;width:17px;height:17px}.kx-rail-item>span{flex:1}.kx-rail-item:hover{color:var(--p-text-color);background:color-mix(in srgb,var(--p-text-color) 5%,transparent)}.kx-rail-item:focus-visible{outline:none;box-shadow:var(--p-focus-ring-shadow)}.kx-rail-item.on{color:var(--p-text-color);border-color:var(--p-content-border-color);background:var(--p-content-background);box-shadow:0 1px 2px color-mix(in srgb,var(--p-text-color) 8%,transparent);font-weight:650}.kx-rail-item.on svg{color:var(--p-primary-color)}.kx-iconbtn{width:28px;height:28px;flex:none;display:grid;place-items:center;cursor:pointer;border:1px solid transparent;border-radius:var(--kx-radius-8);background:transparent;color:var(--p-text-muted-color);transition:color .14s,background .14s,border-color .14s}.kx-iconbtn:hover:not(:disabled){color:var(--p-text-color);background:var(--kx-surface-2)}.kx-iconbtn.on{color:var(--p-primary-color);background:color-mix(in srgb,var(--p-primary-color) 14%,transparent)}.kx-iconbtn:disabled{opacity:.55;cursor:default}.kx-iconbtn svg{width:16px;height:16px}.kx-iconbtn.lg{width:var(--kx-control-height);height:var(--kx-control-height)}.kx-iconbtn.sm{width:var(--kx-control-height-sm);height:var(--kx-control-height-sm)}.kx-iconbtn.bordered{border-color:var(--p-content-border-color);background:var(--kx-surface-1);color:var(--p-text-muted-color)}.kx-iconbtn.bordered:hover:not(:disabled){border-color:color-mix(in srgb,var(--p-text-color) 18%,transparent)}.kx-iconbtn.danger:hover:not(:disabled),.kx-iconbtn.danger.on{background:color-mix(in srgb,var(--p-danger-500) 12%,transparent);color:var(--p-danger-500)}.kx-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:var(--kx-control-height);padding:0 14px;border-radius:var(--kx-radius-8);cursor:pointer;font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;border:1px solid transparent;transition:filter .15s,transform .15s,background .14s,border-color .14s,color .14s}.kx-btn svg{width:15px;height:15px}.kx-btn:disabled{opacity:.5;cursor:not-allowed}.kx-btn.sm{height:var(--kx-control-height-sm);padding:0 12px}.kx-btn-primary{background:var(--p-primary-color);color:var(--p-button-primary-color);border-color:var(--p-primary-color)}.kx-btn-primary:hover:not(:disabled){background:var(--p-primary-hover-color);color:var(--p-button-primary-hover-color);border-color:var(--p-primary-hover-color);transform:translateY(-1px)}.kx-btn-primary:active:not(:disabled){background:var(--p-primary-active-color);color:var(--p-button-primary-active-color);border-color:var(--p-primary-active-color);transform:translateY(0)}.kx-btn-ghost{background:transparent;color:var(--p-text-color);border-color:var(--p-content-border-color)}.kx-btn-ghost:hover:not(:disabled){background:var(--kx-surface-2);border-color:color-mix(in srgb,var(--p-text-color) 18%,transparent)}.kx-btn-soft{background:color-mix(in srgb,var(--p-primary-color) 14%,transparent);color:var(--p-primary-color);border-color:color-mix(in srgb,var(--p-primary-color) 30%,transparent)}.kx-btn-soft:hover:not(:disabled){background:color-mix(in srgb,var(--p-primary-color) 18%,transparent)}.kx-btn-danger{background:var(--p-danger-600);color:var(--p-danger-contrast-color);border-color:var(--p-danger-600)}.kx-btn-danger:hover:not(:disabled){background:var(--p-danger-700);border-color:var(--p-danger-700)}.p-button:not(.p-button-icon-only):not(.p-button-sm):not(.p-button-lg){height:var(--kx-control-height)}.p-button.p-button-icon-only:not(.p-button-sm):not(.p-button-lg){height:var(--kx-control-height);width:var(--kx-control-height);padding:0}.p-button.p-button-sm:not(.p-button-icon-only){height:var(--kx-control-height-sm)}.p-button.p-button-icon-only.p-button-sm{height:var(--kx-control-height-sm);width:var(--kx-control-height-sm);padding:0}.kx-search{position:relative;display:flex;align-items:center}.kx-search-ico{position:absolute;left:10px;width:15px;height:15px;color:var(--p-text-muted-color);pointer-events:none}.kx-search-input{width:100%;height:var(--kx-control-height);padding:0 30px 0 31px;font:inherit;font-size:13px;color:var(--p-text-color);background:var(--p-content-background);border:1px solid var(--p-content-border-color);border-radius:var(--kx-radius-8);transition:border-color .14s,box-shadow .14s}.kx-search-input::placeholder{color:var(--p-text-muted-color)}.kx-search-input::-webkit-search-cancel-button{display:none}.kx-search-bar{width:220px;max-width:40vw}@media(max-width:640px){.kx-search-bar{flex:1 1 156px;width:auto;min-width:min(156px,100%);max-width:none}}.kx-search-input:focus{outline:none;border-color:var(--p-focus-ring-color);box-shadow:var(--p-focus-ring-shadow)}.kx-search-clear{position:absolute;right:6px;width:22px;height:22px;border-radius:var(--kx-radius-8);display:grid;place-items:center;cursor:pointer;background:transparent;border:none;color:var(--p-text-muted-color)}.kx-search-clear:hover{color:var(--p-text-color);background:var(--kx-surface-2)}.kx-search-clear svg{width:14px;height:14px}.kx-chip{font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:var(--kx-radius-6);background:var(--kx-surface-2);color:var(--p-text-muted-color);border:1px solid var(--p-content-border-color)}.kx-count{min-width:18px;height:16px;padding:0 5px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--p-primary-color) 14%,transparent);color:color-mix(in srgb,var(--p-primary-color) 75%,var(--p-text-color))}.kx-btn-quiet{background:transparent;color:color-mix(in srgb,var(--p-danger-500) 65%,var(--p-text-color));border-color:transparent}.kx-btn-quiet:hover:not(:disabled){background:color-mix(in srgb,var(--p-danger-500) 12%,transparent);border-color:color-mix(in srgb,var(--p-danger-500) 30%,transparent)}.kx-tabs{display:flex;align-items:stretch;gap:2px;flex-wrap:wrap;width:100%;border-bottom:1px solid var(--p-content-border-color)}.kx-tab{position:relative;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px;margin-bottom:-1px;border:none;border-bottom:2px solid transparent;cursor:pointer;background:transparent;color:var(--p-text-muted-color);font:inherit;font-size:13px;font-weight:600;transition:color .14s,border-color .14s}.kx-tab:hover{color:var(--p-text-color)}.kx-tab.on{color:var(--p-primary-color);border-bottom-color:var(--p-primary-color)}.kx-tab:focus-visible{outline:none;box-shadow:var(--p-focus-ring-shadow);border-radius:var(--kx-radius-8)}.kx-tab svg{width:15px;height:15px}.kx-formfield{min-width:0;display:flex;flex-direction:column;gap:5px}.kx-formfield-label{color:var(--p-text-muted-color);font-size:11.5px;font-weight:680}.kx-formfield-help{color:var(--p-text-muted-color);font-size:11.5px;line-height:1.35}.kx-textinput{width:100%;min-width:0;height:var(--kx-control-height);padding:0 10px;border:1px solid var(--p-content-border-color);border-radius:var(--kx-radius-8);background:var(--p-content-background);color:var(--p-text-color);font:inherit;font-size:13px}.kx-textinput:focus{outline:none;border-color:var(--p-focus-ring-color);box-shadow:var(--p-focus-ring-shadow)}.kx-textinput:read-only{color:var(--p-text-muted-color);background:var(--kx-overlay-subtle)}.kx-textinput:disabled{opacity:.6}.kx-textinput.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}textarea.kx-textinput{height:auto;min-height:120px;padding:9px 10px;line-height:1.45;resize:vertical}.kx-ctx-overlay{position:fixed;inset:0;z-index:1200}.kx-ctx{position:absolute;min-width:168px;padding:4px;display:flex;flex-direction:column;background:var(--p-content-background);border:1px solid var(--p-content-border-color);border-radius:var(--kx-radius-10);box-shadow:0 10px 30px color-mix(in srgb,var(--p-text-color) 20%,transparent)}.kx-ctx-item{height:var(--kx-control-height-sm);padding:0 10px;border:0;border-radius:var(--kx-radius-6);text-align:start;background:transparent;color:var(--p-text-color);font:inherit;font-size:13px;cursor:pointer}.kx-ctx-item:hover:not(:disabled),.kx-ctx-item:focus-visible{background:var(--kx-surface-2);outline:none}.kx-ctx-item:disabled{color:var(--p-text-muted-color);cursor:default}.kx-ctx-item.danger{color:color-mix(in srgb,var(--p-danger-500) 65%,var(--p-text-color))}.kx-seg{display:inline-flex;padding:2px;gap:2px;border-radius:var(--kx-radius-8);background:var(--kx-surface-2);border:1px solid var(--p-content-border-color)}.kx-seg-opt{display:inline-flex;align-items:center;gap:6px;height:calc(var(--kx-control-height) - 8px);padding:0 12px;border:0;border-radius:var(--kx-radius-6);background:transparent;color:var(--p-text-muted-color);font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer}.kx-seg-opt:hover{color:var(--p-text-color)}.kx-seg-opt.on{background:var(--p-content-background);color:var(--p-text-color);box-shadow:0 1px 2px color-mix(in srgb,var(--p-text-color) 14%,transparent)}.kx-seg-opt:focus-visible{outline:none;box-shadow:var(--p-focus-ring-shadow)}.kx-seg-opt svg{width:15px;height:15px}.kx-seg-count{min-width:17px;height:17px;padding:0 4px;border-radius:var(--kx-radius-6);display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:var(--p-primary-color);background:color-mix(in srgb,var(--p-primary-color) 16%,transparent)}.kx-nativeselect{appearance:none;height:var(--kx-control-height);padding:0 30px 0 10px;font:inherit;font-size:13px;color:var(--p-text-color);border:1px solid var(--p-content-border-color);border-radius:var(--kx-radius-8);background:var(--p-content-background) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%239aa0a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6 -6'/></svg>") no-repeat right 8px center / 16px}.kx-nativeselect:focus{outline:none;border-color:var(--p-focus-ring-color);box-shadow:var(--p-focus-ring-shadow)}.kx-nativeselect:disabled{opacity:.6}.kx-switch{display:inline-flex;align-items:center;gap:9px;cursor:pointer;user-select:none}.kx-switch.disabled{opacity:.5;cursor:default}.kx-switch-track{position:relative;width:34px;height:20px;padding:0;border:0;border-radius:999px;cursor:inherit;background:color-mix(in srgb,var(--p-text-color) 22%,transparent);transition:background .14s}.kx-switch-track[aria-checked=true]{background:var(--p-primary-color)}.kx-switch-track:focus-visible{outline:none;box-shadow:var(--p-focus-ring-shadow)}.kx-switch-thumb{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--p-content-background);transition:transform .14s}.kx-switch-track[aria-checked=true] .kx-switch-thumb{transform:translate(14px)}.kx-switch-label{font-size:13px;color:var(--p-text-color)}.kx-card{position:relative;display:flex;flex-direction:column;gap:9px;padding:13px;cursor:pointer;border:1px solid var(--p-content-border-color);border-radius:14px;background:var(--p-content-background);transition:border-color .15s,box-shadow .15s,transform .15s}.kx-card:hover{border-color:color-mix(in srgb,var(--p-primary-color) 40%,var(--p-content-border-color));box-shadow:0 6px 20px color-mix(in srgb,var(--p-text-color) 8%,transparent);transform:translateY(-1px)}.kx-card-head{display:flex;align-items:center;gap:10px;min-width:0}.kx-card-id{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.kx-card-name{font-size:14px;font-weight:700;letter-spacing:-.01em;color:var(--p-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kx-card-meta{display:flex;gap:6px}.kx-card-desc{font-size:12px;color:var(--p-text-muted-color);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:17px}.kx-card-actions{position:absolute;top:9px;right:9px;display:flex;gap:3px;opacity:0;transition:opacity .12s;background:var(--p-content-background);border-radius:8px}.kx-card:hover .kx-card-actions,.kx-card:focus-within .kx-card-actions{opacity:1}.kx-card .p-button:not(:disabled):hover{transform:none}.kx-card:focus-visible{border-color:var(--p-focus-ring-color);outline:none;box-shadow:var(--p-focus-ring-shadow)}.kx-panel{display:flex;flex-direction:column;min-width:0;border:1px solid var(--p-content-border-color);border-radius:14px;background:var(--p-content-background)}.kx-panel-head{display:flex;align-items:center;gap:14px;min-height:54px;padding:12px 16px;border-bottom:1px solid var(--p-content-border-color)}.kx-panel-id{min-width:0;flex:1}.kx-panel-title{margin:0;color:var(--p-text-color);font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kx-panel-hint{margin:2px 0 0;color:var(--p-text-muted-color);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kx-panel-acts{display:flex;align-items:center;gap:6px;flex:none}.kx-panel-body{padding:12px 16px 14px;min-width:0}.kx-modal-head-icon{width:38px;height:38px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--p-primary-color) 14%,transparent);color:var(--p-primary-color)}.kx-modal-head-icon svg{width:20px;height:20px}.kx-modal-head-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.kx-modal-head-title{font-size:15.5px;font-weight:700;color:var(--p-text-color);line-height:1.2}.kx-modal-head-sub{font-size:12.5px;font-weight:400;color:var(--p-text-muted-color);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kx-notice{display:flex;align-items:flex-start;gap:9px;padding:11px 14px;border-radius:var(--kx-radius-14);font-size:13px;line-height:1.5;background:var(--kx-surface-2);color:var(--p-text-muted-color)}.kx-notice svg{width:16px;height:16px;flex:none;margin-top:1px}.kx-notice.info svg{color:var(--p-primary-color)}.kx-notice.warn{background:color-mix(in srgb,var(--p-warn-500) 12%,transparent);color:var(--p-text-color);border:1px solid color-mix(in srgb,var(--p-warn-500) 30%,transparent)}.kx-notice.error{background:color-mix(in srgb,var(--p-danger-500) 12%,transparent);color:var(--p-text-color);border:1px solid color-mix(in srgb,var(--p-danger-500) 30%,transparent)}.kx-notice.help{background:color-mix(in srgb,var(--p-help-500) 12%,transparent);color:var(--p-text-color);border:1px solid color-mix(in srgb,var(--p-help-500) 30%,transparent)}.kx-notice.success{background:color-mix(in srgb,var(--p-success-500) 12%,transparent);color:var(--p-text-color);border:1px solid color-mix(in srgb,var(--p-success-500) 30%,transparent)}.kx-notice.success svg{color:var(--p-success-500)}.kx-notice-text{flex:1;min-width:0}.kx-notice.warn svg{color:var(--p-warn-500)}.kx-notice.error svg{color:var(--p-danger-500)}.kx-notice.help svg{color:var(--p-help-500)}.kx-notice-action{margin-left:8px;padding:2px 10px;border-radius:var(--kx-radius-8);font-size:12px;font-weight:600;cursor:pointer;background:transparent;color:inherit;border:1px solid currentColor}.kx-notice-action:hover:not(:disabled){background:color-mix(in srgb,currentColor 10%,transparent)}.kx-notice-action:disabled{opacity:.6;cursor:default}.kx-drawer-mask{position:fixed;inset:0;z-index:1000;display:flex;justify-content:flex-end;overflow:clip;background:color-mix(in srgb,var(--p-text-color) 32%,transparent);backdrop-filter:blur(2px)}.kx-drawer{width:min(560px,100%);min-width:0;box-sizing:border-box;height:100%;display:flex;flex-direction:column;background:var(--p-content-background);border-left:1px solid var(--p-content-border-color);box-shadow:-16px 0 50px -12px color-mix(in srgb,var(--p-text-color) 40%,transparent)}.kx-drawer-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--p-content-border-color);flex:none}.kx-drawer-title{display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:var(--p-text-color)}.kx-drawer-title svg{width:18px;height:18px;color:var(--p-primary-color)}.kx-drawer-b{flex:1;min-height:0;overflow-y:auto;padding:20px 20px 36px}.kx-drawer-enter-active,.kx-drawer-leave-active{transition:opacity .22s ease}.kx-drawer-enter-active .kx-drawer,.kx-drawer-leave-active .kx-drawer{transition:transform .26s cubic-bezier(.4,0,.2,1)}.kx-drawer-enter-from,.kx-drawer-leave-to{opacity:0}.kx-drawer-enter-from .kx-drawer,.kx-drawer-leave-to .kx-drawer{transform:translate(100%)}.kx-modal-mask{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,var(--p-text-color) 45%,transparent)}.kx-modal{width:min(460px,100%);background:var(--p-content-background);border:1px solid var(--p-content-border-color);border-radius:var(--kx-radius-14);overflow:hidden;box-shadow:0 20px 60px color-mix(in srgb,var(--p-text-color) 28%,transparent)}.kx-modal-h{display:flex;align-items:center;gap:11px;padding:14px 16px 4px}.kx-modal-h-ico{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:var(--kx-radius-14);background:var(--kx-surface-2);color:var(--p-text-muted-color)}.kx-modal.danger .kx-modal-h-ico{background:color-mix(in srgb,var(--p-danger-500) 14%,transparent);color:var(--p-danger-500)}.kx-modal-h-ico svg{width:17px;height:17px}.kx-modal-h-text{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}.kx-modal-h-title{font-size:14px;font-weight:700;color:var(--p-text-color)}.kx-modal-h-sub{font-size:12px;color:var(--p-text-muted-color);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kx-modal-body{padding:8px 16px 14px;font-size:13px;line-height:1.55;color:var(--p-text-muted-color)}.kx-modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--p-content-border-color);background:var(--kx-surface-1)}.kx-modal-enter-active,.kx-modal-leave-active{transition:opacity .18s ease}.kx-modal-enter-from,.kx-modal-leave-to{opacity:0}.kx-drawer.wide{width:min(720px,100%)}.kx-drawer-f{flex:none;display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--p-content-border-color);background:var(--kx-surface-1)}.kx-empty{text-align:center;padding:44px 24px;display:flex;flex-direction:column;align-items:center;gap:8px}.kx-empty-ico{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--p-primary-color) 12%,transparent);color:var(--p-primary-color);margin-bottom:4px}.kx-empty-ico svg{width:28px;height:28px}.kx-empty-title{font-size:15px;font-weight:700;color:var(--p-text-color);margin:0}.kx-empty-sub{font-size:13px;color:var(--p-text-muted-color);max-width:380px;margin:0}.kx-empty>.p-button{margin-top:6px}.kx-empty-actions{display:flex;gap:8px;margin-top:6px}.kx-loading{display:flex;align-items:center;gap:8px;color:var(--p-text-muted-color);font-size:13px;padding:24px}.kx-err{margin:0 20px 8px;padding:9px 12px;border-radius:10px;font-size:13px;background:color-mix(in srgb,var(--p-danger-500) 12%,transparent);color:var(--p-text-color)}.kx-err.inline{margin:12px 0 0}.kx-empty.kx-empty-spacious{padding:60px 24px;gap:9px}.kx-empty-spacious .kx-empty-ico{width:58px;height:58px;margin-bottom:5px}.kx-empty-spacious .kx-empty-ico svg{width:27px;height:27px}.kx-empty-spacious .kx-empty-title{font-size:14.5px}.kx-empty-spacious .kx-empty-sub{font-size:12.5px;max-width:360px;line-height:1.55}.kx-empty-ico.primary{background:color-mix(in srgb,var(--p-primary-color) 14%,transparent);border:1px solid color-mix(in srgb,var(--p-primary-color) 28%,transparent)}.kx-empty-ico.muted{background:var(--kx-surface-2);color:color-mix(in srgb,var(--p-text-color) 45%,transparent);border:1px solid var(--p-content-border-color)}.kx-empty>.kx-empty-cta{margin-top:8px;padding-inline:16px}.kx-loading.kx-loading-centered{flex:1;display:grid;place-items:center;padding:64px 20px}.kx-loading-inner{display:flex;flex-direction:column;align-items:center;gap:12px;font-size:13px}.kx-loading-inner svg{width:24px;height:24px}.kx-empty-ico.error{background:color-mix(in srgb,var(--p-danger-500) 12%,transparent);color:var(--p-danger-500)}.kx-note{padding:10px 12px;color:var(--p-text-muted-color);font-size:12.5px;line-height:1.4}.kx-note.error{color:color-mix(in srgb,var(--p-danger-500) 65%,var(--p-text-color))}.kx-count-muted{font-size:12.5px;color:var(--p-text-muted-color);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.kx-tag-sm,.kx-tag-sm.kx-tag-sm{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:var(--kx-radius-tag, 6px);font-size:10.5px;font-weight:600;line-height:1.5;white-space:nowrap}.kx-tag-sm svg,.kx-tag-sm.kx-tag-sm svg{width:12px;height:12px}.kx-tag-caps,.kx-tag-caps.kx-tag-caps{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:var(--kx-radius-tag, 6px);font-size:9px;font-weight:700;line-height:1.5;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}.kx-tag-caps svg,.kx-tag-caps.kx-tag-caps svg{width:11px;height:11px}.kx-pill{max-width:190px}.kx-pill-dot{width:6px;height:6px;border-radius:50%;background:currentColor}*,:before,:after{--tw-border-spacing-x: 0;--tw-border-spacing-y: 0;--tw-translate-x: 0;--tw-translate-y: 0;--tw-rotate: 0;--tw-skew-x: 0;--tw-skew-y: 0;--tw-scale-x: 1;--tw-scale-y: 1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness: proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width: 0px;--tw-ring-offset-color: #fff;--tw-ring-color: rgb(59 130 246 / .5);--tw-ring-offset-shadow: 0 0 #0000;--tw-ring-shadow: 0 0 #0000;--tw-shadow: 0 0 #0000;--tw-shadow-colored: 0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x: 0;--tw-border-spacing-y: 0;--tw-translate-x: 0;--tw-translate-y: 0;--tw-rotate: 0;--tw-skew-x: 0;--tw-skew-y: 0;--tw-scale-x: 1;--tw-scale-y: 1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness: proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width: 0px;--tw-ring-offset-color: #fff;--tw-ring-color: rgb(59 130 246 / .5);--tw-ring-offset-shadow: 0 0 #0000;--tw-ring-shadow: 0 0 #0000;--tw-shadow: 0 0 #0000;--tw-shadow-colored: 0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }*,:before,:after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}:before,:after{--tw-content: ""}html,:host{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji",Segoe UI Symbol,"Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}ol,ul,menu{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}button,[role=button]{cursor:pointer}:disabled{cursor:default}img,svg,video,canvas,audio,iframe,embed,object{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}@supports (-moz-appearance:none){*{scrollbar-color:initial;scrollbar-width:initial}}:host{display:block;height:100%;min-height:0;container:pim-host / inline-size;color:var(--p-text-color);font-family:var(--kx-font-body);font-size:13px;line-height:1.45;--pim-gutter: var(--kickside-system-surface-gutter, 24px)}*,*:before,*:after{box-sizing:border-box}:host>div{height:100%;min-height:0}.muted{color:var(--p-text-muted-color)}.small{font-size:12px}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px}code.mono{padding:1px 6px;border-radius:6px;background:color-mix(in srgb,var(--p-text-color) 7%,transparent)}.pim-one-line{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pim-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.row{display:flex;align-items:center;gap:10px;min-width:0}.pim-stack{display:grid;gap:14px;min-width:0}.pim-stack.tight{gap:6px}.pim-interactive{appearance:none;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;padding:0}.pim-sku.p-button{max-width:100%;padding:0;--p-button-sm-padding-x: 0;--p-button-sm-padding-y: 0}.pim-sku .p-button-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pim-page{height:100%;overflow-y:auto;padding-bottom:32px}.kx-head-text{flex:1;min-width:0}.kx-head-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kx-head-actions .search{width:200px}.pim-title-line{display:flex;align-items:center;gap:8px;min-width:0}.pim-title-line>.kx-title{flex:0 1 auto}.pim-title-line>code,.pim-title-line>.p-tag{flex:none}.pim-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:0 var(--pim-gutter) 12px}.pim-toolbar .p-select{min-width:150px}.pim-toolbar-end{display:flex;gap:4px;margin-left:auto}.pim-page>.pim-table,.pim-page>.pim-editor,.pim-page>.kx-err,.pim-page>.kx-loading{margin:0 var(--pim-gutter) 20px}.pim-more{display:flex;justify-content:center;padding:0 var(--pim-gutter) 20px}.pim-entity-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;padding:4px var(--pim-gutter) 24px}.pim-entity-card{position:relative;padding:0;min-width:0}.pim-card-open{display:grid;gap:8px;width:100%;min-width:0;padding:16px}.pim-entity-card>.pim-card-settings{position:absolute;right:10px;top:12px}.pim-card-heading{display:flex;align-items:center;gap:12px;padding-right:32px;min-width:0}.pim-card-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;color:var(--p-primary-color);background:var(--kx-wash-primary)}.pim-card-desc,.pim-card-meta{font-size:12px;color:var(--p-text-muted-color)}.pim-grid-empty{grid-column:1 / -1}.pim-table{border:1px solid var(--p-content-border-color);border-radius:14px;overflow:auto;min-width:0}.pim-grid{width:100%;border-collapse:collapse}.pim-grid th{text-align:left;font-size:12px;font-weight:600;color:var(--p-text-muted-color);white-space:nowrap}.pim-grid th,.pim-grid td{height:44px;max-width:280px;padding:0 12px;border-bottom:1px solid var(--p-content-border-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}.pim-grid td{line-height:20px}.pim-grid td>*{vertical-align:middle}.pim-grid td>.p-tag{box-sizing:border-box;height:20px;vertical-align:top}.pim-grid tbody tr:hover{background:var(--kx-overlay-hover)}.pim-grid tr:last-child td{border-bottom:0}.pim-grid .num{text-align:right;font-variant-numeric:tabular-nums}.pim-grid .pim-select-col{width:44px}.pim-table-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px 6px 16px;border-top:1px solid var(--p-content-border-color);color:var(--p-text-muted-color);font-size:12px}.pim-foot-count{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pim-foot-pages{flex:none}.pim-foot-pages .p-button{gap:4px;white-space:nowrap}.pim-selection{display:flex;align-items:center;gap:10px;padding:0 var(--pim-gutter) 12px}.pim-column-group h3{margin:12px 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--p-text-muted-color)}.pim-column-option{display:flex;align-items:center;gap:8px;padding:6px 0}.pim-scope-filters-row{padding:0 var(--pim-gutter) 12px}.pim-scope-filters{padding:16px;margin-bottom:12px}.pim-scope-filters h2{margin:0 0 12px}.pim-filter-clear{justify-self:start}.pim-dialog{width:min(480px,calc(100vw - 32px))}.pim-dialog-actions{display:flex;justify-content:flex-end;gap:8px}.kx-err.inline{margin:0}.pim-editor{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}.pim-product-form{border:1px solid var(--p-content-border-color);border-radius:14px;min-width:0}.pim-aspect{padding:14px 20px 18px;border-top:1px solid var(--p-content-border-color)}.pim-aspect:first-child{border-top:0}.pim-aspect-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}.pim-aspect-head h3{margin:0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--p-text-muted-color)}.pim-fields{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px 16px}.pim-f{grid-column:span 6;display:grid;gap:4px;align-content:start;min-width:0;position:relative}.pim-f.pim-w-full{grid-column:1 / -1}.pim-f.pim-w-half{grid-column:span 6}.pim-f.pim-w-third{grid-column:span 4}.pim-f.pim-w-quarter{grid-column:span 3}.pim-f-label{display:flex;align-items:center;gap:8px;min-width:0;min-height:22px;font-size:11.5px;line-height:17px}.pim-f-label label{font-weight:680;color:var(--p-text-muted-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pim-f-label .pim-req{margin-left:2px;color:var(--p-warn-700);font-weight:600;cursor:help}.pim-f-note{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:color-mix(in srgb,var(--p-text-muted-color) 80%,transparent)}.pim-f-note.on{color:var(--p-primary-color)}.pim-f .revert.p-button{height:22px;padding-block:0}.pim-f .kx-err.inline{padding:0;border:0;background:none;font-size:12px;line-height:17px;color:color-mix(in srgb,var(--p-danger-500) 62%,var(--p-text-color))}.pim-page .pim-f.refused :is(.p-inputtext,.p-textarea):is(input,textarea){border-color:var(--p-danger-500)}.pim-f.dirty:before{content:"";position:absolute;left:-10px;top:22px;bottom:0;width:2px;border-radius:2px;background:var(--p-primary-color)}.pim-f .p-inputtext,.pim-f .p-textarea,.pim-f .p-select,.pim-f .p-inputnumber,.pim-f .p-autocomplete{width:100%;min-width:0}.pim-quantity{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px}.pim-money{position:relative}.pim-money .p-inputtext{padding-inline-end:52px}.pim-currency{position:absolute;inset-block:0;inset-inline-end:12px;display:grid;place-items:center;font-size:12px;color:var(--p-text-muted-color);pointer-events:none}.pim-read{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-height:34px;margin:0;overflow-wrap:anywhere;white-space:pre-wrap}.pim-media{display:flex;align-items:center;gap:8px;min-height:34px;margin:0}.pim-media svg{flex:none;width:16px;height:16px}.pim-picker{display:grid;gap:8px}.pim-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.pim-extension-panel{border-top:1px solid var(--p-content-border-color)}.pim-lineage{display:flex;align-items:center;gap:6px;padding:0 var(--pim-gutter) 12px}.pim-card-body{padding:10px 16px}.pim-card-body.pad{padding:14px 16px}.pim-group-head{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--p-content-border-color)}.pim-group-head h3{margin:0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--p-text-muted-color)}.pim-group-head svg{width:16px;height:16px;color:var(--p-text-muted-color)}.pim-findings{margin:0;padding-left:16px}.pim-history-row{display:grid;gap:2px;padding:6px 0;border-bottom:1px solid var(--p-content-border-color);min-width:0}.pim-history-row>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pim-history-row>.pim-history-by{display:flex;gap:6px}.pim-history-by>span{min-width:0;overflow:hidden;text-overflow:ellipsis}.pim-history-by>time{flex:none}.pim-history-by>time:before{content:"· "}.pim-history-row:last-child{border-bottom:0}.pim-dot{flex:none;width:10px;height:10px;border-radius:999px;background:color-mix(in srgb,var(--p-text-color) 16%,transparent)}.pim-dot[data-status=active]{background:var(--p-success-500)}.pim-dot[data-status=draft]{background:var(--p-warn-500)}.pim-status{min-width:128px}.pim-status-value{display:inline-flex;align-items:center;gap:8px}.pim-sort{display:inline-flex;align-items:center;gap:4px;padding:0;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;cursor:pointer}.pim-sort svg{width:14px;height:14px;opacity:.55}.pim-sort:hover,[aria-sort]>.pim-sort{color:var(--p-text-color)}[aria-sort]>.pim-sort svg{opacity:1}.pim-grid .num>.pim-sort{flex-direction:row-reverse}.pim-dot.ok{background:var(--p-success-500)}.pim-dot.bad{background:var(--p-danger-500)}@media(max-width:767px){.pim-head .kx-head-icon{display:none}.pim-head .kx-head-text{display:block;flex:1 1 0}.pim-head .kx-head-actions{display:contents}.pim-head:after{content:"";flex-basis:100%}.pim-head:after,.pim-head .pim-primary{order:1}.pim-head .kx-head-actions>:not(.pim-primary){order:2}.pim-head .pim-discard:disabled,.pim-head .pim-unsaved{display:none}.pim-head .kx-head-actions>.search{flex:1 1 0}.pim-toolbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:0}.pim-toolbar>*{flex:none}.pim-toolbar .p-select{min-width:124px}}@container pim-host (max-width: 1100px){.pim-editor{grid-template-columns:minmax(0,1fr)}.pim-f.pim-w-third,.pim-f.pim-w-quarter{grid-column:span 6}}@container pim-host (max-width: 720px){.pim-f,.pim-f.pim-w-half,.pim-f.pim-w-third,.pim-f.pim-w-quarter{grid-column:1 / -1}.kx-head-actions .search{flex:1 1 140px;width:auto;min-width:0}.pim-toolbar-end{margin-left:0}.pim-entity-grid{grid-template-columns:minmax(0,1fr)}.pim-foot-label{display:none}.pim-title-line{flex-wrap:wrap;row-gap:4px}.pim-title-line>.kx-title{flex:1 0 100%}.pim-aspect{padding-inline:14px}}`, Tn = { props: { type: "object", properties: { route: { type: "string", default: "", description: "Address inside the pages: empty for the catalogs, a catalog id, or <catalog>/p/<product> for a product." } } } }, On = {
+  wippy: Tn
 };
 class Vr extends Ja {
   static get wippyConfig() {
     return {
-      propsSchema: Tn.wippy.props,
+      propsSchema: On.wippy.props,
       hostCssKeys: ["themeConfigUrl", "primeVueCssUrl"],
-      inlineCss: En
+      inlineCss: zn
     };
   }
   static get vueConfig() {
-    return { rootComponent: Vn, plugins: [ga] };
+    return { rootComponent: En, plugins: [ga] };
   }
 }
-async function ts() {
+async function rs() {
   return Vr;
 }
 qr(import.meta.url, Vr);
 export {
-  ts as webComponent
+  rs as webComponent
 };

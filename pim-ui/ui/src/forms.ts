@@ -77,8 +77,11 @@ export function humanize(code: string): string {
   return words ? words[0].toUpperCase() + words.slice(1) : code
 }
 
-// refusal is the catalog's reason as a sentence, without the attribute code it starts with.
-export function refusal(f: Finding): string {
+const NUMBER = /^\s*[-+]?(\d+(\.\d*)?|\.\d+)\s*$/
+// refusal is the catalog's reason as a sentence, without the attribute code it starts with. Letters in a
+// number field are asked for as a number.
+export function refusal(f: Finding, a?: AttributeView, value?: unknown): string {
+  if ((a?.form === 'int' || a?.form === 'dec') && typeof value === 'string' && !NUMBER.test(value)) return 'Enter a number.'
   const message = f.message ?? f.code ?? 'The catalog did not accept this value.'
   const text = f.attribute && message.startsWith(f.attribute + ': ') ? message.slice(f.attribute.length + 2) : message
   return text[0].toUpperCase() + text.slice(1)
@@ -141,6 +144,7 @@ export function display(v: unknown, terms?: Record<string, { code: string; label
     if (typeof x === 'object' && 'm' in (x as Dec)) return decimalValue(x as Dec, attribute)
     if (typeof x === 'boolean') return x ? 'Yes' : 'No'
     if (typeof x === 'object') return JSON.stringify(x)
+    if (attribute?.form === 'time') return dateText(String(x), isDate(attribute))
     return readable(String(x), 'Linked record')
   }
   if (Array.isArray(v)) return v.map(one).join(', ')

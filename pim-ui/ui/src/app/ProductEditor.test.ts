@@ -104,6 +104,7 @@ it('puts the reason of a refused value at its field until the value changes', as
   vi.mocked(pim.apply).mockResolvedValue({ applied: false, outcomes: [{ outcome: 'invalid', findings: [{ attribute: 'core.name', message: 'core.name: invalid decimal: abc' }] }] })
   await w.findAll('button').find(b => b.text() === 'Save')!.trigger('click'); await flushPromises()
   expect(w.get('.pim-f [role=alert]').text()).toBe('Invalid decimal: abc')
+  expect(w.get('.pim-f').classes()).toContain('refused')
   expect(w.get('.pim-f input').attributes('aria-invalid')).toBe('true')
   expect(w.get('.pim-f input').attributes('aria-describedby')).toBe(w.get('.pim-f [role=alert]').attributes('id'))
   expect(w.findAll('.kx-err').some(e => e.text().includes('core.name'))).toBe(false)
@@ -127,5 +128,23 @@ it.each([[true, undefined], [false, '']])('tells a plugin panel whether the pers
   vi.mocked(pim.schema).mockResolvedValue({ ...view, access: { read: true, write, admin: false } })
   const w = await editor()
   expect(w.get('kickside-panel').attributes('readonly')).toBe(readonly)
+  w.unmount()
+})
+
+it('asks for a number when letters stand in a number field', async () => {
+  const base = createSchema()
+  vi.mocked(pim.schema).mockResolvedValue({ ...base, attributes: { 'core.name': { ...base.attributes['core.name'], type: 'kickside.pim.types:number', form: 'dec' } } })
+  vi.mocked(pim.product).mockResolvedValue({ ...product, values: { 'core.name': { state: 'provided', value: { m: 5, e: 0 }, owner: 'p1' } } })
+  const refuse = (message: string) => vi.mocked(pim.apply).mockResolvedValue({ applied: false, outcomes: [{ outcome: 'invalid', findings: [{ attribute: 'core.name', message }] }] })
+  const save = async (w: Awaited<ReturnType<typeof editor>>, value: string) => {
+    await w.get('.pim-f input').setValue(value)
+    await w.findAll('button').find(b => b.text() === 'Save')!.trigger('click'); await flushPromises()
+    return w.get('.pim-f [role=alert]').text()
+  }
+  const w = await editor()
+  refuse('core.name: invalid decimal: eighty')
+  expect(await save(w, 'eighty')).toBe('Enter a number.')
+  refuse('core.name: value is outside the field range')
+  expect(await save(w, '-80')).toBe('Value is outside the field range')
   w.unmount()
 })
