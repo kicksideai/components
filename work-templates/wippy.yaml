@@ -2,7 +2,7 @@
 organization: kickside
 module: work-templates
 type: plugin
-description: Versioned item templates and recurring creates for KickSide Work boards.
+description: Create tasks from templates, also on a schedule.
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components
 homepage: https://wippy.ai

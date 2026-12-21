@@ -4,6 +4,7 @@ namespace: kickside.work.search
 entries:
 - name: definition
   kind: ns.definition
+  readme: file://README.md
   meta: { title: Work Search }
 - name: dep.work
   kind: ns.dependency

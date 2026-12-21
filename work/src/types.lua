@@ -455,7 +455,7 @@ type PackAutomation = { id: string, type: string, input: JsonObject, revision: i
 type PackData = { additive: boolean?, ui_app: string?, schema: Declaration, processes: { ProcessDecl }?, views: { PackView }, automations: { PackAutomation },
     traits: { string }, requires: { string }, starter: { items: { Op }, default: boolean } }
 type PackDefinition = { id: string, title: string, version: string, icon: string, description: string, data: PackData }
-type PackSummary = { id: string, title: string?, version: string?, icon: string?, description: string?, digest: string?, requires: { string }?, plugins: { PluginView }?, problem: { code: string, message: string }? }
+type PackSummary = { id: string, title: string?, version: string?, icon: string?, description: string?, ui_app: string?, digest: string?, requires: { string }?, plugins: { PluginView }?, problem: { code: string, message: string }? }
 type Pack = { id: string, title: string, version: string, icon: string, description: string, digest: string, requires: { string }, plugins: { PluginView }, data: PackData }
 type PackDiscovery = { packs: { PackSummary } }
 type PackRevision = { version: string, digest: string }

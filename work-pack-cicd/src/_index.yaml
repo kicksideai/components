@@ -4,9 +4,10 @@ namespace: kickside.work.pack.cicd
 entries:
 - name: definition
   kind: ns.definition
+  readme: file://README.md
   meta:
     title: Release pipeline
-    description: Release planning, independent approval, build retries and two parallel verification checks.
+    description: Plan a software release, get it approved, build it and check it.
 - name: dep.work
   kind: ns.dependency
   version: '*'
@@ -22,7 +23,7 @@ entries:
     title: Release pipeline
     version: 1.0.0
     icon: tabler:route
-    description: Release planning, independent approval, build retries and two parallel verification checks.
+    description: Plan a software release, get it approved, build it and check it.
   data:
     ui_app: kickside.work.kanban:board_app
     schema:

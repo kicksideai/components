@@ -10,6 +10,7 @@ const messages: Record<string, string> = {
   when_failed: 'This issue does not meet the conditions for that move.',
   permission_denied: 'You do not have permission to make this change.',
   not_found: 'That work item is no longer available.',
+  read_deadline: 'This board took too long to answer. Try again, or narrow the filter.',
   plugin_projection_gap: 'Work is updating this view. Try refreshing in a moment.',
 }
 

@@ -56,6 +56,7 @@ local function define()
             local meta = assert(registry.get(fixture.PACK)).meta :: Map
             for _, key in ipairs({ "title", "version", "description", "icon" }) do test.eq(visible[key], meta[key]) end
             test.eq(visible.version, "1.0.0")
+            test.eq(visible.ui_app, data().ui_app)
             test.eq(#(visible.digest :: string), 64)
             test.eq(#(visible.requires :: { string }), 0)
             test.eq(#(visible.plugins :: { Map }), 0)

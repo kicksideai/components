@@ -134,6 +134,7 @@ local function define()
             local pack
             for _, entry in ipairs(catalog.packs) do if entry.id == PACK then pack = entry end end
             test.eq(assert(pack).version, "1.1.0")
+            test.eq(pack.ui_app, "kickside.work.kanban:board_app")
             test.is_nil(pack.problem)
             local app = checked(member.call("registry_get", { id = APP }))
             test.eq(app.meta.page, "/work-kanban/board")

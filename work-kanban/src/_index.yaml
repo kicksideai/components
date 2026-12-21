@@ -4,6 +4,7 @@ namespace: kickside.work.kanban
 entries:
 - name: definition
   kind: ns.definition
+  readme: file://README.md
   meta:
     title: Work Kanban
     description: Issue tracking on KickSide Work boards.

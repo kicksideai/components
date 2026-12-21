@@ -2,7 +2,7 @@
 organization: kickside
 module: work-pack-case
 type: plugin
-description: Support requests from first response through resolution.
+description: Answer support requests on a board, from first reply to solved.
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components
 homepage: https://wippy.ai

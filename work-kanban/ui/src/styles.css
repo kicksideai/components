@@ -144,6 +144,22 @@ wippy-loading, wippy-error { height: 100%; }
 .kanban-board-form :is(p, small) { margin: 0; color: var(--p-text-muted-color); }
 .kanban-board-form [role='alert'] { padding-block: var(--kanban-quarter); }
 .kanban-board-suggestion { justify-self: start; }
+.kanban-board-kinds { display: grid; gap: var(--kanban-quarter); min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.kanban-board-kinds legend { padding: 0; margin-block-end: var(--kanban-quarter); font-weight: 600; }
+.kanban-board-form .kanban-board-kind {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--kanban-half);
+  padding: 10px 12px;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--kx-radius-10);
+  font-weight: 400;
+  cursor: pointer;
+}
+.kanban-board-form .kanban-board-kind[data-selected] { border-color: var(--p-primary-color); background: var(--kx-wash-primary); }
+.kanban-board-kind > svg { inline-size: 20px; block-size: 20px; color: var(--p-text-muted-color); }
+.kanban-board-kind-text { display: grid; gap: 2px; min-inline-size: 0; }
 
 @container kanban-page (max-width: 679px) {
   .kanban-body { display: grid; grid-template: 'content' minmax(0, 1fr) / minmax(0, 1fr); }

@@ -4,7 +4,7 @@ import B from "primevue/button";
 import A from "primevue/column";
 import G from "primevue/datatable";
 import H from "primevue/menu";
-import { z as K, n as S, B as Q, e as U, o as L, _ as X } from "./kanban-page-DDyBtw_D.js";
+import { z as K, n as S, B as Q, e as U, o as L, _ as X } from "./kanban-page-Ctig5VgD.js";
 import { _ as Y } from "./IssueStatus.vue_vue_type_script_setup_true_lang-DGHjBxZ-.js";
 const Z = ["title", "state", "priority", "assignee", "story_points"];
 function _(t, s) {

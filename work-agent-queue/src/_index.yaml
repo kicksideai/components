@@ -4,6 +4,7 @@ namespace: kickside.work.agent_queue
 entries:
 - name: definition
   kind: ns.definition
+  readme: file://README.md
   meta:
     title: Work Agent Queue
 - name: dep.work

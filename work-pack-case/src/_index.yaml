@@ -4,6 +4,7 @@ namespace: kickside.work.pack.case
 entries:
 - name: definition
   kind: ns.definition
+  readme: file://README.md
   meta:
     title: Support queue
     description: Requests with ownership, response, waiting and resolution, with a clear reopening path.
