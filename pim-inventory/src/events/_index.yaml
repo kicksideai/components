@@ -31,7 +31,7 @@ entries:
         reservation_id: { type: string }
         note: { type: string }
         actor: { type: string }
-        at: { type: string, description: Movement time, RFC3339 UTC. }
+        at: { type: string, description: "Movement time, RFC3339 UTC." }
       required: [movement_id, product_id, location_id, kind, delta_on_hand, delta_reserved, on_hand, reserved, available, actor, at]
 
   - name: stock.low
@@ -50,7 +50,7 @@ entries:
         reorder_point: { type: integer }
         available: { type: integer, description: Available units over every location after the movement. }
         actor: { type: string }
-        at: { type: string, description: Movement time, RFC3339 UTC. }
+        at: { type: string, description: "Movement time, RFC3339 UTC." }
       required: [movement_id, product_id, location_id, reorder_point, available, actor, at]
 
   - name: reservation.held
@@ -72,7 +72,7 @@ entries:
         state: { type: string, enum: [held, committed, released, expired] }
         expires_at: { type: string }
         actor: { type: string }
-        at: { type: string, description: Movement time, RFC3339 UTC. }
+        at: { type: string, description: "Movement time, RFC3339 UTC." }
       required: [movement_id, reservation_id, key, product_id, location_id, qty, state, expires_at, actor, at]
 
   - name: reservation.committed

@@ -176,7 +176,7 @@ entries:
 
   - name: pim_plugin
     kind: security.policy
-    meta: { private: true, comment: PIM opens the inventory plugin, scope and link target bindings. }
+    meta: { private: true, comment: "PIM opens the inventory plugin, scope and link target bindings." }
     groups: [kickside.pim.security:plugins]
     policy:
       resources:

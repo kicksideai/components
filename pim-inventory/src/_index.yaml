@@ -19,7 +19,7 @@ entries:
   - name: dep.kickside.pim
     version: ">=0.2.2"
     kind: ns.dependency
-    meta: { comment: The catalog service, link target contract and UI mount points this plugin extends. }
+    meta: { comment: "The catalog service, link target contract and UI mount points this plugin extends." }
     component: kickside/pim
 
   - name: dep.kickside.component
@@ -31,7 +31,7 @@ entries:
   - name: dep.kickside.contract
     version: "*"
     kind: ns.dependency
-    meta: { comment: Component and deletable contracts, HTTP error classification. }
+    meta: { comment: "Component and deletable contracts, HTTP error classification." }
     component: kickside/contract
 
   - name: dep.kickside.core
@@ -134,7 +134,7 @@ entries:
 
   - name: types
     kind: library.lua
-    meta: { comment: Rows, requests and results. }
+    meta: { comment: "Rows, requests and results." }
     source: file://types.lua
     modules: [sql]
 
