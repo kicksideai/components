@@ -1,7 +1,7 @@
 import { defineComponent as S, shallowRef as O, ref as h, computed as j, watch as D, openBlock as a, createBlock as p, unref as s, withCtx as R, createElementBlock as d, createCommentVNode as f, createTextVNode as U, toDisplayString as C, createVNode as x, Fragment as B, createElementVNode as N, withModifiers as $, renderList as z, resolveDynamicComponent as F } from "vue";
 import b from "primevue/button";
 import J from "primevue/dialog";
-import { O as I, N as y } from "./kanban-page-DrPvbhrR.js";
+import { R as I, Q as y } from "./kanban-page-B55YrTjk.js";
 function L(e, k, c) {
   const i = {}, l = [];
   for (const o of c) {
@@ -26,11 +26,11 @@ const M = {
   key: 1,
   class: "kx-notice error",
   role: "alert"
-}, T = {
+}, Q = {
   key: 0,
   class: "kx-notice error kanban-view-notice",
   role: "alert"
-}, q = { key: 0 }, A = { class: "kanban-row-actions" }, G = { key: 2 }, X = /* @__PURE__ */ S({
+}, T = { key: 0 }, q = { class: "kanban-row-actions" }, A = { key: 2 }, X = /* @__PURE__ */ S({
   __name: "BacklogEditor",
   props: {
     board: {},
@@ -86,9 +86,9 @@ const M = {
             onClick: n[0] || (n[0] = (t) => E.value++)
           })
         ])) : !r.value && l.value ? (a(), d(B, { key: 2 }, [
-          e.mutationError ? (a(), d("div", T, [
+          e.mutationError ? (a(), d("div", Q, [
             N("span", null, C(s(y)(e.mutationError).message), 1),
-            s(y)(e.mutationError).code ? (a(), d("small", q, C(s(y)(e.mutationError).code), 1)) : f("", !0),
+            s(y)(e.mutationError).code ? (a(), d("small", T, C(s(y)(e.mutationError).code), 1)) : f("", !0),
             e.locked ? (a(), p(s(b), {
               key: 1,
               label: "Retry write",
@@ -114,7 +114,7 @@ const M = {
                 o.value[t.code] = v ?? null;
               }
             }, null, 8, ["field", "board", "work", "model-value", "disabled", "onUpdate:modelValue"]))), 128)),
-            N("div", A, [
+            N("div", q, [
               x(s(b), {
                 type: "button",
                 label: "Cancel",
@@ -130,7 +130,7 @@ const M = {
                 disabled: e.locked
               }, null, 8, ["loading", "disabled"])
             ])
-          ], 32)) : (a(), d("p", G, "Points and assignee are read-only."))
+          ], 32)) : (a(), d("p", A, "Points and assignee are read-only."))
         ], 64)) : f("", !0)
       ]),
       _: 1

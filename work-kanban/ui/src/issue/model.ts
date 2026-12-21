@@ -182,6 +182,20 @@ export function issueProblem(error: unknown, schema?: Schema) {
   return { code: explained ? undefined : code, message: field ? `${field.title}. ${message}` : message }
 }
 
+// A list of issues is rendered on the page, where the module's sheet does not apply. It opens before its rows arrive, so
+// its width does not depend on them, and a long title is cut with an ellipsis and carries its full text.
+export const issueList = {
+  overlayStyle: { width: 'min(24rem, calc(100vw - 2rem))' },
+}
+export const issueTitle = { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const
+
+// What an open list without rows says: that it loads, why it could not, or that there is nothing. A select marked as
+// loading ignores clicks, so a list opens at once and says it here.
+export function emptyList(page: { pending: { value: boolean }; error: { value: unknown } }, loading: string, none: string) {
+  if (page.pending.value) return loading
+  return page.error.value ? issueProblem(page.error.value).message : none
+}
+
 export class KeyedWrite<Body extends object, Result> {
   private pending?: Body & { key: string }
 
