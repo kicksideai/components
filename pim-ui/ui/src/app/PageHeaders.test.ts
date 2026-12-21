@@ -85,6 +85,18 @@ it('creates a product from the dialog and opens it', async () => {
   expect(vi.mocked(pim.apply).mock.lastCall).toEqual(['cat', [{ product: { sku: 'SKU-9' }, create: {} }]])
 })
 
+it('says that another product has the SKU and keeps the dialog', async () => {
+  vi.mocked(pim.apply).mockResolvedValue({ applied: false, outcomes: [{ outcome: 'conflict', findings: [{ message: 'sku already exists' }] }] })
+  const wrapper = mount(CatalogShell, { props: { catalogId: 'cat' } }); wrappers.push(wrapper)
+  await flushPromises()
+  await wrapper.findAll('.kx-head-actions button').find(button => button.text().includes('New product'))!.trigger('click')
+  await wrapper.get('input[placeholder="SKU-001"]').setValue('TAKEN')
+  await wrapper.get('form.pim-stack').trigger('submit')
+  await flushPromises()
+  expect(wrapper.get('form.pim-stack [role=alert]').text()).toBe('Another product has this SKU.')
+  expect((wrapper.get('input[placeholder="SKU-001"]').element as HTMLInputElement).value).toBe('TAKEN')
+})
+
 it('keeps product draft actions in the header', async () => {
   const wrapper = mount(ProductEditor, { props: { catalogId: 'cat', productId: 'p1' } }); wrappers.push(wrapper)
   await flushPromises()

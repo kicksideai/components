@@ -3,11 +3,11 @@ import $r from "primevue/contextmenu";
 import Vr from "primevue/menu";
 import Er from "primevue/portal";
 import { renderSlot as it, createCommentVNode as T, h as zr, Teleport as Or, ref as w, inject as zt, onMounted as We, onUnmounted as Pe, watch as he, createApp as Tr, reactive as Ir, defineComponent as we, openBlock as l, createElementBlock as p, createElementVNode as h, normalizeClass as xe, createVNode as y, unref as c, toDisplayString as $, createTextVNode as j, createBlock as N, createSlots as rr, withCtx as L, computed as R, Fragment as P, renderList as q, withDirectives as Ar, vShow as Pr, resolveDynamicComponent as ge, withModifiers as ar, resolveComponent as Nr } from "vue";
-import { addCollection as Lr, Icon as M } from "@iconify/vue";
-import { config as Rt, addIcons as Rr, on as Ge, applyThemeMode as Ze, host as Ot, hostCss as jr, loadCss as Mr, api as dt, loadByTagName as Ur, define as Fr } from "@wippy-fe/proxy";
+import { addCollection as Lr, Icon as U } from "@iconify/vue";
+import { config as Rt, addIcons as Rr, on as Ge, applyThemeMode as Ze, host as Ot, hostCss as jr, loadCss as Ur, api as dt, loadByTagName as Mr, define as Fr } from "@wippy-fe/proxy";
 import { getActivePinia as Dr, createPinia as Br, setActivePinia as qr } from "pinia";
 import ye from "primevue/inputtext";
-import U from "primevue/button";
+import M from "primevue/button";
 import Hr from "primevue/drawer";
 import Jr from "primevue/dialog";
 import De from "primevue/tag";
@@ -19,7 +19,7 @@ import Yr from "primevue/tablist";
 import Gr from "primevue/tab";
 import Qr from "primevue/selectbutton";
 import Zr from "primevue/autocomplete";
-import Mt from "primevue/textarea";
+import Ut from "primevue/textarea";
 import Xr from "primevue/toggleswitch";
 import ea from "primevue/multiselect";
 const ta = "data-wippy-overlay-layer";
@@ -35,7 +35,7 @@ function ra() {
 const aa = /\bp-(?:select|multiselect|treeselect|cascadeselect)-overlay\b/;
 let oa = 0;
 const nt = /* @__PURE__ */ new WeakMap();
-function Ut(e, t) {
+function Mt(e, t) {
   const r = e.style;
   r.setProperty("position", "fixed", "important"), r.setProperty("inset", "auto", "important"), r.setProperty("margin", "0", "important"), r.setProperty("position-anchor", t), r.setProperty("position-area", "bottom span-right"), r.setProperty("position-try-fallbacks", "flip-block, flip-inline, flip-block flip-inline"), r.setProperty("min-width", "min(anchor-size(width), 100vw)", "important"), r.setProperty("max-width", "stretch", "important");
 }
@@ -43,7 +43,7 @@ function ia(e, t) {
   if (!aa.test(e.className))
     return;
   const r = e.style.cssText;
-  Ut(e, t), e.getAttribute("popover") !== "manual" && e.setAttribute("popover", "manual");
+  Mt(e, t), e.getAttribute("popover") !== "manual" && e.setAttribute("popover", "manual");
   try {
     e.matches(":popover-open") || e.showPopover();
   } catch {
@@ -55,7 +55,7 @@ function ia(e, t) {
   if (!nt.has(e)) {
     const i = new MutationObserver(() => {
       const s = e.style;
-      (s.top !== "auto" || s.left !== "auto" || s.margin !== "0px" || s.getPropertyPriority("top") !== "important" || s.getPropertyPriority("left") !== "important" || s.getPropertyPriority("margin") !== "important" || s.getPropertyPriority("min-width") !== "important" || s.maxWidth !== "stretch" || s.getPropertyPriority("max-width") !== "important") && Ut(e, t);
+      (s.top !== "auto" || s.left !== "auto" || s.margin !== "0px" || s.getPropertyPriority("top") !== "important" || s.getPropertyPriority("left") !== "important" || s.getPropertyPriority("margin") !== "important" || s.getPropertyPriority("min-width") !== "important" || s.maxWidth !== "stretch" || s.getPropertyPriority("max-width") !== "important") && Mt(e, t);
     });
     i.observe(e, { attributes: !0, attributeFilter: ["style"] }), nt.set(e, i);
   }
@@ -270,7 +270,7 @@ function Sa(e, t) {
     if (!d)
       return console.warn(`[wippy-fe/webcomponent-core] hostCss key "${s}" is undefined — skipping. Remove it from hostCssKeys if the CSS was removed.`), null;
     try {
-      return await Mr(d);
+      return await Ur(d);
     } catch (u) {
       return console.warn(`[wippy-fe/webcomponent-core] Failed to load hostCss "${s}" (${d}):`, u), null;
     }
@@ -683,7 +683,7 @@ function Qt(e, t, r) {
   }
   return i;
 }
-var dr = /* @__PURE__ */ Symbol("wippy:emit"), ur = /* @__PURE__ */ Symbol("wippy:props"), La = /* @__PURE__ */ Symbol("wippy:props_error"), Ra = /* @__PURE__ */ Symbol("wippy:content"), ja = /* @__PURE__ */ Symbol("wippy:panel-id"), Ma = /* @__PURE__ */ Symbol("wippy:layout-bus"), Ua = /* @__PURE__ */ Symbol("wippy:host"), mr = /* @__PURE__ */ Symbol("wippy:host-visibility");
+var dr = /* @__PURE__ */ Symbol("wippy:emit"), ur = /* @__PURE__ */ Symbol("wippy:props"), La = /* @__PURE__ */ Symbol("wippy:props_error"), Ra = /* @__PURE__ */ Symbol("wippy:content"), ja = /* @__PURE__ */ Symbol("wippy:panel-id"), Ua = /* @__PURE__ */ Symbol("wippy:layout-bus"), Ma = /* @__PURE__ */ Symbol("wippy:host"), mr = /* @__PURE__ */ Symbol("wippy:host-visibility");
 function Fa() {
   const e = zt(ur);
   if (!e)
@@ -787,7 +787,7 @@ var qa = class extends Ta {
         b.use(ee);
         for (const O of V.plugins ?? [])
           b.use(O);
-        if (b.provide(ur, this._propsRef), b.provide(La, this._errorsRef), b.provide(dr, this.emitEvent.bind(this)), b.provide(Ra, this._contentRef), b.provide(mr, this._hostVisibilityRef), b.provide(ja, Aa(this)), b.provide(Ma, Ia(this)), b.provide(Ua, pr(this)), V.providers?.(b, this), !C())
+        if (b.provide(ur, this._propsRef), b.provide(La, this._errorsRef), b.provide(dr, this.emitEvent.bind(this)), b.provide(Ra, this._contentRef), b.provide(mr, this._hostVisibilityRef), b.provide(ja, Aa(this)), b.provide(Ua, Ia(this)), b.provide(Ma, pr(this)), V.providers?.(b, this), !C())
           return;
         if (_ = b.config.errorHandler, v.mountLifecycle && (b.config.errorHandler = (O, re, G) => {
           k || (E = O), k = !0, _?.(O, re, G);
@@ -892,7 +892,7 @@ async function hr(e, t) {
   if (r?.success === !0 && r.data !== void 0) return r.data;
   throw r?.success === !1 ? vr(r, t) : new Ke({ kind: "INTERNAL", message: `${t}: invalid response envelope`, details: { code: "response_envelope_invalid" } }, t);
 }
-const gr = "/api/v1/pim/catalogs", Me = /* @__PURE__ */ new Map();
+const gr = "/api/v1/pim/catalogs", Ue = /* @__PURE__ */ new Map();
 function Ae(e, t, r) {
   return hr(() => dt.get(e, { params: r }), t);
 }
@@ -924,13 +924,13 @@ const W = {
   apply: (e, t) => Xt(`${ze(e)}/apply`, { items: t }, "apply"),
   termsPage: (e, t, r) => {
     const i = JSON.stringify([e, t, r]);
-    let s = Me.get(i);
-    return s || (s = Ae(`${ze(e)}/terms`, "terms", { vocabulary: t, limit: "50", ...r ? { after: r } : {} }), Me.set(i, s), s.catch(() => {
-      Me.get(i) === s && Me.delete(i);
+    let s = Ue.get(i);
+    return s || (s = Ae(`${ze(e)}/terms`, "terms", { vocabulary: t, limit: "50", ...r ? { after: r } : {} }), Ue.set(i, s), s.catch(() => {
+      Ue.get(i) === s && Ue.delete(i);
     })), s;
   },
   invalidateTerms: (e) => {
-    for (const t of Me.keys()) JSON.parse(t)[0] === e && Me.delete(t);
+    for (const t of Ue.keys()) JSON.parse(t)[0] === e && Ue.delete(t);
   },
   history: (e, t) => Ae(`${ze(e)}/history`, "history", Object.fromEntries(Object.entries(t).filter(([, r]) => r !== void 0).map(([r, i]) => [r, String(i)]))),
   // The directory answers { success, principals } outside the data envelope.
@@ -1006,7 +1006,7 @@ const Ka = ["role"], Ya = { class: "kx-empty-title" }, Ga = {
       h("div", {
         class: xe(["kx-empty-ico", e.tone])
       }, [
-        y(c(M), {
+        y(c(U), {
           icon: e.icon,
           "aria-hidden": "true"
         }, null, 8, ["icon"])
@@ -1017,7 +1017,7 @@ const Ka = ["role"], Ya = { class: "kx-empty-title" }, Ga = {
           j($(e.hint), 1)
         ])
       ])) : T("", !0),
-      e.cta ? (l(), N(c(U), {
+      e.cta ? (l(), N(c(M), {
         key: 1,
         label: e.cta,
         onClick: r[0] || (r[0] = (i) => t.$emit("cta"))
@@ -1025,7 +1025,7 @@ const Ka = ["role"], Ya = { class: "kx-empty-title" }, Ga = {
         e.ctaIcon ? {
           name: "icon",
           fn: L(({ class: i }) => [
-            y(c(M), {
+            y(c(U), {
               icon: e.ctaIcon,
               class: xe(i),
               "aria-hidden": "true"
@@ -1107,7 +1107,7 @@ const Qa = { class: "kx-head" }, Za = { class: "kx-head-icon" }, Xa = { class: "
     }), (k, E) => (l(), p(P, null, [
       h("header", Qa, [
         h("div", Za, [
-          y(c(M), {
+          y(c(U), {
             icon: "tabler:packages",
             "aria-hidden": "true"
           })
@@ -1133,7 +1133,7 @@ const Qa = { class: "kx-head" }, Za = { class: "kx-head-icon" }, Xa = { class: "
       ]),
       d.value && !i.value.length ? (l(), p("div", to, "Loading…")) : u.value ? (l(), p("div", ro, [
         j($(u.value) + " ", 1),
-        y(c(U), {
+        y(c(M), {
           type: "button",
           onClick: E[1] || (E[1] = (_) => b()),
           severity: "secondary",
@@ -1141,7 +1141,7 @@ const Qa = { class: "kx-head" }, Za = { class: "kx-head-icon" }, Xa = { class: "
           size: "small"
         }, {
           default: L(() => [
-            y(c(M), {
+            y(c(U), {
               icon: "tabler:refresh",
               "aria-hidden": "true"
             }),
@@ -1159,7 +1159,7 @@ const Qa = { class: "kx-head" }, Za = { class: "kx-head-icon" }, Xa = { class: "
           key: _.catalog_id,
           class: "kx-card pim-entity-card"
         }, [
-          y(c(U), {
+          y(c(M), {
             unstyled: "",
             type: "button",
             class: "pim-interactive pim-card-open",
@@ -1169,7 +1169,7 @@ const Qa = { class: "kx-head" }, Za = { class: "kx-head-icon" }, Xa = { class: "
             default: L(() => [
               h("span", oo, [
                 h("span", io, [
-                  y(c(M), {
+                  y(c(U), {
                     icon: "tabler:packages",
                     "aria-hidden": "true"
                   })
@@ -1191,7 +1191,7 @@ const Qa = { class: "kx-head" }, Za = { class: "kx-head-icon" }, Xa = { class: "
             ]),
             _: 2
           }, 1032, ["aria-label", "onClick"]),
-          _.access.admin && c(t) ? (l(), N(c(U), {
+          _.access.admin && c(t) ? (l(), N(c(M), {
             key: 0,
             text: "",
             severity: "secondary",
@@ -1202,7 +1202,7 @@ const Qa = { class: "kx-head" }, Za = { class: "kx-head-icon" }, Xa = { class: "
             onClick: (ee) => c(Vt)(_.catalog_id)
           }, {
             default: L(() => [
-              y(c(M), {
+              y(c(U), {
                 icon: "tabler:settings",
                 "aria-hidden": "true"
               })
@@ -1218,7 +1218,7 @@ const Qa = { class: "kx-head" }, Za = { class: "kx-head-icon" }, Xa = { class: "
         }))
       ])),
       v.value != null ? (l(), p("div", co, [
-        y(c(U), {
+        y(c(M), {
           type: "button",
           disabled: d.value,
           onClick: E[2] || (E[2] = (_) => b(v.value)),
@@ -1227,7 +1227,7 @@ const Qa = { class: "kx-head" }, Za = { class: "kx-head-icon" }, Xa = { class: "
           size: "small"
         }, {
           default: L(() => [
-            y(c(M), {
+            y(c(U), {
               icon: "tabler:chevron-down",
               "aria-hidden": "true"
             }),
@@ -1287,7 +1287,7 @@ function vo(e) {
 const yt = /* @__PURE__ */ new Map();
 function qe(e) {
   let t = yt.get(e);
-  return t || (t = Promise.resolve().then(() => Ur(e)).then(() => !0, () => (yt.delete(e), !1)), yt.set(e, t)), t;
+  return t || (t = Promise.resolve().then(() => Mr(e)).then(() => !0, () => (yt.delete(e), !1)), yt.set(e, t)), t;
 }
 const fo = { class: "pim-stack tight" }, ho = ["schema", "config"], go = {
   key: 1,
@@ -1323,7 +1323,7 @@ const fo = { class: "pim-stack tight" }, ho = ["schema", "config"], go = {
       }, {
         default: L(() => [
           g[2] || (g[2] = j("Filters could not be loaded. ", -1)),
-          y(c(U), {
+          y(c(M), {
             type: "button",
             onClick: d,
             severity: "secondary",
@@ -1338,7 +1338,7 @@ const fo = { class: "pim-stack tight" }, ho = ["schema", "config"], go = {
         ]),
         _: 1
       })),
-      y(c(U), {
+      y(c(M), {
         type: "button",
         class: "pim-filter-clear",
         disabled: !Object.keys(e.modelValue).length,
@@ -1348,7 +1348,7 @@ const fo = { class: "pim-stack tight" }, ho = ["schema", "config"], go = {
         size: "small"
       }, {
         default: L(() => [
-          y(c(M), {
+          y(c(U), {
             icon: "tabler:filter-off",
             "aria-hidden": "true"
           }),
@@ -1392,7 +1392,7 @@ function yo(e, t) {
   return v ? /^[A-Za-z]{3}$/.test(v) ? new Intl.NumberFormat(void 0, { style: "currency", currency: v, ...d }).format(u) : new Intl.NumberFormat(void 0, d).format(u) + " " + v : new Intl.NumberFormat(void 0, { ...d, useGrouping: i }).format(u);
 }
 const ko = { active: "Active", draft: "Draft", archived: "Archived" };
-function Ue(e) {
+function Me(e) {
   return ko[e] ?? Y(e);
 }
 function wr(e) {
@@ -1470,10 +1470,10 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
   key: 2,
   class: "kx-loading",
   role: "status"
-}, Mo = {
+}, Uo = {
   key: 3,
   class: "pim-table"
-}, Uo = {
+}, Mo = {
   key: 4,
   class: "pim-table"
 }, Fo = { class: "pim-grid" }, Do = {
@@ -1612,6 +1612,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
         _.value = !0, C.value = "";
         try {
           const a = (await W.apply(t.catalogId, [{ product: { sku: n }, create: E.value ? { family: E.value } : {} }])).outcomes[0];
+          if (a?.outcome === "conflict") throw new Error("Another product has this SKU.");
           if (!a || a.outcome !== "created") throw new Error(a?.findings?.[0]?.message || `product ${a?.outcome ?? "not created"}`);
           z.value = !1, k.value = "", ke({ name: "product", id: t.catalogId, product: a.product_id });
         } catch (o) {
@@ -1647,7 +1648,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
       vt(), clearTimeout(Je), Oe();
     }), (n, o) => (l(), p(P, null, [
       h("header", $o, [
-        y(c(U), {
+        y(c(M), {
           type: "button",
           text: "",
           severity: "secondary",
@@ -1656,7 +1657,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
           onClick: o[0] || (o[0] = (a) => c(ke)({ name: "catalogs" }))
         }, {
           default: L(() => [
-            y(c(M), {
+            y(c(U), {
               icon: "tabler:arrow-left",
               "aria-hidden": "true"
             })
@@ -1664,7 +1665,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
           _: 1
         }),
         h("div", Vo, [
-          y(c(M), {
+          y(c(U), {
             icon: "tabler:packages",
             "aria-hidden": "true"
           })
@@ -1689,14 +1690,14 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
             class: "search"
           }, null, 8, ["modelValue"]),
           it(n.$slots, "default"),
-          e.schema.access.write ? (l(), N(c(U), {
+          e.schema.access.write ? (l(), N(c(M), {
             key: 0,
             type: "button",
             class: "pim-primary",
             onClick: o[2] || (o[2] = (a) => z.value = !0)
           }, {
             default: L(() => [
-              y(c(M), {
+              y(c(U), {
                 icon: "tabler:plus",
                 "aria-hidden": "true"
               }),
@@ -1727,14 +1728,14 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
           "option-value": "value",
           appendTo: "self"
         }, null, 8, ["modelValue"]),
-        y(c(U), {
+        y(c(M), {
           severity: "secondary",
           outlined: "",
           "aria-expanded": me.value,
           onClick: o[5] || (o[5] = (a) => me.value = !me.value)
         }, {
           default: L(() => [
-            y(c(M), {
+            y(c(U), {
               icon: "tabler:columns-3",
               "aria-hidden": "true"
             }),
@@ -1742,7 +1743,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
           ]),
           _: 1
         }, 8, ["aria-expanded"]),
-        Ce.value.length ? (l(), N(c(U), {
+        Ce.value.length ? (l(), N(c(M), {
           key: 0,
           type: "button",
           "aria-expanded": b.value,
@@ -1752,7 +1753,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
           outlined: ""
         }, {
           default: L(() => [
-            y(c(M), {
+            y(c(U), {
               icon: "tabler:filter",
               "aria-hidden": "true"
             }),
@@ -1762,13 +1763,13 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
         }, 8, ["aria-expanded"])) : T("", !0),
         h("span", Ao, [
           e.schema.access.admin && c(r) ? (l(), p(P, { key: 0 }, [
-            y(c(U), {
+            y(c(M), {
               severity: "secondary",
               text: "",
               onClick: o[7] || (o[7] = (a) => c(Vt)(e.catalogId))
             }, {
               default: L(() => [
-                y(c(M), {
+                y(c(U), {
                   icon: "tabler:settings",
                   "aria-hidden": "true"
                 }),
@@ -1776,13 +1777,13 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
               ]),
               _: 1
             }),
-            y(c(U), {
+            y(c(M), {
               severity: "secondary",
               text: "",
               onClick: o[8] || (o[8] = (a) => c(Vt)(e.catalogId, "form-layout"))
             }, {
               default: L(() => [
-                y(c(M), {
+                y(c(U), {
                   icon: "tabler:layout",
                   "aria-hidden": "true"
                 }),
@@ -1846,13 +1847,13 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
         }, null, 40, ["catalog-id", "product-ids"]))), 128))
       ])) : T("", !0),
       C.value && !z.value ? (l(), p("div", Ro, $(C.value), 1)) : T("", !0),
-      g.value ? (l(), p("div", jo, "Loading…")) : d.value.length === 0 ? (l(), p("div", Mo, [
+      g.value ? (l(), p("div", jo, "Loading…")) : d.value.length === 0 ? (l(), p("div", Uo, [
         y(lt, {
           icon: "tabler:package-off",
           title: "No products match",
           hint: e.schema.access.write ? "Change the filters or create a product." : "Change the filters to see more products."
         }, null, 8, ["hint"])
-      ])) : (l(), p("div", Uo, [
+      ])) : (l(), p("div", Mo, [
         h("table", Fo, [
           h("thead", null, [
             h("tr", null, [
@@ -1865,7 +1866,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
                 class: xe({ num: c(tr)(e.schema.attributes[a]) }),
                 "aria-sort": m.value?.field === a ? m.value.dir === "asc" ? "ascending" : "descending" : void 0
               }, [
-                x(a) ? (l(), N(c(U), {
+                x(a) ? (l(), N(c(M), {
                   key: 0,
                   unstyled: "",
                   type: "button",
@@ -1875,7 +1876,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
                 }, {
                   default: L(() => [
                     h("span", null, $(c(Y)(a)), 1),
-                    y(c(M), {
+                    y(c(U), {
                       icon: m.value?.field !== a ? "tabler:arrows-sort" : m.value.dir === "asc" ? "tabler:sort-ascending" : "tabler:sort-descending",
                       "aria-hidden": "true"
                     }, null, 8, ["icon"])
@@ -1907,7 +1908,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
                 }, null, 8, ["aria-label", "model-value", "onUpdate:modelValue"])
               ])) : T("", !0),
               h("td", null, [
-                y(c(U), {
+                y(c(M), {
                   link: "",
                   size: "small",
                   class: "pim-sku mono",
@@ -1930,7 +1931,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
                   severity: c(wr)(a.status)
                 }, {
                   default: L(() => [
-                    j($(c(Ue)(a.status)), 1)
+                    j($(c(Me)(a.status)), 1)
                   ]),
                   _: 2
                 }, 1032, ["severity"])
@@ -1957,7 +1958,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
             title: v.value
           }, $(v.value), 9, Yo),
           h("span", Go, [
-            y(c(U), {
+            y(c(M), {
               type: "button",
               disabled: g.value || O.value === void 0,
               onClick: oe,
@@ -1967,7 +1968,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
               "aria-label": "First page"
             }, {
               default: L(() => [
-                y(c(M), {
+                y(c(U), {
                   icon: "tabler:chevrons-left",
                   "aria-hidden": "true"
                 }),
@@ -1975,7 +1976,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
               ]),
               _: 1
             }, 8, ["disabled"]),
-            y(c(U), {
+            y(c(M), {
               type: "button",
               disabled: g.value || re.value == null,
               onClick: _e,
@@ -1986,7 +1987,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
             }, {
               default: L(() => [
                 o[25] || (o[25] = h("span", { class: "pim-foot-label" }, "Next page", -1)),
-                y(c(M), {
+                y(c(U), {
                   icon: "tabler:chevron-right",
                   "aria-hidden": "true"
                 })
@@ -2035,7 +2036,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
             ]),
             C.value ? (l(), p("div", Xo, $(C.value), 1)) : T("", !0),
             h("div", ei, [
-              y(c(U), {
+              y(c(M), {
                 type: "button",
                 disabled: _.value,
                 onClick: o[12] || (o[12] = (a) => z.value = !1),
@@ -2047,7 +2048,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
                 ])]),
                 _: 1
               }, 8, ["disabled"]),
-              y(c(U), {
+              y(c(M), {
                 type: "submit",
                 disabled: _.value || !k.value.trim()
               }, {
@@ -2122,7 +2123,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
       _: 1
     }, 8, ["catalog-id", "schema", "slots", "title"])) : (l(), p(P, { key: 1 }, [
       h("header", ri, [
-        y(c(U), {
+        y(c(M), {
           type: "button",
           text: "",
           severity: "secondary",
@@ -2131,7 +2132,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
           onClick: b[0] || (b[0] = (z) => c(ke)({ name: "catalogs" }))
         }, {
           default: L(() => [
-            y(c(M), {
+            y(c(U), {
               icon: "tabler:arrow-left",
               "aria-hidden": "true"
             })
@@ -2139,7 +2140,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
           _: 1
         }),
         h("div", ai, [
-          y(c(M), {
+          y(c(U), {
             icon: "tabler:packages",
             "aria-hidden": "true"
           })
@@ -2151,7 +2152,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
       ]),
       d.value ? (l(), p("div", ni, [
         j($(d.value) + " ", 1),
-        y(c(U), {
+        y(c(M), {
           type: "button",
           onClick: I,
           severity: "secondary",
@@ -2159,7 +2160,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
           size: "small"
         }, {
           default: L(() => [
-            y(c(M), {
+            y(c(U), {
               icon: "tabler:refresh",
               "aria-hidden": "true"
             }),
@@ -2236,7 +2237,7 @@ const $o = { class: "kx-head pim-head" }, Vo = { class: "kx-head-icon" }, Eo = {
         d.value ? {
           name: "footer",
           fn: L(() => [
-            y(c(U), {
+            y(c(M), {
               type: "button",
               class: "pim-more-terms",
               label: "Load more choices",
@@ -2465,7 +2466,7 @@ const vi = {
               "onUpdate:modelValue": (Ve) => ee(te, Ve),
               onValidity: (Ve) => G(k.value[te], Ve)
             }, null, 8, ["catalog-id", "attribute", "input-id", "revision", "model-value", "disabled", "context", "onUpdate:modelValue", "onValidity"]),
-            y(c(U), {
+            y(c(M), {
               type: "button",
               disabled: e.disabled,
               "aria-label": "Remove value " + (te + 1),
@@ -2474,7 +2475,7 @@ const vi = {
               outlined: ""
             }, {
               default: L(() => [
-                y(c(M), {
+                y(c(U), {
                   icon: "tabler:x",
                   "aria-hidden": "true"
                 }),
@@ -2483,7 +2484,7 @@ const vi = {
               _: 1
             }, 8, ["disabled", "aria-label", "onClick"])
           ]))), 128)),
-          y(c(U), {
+          y(c(M), {
             type: "button",
             disabled: e.disabled,
             onClick: O,
@@ -2491,7 +2492,7 @@ const vi = {
             outlined: ""
           }, {
             default: L(() => [
-              y(c(M), {
+              y(c(U), {
                 icon: "tabler:plus",
                 "aria-hidden": "true"
               }),
@@ -2506,9 +2507,10 @@ const vi = {
           config: $e.value,
           context: JSON.stringify(e.context ?? {}),
           cardinality: e.attribute.cardinality,
+          label: e.label,
           readonly: e.disabled || void 0,
           onChange: le
-        }, null, 40, ["catalog-id", "value", "config", "context", "cardinality", "readonly"])) : e.attribute.form === "bool" ? (l(), p("label", fi, [
+        }, null, 40, ["catalog-id", "value", "config", "context", "cardinality", "label", "readonly"])) : e.attribute.form === "bool" ? (l(), p("label", fi, [
           y(c(Xr), {
             "input-id": b.value,
             "model-value": e.modelValue === !0,
@@ -2573,7 +2575,7 @@ const vi = {
           label: e.label,
           "onUpdate:modelValue": D
         }, null, 8, ["readonly", "catalog-id", "attribute", "model-value", "disabled", "revision", "input-id", "label"])) : e.attribute.form === "ref" && v.value === "asset" ? (l(), p("p", bi, [
-          y(c(M), {
+          y(c(U), {
             icon: "tabler:photo",
             "aria-hidden": "true"
           }),
@@ -2588,7 +2590,7 @@ const vi = {
             }, {
               default: L(() => [
                 j($(ue.value[S.ref[1]] ?? "…"), 1),
-                !e.disabled && !e.readonly ? (l(), N(c(U), {
+                !e.disabled && !e.readonly ? (l(), N(c(M), {
                   key: 0,
                   type: "button",
                   "aria-label": "Remove " + (ue.value[S.ref[1]] ?? S.ref[1]),
@@ -2598,7 +2600,7 @@ const vi = {
                   severity: "secondary"
                 }, {
                   default: L(() => [
-                    y(c(M), { icon: "tabler:x" })
+                    y(c(U), { icon: "tabler:x" })
                   ]),
                   _: 1
                 }, 8, ["aria-label", "onClick"])) : T("", !0)
@@ -2647,7 +2649,7 @@ const vi = {
             }, {
               default: L(() => [
                 m[14] || (m[14] = j("Linked component", -1)),
-                e.disabled ? T("", !0) : (l(), N(c(U), {
+                e.disabled ? T("", !0) : (l(), N(c(M), {
                   key: 0,
                   type: "button",
                   "aria-label": "Remove component",
@@ -2657,7 +2659,7 @@ const vi = {
                   size: "small"
                 }, {
                   default: L(() => [
-                    y(c(M), {
+                    y(c(U), {
                       icon: "tabler:x",
                       "aria-hidden": "true"
                     })
@@ -2680,9 +2682,10 @@ const vi = {
           value: ve.value,
           context: JSON.stringify(e.context ?? {}),
           cardinality: e.attribute.cardinality,
+          label: e.label,
           readonly: e.disabled || void 0,
           onChange: le
-        }, null, 40, ["catalog-id", "kind", "value", "context", "cardinality", "readonly"])) : e.attribute.form === "ref" ? (l(), N(c(ye), {
+        }, null, 40, ["catalog-id", "kind", "value", "context", "cardinality", "label", "readonly"])) : e.attribute.form === "ref" ? (l(), N(c(ye), {
           key: 14,
           id: b.value,
           value: g.value.join(", "),
@@ -2690,7 +2693,7 @@ const vi = {
           placeholder: v.value + " id",
           onInput: m[8] || (m[8] = (S) => He(S.target.value)),
           class: "mono"
-        }, null, 8, ["id", "value", "disabled", "placeholder"])) : e.attribute.form === "record" ? (l(), N(c(Mt), {
+        }, null, 8, ["id", "value", "disabled", "placeholder"])) : e.attribute.form === "record" ? (l(), N(c(Ut), {
           key: 15,
           id: b.value,
           rows: "3",
@@ -2699,7 +2702,7 @@ const vi = {
           disabled: e.disabled,
           onInput: m[9] || (m[9] = (S) => Oe(S.target.value)),
           class: "mono"
-        }, null, 8, ["id", "value", "aria-invalid", "disabled"])) : e.attribute.type.endsWith(":rich_text") || e.attribute.type.endsWith(":text") && pe.value.length > 80 ? (l(), N(c(Mt), {
+        }, null, 8, ["id", "value", "aria-invalid", "disabled"])) : e.attribute.type.endsWith(":rich_text") || e.attribute.type.endsWith(":text") && pe.value.length > 80 ? (l(), N(c(Ut), {
           key: 16,
           id: b.value,
           rows: "3",
@@ -2729,7 +2732,7 @@ const vi = {
   key: 1,
   class: "muted small",
   role: "status"
-}, Mi = { class: "pim-status-value" }, Ui = ["data-status"], Fi = {
+}, Ui = { class: "pim-status-value" }, Mi = ["data-status"], Fi = {
   key: 0,
   class: "pim-toolbar",
   "aria-label": "Product sections"
@@ -2838,7 +2841,7 @@ const vi = {
       const a = [], f = Oe(n);
       return f && a.push(f), o.cardinality !== "one" && !D(n) && a.push(o.cardinality === "set" ? "several" : "in order"), o.scope.length && a.push("per " + o.scope.join(" and ")), a.join(" · ");
     }
-    const oe = ["active", "draft", "archived"].map((n) => ({ value: n, label: Ue(n) })), _e = {
+    const oe = ["active", "draft", "archived"].map((n) => ({ value: n, label: Me(n) })), _e = {
       product_has_variants: "This product has variants. Delete them first.",
       product_referenced: "Other products refer to this one. Remove those references first."
     };
@@ -2975,7 +2978,7 @@ const vi = {
         case "withdrawn":
           return "Withdrawn";
         case "status":
-          return `Status: ${Ue(String(n.before ?? ""))} → ${Ue(String(n.after ?? ""))}`;
+          return `Status: ${Me(String(n.before ?? ""))} → ${Me(String(n.after ?? ""))}`;
         case "moved":
           return "Moved under another parent";
         default:
@@ -3006,7 +3009,7 @@ const vi = {
       vt(), E();
     }), (n, o) => (l(), p(P, null, [
       h("header", Oi, [
-        y(c(U), {
+        y(c(M), {
           type: "button",
           text: "",
           severity: "secondary",
@@ -3015,7 +3018,7 @@ const vi = {
           onClick: o[0] || (o[0] = (a) => c(ke)({ name: "catalog", id: e.catalogId }))
         }, {
           default: L(() => [
-            y(c(M), {
+            y(c(U), {
               icon: "tabler:arrow-left",
               "aria-hidden": "true"
             })
@@ -3023,7 +3026,7 @@ const vi = {
           _: 1
         }, 8, ["aria-label"]),
         h("div", Ti, [
-          y(c(M), {
+          y(c(U), {
             icon: "tabler:package",
             "aria-hidden": "true"
           })
@@ -3045,7 +3048,7 @@ const vi = {
                 key: 0,
                 class: "kx-tag-sm",
                 severity: c(wr)(O.value.status),
-                value: c(Ue)(O.value.status)
+                value: c(Me)(O.value.status)
               }, null, 8, ["severity", "value"]))
             ], 64)) : T("", !0)
           ]),
@@ -3083,18 +3086,18 @@ const vi = {
               "onUpdate:modelValue": X
             }, {
               value: L(({ value: a }) => [
-                h("span", Mi, [
+                h("span", Ui, [
                   h("span", {
                     class: "pim-dot",
                     "data-status": a,
                     "aria-hidden": "true"
-                  }, null, 8, Ui),
-                  j($(c(Ue)(a)), 1)
+                  }, null, 8, Mi),
+                  j($(c(Me)(a)), 1)
                 ])
               ]),
               _: 1
             }, 8, ["model-value", "options", "disabled", "title"]),
-            y(c(U), {
+            y(c(M), {
               type: "button",
               severity: "secondary",
               text: "",
@@ -3104,7 +3107,7 @@ const vi = {
               onClick: ue
             }, {
               default: L(() => [
-                y(c(M), {
+                y(c(U), {
                   icon: "tabler:trash",
                   "aria-hidden": "true"
                 })
@@ -3112,7 +3115,7 @@ const vi = {
               _: 1
             }, 8, ["title", "disabled"])
           ], 64)) : T("", !0),
-          r.value?.access.write ? (l(), N(c(U), {
+          r.value?.access.write ? (l(), N(c(M), {
             key: 3,
             type: "button",
             disabled: !g.value.size || I.value,
@@ -3122,7 +3125,7 @@ const vi = {
             outlined: ""
           }, {
             default: L(() => [
-              y(c(M), {
+              y(c(U), {
                 icon: "tabler:restore",
                 "aria-hidden": "true"
               }),
@@ -3130,7 +3133,7 @@ const vi = {
             ]),
             _: 1
           }, 8, ["disabled"])) : T("", !0),
-          r.value?.access.write ? (l(), N(c(U), {
+          r.value?.access.write ? (l(), N(c(M), {
             key: 4,
             type: "button",
             disabled: !g.value.size || I.value || V.value || _.value.size > 0,
@@ -3188,7 +3191,7 @@ const vi = {
           (l(!0), p(P, null, q(je.value, (a, f) => (l(), p(P, {
             key: a.product_id
           }, [
-            y(c(U), {
+            y(c(M), {
               link: "",
               size: "small",
               class: "pim-sku mono",
@@ -3236,7 +3239,7 @@ const vi = {
                       }, "*", 8, Xi)) : T("", !0)
                     ], 8, Zi),
                     g.value.has(Z(f)) ? (l(), p("span", en, "edited")) : Ie(f, F) ? (l(), p("span", tn, $(Ie(f, F)), 1)) : T("", !0),
-                    g.value.has(Z(f)) ? (l(), N(c(U), {
+                    g.value.has(Z(f)) ? (l(), N(c(M), {
                       key: 2,
                       type: "button",
                       "aria-label": "Revert " + c(Y)(f),
@@ -3249,7 +3252,7 @@ const vi = {
                       size: "small"
                     }, {
                       default: L(() => [
-                        y(c(M), { icon: "tabler:arrow-back-up" })
+                        y(c(U), { icon: "tabler:arrow-back-up" })
                       ]),
                       _: 1
                     }, 8, ["aria-label", "disabled", "onClick"])) : T("", !0)
@@ -3288,7 +3291,7 @@ const vi = {
           h("aside", an, [
             h("div", on, [
               h("div", nn, [
-                y(c(M), { icon: "tabler:history" }),
+                y(c(U), { icon: "tabler:history" }),
                 o[5] || (o[5] = h("h3", null, "History", -1))
               ]),
               h("div", sn, [
@@ -3320,7 +3323,7 @@ const vi = {
             ]),
             h("div", fn, [
               h("div", hn, [
-                y(c(M), { icon: "tabler:circle-check" }),
+                y(c(U), { icon: "tabler:circle-check" }),
                 o[6] || (o[6] = h("h3", null, "Readiness", -1))
               ]),
               h("div", gn, [

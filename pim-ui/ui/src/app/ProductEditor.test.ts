@@ -62,6 +62,7 @@ it('mounts product actions, panels and type editors from the active plugin place
   expect(w.get('kickside-product-action').attributes('target')).toBe('product')
   expect(w.get('kickside-panel').attributes('product-id')).toBe('p1')
   expect(w.get('kickside-custom-editor').attributes('context')).toBe('{}')
+  expect(w.get('kickside-custom-editor').attributes('label')).toBe('Name')
   w.unmount()
 })
 

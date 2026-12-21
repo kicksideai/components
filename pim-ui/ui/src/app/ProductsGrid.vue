@@ -179,6 +179,7 @@ async function create() {
   try {
     const out = await pim.apply(props.catalogId, [{ product: { sku }, create: newFamily.value ? { family: newFamily.value } : {} }])
     const first = out.outcomes[0]
+    if (first?.outcome === 'conflict') throw new Error('Another product has this SKU.')
     if (!first || first.outcome !== 'created') throw new Error(first?.findings?.[0]?.message || `product ${first?.outcome ?? 'not created'}`)
     creating.value = false
     newSku.value = ''

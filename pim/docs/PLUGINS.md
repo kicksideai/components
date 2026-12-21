@@ -160,10 +160,10 @@ The shell reads active, admitted placements from `get_schema.plugins[].placement
   - **Inputs** — `catalog-id`, `product-id`, `family`
   - **Events** — None required
 - Editor
-  - **Inputs** — `catalog-id`, JSON `value`, JSON `config`, JSON `context`, `cardinality`, `readonly`
+  - **Inputs** — `catalog-id`, JSON `value`, JSON `config`, JSON `context`, `cardinality`, `label` (the field's name), `readonly`
   - **Events** — `change` with `detail.value`
 - Link picker
-  - **Inputs** — `catalog-id`, `kind`, JSON `value`, JSON `context`, `cardinality`, `readonly`
+  - **Inputs** — `catalog-id`, `kind`, JSON `value`, JSON `context`, `cardinality`, `label` (the field's name), `readonly`
   - **Events** — `change` with `detail.value` in ref form
 - Link detail
   - **Inputs** — `catalog-id`, `kind`, `target` (entity ID)

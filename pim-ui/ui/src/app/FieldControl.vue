@@ -206,7 +206,7 @@ function onChange(e: Event) {
     </div>
     <Button type="button" :disabled="disabled" @click="addValue" severity="secondary" outlined><Icon icon="tabler:plus" aria-hidden="true" /> Add value</Button>
   </div>
-  <component :is="editorTag" v-else-if="editorTag" :catalog-id="catalogId" :value="json" :config="configJson" :context="JSON.stringify(context ?? {})" :cardinality="attribute.cardinality" :readonly="disabled || undefined" @change="onChange" />
+  <component :is="editorTag" v-else-if="editorTag" :catalog-id="catalogId" :value="json" :config="configJson" :context="JSON.stringify(context ?? {})" :cardinality="attribute.cardinality" :label="label" :readonly="disabled || undefined" @change="onChange" />
 
   <label v-else-if="attribute.form === 'bool'" class="row">
     <ToggleSwitch :input-id="id" :model-value="modelValue === true" :disabled="disabled" @update:model-value="set($event)" />
@@ -252,7 +252,7 @@ function onChange(e: Event) {
     <wc-component-picker v-if="componentPickerReady" :value="JSON.stringify({ thread_id: multi ? '' : productRefs[0]?.ref[1] ?? '' })" @change="pickComponent" />
     <span v-else class="muted small">Component picker is loading.</span>
   </div>
-  <component :is="linkTag" v-else-if="attribute.form === 'ref' && linkTag" :catalog-id="catalogId" :kind="kind" :value="json" :context="JSON.stringify(context ?? {})" :cardinality="attribute.cardinality" :readonly="disabled || undefined" @change="onChange" />
+  <component :is="linkTag" v-else-if="attribute.form === 'ref' && linkTag" :catalog-id="catalogId" :kind="kind" :value="json" :context="JSON.stringify(context ?? {})" :cardinality="attribute.cardinality" :label="label" :readonly="disabled || undefined" @change="onChange" />
   <InputText v-else-if="attribute.form === 'ref'" :id="id" :value="selectedCodes.join(', ')" :disabled="disabled" :placeholder="kind + ' id'" @input="setRefText(($event.target as HTMLInputElement).value)" class="mono" />
 
   <Textarea v-else-if="attribute.form === 'record'" :id="id" rows="3" :value="recordText" :aria-invalid="!!recordError" :disabled="disabled" @input="setRecord(($event.target as HTMLTextAreaElement).value)" class="mono" />
