@@ -24,6 +24,8 @@ const props = defineProps<{
   active: boolean
   compact?: boolean
   frozen?: boolean
+  // The board holds no issue yet, so its first column offers to create one.
+  unused?: boolean
   openIssueState?: Issue['state']
   statusHost?: HTMLElement
   move: (intent: MoveIntent) => Promise<MoveResult>
@@ -34,7 +36,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   open: [item: ItemSummary], more: [column: BoardColumn], prefetch: [item: string], cancelPrefetch: [],
-  visible: [ids: string[]], hold: [ids: string[]], window: [column: string, firstRow: number],
+  create: [], visible: [ids: string[]], hold: [ids: string[]], window: [column: string, firstRow: number],
 }>()
 const viewport = ref<HTMLElement>()
 const menu = ref<InstanceType<typeof Menu>>()
@@ -507,7 +509,7 @@ function pageProblem(column: BoardColumn) {
     aria-label="Workflow board" tabindex="0" @scroll.passive="horizontal" @keydown="motion.keyboard">
     <div class="kanban-board-track" :style="{ width: contentWidth + 'px' }">
       <section v-for="{ column, index, rows, size, slots, count, target } in rendered" :key="column.id"
-        v-memo="[column, index, rows, size, slots, count, target, stride, context, placements, compact, writable,
+        v-memo="[column, index, rows, size, slots, count, target, stride, unused, context, placements, compact, writable,
           pendingIds, paging, focusKey(index, rows), ...rows.map(({ item }) => item && person(item)),
           ...rows.map(({ item }) => item && parentOf(item))]"
         class="kanban-column kx-focus-outline"
@@ -543,6 +545,11 @@ function pageProblem(column: BoardColumn) {
             <p v-if="pageProblem(column)" role="alert">{{ pageProblem(column) }}</p>
             <Button :label="pageProblem(column) ? 'Retry' : 'Load more issues'" text size="small" severity="secondary"
               :loading="paging.get(column.id) === true" @click="emit('more', column)" />
+          </div>
+          <div v-else-if="unused && writable && !index" class="kanban-column-empty">
+            <Button label="Create the first issue" text size="small" @click="emit('create')">
+              <template #icon="{ class: iconClass }"><Icon icon="tabler:plus" :class="iconClass" aria-hidden="true" /></template>
+            </Button>
           </div>
           <p v-else-if="!slots" class="kanban-column-empty"><Icon icon="tabler:inbox" aria-hidden="true" /> No issues</p>
         </div>

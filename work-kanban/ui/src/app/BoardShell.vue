@@ -105,10 +105,10 @@ function changeTab(value: string) {
           aria-label="Refresh issues" title="Refresh issues" :loading="showRefresh" :disabled="refreshing" @click="emit('refresh')">
           <template #icon="{ class: iconClass }"><Icon icon="tabler:refresh" :class="iconClass" aria-hidden="true" /></template>
         </Button>
-        <slot name="create-issue" />
+        <div class="kanban-head-create"><slot name="create-issue" /></div>
       </div>
     </header>
-    <SystemTabs
+    <SystemTabs v-if="active || refreshing"
       class="kanban-tabs" :value="tab ?? ''" label="Work views"
       :items="props.tabs.map(tab => ({ ...tab, controls: panel }))"
       @update:value="changeTab"

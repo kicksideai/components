@@ -52,6 +52,7 @@ const emit = defineEmits<{
   cancelPrefetch: []
   moveForm: [draft: { detail: ItemDetail, plan: MovePlan }]
   accessLost: []
+  createIssue: []
 }>()
 const activeFilters = shallowRef<ActiveFilter[]>([])
 const tabFilters = new Map<KanbanRoute['tab'], ActiveFilter[]>()
@@ -327,18 +328,19 @@ function apply(operations: WorkOperation[]) {
       label="Loading issues…" :compact="compact" />
     <template v-if="route.tab === 'board' && lane">
       <p v-if="subgroupLimited" class="kanban-view-notice" role="status">Work could not load the swimlanes. Showing status columns.</p>
-      <EmptyState v-if="!hasCards" icon="tabler:layout-kanban" role="status"
-        :title="activeFilters.length ? 'No issues match these filters.' : 'No issues on this board.'" />
+      <EmptyState v-if="!hasCards && activeFilters.length" icon="tabler:filter-off" role="status"
+        title="No issues match these filters." cta="Clear filters" @cta="updateFilters([])" />
       <Teleport v-if="lanes.length > 1" :to="statusHost" :disabled="!statusHost">
         <Select :model-value="lane.id" :options="lanes" option-value="id" option-label="title"
           aria-label="Swimlane" size="small" @update:model-value="laneId = $event" />
       </Teleport>
     </template>
-    <div v-if="boardPresentation" v-show="route.tab === 'board'" class="kanban-board-pane">
+    <div v-if="boardPresentation" v-show="route.tab === 'board' && (hasCards || !activeFilters.length)" class="kanban-board-pane">
       <BoardViewport ref="boardViewport" :key="boardPresentation.lane.id" :active="route.tab === 'board'"
         :columns="boardPresentation.lane.columns" :context="boardPresentation.context" :placements="placements"
         :writable="writable" :compact="compact" :pending-ids="pending" :paging="boardPresentation.paging" :destinations="destinations" :person="person" :move="move"
         :open-issue-state="openIssueState" :status-host="statusHost" :frozen="!!route.issue"
+        :unused="!hasCards" @create="emit('createIssue')"
         @visible="visibleColumns" @hold="holdColumns" @window="visibleRow"
         @open="showItem" @more="pages.more" @prefetch="emit('prefetchIssue', $event)" @cancel-prefetch="emit('cancelPrefetch')" />
     </div>

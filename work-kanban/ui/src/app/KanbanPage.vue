@@ -304,7 +304,8 @@ async function copy(kind: 'board' | 'issue') {
             <Button label="Retry" text size="small" @click="live ? refresh() : page.refresh(true)" />
           </div>
           <div v-if="!route" class="kanban-notice" role="status">This Kanban link is not valid.</div>
-          <div v-else-if="missing" class="kanban-notice" role="status">This board is no longer available in Kanban.</div>
+          <EmptyState v-else-if="missing" role="status" icon="tabler:layout-kanban" title="This board is no longer available in Kanban."
+            hint="It was deleted, or it is not shared with you. Choose another board above." />
           <div v-else-if="!ready && loading" class="kanban-views">
             <KanbanSkeleton :variant="route.tab === 'board' ? 'board' : 'rows'" label="Loading boards…" :compact="compact" />
           </div>
@@ -320,7 +321,7 @@ async function copy(kind: 'board' | 'issue') {
                 :first-view="firstView" :read-view="readView" :shared-view="sharedView" :sequence="sequence"
                 :field-control="FieldControl" :use-principal-names="usePrincipalNames" :invalidate="invalidate"
                 :compact="compact" :filter-host="filterHost" :open-issue-state="openIssueState"
-                @open-issue="openSummary" @move-form="openMove"
+                @open-issue="openSummary" @move-form="openMove" @create-issue="openCreate"
                 @prefetch-issue="prefetchIssue" @cancel-prefetch="cancelPrefetch" />
             </KeepAlive>
             <div v-if="route && isSharedTab(route.tab) && sharedError" class="kanban-notice kx-notice error" role="alert">

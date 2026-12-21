@@ -1,16 +1,16 @@
-import { ref as w, computed as R, defineComponent as z, useId as S, shallowRef as U, watch as I, openBlock as u, createBlock as W, unref as a, withCtx as N, createElementVNode as c, withModifiers as G, createVNode as g, isRef as M, createElementBlock as f, toDisplayString as k, createCommentVNode as y, createTextVNode as $ } from "vue";
-import { Icon as j } from "@iconify/vue";
-import { G as H, H as J, W as L, I as A, E as O } from "./kanban-page-bdnKvf34.js";
+import { ref as w, computed as R, defineComponent as E, useId as S, shallowRef as U, watch as F, openBlock as u, createBlock as I, unref as a, withCtx as N, createElementVNode as c, withModifiers as M, createVNode as g, isRef as $, createElementBlock as f, toDisplayString as k, createCommentVNode as y, createTextVNode as j } from "vue";
+import { Icon as G } from "@iconify/vue";
+import { H, I as J, W as L, J as W, F as O } from "./kanban-page-DDyBtw_D.js";
 import q from "primevue/button";
 import Q from "primevue/dialog";
-import E from "primevue/inputtext";
-const F = /^[A-Z][A-Z0-9]{1,9}$/;
+import A from "primevue/inputtext";
+const T = /^[A-Z][A-Z0-9]{1,9}$/;
 function X(m) {
   const t = m.normalize("NFKD").replace(/\p{M}/gu, "").toUpperCase().match(/[A-Z0-9]+/g) ?? [], l = t.find((e) => /^[A-Z]/.test(e));
-  return [t.length > 1 ? t.map((e) => e[0]).join("") : void 0, l?.slice(0, 3)].map((e) => e?.replace(/^[0-9]+/, "").slice(0, 10)).find((e) => !!e && F.test(e));
+  return [t.length > 1 ? t.map((e) => e[0]).join("") : void 0, l?.slice(0, 3)].map((e) => e?.replace(/^[0-9]+/, "").slice(0, 10)).find((e) => !!e && T.test(e));
 }
 function Y(m) {
-  const t = w(""), l = R(() => t.value.trim() ? void 0 : X(m())), i = R(() => !t.value.trim() || F.test(t.value.trim()));
+  const t = w(""), l = R(() => t.value.trim() ? void 0 : X(m())), i = R(() => !t.value.trim() || T.test(t.value.trim()));
   return {
     prefix: t,
     suggestion: l,
@@ -58,7 +58,7 @@ const ae = { class: "kanban-modal-heading" }, te = { class: "kx-modal-head-icon"
 }, pe = {
   key: 4,
   role: "alert"
-}, ke = { key: 0 }, Ce = /* @__PURE__ */ z({
+}, ke = { key: 0 }, Ce = /* @__PURE__ */ E({
   __name: "NewBoardDialog",
   props: {
     visible: { type: Boolean },
@@ -66,7 +66,7 @@ const ae = { class: "kanban-modal-heading" }, te = { class: "kx-modal-head-icon"
   },
   emits: ["update:visible", "created"],
   setup(m, { emit: t }) {
-    const l = m, i = t, e = S(), n = w(""), { prefix: s, suggestion: K, valid: _, accept: T } = Y(() => n.value), B = w(!1), d = w(!1), p = w(!1), v = U(), C = U(), b = U(), P = O(), V = new ee(l.work.createBoard, () => crypto.randomUUID()), x = R(() => b.value?.code === "key_prefix_taken");
+    const l = m, i = t, e = S(), n = w(""), { prefix: s, suggestion: K, valid: _, accept: Z } = Y(() => n.value), B = w(!1), d = w(!1), p = w(!1), v = U(), C = U(), b = U(), P = O(), V = new ee(l.work.createBoard, () => crypto.randomUUID()), x = R(() => b.value?.code === "key_prefix_taken");
     async function D() {
       const r = P();
       B.value = !0, v.value = void 0, C.value = void 0;
@@ -74,17 +74,17 @@ const ae = { class: "kanban-modal-heading" }, te = { class: "kx-modal-head-icon"
         const o = await l.work.packs();
         r() && (v.value = V.configure(o));
       } catch (o) {
-        r() && (C.value = A(o));
+        r() && (C.value = W(o));
       } finally {
         r() && (B.value = !1);
       }
     }
-    I(s, () => {
+    F(s, () => {
       x.value && (b.value = void 0);
-    }), I(() => l.visible, (r) => {
+    }), F(() => l.visible, (r) => {
       r ? D() : P();
     }, { immediate: !0 });
-    async function Z() {
+    async function z() {
       if (!(d.value || !p.value && (!v.value?.enabled || !_.value))) {
         d.value = !0, b.value = void 0;
         try {
@@ -92,13 +92,13 @@ const ae = { class: "kanban-modal-heading" }, te = { class: "kx-modal-head-icon"
           if (!r) return;
           n.value = "", s.value = "", i("update:visible", !1), i("created", r.board_id);
         } catch (r) {
-          b.value = A(r);
+          b.value = W(r);
         } finally {
           p.value = V.awaitingConfirmation, d.value = !1;
         }
       }
     }
-    return (r, o) => (u(), W(a(Q), {
+    return (r, o) => (u(), I(a(Q), {
       visible: m.visible,
       modal: "",
       "append-to": "self",
@@ -112,7 +112,7 @@ const ae = { class: "kanban-modal-heading" }, te = { class: "kx-modal-head-icon"
       header: N(() => [
         c("div", ae, [
           c("span", te, [
-            g(a(j), {
+            g(a(G), {
               icon: "tabler:plus",
               "aria-hidden": "true"
             })
@@ -145,13 +145,13 @@ const ae = { class: "kanban-modal-heading" }, te = { class: "kx-modal-head-icon"
         c("form", {
           id: a(e) + "-form",
           class: "kanban-board-form",
-          onSubmit: G(Z, ["prevent"])
+          onSubmit: M(z, ["prevent"])
         }, [
           c("div", oe, [
             c("label", {
               for: a(e) + "-name"
             }, "Board name", 8, re),
-            g(a(E), {
+            g(a(A), {
               id: a(e) + "-name",
               modelValue: n.value,
               "onUpdate:modelValue": o[0] || (o[0] = (h) => n.value = h),
@@ -165,10 +165,10 @@ const ae = { class: "kanban-modal-heading" }, te = { class: "kx-modal-head-icon"
             c("label", {
               for: a(e) + "-prefix"
             }, "Key prefix (optional)", 8, de),
-            g(a(E), {
+            g(a(A), {
               id: a(e) + "-prefix",
               modelValue: a(s),
-              "onUpdate:modelValue": o[1] || (o[1] = (h) => M(s) ? s.value = h : null),
+              "onUpdate:modelValue": o[1] || (o[1] = (h) => $(s) ? s.value = h : null),
               placeholder: "Generated by Work",
               maxlength: "10",
               invalid: !a(_) || x.value,
@@ -179,7 +179,7 @@ const ae = { class: "kanban-modal-heading" }, te = { class: "kx-modal-head-icon"
               key: 1,
               id: a(e) + "-prefix-error",
               role: "alert"
-            }, k(b.value?.message), 9, ce)) : a(K) ? (u(), W(a(q), {
+            }, k(b.value?.message), 9, ce)) : a(K) ? (u(), I(a(q), {
               key: 2,
               type: "button",
               size: "small",
@@ -187,7 +187,7 @@ const ae = { class: "kanban-modal-heading" }, te = { class: "kx-modal-head-icon"
               class: "kanban-board-suggestion",
               label: "Use " + a(K),
               disabled: d.value || p.value,
-              onClick: a(T)
+              onClick: a(Z)
             }, null, 8, ["label", "disabled", "onClick"])) : y("", !0) : (u(), f("small", {
               key: 0,
               id: a(e) + "-prefix-error"
@@ -196,7 +196,7 @@ const ae = { class: "kanban-modal-heading" }, te = { class: "kx-modal-head-icon"
           B.value ? (u(), f("p", ve, "Checking the Kanban pack…")) : v.value?.pack ? (u(), f("p", be, k(v.value.pack.title) + " · " + k(v.value.pack.version), 1)) : y("", !0),
           v.value?.message ? (u(), f("p", fe, k(v.value.message), 1)) : y("", !0),
           C.value ? (u(), f("div", me, [
-            $(k(C.value.message) + " ", 1),
+            j(k(C.value.message) + " ", 1),
             g(a(q), {
               type: "button",
               size: "small",

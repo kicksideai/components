@@ -28,6 +28,8 @@ const props = defineProps<{
   person: (item: ItemSummary, field: string) => string | undefined
 }>()
 const columns = computed(() => tableColumns(props.columns, props.context.fields))
+// Titles start on one line: every key takes the width of the longest key on the page.
+const keyWidth = computed(() => Math.max(0, ...props.page.items.map(item => item.key.length)) + 'ch')
 const emit = defineEmits<{
   open: [item: ItemSummary], page: [direction: -1 | 1], edit: [item: ItemSummary],
 }>()
@@ -56,7 +58,7 @@ function cellClass(kind: string) {
 
 <template>
   <section ref="viewport" class="kanban-backlog kx-focus-outline" :aria-label="label" tabindex="-1" :aria-busy="fetching">
-    <DataTable :value="page.items" data-key="id" size="small" class="kanban-backlog-table"
+    <DataTable :value="page.items" data-key="id" size="small" class="kanban-backlog-table" :style="{ '--kanban-key-width': keyWidth }"
       :pt="{ table: { 'aria-label': label + ' issues' } }">
       <template #empty><slot name="empty">No issues in the backlog.</slot></template>
       <Column v-for="column in columns" :key="column.code" :header="column.header"

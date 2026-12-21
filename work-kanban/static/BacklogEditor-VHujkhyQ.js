@@ -1,8 +1,8 @@
 import { defineComponent as V, shallowRef as E, ref as w, computed as S, watch as j, openBlock as a, createBlock as h, unref as s, withCtx as D, createElementBlock as d, createCommentVNode as v, createTextVNode as z, toDisplayString as p, createVNode as O, Fragment as B, createElementVNode as J, withModifiers as R, renderList as U, resolveDynamicComponent as F } from "vue";
 import x from "primevue/button";
-import I from "primevue/dialog";
-import { J as $, I as b } from "./kanban-page-bdnKvf34.js";
-function L(e, k, c) {
+import L from "primevue/dialog";
+import { L as $, J as b } from "./kanban-page-DDyBtw_D.js";
+function I(e, k, c) {
   const n = {}, t = [];
   for (const o of c) {
     if (e.field_edit?.[o] !== "editable" || !Object.hasOwn(k, o)) continue;
@@ -61,10 +61,10 @@ const M = {
     }, { immediate: !0 });
     function N() {
       if (!t.value || c.locked) return;
-      const m = L(t.value, o.value, y.value.map((r) => r.code));
+      const m = I(t.value, o.value, y.value.map((r) => r.code));
       m ? n("apply", [m]) : n("close");
     }
-    return (m, r) => (a(), h(s(I), {
+    return (m, r) => (a(), h(s(L), {
       visible: !0,
       modal: "",
       closable: !e.pending,

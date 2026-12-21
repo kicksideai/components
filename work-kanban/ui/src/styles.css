@@ -72,6 +72,7 @@ wippy-loading, wippy-error { height: 100%; }
 .kanban-head { column-gap: 8px; }
 .kanban-head .kx-head-icon { margin-inline-end: 4px; }
 .kanban-head .kx-head-actions { display: contents; }
+.kanban-head-create:empty { display: none; }
 .kanban-tabs { max-inline-size: 100%; --kickside-system-surface-gutter: var(--kanban-gutter); }
 /* The shell's document reset does not cross into the component shadow root. */
 :where(.kanban-tabs [role='tab']) { margin: 0; border: 0 solid; background: transparent; font: inherit; }
@@ -148,9 +149,13 @@ wippy-loading, wippy-error { height: 100%; }
   .kanban-body { display: grid; grid-template: 'content' minmax(0, 1fr) / minmax(0, 1fr); }
   .kanban-main { grid-area: content; }
   .kanban-page[data-issue-open='true'] .kanban-content { visibility: hidden; }
-  .kanban-head { flex-wrap: wrap; row-gap: var(--kanban-half); }
-  .kanban-head { justify-content: flex-end; }
-  .kanban-head .kx-head-text { flex: 1 1 calc(100% - 52px); }
+  /* The board and Create issue share the first row; the board's tools take the second. */
+  .kanban-head { flex-wrap: wrap; row-gap: var(--kanban-quarter); }
+  .kanban-head .kx-head-icon { display: none; }
+  .kanban-head .kx-head-text { flex: 1 1 0; }
+  .kanban-head::after { content: ''; flex-basis: 100%; }
+  .kanban-head::after, .kanban-head-create { order: 1; }
+  .kanban-actions > :not(.kanban-head-create), .kanban-filter-anchor { order: 2; }
 }
 
 @media (max-width: 640px) {

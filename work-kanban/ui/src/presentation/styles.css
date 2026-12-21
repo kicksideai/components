@@ -278,7 +278,7 @@
 .kanban-card-priority[data-priority='highest'] { color: var(--p-danger-500); }
 .kanban-card-priority[data-priority='high'] { color: var(--kanban-orange); }
 .kanban-card-priority[data-priority='low'], .kanban-card-priority[data-priority='lowest'] { color: var(--kx-tone-blue); }
-.kanban-card-key { flex: 0 1 auto; min-inline-size: 3rem; overflow: hidden; text-overflow: ellipsis; font-weight: 500; white-space: nowrap; }
+.kanban-card-key { flex: 0 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; white-space: nowrap; }
 /* A chip shows from 40px on; one without that room wraps below the row and is cut. */
 .kanban-card-badges { flex: 1 1 0; flex-wrap: wrap; block-size: 20px; overflow: hidden; }
 .kanban-card-badges::before { content: ''; inline-size: 0; margin-inline-end: calc(-1 * var(--kanban-quarter)); }
@@ -349,7 +349,7 @@
 
 .kanban-column-footer, .kanban-column-empty { text-align: center; font-size: 13px; color: var(--p-text-muted-color); }
 .kanban-column-empty { display: flex; align-items: center; justify-content: center; gap: var(--kanban-quarter); }
-.kanban-column-empty svg { inline-size: var(--p-icon-size, 1rem); block-size: var(--p-icon-size, 1rem); }
+.kanban-column-empty > svg { inline-size: var(--p-icon-size, 1rem); block-size: var(--p-icon-size, 1rem); }
 .kanban-column-footer p { margin: 4px 0; overflow-wrap: anywhere; }
 .kanban-column-empty {
   margin: 0;
@@ -380,7 +380,7 @@ button.kanban-backlog-title {
   cursor: pointer;
 }
 button.kanban-backlog-title:hover .kanban-backlog-summary { color: var(--p-primary-color); }
-.kanban-backlog-key { flex: none; font-size: 12px; font-weight: 500; color: var(--p-text-muted-color); }
+.kanban-backlog-key { flex: none; min-inline-size: var(--kanban-key-width); font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 500; color: var(--p-text-muted-color); }
 .kanban-backlog-summary { flex: 1 1 auto; min-inline-size: 0; font-weight: 500; }
 /* Every cell of a table row centres its content on one line. */
 .kanban-backlog-table :is(td, th) { vertical-align: middle; }
@@ -391,6 +391,8 @@ button.kanban-backlog-title:hover .kanban-backlog-summary { color: var(--p-prima
 .kanban-backlog-table .kanban-backlog-issue-cell { inline-size: 100%; max-inline-size: 0; }
 /* One line box for every value, so chips and text centre on the same line. */
 .kanban-backlog-table td :is(span, button) { line-height: 20px; }
+.kanban-backlog-table :is(th, td) + :is(th, td) { padding-inline-start: 20px; }
+.kanban-backlog-table .kanban-status-value .kanban-column-signal { margin-inline-start: 3px; }
 .kanban-backlog-status { inline-size: 9rem; }
 .kanban-backlog-text { display: block; max-inline-size: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kanban-backlog-actions { inline-size: 44px; }

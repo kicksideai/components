@@ -93,9 +93,9 @@ function key(event: KeyboardEvent) {
       :aria-label="'Edit ' + field.title" :aria-disabled="saving || undefined" @click="!saving && emit('edit')">
       <span v-if="heading !== undefined" :id="headingId" dir="auto">{{ heading }}</span>
       <Icon v-else-if="expandable" icon="tabler:pencil" aria-hidden="true" />
-      <FieldDisplay v-else :field="field" :value="value" :name="name" />
+      <FieldDisplay v-else :field="field" :value="value" :name="name" marks />
     </button>
     <span v-else-if="heading !== undefined" :id="headingId" dir="auto">{{ heading }}</span>
-    <span v-else class="kanban-inline-static"><FieldDisplay :field="field" :value="value" :name="name" /></span>
+    <span v-else class="kanban-inline-static"><FieldDisplay :field="field" :value="value" :name="name" marks /></span>
   </component>
 </template>
