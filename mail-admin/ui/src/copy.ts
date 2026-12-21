@@ -30,7 +30,7 @@ export const statusSeverity: Record<MessageStatus, 'secondary' | 'success' | 'da
 
 // Every origin Mail records. An origin of a kind not listed here is named by its label alone.
 const originKinds: Record<string, string> = {
-  workflow: 'Workflow', automation: 'Automation', test: 'Test send', resend: 'Sent again',
+  workflow: 'Workflow', agent: 'Agent', automation: 'Automation', test: 'Test send', resend: 'Sent again',
 }
 
 export function originText(origin: Origin | undefined): string {
