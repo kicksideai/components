@@ -71,6 +71,15 @@ jobs:
     container:
       image: 100.70.10.45:32443/ci/runner-tools@sha256:06a6ff27c31f4d74418a2da3081762c61d8043bca6866e5b5bfaae81ddf1f456
     timeout-minutes: ${{ matrix.timeout_minutes || 30 }}
+    # The PostgreSQL server of the postgres rows (test-support/postgres.sh, TEST_POSTGRES_SERVICE_PORT): fresh for every job.
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
+        env:
+          POSTGRES_USER: kickside
+          POSTGRES_PASSWORD: kickside
+          POSTGRES_DB: postgres
+          PGPORT: '5433'
     strategy:
       fail-fast: false
       matrix:
@@ -733,6 +742,7 @@ jobs:
         MODULE_COMMANDS: ${{ matrix.commands }}
         WORK_SHARD: ${{ matrix.shard }}
         TEST_POSTGRES_LOG: ${{ runner.temp }}/components-postgres.log
+        TEST_POSTGRES_SERVICE_PORT: '5433'
       run: |
         if [[ "$MODULE_ENGINE" == postgres ]]; then
           bash test-support/postgres.sh postgres bash -eo pipefail -c "$MODULE_COMMANDS"
