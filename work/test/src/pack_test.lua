@@ -189,6 +189,9 @@ local function define()
             test.eq(found["app.pack_catalog:pipeline_pack"].plugins[1].plugin, "app:schema_template")
             test.eq(found["app.pack_catalog:pipeline_pack"].plugins[1].installed, installed)
             test.is_false(found["app.pack_catalog:missing_pack"].plugins[1].installed)
+            local apps = {}
+            for _, app in ipairs(listed.ui_apps) do apps[app.id] = app.title end
+            test.eq(apps["app.pack_catalog:host_app"], "Catalog board")
             local result, err = outsider.call("list_packs", {})
             test.is_nil(result); test.eq(err:kind(), errors.PERMISSION_DENIED)
             local response = admin.http("GET", "/api/work/packs")
@@ -197,6 +200,9 @@ local function define()
             for _, pack in ipairs(response.body.data.packs) do http_packs[pack.id] = pack end
             test.eq(http_packs["app.pack_catalog:kanban_pack"].id, "app.pack_catalog:kanban_pack")
             test.eq(http_packs["app.pack_catalog:kanban_pack"].version, "1.0.0")
+            local http_apps = {}
+            for _, app in ipairs(response.body.data.ui_apps) do http_apps[app.id] = app.title end
+            test.eq(http_apps["app.pack_catalog:host_app"], "Catalog board")
             test.eq(http_packs["app.pack_catalog:pipeline_pack"].plugins[1].plugin, "app:schema_template")
             test.eq(http_packs["app.pack_catalog:pipeline_pack"].plugins[1].installed, installed)
             test.is_false(http_packs["app.pack_catalog:missing_pack"].plugins[1].installed)

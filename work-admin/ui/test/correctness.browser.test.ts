@@ -79,7 +79,7 @@ async function fixture(mode: string, missing = false, width = 1500, input: { has
       if (['create-discovery', 'install-pack'].includes(mode) && discoveryAttempts === 1) {
         return route.fulfill({ status: 503, json: { success: false, error: 'Pack discovery offline' } })
       }
-      return reply({ packs: [{ id: 'broken:pack', title: 'Broken installed pack', problem: { code: 'invalid_pack', message: 'Pack data is malformed' } }, { id: 'release:pack', title: 'Release pipeline', version: '1.0.0', icon: 'tabler:route', description: 'Release work', requires: [], plugins: [] }] })
+      return reply({ packs: [{ id: 'broken:pack', title: 'Broken installed pack', problem: { code: 'invalid_pack', message: 'Pack data is malformed' } }, { id: 'release:pack', title: 'Release pipeline', version: '1.0.0', icon: 'tabler:route', description: 'Release work', requires: [], plugins: [] }], ui_apps: [] })
     }
     if (path.endsWith('/options')) return reply({ access, schema_options: {
       plugins: [mode === 'plugin-validation' ? requiredPlugin : plugin],

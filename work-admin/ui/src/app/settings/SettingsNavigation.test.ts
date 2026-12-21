@@ -7,8 +7,8 @@ import { host } from '@wippy-fe/proxy'
 import { work } from '../../api'
 import AdminApp from './AdminApp.vue'
 import { getButton } from '../../test/controls'
-vi.mock('../../api', () => ({ work: { boards: vi.fn().mockResolvedValue([]), packs: vi.fn().mockResolvedValue([]) } }))
-beforeEach(() => { vi.mocked(work.boards).mockResolvedValue([]); vi.mocked(work.packs).mockResolvedValue([]) })
+vi.mock('../../api', () => ({ work: { boards: vi.fn().mockResolvedValue([]), packs: vi.fn().mockResolvedValue({ ui_apps: [], packs: [] }) } }))
+beforeEach(() => { vi.mocked(work.boards).mockResolvedValue([]); vi.mocked(work.packs).mockResolvedValue({ ui_apps: [], packs: [] }) })
 it('links board administration to application defaults', async () => {
   const w = mount(AdminApp); await flushPromises()
   try { await getButton(w, 'Application defaults').trigger('click'); expect(host.navigate).toHaveBeenCalledWith('/system/settings') }

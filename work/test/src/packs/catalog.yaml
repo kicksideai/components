@@ -8,6 +8,14 @@ entries:
     type: kickside.work.ui.view
     id: list
     config_schema: {type: object, additionalProperties: false}
+- name: host_app
+  kind: registry.entry
+  meta:
+    type: kickside.work.ui.app
+    page: /app-pack-catalog/board
+    title: Catalog board
+    icon: tabler:layout-kanban
+    packs: ['app.pack_catalog:kanban_pack']
 - name: kanban_pack
   kind: registry.entry
   meta:

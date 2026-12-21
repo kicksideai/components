@@ -673,6 +673,7 @@ entries:
   imports: &pack_imports
     requests: kickside.work.read:requests
     catalog: kickside.work.plugins:packs
+    ui_apps: kickside.work.plugins:ui_apps
     planner: kickside.work.command:pack_plan
     packs: kickside.work.command:packs
     read: kickside.work.read:packs

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { get, post } from './transport'
-import type { BoardRow, Declaration, AdminOptions, Schema, GetResult, Query, QueryResult, StateCounts } from './types'
+import type { BoardRow, Declaration, AdminOptions, Schema, GetResult, Query, QueryResult, StateCounts, BoardApp } from './types'
 import type { Pack, PackSelection } from './packs'
 const BASE = '/api/v1/work'
 const board = (id: string) => `${BASE}/boards/${encodeURIComponent(id)}`
@@ -14,7 +14,7 @@ export const work = {
     } while (after)
     return boards
   },
-  packs: () => get<{ packs: Pack[] }>(`${BASE}/packs`, 'Packs').then(r => r.packs),
+  packs: () => get<{ packs: Pack[]; ui_apps: BoardApp[] }>(`${BASE}/packs`, 'Packs'),
   createBoard: (title: string, declaration: Declaration, key: string, selection: PackSelection = {}) => post<{ board_id: string }>(`${BASE}/boards`, { title, declaration, idempotency_key: key, ...selection }, 'Create board'),
   updateBoard: (id: string, changes: { title?: string; description?: string; icon?: string; ui_app?: string }) => post<{ board_id: string; status: 'updated' | 'unchanged' }>(`${board(id)}/update`, changes, 'Update board'),
   schema: (id: string, generation?: number, checkPlugins?: boolean) => post<Schema>(`${board(id)}/get_schema`, { generation, ...(checkPlugins ? { check_plugins: true } : {}) }, 'Schema'),

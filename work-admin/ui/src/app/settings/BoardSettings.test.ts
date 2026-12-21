@@ -21,7 +21,7 @@ const reviewed: SchemaPlan = { generation: 2, class: 'cosmetic', changes: [{ cod
 beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(work.schema).mockResolvedValue(schema())
-  vi.mocked(work.packs).mockResolvedValue([])
+  vi.mocked(work.packs).mockResolvedValue({ ui_apps: [], packs: [] })
   vi.mocked(work.stateCounts).mockResolvedValue({})
   vi.mocked(work.options).mockResolvedValue({ ...emptyOptions(), access: { read: true, write: true, admin: true }, schema_options: { plugins: [] } })
   vi.mocked(settings.plan).mockResolvedValue(reviewed)

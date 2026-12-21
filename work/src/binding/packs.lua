@@ -3,13 +3,18 @@ local requests = require("requests")
 local catalog = require("catalog")
 local planner = require("planner")
 local packs = require("packs")
+local ui_apps = require("ui_apps")
 local read = require("read")
 local types = require("types")
 local M = {}
 function M.list_packs(input: unknown): (types.PackDiscovery?, error?)
     local err = requests.parse("list_packs", input)
     if err then return nil, err end
-    return catalog.list()
+    local listed, lerr = catalog.list()
+    if lerr or not listed then return nil, lerr end
+    local apps, aerr = ui_apps.list({})
+    if aerr or not apps then return nil, aerr end
+    return { packs = listed, ui_apps = apps }, nil
 end
 function M.pack_plan(input: unknown): (types.PackPlan?, error?)
     local err = requests.parse("pack_plan", input)

@@ -2,9 +2,10 @@
 <script setup lang="ts">
 import { formatApiError } from '../transport'
 import { Icon } from '@iconify/vue'
+import Select from 'primevue/select'
 import SelectButton from 'primevue/selectbutton'
 import ToggleSwitch from 'primevue/toggleswitch'
-import { computed, ref, watch } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Textarea from 'primevue/textarea'
@@ -19,7 +20,7 @@ const props = defineProps<{ visible: boolean }>()
 const emit = defineEmits<{ close: []; created: [boardId: string] }>()
 const title = ref(''), description = ref(''), prefix = ref('WORK'), selected = ref(''), starter = ref(false)
 const step = ref(1), busy = ref(false), error = ref('')
-const { packs, loading, error: discoveryError, load: loadPacks, reset: resetPacks } = usePackDiscovery()
+const { packs, apps, loading, error: discoveryError, load: loadPacks, reset: resetPacks } = usePackDiscovery()
 const created = ref(''), configs = ref<PluginConfigs>({}), invalid = ref(new Set<string>())
 const emptyConfig: Record<string, unknown> = {}
 const requiredConfigs = computed(() => {
@@ -36,6 +37,15 @@ watch(requiredConfigs, plugins => {
   if (plugins.length) void schemaForm.load()
 }, { immediate: true })
 watch(selected, () => { configs.value = {}; invalid.value.clear() })
+// A board opens in the app its pack names; the person picks one for a board that would have none.
+const appNeeded = computed(() => {
+  const pack = packs.value.find(row => row.id === selected.value)
+  return apps.value.length > 0 && !(pack && availablePack(pack) && pack.ui_app)
+})
+const appPick = ref<string>()
+const app = computed(() => appPick.value ?? (apps.value.length === 1 ? apps.value[0].id : ''))
+const appChoices = computed(() => [{ id: '', title: 'Default app' }, ...apps.value])
+const appId = useId()
 function validity(id: string, detail: FormValidity) {
   pendingConfigs.value.delete(id)
   if (detail.valid) invalid.value.delete(id); else invalid.value.add(id)
@@ -47,14 +57,17 @@ const valid = computed(() => !!title.value.trim() && /^[A-Z][A-Z0-9]{1,9}$/.test
 watch(() => props.visible, visible => {
   resetPacks()
   if (!visible) return
-  created.value = ''; configs.value = {}; invalid.value.clear(); step.value = 1; error.value = ''; title.value = ''; description.value = ''; prefix.value = 'WORK'; selected.value = ''; starter.value = false; key = crypto.randomUUID(); attempted = ''
+  created.value = ''; configs.value = {}; invalid.value.clear(); step.value = 1; error.value = ''; title.value = ''; description.value = ''; prefix.value = 'WORK'; selected.value = ''; starter.value = false; appPick.value = undefined; key = crypto.randomUUID(); attempted = ''
   void loadPacks()
 }, { immediate: true })
 async function create() {
   if (!valid.value || busy.value) return
   if (step.value === 1) { step.value = 2; return }
   busy.value = true; error.value = ''
-  const selection = selected.value ? { pack: selected.value, version: chosen.value?.version, starter: starter.value, ...(Object.keys(configs.value).length ? { plugin_configs: configs.value } : {}) } : {}
+  const selection = {
+    ...(selected.value ? { pack: selected.value, version: chosen.value?.version, starter: starter.value, ...(Object.keys(configs.value).length ? { plugin_configs: configs.value } : {}) } : {}),
+    ...(appNeeded.value && app.value ? { ui_app: app.value } : {}),
+  }
   const declaration = { key_prefix: prefix.value }
   const request = JSON.stringify([title.value.trim(), description.value, declaration, selection])
   if (attempted && attempted !== request) key = crypto.randomUUID()
@@ -142,6 +155,12 @@ async function create() {
           ><ToggleSwitch v-model="starter" :disabled="busy || !!created" aria-label="Include starter items" />Include
           starter items</label
         >
+        <div v-if="appNeeded" class="work-stack work-tight">
+          <span :id="appId">Board app</span>
+          <Select :model-value="app" :options="appChoices" optionLabel="title" optionValue="id" :aria-labelledby="appId"
+            aria-label="Board app" appendTo="self" :disabled="busy || !!created" @update:model-value="appPick = $event" />
+          <span class="work-muted work-small">Opens the board from Work navigation.</span>
+        </div>
         <fieldset v-if="requiredConfigs.length" :disabled="busy || !!created" class="work-settings-fieldset work-stack">
           <section v-for="plugin in requiredConfigs" :key="selected + ':' + plugin.id" class="work-settings-card work-stack work-tight">
             <h3>{{ plugin.title }}</h3>

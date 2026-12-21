@@ -98,7 +98,7 @@ function M.load(id: string, version: string?): (types.Pack?, error?)
     return pack, nil
 end
 
-function M.list(): (types.PackDiscovery?, error?)
+function M.list(): ({ types.PackSummary }?, error?)
     local all, err = sources()
     if err or not all then return nil, err end
     local packs: { types.PackSummary } = {}
@@ -117,7 +117,7 @@ function M.list(): (types.PackDiscovery?, error?)
         end
     end
     table.sort(packs, function(a: types.PackSummary, b: types.PackSummary): boolean return a.id < b.id end)
-    return { packs = packs }, nil
+    return packs, nil
 end
 
 function M.revision(id: string): (types.PackRevision?, error?)

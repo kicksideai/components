@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+import Select from 'primevue/select'
 import SelectButton from 'primevue/selectbutton'
 import ToggleSwitch from 'primevue/toggleswitch'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { flushPromises, mount } from '@vue/test-utils'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import CreateBoard from './CreateBoard.vue'
 import { schemaForm } from '../test/controls'
 import { work } from '../api'
@@ -12,7 +13,7 @@ const packs = [
   { id: 'app:delivery', title: 'Delivery', version: '1.0.0', icon: 'tabler:layout-kanban', description: 'Plan delivery.', requires: [], plugins: [] },
   { id: 'app:cases', title: 'Cases', version: '1.1.0', icon: 'tabler:inbox', description: 'Resolve requests.', requires: ['app:missing'], plugins: [{ plugin: 'app:missing', installed: false }] },
 ]
-beforeEach(() => { vi.clearAllMocks(); vi.mocked(work.packs).mockResolvedValue(packs); vi.mocked(work.createBoard).mockResolvedValue({ board_id: 'new' }); vi.mocked(work.updateBoard).mockResolvedValue({ board_id: 'new', status: 'updated' }) })
+beforeEach(() => { vi.clearAllMocks(); vi.mocked(work.packs).mockResolvedValue({ packs, ui_apps: [] }); vi.mocked(work.createBoard).mockResolvedValue({ board_id: 'new' }); vi.mocked(work.updateBoard).mockResolvedValue({ board_id: 'new', status: 'updated' }) })
 async function render() {
   const w = mount(CreateBoard, { props: { visible: false } }); await w.setProps({ visible: true }); await flushPromises()
   await w.get('#board-title').setValue('Next milestone'); await w.get('#board-prefix').setValue('NEXT')
@@ -61,7 +62,7 @@ it('shows the duplicate-prefix message and its labeled Work error code in the wi
 })
 
 it('keeps an invalid installed pack visible and unavailable while valid choices still create', async () => {
-  vi.mocked(work.packs).mockResolvedValue([...packs, { id: 'app:broken', title: 'Broken pack', version: '1', icon: 'tabler:alert-triangle', description: '', problem: { code: 'invalid_pack', message: 'Pack data is malformed' } }])
+  vi.mocked(work.packs).mockResolvedValue({ ui_apps: [], packs: [...packs, { id: 'app:broken', title: 'Broken pack', version: '1', icon: 'tabler:alert-triangle', description: '', problem: { code: 'invalid_pack', message: 'Pack data is malformed' } }] })
   const w = await render()
   expect(w.text()).toContain('Pack data is malformed')
   expect(w.getComponent(SelectButton).props('options')!.find((p: { id: string }) => p.id === 'app:broken')?.disabled).toBe(true)
@@ -81,7 +82,7 @@ it('updates description after creation and retries metadata on the same created 
 })
 
 it('identifies an unavailable pack even when invalid metadata omits its title and icon', async () => {
-  vi.mocked(work.packs).mockResolvedValue([{ id: 'app:broken-metadata', problem: { code: 'invalid_pack', message: 'Pack title is malformed' } }])
+  vi.mocked(work.packs).mockResolvedValue({ ui_apps: [], packs: [{ id: 'app:broken-metadata', problem: { code: 'invalid_pack', message: 'Pack title is malformed' } }] })
   const w = await render()
   expect(w.text()).toContain('Unnamed pack')
   expect(w.text()).not.toContain('app:broken-metadata')
@@ -89,7 +90,7 @@ it('identifies an unavailable pack even when invalid metadata omits its title an
 })
 
 it('sends initial pack plugin configuration and freezes its retry identity until configuration changes', async () => {
-  vi.mocked(work.packs).mockResolvedValue([{ ...packs[0], plugins: [{ plugin: 'app:log', installed: true, title: 'Audit trail', config_schema: { type: 'object', properties: { folder: { title: 'Destination folder', type: 'string', minLength: 2 } }, required: ['folder'] } }] }])
+  vi.mocked(work.packs).mockResolvedValue({ ui_apps: [], packs: [{ ...packs[0], plugins: [{ plugin: 'app:log', installed: true, title: 'Audit trail', config_schema: { type: 'object', properties: { folder: { title: 'Destination folder', type: 'string', minLength: 2 } }, required: ['folder'] } }] }] })
   vi.mocked(work.createBoard).mockRejectedValue(new ApiError({ message: 'Try again', details: { code: 'configuration_refused' } }, 'Create board'))
   const w = await render(); await w.getComponent(SelectButton).setValue('app:delivery')
   expect(w.text()).toContain('Audit trail')
@@ -119,4 +120,32 @@ it('sends initial pack plugin configuration and freezes its retry identity until
   await w.get('form').trigger('submit'); await flushPromises()
   expect(vi.mocked(work.createBoard).mock.calls.at(-1)![3]).toEqual({})
   w.unmount()
+})
+
+const kanban = { id: 'app:kanban', title: 'Kanban' }
+const appChoice = (w: VueWrapper) => w.findAllComponents(Select).find(select => select.attributes('aria-label') === 'Board app' || select.props('ariaLabel') === 'Board app')
+
+it('offers the only installed app, preselected, for a pack that names none', async () => {
+  vi.mocked(work.packs).mockResolvedValue({ packs, ui_apps: [kanban] })
+  const w = await render(); await w.getComponent(SelectButton).setValue('app:delivery')
+  expect(appChoice(w)!.props('modelValue')).toBe('app:kanban')
+  await w.get('form').trigger('submit'); await flushPromises()
+  expect(vi.mocked(work.createBoard).mock.calls[0][3]).toMatchObject({ pack: 'app:delivery', ui_app: 'app:kanban' }); w.unmount()
+})
+
+it('leaves the choice to the person when several apps are installed', async () => {
+  vi.mocked(work.packs).mockResolvedValue({ packs, ui_apps: [kanban, { id: 'app:dispatch', title: 'Dispatch' }] })
+  const w = await render()
+  expect(appChoice(w)!.props('modelValue')).toBe('')
+  appChoice(w)!.vm.$emit('update:modelValue', 'app:dispatch'); await flushPromises()
+  await w.get('form').trigger('submit'); await flushPromises()
+  expect(vi.mocked(work.createBoard).mock.calls[0][3]).toEqual({ ui_app: 'app:dispatch' }); w.unmount()
+})
+
+it('shows no app choice for a pack that names its app', async () => {
+  vi.mocked(work.packs).mockResolvedValue({ packs: [{ ...packs[0], ui_app: 'app:kanban' }], ui_apps: [kanban] })
+  const w = await render(); await w.getComponent(SelectButton).setValue('app:delivery')
+  expect(appChoice(w)).toBeUndefined()
+  await w.get('form').trigger('submit'); await flushPromises()
+  expect(vi.mocked(work.createBoard).mock.calls[0][3]).toEqual({ pack: 'app:delivery', version: '1.0.0', starter: false }); w.unmount()
 })

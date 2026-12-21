@@ -17,7 +17,7 @@ const result = { pack: pack.id, version: '2.0.0', digest: 'new', generation: 2, 
 beforeEach(() => {
   vi.clearAllMocks()
   vi.mocked(work.schema).mockResolvedValue({ ...schema(), pack: { id: pack.id, version: '1.0.0', digest: 'old' }, outdated: true })
-  vi.mocked(work.boards).mockResolvedValue([{ board_id: 'b', title: 'Delivery' }]); vi.mocked(work.packs).mockResolvedValue([pack])
+  vi.mocked(work.boards).mockResolvedValue([{ board_id: 'b', title: 'Delivery' }]); vi.mocked(work.packs).mockResolvedValue({ ui_apps: [], packs: [pack] })
   vi.mocked(work.options).mockResolvedValue({ ...emptyOptions(), access: { read: true, write: true, admin: true } })
   vi.mocked(settings.packPlan).mockResolvedValue(result); vi.mocked(settings.packApply).mockResolvedValue({ operation_id: 'op', job_id: 'job', status: 'done', generation: 2 })
 })
@@ -81,7 +81,7 @@ it('reviews and applies initial plugin configuration for a pack upgrade', async 
   const plugin = { plugin: 'app:new-plugin', installed: true, active: false, requires: [], tools: [], lifecycle: { state: 'ready' as const }, projections: {}, config_schema: { type: 'object', properties: { folder: { type: 'string' } }, required: ['folder'] } }
   vi.mocked(work.options).mockResolvedValue({ ...emptyOptions(), access: { read: true, write: true, admin: true }, schema_options: { plugins: [plugin] } })
   vi.mocked(settings.packPlan).mockResolvedValue({ ...result, conflicts: [], declaration: { ...result.declaration, plugins: [{ use: plugin.plugin }] } })
-  vi.mocked(work.packs).mockResolvedValue([{ ...pack, plugins: [{ plugin: plugin.plugin, installed: true }] }])
+  vi.mocked(work.packs).mockResolvedValue({ ui_apps: [], packs: [{ ...pack, plugins: [{ plugin: plugin.plugin, installed: true }] }] })
   const w = mount(BoardSettings, { props: { boardId: 'b' } }); await flushPromises()
   await button(w, 'Update pack').trigger('click'); await flushPromises()
   const form = schemaForm(w)

@@ -9,9 +9,9 @@ import { ApiError } from '../../transport'
 import { getButton } from '../../test/controls'
 import { deferred } from '../../test/fixtures'
 import { notify, subscriptions, visibility } from '../../test/setup'
-vi.mock('../../api', () => ({ work: { boards: vi.fn(), createBoard: vi.fn(), packs: vi.fn().mockResolvedValue([]) } }))
+vi.mock('../../api', () => ({ work: { boards: vi.fn(), createBoard: vi.fn(), packs: vi.fn().mockResolvedValue({ ui_apps: [], packs: [] }) } }))
 const wrappers: ReturnType<typeof mount>[] = []
-beforeEach(() => { vi.clearAllMocks(); vi.mocked(work.packs).mockResolvedValue([]); vi.mocked(work.boards).mockResolvedValue([{ board_id: 'b', title: 'Delivery', access: { read: true, write: true, admin: true }, generation: 7, item_count: 12, open_count: 5 }, { board_id: 'read', title: 'Read only', access: { read: true, write: false, admin: false }, generation: 2 }]) })
+beforeEach(() => { vi.clearAllMocks(); vi.mocked(work.packs).mockResolvedValue({ ui_apps: [], packs: [] }); vi.mocked(work.boards).mockResolvedValue([{ board_id: 'b', title: 'Delivery', access: { read: true, write: true, admin: true }, generation: 7, item_count: 12, open_count: 5 }, { board_id: 'read', title: 'Read only', access: { read: true, write: false, admin: false }, generation: 2 }]) })
 afterEach(() => { for (const w of wrappers.splice(0)) w.unmount() })
 async function render() { const w = mount(AdminApp, { global: { stubs: { BoardSettings: true } } }); wrappers.push(w); await flushPromises(); return w }
 
