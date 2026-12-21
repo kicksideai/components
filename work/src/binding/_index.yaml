@@ -337,6 +337,13 @@ entries:
     - kickside.work.security:plugin_dispatch
     - kickside.work.security:prune_boundary_read
     - kickside.work.security:apply_output_publish
+- name: delete
+  kind: function.lua
+  source: file://delete.lua
+  method: delete
+  imports:
+    requests: kickside.work.read:requests
+    commands: kickside.work.command:board_delete
 - name: create_view
   kind: function.lua
   source: file://views.lua
@@ -616,6 +623,7 @@ entries:
       move: kickside.work.binding:move
       move_status: kickside.work.binding:move_status
       update: kickside.work.binding:update
+      delete: kickside.work.binding:delete
       list_packs: kickside.work.binding:list_packs
       pack_plan: kickside.work.binding:pack_plan
       pack_apply: kickside.work.binding:pack_apply
