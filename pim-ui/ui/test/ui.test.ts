@@ -100,6 +100,20 @@ describe('field values', () => {
   })
 })
 
+describe('a reader without write access', () => {
+  const typed = (type: string, form: string, config = {}) => ({ ...a, type: 'kickside.pim.types:' + type, form, config })
+  it('reads values as text and is offered no control', () => {
+    const cases: [ReturnType<typeof typed>, unknown, string][] = [
+      [typed('text', 'text'), 'Trail runner', 'Trail runner'], [typed('money', 'dec', { currency: 'USD', scale: 2 }), { m: 129, e: 0 }, '$129.00'],
+      [typed('boolean', 'bool'), true, 'Yes'], [typed('date', 'time'), '2026-09-01', 'Sep 1, 2026'], [typed('text', 'text'), undefined, 'Not set'],
+    ]
+    for (const [attribute, modelValue, text] of cases) {
+      const w = render(FieldControl, { catalogId: 'c', attribute, modelValue, readonly: true })
+      expect(w.text()).toBe(text); expect(w.find('input, textarea, button').exists()).toBe(false)
+    }
+  })
+})
+
 describe('product grid', () => {
   it('follows the returned keyset cursor and resets on filters', async () => {
     const w = render(ProductsGrid, { catalogId: 'c', schema: view(), slots: emptySlots() }); await flushPromises()

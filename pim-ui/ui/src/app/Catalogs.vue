@@ -24,7 +24,7 @@ const next = ref<number>()
 const begin = latestRequest()
 const visible = computed(() => catalogs.value.filter(c => c.title.toLocaleLowerCase().includes(search.value.trim().toLocaleLowerCase())))
 
-function plural(n: number, one: string, many = one + 's'): string { return `${n} ${n === 1 ? one : many}` }
+function plural(n: number, one: string, many = one + 's'): string { return `${n.toLocaleString()} ${n === 1 ? one : many}` }
 function meta(c: CatalogRow): string {
   const s = summaries.value[c.catalog_id]
   if (s && 'error' in s) return 'Counts unavailable: ' + s.error
@@ -91,7 +91,7 @@ onUnmounted(() => { unsubscribe(); begin() })
     <article v-for="c in visible" :key="c.catalog_id" class="kx-card pim-entity-card">
       <Button unstyled type="button" class="pim-interactive pim-card-open" :aria-label="'Open ' + (c.title || 'Untitled catalog')" @click="go({ name: 'catalog', id: c.catalog_id })">
         <span class="pim-card-heading"><span class="pim-card-icon"><Icon icon="tabler:packages" aria-hidden="true" /></span><span class="kx-card-name pim-one-line" :title="c.title">{{ c.title || 'Untitled catalog' }}</span></span>
-        <span class="pim-card-desc pim-one-line" :title="c.description">{{ c.description || 'No description' }}</span>
+        <span v-if="c.description" class="pim-card-desc pim-one-line" :title="c.description">{{ c.description }}</span>
         <span class="pim-card-meta pim-one-line" :title="meta(c)">{{ meta(c) || 'Counting…' }}</span>
       </Button>
       <Button v-if="c.access.admin && administration" text severity="secondary" size="small" class="pim-card-settings" :aria-label="'Settings for ' + (c.title || 'Untitled catalog')" title="Catalog settings" @click="openSettings(c.catalog_id)"><Icon icon="tabler:settings" aria-hidden="true" /></Button>

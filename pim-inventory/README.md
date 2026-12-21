@@ -1,8 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # PIM inventory
 
-**Status: beta.** Versions are published as `0.x` prereleases (`0.1.0-beta.N`); the contract, events and views can still change between releases.
-
 `kickside/pim-inventory` is a PIM plugin for stock, locations and checkout
 reservations. Each catalog that activates it keeps its locations, stock rows,
 reservations and movement ledger in the plugin's own tables, under one

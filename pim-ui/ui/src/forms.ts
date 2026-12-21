@@ -14,6 +14,14 @@ export function when(at: string): string {
   return Number.isNaN(date.getTime()) ? at : date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 }
 
+// dateText shows a calendar date without shifting it across time zones, and an instant in the reader's locale.
+export function dateText(value: string, dateOnly: boolean): string {
+  if (!value) return ''
+  if (!dateOnly) return when(value)
+  const date = new Date(value.slice(0, 10) + 'T00:00:00')
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString(undefined, { dateStyle: 'medium' })
+}
+
 // readable keeps a server label for display unless it is an opaque id.
 export function readable(value: string | undefined, fallback: string): string {
   return !value || /[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}|\b[\w.]+:[\w.-]+/i.test(value) ? fallback : value
@@ -26,6 +34,40 @@ export function decimalText(d: Dec): string {
   const scale = -d.e
   const padded = digits.padStart(scale + 1, '0')
   return sign + padded.slice(0, padded.length - scale) + '.' + padded.slice(padded.length - scale)
+}
+
+// isNumeric reports whether an attribute holds one number, so its column aligns at the end.
+export function isNumeric(a: AttributeView | undefined): boolean {
+  return !!a && a.cardinality === 'one' && (a.form === 'int' || a.form === 'dec' || a.form === 'quantity')
+}
+
+export function currencyOf(a: AttributeView | undefined): string {
+  const currency = a?.type.endsWith(':money') ? a.config?.currency : undefined
+  return typeof currency === 'string' ? currency : ''
+}
+
+// decimalValue shows a decimal as its attribute declares it: money with its currency, the declared
+// decimals at least, and every digit the value holds.
+function decimalValue(d: Dec, a?: AttributeView): string {
+  const declared = typeof a?.config?.scale === 'number' ? a.config.scale : undefined
+  const money = a?.type.endsWith(':money') ?? false
+  if (!money && declared === undefined) return decimalText(d)
+  const held = Math.max(0, -d.e)
+  const digits = { ...(declared === undefined ? {} : { minimumFractionDigits: declared }), ...(declared === undefined && !held ? {} : { maximumFractionDigits: Math.max(declared ?? 0, held) }) }
+  const amount = Number(decimalText(d))
+  const currency = currencyOf(a)
+  if (!currency) return new Intl.NumberFormat(undefined, { ...digits, useGrouping: money }).format(amount)
+  if (!/^[A-Za-z]{3}$/.test(currency)) return new Intl.NumberFormat(undefined, digits).format(amount) + ' ' + currency
+  return new Intl.NumberFormat(undefined, { style: 'currency', currency, ...digits }).format(amount)
+}
+
+// The words a person reads for a product's status.
+const statusLabels: Record<string, string> = { active: 'Active', draft: 'Draft', archived: 'Archived' }
+export function statusLabel(status: string): string {
+  return statusLabels[status] ?? humanize(status)
+}
+export function statusTone(status: string): string {
+  return status === 'active' ? 'success' : status === 'draft' ? 'warn' : 'secondary'
 }
 
 // humanize turns an attribute or term code into a label: "net_weight" -> "Net weight".
@@ -73,8 +115,8 @@ export function members(a: AttributeView, v: unknown): unknown[] {
   return Array.isArray(v) ? v : []
 }
 
-// display renders a canonical value for a cell or a history row.
-export function display(v: unknown, terms?: Record<string, { code: string; labels: Record<string, string> }[]>): string {
+// display renders a canonical value for a cell or a history row, in the form its attribute declares.
+export function display(v: unknown, terms?: Record<string, { code: string; labels: Record<string, string> }[]>, attribute?: AttributeView): string {
   if (v === null || v === undefined) return ''
   const one = (x: unknown): string => {
     if (x === null || x === undefined) return ''
@@ -89,7 +131,7 @@ export function display(v: unknown, terms?: Record<string, { code: string; label
       return 'Linked ' + humanize(r.ref[0]).toLocaleLowerCase()
     }
     if (typeof x === 'object' && 'v' in (x as Quantity)) { const q = x as Quantity; return decimalText(q.v) + ' ' + q.u }
-    if (typeof x === 'object' && 'm' in (x as Dec)) return decimalText(x as Dec)
+    if (typeof x === 'object' && 'm' in (x as Dec)) return decimalValue(x as Dec, attribute)
     if (typeof x === 'boolean') return x ? 'Yes' : 'No'
     if (typeof x === 'object') return JSON.stringify(x)
     return readable(String(x), 'Linked record')
@@ -104,9 +146,9 @@ export function termLabel(term: { code: string; labels: Record<string, string> }
   return term.labels.en ?? Object.values(term.labels)[0] ?? term.code
 }
 
-export function attributeChange(name: string, beforeValue: unknown, afterValue: unknown): string {
-  const before = display(beforeValue)
-  const after = display(afterValue)
+export function attributeChange(name: string, beforeValue: unknown, afterValue: unknown, attribute?: AttributeView, terms?: Parameters<typeof display>[1]): string {
+  const before = display(beforeValue, terms, attribute)
+  const after = display(afterValue, terms, attribute)
   if (!after && before) return `${name} cleared (was ${before})`
   return before ? `${name}: ${before} → ${after}` : `${name} set to ${after}`
 }

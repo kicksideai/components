@@ -2,7 +2,7 @@
 organization: kickside
 module: pim-ui
 type: plugin
-description: Product pages for KickSide PIM - catalogs, product grids and the product editor, extended by the placements of catalog plugins.
+description: Browse your product catalogs and edit products.
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components
 homepage: https://wippy.ai

@@ -11,6 +11,7 @@ namespace: kickside.pim.inventory
 entries:
   - name: definition
     kind: ns.definition
+    readme: file://README.md
     meta:
       title: KickSide PIM inventory
       description: Locations, stock and checkout reservations for KickSide PIM catalogs - durable holds over a movement ledger, filterable in the product grid.

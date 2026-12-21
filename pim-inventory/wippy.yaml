@@ -2,7 +2,7 @@
 organization: kickside
 module: pim-inventory
 type: plugin
-description: Stock, locations and checkout reservations for KickSide PIM catalogs, as a PIM plugin with its own ledger, events and product page views.
+description: Track stock by location and reserve units for orders.
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components
 homepage: https://wippy.ai

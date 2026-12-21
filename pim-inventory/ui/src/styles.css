@@ -59,7 +59,8 @@
 .pim-hold { min-height: 32px; }
 
 /* Grid cell */
-.cell { display: inline-flex; align-items: center; min-width: 32px; font-variant-numeric: tabular-nums; }
+/* The cell stands where the grid's column aligns it. */
+.cell { display: inline-flex; align-items: center; font-variant-numeric: tabular-nums; }
 .cell.zero { color: var(--p-text-muted-color); }
 
 /* Locations dialog */

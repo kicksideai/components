@@ -348,7 +348,7 @@
       "organization": "kickside",
       "module": "pim",
       "type": "plugin",
-      "visibility": "private",
+      "visibility": "public",
       "embed": [],
       "targets": [
         "setup",
@@ -379,7 +379,7 @@
       "organization": "kickside",
       "module": "pim-admin",
       "type": "plugin",
-      "visibility": "private",
+      "visibility": "public",
       "embed": [
         "kickside.pim.admin:ui_fs"
       ],

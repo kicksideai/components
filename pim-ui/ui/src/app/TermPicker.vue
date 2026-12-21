@@ -1,63 +1,57 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
-import { Icon } from '@iconify/vue'
-import Checkbox from 'primevue/checkbox'
-import InputText from 'primevue/inputtext'
+import MultiSelect from 'primevue/multiselect'
+import Select from 'primevue/select'
 import Button from 'primevue/button'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { pim } from '../api'
 import type { AttributeView, TermRow } from '../types'
-import { members, termCode, termLabel as label, type Ref } from '../forms'
+import { members, termCode, termLabel, type Ref } from '../forms'
 import { latestRequest } from '@kickside/ui-kit/latestRequest'
 
-const props = defineProps<{ catalogId: string; attribute: AttributeView; modelValue: unknown; disabled?: boolean; revision?: number }>()
+const props = defineProps<{ catalogId: string; attribute: AttributeView; modelValue: unknown; disabled?: boolean; revision?: number; inputId?: string; readonly?: boolean }>()
 const emit = defineEmits<{ 'update:modelValue': [value: unknown] }>()
 const terms = ref<TermRow[]>([])
 const next = ref<string>()
-const after = ref<string>()
-const search = ref('')
 const error = ref('')
 const loading = ref(false)
 const begin = latestRequest()
 const multi = computed(() => props.attribute.cardinality !== 'one')
 const selected = computed(() => members(props.attribute, props.modelValue).map(value => typeof value === 'string' ? value : termCode(value as Ref)))
-const visible = computed(() => terms.value.filter(term => !term.retired && (label(term) + ' ' + term.code).toLocaleLowerCase().includes(search.value.toLocaleLowerCase())))
-function toggle(code: string, checked: boolean) {
-  const values = selected.value.filter(value => value !== code)
-  if (checked) values.push(code)
-  emit('update:modelValue', multi.value ? values : checked ? code : undefined)
-}
+// A selected term that no loaded page holds, or that is retired, stays listed under its code.
+const options = computed(() => {
+  const listed = terms.value.filter(term => !term.retired || selected.value.includes(term.code)).map(term => ({ value: term.code, label: termLabel(term) }))
+  const known = new Set(listed.map(option => option.value))
+  return [...selected.value.filter(code => !known.has(code)).map(code => ({ value: code, label: code })), ...listed]
+})
 async function load(cursor?: string) {
   const current = begin()
   error.value = ''; loading.value = true
   try {
     const page = await pim.termsPage(props.catalogId, props.attribute.vocabulary!, cursor)
     if (!current()) return
-    terms.value = page.terms; next.value = page.next; after.value = cursor; search.value = ''
+    terms.value = cursor ? [...terms.value, ...page.terms] : page.terms
+    next.value = page.next
   } catch (e) {
-    if (current()) error.value = e instanceof Error ? e.message : 'Could not load terms.'
+    if (current()) error.value = e instanceof Error ? e.message : 'Could not load the choices.'
   } finally { if (current()) loading.value = false }
 }
-watch(() => [props.catalogId, props.attribute.vocabulary, props.revision], () => { void load(after.value) }, { immediate: true })
+watch(() => [props.catalogId, props.attribute.vocabulary, props.revision], () => { void load() }, { immediate: true })
 onUnmounted(() => { begin() })
 </script>
 
 <template>
-  <div class="pim-stack">
-    <div v-if="error" class="kx-err" role="alert">{{ error }}</div>
-    <div v-if="selected.length" class="pim-chips">
-      <Button v-for="code in selected" :key="code" type="button" :disabled="disabled" :aria-label="'Remove ' + code" @click="toggle(code, false)" class="kx-tag-sm" severity="secondary" outlined><Icon icon="tabler:x" aria-hidden="true" /> {{ terms.find(term => term.code === code) ? label(terms.find(term => term.code === code)!) : code }}</Button>
-    </div>
-    <InputText v-model="search" type="search" placeholder="Search terms on this page" :disabled="loading || disabled" aria-label="Search terms on this page" />
-    <div class="pim-choices" role="group" aria-label="Terms">
-      <label v-for="term in visible" :key="term.code" class="row" :class="{ on: selected.includes(term.code) }">
-        <Checkbox :name="'terms-' + attribute.id" :model-value="selected.includes(term.code)" :disabled="disabled || loading" @update:model-value="toggle(term.code, $event)" binary />{{ label(term) }}
-      </label>
-    </div>
-    <span v-if="!visible.length && !loading && !error" class="muted small">No terms on this page.</span>
-    <div class="row">
-      <Button type="button" :disabled="loading || !after" @click="load()" severity="secondary" outlined size="small"><Icon icon="tabler:chevrons-left" aria-hidden="true" /> First terms</Button>
-      <Button type="button" :disabled="loading || !next" @click="load(next)" severity="secondary" outlined size="small"><Icon icon="tabler:chevron-right" aria-hidden="true" /> Next terms</Button>
-    </div>
+  <div class="pim-stack tight">
+    <p v-if="readonly" class="pim-read" :class="{ muted: !selected.length }">{{ options.filter(option => selected.includes(option.value)).map(option => option.label).join(', ') || 'Not set' }}</p>
+    <component v-else :is="multi ? MultiSelect : Select" :input-id="inputId" :model-value="multi ? selected : selected[0]" :options="options"
+      option-label="label" option-value="value" filter reset-filter-on-hide show-clear append-to="self" :display="multi ? 'chip' : undefined"
+      :placeholder="multi ? 'Choose' : 'Not set'" :disabled="disabled" :loading="loading" empty-message="No choices yet"
+      empty-filter-message="No match in the loaded choices"
+      @update:model-value="emit('update:modelValue', multi ? $event ?? [] : $event ?? undefined)">
+      <template v-if="next" #footer>
+        <Button type="button" class="pim-more-terms" label="Load more choices" text size="small" :loading="loading" @click.stop="load(next)" />
+      </template>
+    </component>
+    <div v-if="error" class="kx-err inline" role="alert">{{ error }}</div>
   </div>
 </template>

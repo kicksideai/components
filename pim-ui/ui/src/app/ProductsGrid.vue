@@ -17,7 +17,7 @@ import ScopeFilterForm from './ScopeFilterForm.vue'
 import { Icon } from '@iconify/vue'
 import { pim } from '../api'
 import type { Cursor, ProductRow, QueryRequest, SchemaView, ScopeOption, Slots, TermRow } from '../types'
-import { display, humanize, readable } from '../forms'
+import { display, humanize, isNumeric, readable, statusLabel, statusTone } from '../forms'
 import { administrationReachable, go, openSettings } from './route'
 import { ensureTag } from './mount'
 
@@ -119,7 +119,7 @@ function toggleColumn(code: string, on: boolean) {
 }
 const context = computed(() => Object.fromEntries(props.schema.dimensions.map((d) => [d.name, d.members[0]])))
 function cell(p: ProductRow, code: string): string {
-  return display(p.values?.[code], terms.value)
+  return display(p.values?.[code], terms.value, props.schema.attributes[code])
 }
 async function loadTerms() {
   const wanted = new Set<string>()
@@ -192,7 +192,7 @@ onUnmounted(() => { unsubscribe(); clearTimeout(timer); begin() })
 </script>
 
 <template>
-  <header class="kx-head">
+  <header class="kx-head pim-head">
     <Button type="button" text severity="secondary" size="small" aria-label="Back to catalogs" @click="go({ name: 'catalogs' })"><Icon icon="tabler:arrow-left" aria-hidden="true" /></Button>
     <div class="kx-head-icon"><Icon icon="tabler:packages" aria-hidden="true" /></div>
     <div class="kx-head-text">
@@ -202,7 +202,7 @@ onUnmounted(() => { unsubscribe(); clearTimeout(timer); begin() })
     <div class="kx-head-actions">
       <InputText v-model="text" type="search" placeholder="Search" aria-label="Search products" class="search" />
       <slot />
-      <Button v-if="schema.access.write" type="button" @click="creating = true"><Icon icon="tabler:plus" aria-hidden="true" /> New product</Button>
+      <Button v-if="schema.access.write" type="button" class="pim-primary" @click="creating = true"><Icon icon="tabler:plus" aria-hidden="true" /> New product</Button>
     </div>
   </header>
   <div class="pim-toolbar" aria-label="Product filters">
@@ -240,16 +240,16 @@ onUnmounted(() => { unsubscribe(); clearTimeout(timer); begin() })
   </div>
   <div v-else class="pim-table">
     <table class="pim-grid">
-      <thead><tr><th v-if="selectionActions.length" class="pim-select-col"><span class="pim-visually-hidden">Select</span></th><th>SKU</th><th v-for="code in columnsChosen" :key="code">{{ humanize(code) }}</th><th>Family</th><th>Status</th><th class="num">Version</th><th v-for="c in slots.columns" :key="c.tag">{{ c.title }}</th></tr></thead>
+      <thead><tr><th v-if="selectionActions.length" class="pim-select-col"><span class="pim-visually-hidden">Select</span></th><th>SKU</th><th v-for="code in columnsChosen" :key="code" :class="{ num: isNumeric(schema.attributes[code]) }">{{ humanize(code) }}</th><th>Family</th><th>Status</th><th class="num">Version</th><th v-for="c in slots.columns" :key="c.tag" class="num">{{ c.title }}</th></tr></thead>
       <tbody>
         <tr v-for="p in items" :key="p.product_id">
           <td v-if="selectionActions.length" class="pim-select-col"><Checkbox :aria-label="'Select ' + p.sku" :model-value="selected.includes(p.product_id)" @update:model-value="select(p.product_id, $event)" binary /></td>
           <td><Button link size="small" class="pim-sku mono" :label="p.sku" :title="p.sku" @click="go({ name: 'product', id: catalogId, product: p.product_id })" /></td>
-          <td v-for="code in columnsChosen" :key="code" :class="{ muted: !cell(p, code) }" :title="cell(p, code)">{{ cell(p, code) || '—' }}</td>
+          <td v-for="code in columnsChosen" :key="code" :class="{ muted: !cell(p, code), num: isNumeric(schema.attributes[code]) }" :title="cell(p, code)">{{ cell(p, code) || '—' }}</td>
           <td :title="humanize(p.family)">{{ humanize(p.family) }}</td>
-          <td><Tag class="kx-tag-sm" :severity="p.status === 'active' ? 'success' : p.status === 'draft' ? 'warn' : 'secondary'">{{ p.status }}</Tag></td>
+          <td><Tag class="kx-tag-sm" :severity="statusTone(p.status)">{{ statusLabel(p.status) }}</Tag></td>
           <td class="num muted">v{{ p.version }}</td>
-          <td v-for="c in slots.columns" :key="c.tag">
+          <td v-for="c in slots.columns" :key="c.tag" class="num">
             <component :is="c.tag" v-if="columns.includes(c.tag)" :catalog-id="catalogId" :product-ids="JSON.stringify(pageIds)" :product-id="p.product_id" :revision="revision" />
           </td>
         </tr>

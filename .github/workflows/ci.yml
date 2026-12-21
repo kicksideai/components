@@ -467,7 +467,7 @@ jobs:
             awk '/No tests found/ { empty=1 } /^[[:space:]]*FAILED([[:space:]]|$)/ { failed=1 } /^[[:space:]]*PASSED([[:space:]]|$)/ { passed=1 } END { exit(empty || failed || !passed) }' .wippy-test.clean.log
             cd "$source_root"
             version=$(jq -r '.pim // "0.1.0"' .release-please-manifest.json)
-            wippy publish --config pim --version "$version" --dry-run --create --module-visibility private --module-type plugin
+            wippy publish --config pim --version "$version" --dry-run --create --module-visibility public --module-type plugin
         - module: pim
           wippy_version: 0.3.70a
           engine: postgres
@@ -491,7 +491,7 @@ jobs:
             awk '/No tests found/ { empty=1 } /^[[:space:]]*FAILED([[:space:]]|$)/ { failed=1 } /^[[:space:]]*PASSED([[:space:]]|$)/ { passed=1 } END { exit(empty || failed || !passed) }' .wippy-test.clean.log
             cd "$source_root"
             version=$(jq -r '.pim // "0.1.0"' .release-please-manifest.json)
-            wippy publish --config pim --version "$version" --dry-run --create --module-visibility private --module-type plugin
+            wippy publish --config pim --version "$version" --dry-run --create --module-visibility public --module-type plugin
         - module: pim-admin
           wippy_version: 0.3.70a
           engine: sqlite
@@ -503,7 +503,7 @@ jobs:
             make -C pim-admin test
             make -C pim-admin pack
             version=$(jq -er '."pim-admin"' .release-please-manifest.json)
-            wippy publish --config pim-admin --version "$version" --dry-run --create --module-visibility private --module-type plugin --embed kickside.pim.admin:ui_fs
+            wippy publish --config pim-admin --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.pim.admin:ui_fs
         - module: pim-admin
           wippy_version: 0.3.70a
           engine: postgres
@@ -518,7 +518,7 @@ jobs:
             make -C pim-admin test WIPPY_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
             make -C pim-admin pack
             version=$(jq -er '."pim-admin"' .release-please-manifest.json)
-            wippy publish --config pim-admin --version "$version" --dry-run --create --module-visibility private --module-type plugin --embed kickside.pim.admin:ui_fs
+            wippy publish --config pim-admin --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.pim.admin:ui_fs
         - module: pim-ui
           wippy_version: 0.3.70a
           engine: sqlite
@@ -529,7 +529,7 @@ jobs:
             make -C pim-ui setup build typecheck test-ui lint strict check
             make -C pim-ui test
             make -C pim-ui pack
-            version=$(jq -er '."pim-ui" // "0.1.0-beta.1"' .release-please-manifest.json)
+            version=$(jq -er '."pim-ui" // "0.1.0"' .release-please-manifest.json)
             wippy publish --config pim-ui --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.pim.ui:ui_fs
         - module: pim-ui
           wippy_version: 0.3.70a
@@ -544,7 +544,7 @@ jobs:
             trap 'dropdb "$database"' EXIT
             make -C pim-ui test WIPPY_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
             make -C pim-ui pack
-            version=$(jq -er '."pim-ui" // "0.1.0-beta.1"' .release-please-manifest.json)
+            version=$(jq -er '."pim-ui" // "0.1.0"' .release-please-manifest.json)
             wippy publish --config pim-ui --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.pim.ui:ui_fs
         - module: pim-inventory
           wippy_version: 0.3.70a
@@ -556,7 +556,7 @@ jobs:
             make -C pim-inventory setup build typecheck test-ui lint strict check
             make -C pim-inventory test
             make -C pim-inventory pack
-            version=$(jq -er '."pim-inventory" // "0.1.0-beta.1"' .release-please-manifest.json)
+            version=$(jq -er '."pim-inventory" // "0.1.0"' .release-please-manifest.json)
             wippy publish --config pim-inventory --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.pim.inventory:ui_fs
         - module: pim-inventory
           wippy_version: 0.3.70a
@@ -571,7 +571,7 @@ jobs:
             trap 'dropdb "$database"' EXIT
             make -C pim-inventory test WIPPY_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
             make -C pim-inventory pack
-            version=$(jq -er '."pim-inventory" // "0.1.0-beta.1"' .release-please-manifest.json)
+            version=$(jq -er '."pim-inventory" // "0.1.0"' .release-please-manifest.json)
             wippy publish --config pim-inventory --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.pim.inventory:ui_fs
         - module: work-admin
           engine: sqlite

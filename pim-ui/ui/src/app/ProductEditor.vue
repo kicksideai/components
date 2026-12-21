@@ -14,8 +14,8 @@ import { on } from '@wippy-fe/proxy'
 import { useHostVisibilityRefresh } from '@wippy-fe/webcomponent-vue'
 import { Icon } from '@iconify/vue'
 import { pim } from '../api'
-import type { ApplyItem, ValueCoordinate, ValueEntry, AttributeView, Finding, GetResult, HistoryEntry, SchemaView, Slots } from '../types'
-import { channelsNeeding, attributeChange, humanize, readable, requiredIn, target, when } from '../forms'
+import type { ApplyItem, ValueCoordinate, ValueEntry, AttributeView, Finding, TermRow, GetResult, HistoryEntry, SchemaView, Slots } from '../types'
+import { channelsNeeding, attributeChange, humanize, readable, requiredIn, statusLabel, statusTone, target, when } from '../forms'
 import { emptySlots, slotsOf, slotTags } from '../placements'
 import { follow, go } from './route'
 import { ensureTag } from './mount'
@@ -140,7 +140,7 @@ function note(code: string, a: AttributeView): string {
   const parts: string[] = []
   const s = state(code)
   if (s) parts.push(s)
-  if (a.cardinality !== 'one') parts.push(a.cardinality === 'set' ? 'several' : 'in order')
+  if (a.cardinality !== 'one' && !readonly(code)) parts.push(a.cardinality === 'set' ? 'several' : 'in order')
   if (a.scope.length) parts.push('per ' + a.scope.join(' and '))
   return parts.join(' · ')
 }
@@ -252,6 +252,13 @@ const readiness = computed(() => Object.entries(result.value?.readiness ?? {}))
 const history = ref<HistoryEntry[]>([])
 const people = ref<Record<string, string>>({})
 const historyError = ref('')
+// The vocabularies the shown history names, so a change reads with the labels of its terms.
+const terms = ref<Record<string, TermRow[]>>({})
+async function loadHistoryTerms() {
+  const named = new Set(history.value.flatMap(e => (e.attribute && schema.value?.attributes[e.attribute]?.vocabulary) || []))
+  const pages = await Promise.all([...named].map(async v => [v, (await pim.termsPage(props.catalogId, v)).terms] as const))
+  terms.value = Object.fromEntries(pages)
+}
 const peopleError = ref('')
 async function loadHistory() {
   historyError.value = ''
@@ -262,18 +269,19 @@ async function loadHistory() {
     historyError.value = e instanceof Error ? e.message : 'Could not load history.'
     return
   }
+  try { await loadHistoryTerms() } catch { /* the change then names the term's code */ }
   try { people.value = await pim.principalLabels(history.value.map(entry => entry.actor)) }
   catch (e) { peopleError.value = e instanceof Error ? e.message : 'Could not load names.' }
 }
 function describe(e: HistoryEntry): string {
   if (e.kind === 'value' || e.attribute) {
-    return attributeChange(e.attribute ? humanize(e.attribute) : 'value', e.before, e.after)
+    return attributeChange(e.attribute ? humanize(e.attribute) : 'value', e.before, e.after, e.attribute ? schema.value?.attributes[e.attribute] : undefined, terms.value)
   }
   switch (e.kind) {
     case 'created': return 'Created'
     case 'released': return `Released v${String((e.after as { version?: number } | undefined)?.version ?? '')}`
     case 'withdrawn': return 'Withdrawn'
-    case 'status': return `Status ${String(e.before ?? '')} → ${String(e.after ?? '')}`
+    case 'status': return `Status: ${statusLabel(String(e.before ?? ''))} → ${statusLabel(String(e.after ?? ''))}`
     case 'moved': return 'Moved under another parent'
     default: return humanize(e.kind)
   }
@@ -309,13 +317,13 @@ onUnmounted(() => { unsubscribe(); begin() })
 </script>
 
 <template>
-  <header class="kx-head">
+  <header class="kx-head pim-head">
     <Button type="button" text severity="secondary" size="small" :aria-label="'Back to ' + (catalogTitle || 'catalog')" @click="go({ name: 'catalog', id: catalogId })"><Icon icon="tabler:arrow-left" aria-hidden="true" /></Button>
     <div class="kx-head-icon"><Icon icon="tabler:package" aria-hidden="true" /></div>
     <div class="kx-head-text">
       <div class="pim-title-line">
         <h1 class="kx-title pim-one-line" :title="productTitle">{{ productTitle }}</h1>
-        <template v-if="product"><code class="mono">{{ product.sku }}</code><Tag class="kx-tag-sm" severity="secondary" :value="humanize(product.family)" /><Tag class="kx-tag-sm" :severity="product.status === 'active' ? 'success' : product.status === 'draft' ? 'warn' : 'secondary'" :value="product.status" /></template>
+        <template v-if="product"><code class="mono">{{ product.sku }}</code><Tag class="kx-tag-sm" severity="secondary" :value="humanize(product.family)" /><Tag class="kx-tag-sm" :severity="statusTone(product.status)" :value="statusLabel(product.status)" /></template>
       </div>
       <p class="kx-head-sub">{{ [catalogTitle || 'Catalog', product ? 'Version ' + product.version : ''].filter(Boolean).join(' · ') }}</p>
     </div>
@@ -325,8 +333,8 @@ onUnmounted(() => { unsubscribe(); begin() })
     <template v-for="a in slots.actions.filter(a => a.target === 'product')" :key="a.tag">
       <component :is="a.tag" v-if="product && mounted.includes(a.tag)" :catalog-id="catalogId" :product-ids="JSON.stringify([product.product_id])" target="product" @navigate="follow" />
     </template>
-    <Button v-if="schema?.access.write" type="button" :disabled="!dirty.size || busy" @click="discard" severity="secondary" outlined><Icon icon="tabler:restore" aria-hidden="true" /> Discard</Button>
-    <Button v-if="schema?.access.write" type="button" :disabled="!dirty.size || busy || loading || invalid.size > 0" @click="save">Save</Button>
+    <Button v-if="schema?.access.write" type="button" :disabled="!dirty.size || busy" class="pim-discard" @click="discard" severity="secondary" outlined><Icon icon="tabler:restore" aria-hidden="true" /> Discard</Button>
+    <Button v-if="schema?.access.write" type="button" :disabled="!dirty.size || busy || loading || invalid.size > 0" class="pim-primary" @click="save">Save</Button>
     </div>
   </header>
   <div v-if="product && schema" class="pim-toolbar" aria-label="Product sections">
@@ -348,12 +356,12 @@ onUnmounted(() => { unsubscribe(); begin() })
           <div class="pim-fields">
             <div v-for="[code, a] in g.attributes" :key="code" class="pim-f" :class="['pim-w-' + a.width, { dirty: dirty.has(key(code)), locked: readonly(code) }]">
               <div class="pim-f-label">
-                <label :for="'f-' + a.id">{{ humanize(code) }}<span v-if="needed(code).length" class="pim-req" :title="'Required for ' + needed(code).join(', ')" :aria-label="'required for ' + needed(code).join(', ')">*</span></label>
+                <label :for="'f-' + a.id">{{ humanize(code) }}<span v-if="needed(code).length && schema.access.write" class="pim-req" :title="'Required for ' + needed(code).join(', ')" :aria-label="'required for ' + needed(code).join(', ')">*</span></label>
                 <span v-if="dirty.has(key(code))" class="pim-f-note on">edited</span>
                 <span v-else-if="note(code, a)" class="pim-f-note">{{ note(code, a) }}</span>
                 <Button v-if="dirty.has(key(code))" type="button" :aria-label="'Revert ' + humanize(code)" title="Revert" :disabled="busy" @click="revert(code)" class="revert" text severity="secondary" size="small"><Icon icon="tabler:arrow-back-up" /></Button>
               </div>
-              <FieldControl :catalog-id="catalogId" :revision="termRevision" :attribute="a" :model-value="current(code)" :editor-tag="editorFor(a)" :link-tag="linkFor(a)" :disabled="busy || loading || readonly(code)" :context="context" :detail-tag="detailFor(a)" @validity="validity(code, $event)" @update:model-value="edit(code, $event)" />
+              <FieldControl :catalog-id="catalogId" :revision="termRevision" :attribute="a" :model-value="current(code)" :editor-tag="editorFor(a)" :link-tag="linkFor(a)" :disabled="busy || loading" :readonly="readonly(code)" :context="context" :detail-tag="detailFor(a)" @validity="validity(code, $event)" @update:model-value="edit(code, $event)" />
             </div>
           </div>
         </section>
@@ -365,25 +373,25 @@ onUnmounted(() => { unsubscribe(); begin() })
       </section>
       <aside class="pim-stack">
         <div class="pim-table">
-          <div class="pim-group-head"><Icon icon="tabler:history" /><h3>History</h3><Tag class="kx-tag-sm" severity="secondary" :value="String(history.length)" /></div>
+          <div class="pim-group-head"><Icon icon="tabler:history" /><h3>History</h3></div>
           <div class="pim-card-body pad pim-stack history">
             <div v-if="historyError" class="kx-err" role="alert">{{ historyError }}</div>
             <div v-else-if="history.length === 0" class="muted small">No changes recorded yet.</div>
             <div v-if="peopleError" class="muted small" role="status">Names unavailable: {{ peopleError }}</div>
             <div v-for="e in history" :key="e.seq + ':' + e.n" class="pim-history-row">
               <div :title="describe(e) + (e.ctx ? ' · ' + e.ctx : '')">{{ describe(e) }}<span v-if="e.ctx" class="muted small"> · {{ e.ctx }}</span></div>
-              <div class="muted small">{{ people[e.actor] ?? readable(e.actor, 'Person') }}<span v-if="e.source"> via {{ e.source }}</span> · {{ when(e.at) }}</div>
+              <div class="muted small pim-history-by"><span>{{ people[e.actor] ?? readable(e.actor, 'Person') }}<template v-if="e.source"> via {{ e.source }}</template></span><time :datetime="e.at">{{ when(e.at) }}</time></div>
             </div>
           </div>
         </div>
         <div class="pim-table">
-          <div class="pim-group-head"><Icon icon="tabler:circle-check" /><h3>Readiness</h3><Tag class="kx-tag-sm" severity="secondary" :value="String(readiness.length)" /></div>
+          <div class="pim-group-head"><Icon icon="tabler:circle-check" /><h3>Readiness</h3></div>
           <div class="pim-card-body pad pim-stack">
             <div v-if="!product.is_item" class="muted small">Readiness is evaluated on items.</div>
             <div v-else-if="readiness.length === 0" class="muted small">No requirement sets.</div>
             <div v-for="[set, findings] in readiness" :key="set" class="row">
-              <span class="pim-dot" :class="findings.length ? 'bad' : 'ok'"></span><span>{{ set }}</span>
-              <span class="muted small">{{ findings.length ? findings.length + ' to fix' : 'ready' }}</span>
+              <span class="pim-dot" :class="findings.length ? 'bad' : 'ok'"></span><span>{{ humanize(set) }}</span>
+              <span class="muted small">{{ findings.length ? findings.length + ' to fix' : 'Ready' }}</span>
             </div>
             <ul v-if="readiness.some(([, f]) => f.length)" class="small muted pim-findings">
               <template v-for="[set, findings] in readiness" :key="set"><li v-for="(f, i) in findings" :key="set + i">{{ explain(f) }}</li></template>

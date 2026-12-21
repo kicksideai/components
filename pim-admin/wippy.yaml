@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 organization: kickside
 module: pim-admin
-description: System administration for KickSide PIM catalog schemas, vocabularies, policy and plugins.
+description: 'Set up product catalogs: fields, allowed values, rules and add-ons.'
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components
 homepage: https://wippy.ai

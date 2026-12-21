@@ -10,7 +10,7 @@
 
 Plugins describe their catalog contributions through `kickside.pim:plugin`. They can provide attribute types, family checks, product scopes through `kickside.pim:scope.match`, and link targets for their own entities. A plugin can contribute schema through a static template or a `kickside.pim:schema_provider` binding. The provider resolves the fragment for the catalog as the caller, and PIM stores the resolved schema as catalog data.
 
-This module lives in [kicksideai/components](https://github.com/kicksideai/components) and is published privately as `kickside/pim`. It contains the backend, HTTP contracts, agent tools and admin configuration contracts. The admin UI is delivered separately; consumer UI follows later. See the [module specification](docs/SPEC.md) for the full behavior and extension contracts.
+This module lives in [kicksideai/components](https://github.com/kicksideai/components) and is published as `kickside/pim`. It contains the backend, HTTP contracts, agent tools and admin configuration contracts. The admin UI is delivered separately; consumer UI follows later. See the [module specification](docs/SPEC.md) for the full behavior and extension contracts.
 
 In Security, assign **KickSide PIM** for ordinary catalog access. Assign **PIM catalog administration** to roles that create catalogs, change their schema or plugins, or restart rebuilds. Catalog-level access still applies. **PIM tools** grants the read and working traits. Add **PIM administration tools** for the administration trait.
 
@@ -158,7 +158,7 @@ file, 1,000 product lines (including blank lines), 1 MiB per product line, depth
 entries. Term export streams parent-first; product and publication continuations
 use ordered tuple seeks.
 
-Use Wippy v0.3.60a or newer. `make setup` installs the committed locks from the Hub. `make lockrefresh` refreshes published dependencies. Only `kickside/pim` is replaced by local source in the harness. `make verify` runs setup, lint, strict type checking, module checks, pack and SQLite tests. The module checks require a clean structure scan, which also runs independently with `make structure`. `make test-pg` runs the PostgreSQL suite. `make pack` writes the backend artifact under `.wippy/`. `make release-check VERSION=<version>` validates private publication after verification. Node.js 20+, Python 3 with PyYAML, Lua and PostgreSQL are required for the checks.
+Use Wippy v0.3.60a or newer. `make setup` installs the committed locks from the Hub. `make lockrefresh` refreshes published dependencies. Only `kickside/pim` is replaced by local source in the harness. `make verify` runs setup, lint, strict type checking, module checks, pack and SQLite tests. The module checks require a clean structure scan, which also runs independently with `make structure`. `make test-pg` runs the PostgreSQL suite. `make pack` writes the backend artifact under `.wippy/`. `make release-check VERSION=<version>` validates the publication after verification. Node.js 20+, Python 3 with PyYAML, Lua and PostgreSQL are required for the checks.
 
 Audit history always expires: `audit_days = 0` selects the 365-day default,
 including existing zero policies. Omitted catalog values inherit deployment

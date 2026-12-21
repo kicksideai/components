@@ -1,8 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # PIM product pages
 
-**Status: beta.** Versions are published as `0.x` prereleases (`0.1.0-beta.N`); pages and inputs can still change between releases.
-
 `kickside/pim-ui` adds **Products** to the KickSide navigation at `/pim`. People
 browse the catalogs they can read, filter each catalog's products in a grid and
 edit product values in their contexts. Catalog setup, form layout, sharing and

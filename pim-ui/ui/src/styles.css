@@ -37,7 +37,8 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
 .pim-stack { display: grid; gap: 14px; min-width: 0; }
 .pim-stack.tight { gap: 6px; }
 .pim-interactive { appearance: none; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; padding: 0; }
-.pim-sku.p-button { max-width: 100%; padding: 0; }
+/* The host theme pads small buttons from these tokens. */
+.pim-sku.p-button { max-width: 100%; padding: 0; --p-button-sm-padding-x: 0; --p-button-sm-padding-y: 0; }
 .pim-sku .p-button-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Page */
@@ -117,7 +118,13 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
 .pim-f.dirty::before { content: ''; position: absolute; left: -10px; top: 22px; bottom: 0; width: 2px; border-radius: 2px; background: var(--p-primary-color); }
 .pim-f .p-inputtext, .pim-f .p-textarea, .pim-f .p-select, .pim-f .p-inputnumber, .pim-f .p-autocomplete { width: 100%; min-width: 0; }
 .pim-quantity { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 8px; }
-.pim-choices { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.pim-money { position: relative; }
+.pim-money .p-inputtext { padding-inline-end: 52px; }
+.pim-currency { position: absolute; inset-block: 0; inset-inline-end: 12px; display: grid; place-items: center; font-size: 12px; color: var(--p-text-muted-color); pointer-events: none; }
+/* A value the reader may not change stands on the line its input would take. */
+.pim-read { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; min-height: 34px; margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.pim-media { display: flex; align-items: center; gap: 8px; min-height: 34px; margin: 0; }
+.pim-media svg { flex: none; width: 16px; height: 16px; }
 .pim-picker { display: grid; gap: 8px; }
 .pim-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .pim-extension-panel { border-top: 1px solid var(--p-content-border-color); }
@@ -130,19 +137,38 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
 .pim-findings { margin: 0; padding-left: 16px; }
 .pim-history-row { display: grid; gap: 2px; padding: 6px 0; border-bottom: 1px solid var(--p-content-border-color); min-width: 0; }
 .pim-history-row > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The person gives way before the time. */
+.pim-history-row > .pim-history-by { display: flex; gap: 6px; }
+.pim-history-by > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pim-history-by > time { flex: none; }
+.pim-history-by > time::before { content: '· '; }
 .pim-history-row:last-child { border-bottom: 0; }
 .pim-dot { flex: none; width: 10px; height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--p-text-color) 16%, transparent); }
 .pim-dot.ok { background: var(--p-success-500); }
 .pim-dot.bad { background: var(--p-danger-500); }
 
+/* On a phone a catalog and a product keep their name: back, name and the main action share the first row, search and
+   the plugins' actions the second, and the filters one row that scrolls. */
+@media (max-width: 767px) {
+  .pim-head .kx-head-icon { display: none; }
+  .pim-head .kx-head-text { display: block; flex: 1 1 0; }
+  .pim-head .kx-head-actions { display: contents; }
+  .pim-head::after { content: ''; flex-basis: 100%; }
+  .pim-head::after, .pim-head .pim-primary { order: 1; }
+  .pim-head .kx-head-actions > :not(.pim-primary) { order: 2; }
+  .pim-head .pim-discard:disabled { display: none; }
+  .pim-head .kx-head-actions > .search { flex: 1 1 0; }
+  .pim-toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: 0; }
+  .pim-toolbar > * { flex: none; }
+  .pim-toolbar .p-select { min-width: 124px; }
+}
 @container pim-host (max-width: 1100px) {
   .pim-editor { grid-template-columns: minmax(0, 1fr); }
   .pim-f.pim-w-third, .pim-f.pim-w-quarter { grid-column: span 6; }
 }
 @container pim-host (max-width: 720px) {
   .pim-f, .pim-f.pim-w-half, .pim-f.pim-w-third, .pim-f.pim-w-quarter { grid-column: 1 / -1; }
-  .kx-head-actions { width: 100%; margin-left: 0; }
-  .kx-head-actions .search { flex: 1 0 100%; width: auto; min-width: 0; }
+  .kx-head-actions .search { flex: 1 1 140px; width: auto; min-width: 0; }
   .pim-toolbar-end { margin-left: 0; }
   .pim-entity-grid { grid-template-columns: minmax(0, 1fr); }
   .pim-foot-label { display: none; }

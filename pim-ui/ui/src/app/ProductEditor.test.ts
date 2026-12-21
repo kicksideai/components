@@ -68,7 +68,8 @@ it('mounts product actions, panels and type editors from the active plugin place
 it('presents product fields as read only without catalog WRITE', async () => {
   vi.mocked(pim.schema).mockResolvedValue({ ...structuredClone(schema), access: { read: true, write: false, admin: false } })
   const w = await editor()
-  expect(w.get('input[type=text]').attributes('disabled')).toBeDefined()
+  expect(w.find('.pim-product-form input, .pim-product-form textarea').exists()).toBe(false)
+  expect(w.get('.pim-read').text()).not.toBe('')
   expect(w.findAll('.kx-head-actions button').some(button => button.text() === 'Save')).toBe(false)
   w.unmount()
 })
