@@ -3,5 +3,5 @@ directories:
     src: ./src
 modules:
     - name: kickside/ui-kit
-      version: 1.7.11
-      hash: 0505acbc7ac906aed53a24e3c606c24d7c38813caf68c1d88881c678399ecde5
+      version: 1.8.2
+      hash: b5ffe05fc787b392095affaf786cd9f4ec32eb9b18210be15c02108afa709580
