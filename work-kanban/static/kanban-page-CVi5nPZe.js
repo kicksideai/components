@@ -2319,7 +2319,7 @@ const Co = ["aria-label"], Io = {
   },
   emits: ["openIssue", "prefetchIssue", "cancelPrefetch", "moveForm", "accessLost", "createIssue"],
   setup(e, { expose: t, emit: n }) {
-    const a = Rt(), i = gt(() => import("./BacklogEditor-MXA66IVs.js")), s = gt(() => import("./BacklogTable-CIKOP6lp.js")), o = e, l = n, f = de([]), v = /* @__PURE__ */ new Map(), u = N(""), h = N(), M = N(), O = N(), W = de(), H = de(/* @__PURE__ */ new Set()), A = de(), R = de(), S = de(), L = D(() => o.board.access.read && o.board.access.write), Ce = D(() => un(o.schema.extensions, o.board.access)), re = $o({
+    const a = Rt(), i = gt(() => import("./BacklogEditor-Dprr3GO9.js")), s = gt(() => import("./BacklogTable-BJ8lFzNv.js")), o = e, l = n, f = de([]), v = /* @__PURE__ */ new Map(), u = N(""), h = N(), M = N(), O = N(), W = de(), H = de(/* @__PURE__ */ new Set()), A = de(), R = de(), S = de(), L = D(() => o.board.access.read && o.board.access.write), Ce = D(() => un(o.schema.extensions, o.board.access)), re = $o({
       board: () => o.board,
       schema: () => o.schema,
       tab: () => o.route.tab,
@@ -3275,7 +3275,7 @@ const as = ["data-issue-full", "data-issue-open"], is = ["inert"], os = ["id", "
 }, ms = /* @__PURE__ */ Ne({
   __name: "KanbanPage",
   setup(e) {
-    const t = gt(() => import("./CreateIssue-DBN_YI_d.js")), n = gt(() => import("./FieldControl-DYWEaCne.js")), a = () => import("./IssueDrawer-DttELzPW.js"), i = gt(a), s = gt(() => import("./NewBoardDialog-C56va__q.js")), o = ca(), l = Nt(), f = da(), v = N(), u = D((y) => {
+    const t = gt(() => import("./CreateIssue-Bt3ODx7a.js")), n = gt(() => import("./FieldControl-CyvukC_y.js")), a = () => import("./IssueDrawer-DfYOp_n7.js"), i = gt(a), s = gt(() => import("./NewBoardDialog-BuoJjNmo.js")), o = ca(), l = Nt(), f = da(), v = N(), u = D((y) => {
       const $ = On(v.value ?? o.value.route, y);
       return $?.board === y?.board && $?.tab === y?.tab && $?.issue === y?.issue ? y : $;
     });
