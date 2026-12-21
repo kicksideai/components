@@ -68,6 +68,7 @@ export interface CreateBoardRequest {
   title: string
   pack: string
   version: string
+  ui_app?: string
   starter: false
   declaration?: { key_prefix: string }
 }

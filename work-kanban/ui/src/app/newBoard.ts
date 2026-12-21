@@ -62,7 +62,7 @@ export class BoardCreation {
   configure(catalog: PackCatalog): BoardCreationReadiness {
     // Kanban's own pack comes first, the other packs by title.
     const kinds = catalog.packs
-      .filter(pack => pack.id === kanbanPack || pack.ui_app === kanbanUiApp)
+      .filter(pack => pack.id === kanbanPack || pack.ui_app === kanbanUiApp || (!pack.ui_app && !pack.problem))
       .sort((a, b) => Number(b.id === kanbanPack) - Number(a.id === kanbanPack) || a.title.localeCompare(b.title))
       .map((pack): BoardKind => ({
         pack,
@@ -79,7 +79,8 @@ export class BoardCreation {
     const { kinds, enabled } = this.readiness
     const kind = kinds.find(entry => entry.pack.id === packId)
     const request = this.request ?? (enabled && kind && !kind.message && title.trim()
-      ? newBoardRequest(title, prefix, kind.pack, this.key()) : undefined)
+      // A board from a pack that names no app opens in Kanban.
+      ? { ...newBoardRequest(title, prefix, kind.pack, this.key()), ...(kind.pack.ui_app ? {} : { ui_app: kanbanUiApp }) } : undefined)
     if (!request) return
     this.request = request
     try {

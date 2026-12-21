@@ -29,11 +29,19 @@ describe('New board', () => {
     const support = { id: 'acme.support:pack', title: 'Support queue', version: '0.3.0', ui_app: kanbanUiApp }
     const blocked = { id: 'acme.audit:pack', title: 'Audit', version: '1.0.0', ui_app: kanbanUiApp, plugins: [{ plugin: 'acme.audit:plugin', installed: false }] }
     const kinds = form.configure({ ...ready, packs: [support, blocked, { id: 'acme.other:pack', title: 'Other', version: '1.0.0', ui_app: 'acme.other:app' }, { id: 'acme.bare:pack', title: 'Bare', version: '1.0.0' }, pack] }).kinds
-    expect(kinds.map(kind => kind.pack.title)).toEqual(['Kanban', 'Audit', 'Support queue'])
+    expect(kinds.map(kind => kind.pack.title)).toEqual(['Kanban', 'Audit', 'Bare', 'Support queue'])
     expect(kinds[1].message).toContain('needs an add-on')
     expect(await form.submit('Audit', '', blocked.id)).toBeUndefined()
     await form.submit('Helpdesk', 'HELP', support.id)
     expect(create).toHaveBeenCalledExactlyOnceWith({ title: 'Helpdesk', pack: support.id, version: '0.3.0', starter: false, idempotency_key: 'key', declaration: { key_prefix: 'HELP' } })
+  })
+
+  it('opens a board from a pack that names no app in Kanban', async () => {
+    const create = vi.fn().mockResolvedValue({ board_id: 'created', generation: 1 })
+    const form = new BoardCreation(create, () => 'key')
+    form.configure({ ...ready, packs: [{ id: 'acme.queue:pack', title: 'Queue', version: '1.0.0' }] })
+    await form.submit('Parcels', '', 'acme.queue:pack')
+    expect(create).toHaveBeenCalledExactlyOnceWith({ title: 'Parcels', pack: 'acme.queue:pack', version: '1.0.0', ui_app: kanbanUiApp, starter: false, idempotency_key: 'key' })
   })
 
   it('reuses the original request after an uncertain write', async () => {
