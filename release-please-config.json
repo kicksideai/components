@@ -72,20 +72,6 @@
         "work/wippy.lock"
       ]
     },
-    "work-kanban": {
-      "component": "work-kanban",
-      "changelog-path": "CHANGELOG.md",
-      "initial-version": "0.1.0",
-      "exclude-paths": [
-        "work-kanban/test",
-        "work-kanban/.wippy",
-        "work-kanban/wippy.lock",
-        "work-kanban/ui/build-inputs",
-        "work-kanban/ui/node_modules",
-        "work-kanban/ui/coverage",
-        "work-kanban/ui/dist"
-      ]
-    },
     "work-search": {
       "component": "work-search",
       "changelog-path": "CHANGELOG.md",
@@ -194,26 +180,6 @@
         "mail-admin/ui/node_modules",
         "mail-admin/ui/coverage",
         "mail-admin/ui/dist"
-      ]
-    },
-    "work-pack-case": {
-      "component": "work-pack-case",
-      "changelog-path": "CHANGELOG.md",
-      "initial-version": "0.1.0",
-      "exclude-paths": [
-        "work-pack-case/test",
-        "work-pack-case/.wippy",
-        "work-pack-case/wippy.lock"
-      ]
-    },
-    "work-pack-cicd": {
-      "component": "work-pack-cicd",
-      "changelog-path": "CHANGELOG.md",
-      "initial-version": "0.1.0",
-      "exclude-paths": [
-        "work-pack-cicd/test",
-        "work-pack-cicd/.wippy",
-        "work-pack-cicd/wippy.lock"
       ]
     }
   }
