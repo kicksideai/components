@@ -193,15 +193,15 @@ const testBlocked = computed(() => selected.value ? '' : 'Choose a service to se
       </SettingsGroup>
 
       <SettingsProvider v-if="selected" :key="selected.id + (selected.ui_component ?? '')"
-        :editor="selected.ui_component" :config="settingsOf(selected)" />
+        :editor="selected.ui_component" :config="settingsOf(selected)" @saved="load()" />
 
       <SettingsGroup v-if="others.length" :title="selected ? 'Other services' : 'Services'" class="mail-other-services">
         <Disclosure v-for="item in others" :key="item.id" v-model:open="expanded[item.id]" :label="item.title">
-          <SettingsProvider v-if="expanded[item.id]" :key="item.id + (item.ui_component ?? '')" :editor="item.ui_component" :config="settingsOf(item)" />
+          <SettingsProvider v-if="expanded[item.id]" :key="item.id + (item.ui_component ?? '')" :editor="item.ui_component" :config="settingsOf(item)" @saved="load()" />
         </Disclosure>
       </SettingsGroup>
 
-      <SettingsProvider :config="senderSettings" />
+      <SettingsProvider :config="senderSettings" @saved="load()" />
 
       <SettingsGroup title="Test">
         <SettingsItem title="Send a test email" :description="testBlocked || 'Sends a short message to you with the saved settings.'">
