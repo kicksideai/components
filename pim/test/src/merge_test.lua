@@ -54,6 +54,7 @@ local function define()
                 assert(h.call("apply",{items=batch}))
             end
             assert(h.call("apply",{source="pricing",items={{product={sku="LAST"},create={},seq=1,set={{attr="pricing.category",value="hiking"}}}}}))
+            steps.rebuilt(h)
             local before=assert(h.call("get_schema",{})).as_of
             local out=assert(merge(h,"categories","hiking","footwear"))
             test.eq(out.outcome,"forbidden")
@@ -67,6 +68,7 @@ local function define()
                 { product = { sku = "CLAIM" }, create = {}, set = { { attr = "probe.term", value = "footwear" } } },
             } }))
             test.is_true(claims.applied)
+            steps.rebuilt(h)
             before = assert(h.call("get_schema", {})).as_of
             local rejected = assert(h.call("apply", { mode = "independent", items = {
                 { term_merge = { vocabulary = "categories", from = "hiking", into = "footwear" } },
