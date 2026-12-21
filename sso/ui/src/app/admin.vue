@@ -302,7 +302,7 @@ onMounted(load)
             <h3 class="pv-group-title"><Icon :icon="g.icon" aria-hidden="true" /> {{ g.title }}</h3>
             <template v-if="g.title === GROUP_SYNC">
               <p v-for="p in unmappedProviders" :key="p.id" class="ap-note">
-                The group mapping does not apply to {{ p.label }} with its current tenant setting. Set your own tenant in the {{ p.label }} settings to use it. Groups people already have stay until you change them in Users.
+                Group mapping needs your own tenant. Until it is set in the {{ p.label }} settings, group changes in {{ p.label }} do not reach KickSide.
               </p>
             </template>
 
