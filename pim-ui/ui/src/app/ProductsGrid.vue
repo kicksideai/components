@@ -82,6 +82,7 @@ function nextPage() { after.value = nextCursor.value; selected.value = []; void 
 function select(id: string, checked: boolean) { selected.value = checked ? [...selected.value, id] : selected.value.filter(value => value !== id) }
 
 
+const narrowed = ref(false)
 const families = computed(() => Object.keys(props.schema.families).filter((f) => f !== 'generic').sort())
 const statusOptions = [{ value: '', label: 'Any status' }, { value: 'active', label: 'Active' }, { value: 'draft', label: 'Draft' }, { value: 'archived', label: 'Archived' }]
 
@@ -158,9 +159,11 @@ async function load() {
     if (sort.value) request.sort = { ...sort.value, ...sortContext(sort.value.field) }
     const scopes = scopeQueries()
     if (scopes.length) request.scopes = scopes
+    const filtered = !!(request.text || request.family || request.status || request.scopes || request.after)
     const [out] = await Promise.all([pim.query(props.catalogId, request), loadTerms()])
     if (!current()) return
     items.value = out.items
+    narrowed.value = filtered
     nextCursor.value = out.after
     revision.value++
     total.value = out.total
@@ -256,7 +259,8 @@ onUnmounted(() => { unsubscribe(); clearTimeout(timer); begin() })
   <div v-if="error && !creating" class="kx-err" role="alert">{{ error }}</div>
   <div v-if="loading" class="kx-loading" role="status">Loading…</div>
   <div v-else-if="items.length === 0" class="pim-table">
-    <EmptyState icon="tabler:package-off" title="No products match" :hint="schema.access.write ? 'Change the filters or create a product.' : 'Change the filters to see more products.'" />
+    <EmptyState v-if="narrowed" icon="tabler:package-off" title="No products match" hint="Change the search or the filters." />
+    <EmptyState v-else icon="tabler:packages" title="No products yet" :hint="schema.access.write ? 'Create the first one with New product.' : 'Products appear here once somebody adds them.'" />
   </div>
   <div v-else class="pim-table">
     <table class="pim-grid">

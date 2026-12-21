@@ -97,6 +97,21 @@ it('says that another product has the SKU and keeps the dialog', async () => {
   expect((wrapper.get('input[placeholder="SKU-001"]').element as HTMLInputElement).value).toBe('TAKEN')
 })
 
+it('tells an empty catalog from a search without a match', async () => {
+  const wrapper = mount(CatalogShell, { props: { catalogId: 'cat' } }); wrappers.push(wrapper)
+  await flushPromises()
+  expect(wrapper.text()).toContain('No products yet')
+  expect(wrapper.text()).toContain('Create the first one with New product.')
+  vi.useFakeTimers()
+  try {
+    await wrapper.get('input[type=search]').setValue('canoe')
+    await vi.advanceTimersByTimeAsync(300)
+  } finally { vi.useRealTimers() }
+  await flushPromises()
+  expect(wrapper.text()).toContain('No products match')
+  expect(wrapper.text()).toContain('Change the search or the filters.')
+})
+
 it('keeps product draft actions in the header', async () => {
   const wrapper = mount(ProductEditor, { props: { catalogId: 'cat', productId: 'p1' } }); wrappers.push(wrapper)
   await flushPromises()
