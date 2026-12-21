@@ -22,6 +22,7 @@ import IssueStreams from './IssueStreams.vue'
 import { useCursorPage, workRows } from './cursor'
 import { linkRows, openBlockers, withPeers, type LinkRow } from './links'
 import { compiledSchema, fieldChanges, isCommon, issueProblem, KeyedWrite, provided, stateLabel, statusChoices, title, transitionInputs, visibleFields } from './model'
+import { removalMessage } from './removal'
 import { principal, usePrincipalNames } from './principals'
 import type { Detail, Field, FieldValue, Issue, Link, Operation, Transition, Values } from './types'
 import { applyIssue, readIssue, type IssueWork } from './work'
@@ -250,11 +251,17 @@ function retryIssue() {
 async function remove() {
   const target = item.value
   if (!target || busy.value) return
-  const below = await props.work.boardRead<{ total: number }>(props.board.board_id, 'count', { where: { field: 'parent', op: 'eq', value: target.id } }).then(count => count.total, () => 0)
+  writeError.value = undefined
+  let message: string
+  try {
+    message = await removalMessage(props.work, props.board.board_id, target)
+  } catch (error) {
+    if (props.issue === target.id) writeError.value = error
+    return
+  }
   const accepted = await host.confirm({
-    header: 'Delete issue',
-    message: `${target.key} “${title(target)}” goes to the trash with its comments and history${below ? ` and its ${below === 1 ? 'child issue' : below + ' child issues'}` : ''}. An administrator or an agent can restore it until the board empties its trash.`,
-    icon: 'tabler:alert-triangle', acceptLabel: 'Delete', rejectLabel: 'Cancel', acceptClass: 'p-button-danger',
+    header: 'Delete issue', message, icon: 'tabler:alert-triangle',
+    acceptLabel: 'Delete', rejectLabel: 'Cancel', acceptClass: 'p-button-danger',
   })
   if (accepted) await submit([{ op: 'delete', item: target.id }], () => emit('close'))
 }
