@@ -10,11 +10,11 @@ entries:
     description: Plan a software release, get it approved, build it and check it.
 - name: dep.work
   kind: ns.dependency
-  version: '>=0.1.74'
+  version: '*'
   component: kickside/work
 - name: dep.kanban
   kind: ns.dependency
-  version: '>=0.1.12'
+  version: '*'
   component: kickside/work-kanban
 - name: pack
   kind: registry.entry
