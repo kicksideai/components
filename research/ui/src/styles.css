@@ -1,4 +1,8 @@
 @import "@wippy-fe/theme/theme-config.css";
+@import "@kickside/ui-kit/kx-tokens.css";
+@import "@kickside/ui-kit/kx-head.css";
+@import "@kickside/ui-kit/kx-state.css";
+@import "@kickside/ui-kit/spin.css";
 
 /* The host element + the WippyVueElement mount wrapper need a definite height,
    or the inner height:100% chain collapses to content height and the surface
@@ -23,19 +27,6 @@ wippy-loading, wippy-error { height: 100%; }
   overflow-x: hidden;
 }
 
-.kx-head {
-  display: flex; align-items: center; gap: 12px;
-  padding: 20px 24px 14px; flex-wrap: wrap;
-}
-.kx-head-icon {
-  width: 40px; height: 40px; border-radius: 11px; flex: none;
-  display: flex; align-items: center; justify-content: center;
-  background: color-mix(in srgb, var(--p-primary-color) 14%, transparent);
-  color: var(--p-primary-color);
-}
-.kx-head-icon svg { width: 22px; height: 22px; }
-.kx-head-text { min-width: 0; }
-.kx-title { font-size: 17px; font-weight: 700; color: var(--p-text-color); margin: 0; }
 .kx-sub { font-size: 13px; color: var(--p-text-muted-color); margin: 2px 0 0; }
 
 .kx-body { flex: 1; min-height: 0; padding: 6px 24px 24px; display: flex; flex-direction: column; gap: 18px; }
@@ -89,15 +80,6 @@ wippy-loading, wippy-error { height: 100%; }
 .kx-id { min-width: 0; }
 .kx-name { font-size: 14px; font-weight: 600; color: var(--p-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.kx-empty {
-  text-align: center; padding: 56px 24px;
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-}
-.kx-empty-title { font-size: 15px; font-weight: 700; color: var(--p-text-color); }
-.kx-empty-sub { font-size: 13px; color: var(--p-text-muted-color); max-width: 360px; }
-
-.spin { animation: kx-spin 1s linear infinite; }
-@keyframes kx-spin { to { transform: rotate(360deg); } }
 
 /* Collapsible run rows: the row is a column (head button + expandable result). */
 .kx-row { display: block; padding: 0; }
