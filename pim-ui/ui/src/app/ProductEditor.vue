@@ -16,7 +16,7 @@ import { useHostVisibilityRefresh } from '@wippy-fe/webcomponent-vue'
 import { Icon } from '@iconify/vue'
 import { pim } from '../api'
 import type { ApplyItem, ValueCoordinate, ValueEntry, AttributeView, Finding, TermRow, GetResult, HistoryEntry, SchemaView, Slots } from '../types'
-import { channelsNeeding, attributeChange, humanize, readable, requiredIn, statusLabel, statusTone, target, when } from '../forms'
+import { channelsNeeding, attributeChange, humanize, readable, refusal, requiredIn, statusLabel, statusTone, target, when } from '../forms'
 import { emptySlots, slotsOf, slotTags } from '../placements'
 import { follow, go } from './route'
 import { ensureTag } from './mount'
@@ -32,6 +32,7 @@ const mounted = ref<string[]>([])
 const termRevision = ref(0)
 const context = ref<Record<string, string>>({})
 const dirty = ref(new Map<string, { value?: unknown; clear?: boolean }>())
+const refused = ref(new Map<string, string>())
 const error = ref('')
 const busy = ref(false)
 const loading = ref(false)
@@ -107,6 +108,7 @@ function readonly(code: string): boolean {
 }
 
 function edit(code: string, value: unknown) {
+  refused.value.delete(key(code))
   if (!dirty.value.size) baseVersion.value = product.value?.version ?? null
   if (value === undefined || value === '') dirty.value.set(key(code), { clear: true })
   else dirty.value.set(key(code), { value })
@@ -115,6 +117,7 @@ function edit(code: string, value: unknown) {
 
 function revert(code: string) {
   dirty.value.delete(key(code))
+  refused.value.delete(key(code))
   dirty.value = new Map(dirty.value)
   invalid.value.delete(key(code))
   if (!dirty.value.size) baseVersion.value = null
@@ -122,6 +125,7 @@ function revert(code: string) {
 
 function discard() {
   dirty.value = new Map()
+  refused.value.clear()
   invalid.value.clear()
   baseVersion.value = null
   void load()
@@ -193,6 +197,7 @@ async function save() {
   busy.value = true
   error.value = ''
   saved.value = ''
+  refused.value.clear()
   try {
     const set: ValueEntry[] = []
     const clearList: ValueCoordinate[] = []
@@ -216,7 +221,14 @@ async function save() {
       throw new Error('Someone else changed this product. Your edits keep their original version; discard them to reload or reconcile them before saving.')
     }
     if (!first || (first.outcome !== 'updated' && first.outcome !== 'unchanged')) {
-      throw new Error(first?.findings?.map((f) => f.message ?? f.code).join('; ') || first?.outcome || 'not saved')
+      // A reason about an edited field stands at that field; the others name theirs above the form.
+      const others = (first?.findings ?? []).filter(f => {
+        if (!f.attribute || !dirty.value.has(key(f.attribute))) return true
+        refused.value.set(key(f.attribute), refusal(f))
+        return false
+      })
+      if (refused.value.size && !others.length) return
+      throw new Error(others.map(f => (f.attribute ? humanize(f.attribute) + ': ' : '') + refusal(f)).join('; ') || 'The catalog did not accept the changes.')
     }
     dirty.value = new Map()
     baseVersion.value = null
@@ -411,13 +423,13 @@ onUnmounted(() => { unsubscribe(); begin() })
                 <span v-else-if="note(code, a)" class="pim-f-note">{{ note(code, a) }}</span>
                 <Button v-if="dirty.has(key(code))" type="button" :aria-label="'Revert ' + humanize(code)" title="Revert" :disabled="busy" @click="revert(code)" class="revert" text severity="secondary" size="small"><Icon icon="tabler:arrow-back-up" /></Button>
               </div>
-              <FieldControl :catalog-id="catalogId" :revision="termRevision" :attribute="a" :model-value="current(code)" :editor-tag="editorFor(a)" :link-tag="linkFor(a)" :disabled="busy || loading" :readonly="readonly(code)" :context="context" :detail-tag="detailFor(a)" :label="humanize(code)" @validity="validity(code, $event)" @update:model-value="edit(code, $event)" />
+              <FieldControl :catalog-id="catalogId" :revision="termRevision" :attribute="a" :model-value="current(code)" :editor-tag="editorFor(a)" :link-tag="linkFor(a)" :disabled="busy || loading" :readonly="readonly(code)" :context="context" :detail-tag="detailFor(a)" :label="humanize(code)" :problem="refused.get(key(code))" @validity="validity(code, $event)" @update:model-value="edit(code, $event)" />
             </div>
           </div>
         </section>
         <template v-for="p in slots.panels" :key="p.tag">
           <section v-if="mounted.includes(p.tag)" class="pim-extension-panel">
-            <component :is="p.tag" :catalog-id="catalogId" :product-id="product.product_id" :family="product.family" @navigate="follow" />
+            <component :is="p.tag" :catalog-id="catalogId" :product-id="product.product_id" :family="product.family" :readonly="!schema.access.write || undefined" @navigate="follow" />
           </section>
         </template>
       </section>

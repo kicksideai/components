@@ -281,6 +281,7 @@ entries:
         catalog-id: {type: string, default: '', description: Catalog whose inventory is read or changed.}
         product-id: {type: string, default: '', description: Product displayed by this view.}
         family: {type: string, default: '', description: Product family supplied by the PIM editor.}
+        readonly: {type: boolean, default: false, description: Shows stock without the commands that change it.}
 
   - name: column_view
     kind: registry.entry

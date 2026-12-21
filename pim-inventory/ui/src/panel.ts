@@ -20,6 +20,11 @@ const Element = view(import.meta.url, StockPanel, {
       "type": "string",
       "default": "",
       "description": "Product family supplied by the PIM editor."
+    },
+    "readonly": {
+      "type": "boolean",
+      "default": false,
+      "description": "Shows stock without the commands that change it."
     }
   }
 }, stylesText)

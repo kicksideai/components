@@ -61,6 +61,17 @@ it('keeps stock commands in one wrapping form with explicit operation labels', a
   await form.findAll('button').find(button => button.text() === 'Count')!.trigger('click')
   expect(form.get('button[type=submit]').text()).toBe('Record count')
 })
+it('shows stock and holds without commands to a person who may not write', async () => {
+  vi.mocked(inventory.stock).mockResolvedValue({
+    stock: [{ product_id: 'product', location_id: 'location', on_hand: 12, reserved: 3, available: 9 }],
+    held: [{ reservation_id: 'hold', product_id: 'product', location_id: 'location', qty: 3, status: 'held', expires_at: '2026-12-21T10:00:00Z' }] as never })
+  hostProps.value = { catalogId: 'cat', productId: 'product', readonly: true }
+  const wrapper = mount(StockPanel); wrappers.push(wrapper); await flushPromises()
+  expect(wrapper.text()).toContain('9 available')
+  expect(wrapper.text()).toContain('Holds in flight')
+  expect(wrapper.findAll('button')).toHaveLength(0)
+  expect(wrapper.find('#stock-change').exists()).toBe(false)
+})
 it('keeps catalog, product and location identifiers out of every inventory surface', async () => {
   const id = '95fc46c1-4d10-4786-aad3-b05bfb37e89c'
   hostProps.value = { catalogId: id, productId: id, productIds: [id], target: id, value: JSON.stringify({ ref: ['inventory.location', id] }) }

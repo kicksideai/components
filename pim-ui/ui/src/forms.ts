@@ -2,7 +2,7 @@
 // Value formatting and parsing per attribute form, and the words the pages
 // use for schema codes. Canonical values are what the engine stores; edit
 // values are what a person types or picks.
-import type { AttributeView, Family, SchemaView } from './types'
+import type { AttributeView, Family, Finding, SchemaView } from './types'
 
 export type Dec = { m: number; e: number }
 export type Quantity = { v: Dec; u: string }
@@ -75,6 +75,13 @@ export function humanize(code: string): string {
   const last = code.includes('.') ? code.slice(code.indexOf('.') + 1) : code
   const words = last.replace(/[_-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim()
   return words ? words[0].toUpperCase() + words.slice(1) : code
+}
+
+// refusal is the catalog's reason as a sentence, without the attribute code it starts with.
+export function refusal(f: Finding): string {
+  const message = f.message ?? f.code ?? 'The catalog did not accept this value.'
+  const text = f.attribute && message.startsWith(f.attribute + ': ') ? message.slice(f.attribute.length + 2) : message
+  return text[0].toUpperCase() + text.slice(1)
 }
 
 export function termCode(r: Ref): string {
