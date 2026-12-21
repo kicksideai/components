@@ -238,7 +238,7 @@ Work settings in namespace `kickside.work` can be saved from **Work application 
 - `plugin_batches_per_run`: default 1, inclusive range 1–100.
 - `plugin_projection_batch`: default 20, inclusive range 1–100, registrations per plugin callback.
 - `plugin_discovery_batch`: default 200, inclusive range 1–200, projection discovery/removal and plugin state-feed pages.
-- `cleanup_batch`: default 100, inclusive range 1–5000, lifecycle deletion and retention board enumeration.
+- `cleanup_batch`: default 1000, inclusive range 1–5000, lifecycle deletion and retention board enumeration.
 - `storage_batch`: default 100, inclusive range 1–1000, rows grouped into internal read, index, interval, predicate, rollup and bulk SQL statements. The SQL bind-parameter limit also bounds each bulk statement. This grouping does not alter atomic event validation or split admitted facts.
 
 An operational settings lookup that returns no data or error fails with

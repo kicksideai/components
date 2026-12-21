@@ -32,18 +32,27 @@ local TABLES: { local_types.OwnedTable } = {
     { name = "kickside_work_prefix", keys = "prefix" },
 }
 
--- page deletes at most limit rows identified by their complete primary key.
+-- page deletes at most limit rows, the first ones in the order of columns that tell the rows of where apart. It reads
+-- their keys and deletes up to the last one: a page costs one pass over a range of the key, whatever the planner
+-- believes about the size of the board.
 function M.page(tx: sql.DB | sql.Transaction, name: string, keys: string, where: string, args: local_types.SqlParams, limit: integer, order: string?): (integer?, boolean?, error?)
     if limit<=0 then return 0,true,nil end
+    local columns = order or keys
     local params: local_types.SqlParams = {}
     for i, value in ipairs(args) do params[i] = value end
     params[#params + 1] = limit
-    local selection = "SELECT " .. keys .. " FROM " .. name .. " WHERE " .. where .. " ORDER BY " .. (order or keys) .. " LIMIT $" .. #params
-    local rows, err = tx:query(selection, params)
+    local rows, err = tx:query("SELECT " .. columns .. " FROM " .. name .. " WHERE " .. where .. " ORDER BY " .. columns .. " LIMIT $" .. #params, params)
     if err then return nil, nil, err end
     local n = #(rows or {})
     if n > 0 then
-        local _, derr = tx:execute("DELETE FROM " .. name .. " WHERE " .. where .. " AND (" .. keys .. ") IN (" .. selection .. ")", params)
+        local last = (rows :: { domain.Row })[n]
+        params[#params] = nil
+        local marks: { string } = {}
+        for column in columns:gmatch("[%w_]+") do
+            params[#params + 1] = last[column]
+            marks[#marks + 1] = "$" .. #params
+        end
+        local _, derr = tx:execute("DELETE FROM " .. name .. " WHERE " .. where .. " AND (" .. columns .. ") <= (" .. table.concat(marks, ", ") .. ")", params)
         if derr then return nil, nil, derr end
     end
     return n, n == limit, nil

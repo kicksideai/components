@@ -15,6 +15,7 @@ local threads = require("threads")
 local json = require("json")
 local types = require("types")
 local job_rows = require("job_rows")
+local consts = require("consts")
 local reindex = require("reindex")
 local fixture = require("fixture")
 local steps = require("steps")
@@ -22,6 +23,8 @@ local scoped = require("scoped")
 
 type Map = { [string]: unknown }
 type Named = { name: string }
+
+local REBUILD_JOBS: { [string]: string } = { reindex = consts.REINDEX_JOB, recompute = consts.RECOMPUTE_JOB }
 
 local function check_write()
     local board = fixture.board()
@@ -72,12 +75,15 @@ local function define()
             local h = db()
             local tx = assert(h:begin())
             for _, kind in ipairs({ "reindex", "recompute" }) do
-                local demand = assert(job_rows.state(tx, board.id, kind, true))[1]
-                local done, err = job_rows.finish_rebuild(tx, board.id, demand.job_id :: string, kind, "older demand")
+                local older = assert(job_rows.state(tx, board.id, kind, true))[1]
+                -- The demand written here holds its row until the rollback, so a rebuild worker cannot mark it running.
+                local job_id = assert(job_rows.demand(tx, assert(h:type()), board.id, kind, REBUILD_JOBS[kind], "newer demand"))
+                test.eq(job_id, older.job_id)
+                local done, err = job_rows.finish_rebuild(tx, board.id, job_id, kind, older.key)
                 test.is_nil(err)
                 test.is_false(done)
                 local current = assert(job_rows.state(tx, board.id, kind, true))[1]
-                test.eq(current.key, demand.key)
+                test.eq(current.key, "newer demand")
                 test.eq(current.status, "pending")
             end
             assert(tx:rollback())

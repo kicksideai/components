@@ -9,6 +9,7 @@ local uuid = require("uuid")
 local scoped = require("scoped")
 local fixture = require("fixture")
 local board_repo = require("board_repo")
+local http_errors = require("http_errors")
 
 local function define()
     test.describe("Work persistence", function()
@@ -38,6 +39,27 @@ local function define()
             test.eq(assert(err):kind(), errors.TIMEOUT)
             test.eq(err:details().code, "read_deadline")
             test.is_false(called)
+        end)
+
+        -- PostgreSQL stops a statement at the read's deadline. SQLite has no statement limit and finishes it.
+        test.it("answers a statement the database stops at the deadline with the read deadline", function()
+            local dialect: string? = nil
+            local result, err = db.with_snapshot(clock.deadline(50, time.now()), function(tx: sql.Transaction, kind: string): (integer?, error?)
+                dialect = kind
+                local rows, count_err = tx:query([[WITH RECURSIVE counted(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM counted WHERE n < 3000000)
+                    SELECT count(*) AS n FROM counted]], {})
+                if count_err then return nil, count_err end
+                return math.tointeger(tonumber(assert(rows)[1].n)), nil
+            end)
+            if dialect == sql.type.POSTGRES then
+                test.is_nil(result)
+                test.eq(assert(err):kind(), errors.TIMEOUT)
+                test.eq(err:details().code, "read_deadline")
+                test.eq((http_errors.classify(err)), 504)
+            else
+                test.is_nil(err)
+                test.eq(result, 3000000)
+            end
         end)
 
         test.it("reads pack metadata from the supplied transaction", function()

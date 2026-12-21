@@ -5,6 +5,7 @@ local storage_types = require("storage_types")
 local test = require("test")
 local time = require("time")
 local uuid = require("uuid")
+local json = require("json")
 local fixture = require("fixture")
 local scoped = require("scoped")
 local sql = require("sql")
@@ -13,6 +14,11 @@ local domain = require("domain")
 
 local function elapsed(start: integer): number
     return (time.now():unix_nano() - start) / 1000000
+end
+
+-- A failed read names its answer, so one failed run is enough to see the cause.
+local function answered(page: any)
+    test.eq(page.status, 200, "the board answered " .. json.encode(page.body))
 end
 
 local function define()
@@ -51,25 +57,25 @@ local function define()
             end
             local create_ms = elapsed(start)
             local page = session.http("POST", session.route(h.id, "query"), { where = { field = "f_one", op = "eq", value = 7 }, limit = 200 })
-            test.eq(page.status, 200); test.eq(#page.body.data.items, 200)
+            answered(page); test.eq(#page.body.data.items, 200)
             local filtered, sorted, count_ms = 0, 0, 0
             for _ = 1, 5 do
                 start = time.now():unix_nano()
                 page = session.http("POST", session.route(h.id, "query"), { where = { field = "f_one", op = "eq", value = 7 }, limit = 200 })
                 filtered = filtered + elapsed(start)
-                test.eq(page.status, 200); test.eq(#page.body.data.items, 200)
+                answered(page); test.eq(#page.body.data.items, 200)
                 start = time.now():unix_nano()
                 page = session.http("POST", session.route(h.id, "query"), { order = { field = "f_two", dir = "desc" }, limit = 200 })
                 sorted = sorted + elapsed(start)
-                test.eq(page.status, 200); test.eq(#page.body.data.items, 200)
+                answered(page); test.eq(#page.body.data.items, 200)
                 test.eq(page.body.data.items[1].values.f_two, 199)
                 start = time.now():unix_nano()
                 page = session.http("POST", session.route(h.id, "count"), { where = { field = "f_one", op = "eq", value = 7 } })
                 count_ms = count_ms + elapsed(start)
-                test.eq(page.status, 200); test.eq(page.body.data.total, 1000); test.eq(page.body.data.estimated, false)
+                answered(page); test.eq(page.body.data.total, 1000); test.eq(page.body.data.estimated, false)
             end
             page = session.http("POST", session.route(h.id, "count"), {})
-            test.eq(page.status, 200); test.eq(page.body.data.total, 10000); test.eq(page.body.data.estimated, true)
+            answered(page); test.eq(page.body.data.total, 10000); test.eq(page.body.data.estimated, true)
             local events: { storage_types.RawEvent } = {}
             for i, id in ipairs(ids) do
                 local patch: { domain.PatchStep } = {}

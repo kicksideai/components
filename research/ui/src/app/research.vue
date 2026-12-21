@@ -232,7 +232,7 @@ onBeforeUnmount(() => {
       <div class="kx-head-icon"><Icon icon="tabler:world-search" aria-hidden="true" /></div>
       <div class="kx-head-text">
         <h1 class="kx-title">Research</h1>
-        <p class="kx-sub">Enter a prompt — an agent researches it and reports back here live.</p>
+        <p class="kx-head-sub">Enter a prompt — an agent researches it and reports back here live.</p>
       </div>
     </header>
 
@@ -268,7 +268,7 @@ onBeforeUnmount(() => {
 
       <div v-if="error" class="kx-err">{{ error }}</div>
 
-      <div v-if="loading" class="kx-empty"><div class="kx-empty-sub">Loading…</div></div>
+      <div v-if="loading" class="kx-loading"><Icon icon="tabler:loader-2" class="spin" aria-hidden="true" /> Loading…</div>
 
       <section v-else-if="runs.length" class="kx-section">
         <h2 class="kx-section-title">
@@ -361,6 +361,7 @@ onBeforeUnmount(() => {
       </section>
 
       <div v-else class="kx-empty">
+        <div class="kx-empty-ico"><Icon icon="tabler:world-search" aria-hidden="true" /></div>
         <div class="kx-empty-title">No research yet</div>
         <div class="kx-empty-sub">Enter a prompt above to run a research pass. Progress appears here live.</div>
       </div>
