@@ -9,11 +9,12 @@
 local uuid = require("uuid")
 local store = require("store")
 local consts = require("consts")
+local persist_types = require("persist_types")
 local types = require("types")
 
 local M = {}
 
-type Frame = { tx: types.Executor, dialect: string, catalog_id: string, actor: string, now: string }
+type Frame = { tx: persist_types.Executor, dialect: string, catalog_id: string, actor: string, now: string }
 M.Frame = Frame
 
 type Move = { key: string?, kind: string, delta_on_hand: integer, delta_reserved: integer, reservation_id: string?, note: string?, reorder_point: integer? }
@@ -150,7 +151,7 @@ function M.reserve(f: Frame, key: string, product_id: string, location_id: strin
 end
 
 -- find answers the reservation a settle request names.
-function M.find(db: types.Executor, catalog_id: string, key: string?, reservation_id: string?): (types.Reservation?, error?)
+function M.find(db: persist_types.Executor, catalog_id: string, key: string?, reservation_id: string?): (types.Reservation?, error?)
     if reservation_id and reservation_id ~= "" then return store.reservation(db, catalog_id, reservation_id) end
     if key and key ~= "" then return store.reservation_by_key(db, catalog_id, key) end
     return nil, invalid("reservation_required", "key or reservation_id required")

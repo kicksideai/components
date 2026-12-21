@@ -5,6 +5,7 @@ local store = require("store")
 local ledger = require("ledger")
 local clock = require("clock")
 local consts = require("consts")
+local persist_types = require("persist_types")
 local types = require("types")
 local M = {}
 type Input = { catalog_id: string, plugin: string, attachment_id: string, config: types.Config, bootstrap: boolean,
@@ -12,7 +13,7 @@ type Input = { catalog_id: string, plugin: string, attachment_id: string, config
 function M.run(input: Input): ({ released: integer, needs_continue: boolean }?, error?)
     local actor = security.actor()
     if not actor then return nil, errors.new({ kind = errors.PERMISSION_DENIED, message = "projection requires an actor", details = { code = "authentication_required" } }) end
-    local result, err = store.transaction("inventory state", function(tx: types.Executor, dialect: string): ({ released: integer, needs_continue: boolean }?, error?)
+    local result, err = store.transaction("inventory state", function(tx: persist_types.Executor, dialect: string): ({ released: integer, needs_continue: boolean }?, error?)
         local aerr = store.bind_attachment(tx, input.catalog_id, input.attachment_id)
         if aerr then return nil, aerr end
         local frame: ledger.Frame = { tx = tx, dialect = dialect, catalog_id = input.catalog_id, actor = actor:id(), now = clock.utc_now() }

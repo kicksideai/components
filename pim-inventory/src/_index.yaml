@@ -136,7 +136,6 @@ entries:
     kind: library.lua
     meta: { comment: "Rows, requests and results." }
     source: file://types.lua
-    modules: [sql]
 
   - name: requests
     kind: library.lua

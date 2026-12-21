@@ -20,5 +20,6 @@ entries:
     imports:
       clock: kickside.pim.inventory:clock
       store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
       retention_rows: kickside.pim.inventory.persist:retention_rows

@@ -57,6 +57,7 @@ entries:
     imports:
       store: kickside.pim.inventory.persist:store
       fault: app:publication_faults
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
 
   - name: member_scope

@@ -16,6 +16,7 @@ entries:
       maintenance: kickside.pim.inventory.service:maintenance
       publish: kickside.pim.inventory.service:publish
       store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
       config: kickside.pim.inventory.service:config
       retention_rows: kickside.pim.inventory.persist:retention_rows

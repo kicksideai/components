@@ -15,6 +15,7 @@ entries:
     imports:
       component: kickside.component:component
       store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
 
   - name: describe
@@ -29,4 +30,5 @@ entries:
     imports:
       component: kickside.component:component
       store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types

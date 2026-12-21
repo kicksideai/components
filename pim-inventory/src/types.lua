@@ -1,13 +1,10 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Types of the inventory plugin: rows, requests and results.
-local sql = require("sql")
 
 local M = {}
 
 type JsonObject = { [string]: unknown }
 type Row = { [string]: unknown }
--- A database handle or an open transaction; statements run on either.
-type Executor = sql.DB | sql.Transaction
 -- The kickside.pim:scope match request PIM sends for the stock scope.
 type ScopeParams = { [string]: { [string]: unknown } }
 type ScopeMatchRequest = { catalog_id: string, stamp: { as_of: integer, generation: integer }, params: ScopeParams, after: string?, limit: integer }
@@ -54,7 +51,6 @@ type SweepResult = { expired: integer }
 
 M.JsonObject = JsonObject
 M.Row = Row
-M.Executor = Executor
 M.ScopeParams = ScopeParams
 M.ScopeMatchRequest = ScopeMatchRequest
 M.ScopeMatchResult = ScopeMatchResult

@@ -7,6 +7,7 @@ local clock = require("clock")
 local maintenance = require("maintenance")
 local publish = require("publish")
 local store = require("store")
+local persist_types = require("persist_types")
 local types = require("types")
 local config = require("config")
 local retention_rows = require("retention_rows")
@@ -26,15 +27,15 @@ function M.batch(input: { catalog_id: string }): (Batch?, error?)
     if err then return nil, err end
     local published, pending, perr = publish.drain(input.catalog_id, 1)
     if perr then return nil, perr end
-    local retained, rerr = store.transaction("inventory history", function(tx: types.Executor, _dialect: string): ({ deleted: integer, more: boolean }?, error?)
+    local retained, rerr = store.transaction("inventory history", function(tx: persist_types.Executor, _dialect: string): ({ deleted: integer, more: boolean }?, error?)
         return retention_rows.prune(tx, input.catalog_id, context.retention.event_days, 200)
     end)
     if rerr or not retained then return nil, rerr end
-    local history_deadline, herr = store.read(function(db: types.Executor): (integer?, error?)
+    local history_deadline, herr = store.read(function(db: persist_types.Executor): (integer?, error?)
         return retention_rows.deadline(db, input.catalog_id, context.retention.event_days)
     end)
     if herr then return nil, herr end
-    local deadline, derr = store.read(function(db: types.Executor): (string?, error?)
+    local deadline, derr = store.read(function(db: persist_types.Executor): (string?, error?)
         return store.earliest_hold(db, input.catalog_id)
     end)
     if derr then return nil, derr end

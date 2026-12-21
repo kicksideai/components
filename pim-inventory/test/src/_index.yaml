@@ -279,6 +279,7 @@ entries:
       actors: app:actors
       execution_identity: kickside.execution:execution_identity
       store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
       component: kickside.component:component
 
@@ -330,6 +331,7 @@ entries:
       fixture: app:fixture
       inv: app:inv
       store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
       claim: kickside.core.jobs.persist:claim
 
@@ -381,6 +383,7 @@ entries:
       store: kickside.pim.inventory.persist:store
       ledger: kickside.pim.inventory.domain:ledger
       clock: kickside.pim.inventory:clock
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
 
   - name: native_errors_test
@@ -392,6 +395,7 @@ entries:
     imports: &association_imports
       test: wippy.test:test
       store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
 
   - name: bind_attachment_probe

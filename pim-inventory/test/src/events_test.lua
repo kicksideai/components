@@ -11,6 +11,7 @@ local json = require("json")
 local fixture = require("fixture")
 local inv = require("inv")
 local store = require("store")
+local persist_types = require("persist_types")
 local types = require("types")
 local claim = require("claim")
 local funcs = require("funcs")
@@ -193,7 +194,7 @@ local function define()
             test.eq(#jobs, 1)
             inv.backdate(h, reservation_id)
             -- The worker attempts its claim between fixture preparation and sweep.
-            local leased = assert(store.transaction("deadline claim", function(tx: types.Executor, dialect: string): (Map?, error?)
+            local leased = assert(store.transaction("deadline claim", function(tx: persist_types.Executor, dialect: string): (Map?, error?)
                 local row, err = claim.lease_row(tx :: sql.Transaction, dialect, jobs[1].id :: string, inv.key(), "2100-01-01T00:00:00Z", "2000-01-01T00:00:00Z")
                 if err then return nil, err end
                 return { claimed = row ~= nil }, nil

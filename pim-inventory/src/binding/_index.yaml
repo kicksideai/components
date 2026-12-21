@@ -17,6 +17,7 @@ entries:
       identity: kickside.execution:execution_identity
       consts: kickside.pim.inventory:consts
       store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
 
   - name: manifest
@@ -143,6 +144,7 @@ entries:
     imports: &lifecycle_imports
       consts: kickside.pim.inventory:consts
       store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
     security:
       policies: [kickside.pim.inventory.security:thread_init, kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
@@ -164,6 +166,7 @@ entries:
       policies: [kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
     imports:
       store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
 
   - name: stock_worker
@@ -188,5 +191,6 @@ entries:
       ledger: kickside.pim.inventory.domain:ledger
       clock: kickside.pim.inventory:clock
       consts: kickside.pim.inventory:consts
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
     modules: [security]

@@ -34,6 +34,7 @@ entries:
       clock: kickside.pim.inventory:clock
       consts: kickside.pim.inventory:consts
       store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
 
   - name: inventory
@@ -54,6 +55,7 @@ entries:
       publish: kickside.pim.inventory.service:publish
       maintenance: kickside.pim.inventory.service:maintenance
       jobs: kickside.core.jobs:jobs
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
 
   - name: upsert_location
@@ -157,7 +159,6 @@ entries:
     imports: *inventory_imports
   - name: maintenance
     kind: library.lua
-    modules: [sql]
     source: file://maintenance.lua
     imports:
       jobs: kickside.core.jobs:jobs
@@ -165,4 +166,5 @@ entries:
       store: kickside.pim.inventory.persist:store
       ledger: kickside.pim.inventory.domain:ledger
       consts: kickside.pim.inventory:consts
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types

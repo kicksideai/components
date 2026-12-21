@@ -17,6 +17,7 @@ local supervisor = require("supervisor")
 local fixture = require("fixture")
 local actors = require("actors")
 local store = require("store")
+local persist_types = require("persist_types")
 local types = require("types")
 local component = require("component")
 
@@ -259,7 +260,7 @@ local function stop_expiry(h: fixture.Handle)
     for _, row in ipairs(rows) do
         local _, cerr = jobs.cancel(row.id :: string)
         assert(not cerr, tostring(cerr))
-        local job = assert(store.read(function(connection: types.Executor): (Map?, error?)
+        local job = assert(store.read(function(connection: persist_types.Executor): (Map?, error?)
             local current, rerr = connection:query("SELECT status,lease_token FROM kickside_job WHERE id=$1", { row.id })
             if rerr then return nil, rerr end
             return current[1] :: Map, nil

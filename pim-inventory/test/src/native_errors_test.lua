@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local test = require("test")
 local store = require("store")
+local persist_types = require("persist_types")
 local types = require("types")
 local funcs = require("funcs")
 local channel = require("channel")
@@ -8,7 +9,7 @@ local time = require("time")
 local uuid = require("uuid")
 
 local function bind(input: { catalog_id: string, attachment_id: string }): (boolean?, error?)
-    return store.transaction("attachment association", function(tx: types.Executor, _dialect: string): (boolean?, error?)
+    return store.transaction("attachment association", function(tx: persist_types.Executor, _dialect: string): (boolean?, error?)
         local err = store.bind_attachment(tx, input.catalog_id, input.attachment_id)
         if err then return nil, err end
         return true, nil
@@ -55,7 +56,7 @@ local function define()
         end)
         test.it("classifies a persisted attachment association without its catalog as a corrupt row", function()
             local db = { query = function() return { { attachment_id = "a" } }, nil end }
-            local value, err = store.attachment_catalog(db :: types.Executor, "a")
+            local value, err = store.attachment_catalog(db :: persist_types.Executor, "a")
             test.is_nil(value)
             test.eq(err:kind(), errors.INTERNAL)
             test.eq(err:details().code, "row_corrupt")
@@ -63,7 +64,7 @@ local function define()
         end)
         test.it("returns malformed row errors through the declared value/error result", function()
             local db = { query = function() return { { product_id = "p", location_id = "l", on_hand = "bad", reserved = 0, available = 0, updated_at = "now" } }, nil end }
-            local value, err = store.stock_rows(db :: types.Executor, "catalog", { "p" }, nil, 200, nil)
+            local value, err = store.stock_rows(db :: persist_types.Executor, "catalog", { "p" }, nil, 200, nil)
             test.is_nil(value)
             test.not_nil(err)
             test.eq(err:kind(), errors.INTERNAL)
@@ -74,7 +75,7 @@ local function define()
         test.it("preserves a database refusal's kind and code", function()
             local refusal = errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "database refuses the read", details = { code = "database_unavailable" } })
             local db = { query = function() return nil, refusal end }
-            local value, err = store.stock_rows(db :: types.Executor, "catalog", { "p" }, nil, 200, nil)
+            local value, err = store.stock_rows(db :: persist_types.Executor, "catalog", { "p" }, nil, 200, nil)
             test.is_nil(value)
             test.eq(err:kind(), errors.UNAVAILABLE)
             test.eq(err:details().code, "database_unavailable")

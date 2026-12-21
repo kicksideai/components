@@ -4,6 +4,7 @@
 local security = require("security")
 local component = require("component")
 local store = require("store")
+local persist_types = require("persist_types")
 local types = require("types")
 
 local M = {}
@@ -17,7 +18,7 @@ local function visible(request: Request): ({ types.Location }?, error?)
     if aerr then return nil, errors.wrap(aerr, "catalog access denied") end
     local wanted: { [string]: boolean } = {}
     for _, id in ipairs(request.ids or {}) do if type(id) == "string" then wanted[id] = true end end
-    return store.read(function(db: types.Executor): ({ types.Location }?, error?)
+    return store.read(function(db: persist_types.Executor): ({ types.Location }?, error?)
         local out: { types.Location } = {}
         for id in pairs(wanted) do
             local location, err = store.location(db, request.catalog_id, id)

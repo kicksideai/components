@@ -19,6 +19,7 @@ local catalog = require("catalog")
 local publish = require("publish")
 local maintenance = require("maintenance")
 local jobs = require("jobs")
+local persist_types = require("persist_types")
 local types = require("types")
 
 local M = {}
@@ -76,7 +77,7 @@ local function note_of(v: unknown): (string?, error?)
 end
 
 -- location_of resolves a location ref to an active location.
-local function location_of(db: types.Executor, catalog_id: string, ref: types.LocationRef?): (types.Location?, error?)
+local function location_of(db: persist_types.Executor, catalog_id: string, ref: types.LocationRef?): (types.Location?, error?)
     if type(ref) ~= "table" then return nil, invalid("location required") end
     local l: types.Location?
     local err: error?
@@ -103,7 +104,7 @@ local function published<T>(catalog_id: string, out: T, target: publish.Target?,
     return out, nil
 end
 
-local function frame(tx: types.Executor, dialect: string, catalog_id: string, actor: string): ledger.Frame
+local function frame(tx: persist_types.Executor, dialect: string, catalog_id: string, actor: string): ledger.Frame
     return { tx = tx, dialect = dialect, catalog_id = catalog_id, actor = actor, now = clock.utc_now() }
 end
 
@@ -119,7 +120,7 @@ function M.upsert_location(input: unknown): (types.UpsertLocationResult?, error?
     local context, aerr = config.context(r.catalog_id)
     local id = context and context.attachment_id
     if aerr or not id then return nil, aerr end
-    return store.transaction("location upsert", function(tx: types.Executor, _dialect: string): (types.UpsertLocationResult?, error?)
+    return store.transaction("location upsert", function(tx: persist_types.Executor, _dialect: string): (types.UpsertLocationResult?, error?)
         local berr = store.bind_attachment(tx, r.catalog_id, id :: string)
         if berr then return nil, berr end
         local now = clock.utc_now()
@@ -155,7 +156,7 @@ function M.list_locations(input: unknown): (types.ListLocationsResult?, error?)
     local r = input :: types.ListLocationsRequest
     local limit: integer = r.limit or L.page
     if limit < 1 or limit > L.page then return nil, invalid("limit must be 1.." .. L.page) end
-    return store.read(function(db: types.Executor): (types.ListLocationsResult?, error?)
+    return store.read(function(db: persist_types.Executor): (types.ListLocationsResult?, error?)
         local rows, lerr = store.locations(db, r.catalog_id, r.active == true, r.after, limit + 1)
         if lerr or not rows then return nil, lerr end
         local next: string? = nil
@@ -188,7 +189,7 @@ function M.get_stock(input: unknown): (types.StockResult?, error?)
     end
     local limit: integer = r.limit or L.page
     if limit < 1 or limit > L.page then return nil, invalid("limit must be 1.." .. L.page) end
-    return store.read(function(db: types.Executor): (types.StockResult?, error?)
+    return store.read(function(db: persist_types.Executor): (types.StockResult?, error?)
         local location_id: string? = nil
         if r.location then
             local l, lerr = location_of(db, r.catalog_id, r.location)
@@ -241,7 +242,7 @@ local function movement(method: string, input: unknown): (types.MovementResult?,
     if perr or not p then return nil, perr end
     local eerr = maintenance.prepare(catalog_id, actor)
     if eerr then return nil, eerr end
-    local result, rerr = store.transaction("inventory " .. method, function(tx: types.Executor, dialect: string): (types.MovementResult?, error?)
+    local result, rerr = store.transaction("inventory " .. method, function(tx: persist_types.Executor, dialect: string): (types.MovementResult?, error?)
         local l, lerr = location_of(tx, catalog_id, r.location :: types.LocationRef?)
         if lerr or not l then return nil, lerr end
         local f = frame(tx, dialect, catalog_id, actor)
@@ -276,7 +277,7 @@ function M.reserve(input: unknown): (types.ReservationResult?, error?)
     if perr or not p then return nil, perr end
     local eerr = maintenance.prepare(r.catalog_id, actor)
     if eerr then return nil, eerr end
-    local result, rerr = store.transaction("inventory reserve", function(tx: types.Executor, dialect: string): (types.ReservationResult?, error?)
+    local result, rerr = store.transaction("inventory reserve", function(tx: persist_types.Executor, dialect: string): (types.ReservationResult?, error?)
         local l, lerr = location_of(tx, r.catalog_id, r.location)
         if lerr or not l then return nil, lerr end
         local previous, derr = store.earliest_hold(tx, r.catalog_id)
@@ -300,7 +301,7 @@ local function settle(method: string, state: string, input: unknown): (types.Res
     local r = input :: types.SettleRequest
     local eerr = maintenance.prepare(r.catalog_id, actor)
     if eerr then return nil, eerr end
-    local result, rerr = store.transaction("inventory " .. method, function(tx: types.Executor, dialect: string): (types.ReservationResult?, error?)
+    local result, rerr = store.transaction("inventory " .. method, function(tx: persist_types.Executor, dialect: string): (types.ReservationResult?, error?)
         local found, ferr = ledger.find(tx, r.catalog_id, r.key, r.reservation_id)
         if ferr then return nil, ferr end
         if not found then return nil, errors.new({ details = { code = "reservation_not_found" }, kind = errors.NOT_FOUND, message = "reservation not found" }) end
@@ -317,7 +318,7 @@ function M.get_reservation(input: unknown): ({ reservation: types.Reservation }?
     local _, err = admit("get_reservation", input, component.ACCESS.READ)
     if err then return nil, err end
     local r = input :: types.SettleRequest
-    return store.read(function(db: types.Executor): ({ reservation: types.Reservation }?, error?)
+    return store.read(function(db: persist_types.Executor): ({ reservation: types.Reservation }?, error?)
         local found, ferr = ledger.find(db, r.catalog_id, r.key, r.reservation_id)
         if ferr then return nil, ferr end
         if not found then return nil, errors.new({ details = { code = "reservation_not_found" }, kind = errors.NOT_FOUND, message = "reservation not found" }) end
@@ -338,7 +339,7 @@ function M.list_reservations(input: unknown): (types.ListReservationsResult?, er
         if perr or not p then return nil, perr end
         product_id = p.product_id
     end
-    return store.read(function(db: types.Executor): (types.ListReservationsResult?, error?)
+    return store.read(function(db: persist_types.Executor): (types.ListReservationsResult?, error?)
         local rows, lerr = store.reservations(db, r.catalog_id, product_id, r.state, r.after, limit)
         if lerr or not rows then return nil, lerr end
         local next: string? = nil
