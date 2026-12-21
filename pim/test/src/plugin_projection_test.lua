@@ -331,6 +331,9 @@ local function define()
             test.eq(#second.changes,1)
             test.is_true(second.bootstrap)
             test.is_true(second.done)
+            -- The prepared head goes to the next reader of the feed, so the plugin's own worker reads its last page first.
+            local settled=assert(h.call("settle",{kind="app:state_fold",projection_key="kickside.pim.plugin:app:state_plugin",deadline_ms=10000}))
+            test.is_true(settled.done)
             local host_position=assert(h.call("get_schema",{})).as_of
             faults.arm(h.id, "feed_head", nil, { event_count = host_position + 1 })
             local behind=assert(h.call("plugin_feed",{plugin="app:state_plugin",kind="app:state_fold",token=first.token}))
