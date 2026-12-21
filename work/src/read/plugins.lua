@@ -6,7 +6,8 @@ local catalog = require("catalog")
 local plugin_rules = require("plugin_rules")
 local defaults = require("defaults")
 local threads = require("threads")
-local feed_token = require("feed_token")
+local json = require("json")
+local feed = require("feed")
 local read_types = require("read_types")
 local types = require("types")
 local M = {}
@@ -96,10 +97,17 @@ function M.projection_states(board_id: string, plugin: types.Plugin): { [string]
             failure = rerr
             if raw then
                 local pair = raw :: read_types.ProjectionRegistration
+                local body = pair.projection.body
+                if type(body) == "string" then body, failure = json.decode(body) end
                 state.last_seq, state.parked, state.error = pair.cursor.last_seq, pair.cursor.status == "invalid", pair.cursor.last_error
-                local replaying, berr = feed_token.bootstrapping(pair)
-                failure = berr
-                if not berr then state.bootstrapping = replaying end
+                if not failure and p.input == "state" then
+                    local token = (body :: read_types.ProjectionBody).token
+                    if token then
+                        local decoded, terr = feed.decode(token)
+                        failure = terr
+                        if decoded then state.bootstrapping = decoded.bootstrapping end
+                    end
+                end
             end
         end
         if failure then

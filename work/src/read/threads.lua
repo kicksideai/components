@@ -27,10 +27,11 @@ function M.prune_boundary(board_id: string): (integer?, error?)
     return boundary and boundary.max_pruned_seq, read_err
 end
 
-function M.observe(board_id: string, kind: string, projection_key: string?): (string?, error?)
+function M.observe(board_id: string, kind: string, projection_key: string?, through: string?): (string?, error?)
     local client, err = M.open()
     if not client then return nil, err end
-    local observed, observe_err = client:observe_projection({ thread_id = board_id, kind = kind, projection_key = projection_key })
+    local observed, observe_err = client:observe_projection({ thread_id = board_id, kind = kind,
+        projection_key = projection_key, through = through })
     return observed and observed.token, observe_err
 end
 
@@ -42,16 +43,12 @@ function M.await(board_id: string, token: string, deadline: string, kind: string
     return result and result.covered, await_err
 end
 
-function M.pending(): error
-    return errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "projection has not covered the write",
-        details = { code = "projection_pending" } })
-end
-
 function M.cover(board_id: string, token: string, deadline: string, kind: string?, projection_key: string?): error?
     local covered, err = M.await(board_id, token, deadline, kind or consts.PROJECTION_KIND, projection_key)
     if kind and err and (err:details() or {}).reason == "cursor_inactive" then err = nil end
     if covered or err then return err end
-    return M.pending()
+    return errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "projection has not covered the write",
+        details = { code = "projection_pending" } })
 end
 
 return M

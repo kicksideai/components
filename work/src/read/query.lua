@@ -29,7 +29,6 @@ local operands = require("operands")
 local scopes = require("scopes")
 local scope_types = require("scope_types")
 local threads = require("threads")
-local feed_token = require("feed_token")
 local time = require("time")
 local component = require("component")
 
@@ -158,25 +157,6 @@ local function verify_scopes(tx: storage_types.Executor, board: domain.Board, di
     return { ids = ids, all = all, incomplete = incomplete }, nil
 end
 
-local function bootstrapping(board_id: string, kind: string, key: string): (boolean, error?)
-    local client, err = threads.open()
-    if not client then return false, err end
-    local pair, read_err = client:get_projection_cursor({ thread_id = board_id, kind = kind, projection_key = key })
-    if read_err then return false, read_err end
-    return feed_token.bootstrapping(pair :: types.ProjectionRegistration)
-end
-
--- A state replay moves its cursor past the observed position once its values are stored.
-local function replayed(board_id: string, kind: string, key: string, observed: string, deadline: string): error?
-    local waiting, err = bootstrapping(board_id, kind, key)
-    if err or not waiting then return err end
-    local cover_err = threads.cover(board_id, observed, deadline, kind, key)
-    if cover_err then return cover_err end
-    waiting, err = bootstrapping(board_id, kind, key)
-    if err or not waiting then return err end
-    return threads.pending()
-end
-
 local function with_query_snapshot<T: domain.ReadStamp>(request: domain.QueryRequest, grants: { [string]: boolean },
     fn: (storage_types.Executor, domain.Board, string, domain.SearchResults?, types.ScopeSelection?) -> (T?, error?),
     context: types.ReadContext?, required_access: integer?): (T?, error?)
@@ -197,13 +177,13 @@ local function with_query_snapshot<T: domain.ReadStamp>(request: domain.QueryReq
                 local key = consts.PLUGIN_PROJECTION_KEY_PREFIX .. projection.plugin
                 local address = key .. "/" .. projection.kind
                 if observations[address] then return nil end
-                local token, err = threads.observe(board.board_id, projection.kind, key)
+                -- A replay starts at the event that configured the plugin, ahead of the writes it replays.
+                -- The thread head covers both the caller's write and that event.
+                local token, err = threads.observe(board.board_id, projection.kind, key, request.token and "head")
                 if not token then return err end
                 observations[address] = token
                 if request.token == nil then return nil end
-                local cover_err = threads.cover(board.board_id, request.token, deadline.at, projection.kind, key)
-                if cover_err then return cover_err end
-                return replayed(board.board_id, projection.kind, key, token, deadline.at)
+                return threads.cover(board.board_id, token, deadline.at, projection.kind, key)
             end
             local remaining = context and context.scope_remaining or scopes.VERIFICATION_LIMIT
             local allowance = context and context.allowance
