@@ -1,5 +1,5 @@
 import { W as i, l as o } from "./wc-runtime-DvT3xAp0.js";
-import { s } from "./styles-CkXo_K5U.js";
+import { s } from "./styles-Gkcgoamm.js";
 import { define as n } from "@wippy-fe/proxy";
 const r = {
   type: "object",
@@ -15,7 +15,7 @@ class e extends i {
     return { propsSchema: r, containerClasses: ["work-page-mount"], hostCssKeys: ["themeConfigUrl", "primeVueCssUrl", "iframeCssUrl"], inlineCss: s };
   }
   static get vueConfig() {
-    return o(() => import("./settings-config-BrVfoXxG.js").then((t) => t.config), { surface: "page", loading: "Loading board settings…", failed: "Could not load the board settings. Reload the page to try again.", timeout: 3e4 });
+    return o(() => import("./settings-config-BV32soVw.js").then((t) => t.config), { surface: "page", loading: "Loading board settings…", failed: "Could not load the board settings. Reload the page to try again.", timeout: 3e4 });
   }
 }
 async function c() {

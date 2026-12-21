@@ -28,8 +28,8 @@ An issue whose process has an automated state shows a **Runs** tab with each
 stage attempt: its state, attempt number, outcome (Running, Retry scheduled,
 Passed, Failed or Canceled), time and the named outputs the run recorded.
 
-Open the status control to see named transitions. Select an editable value to
-change it. Choosing an option, Enter or leaving the field saves the change, and Escape discards
+Open the status control to see named transitions. Select an editable value, or the
+pencil beside a title or description, to change it. Choosing an option, Enter or leaving the field saves the change, and Escape discards
 the draft. Work supplies the available transitions and field permissions.
 
 The **New board** dialog uses Work's board creation capability, installs

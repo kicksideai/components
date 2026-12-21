@@ -8,7 +8,7 @@ import DataTable from 'primevue/datatable'
 import Menu from 'primevue/menu'
 import type { MenuItem } from 'primevue/menuitem'
 import { computed, onDeactivated, ref, shallowRef } from 'vue'
-import { principalRef, statusSeverity, type PresentationContext } from '../presentation/context'
+import { principalRef, statusOf, type PresentationContext } from '../presentation/context'
 import IssueAssignee from '../presentation/IssueAssignee.vue'
 import IssuePriority from '../presentation/IssuePriority.vue'
 import IssueStatus from '../presentation/IssueStatus.vue'
@@ -41,9 +41,6 @@ const actions = shallowRef<MenuItem[]>([])
 const viewport = ref<HTMLElement>()
 onDeactivated(() => menu.value?.hide())
 
-function status(item: ItemSummary) {
-  return typeof item.state === 'string' ? item.state : Object.values(item.state).join(', ')
-}
 function actionMenu(event: MouseEvent, item: ItemSummary) {
   actions.value = [{ label: 'Edit fields', command: () => emit('edit', item) }]
   menu.value?.toggle(event)
@@ -75,8 +72,7 @@ function cellClass(kind: string) {
               <span class="kanban-backlog-summary" dir="auto">{{ titleOf(data) }}</span>
             </button>
           </div>
-          <IssueStatus v-else-if="column.kind === 'status'" :label="context.statusLabels[status(data)] ?? status(data)"
-            :tone="statusSeverity(context.statuses.find(state => state.id === status(data)))" />
+          <IssueStatus v-else-if="column.kind === 'status'" v-bind="statusOf(context, data.state)" />
           <IssuePriority v-else-if="column.kind === 'priority' && typeof data.values[column.code] === 'string'"
             :priority="data.values[column.code]" :label="context.priorityLabels[data.values[column.code]]" text />
           <IssueAssignee v-else-if="column.kind === 'principal' && principalRef(data.values[column.code])"

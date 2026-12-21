@@ -25,6 +25,12 @@ describe('table columns', () => {
     expect(tableColumns(undefined, fields).map(column => column.kind)).toEqual(['issue', 'status', 'priority', 'principal', 'number'])
   })
 
+  it('shows a date as the issue panel does', () => {
+    const [, due] = tableColumns(['due'], [...fields, { code: 'due', title: 'Due date', type: 'time', form: 'time', index: 'number', cardinality: 'one' }])
+    expect(cellText(due, '2026-12-18')).toBe(new Date(2026, 11, 18).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }))
+    expect(cellText(due, 'soon')).toBe('soon')
+  })
+
   it('shows option labels and joins list values on one line', () => {
     const [, channel, labels] = tableColumns(['channel', 'labels'], fields)
     expect(cellText(channel, 'email')).toBe('Email')

@@ -6,6 +6,7 @@ import Button from 'primevue/button'
 import { principal } from './principals'
 import IssueAssignee from '../presentation/IssueAssignee.vue'
 import IssuePriority from '../presentation/IssuePriority.vue'
+import { dateText } from '../presentation/date'
 import type { Field, FieldValue, Scalar } from './types'
 
 const props = defineProps<{
@@ -28,10 +29,7 @@ function display(value: Scalar | null | undefined): string {
   if (typeof value === 'boolean') return value ? 'Yes' : 'No'
   const option = props.field?.options?.find(option => option.id === value)
   if (option) return option.label ?? option.id
-  if (props.field?.form === 'time' && typeof value === 'string') {
-    const timestamp = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value + 'T00:00:00' : value)
-    if (!Number.isNaN(timestamp.valueOf())) return timestamp.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
-  }
+  if (props.field?.form === 'time' && typeof value === 'string') return dateText(value)
   return String(value)
 }
 </script>

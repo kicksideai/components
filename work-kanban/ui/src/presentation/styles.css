@@ -309,11 +309,12 @@
 .kanban-card-meta > .kanban-assignee { margin-inline-start: auto; }
 .kanban-card-meta > .kanban-points + .kanban-assignee { margin-inline-start: 0; }
 .kanban-assignee svg { inline-size: 12px; block-size: 12px; }
-.kanban-tone-blue.kanban-tone-blue { color: var(--kx-tone-blue); background: color-mix(in srgb, var(--kx-tone-blue) 15%, transparent); }
-.kanban-tone-violet.kanban-tone-violet { color: var(--kx-tone-violet); background: color-mix(in srgb, var(--kx-tone-violet) 15%, transparent); }
-.kanban-tone-amber.kanban-tone-amber { color: var(--kx-tone-amber); background: color-mix(in srgb, var(--kx-tone-amber) 15%, transparent); }
-.kanban-tone-success.kanban-tone-success { color: var(--kanban-green); background: var(--kx-wash-success); }
-.kanban-tone-info.kanban-tone-info { color: var(--kanban-cyan); background: var(--kx-wash-info); }
+/* Ten-pixel initials: the tone leans on the text color to read at 4.5:1 on its own wash. */
+.kanban-tone-blue.kanban-tone-blue { color: color-mix(in srgb, var(--kx-tone-blue) 75%, var(--p-text-color)); background: color-mix(in srgb, var(--kx-tone-blue) 15%, transparent); }
+.kanban-tone-violet.kanban-tone-violet { color: color-mix(in srgb, var(--kx-tone-violet) 75%, var(--p-text-color)); background: color-mix(in srgb, var(--kx-tone-violet) 15%, transparent); }
+.kanban-tone-amber.kanban-tone-amber { color: color-mix(in srgb, var(--kx-tone-amber) 75%, var(--p-text-color)); background: color-mix(in srgb, var(--kx-tone-amber) 15%, transparent); }
+.kanban-tone-success.kanban-tone-success { color: color-mix(in srgb, var(--kanban-green) 75%, var(--p-text-color)); background: var(--kx-wash-success); }
+.kanban-tone-info.kanban-tone-info { color: color-mix(in srgb, var(--kanban-cyan) 75%, var(--p-text-color)); background: var(--kx-wash-info); }
 .kanban-card .kanban-card-menu {
   position: absolute;
   inset-block-start: 6px;
@@ -380,7 +381,7 @@ button.kanban-backlog-title:hover .kanban-backlog-summary { color: var(--p-prima
 /* Column headers stay on one line. The issue column takes the width the other columns leave and cuts its title,
    so a row never grows wider than the page. */
 .kanban-backlog-table th { white-space: nowrap; }
-.kanban-backlog-table .kanban-backlog-issue-cell { inline-size: 100%; max-inline-size: 0; }
+.kanban-backlog-table .kanban-backlog-issue-cell { inline-size: 100%; min-inline-size: 15rem; max-inline-size: 0; }
 /* One line box for every value, so chips and text centre on the same line. */
 .kanban-backlog-table td :is(span, button) { line-height: 20px; }
 .kanban-backlog-table :is(th, td) + :is(th, td) { padding-inline-start: 20px; }
@@ -397,6 +398,7 @@ button.kanban-backlog-title:hover .kanban-backlog-summary { color: var(--p-prima
   font-size: 13px;
   white-space: nowrap;
 }
+.kanban-status-value > span:last-child { overflow: hidden; text-overflow: ellipsis; }
 .kanban-status-value .kanban-column-signal { inline-size: 7px; block-size: 7px; }
 .kanban-person > span:last-child { overflow: hidden; text-overflow: ellipsis; }
 .kanban-empty-value { color: var(--p-text-muted-color); }
@@ -416,6 +418,8 @@ button.kanban-backlog-title:hover .kanban-backlog-summary { color: var(--p-prima
 
 @media (max-width: 40rem) {
   .kanban-backlog-status { inline-size: 6.5rem; }
+  .kanban-backlog-status .kanban-status-value { max-inline-size: 7rem; }
+  .kanban-backlog-table .kanban-backlog-issue-cell { min-inline-size: 0; }
   .kanban-backlog .kanban-backlog-secondary { display: none; }
 }
 

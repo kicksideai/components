@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
 import { Icon } from '@iconify/vue'
-import { computed, nextTick, ref, useId, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import FieldControl from './FieldControl.vue'
 import Button from 'primevue/button'
 import FieldDisplay from './FieldDisplay.vue'
@@ -25,7 +25,6 @@ const emit = defineEmits<{ edit: []; commit: []; cancel: []; input: [value: Fiel
 const editor = ref<HTMLElement>()
 const trigger = ref<HTMLButtonElement>()
 const control = ref<InstanceType<typeof FieldControl>>()
-const headingId = useId()
 const expandable = computed(() => Array.isArray(props.value) && props.value.length > 4)
 const rich = computed(() => richTextFields.includes(props.field.code))
 const text = computed(() => typeof props.value === 'string' ? props.value : '')
@@ -87,16 +86,20 @@ function finish() {
       <Icon icon="tabler:pencil" aria-hidden="true" />
     </button>
   </div>
-  <component :is="heading !== undefined ? 'h2' : 'div'" v-else :class="{ 'kanban-issue-title kx-title': heading !== undefined }"
-    :aria-labelledby="heading !== undefined ? headingId : undefined">
+  <div v-else-if="heading !== undefined" class="kanban-issue-title">
+    <h2 class="kx-title" dir="auto">{{ heading }}</h2>
+    <button v-if="editable" ref="trigger" type="button" class="kx-iconbtn kx-focus-outline" :aria-label="'Edit ' + field.title"
+      :title="'Edit ' + field.title" :aria-disabled="saving || undefined" @click="!saving && emit('edit')">
+      <Icon icon="tabler:pencil" aria-hidden="true" />
+    </button>
+  </div>
+  <div v-else>
     <FieldDisplay v-if="editable && expandable" :field="field" :value="value" :name="name" />
     <button v-if="editable" ref="trigger" type="button" class="kanban-inline-value kx-focus-outline"
       :aria-label="'Edit ' + field.title" :aria-disabled="saving || undefined" @click="!saving && emit('edit')">
-      <span v-if="heading !== undefined" :id="headingId" dir="auto">{{ heading }}</span>
-      <Icon v-else-if="expandable" icon="tabler:pencil" aria-hidden="true" />
+      <Icon v-if="expandable" icon="tabler:pencil" aria-hidden="true" />
       <FieldDisplay v-else :field="field" :value="value" :name="name" marks />
     </button>
-    <span v-else-if="heading !== undefined" :id="headingId" dir="auto">{{ heading }}</span>
     <span v-else class="kanban-inline-static"><FieldDisplay :field="field" :value="value" :name="name" marks /></span>
-  </component>
+  </div>
 </template>

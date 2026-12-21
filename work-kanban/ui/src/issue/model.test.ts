@@ -113,6 +113,15 @@ describe('issue field and command mapping', () => {
     expect(before).toEqual(edits.map(entry => [entry.seq, entry.n, entry.kind, entry.field]))
     expect(after).toEqual([...before, [5, 1, 'created', undefined]])
   })
+  it('names the states of a status change, each branch of a parallel stage included', () => {
+    const states = [{ id: 'todo', name: 'To Do' }, { id: 'functional_check', name: 'Functional check' }, { id: 'safety_check', name: 'Safety check' }]
+    const named = { ...schema, processes: [{ ...schema.processes[0]!, states }] } as typeof schema
+    const [row] = historyRows(named, { created_seq: 1 }, [{ seq: 9, n: 1, kind: 'state', actor: 'u1', at: '2026-12-11T10:00:09Z',
+      before: 'todo', after: { functional: 'functional_check', safety: 'safety_check' } as unknown as History['after'] }])
+    const label = (id: unknown) => row?.field?.options?.find(option => option.id === id)?.label
+    expect(label(row?.entry.before)).toBe('To Do')
+    expect((row?.entry.after as unknown as string[]).map(label)).toEqual(['Functional check', 'Safety check'])
+  })
   it('pairs field history with the schema field that labels its options', () => {
     const priority = { code: 'priority', title: 'Priority', form: 'enum', options: [{ id: 'high', label: 'High' }, { id: 'low', label: 'Low' }] }
     const [row] = historyRows({ ...schema, fields: [...schema.fields, priority] }, { created_seq: 1 },

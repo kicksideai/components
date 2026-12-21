@@ -127,7 +127,20 @@ export interface HistoryRow {
 export function historyRows(schema: Schema, issue: Pick<IssueDetail, 'created_seq'>, entries: History[]): HistoryRow[] {
   return entries
     .filter(entry => !entry.kind.startsWith('comment') && !(entry.field && entry.seq === issue.created_seq))
-    .map(entry => ({ entry, field: entry.field ? schema.fields.find(field => field.code === entry.field) : undefined }))
+    .map(entry => entry.kind === 'state'
+      ? { entry: { ...entry, before: branches(entry.before), after: branches(entry.after) }, field: statusField(schema) }
+      : { entry, field: entry.field ? schema.fields.find(field => field.code === entry.field) : undefined })
+}
+
+// The status as a field, so that a change of it reads with the names of the board's columns.
+function statusField(schema: Schema): Field {
+  const names = new Map(schema.processes.flatMap(process => process.states).map(state => [state.id, state.name]))
+  return { code: 'state', title: 'Status', form: 'enum', options: [...names].map(([id, label]) => ({ id, label })) }
+}
+
+// In a parallel stage the status is the state of each branch.
+function branches(state: History['before']): History['before'] {
+  return state && typeof state === 'object' && !Array.isArray(state) ? Object.values(state) as History['before'] : state
 }
 
 export class RefusedWrite extends WorkError {
