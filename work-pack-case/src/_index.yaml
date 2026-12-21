@@ -10,11 +10,11 @@ entries:
     description: Requests with ownership, response, waiting and resolution, with a clear reopening path.
 - name: dep.work
   kind: ns.dependency
-  version: '*'
+  version: '>=0.1.74'
   component: kickside/work
 - name: dep.kanban
   kind: ns.dependency
-  version: '*'
+  version: '>=0.1.12'
   component: kickside/work-kanban
 - name: pack
   kind: registry.entry
