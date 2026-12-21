@@ -32,6 +32,7 @@ export interface IssueType {
 export interface State {
   id: string
   name: string
+  category?: string
   kind?: string
   run?: { on_pass?: string; on_fail?: string; on_cancel?: string; on_exhausted?: string }
   require?: string[]
@@ -51,7 +52,7 @@ export interface Schema {
   fields: Field[]
   item_types: IssueType[]
   processes: { id: string; initial: string; states: State[]; transitions?: DeclaredTransition[] }[]
-  relation_types: { id: string; outward: string; inward: string }[]
+  relation_types: { id: string; outward: string; inward: string; symmetric?: boolean }[]
 }
 
 export interface Issue {

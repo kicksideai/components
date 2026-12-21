@@ -64,22 +64,24 @@ export function transitionInputs(schema: Schema, detail: Detail, id: string, reg
 export interface StatusChoice {
   edge: Transition
   reason?: string
+  // The move waits for a link to the issue that blocks this one.
+  needsBlocker?: boolean
 }
 
-function blockedReason(edge: DeclaredTransition, kind?: string) {
+function blockedReason(edge: DeclaredTransition, kind?: string, blockers: readonly string[] = []) {
   if (kind === 'gate' && edge.id !== 'reject') return 'Finish the required review before moving this issue.'
   if (kind === 'parallel') return 'Complete the required workflow branches before moving this issue.'
   const when = edge.when
   if (when?.rel === 'blocks' && when.dir === 'inward' && when.where?.field === 'category'
     && when.where.op === 'nin' && when.where.value?.length === 2
     && when.where.value.includes('completed') && when.where.value.includes('canceled')) {
-    if (when.q === 'some') return 'Link an open blocker to use this transition.'
-    if (when.q === 'none') return 'Resolve or remove open blockers before using this transition.'
+    if (when.q === 'some') return 'Nothing blocks this issue yet.'
+    if (when.q === 'none') return blockers.length ? 'Still blocked by ' + blockers.join(', ') + '.' : 'Resolve or remove what blocks this issue first.'
   }
   return 'The current workflow rules or destination capacity block this transition.'
 }
 
-export function statusChoices(schema: Schema, detail: Detail): StatusChoice[] {
+export function statusChoices(schema: Schema, detail: Detail, blockers: readonly string[] = []): StatusChoice[] {
   if (!detail.access.write) return []
   const { type, state } = detail.item
   const process = schema.processes.find(row => row.id === schema.item_types.find(kind => kind.id === type)?.process)
@@ -96,7 +98,8 @@ export function statusChoices(schema: Schema, detail: Detail): StatusChoice[] {
         || edge.people !== true && (edge.auto || automatic.has(edge.id))
       if (internal || !edge.any && !workRows(edge.from).includes(current)
         || edges.some(candidate => candidate.id === edge.id && candidate.region === region)) continue
-      choices.push({ edge: { ...edge, region }, reason: blockedReason(edge, kind) })
+      const needsBlocker = kind !== 'gate' && kind !== 'parallel' && edge.when?.rel === 'blocks' && edge.when.dir === 'inward' && edge.when.q === 'some'
+      choices.push({ edge: { ...edge, region }, reason: blockedReason(edge, kind, blockers), ...(needsBlocker ? { needsBlocker } : {}) })
     }
   }
   return choices

@@ -30,6 +30,38 @@
 .issue-streams p { margin: var(--kanban-quarter) 0; }
 .issue-streams button[role='tab'] { margin: 0; background: transparent; font: inherit; }
 .issue-stream-list li { padding-block: var(--kanban-quarter); }
+.issue-section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--kanban-half); min-block-size: 28px; }
+.issue-section-head h3 { margin: 0; }
+/* Relation, issue, its status and the remove control share one line; the issue's title gives way. */
+.issue-link-row { display: flex; align-items: center; gap: var(--kanban-quarter); min-inline-size: 0; min-block-size: 32px; }
+.issue-link-row > :is(small, .issue-link-relation) { flex: none; color: var(--p-text-muted-color); }
+.issue-link-row > :is(a, .issue-link-hidden) { flex: 1 1 0; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.issue-link-row > a { color: var(--p-text-color); }
+.issue-link-hidden { color: var(--p-text-muted-color); }
+.issue-link-row > .issue-unlink { flex: none; }
+.issue-link-form { display: grid; grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) auto; gap: var(--kanban-quarter); margin-block: var(--kanban-quarter) var(--kanban-half); }
+.issue-link-actions { display: flex; justify-content: flex-end; gap: var(--kanban-quarter); }
+@container kanban-issue (max-width: 460px) {
+  .issue-link-form { grid-template-columns: minmax(0, 1fr); }
+}
+.kanban-issue-blockers {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: var(--kanban-quarter);
+  margin-block-end: var(--kanban-half);
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--p-danger-500) 30%, var(--p-content-border-color));
+  border-radius: var(--kx-radius-10);
+  background: color-mix(in srgb, var(--p-danger-500) 7%, var(--p-content-background));
+  font-size: 13px;
+  line-height: 20px;
+}
+.kanban-issue-blockers > svg { inline-size: 16px; block-size: 20px; color: var(--p-danger-500); }
+.kanban-issue-blockers > span { font-weight: 600; }
+.kanban-issue-blockers ul { display: grid; gap: 2px; min-inline-size: 0; margin: 0; padding: 0; list-style: none; }
+.kanban-issue-blockers li { display: flex; gap: var(--kanban-quarter); min-inline-size: 0; }
+.kanban-issue-blockers a { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--p-text-color); }
+.kanban-issue-blockers small { flex: none; color: var(--p-text-muted-color); }
 
 .kanban-issue-drawer {
   position: relative;
