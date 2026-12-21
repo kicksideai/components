@@ -1193,7 +1193,7 @@ function ji(e) {
   async function We(u = !0) {
     const b = t.value;
     if (!b || c.value) return;
-    Ee(), c.value = !0, t.value = void 0, e.hold([]), await Ze(), await ye(he(b.source)), oe(), o.value = "Move cancelled.", c.value = !1;
+    Ee(), c.value = !0, t.value = void 0, e.hold([]), await Ze(), await ye(he(b.source)), oe(), o.value = "Move canceled.", c.value = !1;
     const C = H(b.source.column);
     u && b.keyboard && C && await e.focus(b.item.id, C.state);
   }
@@ -2287,7 +2287,7 @@ const ko = ["aria-label"], xo = {
   },
   emits: ["openIssue", "prefetchIssue", "cancelPrefetch", "moveForm", "accessLost", "createIssue"],
   setup(e, { expose: t, emit: a }) {
-    const n = qt(), i = ht(() => import("./BacklogEditor-CFfMNRb4.js")), s = ht(() => import("./BacklogTable-CH7s10Hy.js")), o = e, c = a, f = de([]), v = /* @__PURE__ */ new Map(), l = N(""), h = N(), $ = N(), O = N(), W = de(), H = de(/* @__PURE__ */ new Set()), A = de(), R = de(), S = de(), E = D(() => o.board.access.read && o.board.access.write), Ce = D(() => ln(o.schema.extensions, o.board.access)), re = wo({
+    const n = qt(), i = ht(() => import("./BacklogEditor-HAuwGYXq.js")), s = ht(() => import("./BacklogTable-BM902yI4.js")), o = e, c = a, f = de([]), v = /* @__PURE__ */ new Map(), l = N(""), h = N(), $ = N(), O = N(), W = de(), H = de(/* @__PURE__ */ new Set()), A = de(), R = de(), S = de(), E = D(() => o.board.access.read && o.board.access.write), Ce = D(() => ln(o.schema.extensions, o.board.access)), re = wo({
       board: () => o.board,
       schema: () => o.schema,
       tab: () => o.route.tab,
@@ -3243,7 +3243,7 @@ const Zo = ["data-issue-full", "data-issue-open"], Qo = ["inert"], es = ["id", "
 }, us = /* @__PURE__ */ Ne({
   __name: "KanbanPage",
   setup(e) {
-    const t = ht(() => import("./CreateIssue-CxuCSbu2.js")), a = ht(() => import("./FieldControl-D0YZOEdJ.js")), n = () => import("./IssueDrawer-Hahpp9m7.js"), i = ht(n), s = ht(() => import("./NewBoardDialog-DC2IHXr0.js")), o = ra(), c = jt(), f = la(), v = N(), l = D((y) => {
+    const t = ht(() => import("./CreateIssue-Vty2Waun.js")), a = ht(() => import("./FieldControl-DWpyh-CO.js")), n = () => import("./IssueDrawer-DVp8JxKR.js"), i = ht(n), s = ht(() => import("./NewBoardDialog-pbggIMp9.js")), o = ra(), c = jt(), f = la(), v = N(), l = D((y) => {
       const M = qn(v.value ?? o.value.route, y);
       return M?.board === y?.board && M?.tab === y?.tab && M?.issue === y?.issue ? y : M;
     });

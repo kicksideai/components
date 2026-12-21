@@ -243,7 +243,7 @@ export function useBoardMove(options: Options) {
     await nextTick()
     await glide(destinationRect(current.source))
     clearLift()
-    announcement.value = 'Move cancelled.'
+    announcement.value = 'Move canceled.'
     moving.value = false
     const source = column(current.source.column)
     if (restoreFocus && current.keyboard && source) await options.focus(current.item.id, source.state)

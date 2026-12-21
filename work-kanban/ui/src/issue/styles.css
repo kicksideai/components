@@ -296,7 +296,7 @@ button.kanban-rich-empty:hover { color: var(--p-text-color); }
   --p-button-sm-padding-x: 0;
 }
 .kanban-editor-tool svg { inline-size: 15px; block-size: 15px; }
-/* The editor's frame holds the background, in both colour schemes. */
+/* The editor's frame holds the background, in both color schemes. */
 .kanban-editor .kanban-editor-input.p-textarea.p-textarea {
   border: 0;
   box-shadow: none;

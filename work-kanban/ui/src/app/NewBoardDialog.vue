@@ -77,7 +77,7 @@ async function submit() {
 
 <template>
   <Dialog
-    :visible="visible" modal append-to="self" :draggable="false"
+    :visible="visible" modal :draggable="false"
     :closable="!saving" :close-on-escape="!saving" :aria-labelledby="id + '-heading'"
     class="kanban-new-board"
     @update:visible="emit('update:visible', $event)"
