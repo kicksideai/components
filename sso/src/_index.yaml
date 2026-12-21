@@ -164,7 +164,8 @@ entries:
     key: enabled
     value_type: bool
     default: false
-    description: Enable single sign-on. When off, no providers are offered.
+    title: Enabled
+    description: Offer sign-in with other providers.
     scope: global
     editable: true
     visible: false
@@ -176,7 +177,8 @@ entries:
     key: auto_provision
     value_type: bool
     default: false
-    description: Create an account on first login when the verified email domain is allowed.
+    title: Create accounts automatically
+    description: For new people from an allowed domain.
     scope: global
     editable: true
     visible: false
@@ -188,7 +190,8 @@ entries:
     key: allowed_email_domains
     value_type: json
     default: []
-    description: Email domains allowed to auto-create an account (e.g. ["kickside.com"]). Empty denies all auto-provisioning.
+    title: Allowed email domains
+    description: Without a domain, no accounts are created.
     scope: global
     editable: true
     visible: false
@@ -201,7 +204,8 @@ entries:
     key: default_group
     value_type: string
     default: ""
-    description: Security group id assigned to newly auto-provisioned users (optional).
+    title: Group for new people
+    description: Given to accounts that a sign-in creates.
     scope: global
     editable: true
     visible: false
@@ -214,7 +218,8 @@ entries:
     key: group_claim_name
     value_type: string
     default: "groups"
-    description: Name of the id_token/userinfo claim that carries the IdP group list (default "groups").
+    title: Group claim
+    description: Where the provider lists the groups of a person.
     scope: global
     editable: true
     visible: false
@@ -226,7 +231,8 @@ entries:
     key: group_mapping
     value_type: json
     default: {}
-    description: JSON object mapping an IdP group string to an internal security group id (e.g. {"engineering":"app.security:user"}). Unmapped IdP groups are ignored; SSO-managed memberships are reconciled on every login.
+    title: Group mapping
+    description: From a provider group to a group here.
     scope: global
     editable: true
     visible: false
@@ -239,7 +245,8 @@ entries:
     key: post_login_redirect_allowlist
     value_type: json
     default: []
-    description: Absolute URL origins permitted as a post-login redirect target. Same-origin paths are always allowed.
+    title: Allowed return addresses
+    description: Other sites to return to after sign-in.
     scope: global
     editable: true
     visible: false
@@ -252,7 +259,8 @@ entries:
     key: public_base_path
     value_type: string
     default: "/api/public/sso"
-    description: Path where the public SSO endpoints are mounted (public router prefix + /sso). Used to build absolute authorize/callback URLs.
+    title: Public path
+    description: Where the public sign-in endpoints are mounted.
     scope: global
     editable: true
     visible: false

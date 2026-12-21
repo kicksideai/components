@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { reactive, ref, computed, watch } from 'vue'
+import { reactive, ref, computed, watch, useId } from 'vue'
 import { Icon } from '@iconify/vue'
 import { api } from '@wippy-fe/proxy'
 import { useProps, useEvents } from '@wippy-fe/webcomponent-vue'
+import { hintOf, titleOf } from '../setting-text'
 
 // The generic provider admin card (kickside-sso-provider). It is provider-
 // agnostic: everything it renders comes from the `config` the shell hands it —
@@ -16,8 +17,9 @@ interface Field {
   value_type: 'bool' | 'string' | 'secret' | 'json' | 'int' | 'duration'
   value?: unknown
   has_value?: boolean
+  title?: string
   description?: string
-  schema?: { kind?: string } | null
+  schema?: { kind?: string, notice?: { when: string[], text: string } } | null
 }
 interface Ui { accent?: string, intro?: string, docs_url?: string, docs_label?: string }
 interface Config { namespace: string, label: string, icon?: string, engine: string, fields: Field[], ui?: Ui | null }
@@ -32,6 +34,12 @@ const fields = computed<Field[]>(() => cfg.value?.fields || [])
 const byKey = computed(() => { const m: Record<string, Field> = {}; for (const f of fields.value) m[f.key] = f; return m })
 function field(k: string): Field | undefined { return byKey.value[k] }
 
+const formId = useId()
+const fieldId = (f: Field, part: string) => `${formId}-${f.key}-${part}`
+const describedBy = (f: Field) =>
+  [hintOf(f) && fieldId(f, 'hint'), noticeOf(f) && fieldId(f, 'notice')].filter(Boolean).join(' ') || undefined
+const enabledField = computed<Field>(() => field('enabled') ?? { key: 'enabled', value_type: 'bool' })
+
 type Kind = 'bool' | 'secret' | 'list' | 'text'
 function kindOf(f: Field): Kind {
   if (f.value_type === 'bool') return 'bool'
@@ -44,6 +52,12 @@ const drafts = reactive<Record<string, unknown>>({})
 const errs = reactive<Record<string, string>>({})
 const saving = ref(false)
 const savedTick = ref(false)
+
+// noticeOf is the text a setting declares for some of its values, while the field holds one.
+function noticeOf(f: Field): string {
+  const notice = f.schema?.notice
+  return notice?.when.includes(String(drafts[f.key] ?? '').trim().toLowerCase()) ? notice.text : ''
+}
 
 function toList(v: unknown): string[] {
   if (Array.isArray(v)) return v.map(String).filter(Boolean)
@@ -180,11 +194,11 @@ async function save() {
 
           <div class="ap-toggle-row">
             <div class="ap-toggle-text">
-              <span class="ap-toggle-name">Enabled</span>
-              <span class="ap-toggle-desc">Turn this provider on once its credentials are set.</span>
+              <span :id="fieldId(enabledField, 'title')" class="ap-toggle-name">{{ titleOf(enabledField) }}</span>
+              <span class="ap-toggle-desc">Turn on once the details below are set.</span>
             </div>
             <button type="button" class="ks-switch" :class="{ on: enabledDraft }" role="switch"
-              :aria-checked="enabledDraft" :title="enabledDraft ? 'Enabled' : 'Disabled'"
+              :aria-labelledby="fieldId(enabledField, 'title')" :aria-checked="enabledDraft" :title="enabledDraft ? 'Enabled' : 'Disabled'"
               @click="enabledDraft = !enabledDraft">
               <span class="ks-switch-knob" />
             </button>
@@ -193,33 +207,37 @@ async function save() {
           <template v-for="f in connectionFields" :key="f.key">
             <div v-if="kindOf(f) === 'bool'" class="ap-toggle-row">
               <div class="ap-toggle-text">
-                <span class="ap-toggle-name">{{ f.description || f.key }}</span>
+                <span :id="fieldId(f, 'title')" class="ap-toggle-name">{{ titleOf(f) }}</span>
+                <span v-if="hintOf(f)" :id="fieldId(f, 'hint')" class="ap-toggle-desc">{{ hintOf(f) }}</span>
                 <span v-if="errs[f.key]" class="ap-hint ap-hint-err">{{ errs[f.key] }}</span>
               </div>
               <button type="button" class="ks-switch" :class="{ on: Boolean(drafts[f.key]) }" role="switch"
+                :aria-labelledby="fieldId(f, 'title')" :aria-describedby="describedBy(f)"
                 :aria-checked="Boolean(drafts[f.key])" :title="Boolean(drafts[f.key]) ? 'Enabled' : 'Disabled'"
                 @click="drafts[f.key] = !Boolean(drafts[f.key])">
                 <span class="ks-switch-knob" />
               </button>
             </div>
             <template v-else>
-              <label class="ap-blabel">{{ f.description || f.key }}</label>
-              <input v-if="kindOf(f) === 'secret'" type="password" autocomplete="off" class="ap-binput"
+              <label :for="fieldId(f, 'input')" class="ap-blabel">{{ titleOf(f) }}</label>
+              <input v-if="kindOf(f) === 'secret'" :id="fieldId(f, 'input')" :aria-describedby="describedBy(f)" type="password" autocomplete="off" class="ap-binput"
                 :class="{ 'ap-binput-invalid': errs[f.key] }"
                 :placeholder="f.has_value ? '•••••••• set — leave blank to keep' : 'Not set'"
                 :value="drafts[f.key]" @input="drafts[f.key] = ($event.target as HTMLInputElement).value" />
-              <input v-else class="ap-binput" :class="{ 'ap-binput-invalid': errs[f.key] }" :type="f.key === 'issuer' ? 'url' : 'text'"
+              <input v-else :id="fieldId(f, 'input')" :aria-describedby="describedBy(f)" class="ap-binput" :class="{ 'ap-binput-invalid': errs[f.key] }" :type="f.key === 'issuer' ? 'url' : 'text'"
                 :placeholder="f.key === 'issuer' ? 'https://issuer.example.com' : ''"
                 :value="drafts[f.key]" @input="drafts[f.key] = ($event.target as HTMLInputElement).value" />
+              <p v-if="hintOf(f)" :id="fieldId(f, 'hint')" class="ap-hint">{{ hintOf(f) }}</p>
+              <p v-if="noticeOf(f)" :id="fieldId(f, 'notice')" class="ap-note" role="status">{{ noticeOf(f) }}</p>
               <p v-if="errs[f.key]" class="ap-hint ap-hint-err">{{ errs[f.key] }}</p>
             </template>
           </template>
 
           <template v-if="scopesField">
-            <label class="ap-blabel">Scopes</label>
-            <input class="ap-binput" placeholder="space or comma separated (optional)"
+            <label :for="fieldId(scopesField, 'input')" class="ap-blabel">{{ titleOf(scopesField) }}</label>
+            <input :id="fieldId(scopesField, 'input')" :aria-describedby="describedBy(scopesField)" class="ap-binput" placeholder="space or comma separated (optional)"
               :value="drafts['scopes']" @input="drafts['scopes'] = ($event.target as HTMLInputElement).value" />
-            <p v-if="scopesField.description" class="ap-hint">{{ scopesField.description }}</p>
+            <p v-if="hintOf(scopesField)" :id="fieldId(scopesField, 'hint')" class="ap-hint">{{ hintOf(scopesField) }}</p>
           </template>
         </section>
       </div>

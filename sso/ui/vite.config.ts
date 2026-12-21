@@ -39,7 +39,8 @@ export default defineConfig({
       },
       external: hostExternals,
       output: {
-        manualChunks: wcRuntimeChunk,
+        // Only the admin panel uses PrimeVue; the login page does not load it.
+        manualChunks: (id, graph) => id.includes('primevue') ? undefined : wcRuntimeChunk(id, graph),
         entryFileNames: '[name].js',
         chunkFileNames: '[name]-[hash].js',
         assetFileNames: '[name]-[hash][extname]',

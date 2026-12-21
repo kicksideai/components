@@ -9,7 +9,7 @@
 --              namespace and the ordered local field keys it owns; with a group
 --              mapping set, group_mapping_applies tells whether an enabled
 --              provider's sign-ins use it.
---   settings:  per-field metadata (value_type, schema, description, has_value) and
+--   settings:  per-field metadata (value_type, schema, title, description, has_value) and
 --              the current value, keyed by "<namespace>|<key>" — except secrets,
 --              which return has_value only.
 -- Admin authz is enforced by the router firewall (this endpoint is absent from the
@@ -56,6 +56,7 @@ local function read_definitions(ns_set)
                 key = e.key,
                 value_type = e.value_type,
                 schema = e.schema,
+                title = e.title,
                 description = e.description,
                 is_secret = e.value_type == "secret",
             }
@@ -134,6 +135,7 @@ local function handler()
             key = m.key,
             value_type = m.value_type,
             schema = m.schema,
+            title = m.title,
             description = m.description,
             has_value = is_present(value),
         }

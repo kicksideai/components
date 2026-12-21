@@ -282,6 +282,21 @@ local run = test.run_cases(function()
             test.is_true(applies())
         end)
 
+        test.it("gives an administrator a title and a description for every shared setting", function()
+            local minted = assert(session.mint({ user_id = account(true) }, { sso_provider = PROVIDER }))
+            local reply = assert(http_client.get(host() .. "/api/v1/sso/providers", {
+                headers = { Authorization = "Bearer " .. minted.token },
+            }))
+            test.eq(reply.status_code, 200, tostring(reply.body))
+            local settings_by_id = assert(json.decode(reply.body)).settings
+            for _, key in pairs(consts.KEY) do
+                local setting = settings_by_id["kickside.sso|" .. key]
+                test.not_nil(setting, key)
+                test.is_true(type(setting.title) == "string" and setting.title ~= "", key .. " has no title")
+                test.is_true(type(setting.description) == "string" and setting.description ~= "", key .. " has no description")
+            end
+        end)
+
         test.it("trusts the addresses of one fixed tenant", function()
             set(NS, "tenant", HOME)
             local id, email = account(false)
