@@ -144,7 +144,7 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
 .pim-history-row { display: grid; gap: 2px; padding: 6px 0; border-bottom: 1px solid var(--p-content-border-color); min-width: 0; }
 .pim-history-row > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The person gives way before the time. */
-.pim-history-row > .pim-history-by { display: flex; gap: 6px; }
+.pim-history-row > .pim-history-by { display: flex; gap: .3em; }
 .pim-history-by > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .pim-history-by > time { flex: none; }
 .pim-history-by > time::before { content: '· '; }
@@ -154,7 +154,7 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
 .pim-dot[data-status='draft'] { background: var(--p-warn-500); }
 .pim-status { min-width: 128px; }
 .pim-status-value { display: inline-flex; align-items: center; gap: 8px; }
-.pim-sort { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.pim-sort { display: inline-flex; align-items: center; vertical-align: top; gap: 4px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .pim-sort svg { width: 14px; height: 14px; opacity: .55; }
 .pim-sort:hover, [aria-sort] > .pim-sort { color: var(--p-text-color); }
 [aria-sort] > .pim-sort svg { opacity: 1; }
