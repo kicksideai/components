@@ -68,7 +68,7 @@ const move = shallowRef<{ item: string; plan: MovePlan }>()
 const plannedMove = computed(() => move.value?.item === route.value?.issue ? move.value?.plan : undefined)
 let live: ReturnType<typeof createCoordinator> | undefined
 
-const page = usePage(route, work, navigate, (id, revalidate) => {
+const page = usePage(route, work, navigate, (id, revalidate, gone) => {
   const coordinator = createCoordinator(async request => {
     if (request.revalidate) {
       await revalidate()
@@ -82,7 +82,7 @@ const page = usePage(route, work, navigate, (id, revalidate) => {
     await views.value?.refresh({ ...request, minSeq })
   })
   live = coordinator
-  const stop = subscribeBoard(id, coordinator)
+  const stop = subscribeBoard(id, coordinator, gone)
   return () => {
     stop()
     coordinator.stop()

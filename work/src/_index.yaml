@@ -8,7 +8,7 @@ entries:
     title: KickSide Work
     description: Work tracking on KickSide threads - boards of typed items with per-item concurrency, change history and a projected read model.
 - name: dep.kickside.component
-  version: '>=0.3.28'
+  version: '>=0.3.43'
   kind: ns.dependency
   meta:
     comment: Board components, owned view and plugin attachment registration, ACL checks and deletion.

@@ -133,7 +133,7 @@ watch(() => props.board.board_id, (id, _, onCleanup) => {
     if (active && props.board.board_id === id) await pages.refresh(request)
   })
   live = coordinator
-  const stop = subscribeBoard(id, coordinator)
+  const stop = subscribeBoard(id, coordinator, () => coordinator.stop())
   coordinator.invalidate()
   onCleanup(() => {
     stop()

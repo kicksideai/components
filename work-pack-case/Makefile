@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 WIPPY ?= wippy
 MODULE := work-pack-case
-VERSION ?= $(or $(shell cat version.txt 2>/dev/null),$(patsubst $(MODULE)-v%,%,$(shell git tag --merged HEAD --list "$(MODULE)-v*" --sort=-version:refname 2>/dev/null | head -n 1)),0.1.0-beta.1)
+VERSION ?= $(or $(shell cat version.txt 2>/dev/null),$(patsubst $(MODULE)-v%,%,$(shell git tag --merged HEAD --list "$(MODULE)-v*" --sort=-version:refname 2>/dev/null | head -n 1)),0.1.0)
 TEST_DIR ?= test
 WORK_PACK_CASE_PG_PORT ?= 5441
 SHELL := bash

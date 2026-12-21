@@ -1,8 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Release pipeline
 
-**Beta.** Versions are published as `0.x.y-beta.N` prereleases while the pack's shape can still change.
-
 `kickside/work-pack-cicd` adds the **Release pipeline** board pack to KickSide Work
 (`kickside.work.pack.cicd:pack`, pack version 1.0.0). Boards created from it open
 in **Kanban**, which provides the board, list and table views.

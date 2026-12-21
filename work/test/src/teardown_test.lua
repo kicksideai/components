@@ -54,6 +54,39 @@ local function define()
             test.eq(assert(again):kind(), errors.PERMISSION_DENIED)
         end)
 
+        test.it("answers a reader of a board whose deletion is accepted as it answers after the deletion", function()
+            local function gone(h: fixture.Handle, item: string, state: string)
+                for _, read in ipairs({
+                    { "get_schema", {} }, { "list_views", {} }, { "get", { item = { id = item } } }, { "query", {} },
+                }) do
+                    local out, err = h.call(read[1], read[2])
+                    test.is_nil(out, state .. ": " .. read[1] .. " reads nothing")
+                    test.eq(assert(err, state .. ": " .. read[1] .. " is refused"):kind(), errors.PERMISSION_DENIED, state .. ": " .. read[1])
+                end
+                local listed = assert(h.call("list", {})).boards :: { steps.Map }
+                for _, board in ipairs(listed) do test.neq(board.board_id, h.id, state .. ": the board is not listed") end
+            end
+            local leaving, removed = fixture.board(), fixture.board()
+            local item = steps.create(leaving, "task")
+            local comments: { steps.Map } = {}
+            for _ = 1, 50 do comments[#comments + 1] = { op = "comment", item = item, body = "Owned" } end
+            assert(steps.apply(leaving, comments))
+            test.is_true(steps.call(removed, "set_setting", { namespace = "kickside.work", key = "cleanup_batch", value = 1 }).success)
+            local deletion = steps.call(leaving, "delete", {})
+            test.is_true(deletion.in_progress)
+            gone(leaving, item, "deletion accepted")
+            local marked = assert(component.list_system({ component_ids = { leaving.id }, limit = 1 }))[1]
+            test.not_nil(marked and marked.deleting_at, "the reads ran while the deletion was accepted and not finished")
+            assert(removed.call("unset_setting", { namespace = "kickside.work", key = "cleanup_batch" }))
+            steps.deleted(leaving.id, nil, deletion.job_id :: string)
+            gone(leaving, item, "deletion finished")
+
+            local removed_item = steps.create(removed, "task")
+            local finished = steps.call(removed, "delete", {})
+            steps.deleted(removed.id, nil, finished.job_id :: string)
+            gone(removed, removed_item, "deletion finished")
+        end)
+
         test.it("deletes a board for an owner who is a member only, without registry access", function()
             local h = fixture.board()
             steps.create(h, "task")

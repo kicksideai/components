@@ -354,7 +354,7 @@ jobs:
           engine: sqlite
           commands: |
             make -C work-pack-case verify
-            version=$(jq -r '."work-pack-case" // "0.1.0-beta.1"' .release-please-manifest.json)
+            version=$(jq -r '."work-pack-case" // "0.1.0"' .release-please-manifest.json)
             wippy publish --config work-pack-case --version "$version" --dry-run --create --module-visibility public --module-type plugin
         - module: work-pack-case
           engine: postgres
@@ -369,7 +369,7 @@ jobs:
           engine: sqlite
           commands: |
             make -C work-pack-cicd verify
-            version=$(jq -r '."work-pack-cicd" // "0.1.0-beta.1"' .release-please-manifest.json)
+            version=$(jq -r '."work-pack-cicd" // "0.1.0"' .release-please-manifest.json)
             wippy publish --config work-pack-cicd --version "$version" --dry-run --create --module-visibility public --module-type plugin
         - module: work-pack-cicd
           engine: postgres

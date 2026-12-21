@@ -199,10 +199,7 @@
     "work-pack-case": {
       "component": "work-pack-case",
       "changelog-path": "CHANGELOG.md",
-      "initial-version": "0.1.0-beta.1",
-      "versioning": "prerelease",
-      "prerelease": true,
-      "prerelease-type": "beta",
+      "initial-version": "0.1.0",
       "exclude-paths": [
         "work-pack-case/test",
         "work-pack-case/.wippy",
@@ -212,10 +209,7 @@
     "work-pack-cicd": {
       "component": "work-pack-cicd",
       "changelog-path": "CHANGELOG.md",
-      "initial-version": "0.1.0-beta.1",
-      "versioning": "prerelease",
-      "prerelease": true,
-      "prerelease-type": "beta",
+      "initial-version": "0.1.0",
       "exclude-paths": [
         "work-pack-cicd/test",
         "work-pack-cicd/.wippy",

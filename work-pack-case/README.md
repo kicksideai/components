@@ -1,8 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Support queue
 
-**Beta.** Versions are published as `0.x.y-beta.N` prereleases while the pack's shape can still change.
-
 `kickside/work-pack-case` adds the **Support queue** board pack to KickSide Work
 (`kickside.work.pack.case:pack`, pack version 1.0.0). Boards created from it open
 in **Kanban**, which provides the board, list and table views.

@@ -13,7 +13,8 @@ Rules:
     S5  strict YAML, source files exist and stay in their folder, Lua registered exactly once
     S6  another module is reached only through its root contracts, :client, :types and public
         policy groups; no ns.requirement targets another module's entry
-    S7  host resources only through ns.requirement
+    S7  host resources only through ns.requirement; a platform security group is named only when a policy of its
+        owning module publishes it
     S8  domain entries are pure (no sql, http_client, contract, funcs modules, no foreign client)
     S9  modules with command/: transport (api, sink, traits, blocks) never imports persist
     S10 greenfield modules have exactly one migration
@@ -1089,7 +1090,7 @@ def check_s6(m, peers, platform=None):
                     report(rel, tline, table, "module has no migrations that create it", "SQL table")
 
 
-def check_s7(m, peers):
+def check_s7(m, peers, platform=None):
     targets = m.requirement_targets()
     for e in m.entries:
         paths = targets.get(e.id, set())
@@ -1110,6 +1111,11 @@ def check_s7(m, peers):
                     continue
                 if owning_peer(ns, peers) is not None:
                     continue  # S6 judges groups of known modules
+                owner = platform.owner(ns) if platform is not None else None
+                if owner is not None:
+                    if g not in owner.public_groups:
+                        m.add("S7", e.yaml_rel, line, f"{e.id} names platform group {g}, which no policy of {owner.name} publishes")
+                    continue  # S17 judges the group entry itself
                 m.add("S7", e.yaml_rel, line, f"{e.id} names host security group {g} in source")
 
 
@@ -1467,7 +1473,7 @@ def run(module_dir, greenfield=(), peer_dirs=(), platform=None):
     check_s4(m)
     check_s5(m)
     check_s6(m, peers, platform)
-    check_s7(m, peers)
+    check_s7(m, peers, platform)
     check_s8(m)
     check_s9(m)
     check_s10(m, set(greenfield))

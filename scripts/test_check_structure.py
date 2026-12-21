@@ -448,6 +448,23 @@ entries:
             self.assertIn(why, message)
             self.assertRegex(message, r"\((?:core|platform)/[\w/]+_index\.yaml:\d+\)$|no such entry declared\)$")
 
+    def test_published_platform_group_passes_and_unpublished_group_is_refused(self):
+        m = check_structure.run(fixture("good-platform-group"), platform=PLATFORM)
+        self.assertEqual([str(f) for f in m.findings], [])
+        m = check_structure.run(fixture("bad-platform-group"), platform=PLATFORM)
+        self.assertEqual([(f.rule, f.file, f.line) for f in m.findings], [("S7", "src/jobs/_index.yaml", 13)])
+        self.assertIn("kplat.jobs.security:unpublished_consumer, which no policy of", m.findings[0].message)
+
+    def test_platform_group_is_a_host_group_without_a_platform_index(self):
+        m = check_structure.run(fixture("good-platform-group"))
+        self.assertEqual([(f.rule, f.line) for f in m.findings if f.rule == "S7"], [("S7", 13)])
+        self.assertIn("host security group", next(f.message for f in m.findings if f.rule == "S7"))
+
+    def test_platform_index_records_published_groups(self):
+        p = check_structure.Platform(PLATFORM)
+        owner = p.owner("kplat.jobs.security")
+        self.assertEqual(owner.public_groups, {"kplat.jobs.security:consumer"})
+
     def test_endpoint_outside_policy_resources_and_allowlisted_endpoint_pass(self):
         p = check_structure.Platform(PLATFORM)
         self.assertIsNone(check_structure.platform_private(p, "kplat.jobs.api:status.endpoint", False))
