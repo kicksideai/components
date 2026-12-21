@@ -2,7 +2,7 @@
 organization: kickside
 module: mail
 type: plugin
-description: Installation-managed email delivery, templates, and an automation destination.
+description: "Send e-mail from agents, workflows and automations, with your own templates."
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components
 homepage: https://wippy.ai

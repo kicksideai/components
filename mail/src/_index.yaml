@@ -8,11 +8,11 @@ entries:
     meta: { title: Mail }
   - name: dep.component
     kind: ns.dependency
-    version: "*"
+    version: ">=0.3.46"
     component: kickside/component
   - name: dep.core
     kind: ns.dependency
-    version: ">=0.3.64"
+    version: ">=0.3.77"
     component: kickside/core
   - name: dep.views
     kind: ns.dependency
@@ -28,15 +28,15 @@ entries:
     component: kickside/settings
   - name: dep.contract
     kind: ns.dependency
-    version: "*"
+    version: ">=0.3.20"
     component: kickside/contract
   - name: dep.uploads
     kind: ns.dependency
-    version: "*"
+    version: ">=0.3.60"
     component: kickside/uploads
   - name: dep.jobs
     kind: ns.dependency
-    version: "*"
+    version: ">=0.1.114"
     component: kickside/jobs
   - name: dep.execution
     kind: ns.dependency
