@@ -165,7 +165,7 @@ License: LicenseRef-KickSide-Community-1.0
 
 Lockfiles: `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
-### npm: @kickside/ui-kit@1.7.8
+### npm: @kickside/ui-kit@1.8.1
 
 License: LicenseRef-KickSide-Community-1.0
 
