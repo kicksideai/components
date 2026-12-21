@@ -102,7 +102,7 @@ export const library = {
   page: libraryPage,
   get: async (key: ResourceKey) => {
     const resource = await request<Resource>(() => api.get(resourcePath(key)), 'Mail resource')
-    await nameAgents(resource.used_by?.recent_senders ?? [])
+    void nameAgents(resource.used_by?.recent_senders ?? [])
     return resource
   },
   history: (key: ResourceKey, cursor?: string) => request<HistoryPage>(
@@ -207,12 +207,12 @@ export const principals = {
 export const activity = {
   list: async (filter: ActivityFilter) => {
     const page = await request<MessagePage>(() => api.get(`${BASE}/activity`, { params: params({ limit: 50, ...filter }) }), 'Mail activity')
-    await nameAgents(page.items)
+    void nameAgents(page.items)
     return page
   },
   get: async (id: string) => {
     const message = await request<LogMessage>(() => api.get(`${BASE}/activity/${encodeURIComponent(id)}`), 'Mail message')
-    await nameAgents([message])
+    void nameAgents([message])
     return message
   },
   resend: (id: string) => request<SendReceipt>(() => api.post(`${BASE}/activity/${encodeURIComponent(id)}/resend`, {}), 'Send again'),

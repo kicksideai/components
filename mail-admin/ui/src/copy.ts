@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+import { agentTitles } from './agents'
 import { ApiError, errorCode } from './api'
 import type { HistoryItem, MessageStatus, Origin, PreviewWarning, PrincipalLabel, ResourceKind, RevisionAction } from './types'
 
@@ -39,7 +40,8 @@ export function originText(origin: Origin | undefined): string {
   if (!kind) return origin.label
   if (origin.kind === 'test' || origin.kind === 'resend') return kind
   // A record with no name of its own carries the kind's word as its label.
-  return origin.label && origin.label !== kind ? `${kind} · ${origin.label}` : kind
+  const name = (origin.kind === 'agent' && agentTitles[origin.id]) || origin.label
+  return name && name !== kind ? `${kind} · ${name}` : kind
 }
 
 const day = 24 * 60 * 60 * 1000
