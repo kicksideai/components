@@ -1,6 +1,6 @@
 import { ref as C, computed as R, defineComponent as j, useId as G, shallowRef as A, watch as W, openBlock as v, createBlock as Z, unref as a, withCtx as D, createElementVNode as n, withModifiers as H, createVNode as g, createElementBlock as p, Fragment as J, renderList as O, toDisplayString as _, createCommentVNode as y, isRef as Q, createTextVNode as X } from "vue";
 import { Icon as z } from "@iconify/vue";
-import { J as V, L as Y, M as ee, W as ae, N as E, H as le } from "./kanban-page-DoI6yhEA.js";
+import { J as V, L as Y, M as ee, W as ae, N as E, H as le } from "./kanban-page-D3nKA_aq.js";
 import U from "primevue/button";
 import te from "primevue/dialog";
 import L from "primevue/inputtext";

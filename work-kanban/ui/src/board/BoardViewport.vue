@@ -504,7 +504,7 @@ function pageProblem(column: BoardColumn) {
     <nav v-else-if="active && mobile && columns.length > 1" class="kanban-status-nav" aria-label="Jump to status">
       <Button v-for="column in columns" :key="column.id" :label="column.title"
         :aria-current="activeColumn === column.id ? 'true' : undefined" size="small"
-        outlined severity="secondary" @click="jump(column.id)" />
+        outlined :severity="activeColumn === column.id ? undefined : 'secondary'" @click="jump(column.id)" />
     </nav>
   </Teleport>
   <section ref="viewport" class="kanban-board-viewport kx-focus-outline"

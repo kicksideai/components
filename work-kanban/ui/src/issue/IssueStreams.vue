@@ -174,7 +174,7 @@ function historyLabel({ entry, field }: HistoryRow) {
       @update:value="show" />
     <div v-if="selection === 'activity'" :id="id + '-activity'" role="tabpanel" aria-label="Activity" class="issue-activity">
       <div class="issue-activity-filter" role="group" aria-label="Show activity">
-        <Button v-for="option in (['all', 'comments', 'history'] as const)" :key="option" type="button" text size="small"
+        <Button v-for="option in (['all', 'comments', 'history'] as const)" :key="option" type="button" :text="filter !== option" size="small"
           severity="secondary" :label="option === 'all' ? 'All' : option === 'comments' ? 'Comments' : 'History'"
           :aria-pressed="filter === option" @click="filter = option" />
       </div>

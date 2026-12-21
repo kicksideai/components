@@ -288,7 +288,6 @@ button.kanban-rich-empty:hover { color: var(--p-text-color); }
   border-block-end: 1px solid var(--p-content-border-color);
 }
 .kanban-editor-modes, .kanban-editor-tools { display: flex; align-items: center; gap: 2px; }
-.kanban-editor-modes .p-button[aria-pressed='true'] { color: var(--p-text-color); background: var(--kx-overlay-hover); }
 .kanban-editor .kanban-editor-tool.p-button {
   inline-size: 28px;
   block-size: 28px;
@@ -297,7 +296,8 @@ button.kanban-rich-empty:hover { color: var(--p-text-color); }
   --p-button-sm-padding-x: 0;
 }
 .kanban-editor-tool svg { inline-size: 15px; block-size: 15px; }
-.kanban-editor .kanban-editor-input.p-textarea {
+/* The editor's frame holds the background, in both colour schemes. */
+.kanban-editor .kanban-editor-input.p-textarea.p-textarea {
   border: 0;
   box-shadow: none;
   background: transparent;
@@ -321,7 +321,6 @@ button.kanban-rich-empty:hover { color: var(--p-text-color); }
 
 .issue-activity { display: grid; gap: var(--kanban-half); }
 .issue-activity-filter { display: flex; gap: 2px; }
-.issue-activity-filter .p-button[aria-pressed='true'] { color: var(--p-text-color); background: var(--kx-overlay-hover); }
 .issue-timeline { display: grid; gap: var(--kanban-half); margin: 0; padding: 0; list-style: none; }
 .issue-comment-entry { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--kanban-half); align-items: start; }
 .issue-comment-entry > .kanban-assignee { margin-block-start: 6px; }

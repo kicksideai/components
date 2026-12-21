@@ -2,18 +2,15 @@
 :host {
   --kanban-green: var(--p-success-700);
   --kanban-cyan: var(--p-info-700);
-  --kanban-orange: var(--p-warn-600);
 }
 :host(.w-theme-dark) {
   --kanban-green: var(--p-success-400);
   --kanban-cyan: var(--p-info-400);
-  --kanban-orange: var(--p-warn-400);
 }
 @media (prefers-color-scheme: dark) {
   :host(:not(.w-theme-light)) {
     --kanban-green: var(--p-success-400);
     --kanban-cyan: var(--p-info-400);
-    --kanban-orange: var(--p-warn-400);
   }
 }
 .kanban-views {
@@ -37,11 +34,6 @@
 .kanban-window-tools, .kanban-filter-chips { flex-wrap: wrap; }
 .kanban-status-nav { overflow-x: auto; scrollbar-width: none; }
 .kanban-status-nav > button { flex: none; }
-.kanban-status-nav > button[aria-current='true'] {
-  background: var(--kx-wash-primary);
-  border-color: var(--p-focus-ring-color);
-  color: var(--p-text-color);
-}
 .kanban-filter-chips > button { max-inline-size: 100%; text-align: start; }
 .kanban-filter-anchor { position: relative; }
 .kanban-filter-anchor .kanban-filter-popover {
@@ -276,7 +268,7 @@
 .kanban-card-type[data-type='bug'] { color: var(--p-danger-500); }
 .kanban-card-type[data-type='sub_task'] { color: var(--kanban-cyan); }
 .kanban-card-priority[data-priority='highest'] { color: var(--p-danger-500); }
-.kanban-card-priority[data-priority='high'] { color: var(--kanban-orange); }
+.kanban-card-priority[data-priority='high'] { color: var(--kx-tone-amber); }
 .kanban-card-priority[data-priority='low'], .kanban-card-priority[data-priority='lowest'] { color: var(--kx-tone-blue); }
 .kanban-card-key { flex: 0 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; white-space: nowrap; }
 /* A chip shows from 40px on; one without that room wraps below the row and is cut. */
