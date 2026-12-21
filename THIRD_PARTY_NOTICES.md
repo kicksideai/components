@@ -157,19 +157,19 @@ Lockfiles: `docscout/ui/package-lock.json`
 
 License: LicenseRef-KickSide-Community-1.0
 
-Lockfiles: `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `work-admin/ui/package-lock.json`
-
-### npm: @kickside/ui-kit@1.7.11
-
-License: LicenseRef-KickSide-Community-1.0
-
-Lockfiles: `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`
 
 ### npm: @kickside/ui-kit@1.8.1
 
 License: LicenseRef-KickSide-Community-1.0
 
-Lockfiles: `research/ui/package-lock.json`, `work-kanban/ui/package-lock.json`
+Lockfiles: `research/ui/package-lock.json`
+
+### npm: @kickside/ui-kit@1.8.2
+
+License: LicenseRef-KickSide-Community-1.0
+
+Lockfiles: `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 ### npm: @lezer/common@1.5.6
 
