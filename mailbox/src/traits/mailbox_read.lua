@@ -10,12 +10,14 @@ type Result = {[string]: unknown}
 local PAGE = 25
 local READ_MAX = 10
 local SEARCH_ACCOUNTS_MAX = 5
+-- Text of one message and of one answer.
 local TEXT_BYTES = 32768
+local ANSWER_BYTES = 65536
 local OUTSIDE = "outside"
 
 -- The part of text from offset, cut between two characters.
-local function window(text: string, offset: integer): (string, integer?)
-    local last = offset + TEXT_BYTES
+local function window(text: string, offset: integer, size: integer): (string, integer?)
+    local last = offset + size
     if last >= #text then return text:sub(offset + 1), nil end
     while last > offset and (string.byte(text, last + 1) or 0) >= 0x80 and (string.byte(text, last + 1) or 0) < 0xC0 do
         last = last - 1
@@ -23,10 +25,25 @@ local function window(text: string, offset: integer): (string, integer?)
     return text:sub(offset + 1, last), last
 end
 
+-- The bytes each text may take. A text shorter than an even part leaves the rest to
+-- the longer ones.
+local function shares(lengths: {integer}): {integer}
+    local order: {integer} = {}
+    for index in ipairs(lengths) do order[index] = index end
+    table.sort(order, function(a: integer, b: integer): boolean return lengths[a] < lengths[b] end)
+    local out: {integer} = {}
+    local room = ANSWER_BYTES
+    for place, index in ipairs(order) do
+        out[index] = math.min(lengths[index], TEXT_BYTES, room // (#order - place + 1))
+        room = room - out[index]
+    end
+    return out
+end
+
 local function accounts(): (Result?, error?)
-    local rows, err = mailbox.accounts(selection.selected())
+    local rows, has_more, err = mailbox.accounts(selection.selected())
     if not rows then return nil, err end
-    return {accounts = rows}, nil
+    return {accounts = rows, has_more = has_more}, nil
 end
 
 local function folders(args: Args): (Result?, error?)
@@ -93,15 +110,19 @@ local function read(args: Args): (Result?, error?)
     if args.text_offset ~= nil and args.text_offset ~= 0 then
         local given, offset_err = request.count(args.text_offset, 0, types.BODY_MAX - TEXT_BYTES, "text_offset")
         if not given then return nil, offset_err end
+        if #ids > 1 then return nil, request.invalid("text_offset continues one message; name only that one") end
         offset = given
     end
     local answer, call_err = mailbox.messages(account, {ids = ids, detail = "body", max_body_bytes = offset + TEXT_BYTES + 4})
     if not answer then return nil, call_err end
+    local lengths: {integer} = {}
+    for index, message in ipairs(answer.messages) do lengths[index] = math.max(#message.text - offset, 0) end
+    local sizes = shares(lengths)
     local messages: {Result} = {}
     for index, message in ipairs(answer.messages) do
         local shown: Result = {}
         for key, value in pairs(message :: Result) do shown[key] = value end
-        local text, next_offset = window(message.text, offset)
+        local text, next_offset = window(message.text, offset, sizes[index])
         shown.text, shown.next_text_offset, shown.html = text, next_offset, nil
         shown.truncated = next_offset ~= nil or message.truncated
         messages[index] = shown

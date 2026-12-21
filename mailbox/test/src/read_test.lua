@@ -94,6 +94,54 @@ return {run = test.run_cases(function()
             test.is_true(whole == text)
         end)
 
+        test.it("keeps the other mailboxes when two drivers serve one provider", function()
+            local person = people.person()
+            local first, twin, third = people.mailbox(person, "A"), people.mailbox(person, "B", "twin"), people.mailbox(person, "C", "third")
+            local listed = read(person, {action = "accounts"}).accounts
+            test.eq(#listed, 3)
+            test.is_nil(listed[1].problem)
+            test.eq(listed[2].problem, "driver_conflict")
+            test.is_nil(listed[3].problem)
+            test.eq(refused(errors.CONFLICT, person, {action = "folders", account = twin}):details().code, "driver_conflict")
+            local results = read(person, {action = "search", accounts = {first, twin, third}, from = "grace"}).results
+            test.eq(#results[1].messages, 2)
+            test.not_nil(results[2].error)
+            test.eq(#results[3].messages, 2)
+        end)
+
+        test.it("says when a service has more mailboxes than it lists", function()
+            local person = people.person()
+            for number = 1, 100 do people.connection(person, string.format("Box %03d", number)) end
+            test.is_false(read(person, {action = "accounts"}).has_more)
+            people.connection(person, "Box 101")
+            local answer = read(person, {action = "accounts"})
+            test.eq(#answer.accounts, 100)
+            test.is_true(answer.has_more)
+        end)
+
+        test.it("shares one limit between the texts of an answer", function()
+            local person = people.person()
+            local account = people.mailbox(person, "Long")
+            for number, size in ipairs({40000, 1000, 40000, 40000}) do
+                people.deliver(account, {rfc_message_id = "size-" .. tostring(number) .. "@example.test", from = "ada@example.test", subject = "Size",
+                    text = string.rep("x", size), received_at = "2026-04-0" .. tostring(number) .. "T00:00:00Z", seen = true})
+            end
+            local ids = {"m8", "m9", "m10", "m11"}
+            local messages = read(person, {action = "read", account = account, message_ids = ids}).messages
+            local total = 0
+            for _, message in ipairs(messages) do
+                total = total + #message.text
+                test.eq(message.truncated, message.next_text_offset ~= nil)
+            end
+            test.is_true(total <= 65536 and total > 65000, tostring(total))
+            test.eq(#messages[2].text, 1000)
+            test.is_false(messages[2].truncated)
+            test.eq(messages[1].next_text_offset, #messages[1].text)
+            refused(errors.INVALID, person, {action = "read", account = account, message_ids = ids, text_offset = 100})
+            local rest = read(person, {action = "read", account = account, message_ids = {"m8"}, text_offset = messages[1].next_text_offset}).messages[1]
+            test.eq(#rest.text + #messages[1].text, 40000)
+        end)
+
         test.it("says that a connection has no mailbox", function()
             local other = people.connection(owner, "Tasks", "other")
             test.eq(refused(errors.NOT_FOUND, owner, {action = "folders", account = other}):details().code, "no_mailbox")

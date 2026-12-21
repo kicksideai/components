@@ -26,16 +26,9 @@ entries:
     policy:
       resources:
         - kickside.mailbox:driver
-        - describe
-        - list_folders
-        - search
-        - get_messages
-        - get_thread
-        - get_attachment
-        - changes
         - kickside.mailbox.traits:mailbox_read
         - kickside.mailbox.traits:mailbox_save_attachment
-      actions: [contract.get, contract.implementations, contract.call, funcs.call]
+      actions: [contract.get, contract.implementations, funcs.call]
       effect: allow
   - name: user_security_scope
     kind: ns.requirement

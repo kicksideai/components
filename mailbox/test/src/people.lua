@@ -54,8 +54,8 @@ function M.connection(owner: Person, name: string, provider: string?): string
 end
 
 -- A connection whose mailbox holds the sample mails.
-function M.mailbox(owner: Person, name: string): string
-    local id = M.connection(owner, name)
+function M.mailbox(owner: Person, name: string, provider: string?): string
+    local id = M.connection(owner, name, provider)
     local box = {generation = 1, mails = {}}
     for _, sample in ipairs(suite.samples()) do append(box, sample) end
     save(id, box)

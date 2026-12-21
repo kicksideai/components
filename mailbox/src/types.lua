@@ -55,7 +55,8 @@ type Driver = {
     get_attachment: (Driver, AttachmentRequest) -> (AttachmentContent?, error?),
     changes: (Driver, ChangesRequest) -> (ChangePage?, error?),
 }
-type Account = {account: string, name: string, provider: string, state: string?}
+-- An account with a problem is listed and cannot be used.
+type Account = {account: string, name: string, provider: string, state: string?, problem: string?}
 
 return {
     DRIVER = "kickside.mailbox:driver",

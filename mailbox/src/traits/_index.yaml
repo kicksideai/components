@@ -10,7 +10,9 @@ entries:
       public: true
       icon: tabler:mailbox
       comment: Finds and reads mail in the mailboxes you connected.
-      tags: [mail, email, read-only]
+      tags: [mail, email]
+      web_component: kickside-connection-trait-picker
+      provider_contract: kickside.mailbox:driver
       context_schema:
         type: object
         properties:
@@ -46,8 +48,8 @@ entries:
         {
           "type": "object",
           "properties": {
-            "action": {"type": "string", "enum": ["accounts", "folders", "search", "read", "thread"], "description": "accounts lists the mailboxes; folders lists folders and labels; search finds messages, newest first; read returns text and attachments; thread lists a conversation, oldest first."},
-            "account": {"type": "string", "description": "Mailbox id from accounts. Leave it out when the capability has a selected mailbox."},
+            "action": {"type": "string", "enum": ["accounts", "folders", "search", "read", "thread"], "description": "accounts lists the mailboxes, at most 100 of each service; folders lists folders and labels; search finds messages, newest first; read returns text and attachments; thread lists a conversation, oldest first."},
+            "account": {"type": "string", "description": "Mailbox id from accounts, or the id the user gives when has_more says that the list is cut. Leave it out when the capability has a selected mailbox."},
             "accounts": {"type": "array", "items": {"type": "string"}, "maxItems": 5, "description": "Up to 5 mailbox ids to search together, instead of account."},
             "folder_id": {"type": "string", "description": "Limit search to a folder from folders"},
             "text": {"type": "string", "description": "Words anywhere in the message"},
@@ -63,7 +65,7 @@ entries:
             "flagged": {"type": "boolean"},
             "has_attachments": {"type": "boolean"},
             "message_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 10, "description": "Message ids for read"},
-            "text_offset": {"type": "integer", "minimum": 0, "description": "Continue a cut text: next_text_offset of the previous read"},
+            "text_offset": {"type": "integer", "minimum": 0, "description": "Continue the cut text of one message: next_text_offset of the previous read"},
             "thread_id": {"type": "string", "description": "Conversation id for thread"},
             "limit": {"type": "integer", "minimum": 1, "maximum": 100, "description": "Rows of a page, 25 by default"},
             "cursor": {"type": "string", "description": "next_cursor of the previous page of the same mailbox"}
@@ -72,9 +74,9 @@ entries:
         }
       output_schema: |
         {
-          "type": "object", "description": "Search and thread return message summaries. read returns at most 32 KiB of text for each message; next_text_offset continues it.",
+          "type": "object", "description": "Search and thread return message summaries. read returns at most 32 KiB of text for a message and 64 KiB in all; truncated marks a cut text and next_text_offset continues it.",
           "properties": {
-            "accounts": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+            "accounts": {"type": "array", "items": {"type": "object", "additionalProperties": true}, "description": "A mailbox with a problem cannot be used until an administrator solves it. driver_conflict: two installed modules serve its service."},
             "folders": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
             "results": {"type": "array", "items": {"type": "object", "additionalProperties": true}, "description": "search: one entry for each mailbox with its messages, or the error of that mailbox"},
             "messages": {"type": "array", "items": {"type": "object", "additionalProperties": true}},

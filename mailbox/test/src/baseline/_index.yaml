@@ -33,10 +33,10 @@ entries:
 
   - name: user.contract_methods
     kind: security.policy
-    meta: {comment: Call admitted public contracts using the runtime's method-name resources.}
+    meta: {comment: Call the methods of the bindings a person may open.}
     groups: [app.security:user]
     policy:
-      resources: [delete, get, get_access_context, get_status, grant_subtree, query, register, resolve, revoke_subtree, set_meta, validate_access]
+      resources: '*'
       actions: contract.call
       effect: allow
 

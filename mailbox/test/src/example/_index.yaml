@@ -68,10 +68,52 @@ entries:
   method: changes
   modules: *modules
   imports: *imports
+- name: other_driver
+  kind: contract.binding
+  meta: {title: Second example mailbox, provider: third}
+  contracts:
+  - contract: kickside.mailbox:driver
+    context_required: [component_id]
+    methods:
+      describe: app.example:describe
+      list_folders: app.example:list_folders
+      search: app.example:search
+      get_messages: app.example:get_messages
+      get_thread: app.example:get_thread
+      get_attachment: app.example:get_attachment
+      changes: app.example:changes
+- name: twin_driver_a
+  kind: contract.binding
+  meta: {title: Second example mailbox, provider: twin}
+  contracts:
+  - contract: kickside.mailbox:driver
+    context_required: [component_id]
+    methods:
+      describe: app.example:describe
+      list_folders: app.example:list_folders
+      search: app.example:search
+      get_messages: app.example:get_messages
+      get_thread: app.example:get_thread
+      get_attachment: app.example:get_attachment
+      changes: app.example:changes
+- name: twin_driver_b
+  kind: contract.binding
+  meta: {title: Second example mailbox, provider: twin}
+  contracts:
+  - contract: kickside.mailbox:driver
+    context_required: [component_id]
+    methods:
+      describe: app.example:describe
+      list_folders: app.example:list_folders
+      search: app.example:search
+      get_messages: app.example:get_messages
+      get_thread: app.example:get_thread
+      get_attachment: app.example:get_attachment
+      changes: app.example:changes
 - name: runtime
   kind: security.policy
   groups: [kickside.security.groups:members]
   policy:
-    resources: [app.example:connection, app.example:driver, app.example:mails, 'app.example:*']
+    resources: [app.example:connection, app.example:driver, app.example:other_driver, app.example:twin_driver_a, app.example:twin_driver_b, app.example:mails, 'app.example:*']
     actions: [registry.get, contract.open, funcs.call, store.get, store.key.get]
     effect: allow

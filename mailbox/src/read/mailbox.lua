@@ -19,26 +19,31 @@ local function text(value: unknown): string?
     return type(value) == "string" and value ~= "" and value or nil
 end
 
--- The mailboxes the caller can read, by name. only keeps one of them.
-function M.accounts(only: string?): ({types.Account}?, error?)
+-- The mailboxes the caller can read, by name, and whether a provider has more
+-- of them. only keeps one mailbox.
+function M.accounts(only: string?): ({types.Account}?, boolean, error?)
     local by_provider, err = drivers.all()
-    if not by_provider then return nil, err end
+    if not by_provider then return nil, false, err end
+    local has_more = false
     local accounts: {types.Account} = {}
-    for provider in pairs(by_provider) do
+    for provider, bindings in pairs(by_provider) do
         local rows, query_err = component.query({meta = {class = CLASS, provider = provider}, access_mask = component.ACCESS.READ,
-            component_ids = only and {only} or nil, include = {meta = true}, limit = ACCOUNTS_PER_PROVIDER})
-        if not rows then return nil, query_err end
-        for _, row in ipairs(rows) do
+            component_ids = only and {only} or nil, include = {meta = true}, limit = ACCOUNTS_PER_PROVIDER + 1})
+        if not rows then return nil, false, query_err end
+        has_more = has_more or #rows > ACCOUNTS_PER_PROVIDER
+        for index = 1, math.min(#rows, ACCOUNTS_PER_PROVIDER) do
+            local row = rows[index]
             local meta = row.meta or {}
             accounts[#accounts + 1] = {account = row.component_id, provider = provider,
-                name = text(meta.title) or text(meta.name) or provider, state = text(meta.connection_state)}
+                name = text(meta.title) or text(meta.name) or provider, state = text(meta.connection_state),
+                problem = #bindings > 1 and drivers.CONFLICT or nil}
         end
     end
     table.sort(accounts, function(a: types.Account, b: types.Account): boolean
         if a.name ~= b.name then return a.name < b.name end
         return a.account < b.account
     end)
-    return accounts, nil
+    return accounts, has_more, nil
 end
 
 local function no_mailbox(): error
@@ -55,8 +60,9 @@ local function open(account: string, deadline: string): (types.Driver?, string?,
     if not provider then return nil, nil, no_mailbox() end
     local by_provider, drivers_err = drivers.all()
     if not by_provider then return nil, nil, drivers_err end
-    local binding = by_provider[provider]
-    if not binding then return nil, nil, no_mailbox() end
+    if not by_provider[provider] then return nil, nil, no_mailbox() end
+    local binding, conflict = drivers.only(provider, by_provider[provider])
+    if not binding then return nil, nil, conflict end
     local definition, definition_err = contract.get(types.DRIVER)
     if not definition then return nil, nil, definition_err end
     local driver, open_err = definition:with_actor(security.actor()):with_scope(security.scope())
