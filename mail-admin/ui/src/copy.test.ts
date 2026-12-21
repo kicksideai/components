@@ -29,6 +29,8 @@ group('Product copy', () => {
 
   it('names every origin Mail records, and a workflow whose title could not be read by its kind', () => {
     expect(originText({ kind: 'workflow', id: 'run-1', label: '' })).toBe('Workflow')
+    expect(originText({ kind: 'agent', id: 'agent-1', label: 'Dispatch desk' })).toBe('Agent · Dispatch desk')
+    expect(originText({ kind: 'agent', id: 'removed', label: '' })).toBe('Agent')
     expect(originText({ kind: 'resend', id: 'u', label: 'Resent message' })).toBe('Sent again')
   })
 })
