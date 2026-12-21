@@ -1,5 +1,6 @@
-import { H as V, w as i, N as Y, P as v, S as E, B as d, j as G } from "./index-Cb3s8mKv.js";
-import { reactive as Q, ref as $, watch as g, renderSlot as D, createCommentVNode as Z, h as K, Teleport as X } from "vue";
+import { a as i, P as v, s as V } from "./index-DdMsjUUS.js";
+import { reactive as G, ref as Q, watch as g, renderSlot as D, createCommentVNode as $, h as Z, Teleport as K } from "vue";
+import { H as X, N as Y, S as E, B as d } from "./index-D5D5TPBV.js";
 function m(e) {
   "@babel/helpers - typeof";
   return m = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(t) {
@@ -195,7 +196,7 @@ var re = {
 }, ne = Symbol();
 function ie(e, t) {
   var o = {
-    config: Q(t)
+    config: G(t)
   };
   return e.config.globalProperties.$primevue = o, e.provide(ne, o), ae(), se(e, o), o;
 }
@@ -206,7 +207,7 @@ function ae() {
   }), f = [];
 }
 function se(e, t) {
-  var o = $(!1), r = function() {
+  var o = Q(!1), r = function() {
     var c;
     if (((c = t.config) === null || c === void 0 ? void 0 : c.theme) !== "none" && !E.isStyleNameLoaded("common")) {
       var A, p, h = ((A = d.getCommonTheme) === null || A === void 0 ? void 0 : A.call(d)) || {}, M = h.primitive, N = h.semantic, P = h.global, J = h.style, y = {
@@ -269,7 +270,7 @@ function se(e, t) {
 }
 var le = {
   install: function(t, o) {
-    var r = V(re, o);
+    var r = X(re, o);
     ie(t, r);
   }
 };
@@ -370,7 +371,7 @@ function ve() {
     e.childElementCount > 0 && L(e);
   }
 }
-function j() {
+function W() {
   O || (O = !0, requestAnimationFrame(ve));
 }
 function ge(e) {
@@ -396,9 +397,9 @@ function ge(e) {
     }
     t.isConnected && t.childElementCount > 0 && L(t);
   });
-  return r.observe(t, { childList: !0 }), x.set(t, r), T.add(t), H || (H = !0, window.addEventListener("scroll", j, { capture: !0, passive: !0 }), window.addEventListener("resize", j, { passive: !0 })), t;
+  return r.observe(t, { childList: !0 }), x.set(t, r), T.add(t), H || (H = !0, window.addEventListener("scroll", W, { capture: !0, passive: !0 }), window.addEventListener("resize", W, { passive: !0 })), t;
 }
-function W(e) {
+function j(e) {
   if (!(!e.hostRoot || e.layer) && (e.layer = ge(e.hostRoot), ye(e.layer, e.$el, e.hostRoot), ue())) {
     const t = e.$el ? e.$el.parentElement : null;
     t && (e.anchorName = `--wippy-a-${++de}`, e.anchorTrigger = t, t.style.setProperty("anchor-name", e.anchorName), e.layer.__wippyAnchorName = e.anchorName);
@@ -416,7 +417,7 @@ function be() {
   if (I)
     return;
   I = !0;
-  const e = G;
+  const e = V;
   e.computed = e.computed || {}, e.computed.inline = function() {
     return !!this.disabled || this.appendTo === "self";
   }, e.computed.resolvedTarget = function() {
@@ -424,25 +425,25 @@ function be() {
   }, e.data = function() {
     return { mounted: !1, hostRoot: null, layer: null, anchorName: null, anchorTrigger: null };
   }, e.mounted = function() {
-    U() && (this.hostRoot = me(this.$el), this.mounted = !0, this.hostRoot && (this.inline || W(this), this.$watch("inline", (t) => {
-      t ? B(this) : W(this);
+    U() && (this.hostRoot = me(this.$el), this.mounted = !0, this.hostRoot && (this.inline || j(this), this.$watch("inline", (t) => {
+      t ? B(this) : j(this);
     })));
   }, e.render = function() {
-    return this.inline ? D(this.$slots, "default", { key: 0 }) : this.mounted ? K(X, { key: 1, to: this.resolvedTarget || document.body }, [
+    return this.inline ? D(this.$slots, "default", { key: 0 }) : this.mounted ? Z(K, { key: 1, to: this.resolvedTarget || document.body }, [
       D(this.$slots, "default")
-    ]) : Z("", !0);
+    ]) : $("", !0);
   }, e.unmounted = function() {
     B(this);
   };
 }
-const Te = {
+const Ae = {
   install: (e) => {
     be(), e.use(le, { theme: "none" });
   }
 };
 export {
-  Te as PrimeVuePlugin,
-  Te as default,
+  Ae as PrimeVuePlugin,
+  Ae as default,
   be as patchOverlayPortal
 };
-//# sourceMappingURL=primevue-plugin-CJw1qC12.js.map
+//# sourceMappingURL=primevue-plugin-D0qtZP7l.js.map

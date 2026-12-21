@@ -18,9 +18,9 @@ const propsSchema: WippyPropsSchema = { type: 'object', properties: { config: { 
 
 class KicksideSsoProvider extends WippyVueElement<P, E> {
   static get wippyConfig(): WippyElementConfig<P> {
-    return { propsSchema, hostCssKeys: ['themeConfigUrl'] as const, inlineCss: stylesText }
+    return { propsSchema, hostCssKeys: ['themeConfigUrl', 'primeVueCssUrl'] as const, inlineCss: stylesText }
   }
-  static get vueConfig() { return lazyVueConfig(() => (() => import('./app/ProviderCard.vue'))().then(module => ({ rootComponent: module.default })), { surface: 'compact', loading: 'Loading provider settings…', failed: 'Could not load the provider settings. Reload the page to try again.', delay: true ? 0 : 200, timeout: 30000 }) }
+  static get vueConfig() { return lazyVueConfig(() => Promise.all([import('./app/ProviderCard.vue'), import('@wippy-fe/theme/primevue-plugin')]).then(([module, { PrimeVuePlugin }]) => ({ rootComponent: module.default, plugins: [PrimeVuePlugin] })), { surface: 'compact', loading: 'Loading provider settings…', failed: 'Could not load the provider settings. Reload the page to try again.', delay: true ? 0 : 200, timeout: 30000 }) }
 }
 
 export async function webComponent() { return KicksideSsoProvider }

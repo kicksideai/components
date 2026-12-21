@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref, computed, watch, useId } from 'vue'
 import { Icon } from '@iconify/vue'
+import InputText from 'primevue/inputtext'
 import { api } from '@wippy-fe/proxy'
 import { useProps, useEvents } from '@wippy-fe/webcomponent-vue'
 import { hintOf, titleOf } from '../setting-text'
@@ -220,23 +221,23 @@ async function save() {
             </div>
             <template v-else>
               <label :for="fieldId(f, 'input')" class="ap-blabel">{{ titleOf(f) }}</label>
-              <input v-if="kindOf(f) === 'secret'" :id="fieldId(f, 'input')" :aria-describedby="describedBy(f)" type="password" autocomplete="off" class="ap-binput"
-                :class="{ 'ap-binput-invalid': errs[f.key] }"
+              <InputText v-if="kindOf(f) === 'secret'" :id="fieldId(f, 'input')" :aria-describedby="describedBy(f)" type="password" autocomplete="off" fluid
+                :invalid="!!errs[f.key]"
                 :placeholder="f.has_value ? '•••••••• set — leave blank to keep' : 'Not set'"
-                :value="drafts[f.key]" @input="drafts[f.key] = ($event.target as HTMLInputElement).value" />
-              <input v-else :id="fieldId(f, 'input')" :aria-describedby="describedBy(f)" class="ap-binput" :class="{ 'ap-binput-invalid': errs[f.key] }" :type="f.key === 'issuer' ? 'url' : 'text'"
+                :model-value="String(drafts[f.key] ?? '')" @update:model-value="drafts[f.key] = $event" />
+              <InputText v-else :id="fieldId(f, 'input')" :aria-describedby="describedBy(f)" fluid :invalid="!!errs[f.key]" :type="f.key === 'issuer' ? 'url' : 'text'"
                 :placeholder="f.key === 'issuer' ? 'https://issuer.example.com' : ''"
-                :value="drafts[f.key]" @input="drafts[f.key] = ($event.target as HTMLInputElement).value" />
+                :model-value="String(drafts[f.key] ?? '')" @update:model-value="drafts[f.key] = $event" />
               <p v-if="hintOf(f)" :id="fieldId(f, 'hint')" class="ap-hint">{{ hintOf(f) }}</p>
-              <p v-if="noticeOf(f)" :id="fieldId(f, 'notice')" class="ap-note" role="status">{{ noticeOf(f) }}</p>
               <p v-if="errs[f.key]" class="ap-hint ap-hint-err">{{ errs[f.key] }}</p>
             </template>
+            <p v-if="noticeOf(f)" :id="fieldId(f, 'notice')" class="ap-note" role="status">{{ noticeOf(f) }}</p>
           </template>
 
           <template v-if="scopesField">
             <label :for="fieldId(scopesField, 'input')" class="ap-blabel">{{ titleOf(scopesField) }}</label>
-            <input :id="fieldId(scopesField, 'input')" :aria-describedby="describedBy(scopesField)" class="ap-binput" placeholder="space or comma separated (optional)"
-              :value="drafts['scopes']" @input="drafts['scopes'] = ($event.target as HTMLInputElement).value" />
+            <InputText :id="fieldId(scopesField, 'input')" :aria-describedby="describedBy(scopesField)" fluid placeholder="space or comma separated (optional)"
+              :model-value="String(drafts['scopes'] ?? '')" @update:model-value="drafts['scopes'] = $event" />
             <p v-if="hintOf(scopesField)" :id="fieldId(scopesField, 'hint')" class="ap-hint">{{ hintOf(scopesField) }}</p>
           </template>
         </section>

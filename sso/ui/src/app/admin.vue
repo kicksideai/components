@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref, computed, onMounted, useId } from 'vue'
 import { Icon } from '@iconify/vue'
+import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import { api } from '@wippy-fe/proxy'
 import { useProps } from '@wippy-fe/webcomponent-vue'
@@ -312,7 +313,7 @@ onMounted(load)
             <h3 class="pv-group-title"><Icon :icon="g.icon" aria-hidden="true" /> {{ g.title }}</h3>
             <template v-if="g.title === GROUP_SYNC">
               <p v-for="p in unmappedProviders" :key="p.id" class="ap-note">
-                Group mapping needs your own tenant. Until it is set in the {{ p.label }} settings, group changes in {{ p.label }} do not reach KickSide.
+                {{ p.label }} groups sync only with your own tenant. Set it in the {{ p.label }} settings.
               </p>
             </template>
 
@@ -340,21 +341,20 @@ onMounted(load)
                 <div v-else-if="kindOf(get(id)!) === 'mapping'" class="ks-map" role="group"
                   :aria-labelledby="fieldId(get(id)!, 'title')" :aria-describedby="describedBy(get(id)!)">
                   <div v-for="(row, i) in (drafts[id] as Pair[])" :key="i" class="ks-map-row">
-                    <input class="ap-binput" placeholder="Provider group" aria-label="Provider group" :value="row.k"
-                      @input="row.k = ($event.target as HTMLInputElement).value" />
+                    <InputText v-model="row.k" fluid placeholder="Provider group" aria-label="Provider group" />
                     <Icon icon="tabler:arrow-right" class="ks-map-arrow" aria-hidden="true" />
                     <Select class="ap-select" placeholder="Group" aria-label="Group"
                       :model-value="row.v || null" :options="scopes" option-label="label" option-value="id"
                       @update:model-value="row.v = $event" />
                     <button type="button" class="ap-icon-btn" title="Remove" aria-label="Remove mapping" @click="removeRow(id, i)"><Icon icon="tabler:trash" aria-hidden="true" /></button>
                   </div>
-                  <button type="button" class="ap-icon-btn ks-map-add" title="Add mapping" aria-label="Add mapping" @click="addRow(id)"><Icon icon="tabler:plus" aria-hidden="true" /></button>
+                  <button type="button" class="ap-btn ap-btn-ghost ks-map-add" @click="addRow(id)"><Icon icon="tabler:plus" aria-hidden="true" /> Add mapping</button>
                 </div>
 
-                <input v-else type="text" class="ap-binput" :class="{ 'ap-binput-invalid': fieldErrors[id] }"
+                <InputText v-else fluid :invalid="!!fieldErrors[id]"
                   :aria-labelledby="fieldId(get(id)!, 'title')" :aria-describedby="describedBy(get(id)!)"
                   :placeholder="kindOf(get(id)!) === 'list' ? 'space or comma separated' : ''"
-                  :value="drafts[id]" @input="drafts[id] = ($event.target as HTMLInputElement).value" />
+                  :model-value="String(drafts[id] ?? '')" @update:model-value="drafts[id] = $event" />
 
                 <p v-if="hintOf(get(id)!)" :id="fieldId(get(id)!, 'hint')" class="ap-hint">{{ hintOf(get(id)!) }}</p>
                 <p v-if="fieldErrors[id]" class="ap-hint ap-hint-err">{{ fieldErrors[id] }}</p>
