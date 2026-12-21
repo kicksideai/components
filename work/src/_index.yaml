@@ -9,7 +9,7 @@ entries:
     title: KickSide Work
     description: Work tracking on KickSide threads - boards of typed items with per-item concurrency, change history and a projected read model.
 - name: dep.kickside.component
-  version: '>=0.3.43'
+  version: '>=0.3.44'
   kind: ns.dependency
   meta:
     comment: Board components, owned view and plugin attachment registration, ACL checks and deletion.
@@ -186,7 +186,7 @@ entries:
     types: kickside.work:types
 - name: dep.kickside.automation
   kind: ns.dependency
-  version: '>=0.2.53'
+  version: '>=0.2.61'
   component: kickside/automation
 
 - name: dep.kickside.workflows
@@ -279,7 +279,7 @@ entries:
     - format: application/schema+json
       definition: '{"type":"object","properties":{"token":{"type":"string","description":"Opaque freshness token for the committed write, present when the command appends events."},"board_id":{"type":"string","description":"Board component id to pass to subsequent board calls."},"status":{"type":"string","enum":["updated","unchanged"],"description":"Current command or durable-operation status."},"seq":{"type":"integer","description":"Sequence of the command append, absent when nothing is appended."},"as_of":{"type":"integer","description":"Committed sequence covered by the returned snapshot."}},"required":["board_id","status"],"additionalProperties":false}'
   - name: delete
-    description: Remove the owned stage launcher before requesting board deletion; retry stage_launcher_delete_pending after child cleanup. Requires board DELETE and launcher ADMIN/DELETE.
+    description: Delete a board through its component lifecycle; the board's owned stage launcher is deleted first by Component's custody cascade. Requires board DELETE.
     input_schemas:
     - format: application/schema+json
       definition: '{"type":"object","additionalProperties":false,"required":["board_id"],"properties":{"board_id":{"type":"string","format":"uuid"}}}'
