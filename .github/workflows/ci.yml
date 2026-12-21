@@ -80,6 +80,8 @@ jobs:
           POSTGRES_PASSWORD: kickside
           POSTGRES_DB: postgres
           PGPORT: '5433'
+          # The server log as a file the pim snapshot check reads back (pim/test/postgres-snapshot.sh).
+          POSTGRES_INITDB_ARGS: --set logging_collector=on --set log_rotation_size=0
     strategy:
       fail-fast: false
       matrix:
@@ -765,6 +767,8 @@ jobs:
         exit "$status"
     - name: Verify PostgreSQL export snapshot
       if: ${{ matrix.module == 'pim' && matrix.engine == 'postgres' }}
+      env:
+        TEST_POSTGRES_SERVICE_PORT: '5433'
       run: make -C pim test-pg-snapshot
     - name: Upload PostgreSQL server log
       if: ${{ failure() && matrix.engine == 'postgres' }}
