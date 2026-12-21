@@ -208,13 +208,13 @@
 .kanban-inline-editor { padding-block: 2px; }
 .kanban-issue-body > .kanban-inline-editor { margin-block: var(--kanban-half); }
 .kanban-issue-body .kx-disclosure { margin-block: var(--kanban-half); }
-.kanban-issue-body .kx-disclosure-toggle.p-accordionheader {
+:is(.kanban-issue-body, .issue-create-form) .kx-disclosure-toggle.p-accordionheader {
   padding: var(--kanban-quarter) 0;
   font-size: 13px;
   font-weight: 600;
   color: var(--p-text-muted-color);
 }
-.kanban-issue-body .kx-disclosure .p-accordioncontent-content { padding: var(--kanban-quarter) 0 0; }
+:is(.kanban-issue-body, .issue-create-form) .kx-disclosure .p-accordioncontent-content { padding: var(--kanban-quarter) 0 0; }
 .kanban-issue-description { margin-block: var(--kanban-half) 0; }
 .kanban-issue-description h3 { margin: 0; }
 .kanban-issue-description .kanban-inline-value { padding-block: 4px; }

@@ -26,7 +26,8 @@ const props = defineProps<{
   board: string
   work: IssueWork
 }>()
-const emit = defineEmits<{ 'update:modelValue': [value: FieldValue] }>()
+// chosen follows a value picked as a whole: one option, one item, one person.
+const emit = defineEmits<{ 'update:modelValue': [value: FieldValue], chosen: [] }>()
 const id = useId()
 const root = ref<HTMLElement>()
 const picker = ref(false)
@@ -96,6 +97,10 @@ function splitList(value: string) {
 function set(value: FieldValue) {
   emit('update:modelValue', value ?? undefined)
 }
+function choose(value: FieldValue) {
+  set(value)
+  emit('chosen')
+}
 function editList(value?: string) {
   rawList.value = value ?? ''
   const source = splitList(rawList.value)
@@ -109,14 +114,14 @@ function pick(event: Event) {
   const id = payload?.id ?? payload?.principal_id
   if ((kind !== 'user' && kind !== 'group') || !id) return
   const value = { kind, id } as const
-  if (!many.value) set(value)
+  if (!many.value) choose(value)
   else if (!listValue.value.some(row => principal(row)?.id === id && principal(row)?.kind === kind)) set([...listValue.value, value])
 }
 function drop(index: number) {
   set(listValue.value.filter((_, position) => position !== index))
 }
 function refChanged(value?: string) {
-  set(value ? { board: props.board, item: value } satisfies Reference : undefined)
+  choose(value ? { board: props.board, item: value } satisfies Reference : undefined)
 }
 function dateChanged(value: string | Date | (Date | string | null)[] | null | undefined) {
   if (typeof value === 'string' || value == null) set(value)
@@ -141,7 +146,7 @@ defineExpose({ focus })
       <wc-principal-picker v-if="picker" :id="id" :aria-label="field.title" :value="pickerValue" kinds="user,group"
         :placeholder="many ? 'Add a person or group…' : 'Person or group'" @config-changed="pick" />
       <span v-else :role="pickerError ? 'alert' : 'status'">{{ pickerError ? 'The principal picker is unavailable.' : 'Loading people…' }}</span>
-      <Button v-if="!many && modelValue && !required" type="button" size="small" text :label="'Clear ' + field.title" @click="set(undefined)" />
+      <Button v-if="!many && modelValue && !required" type="button" size="small" text :label="'Clear ' + field.title" @click="choose(undefined)" />
       <ul v-if="many && listValue.length" class="issue-selected-principals">
         <li v-for="(value, index) in listValue" :key="index">
           <Button type="button" size="small" text :label="'Remove ' + personName(value).toLowerCase() + ' ' + (index + 1)" @click="drop(index)" />
@@ -154,7 +159,7 @@ defineExpose({ focus })
     <Select v-else-if="options.length" class="issue-field-select" :input-id="id" :aria-label="field.title" :aria-required="required" :model-value="stringValue"
       :options="options" option-label="label" option-value="id" :placeholder="field.code === 'priority' ? 'Select priority' : 'Choose an option'"
       :show-clear="!required" :disabled="disabled" :append-to="appendTo" fluid
-      @update:model-value="set" />
+      @update:model-value="choose" />
     <Select v-else-if="isItem" :input-id="id" :aria-label="field.title" :aria-required="required" :model-value="refValue?.item"
       :options="refOptions" option-label="label" option-value="id" :show-clear="!required" :disabled="disabled" :append-to="appendTo" fluid
       @show="!refs.loaded.value && refs.load()" @update:model-value="refChanged">

@@ -540,7 +540,7 @@ function pageProblem(column: BoardColumn) {
                 @prefetch="emit('prefetch', item.id)" @cancel-prefetch="emit('cancelPrefetch')"
                 @menu="openMenu($event, column, item, row)"
                 @pickup="motion.pickup($event, { column: column.id, row }, item)"
-                @pointer="motion.begin($event, { column: column.id, row }, item)" />
+                @pointer="motion.begin($event, item)" />
               <div v-else class="kanban-drop-slot" aria-hidden="true" />
             </div>
           </div>

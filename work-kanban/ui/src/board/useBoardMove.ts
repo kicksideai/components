@@ -15,7 +15,6 @@ interface Pick {
 interface Point { x: number; y: number }
 interface Pointer {
   id: number
-  source: Slot
   item: ItemSummary
   rect: DOMRect
   start: Point
@@ -72,6 +71,12 @@ export function useBoardMove(options: Options) {
   const column = (id: string) => options.columns().find(column => column.id === id)
   const indexOf = (id: string) => options.columns().findIndex(column => column.id === id)
   const body = (id: string) => options.columnElement(indexOf(id))?.querySelector<HTMLElement>('.kanban-column-body')
+  function slotOf(item: string): Slot | undefined {
+    for (const { id, items } of options.columns()) {
+      const row = items.findIndex(entry => entry.id === item)
+      if (row >= 0) return { column: id, row }
+    }
+  }
   function pointLift(point: Point) {
     lastPoint = point
     if (lift.value) lift.value.style.transform = transform(point)
@@ -97,25 +102,33 @@ export function useBoardMove(options: Options) {
     if (keyboard) options.viewport.value?.focus({ preventScroll: true })
   }
 
-  function begin(event: PointerEvent, source: Slot, item: ItemSummary) {
-    if (event.button !== 0 || !event.isPrimary || pointer || pick.value || moving.value || !options.canMove(item.id)) return
+  // A card grabbed while the drop before it is written waits in the pointer and lifts once that drop is settled.
+  function begin(event: PointerEvent, item: ItemSummary) {
+    if (event.button !== 0 || !event.isPrimary || pointer || pick.value && !moving.value || !options.canMove(item.id)) return
     const card = (event.currentTarget as HTMLElement).closest('[data-card-id]')
     if (!card) return
     const start = position(event)
-    pointer = { id: event.pointerId, source, item, rect: card.getBoundingClientRect(), start, point: start,
+    pointer = { id: event.pointerId, item, rect: card.getBoundingClientRect(), start, point: start,
       overBoard: true, rtl: getComputedStyle(card).direction === 'rtl' }
   }
   function pointerMove(event: PointerEvent) {
     const down = pointer
     if (!down || event.pointerId !== down.id) return
     down.point = position(event)
+    follow(down)
+  }
+  function follow(down: Pointer) {
+    if (moving.value) return
     if (!pick.value) {
       if (Math.hypot(down.point.x - down.start.x, down.point.y - down.start.y) < 5) return
+      const source = slotOf(down.item.id)
+      if (!source) return
       options.viewport.value?.setPointerCapture(down.id)
-      start(down.item, down.source, down.rect, false)
+      start(down.item, source, down.rect, false)
     }
     if (!frame) frame = requestAnimationFrame(tick)
   }
+  watch(moving, busy => { if (!busy && pointer) follow(pointer) })
   function pointerTarget(down: Pointer, current: Pick) {
     const viewport = options.viewport.value
     if (!viewport) return
@@ -173,7 +186,7 @@ export function useBoardMove(options: Options) {
   function pointerEnd(event: PointerEvent) {
     const down = pointer
     if (!down || event.pointerId !== down.id) return
-    const current = pick.value
+    const current = moving.value ? undefined : pick.value
     if (current && event.type === 'pointerup') {
       down.point = position(event)
       pointerTarget(down, current)

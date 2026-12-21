@@ -46,6 +46,7 @@ wippy-loading, wippy-error { height: 100%; }
   font-family: var(--kx-font-body);
   background: var(--p-content-background);
 }
+:where(button, input, optgroup, select, textarea) { font-family: inherit; }
 
 .kanban-body {
   display: flex;
@@ -132,7 +133,8 @@ wippy-loading, wippy-error { height: 100%; }
 .kanban-page .kanban-actions .p-button { box-sizing: border-box; block-size: var(--kx-control-height); }
 .kanban-icon-action[aria-pressed='true'] { background: var(--kx-wash-primary); color: var(--p-primary-color); }
 
-.kanban-open-key { position: relative; flex: 0 1 8.5rem; min-inline-size: 6.5rem; }
+/* As wide as the example it shows: the header measures its tools by their width, not by a flex basis. */
+.kanban-open-key { position: relative; flex: none; inline-size: calc(var(--kanban-key-length) * 1.15ch + 42px); font-size: 13px; }
 .kanban-open-key > svg { position: absolute; inset-block-start: calc(var(--kx-control-height) / 2 - 7px); inset-inline-start: 9px; inline-size: 14px; block-size: 14px; color: var(--p-text-muted-color); pointer-events: none; }
 .kanban-page .kanban-open-key .p-inputtext { box-sizing: border-box; inline-size: 100%; block-size: var(--kx-control-height); padding-inline-start: 28px; font-size: 13px; }
 /* The answer stands below the field and moves nothing. */

@@ -419,6 +419,7 @@ button.kanban-backlog-title:hover .kanban-backlog-summary { color: var(--p-prima
 }
 .kanban-row-dialog { inline-size: min(26rem, calc(100% - 1rem)); }
 .kanban-row-form { display: grid; gap: .75rem; }
+.kanban-row-actions { display: flex; justify-content: end; gap: .5rem; margin-block-start: .25rem; }
 .kanban-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (max-width: 40rem) {

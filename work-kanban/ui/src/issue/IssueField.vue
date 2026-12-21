@@ -43,33 +43,34 @@ function leave(event: FocusEvent) {
   void nextTick(() => { if (props.editing) emit('commit') })
 }
 
-function key(event: KeyboardEvent) {
+function escape(event: KeyboardEvent) {
   if (props.saving) return
-  if (event.key === 'Escape') {
-    event.preventDefault()
-    event.stopPropagation()
-    restoreFocus = true
-    emit('cancel')
-    return
-  }
-  if (event.key !== 'Enter' || event.shiftKey || event.isComposing
+  event.preventDefault()
+  event.stopPropagation()
+  restoreFocus = true
+  emit('cancel')
+}
+
+// The control publishes its selected option or final number in its own handler of this key, which runs first.
+function enter(event: KeyboardEvent) {
+  if (props.saving || event.shiftKey || event.isComposing
     || !(event.target instanceof Element) || event.target.closest('button, wc-principal-picker')) return
   if (rich.value && !event.metaKey && !event.ctrlKey) return
-  // PrimeVue publishes the selected option or final numeric value in its own
-  // handler. Wait for it before reading the draft, and keep open selectors open.
   if (event.target instanceof HTMLTextAreaElement) event.preventDefault()
-  void nextTick(() => {
-    if (!props.editing || editor.value?.querySelector('[aria-expanded="true"]')) return
-    restoreFocus = true
-    emit('commit')
-  })
+  void nextTick(() => { if (!editor.value?.querySelector('[aria-expanded="true"]')) finish() })
+}
+
+function finish() {
+  if (!props.editing) return
+  restoreFocus = true
+  emit('commit')
 }
 </script>
 
 <template>
-  <div v-if="editing" ref="editor" class="kanban-inline-editor" @focusout="leave" @keydown.capture="key">
+  <div v-if="editing" ref="editor" class="kanban-inline-editor" @focusout="leave" @keydown.esc.capture="escape" @keydown.enter="enter">
     <FieldControl ref="control" :field="field" :model-value="value" :board="board" :work="work" inline
-      :disabled="saving" @update:model-value="emit('input', $event)" />
+      :disabled="saving" @update:model-value="emit('input', $event)" @chosen="nextTick(finish)" />
     <div v-if="rich" class="kanban-issue-form-actions">
       <Button type="button" label="Cancel" severity="secondary" text size="small" :disabled="saving" @click="restoreFocus = true; emit('cancel')" />
       <Button type="button" label="Save" size="small" :loading="saving" @click="restoreFocus = true; emit('commit')" />
