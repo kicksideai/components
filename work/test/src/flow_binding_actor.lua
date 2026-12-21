@@ -99,12 +99,30 @@ function M.run(input)
         return { id = id, artifact = artifact, identity = identity, execution_identity=assert(component.get_private_context(id))._execution_identity }, nil
     end
     if input.op == "occupy" then
-        return assert(component.get_service()):register({ component_id = id, impl_id = "app:pack_automation", parent_id = input.board_id })
+        return assert(component.get_service()):register({ component_id = id, impl_id = "app:pack_automation", parent_id = input.parent_id or input.board_id })
+    end
+    if input.op == "launcher_owner" then
+        local rows = assert(component.list_system({ component_ids = { id }, meta = { owner = input.board_id }, limit = 1 }))
+        return rows[1] and input.board_id or nil
+    end
+    -- The stage launcher as installed before boards owned it: the operator owns it.
+    if input.op == "operator_launcher" then
+        local installed, err = automations.install_type_selected("kickside.sync:sync", {
+            title = "Work stage launcher", enabled = true,
+            trigger = { v = 2, source = "kickside.work.events:stage_entered_port", config = { thread_id = input.board_id }, backfill = "none" },
+            sink_port = "kickside.work.sink:stage_launch_port", sink_config = { board_id = input.board_id }, transform = { kind = "none" },
+        }, { component_id = id, parent_id = input.board_id, request_id = "work/stage-launcher/v1",
+            principal = { kind = "user", id = security.actor():id() } })
+        if err then return nil, err end
+        assert(installed, "launcher installation returned no result")
+        return id
     end
     if input.op == "move_launcher" then
         local result, err = assert(component.get_service()):set_placement({ component_id = id, parent_id = input.parent_id })
         if err then return nil, err end
-        assert(result.success, json.encode(result))
+        if not result.success then
+            return nil, errors.new({ kind = result.kind, message = tostring(result.error), details = result.details })
+        end
         return true
     end
     if input.op == "delete_flow" then return repo.delete(input.id) end
