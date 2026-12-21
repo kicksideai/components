@@ -1069,6 +1069,7 @@ local function define_query_fence()
                 { id = "app:fold_scope", where = { marker = { eq = "over_estimate" } } },
             } } }))
             assert(h.call("configure_plugin", { plugin = PLUGIN, config = { fail = true } }))
+            ready(h, true)
             local edit = assert(member.call("apply", { ops = { { op = "create", type = "task",
                 values = { title = "Member estimate", estimate = 50 } } } }, h.id))
             local outcome = edit.outcomes[1]
