@@ -187,9 +187,13 @@ div.kanban-issue-title > button { flex: none; }
 .kanban-issue-fields dt { min-inline-size: 0; margin: 0; overflow-wrap: anywhere; }
 .kanban-issue-fields dd { min-inline-size: 0; margin: 0; font-size: 13px; }
 .kanban-issue-fields dd .kanban-rich-empty { padding-inline: 6px; }
+/* Status, person and priority carry their mark in a slot as wide as an avatar, so their words start on one line. */
+.kanban-issue-fields .kanban-priority-label > .kanban-card-priority { inline-size: 20px; }
 /* Editable and read-only values share one inset, so both start at one edge inside their cell. */
 .kanban-inline-static { display: inline-flex; align-items: center; min-block-size: 28px; padding: 2px 6px; box-sizing: border-box; }
 .kanban-inline-value {
+  display: inline-flex;
+  align-items: center;
   min-block-size: 28px;
   max-inline-size: 100%;
   padding: 2px 6px;
@@ -227,7 +231,9 @@ div.kanban-issue-title > button { flex: none; }
   --p-button-sm-padding-y: 2px;
   --p-button-sm-padding-x: 8px;
   font-size: 13px;
+  line-height: 20px;
 }
+.kanban-status-trigger > .kanban-column-signal { margin-inline: 3px var(--kanban-half); }
 .kanban-status-trigger svg { inline-size: 14px; block-size: 14px; color: var(--p-text-muted-color); }
 .kanban-status-anchor .kanban-status-popover {
   inset: auto !important;
