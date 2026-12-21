@@ -227,7 +227,7 @@ local function register(support)
         test.eq("agent", entry.origin.kind)
         test.eq("dispatch-agent", entry.origin.id)
         test.eq("Dispatch desk", entry.origin.label)
-        test.eq(sender:actor():id(), entry.sender)
+        test.eq(actors.sender_id, entry.sender)
 
         local without_context = terminal(sender, assert(sender:call(TOOL_NS .. "mail_send", claimed)))
         test.is_nil(without_context.origin)
