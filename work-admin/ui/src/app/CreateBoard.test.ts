@@ -123,7 +123,7 @@ it('sends initial pack plugin configuration and freezes its retry identity until
 })
 
 const kanban = { id: 'app:kanban', title: 'Kanban' }
-const appChoice = (w: VueWrapper) => w.findAllComponents(Select).find(select => select.attributes('aria-label') === 'Board app' || select.props('ariaLabel') === 'Board app')
+const appChoice = (w: VueWrapper) => w.findAllComponents(Select).find(select => select.props('ariaLabelledby'))
 
 it('offers the only installed app, preselected, for a pack that names none', async () => {
   vi.mocked(work.packs).mockResolvedValue({ packs, ui_apps: [kanban] })
@@ -133,11 +133,17 @@ it('offers the only installed app, preselected, for a pack that names none', asy
   expect(vi.mocked(work.createBoard).mock.calls[0][3]).toMatchObject({ pack: 'app:delivery', ui_app: 'app:kanban' }); w.unmount()
 })
 
-it('leaves the choice to the person when several apps are installed', async () => {
+it('waits for the person to choose among several installed apps', async () => {
   vi.mocked(work.packs).mockResolvedValue({ packs, ui_apps: [kanban, { id: 'app:dispatch', title: 'Dispatch' }] })
   const w = await render()
-  expect(appChoice(w)!.props('modelValue')).toBe('')
-  appChoice(w)!.vm.$emit('update:modelValue', 'app:dispatch'); await flushPromises()
+  const select = appChoice(w)!
+  expect(select.props('placeholder')).toBe('Choose an app')
+  expect(select.props('options')).toEqual([kanban, { id: 'app:dispatch', title: 'Dispatch' }])
+  expect(w.get('button[type="submit"]').attributes('disabled')).toBeDefined()
+  await w.get('form').trigger('submit'); await flushPromises()
+  expect(work.createBoard).not.toHaveBeenCalled()
+  select.vm.$emit('update:modelValue', 'app:dispatch'); await flushPromises()
+  expect(w.get('button[type="submit"]').attributes('disabled')).toBeUndefined()
   await w.get('form').trigger('submit'); await flushPromises()
   expect(vi.mocked(work.createBoard).mock.calls[0][3]).toEqual({ ui_app: 'app:dispatch' }); w.unmount()
 })

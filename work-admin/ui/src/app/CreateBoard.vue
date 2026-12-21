@@ -37,15 +37,6 @@ watch(requiredConfigs, plugins => {
   if (plugins.length) void schemaForm.load()
 }, { immediate: true })
 watch(selected, () => { configs.value = {}; invalid.value.clear() })
-// A board opens in the app its pack names; the person picks one for a board that would have none.
-const appNeeded = computed(() => {
-  const pack = packs.value.find(row => row.id === selected.value)
-  return apps.value.length > 0 && !(pack && availablePack(pack) && pack.ui_app)
-})
-const appPick = ref<string>()
-const app = computed(() => appPick.value ?? (apps.value.length === 1 ? apps.value[0].id : ''))
-const appChoices = computed(() => [{ id: '', title: 'Default app' }, ...apps.value])
-const appId = useId()
 function validity(id: string, detail: FormValidity) {
   pendingConfigs.value.delete(id)
   if (detail.valid) invalid.value.delete(id); else invalid.value.add(id)
@@ -53,7 +44,15 @@ function validity(id: string, detail: FormValidity) {
 let key = crypto.randomUUID(), attempted = ''
 const choices = computed(() => [{ id: '', title: 'Empty board', description: 'Set up the fields and process in Board settings.', icon: 'tabler:square', version: '', disabled: false }, ...packs.value.map(packChoice)])
 const chosen = computed(() => choices.value.find(pack => pack.id === selected.value))
-const valid = computed(() => !!title.value.trim() && /^[A-Z][A-Z0-9]{1,9}$/.test(prefix.value) && !!chosen.value && !chosen.value.disabled && !invalid.value.size && (step.value === 1 || !pendingConfigs.value.size))
+// A board opens in the app its pack names; the person picks one for a board that would have none.
+const appNeeded = computed(() => {
+  const pack = packs.value.find(row => row.id === selected.value)
+  return apps.value.length > 0 && !(pack && availablePack(pack) && pack.ui_app)
+})
+const appPick = ref<string>()
+const app = computed(() => appPick.value ?? (apps.value.length === 1 ? apps.value[0].id : ''))
+const appId = useId()
+const valid = computed(() => !!title.value.trim() && /^[A-Z][A-Z0-9]{1,9}$/.test(prefix.value) && !!chosen.value && !chosen.value.disabled && !invalid.value.size && (step.value === 1 || (!pendingConfigs.value.size && (!appNeeded.value || !!app.value))))
 watch(() => props.visible, visible => {
   resetPacks()
   if (!visible) return
@@ -157,8 +156,8 @@ async function create() {
         >
         <div v-if="appNeeded" class="work-stack work-tight">
           <span :id="appId">Board app</span>
-          <Select :model-value="app" :options="appChoices" optionLabel="title" optionValue="id" :aria-labelledby="appId"
-            aria-label="Board app" appendTo="self" :disabled="busy || !!created" @update:model-value="appPick = $event" />
+          <Select :model-value="app" :options="apps" optionLabel="title" optionValue="id" placeholder="Choose an app" :aria-labelledby="appId"
+            appendTo="self" :disabled="busy || !!created" @update:model-value="appPick = $event" />
           <span class="work-muted work-small">Opens the board from Work navigation.</span>
         </div>
         <fieldset v-if="requiredConfigs.length" :disabled="busy || !!created" class="work-settings-fieldset work-stack">
