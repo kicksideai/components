@@ -314,6 +314,40 @@ local function define()
             test.is_true(more)
         end)
 
+        test.it("deletes the first page of a board in one pass over it when the planner knows nothing of its size", function()
+            local db = assert(sql.get("app:db"))
+            local tx = assert(db:begin())
+            local function run(statement: string) assert(tx:execute(statement, {})) end
+            run("CREATE TABLE retention_page_probe (board_id TEXT NOT NULL, seq INTEGER NOT NULL, at TEXT NOT NULL, PRIMARY KEY (board_id, seq))")
+            run("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 3000) "
+                .. "INSERT INTO retention_page_probe SELECT 'other' || i, i, 'a' FROM n")
+            if db:type() == sql.type.POSTGRES then
+                -- PostgreSQL knows the small boards only and expects one row of the board that grows after this.
+                run("ANALYZE retention_page_probe")
+                run("SET LOCAL statement_timeout = '1s'")
+            end
+            run("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 10000) "
+                .. "INSERT INTO retention_page_probe SELECT 'grown', i, 'a' FROM n")
+            local function count(where: string): integer
+                return assert(tx:query("SELECT COUNT(*) AS n FROM retention_page_probe WHERE " .. where, {}))[1].n :: integer
+            end
+            local removed, more, err = retention.page(tx, "retention_page_probe", "seq", "board_id = $1", { "grown" }, 4000)
+            test.is_nil(err)
+            test.eq(removed, 4000)
+            test.is_true(more)
+            test.eq(count("board_id = 'grown'"), 6000)
+            test.eq(count("board_id = 'grown' AND seq <= 4000"), 0, "the page takes the first rows in key order")
+            local by_age, _, age_err = retention.page(tx, "retention_page_probe", "seq", "board_id = $1", { "grown" }, 10, "at, seq")
+            test.is_nil(age_err)
+            test.eq(by_age, 10)
+            local last, last_more = retention.page(tx, "retention_page_probe", "seq", "board_id = $1", { "grown" }, 9000)
+            test.eq(last, 5990)
+            test.is_false(last_more)
+            test.eq(count("board_id <> 'grown'"), 3000, "the other boards keep their rows")
+            assert(tx:rollback())
+            db:release()
+        end)
+
         test.it("completes overlapping checkpoint advances with opposite board orders", function()
             local ids = { fixture.board().id, fixture.board().id }
             table.sort(ids)

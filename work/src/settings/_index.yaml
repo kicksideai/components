@@ -500,7 +500,7 @@ entries:
   namespace: kickside.work
   key: cleanup_batch
   value_type: int
-  default: 100
+  default: 1000
   validate_func: kickside.work.settings:validate
   schema:
     type: integer
