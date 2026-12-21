@@ -39,6 +39,7 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
 .pim-interactive { appearance: none; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; padding: 0; }
 /* The host theme pads small buttons from these tokens. */
 .pim-sku.p-button { max-width: 100%; padding: 0; --p-button-sm-padding-x: 0; --p-button-sm-padding-y: 0; }
+.pim-sku.mono .p-button-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
 .pim-sku .p-button-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Page */
@@ -162,6 +163,7 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
 /* On a phone a catalog and a product keep their name: back, name and the main action share the first row, search and
    the plugins' actions the second, and the filters one row that scrolls. */
 @media (max-width: 767px) {
+  :host { --pim-gutter: var(--kickside-system-surface-gutter, 16px); }
   .pim-head .kx-head-icon { display: none; }
   .pim-head .kx-head-text { display: block; flex: 1 1 0; }
   .pim-head .kx-head-actions { display: contents; }
@@ -188,3 +190,4 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
   .pim-title-line > .kx-title { flex: 1 0 100%; }
   .pim-aspect { padding-inline: 14px; }
 }
+.p-togglebutton:not(:disabled) { color: var(--p-text-color); }

@@ -65,8 +65,10 @@
 
 /* Locations dialog */
 .pim-dialog { width: min(640px, calc(100vw - 32px)); }
-.pim-dialog .pim-grid td:first-child { width: 30%; }
+.pim-dialog .pim-grid :is(th, td):first-child { width: 30%; }
+.pim-dialog .pim-grid :is(th, td):last-child { width: 48px; }
 /* Code, title and Add share one row at every width. */
 .pim-location-form { display: grid; grid-template-columns: minmax(5.5rem, 9rem) minmax(0, 1fr) auto; gap: 8px; }
 .pim-location-form > * { min-width: 0; }
 .pim-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.p-togglebutton:not(:disabled) { color: var(--p-text-color); }

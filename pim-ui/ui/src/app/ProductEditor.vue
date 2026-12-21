@@ -16,7 +16,7 @@ import { useHostVisibilityRefresh } from '@wippy-fe/webcomponent-vue'
 import { Icon } from '@iconify/vue'
 import { pim } from '../api'
 import type { ApplyItem, ValueCoordinate, ValueEntry, AttributeView, Finding, TermRow, GetResult, HistoryEntry, SchemaView, Slots } from '../types'
-import { channelsNeeding, attributeChange, humanize, readable, refusal, requiredIn, statusLabel, statusTone, target, when } from '../forms'
+import { channelsNeeding, attributeChange, declaredOrder, humanize, readable, refusal, requiredIn, statusLabel, statusTone, target, when } from '../forms'
 import { emptySlots, slotsOf, slotTags } from '../placements'
 import { follow, go } from './route'
 import { ensureTag } from './mount'
@@ -68,15 +68,7 @@ const groups = computed(() => {
     if (!by.has(ns)) by.set(ns, [])
     by.get(ns)!.push([code, a])
   }
-  // Aspects and attributes keep the order the catalog's declaration gives them;
-  // plugin contributions the declaration does not list follow by name.
-  const order = new Map<string, number>()
-  for (const aspectDecl of schema.value.declaration.aspects ?? []) {
-    order.set(aspectDecl.namespace, order.size)
-    for (const attr of aspectDecl.attributes ?? []) order.set(aspectDecl.namespace + '.' + attr.code, order.size)
-  }
-  const rank = (code: string) => order.get(code) ?? Number.MAX_SAFE_INTEGER
-  const byRank = (x: string, y: string) => rank(x) - rank(y) || x.localeCompare(y)
+  const byRank = declaredOrder(schema.value)
   return [...by.entries()].sort(([x], [y]) => byRank(x, y)).map(([ns, list]) => ({ aspect: ns, attributes: list.sort(([x], [y]) => byRank(x, y)) }))
 })
 

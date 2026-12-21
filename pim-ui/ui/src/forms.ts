@@ -110,6 +110,18 @@ export function requiredIn(family: Family | undefined, code: string): string[] {
   return (family?.requirements ?? []).filter((r) => r.require.includes(code) || r.authored.includes(code)).map((r) => r.id)
 }
 
+// declaredOrder compares aspects and attribute codes in the order the catalog declares them; what the declaration
+// does not list, such as a plugin's fields, follows by name.
+export function declaredOrder(schema: SchemaView): (x: string, y: string) => number {
+  const order = new Map<string, number>()
+  for (const aspect of schema.declaration.aspects ?? []) {
+    order.set(aspect.namespace, order.size)
+    for (const attribute of aspect.attributes ?? []) order.set(aspect.namespace + '.' + attribute.code, order.size)
+  }
+  const rank = (code: string) => order.get(code) ?? Number.MAX_SAFE_INTEGER
+  return (x, y) => rank(x) - rank(y) || x.localeCompare(y)
+}
+
 // channelsNeeding lists the channels whose requirement sets include one of sets.
 export function channelsNeeding(schema: SchemaView, sets: string[]): string[] {
   return Object.values(schema.channels).filter((c) => c.requirements.some((s) => sets.includes(s))).map((c) => c.id)

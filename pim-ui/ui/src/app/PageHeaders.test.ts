@@ -97,6 +97,18 @@ it('says that another product has the SKU and keeps the dialog', async () => {
   expect((wrapper.get('input[placeholder="SKU-001"]').element as HTMLInputElement).value).toBe('TAKEN')
 })
 
+it('shows and offers columns in the order the catalog declares its fields', async () => {
+  const base = createSchema(), field = base.attributes['core.name']
+  const codes = ['name', 'price', 'brand']
+  vi.mocked(pim.schema).mockResolvedValue({ ...base,
+    declaration: { aspects: [{ namespace: 'core', attributes: codes.map(code => ({ code, type: field.type })) }], scopes: [] },
+    attributes: Object.fromEntries(['core.brand', 'core.name', 'core.price', 'stock.reorder'].map((code, id) => [code, { ...field, id, index: 'text' as const }])) })
+  vi.mocked(pim.query).mockResolvedValue({ items: [{ ...createProduct().product, values: {} }], total: 1, as_of: 1, rebuilding: false })
+  const wrapper = mount(CatalogShell, { props: { catalogId: 'ordered' } }); wrappers.push(wrapper)
+  await flushPromises()
+  expect(wrapper.findAll('table.pim-grid th').map(cell => cell.text()).slice(0, 5)).toEqual(['SKU', 'Name', 'Price', 'Brand', 'Reorder'])
+})
+
 it('tells an empty catalog from a search without a match', async () => {
   const wrapper = mount(CatalogShell, { props: { catalogId: 'cat' } }); wrappers.push(wrapper)
   await flushPromises()

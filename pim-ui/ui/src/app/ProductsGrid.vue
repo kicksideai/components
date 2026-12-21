@@ -17,7 +17,7 @@ import ScopeFilterForm from './ScopeFilterForm.vue'
 import { Icon } from '@iconify/vue'
 import { pim } from '../api'
 import type { Cursor, ProductRow, QueryRequest, SchemaView, ScopeOption, Slots, TermRow } from '../types'
-import { display, humanize, isNumeric, readable, statusLabel, statusTone } from '../forms'
+import { declaredOrder, display, humanize, isNumeric, readable, statusLabel, statusTone } from '../forms'
 import { administrationReachable, go, openSettings } from './route'
 import { ensureTag } from './mount'
 
@@ -89,7 +89,7 @@ const statusOptions = [{ value: '', label: 'Any status' }, { value: 'active', la
 // Column choice is a per-viewer convenience kept in the browser; the default
 // shows the first four indexed attributes.
 const storageKey = `pim.columns.${props.catalogId}`
-const attributeCodes = computed(() => Object.keys(props.schema.attributes).sort())
+const attributeCodes = computed(() => Object.keys(props.schema.attributes).sort(declaredOrder(props.schema)))
 const aspects = computed(() => {
   const groups = new Map<string, string[]>()
   for (const code of attributeCodes.value) {
