@@ -78,6 +78,9 @@ entries:
     types: kickside.work:types
     board: kickside.work:client
     component: kickside.component:component
+    admission: app:admission_gate
+  security:
+    policies: [app:realtime_capture_events, app:fixture_gate_registry]
 - name: plugin_event_worker
   kind: function.lua
   meta: {type: projection.worker}
@@ -138,9 +141,7 @@ entries:
   source: file://plugin_projection_worker.lua
   method: match
   modules: *fold_worker_modules
-  imports:
-    <<: *fold_worker_imports
-    admission: app:admission_gate
+  imports: *fold_worker_imports
   security:
     policies: [app:realtime_capture_events, app:fixture_gate_registry]
 - name: resolve_fold_ids
