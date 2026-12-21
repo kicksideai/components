@@ -84,18 +84,23 @@ function M.summarize(out: { domain.BoardSummary }, include_counts: boolean): err
     return nil
 end
 
--- readable returns a bounded page of readable boards in component id order.
-function M.readable(limit: integer?, offset: integer?, ui_app: string?): ({ domain.BoardSummary }?, error?)
+-- readable returns the readable boards among a bounded page of board components in
+-- component id order, and the offset of the next page when there is one. A board
+-- whose deletion is accepted is gone and is left out.
+function M.readable(limit: integer?, offset: integer?, ui_app: string?): ({ domain.BoardSummary }?, error?, integer?)
+    local size, start = limit or 50, offset or 0
     local rows, err = component.query({ impl_ids = { consts.BOARD_IMPL }, access_mask = (component.ACCESS.READ :: integer),
         include = { meta = true, access = true }, meta = ui_app and { ui_app = ui_app } or nil,
-        order_by = { field = "component_id", direction = "ASC" }, limit = limit or 50, offset = offset or 0 })
+        order_by = { field = "component_id", direction = "ASC" }, limit = size + 1, offset = start })
     if err then return nil, errors.wrap(err :: error, "board lookup failed") end
+    local scanned = type(rows) == "table" and (rows :: { unknown }) or {}
     local out: { domain.BoardSummary } = {}
-    for _, raw in ipairs(type(rows) == "table" and (rows :: { unknown }) or {}) do
+    for index, raw in ipairs(scanned) do
+        if index > size then break end
         if type(raw) ~= "table" then return nil, errors.new({ details = { code = "row_corrupt" }, kind = errors.INTERNAL, message = "board component row is malformed" }) end
         local row = raw :: component_types.ComponentRow
         local id = trim(row.component_id)
-        if id ~= "" then
+        if id ~= "" and row.deleting_at == nil then
             local grants, gerr = access.describe(row.access_level)
             if gerr or not grants then return nil, gerr end
             local meta = row.meta or {}
@@ -106,7 +111,7 @@ function M.readable(limit: integer?, offset: integer?, ui_app: string?): ({ doma
                 status = type(meta.status) == "string" and meta.status or nil }
         end
     end
-    return out, nil
+    return out, nil, #scanned > size and start + size or nil
 end
 
 -- metadata reads the component metadata under the requested board grant.

@@ -2,8 +2,6 @@
 local board_repo = require("board_repo")
 -- Reads use one committed snapshot and report its projection position.
 local component = require("component")
-local component_types = require("component_types")
-local envelope = require("envelope")
 local failure = require("failure")
 local consts = require("consts")
 local storage = require("storage")
@@ -26,17 +24,20 @@ function M.describe(raw: unknown): (domain.BoardAccess?, error?)
         delete = (mask & component.ACCESS.DELETE) ~= 0, admin = (mask & component.ACCESS.ADMIN) ~= 0 }, nil
 end
 
-function M.effective(board_id: string, required_access: integer?, live: boolean?): (domain.BoardAccess?, error?)
+-- effective reads the ambient caller's grants on board_id. A board whose deletion
+-- is accepted is gone for every caller: it answers as a deleted board does,
+-- whichever teardown step has run.
+function M.effective(board_id: string, required_access: integer?): (domain.BoardAccess?, error?)
     if board_id == "" then return nil, M.invalid("board_id required") end
-    local service, service_err = component.get_service()
-    if not service then return nil, service_err :: error? end
-    local result, call_err = service:get_access_context({
-        component_id = board_id, access_mask = required_access or component.ACCESS.READ, include_context = false,
-    })
-    local err = call_err :: error? or envelope.error_of(result :: component_types.ServiceEnvelope, "get_access_context")
+    local row, err = component.get_context_snapshot(board_id, required_access or component.ACCESS.READ, false)
     if err then return nil, errors.wrap(err, "board access denied") end
-    local row = result :: component_types.AccessContextResult
-    if row.impl_id ~= consts.BOARD_IMPL or (live and row.deleting_at) then
+    if not row then
+        return nil, errors.new({ kind = errors.INTERNAL, message = "component access answers no result", details = { code = "row_corrupt" } })
+    end
+    if row.deleting_at ~= nil then
+        return nil, errors.wrap(errors.new({ kind = errors.PERMISSION_DENIED, message = "Component not found or access denied" }), "board access denied")
+    end
+    if row.impl_id ~= consts.BOARD_IMPL then
         return nil, errors.new({ details = { code = "board_not_found" }, kind = errors.NOT_FOUND, message = "Work board is unavailable" })
     end
     return M.describe(row.access_level)

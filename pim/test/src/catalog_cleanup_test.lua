@@ -74,6 +74,39 @@ local function define()
             test.is_nil(result.after)
         end)
 
+        test.it("answers a reader of a catalog whose deletion is accepted as it answers after the deletion", function()
+            local function refused(h: fixture.Handle, state: string)
+                local out, err = h.call("get", { product = { sku = "RDG" } })
+                test.is_nil(out, state .. ": the product is not read")
+                test.eq(assert(err, state .. ": the read is refused"):kind(), errors.PERMISSION_DENIED, state)
+                test.eq(assert(err):details().code, "catalog_access_denied", state)
+            end
+            local leaving = fixture.catalog()
+            fixture.boot(leaving)
+            local db = assert(database.open())
+            local _, mark_err = db:execute("UPDATE kickside_components SET deleting_at = $1 WHERE component_id = $2",
+                { time.now():utc():format(time.RFC3339), leaving.id })
+            db:release()
+            test.is_nil(mark_err, tostring(mark_err))
+            refused(leaving, "deletion accepted")
+
+            local done = false
+            for _ = 1, 10 do
+                local page = leaving.call("deletable", {})
+                if page and page.success then
+                    done = true
+                    break
+                end
+            end
+            test.is_true(done, "the catalog teardown finishes")
+            refused(leaving, "catalog state torn down")
+
+            local removed = fixture.catalog()
+            fixture.boot(removed)
+            catalog_fixture.delete(removed)
+            refused(removed, "deletion finished")
+        end)
+
         test.it("refuses Component deletion without DELETE access", function()
             for _, mask in ipairs({ 1, 11 }) do
                 local owner, caller = scoped.member(), scoped.member()
