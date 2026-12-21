@@ -38,7 +38,8 @@ export function originText(origin: Origin | undefined): string {
   const kind = originKinds[origin.kind]
   if (!kind) return origin.label
   if (origin.kind === 'test' || origin.kind === 'resend') return kind
-  return origin.label ? `${kind} · ${origin.label}` : kind
+  // A record with no name of its own carries the kind's word as its label.
+  return origin.label && origin.label !== kind ? `${kind} · ${origin.label}` : kind
 }
 
 const day = 24 * 60 * 60 * 1000
