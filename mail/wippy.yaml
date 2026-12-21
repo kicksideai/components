@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 organization: kickside
 module: mail
-description: "Send e-mail from agents, workflows and automations, with your own templates."
+description: Installation-managed email delivery, templates, and an automation destination.
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components
 homepage: https://wippy.ai
