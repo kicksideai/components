@@ -17,6 +17,10 @@ return { run = test.run_cases(function()
             end
             test.eq(#migrations, 1)
             test.eq(migrations[1], MIGRATION)
+            local db_config = assert(registry.get("kickside.work.time:db_config"))
+            test.eq(db_config.meta.db_id, "app:db")
+            local endpoint = assert(registry.get("kickside.work.time.api:create.endpoint"))
+            test.eq(endpoint.meta.router, "app:api")
         end)
     end)
 

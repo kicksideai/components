@@ -2,11 +2,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, shallowRef, useId, watch } from 'vue'
 import { Icon } from '@iconify/vue'
+import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Select from 'primevue/select'
 import { latestRequest } from '@kickside/ui-kit/latestRequest'
 import { useMail } from '../context'
-import { describe, kindIcons } from '../copy'
+import { describe, kindIcons, kindPlurals } from '../copy'
 import type { LibraryPage, LibraryRow, ResourceKind } from '../types'
 import { LOOKUP_LIMIT } from './useLibrary'
 
@@ -30,6 +31,7 @@ const { library } = useMail()
 const query = ref('')
 const results = shallowRef<LibraryRow[]>([])
 const more = ref(false)
+const loaded = ref(false)
 const loading = ref(false)
 const error = ref('')
 const searchId = useId()
@@ -38,12 +40,14 @@ const begin = latestRequest()
 async function load() {
   const current = begin()
   loading.value = true
+  error.value = ''
   try {
     const names = props.names?.slice(0, LOOKUP_LIMIT)
     const page: Pick<LibraryPage, 'items' | 'next_cursor'> = names && !names.length ? { items: [] } : await library.search(props.kind, query.value || undefined, names)
     if (!current()) return
     results.value = page.items
     more.value = !!page.next_cursor || (props.names?.length ?? 0) > LOOKUP_LIMIT
+    loaded.value = true
     error.value = ''
   } catch (failure) {
     if (current()) error.value = describe(failure, 'The choices could not be loaded.')
@@ -54,11 +58,24 @@ async function load() {
 
 let timer: ReturnType<typeof setTimeout> | undefined
 watch(query, () => { clearTimeout(timer); timer = setTimeout(() => { void load() }, 250) })
-watch(() => [props.kind, props.names?.join(',')], () => { void load() })
+watch(() => [props.kind, props.names?.join(',')], () => {
+  loaded.value = false
+  results.value = []
+  more.value = false
+  error.value = ''
+  void load()
+})
 onBeforeUnmount(() => clearTimeout(timer))
 function opened() {
-  if (!results.value.length && !loading.value) void load()
+  if (!loaded.value && !loading.value) void load()
 }
+
+const loadingMessage = computed(() => `Loading ${kindPlurals[props.kind].toLowerCase()}…`)
+const emptyMessage = computed(() => {
+  if (loading.value || (!loaded.value && !error.value)) return loadingMessage.value
+  if (error.value) return error.value
+  return query.value ? 'Nothing matches.' : 'Nothing to choose yet.'
+})
 
 const options = computed(() => {
   const list = results.value
@@ -79,8 +96,8 @@ const chosenLabel = computed(() => {
 
 <template>
   <Select v-model="model" :options="options" option-label="label" option-value="value" append-to="self" :input-id="inputId"
-    :placeholder="placeholder" :aria-label="label" :disabled="disabled" :show-clear="showClear" :fluid="fluid" :loading="loading"
-    :empty-message="error || (query ? 'Nothing matches.' : 'Nothing to choose yet.')" @show="opened">
+    :placeholder="placeholder" :aria-label="label" :disabled="disabled" :show-clear="showClear" :fluid="fluid"
+    :empty-message="emptyMessage" @before-show="opened">
     <template #header>
       <div class="mail-picker-search">
         <label class="mail-sr-only" :for="searchId">Search {{ label.toLowerCase() }}</label>
@@ -92,7 +109,12 @@ const chosenLabel = computed(() => {
       <span v-else>{{ shown }}</span>
     </template>
     <template #footer>
-      <p v-if="more" class="mail-picker-more">Showing the first matches. Search to find others.</p>
+      <p v-if="loading && options.length" class="mail-picker-more">{{ loadingMessage }}</p>
+      <div v-else-if="error" class="mail-picker-error">
+        <span v-if="options.length" role="alert">{{ error }}</span>
+        <Button type="button" size="small" text label="Retry" @click.stop="load()" />
+      </div>
+      <p v-else-if="more" class="mail-picker-more">Showing the first matches. Search to find others.</p>
     </template>
   </Select>
 </template>

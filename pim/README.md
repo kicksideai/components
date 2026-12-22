@@ -198,3 +198,7 @@ public Threads prune-boundary response.
 The PIM PostgreSQL CI job also runs `make test-pg-snapshot` to verify that
 portable export reads its schema and products in a single read-only
 repeatable-read transaction.
+
+Upgrades from PIM `0.1.29` through `0.2.0` reconcile released table shapes via
+`05_released_tables`, and catalog listing skips unfinished catalogs so existing
+catalogs remain usable.

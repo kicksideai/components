@@ -64,8 +64,9 @@ const declaredFixtures = new Set([
   'work/test/src/reindex_threads.lua: private Work reference: kickside.work.jobs:reindex',
   'work/test/src/reindex_threads.lua: private Work reference: kickside.work.jobs:recompute',
   'work/test/src/_index.yaml: wildcard allow policy: fixture_gate_registry',
-  // Retention runs at a supplied instant.
+  // Retention runs at a supplied instant and counts prune boundary reads.
   'work/test/src/retention_fleet.yaml: private Work reference: kickside.work.jobs:retention',
+  'work/test/src/retention_fleet.yaml: private Work reference: kickside.work.read:threads',
   // Realtime capture receives process.send, which the runtime checks against the target process id.
   'work/test/src/_index.yaml: wildcard allow policy: realtime_capture_events',
   'work-planning/test/src/_index.yaml: wildcard allow policy: realtime_notices',
@@ -79,6 +80,12 @@ const declaredFixtures = new Set([
   // Seed the prefix and retention rows of a released install before the upgrade.
   'work/test/src/install_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_prefix',
   'work/test/src/install_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_retention',
+  // Give stored plugins and comments the state a released install left before the upgrade.
+  'work/test/src/released_plugins.lua: SQL write into module or platform state: UPDATE kickside_work_comment',
+  'work/test/src/released_plugins.lua: SQL write into module or platform state: UPDATE kickside_work_plugin',
+  // The migrations of released versions stay as they were published.
+  'work/test/src/released/v0_1_55_01_work.lua: SQL write into module or platform state: INSERT INTO kickside_work_retention',
+  'work/test/src/released/v0_1_55_05_snapshot_seq.lua: SQL write into module or platform state: UPDATE kickside_work_board',
 ])
 const usedFixtures = new Set()
 function fixture(path, message, token) {

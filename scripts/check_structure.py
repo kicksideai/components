@@ -1368,7 +1368,7 @@ def resource_items(rule, key="resources"):
                 yield str(r), res.item_lines[i]
 
 
-HOST_DEFAULTS = {"app:gateway", "app:processes"}
+HOST_DEFAULTS = {"app:api", "app:db", "app:gateway", "app:processes"}
 
 
 def check_s15(m):

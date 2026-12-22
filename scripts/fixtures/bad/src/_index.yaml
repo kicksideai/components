@@ -9,7 +9,7 @@ entries:
 
   - name: target_db
     kind: ns.requirement
-    default: app:db
+    default: app:custom_db
     targets:
       - entry: acme.bad.migrations:01_items
         path: .meta.target_db

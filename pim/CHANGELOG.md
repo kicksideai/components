@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.2.9](https://github.com/kicksideai/components/compare/pim-v0.2.8...pim-v0.2.9) (2026-12-22)
+
+
+### Bug Fixes
+
+* **pim:** restore 0.1.29-to-0.2.0 database migration and unfinished catalogue listing ([#695](https://github.com/kicksideai/components/issues/695)) ([e041281](https://github.com/kicksideai/components/commit/e04128114197e9ee75bb0a752f03d02722eba92f))
+
+## [0.2.8](https://github.com/kicksideai/components/compare/pim-v0.2.7...pim-v0.2.8) (2026-12-22)
+
+
+### Bug Fixes
+
+* **pim:** a plugin stays active with the current Component ([539fbf7](https://github.com/kicksideai/components/commit/539fbf7549341e5d0d0ed8997411e6b39c83f212))
+* **pim:** a refused attachment is read again at the next reconcile ([441b660](https://github.com/kicksideai/components/commit/441b660163ec2e8e3f4a3f467da492c60ff05e80))
+* **pim:** a repeated create finishes the catalog or answers that it is being prepared ([a1dd64b](https://github.com/kicksideai/components/commit/a1dd64b47ec64a81830fb764d49eecb39292d829))
+* **pim:** a repeated create finishes the catalog or says it is being prepared ([3a8f3eb](https://github.com/kicksideai/components/commit/3a8f3eb7b6c5da69bccb8965446bad9f2400e748))
+* **pim:** keep a plugin attachment that runs as the catalog principal ([02df98f](https://github.com/kicksideai/components/commit/02df98f3e3f4bb4d0b9ee16c2601340d49c4a146))
+
 ## [0.2.7](https://github.com/kicksideai/components/compare/pim-v0.2.6...pim-v0.2.7) (2026-12-21)
 
 

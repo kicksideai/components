@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.31](https://github.com/kicksideai/components/compare/research-v0.1.30...research-v0.1.31) (2026-12-22)
+
+
+### Bug Fixes
+
+* **research:** the projection worker answers with the original error ([#673](https://github.com/kicksideai/components/issues/673)) ([60a023a](https://github.com/kicksideai/components/commit/60a023a241fa21b279f43ae576635b19a632091a))
+
 ## [0.1.30](https://github.com/kicksideai/components/compare/research-v0.1.29...research-v0.1.30) (2026-12-21)
 
 

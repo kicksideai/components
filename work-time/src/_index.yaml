@@ -28,6 +28,7 @@ entries:
   version: '*'
 - name: target_db
   kind: ns.requirement
+  default: app:db
   meta:
     value_kind: db.sql
     comment: The same SQL target as kickside.work:target_db.
@@ -108,6 +109,7 @@ entries:
 # BEGIN generated from src/domain/vocabulary.json
 - name: api_router
   kind: ns.requirement
+  default: app:api
   meta: {value_kind: http.router, comment: The authenticated router used by Work.}
   targets:
   - {entry: 'kickside.work.time.api:create.endpoint', path: .meta.router}

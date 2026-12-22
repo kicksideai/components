@@ -26,6 +26,14 @@ for (const path of assets.filter(path => /\.(?:js|css)$/.test(path))) {
   assert.doesNotMatch(readFileSync(path, 'utf8'), /(?:\/\/[#@]|\/\*[#@])\s*sourceMappingURL\s*=/, path)
 }
 
+const targetDb = owned.get('kickside.work.planning:target_db')
+assert.equal(targetDb.meta.value_kind, 'db.sql')
+assert.equal(targetDb.default, 'app:db', 'Existing installs can omit the database parameter')
+
+const apiRouter = owned.get('kickside.work.planning:api_router')
+assert.equal(apiRouter.meta.value_kind, 'http.router')
+assert.equal(apiRouter.default, 'app:api', 'Existing installs can omit the API router parameter')
+
 const uiServer = owned.get('kickside.work.planning:ui_server')
 assert.equal(uiServer.meta.value_kind, 'http.service')
 assert.equal(uiServer.default, 'app:gateway', 'Existing installs can omit the UI server parameter')
@@ -66,4 +74,9 @@ for (const policy of entries.filter(entry => entry.kind === 'security.policy')) 
 
 const installed = JSON.parse(execFileSync(process.env.WIPPY || 'wippy', ['registry', 'list', '--ns', 'kickside.work.planning*', '--json'], { cwd: resolve(root, 'test'), encoding: 'utf8' }))
 assert.deepEqual(installed.map(entry => entry.id).sort(), entries.map(entry => entry.id).sort(), 'installed source is current')
+const installedById = new Map(installed.map(entry => [entry.id, entry]))
+assert.equal(installedById.get('kickside.work.planning:db_config')?.meta?.db_id, 'app:db', 'unbound target_db resolves to app:db')
+assert.equal(installedById.get('kickside.work.planning.migrations:01_planning')?.meta?.target_db, 'app:db', 'unbound migration target_db resolves to app:db')
+assert.equal(installedById.get('kickside.work.planning.api:plan_sprint.endpoint')?.meta?.router, 'app:api', 'unbound api_router resolves to app:api')
+assert.equal(installedById.get('kickside.work.planning:ui_static')?.meta?.server, 'app:gateway', 'unbound ui_server resolves to app:gateway')
 console.log(`Module checks passed: ${entries.length} entries, board panel ${panel.meta.tag_name}`)

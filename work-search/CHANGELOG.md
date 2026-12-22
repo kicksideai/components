@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.17](https://github.com/kicksideai/components/compare/work-search-v0.1.16...work-search-v0.1.17) (2026-12-22)
+
+
+### Bug Fixes
+
+* **work-planning,work-search,work-time:** add requirement defaults for Work 0.1.55 updates ([#694](https://github.com/kicksideai/components/issues/694)) ([eb3ac4c](https://github.com/kicksideai/components/commit/eb3ac4cea8beb28a5de64a6a7ae7bed57732cbd1))
+
 ## [0.1.16](https://github.com/kicksideai/components/compare/work-search-v0.1.15...work-search-v0.1.16) (2026-12-21)
 
 
