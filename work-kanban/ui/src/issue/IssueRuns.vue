@@ -6,7 +6,7 @@ import { computed, ref, watch } from 'vue'
 import { exactTime, relativeTime } from './markdown'
 import { useCursorPage, workRows } from './cursor'
 import { issuePageLimit, issueProblem } from './model'
-import { runOutcome, runOutputs } from './runs'
+import { runOutcome, runOutputs, runStop } from './runs'
 import type { IssueDetail, Schema, StageRun } from './types'
 import type { IssueWork } from './work'
 
@@ -45,6 +45,7 @@ watch([() => props.item.id, () => props.sequence], ([id], [previous]) => {
             {{ relativeTime(run.finished_at ?? run.started_at, now) }}
           </time>
         </div>
+        <p v-if="runStop(run, runs.rows.value, item.stopped)" class="issue-run-stopped">{{ runStop(run, runs.rows.value, item.stopped)?.message }}</p>
         <dl v-if="runOutputs(run, schema.fields).length" class="issue-run-outputs">
           <template v-for="output in runOutputs(run, schema.fields)" :key="output.key">
             <dt>{{ output.key }}</dt>

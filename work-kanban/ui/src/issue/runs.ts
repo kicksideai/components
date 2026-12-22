@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+import type { Stop } from '../presentation/query'
 import type { Schema, StageRun } from './types'
 
 type Severity = 'secondary' | 'info' | 'success' | 'warn' | 'danger'
@@ -14,6 +15,12 @@ export function runOutcome(run: StageRun): { label: string; severity: Severity }
   if (run.outcome) return outcomes[run.outcome] ?? { label: run.outcome.replace(/_/g, ' '), severity: 'secondary' }
   if (run.retry_at) return { label: 'Retry scheduled', severity: 'warn' }
   return { label: 'Running', severity: 'info' }
+}
+
+// The last attempt of a stopped visit carries the reason.
+export function runStop(run: StageRun, rows: readonly StageRun[], stopped: readonly Stop[] = []): Stop | undefined {
+  const stop = stopped.find(row => row.visit === run.visit)
+  return stop && rows.every(row => row.visit !== run.visit || row.attempt <= run.attempt) ? stop : undefined
 }
 
 function linkOf(value: unknown): string | undefined {

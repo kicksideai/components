@@ -276,6 +276,14 @@
 .kanban-card-badges::before { content: ''; inline-size: 0; block-size: 20px; margin-inline-end: calc(-1 * var(--kanban-quarter)); }
 .kanban-card-chip.kx-tag-sm { flex: 1 1 40px; box-sizing: border-box; block-size: 20px; max-inline-size: max-content; padding-inline: 5px; gap: 3px; }
 .kanban-card-chip > svg { flex: none; }
+.kanban-card-stopped.kx-tag-sm {
+  flex: none;
+  box-sizing: border-box;
+  block-size: 20px;
+  padding-inline: 5px;
+  color: var(--kx-ink-warn);
+  background: color-mix(in srgb, var(--p-warn-500) 10%, transparent);
+}
 @container kanban-lane (max-width: 238px) {
   .kanban-card-badges { display: none; }
 }

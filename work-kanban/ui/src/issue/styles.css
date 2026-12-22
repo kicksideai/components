@@ -44,6 +44,7 @@
 @container kanban-issue (max-width: 460px) {
   .issue-link-form { grid-template-columns: minmax(0, 1fr); }
 }
+.kanban-issue-stopped { margin-block-end: var(--kanban-half); }
 .kanban-issue-blockers {
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr);
@@ -352,6 +353,7 @@ button.kanban-rich-empty:hover { color: var(--p-text-color); }
 .issue-run-head { display: flex; align-items: center; gap: .5rem; min-inline-size: 0; }
 .issue-run-title { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .issue-run-head time { flex: none; color: var(--p-text-muted-color); font-size: 12px; }
+.issue-run-stopped { margin: 0; color: var(--kx-ink-warn); font-size: 12px; }
 .issue-run-outputs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px .75rem; margin: 0; font-size: 12px; }
 .issue-run-outputs dt { color: var(--p-text-muted-color); }
 .issue-run-outputs a { color: var(--p-primary-color); text-decoration: underline; text-underline-offset: .16em; }

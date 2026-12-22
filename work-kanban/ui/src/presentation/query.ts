@@ -27,7 +27,10 @@ export interface SavedView {
     columns?: string[]
   }
 }
+// Stop is why a finished stage run could not move its item on, in the words of the server.
+export interface Stop { visit: number; code: string; field?: string; message: string }
 export interface ItemSummary {
+  stopped?: Stop[]
   id: string
   key: string
   type: string
