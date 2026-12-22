@@ -206,6 +206,21 @@ local function define()
             test.eq(err:details().code, "plugin_seam_in_use"); test.eq(err:details().owner, "app:schema_provider")
         end)
 
+        test.it("accepts a declaration back as it was read", function()
+            local admin = scoped.admin()
+            local h = scoped.board(admin)
+            provider.seed(h.id, fragment())
+            test.eq(activate(admin, h, "app:schema_provider").status, 200)
+            local read = admin.http("POST", "/" .. h.id .. "/get_schema", {}).body.data
+            test.eq(json.encode(read.declaration.plugins), json.encode({ { use = "app:schema_provider" } }))
+            for _, method in ipairs({ "plan_schema", "apply_schema" }) do
+                local answer = admin.http("POST", "/" .. h.id .. "/" .. method,
+                    { declaration = read.declaration, expected_generation = read.generation })
+                test.eq(answer.status, 200, answer.raw)
+                test.eq(answer.body.data.class, "unchanged")
+            end
+        end)
+
         test.it("refuses source failures without changing the generation and tolerates offline checks", function()
             local admin = scoped.admin()
             local h = scoped.board(admin)

@@ -122,6 +122,58 @@ local function define()
             end
             test.eq(assert(h.call("get_schema", {})).generation, 2)
         end)
+        test.it("lets another administrator change a bound board without access to its Flow", function()
+            local h = fixture.board({ bare = true, policy = "app:stage_fixture_calls" })
+            local admin, admin_id = fixture.user(h, "admin", "app:stage_fixture_calls")
+            assert(h.call("grant", { subject_id = admin_id, mask = 15 }))
+            local d = declaration(h, assert(actor(h, { op = "flow" })))
+            assert(h.call("apply_schema", { declaration = d }))
+            local launcher = assert(actor(h, { op = "launcher" }))
+            d.fields = { { code = "extra", title = "Extra", form = "text" } }
+            d.item_types[1].fields = { "extra" }
+            d.processes[1].states[2].name = "Building"
+            assert(admin("plan_schema", { declaration = d, expected_generation = 2 }))
+            test.eq(assert(admin("apply_schema", { declaration = d, expected_generation = 2 })).generation, 3)
+            local after = assert(actor(h, { op = "launcher" }))
+            test.eq(after.id, launcher.id)
+            test.is_true(values.equal(after.identity, launcher.identity))
+        end)
+        test.it("refuses every change of what a bound board runs from another administrator", function()
+            local h = fixture.board({ bare = true, policy = "app:stage_fixture_calls" })
+            local admin, admin_id = fixture.user(h, "admin", "app:stage_fixture_calls")
+            assert(h.call("grant", { subject_id = admin_id, mask = 15 }))
+            local ref, other = assert(actor(h, { op = "flow" })), assert(actor(h, { op = "flow" }))
+            for _, flow in ipairs({ ref, other }) do
+                assert(actor(h, { op = "grant_flow_read", ref = flow, subject_id = admin_id }))
+            end
+            assert(h.call("apply_schema", { declaration = declaration(h, ref) }))
+            local changes = {
+                flow = function(d) d.processes[1].states[2].run.flow_ref = other end,
+                stage = function(d) d.processes[1].states[2].run.stage = "Other input" end,
+                retry = function(d) d.processes[1].states[2].run.retry.max = 5 end,
+                capacity = function(d) d.policy = { stage_max_active_runs = 3 } end,
+                another_stage = function(d)
+                    d.processes[1].states[3] = { id = "deploy", category = "started", kind = "automated",
+                        run = { stage = "Deploy", flow_ref = ref } }
+                    d.processes[1].transitions[2] = { id = "deploy", from = { "ready" }, to = "deploy" }
+                end,
+                another_process = function(d)
+                    d.processes[2] = declaration(h, ref).processes[1]
+                    d.processes[2].id = "q"
+                    d.item_types[2] = { id = "bug", process = "q", fields = {} }
+                end,
+            }
+            for name, change in pairs(changes) do
+                local d = declaration(h, ref)
+                change(d)
+                for _, method in ipairs({ "plan_schema", "apply_schema" }) do
+                    local result, err = admin(method, { declaration = d, expected_generation = 2 })
+                    test.is_nil(result, name)
+                    test.eq(err:details().code, "stage_launch_principal_denied", name)
+                end
+            end
+            test.eq(assert(h.call("get_schema", {})).generation, 2)
+        end)
         test.it("keeps planning pure and reuses the constant installer request across schema retries and rebinding", function()
             local h = fixture.board({ bare = true, policy = "app:stage_fixture_calls" })
             local ref = assert(actor(h, { op = "flow" }))
