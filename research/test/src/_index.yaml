@@ -18,6 +18,15 @@ entries:
       repo: kickside.research:repo
       signals: kickside.research:block_signal_repo
 
+  - name: projection_error_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_research }
+    source: file://projection_error_test.lua
+    method: run
+    modules: [funcs]
+    imports:
+      test: wippy.test:test
+
   - name: host_bindings_test
     kind: function.lua
     meta: { type: test, suite: kickside_research }
