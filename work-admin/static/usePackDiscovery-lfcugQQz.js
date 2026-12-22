@@ -1,6 +1,6 @@
-import { defineComponent as _e, useId as Pe, openBlock as ue, createElementBlock as ce, unref as ge, normalizeClass as De, createElementVNode as Q, createTextVNode as Fe, toDisplayString as be, createCommentVNode as $e, renderSlot as ee, ref as X, watch as xe, onUnmounted as Ge, onMounted as Ve, onBeforeUnmount as Be, nextTick as Ue } from "vue";
+import { defineComponent as ke, useId as Pe, openBlock as ue, createElementBlock as ce, unref as ge, normalizeClass as De, createElementVNode as Z, createTextVNode as Fe, toDisplayString as be, createCommentVNode as $e, renderSlot as te, ref as X, watch as xe, onUnmounted as Ge, onMounted as Ve, onBeforeUnmount as Be, nextTick as Ue } from "vue";
 import { api as Oe } from "@wippy-fe/proxy";
-const We = ["aria-labelledby"], Ye = { class: "kx-railhead" }, ze = ["id"], He = { key: 0 }, Je = { class: "kx-railhead-acts" }, Xe = { class: "kx-rail-body" }, at = /* @__PURE__ */ _e({
+const We = ["aria-labelledby"], Ye = { class: "kx-railhead" }, ze = ["id"], He = { key: 0 }, Je = { class: "kx-railhead-acts" }, Xe = { class: "kx-rail-body" }, lt = /* @__PURE__ */ ke({
   __name: "ListRail",
   props: {
     title: {},
@@ -13,21 +13,21 @@ const We = ["aria-labelledby"], Ye = { class: "kx-railhead" }, ze = ["id"], He =
       class: De(["kx-rail", { "kx-settings-list-rail": e.settings }]),
       "aria-labelledby": ge(o)
     }, [
-      Q("div", Ye, [
-        Q("span", {
+      Z("div", Ye, [
+        Z("span", {
           id: ge(o),
           class: "kx-railhead-title"
         }, [
           Fe(be(e.title), 1),
           e.count !== void 0 ? (ue(), ce("b", He, be(e.count), 1)) : $e("", !0)
         ], 8, ze),
-        Q("div", Je, [
-          ee(a.$slots, "actions")
+        Z("div", Je, [
+          te(a.$slots, "actions")
         ])
       ]),
-      ee(a.$slots, "toolbar"),
-      Q("div", Xe, [
-        ee(a.$slots, "default")
+      te(a.$slots, "toolbar"),
+      Z("div", Xe, [
+        te(a.$slots, "default")
       ])
     ], 10, We));
   }
@@ -37,7 +37,7 @@ class q extends Error {
     super(o.message ?? o.error ?? `${a} failed`), this.name = "ApiError", this.kind = o.kind, this.details = o.details, this.retryable = o.retryable, this.status = u;
   }
 }
-function te(e) {
+function ne(e) {
   return typeof e == "object" && e !== null && !Array.isArray(e);
 }
 function Ne(e, o, a) {
@@ -45,13 +45,13 @@ function Ne(e, o, a) {
     message: typeof e.message == "string" ? e.message : void 0,
     error: typeof e.error == "string" ? e.error : void 0,
     kind: typeof e.kind == "string" ? e.kind : void 0,
-    details: te(e.details) ? e.details : void 0,
+    details: ne(e.details) ? e.details : void 0,
     retryable: typeof e.retryable == "boolean" ? e.retryable : void 0
   }, o, a);
 }
 function qe(e, o) {
   if (e instanceof q) return e;
-  if (te(e) && te(e.response) && te(e.response.data)) {
+  if (ne(e) && ne(e.response) && ne(e.response.data)) {
     const { data: a, status: u } = e.response;
     return Ne(a, o, typeof u == "number" ? u : void 0);
   }
@@ -87,14 +87,14 @@ function J(e, o, a) {
 function ye(e) {
   return e && typeof e == "object" && !Array.isArray(e) ? e : {};
 }
-const ie = (e) => /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|^[\w.]+:[\w.]+$/i.test(e), de = /* @__PURE__ */ new Map();
-function re(e, o = /* @__PURE__ */ new Map()) {
-  if (Array.isArray(e)) return e.map((u) => re(u, o)).join(", ");
+const se = (e) => /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|^[\w.]+:[\w.]+$/i.test(e), de = /* @__PURE__ */ new Map();
+function ie(e, o = /* @__PURE__ */ new Map()) {
+  if (Array.isArray(e)) return e.map((u) => ie(u, o)).join(", ");
   if (typeof e == "string") return o.get("user:" + e) ?? (/^[^@\s]+@[^@\s]+$/.test(e) ? e : "Unavailable person");
   if (!e || typeof e != "object") return e ? "Unknown person" : "—";
   const a = e;
-  for (const u of ["display_name", "displayName", "name", "label"]) if (typeof a[u] == "string" && a[u] && !ie(a[u])) return a[u];
-  return o.get(`${a.kind ?? "user"}:${a.id}`) ?? (typeof a.email == "string" && a.email ? a.email : a.kind === "group" ? "Unavailable group" : typeof a.id == "string" ? re(a.id, o) : "Unavailable person");
+  for (const u of ["display_name", "displayName", "name", "label"]) if (typeof a[u] == "string" && a[u] && !se(a[u])) return a[u];
+  return o.get(`${a.kind ?? "user"}:${a.id}`) ?? (typeof a.email == "string" && a.email ? a.email : a.kind === "group" ? "Unavailable group" : typeof a.id == "string" ? ie(a.id, o) : "Unavailable person");
 }
 function Ke(e) {
   if (Array.isArray(e)) return e.flatMap(Ke);
@@ -110,7 +110,7 @@ async function Qe(e, o) {
     const i = /* @__PURE__ */ new Map();
     for (let n = 0; n < a.length; n += 200) {
       const t = await J(`/api/v1/work-admin/boards/${encodeURIComponent(e)}/principal_labels`, { refs: a.slice(n, n + 200) }, "Display names");
-      for (const d of t.principals) d.label.trim() && !ie(d.label) && d.label !== d.id && i.set(`${d.type}:${d.id}`, d.label.trim());
+      for (const d of t.principals) d.label.trim() && !se(d.label) && d.label !== d.id && i.set(`${d.type}:${d.id}`, d.label.trim());
     }
     return i;
   })();
@@ -138,22 +138,22 @@ function Ze(e, o) {
   }), {
     labels: a,
     error: u,
-    label: (p) => re(p, a.value),
+    label: (p) => ie(p, a.value),
     remember: (p, c) => {
-      c.trim() && !ie(c) && c !== p.id && a.value.set(`${p.kind}:${p.id}`, c.trim());
+      c.trim() && !se(c) && c !== p.id && a.value.set(`${p.kind}:${p.id}`, c.trim());
     }
   };
 }
-function se(e) {
-  if (ie(e)) return "Untitled";
+function Q(e) {
+  if (se(e)) return "Untitled";
   const o = e.replace(/[_-]+/g, " ");
   return o.charAt(0).toUpperCase() + o.slice(1);
 }
-function lt(e) {
-  return e.title?.trim() || se(e.code);
+function et(e) {
+  return e.title?.trim() || Q(e.code);
 }
-function Ie(e, o, a = re) {
-  return e == null ? "—" : o?.type === "principal" ? a(e) : Array.isArray(e) ? e.map((u) => Ie(u, o, a)).join(", ") : o?.type === "option" && typeof e == "string" ? o.options?.find((u) => u.id === e)?.label || se(e) : typeof e == "boolean" ? e ? "Yes" : "No" : typeof e == "object" ? (o?.form === "ref" || o?.type === "item") && "unavailable" in e ? "Unavailable" : o?.form === "dec" && "m" in e && "e" in e && typeof e.m == "number" && typeof e.e == "number" ? (e.m * 10 ** e.e).toFixed(Math.max(0, -e.e)) : o?.form === "ref" && "ref" in e && Array.isArray(e.ref) || o?.form === "ref" && "id" in e && typeof e.id == "string" || o?.type === "item" && "item" in e && typeof e.item == "string" ? "Linked item" : JSON.stringify(e) : String(e);
+function Ie(e, o, a = ie) {
+  return e == null ? "—" : o?.type === "principal" ? a(e) : Array.isArray(e) ? e.map((u) => Ie(u, o, a)).join(", ") : o?.type === "option" && typeof e == "string" ? o.options?.find((u) => u.id === e)?.label || Q(e) : typeof e == "boolean" ? e ? "Yes" : "No" : typeof e == "object" ? (o?.form === "ref" || o?.type === "item") && "unavailable" in e ? "Unavailable" : o?.form === "dec" && "m" in e && "e" in e && typeof e.m == "number" && typeof e.e == "number" ? (e.m * 10 ** e.e).toFixed(Math.max(0, -e.e)) : o?.form === "ref" && "ref" in e && Array.isArray(e.ref) || o?.form === "ref" && "id" in e && typeof e.id == "string" || o?.type === "item" && "item" in e && typeof e.item == "string" ? "Linked item" : JSON.stringify(e) : String(e);
 }
 function dt(e) {
   return ["formula", "rollup", "counter", "rank"].includes(e.type ?? "");
@@ -168,20 +168,27 @@ function ut(e, o) {
     nameLabels: a.labels
   };
 }
-function et(e) {
+function tt(e) {
   return Object.entries(ye(e.properties)).map(([o, a]) => {
     const u = ye(a);
-    return { key: o, title: typeof u.title == "string" && u.title.trim() ? u.title : se(o), description: typeof u.description == "string" ? u.description : "", required: Array.isArray(e.required) && e.required.includes(o), schema: u };
+    return { key: o, title: typeof u.title == "string" && u.title.trim() ? u.title : Q(o), description: typeof u.description == "string" ? u.description : "", required: Array.isArray(e.required) && e.required.includes(o), schema: u };
   });
 }
 function ct(e, o) {
-  const a = et(e).find((u) => o[u.key]);
+  const a = tt(e).find((u) => o[u.key]);
   return a ? a.title + ": " + o[a.key] : "";
 }
 function ft(e) {
+  const o = (e.fields ?? []).filter((a) => a.form === "time" && !["set", "list"].includes(a.cardinality ?? "") && (a.index ?? "none") !== "none");
+  return {
+    board_item_types: (e.item_types ?? []).map((a) => ({ value: a.id, label: a.title || Q(a.id) })),
+    board_date_fields: o.map((a) => ({ value: a.code, label: et(a) }))
+  };
+}
+function ht(e) {
   return e.detail;
 }
-const tt = ["aria-label", "aria-busy"], ht = /* @__PURE__ */ _e({
+const nt = ["aria-label", "aria-busy"], pt = /* @__PURE__ */ ke({
   __name: "NativeDialog",
   props: {
     visible: { type: Boolean },
@@ -219,25 +226,25 @@ const tt = ["aria-label", "aria-busy"], ht = /* @__PURE__ */ _e({
         e.visible && !e.busy && u("close");
       })
     }, [
-      ee(n.$slots, "default")
-    ], 40, tt));
+      te(n.$slots, "default")
+    ], 40, nt));
   }
-}), ne = "/api/v1/work", Z = (e) => `${ne}/boards/${encodeURIComponent(e)}`, Ce = {
+}), re = "/api/v1/work", ee = (e) => `${re}/boards/${encodeURIComponent(e)}`, Ce = {
   boards: async () => {
     const e = [];
     let o;
     do {
-      const a = await le(`${ne}/boards${o ? "?after=" + encodeURIComponent(o) : ""}`, "Boards");
+      const a = await le(`${re}/boards${o ? "?after=" + encodeURIComponent(o) : ""}`, "Boards");
       e.push(...a.boards), o = a.next;
     } while (o);
     return e;
   },
-  packs: () => le(`${ne}/packs`, "Packs").then((e) => e.packs),
-  createBoard: (e, o, a, u = {}) => J(`${ne}/boards`, { title: e, declaration: o, idempotency_key: a, ...u }, "Create board"),
-  updateBoard: (e, o) => J(`${Z(e)}/update`, o, "Update board"),
-  schema: (e, o, a) => J(`${Z(e)}/get_schema`, { generation: o, ...a ? { check_plugins: !0 } : {} }, "Schema"),
+  packs: () => le(`${re}/packs`, "Packs").then((e) => e.packs),
+  createBoard: (e, o, a, u = {}) => J(`${re}/boards`, { title: e, declaration: o, idempotency_key: a, ...u }, "Create board"),
+  updateBoard: (e, o) => J(`${ee(e)}/update`, o, "Update board"),
+  schema: (e, o, a) => J(`${ee(e)}/get_schema`, { generation: o, ...a ? { check_plugins: !0 } : {} }, "Schema"),
   // Typed operands in conditions and transition assignments can select an item.
-  query: (e, o) => J(`${Z(e)}/query`, o, "Item choices"),
+  query: (e, o) => J(`${ee(e)}/query`, o, "Item choices"),
   async stateCounts(e) {
     const o = /* @__PURE__ */ Object.create(null);
     let a;
@@ -253,7 +260,7 @@ const tt = ["aria-label", "aria-busy"], ht = /* @__PURE__ */ _e({
     } while (a);
     return o;
   },
-  item: (e, o) => J(`${Z(e)}/get`, { item: o }, "Item choice"),
+  item: (e, o) => J(`${ee(e)}/get`, { item: o }, "Item choice"),
   async options(e) {
     const o = await le(`/api/v1/work-admin/boards/${encodeURIComponent(e)}/options`, "Configuration options"), a = o.schema_options;
     return {
@@ -290,7 +297,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
-const pt = (function() {
+const mt = (function() {
   return (/* @__PURE__ */ (function() {
     function e(o, a, u) {
       function h(i, n) {
@@ -454,9 +461,9 @@ const pt = (function() {
       return i(s.graph, s.buckets, s.zeroIdx).flatMap((g) => f.outEdges(g.v, g.w));
     }
     function i(f, r, s) {
-      let m = [], g = r[r.length - 1], k = r[0], L;
+      let m = [], g = r[r.length - 1], _ = r[0], L;
       for (; f.nodeCount(); ) {
-        for (; L = k.dequeue(); )
+        for (; L = _.dequeue(); )
           n(f, r, s, L);
         for (; L = g.dequeue(); )
           n(f, r, s, L);
@@ -471,27 +478,27 @@ const pt = (function() {
       return m;
     }
     function n(f, r, s, m, g) {
-      let k = g ? [] : void 0;
+      let _ = g ? [] : void 0;
       return f.inEdges(m.v).forEach((L) => {
-        let w = f.edge(L), _ = f.node(L.v);
-        g && k.push({ v: L.v, w: L.w }), _.out -= w, d(r, s, _);
+        let w = f.edge(L), k = f.node(L.v);
+        g && _.push({ v: L.v, w: L.w }), k.out -= w, d(r, s, k);
       }), f.outEdges(m.v).forEach((L) => {
-        let w = f.edge(L), _ = L.w, y = f.node(_);
+        let w = f.edge(L), k = L.w, y = f.node(k);
         y.in -= w, d(r, s, y);
-      }), f.removeNode(m.v), k;
+      }), f.removeNode(m.v), _;
     }
     function t(f, r) {
       let s = new u(), m = 0, g = 0;
       f.nodes().forEach((w) => {
         s.setNode(w, { v: w, in: 0, out: 0 });
       }), f.edges().forEach((w) => {
-        let _ = s.edge(w.v, w.w) || 0, y = r(w), j = _ + y;
+        let k = s.edge(w.v, w.w) || 0, y = r(w), j = k + y;
         s.setEdge(w.v, w.w, j), g = Math.max(g, s.node(w.v).out += y), m = Math.max(m, s.node(w.w).in += y);
       });
-      let k = l(g + m + 3).map(() => new h()), L = m + 1;
+      let _ = l(g + m + 3).map(() => new h()), L = m + 1;
       return s.nodes().forEach((w) => {
-        d(k, L, s.node(w));
-      }), { graph: s, buckets: k, zeroIdx: L };
+        d(_, L, s.node(w));
+      }), { graph: s, buckets: _, zeroIdx: L };
     }
     function d(f, r, s) {
       s.out ? s.in ? f[s.out - s.in + r].enqueue(s) : f[f.length - 1].enqueue(s) : f[0].enqueue(s);
@@ -509,10 +516,10 @@ const pt = (function() {
       let I = O && O.debugTiming ? s.time : s.notime;
       I("layout", () => {
         let A = I("  buildLayoutGraph", () => b(E));
-        I("  runLayout", () => k(A, I, O)), I("  updateInputGraph", () => L(E, A));
+        I("  runLayout", () => _(A, I, O)), I("  updateInputGraph", () => L(E, A));
       });
     }
-    function k(E, O, I) {
+    function _(E, O, I) {
       O("    makeSpaceForEdgeLabels", () => v(E)), O("    removeSelfEdges", () => Te(E)), O("    acyclic", () => u.run(E)), O("    nestingGraph.run", () => t.run(E)), O("    rank", () => p(s.asNonCompoundGraph(E))), O("    injectEdgeLabelProxies", () => x(E)), O("    removeEmptyRanks", () => n(E)), O("    nestingGraph.cleanup", () => t.cleanup(E)), O("    normalizeRanks", () => c(E)), O("    assignRankMinMax", () => N(E)), O("    removeEdgeLabelProxies", () => M(E)), O("    normalize.run", () => h.run(E)), O("    parentDummyChains", () => i(E)), O("    addBorderSegments", () => d(E)), O("    order", () => f(E, I)), O("    insertSelfEdges", () => Ae(E)), O("    adjustCoordinateSystem", () => l.adjust(E)), O("    position", () => r(E)), O("    positionSelfEdges", () => Se(E)), O("    removeBorderNodes", () => z(E)), O("    normalize.undo", () => h.undo(E)), O("    fixupEdgeLabelCoords", () => G(E)), O("    undoCoordinateSystem", () => l.undo(E)), O("    translateGraph", () => P(E)), O("    assignNodeIntersects", () => D(E)), O("    reversePoints", () => Y(E)), O("    acyclic.undo", () => u.undo(E));
     }
     function L(E, O) {
@@ -524,10 +531,10 @@ const pt = (function() {
         A.points = F.points, Object.hasOwn(F, "x") && (A.x = F.x, A.y = F.y);
       }), E.graph().width = O.graph().width, E.graph().height = O.graph().height;
     }
-    let w = ["nodesep", "edgesep", "ranksep", "marginx", "marginy"], _ = { ranksep: 50, edgesep: 20, nodesep: 50, rankdir: "tb" }, y = ["acyclicer", "ranker", "rankdir", "align"], j = ["width", "height", "rank"], C = { width: 0, height: 0 }, R = ["minlen", "weight", "width", "height", "labeloffset"], T = { minlen: 1, weight: 1, width: 0, height: 0, labeloffset: 10, labelpos: "r" }, S = ["labelpos"];
+    let w = ["nodesep", "edgesep", "ranksep", "marginx", "marginy"], k = { ranksep: 50, edgesep: 20, nodesep: 50, rankdir: "tb" }, y = ["acyclicer", "ranker", "rankdir", "align"], j = ["width", "height", "rank"], C = { width: 0, height: 0 }, R = ["minlen", "weight", "width", "height", "labeloffset"], T = { minlen: 1, weight: 1, width: 0, height: 0, labeloffset: 10, labelpos: "r" }, S = ["labelpos"];
     function b(E) {
       let O = new m({ multigraph: !0, compound: !0 }), I = ae(E.graph());
-      return O.setGraph(Object.assign({}, _, oe(I, w), s.pick(I, y))), E.nodes().forEach((A) => {
+      return O.setGraph(Object.assign({}, k, oe(I, w), s.pick(I, y))), E.nodes().forEach((A) => {
         let F = ae(E.node(A));
         const $ = oe(F, j);
         Object.keys(C).forEach((V) => {
@@ -675,12 +682,12 @@ const pt = (function() {
         m !== d && t.setEdge(d, m, { weight: 0, minlen: l });
         return;
       }
-      let k = u.addBorderNode(t, "_bt"), L = u.addBorderNode(t, "_bb"), w = t.node(m);
-      t.setParent(k, m), w.borderTop = k, t.setParent(L, m), w.borderBottom = L, g.forEach((_) => {
-        p(t, d, l, f, r, s, _);
-        let y = t.node(_), j = y.borderTop ? y.borderTop : _, C = y.borderBottom ? y.borderBottom : _, R = y.borderTop ? f : 2 * f, T = j !== C ? 1 : r - s[m] + 1;
-        t.setEdge(k, j, { weight: R, minlen: T, nestingEdge: !0 }), t.setEdge(C, L, { weight: R, minlen: T, nestingEdge: !0 });
-      }), t.parent(m) || t.setEdge(d, k, { weight: 0, minlen: r + s[m] });
+      let _ = u.addBorderNode(t, "_bt"), L = u.addBorderNode(t, "_bb"), w = t.node(m);
+      t.setParent(_, m), w.borderTop = _, t.setParent(L, m), w.borderBottom = L, g.forEach((k) => {
+        p(t, d, l, f, r, s, k);
+        let y = t.node(k), j = y.borderTop ? y.borderTop : k, C = y.borderBottom ? y.borderBottom : k, R = y.borderTop ? f : 2 * f, T = j !== C ? 1 : r - s[m] + 1;
+        t.setEdge(_, j, { weight: R, minlen: T, nestingEdge: !0 }), t.setEdge(C, L, { weight: R, minlen: T, nestingEdge: !0 });
+      }), t.parent(m) || t.setEdge(d, _, { weight: 0, minlen: r + s[m] });
     }
     function c(t) {
       var d = {};
@@ -710,9 +717,9 @@ const pt = (function() {
       let t = n.v, d = i.node(t).rank, l = n.w, f = i.node(l).rank, r = n.name, s = i.edge(n), m = s.labelRank;
       if (f === d + 1) return;
       i.removeEdge(n);
-      let g, k, L;
+      let g, _, L;
       for (L = 0, ++d; d < f; ++L, ++d)
-        s.points = [], k = { width: 0, height: 0, edgeLabel: s, edgeObj: n, rank: d }, g = u.addDummyNode(i, "edge", k, "_d"), d === m && (k.width = s.width, k.height = s.height, k.dummy = "edge-label", k.labelpos = s.labelpos), i.setEdge(t, g, { weight: s.weight }, r), L === 0 && i.graph().dummyChains.push(g), t = g;
+        s.points = [], _ = { width: 0, height: 0, edgeLabel: s, edgeObj: n, rank: d }, g = u.addDummyNode(i, "edge", _, "_d"), d === m && (_.width = s.width, _.height = s.height, _.dummy = "edge-label", _.labelpos = s.labelpos), i.setEdge(t, g, { weight: s.weight }, r), L === 0 && i.graph().dummyChains.push(g), t = g;
       i.setEdge(t, l, { weight: s.weight }, r);
     }
     function c(i) {
@@ -761,8 +768,8 @@ const pt = (function() {
       return d.forEach((r) => {
         let s = i.node(r), m = i.parent(r);
         (s.rank === n || s.minRank <= n && n <= s.maxRank) && (f.setNode(r), f.setParent(r, m || l), i[t](r).forEach((g) => {
-          let k = g.v === r ? g.w : g.v, L = f.edge(k, r), w = L !== void 0 ? L.weight : 0;
-          f.setEdge(k, r, { weight: i.edge(g).weight + w });
+          let _ = g.v === r ? g.w : g.v, L = f.edge(_, r), w = L !== void 0 ? L.weight : 0;
+          f.setEdge(_, r, { weight: i.edge(g).weight + w });
         }), Object.hasOwn(s, "minRank") && f.setNode(r, { borderLeft: s.borderLeft[n], borderRight: s.borderRight[n] }));
       }), f;
     }
@@ -780,7 +787,7 @@ const pt = (function() {
       return n;
     }
     function p(c, i, n) {
-      let t = u(n, n.map((m, g) => g)), d = i.flatMap((m) => c.outEdges(m).map((g) => ({ pos: t[g.w], weight: c.edge(g).weight })).sort((g, k) => g.pos - k.pos)), l = 1;
+      let t = u(n, n.map((m, g) => g)), d = i.flatMap((m) => c.outEdges(m).map((g) => ({ pos: t[g.w], weight: c.edge(g).weight })).sort((g, _) => g.pos - _.pos)), l = 1;
       for (; l < n.length; ) l <<= 1;
       let f = 2 * l - 1;
       l -= 1;
@@ -788,10 +795,10 @@ const pt = (function() {
       return d.forEach((m) => {
         let g = m.pos + l;
         r[g] += m.weight;
-        let k = 0;
+        let _ = 0;
         for (; g > 0; )
-          g % 2 && (k += r[g + 1]), g = g - 1 >> 1, r[g] += m.weight;
-        s += m.weight * k;
+          g % 2 && (_ += r[g + 1]), g = g - 1 >> 1, r[g] += m.weight;
+        s += m.weight * _;
       }), s;
     }
   }, { "../util": 27 }], 15: [function(e, o, a) {
@@ -802,40 +809,40 @@ const pt = (function() {
         m.customOrder(s, d);
         return;
       }
-      let g = t.maxRank(s), k = l(s, t.range(1, g + 1), "inEdges"), L = l(s, t.range(g - 1, -1, -1), "outEdges"), w = u(s);
+      let g = t.maxRank(s), _ = l(s, t.range(1, g + 1), "inEdges"), L = l(s, t.range(g - 1, -1, -1), "outEdges"), w = u(s);
       if (r(s, w), m && m.disableOptimalOrderHeuristic)
         return;
-      let _ = Number.POSITIVE_INFINITY, y;
+      let k = Number.POSITIVE_INFINITY, y;
       for (let j = 0, C = 0; C < 4; ++j, ++C) {
-        f(j % 2 ? k : L, j % 4 >= 2), w = t.buildLayerMatrix(s);
+        f(j % 2 ? _ : L, j % 4 >= 2), w = t.buildLayerMatrix(s);
         let R = h(s, w);
-        R < _ && (C = 0, y = Object.assign({}, w), _ = R);
+        R < k && (C = 0, y = Object.assign({}, w), k = R);
       }
       r(s, y);
     }
     function l(s, m, g) {
-      const k = /* @__PURE__ */ new Map(), L = (w, _) => {
-        k.has(w) || k.set(w, []), k.get(w).push(_);
+      const _ = /* @__PURE__ */ new Map(), L = (w, k) => {
+        _.has(w) || _.set(w, []), _.get(w).push(k);
       };
       for (const w of s.nodes()) {
-        const _ = s.node(w);
-        if (typeof _.rank == "number" && L(_.rank, w), typeof _.minRank == "number" && typeof _.maxRank == "number")
-          for (let y = _.minRank; y <= _.maxRank; y++)
-            y !== _.rank && L(y, w);
+        const k = s.node(w);
+        if (typeof k.rank == "number" && L(k.rank, w), typeof k.minRank == "number" && typeof k.maxRank == "number")
+          for (let y = k.minRank; y <= k.maxRank; y++)
+            y !== k.rank && L(y, w);
       }
       return m.map(function(w) {
-        return c(s, w, g, k.get(w) || []);
+        return c(s, w, g, _.get(w) || []);
       });
     }
     function f(s, m) {
       let g = new n();
-      s.forEach(function(k) {
-        let L = k.graph().root, w = p(k, L, g, m);
-        w.vs.forEach((_, y) => k.node(_).order = y), i(k, g, w.vs);
+      s.forEach(function(_) {
+        let L = _.graph().root, w = p(_, L, g, m);
+        w.vs.forEach((k, y) => _.node(k).order = y), i(_, g, w.vs);
       });
     }
     function r(s, m) {
-      Object.values(m).forEach((g) => g.forEach((k, L) => s.node(k).order = L));
+      Object.values(m).forEach((g) => g.forEach((_, L) => s.node(_).order = L));
     }
   }, { "../util": 27, "./add-subgraph-constraints": 11, "./build-layer-graph": 13, "./cross-count": 14, "./init-order": 16, "./sort-subgraph": 18, "@dagrejs/graphlib": 29 }], 16: [function(e, o, a) {
     let u = e("../util");
@@ -891,23 +898,23 @@ const pt = (function() {
     let u = e("./barycenter"), h = e("./resolve-conflicts"), p = e("./sort");
     o.exports = c;
     function c(t, d, l, f) {
-      let r = t.children(d), s = t.node(d), m = s ? s.borderLeft : void 0, g = s ? s.borderRight : void 0, k = {};
+      let r = t.children(d), s = t.node(d), m = s ? s.borderLeft : void 0, g = s ? s.borderRight : void 0, _ = {};
       m && (r = r.filter((y) => y !== m && y !== g));
       let L = u(t, r);
       L.forEach((y) => {
         if (t.children(y.v).length) {
           let j = c(t, y.v, l, f);
-          k[y.v] = j, Object.hasOwn(j, "barycenter") && n(y, j);
+          _[y.v] = j, Object.hasOwn(j, "barycenter") && n(y, j);
         }
       });
       let w = h(L, l);
-      i(w, k);
-      let _ = p(w, f);
-      if (m && (_.vs = [m, _.vs, g].flat(!0), t.predecessors(m).length)) {
+      i(w, _);
+      let k = p(w, f);
+      if (m && (k.vs = [m, k.vs, g].flat(!0), t.predecessors(m).length)) {
         let y = t.node(t.predecessors(m)[0]), j = t.node(t.predecessors(g)[0]);
-        Object.hasOwn(_, "barycenter") || (_.barycenter = 0, _.weight = 0), _.barycenter = (_.barycenter * _.weight + y.order + j.order) / (_.weight + 2), _.weight += 2;
+        Object.hasOwn(k, "barycenter") || (k.barycenter = 0, k.weight = 0), k.barycenter = (k.barycenter * k.weight + y.order + j.order) / (k.weight + 2), k.weight += 2;
       }
-      return _;
+      return k;
     }
     function i(t, d) {
       t.forEach((l) => {
@@ -921,9 +928,9 @@ const pt = (function() {
     let u = e("../util");
     o.exports = h;
     function h(i, n) {
-      let t = u.partition(i, (k) => Object.hasOwn(k, "barycenter")), d = t.lhs, l = t.rhs.sort((k, L) => L.i - k.i), f = [], r = 0, s = 0, m = 0;
-      d.sort(c(!!n)), m = p(f, l, m), d.forEach((k) => {
-        m += k.vs.length, f.push(k.vs), r += k.barycenter * k.weight, s += k.weight, m = p(f, l, m);
+      let t = u.partition(i, (_) => Object.hasOwn(_, "barycenter")), d = t.lhs, l = t.rhs.sort((_, L) => L.i - _.i), f = [], r = 0, s = 0, m = 0;
+      d.sort(c(!!n)), m = p(f, l, m), d.forEach((_) => {
+        m += _.vs.length, f.push(_.vs), r += _.barycenter * _.weight, s += _.weight, m = p(f, l, m);
       });
       let g = { vs: f.flat(!0) };
       return s && (g.barycenter = r / s, g.weight = s), g;
@@ -979,7 +986,7 @@ const pt = (function() {
   }, {}], 21: [function(e, o, a) {
     let u = e("@dagrejs/graphlib").Graph, h = e("../util");
     o.exports = { positionX: g, findType1Conflicts: p, findType2Conflicts: c, addConflict: n, hasConflict: t, verticalAlignment: d, horizontalCompaction: l, alignCoordinates: s, findSmallestWidthAlignment: r, balance: m };
-    function p(w, _) {
+    function p(w, k) {
       let y = {};
       function j(C, R) {
         let T = 0, S = 0, b = C.length, v = R[R.length - 1];
@@ -993,9 +1000,9 @@ const pt = (function() {
           }), S = N + 1, T = P);
         }), R;
       }
-      return _.length && _.reduce(j), y;
+      return k.length && k.reduce(j), y;
     }
-    function c(w, _) {
+    function c(w, k) {
       let y = {};
       function j(R, T, S, b, v) {
         let x;
@@ -1016,34 +1023,34 @@ const pt = (function() {
           j(T, v, T.length, b, R.length);
         }), T;
       }
-      return _.length && _.reduce(C), y;
+      return k.length && k.reduce(C), y;
     }
-    function i(w, _) {
-      if (w.node(_).dummy)
-        return w.predecessors(_).find((y) => w.node(y).dummy);
+    function i(w, k) {
+      if (w.node(k).dummy)
+        return w.predecessors(k).find((y) => w.node(y).dummy);
     }
-    function n(w, _, y) {
-      if (_ > y) {
-        let C = _;
-        _ = y, y = C;
+    function n(w, k, y) {
+      if (k > y) {
+        let C = k;
+        k = y, y = C;
       }
-      let j = w[_];
-      j || (w[_] = j = {}), j[y] = !0;
+      let j = w[k];
+      j || (w[k] = j = {}), j[y] = !0;
     }
-    function t(w, _, y) {
-      if (_ > y) {
-        let j = _;
-        _ = y, y = j;
+    function t(w, k, y) {
+      if (k > y) {
+        let j = k;
+        k = y, y = j;
       }
-      return !!w[_] && Object.hasOwn(w[_], y);
+      return !!w[k] && Object.hasOwn(w[k], y);
     }
-    function d(w, _, y, j) {
+    function d(w, k, y, j) {
       let C = {}, R = {}, T = {};
-      return _.forEach((S) => {
+      return k.forEach((S) => {
         S.forEach((b, v) => {
           C[b] = b, R[b] = b, T[b] = v;
         });
-      }), _.forEach((S) => {
+      }), k.forEach((S) => {
         let b = -1;
         S.forEach((v) => {
           let x = j(v);
@@ -1058,8 +1065,8 @@ const pt = (function() {
         });
       }), { root: C, align: R };
     }
-    function l(w, _, y, j, C) {
-      let R = {}, T = f(w, _, y, C), S = C ? "borderLeft" : "borderRight";
+    function l(w, k, y, j, C) {
+      let R = {}, T = f(w, k, y, C), S = C ? "borderLeft" : "borderRight";
       function b(N, M) {
         let P = T.nodes(), D = P.pop(), G = {};
         for (; D; )
@@ -1074,9 +1081,9 @@ const pt = (function() {
       }
       return b(v, T.predecessors.bind(T)), b(x, T.successors.bind(T)), Object.keys(j).forEach((N) => R[N] = R[y[N]]), R;
     }
-    function f(w, _, y, j) {
-      let C = new u(), R = w.graph(), T = k(R.nodesep, R.edgesep, j);
-      return _.forEach((S) => {
+    function f(w, k, y, j) {
+      let C = new u(), R = w.graph(), T = _(R.nodesep, R.edgesep, j);
+      return k.forEach((S) => {
         let b;
         S.forEach((v) => {
           let x = y[v];
@@ -1088,8 +1095,8 @@ const pt = (function() {
         });
       }), C;
     }
-    function r(w, _) {
-      return Object.values(_).reduce((y, j) => {
+    function r(w, k) {
+      return Object.values(k).reduce((y, j) => {
         let C = Number.NEGATIVE_INFINITY, R = Number.POSITIVE_INFINITY;
         Object.entries(j).forEach(([S, b]) => {
           let v = L(w, S) / 2;
@@ -1099,21 +1106,21 @@ const pt = (function() {
         return T < y[0] && (y = [T, j]), y;
       }, [Number.POSITIVE_INFINITY, null])[1];
     }
-    function s(w, _) {
-      let y = Object.values(_), j = h.applyWithChunking(Math.min, y), C = h.applyWithChunking(Math.max, y);
+    function s(w, k) {
+      let y = Object.values(k), j = h.applyWithChunking(Math.min, y), C = h.applyWithChunking(Math.max, y);
       ["u", "d"].forEach((R) => {
         ["l", "r"].forEach((T) => {
           let S = R + T, b = w[S];
-          if (b === _) return;
+          if (b === k) return;
           let v = Object.values(b), x = j - h.applyWithChunking(Math.min, v);
           T !== "l" && (x = C - h.applyWithChunking(Math.max, v)), x && (w[S] = h.mapValues(b, (N) => N + x));
         });
       });
     }
-    function m(w, _) {
+    function m(w, k) {
       return h.mapValues(w.ul, (y, j) => {
-        if (_)
-          return w[_.toLowerCase()][j];
+        if (k)
+          return w[k.toLowerCase()][j];
         {
           let C = Object.values(w).map((R) => R[j]).sort((R, T) => R - T);
           return (C[1] + C[2]) / 2;
@@ -1121,9 +1128,9 @@ const pt = (function() {
       });
     }
     function g(w) {
-      let _ = h.buildLayerMatrix(w), y = Object.assign(p(w, _), c(w, _)), j = {}, C;
+      let k = h.buildLayerMatrix(w), y = Object.assign(p(w, k), c(w, k)), j = {}, C;
       ["u", "d"].forEach((T) => {
-        C = T === "u" ? _ : Object.values(_).reverse(), ["l", "r"].forEach((S) => {
+        C = T === "u" ? k : Object.values(k).reverse(), ["l", "r"].forEach((S) => {
           S === "r" && (C = C.map((N) => Object.values(N).reverse()));
           let b = (T === "u" ? w.predecessors : w.successors).bind(w), v = d(w, C, y, b), x = l(w, C, v.root, v.align, S === "r");
           S === "r" && (x = h.mapValues(x, (N) => -N)), j[T + S] = x;
@@ -1132,7 +1139,7 @@ const pt = (function() {
       let R = r(w, j);
       return s(j, R), m(j, w.graph().align);
     }
-    function k(w, _, y) {
+    function _(w, k, y) {
       return (j, C, R) => {
         let T = j.node(C), S = j.node(R), b = 0, v;
         if (b += T.width / 2, Object.hasOwn(T, "labelpos"))
@@ -1144,7 +1151,7 @@ const pt = (function() {
               v = T.width / 2;
               break;
           }
-        if (v && (b += y ? v : -v), v = 0, b += (T.dummy ? _ : w) / 2, b += (S.dummy ? _ : w) / 2, b += S.width / 2, Object.hasOwn(S, "labelpos"))
+        if (v && (b += y ? v : -v), v = 0, b += (T.dummy ? k : w) / 2, b += (S.dummy ? k : w) / 2, b += S.width / 2, Object.hasOwn(S, "labelpos"))
           switch (S.labelpos.toLowerCase()) {
             case "l":
               v = S.width / 2;
@@ -1156,8 +1163,8 @@ const pt = (function() {
         return v && (b += y ? v : -v), v = 0, b;
       };
     }
-    function L(w, _) {
-      return w.node(_).width;
+    function L(w, k) {
+      return w.node(k).width;
     }
   }, { "../util": 27, "@dagrejs/graphlib": 29 }], 22: [function(e, o, a) {
     let u = e("../util"), h = e("./bk").positionX;
@@ -1235,13 +1242,13 @@ const pt = (function() {
     }
   }, { "./feasible-tree": 23, "./network-simplex": 25, "./util": 26 }], 25: [function(e, o, a) {
     var u = e("./feasible-tree"), h = e("./util").slack, p = e("./util").longestPath, c = e("@dagrejs/graphlib").alg.preorder, i = e("@dagrejs/graphlib").alg.postorder, n = e("../util").simplify;
-    o.exports = t, t.initLowLimValues = r, t.initCutValues = d, t.calcCutValue = f, t.leaveEdge = m, t.enterEdge = g, t.exchangeEdges = k;
+    o.exports = t, t.initLowLimValues = r, t.initCutValues = d, t.calcCutValue = f, t.leaveEdge = m, t.enterEdge = g, t.exchangeEdges = _;
     function t(y) {
       y = n(y), p(y);
       var j = u(y);
       r(j), d(j, y);
       for (var C, R; C = m(j); )
-        R = g(j, y, C), k(j, y, C, R);
+        R = g(j, y, C), _(j, y, C, R);
     }
     function d(y, j) {
       var C = i(y, y.nodes());
@@ -1281,10 +1288,10 @@ const pt = (function() {
       j.hasEdge(R, T) || (R = C.w, T = C.v);
       var S = y.node(R), b = y.node(T), v = S, x = !1;
       S.lim > b.lim && (v = b, x = !0);
-      var N = j.edges().filter((M) => x === _(y, y.node(M.v), v) && x !== _(y, y.node(M.w), v));
+      var N = j.edges().filter((M) => x === k(y, y.node(M.v), v) && x !== k(y, y.node(M.w), v));
       return N.reduce((M, P) => h(j, P) < h(j, M) ? P : M);
     }
-    function k(y, j, C, R) {
+    function _(y, j, C, R) {
       var T = C.v, S = C.w;
       y.removeEdge(T, S), y.setEdge(R.v, R.w, {}), r(y), d(y, j), L(y, j);
     }
@@ -1298,7 +1305,7 @@ const pt = (function() {
     function w(y, j, C) {
       return y.hasEdge(j, C);
     }
-    function _(y, j, C) {
+    function k(y, j, C) {
       return C.low <= j.lim && j.lim <= C.lim;
     }
   }, { "../util": 27, "./feasible-tree": 23, "./util": 26, "@dagrejs/graphlib": 29 }], 26: [function(e, o, a) {
@@ -1322,7 +1329,7 @@ const pt = (function() {
     }
   }, { "../util": 27 }], 27: [function(e, o, a) {
     let u = e("@dagrejs/graphlib").Graph;
-    o.exports = { addBorderNode: r, addDummyNode: h, applyWithChunking: g, asNonCompoundGraph: c, buildLayerMatrix: d, intersectRect: t, mapValues: T, maxRank: k, normalizeRanks: l, notime: _, partition: L, pick: R, predecessorWeights: n, range: C, removeEmptyRanks: f, simplify: p, successorWeights: i, time: w, uniqueId: j, zipObject: S };
+    o.exports = { addBorderNode: r, addDummyNode: h, applyWithChunking: g, asNonCompoundGraph: c, buildLayerMatrix: d, intersectRect: t, mapValues: T, maxRank: _, normalizeRanks: l, notime: k, partition: L, pick: R, predecessorWeights: n, range: C, removeEmptyRanks: f, simplify: p, successorWeights: i, time: w, uniqueId: j, zipObject: S };
     function h(b, v, x, N) {
       for (var M = N; b.hasNode(M); )
         M = j(N);
@@ -1369,7 +1376,7 @@ const pt = (function() {
       return Math.abs(P) * D > Math.abs(M) * G ? (P < 0 && (G = -G), Y = G * M / P, z = G) : (M < 0 && (D = -D), Y = D, z = D * P / M), { x: x + Y, y: N + z };
     }
     function d(b) {
-      let v = C(k(b) + 1).map(() => []);
+      let v = C(_(b) + 1).map(() => []);
       return b.nodes().forEach((x) => {
         let N = b.node(x), M = N.rank;
         M !== void 0 && (v[M][N.order] = x);
@@ -1416,7 +1423,7 @@ const pt = (function() {
       } else
         return b.apply(null, v);
     }
-    function k(b) {
+    function _(b) {
       const x = b.nodes().map((N) => {
         let M = b.node(N).rank;
         return M === void 0 ? Number.MIN_VALUE : M;
@@ -1437,7 +1444,7 @@ const pt = (function() {
         console.log(b + " time: " + (Date.now() - x) + "ms");
       }
     }
-    function _(b, v) {
+    function k(b, v) {
       return v();
     }
     let y = 0;
@@ -1530,14 +1537,14 @@ const pt = (function() {
     }
     function c(i, n, t, d) {
       var l = {}, f = new u(), r, s, m = function(g) {
-        var k = g.v !== r ? g.v : g.w, L = l[k], w = t(g), _ = s.distance + w;
+        var _ = g.v !== r ? g.v : g.w, L = l[_], w = t(g), k = s.distance + w;
         if (w < 0)
           throw new Error("dijkstra does not allow negative edge weights. Bad edge: " + g + " Weight: " + w);
-        _ < L.distance && (L.distance = _, L.predecessor = r, f.decrease(k, _));
+        k < L.distance && (L.distance = k, L.predecessor = r, f.decrease(_, k));
       };
       for (i.nodes().forEach(function(g) {
-        var k = g === n ? 0 : Number.POSITIVE_INFINITY;
-        l[g] = { distance: k }, f.add(g, k);
+        var _ = g === n ? 0 : Number.POSITIVE_INFINITY;
+        l[g] = { distance: _ }, f.add(g, _);
       }); f.size() > 0 && (r = f.removeMin(), s = l[r], s.distance !== Number.POSITIVE_INFINITY); )
         d(r).forEach(m);
       return l;
@@ -1572,8 +1579,8 @@ const pt = (function() {
         d.forEach(function(r) {
           var s = t[r];
           d.forEach(function(m) {
-            var g = s[l], k = f[m], L = s[m], w = g.distance + k.distance;
-            w < L.distance && (L.distance = w, L.predecessor = k.predecessor);
+            var g = s[l], _ = f[m], L = s[m], w = g.distance + _.distance;
+            w < L.distance && (L.distance = w, L.predecessor = _.predecessor);
           });
         });
       }), t;
@@ -1613,8 +1620,8 @@ const pt = (function() {
       function f(s) {
         var m = s.v === l ? s.w : s.v, g = d.priority(m);
         if (g !== void 0) {
-          var k = i(s);
-          k < g && (t[m] = l, d.decrease(m, k));
+          var _ = i(s);
+          _ < g && (t[m] = l, d.decrease(m, _));
         }
       }
       if (c.nodeCount() === 0)
@@ -1883,8 +1890,8 @@ const pt = (function() {
          */
       setNodes(r, s) {
         var m = arguments, g = this;
-        return r.forEach(function(k) {
-          m.length > 1 ? g.setNode(k, s) : g.setNode(k);
+        return r.forEach(function(_) {
+          m.length > 1 ? g.setNode(_, s) : g.setNode(_);
         }), this;
       }
       /**
@@ -2029,11 +2036,11 @@ const pt = (function() {
           s.hasNode(L.v) && s.hasNode(L.w) && s.setEdge(L, m.edge(L));
         });
         var g = {};
-        function k(L) {
+        function _(L) {
           var w = m.parent(L);
-          return w === void 0 || s.hasNode(w) ? (g[L] = w, w) : w in g ? g[w] : k(w);
+          return w === void 0 || s.hasNode(w) ? (g[L] = w, w) : w in g ? g[w] : _(w);
         }
-        return this._isCompound && s.nodes().forEach((L) => s.setParent(L, k(L))), s;
+        return this._isCompound && s.nodes().forEach((L) => s.setParent(L, _(L))), s;
       }
       /* === Edge functions ========== */
       /**
@@ -2068,8 +2075,8 @@ const pt = (function() {
          */
       setPath(r, s) {
         var m = this, g = arguments;
-        return r.reduce(function(k, L) {
-          return g.length > 1 ? m.setEdge(k, L, s) : m.setEdge(k, L), L;
+        return r.reduce(function(_, L) {
+          return g.length > 1 ? m.setEdge(_, L, s) : m.setEdge(_, L), L;
         }), this;
       }
       /**
@@ -2079,16 +2086,16 @@ const pt = (function() {
          * be assigned. The name parameter is only useful with multigraphs.
          */
       setEdge() {
-        var r, s, m, g, k = !1, L = arguments[0];
-        typeof L == "object" && L !== null && "v" in L ? (r = L.v, s = L.w, m = L.name, arguments.length === 2 && (g = arguments[1], k = !0)) : (r = L, s = arguments[1], m = arguments[3], arguments.length > 2 && (g = arguments[2], k = !0)), r = "" + r, s = "" + s, m !== void 0 && (m = "" + m);
+        var r, s, m, g, _ = !1, L = arguments[0];
+        typeof L == "object" && L !== null && "v" in L ? (r = L.v, s = L.w, m = L.name, arguments.length === 2 && (g = arguments[1], _ = !0)) : (r = L, s = arguments[1], m = arguments[3], arguments.length > 2 && (g = arguments[2], _ = !0)), r = "" + r, s = "" + s, m !== void 0 && (m = "" + m);
         var w = t(this._isDirected, r, s, m);
         if (Object.hasOwn(this._edgeLabels, w))
-          return k && (this._edgeLabels[w] = g), this;
+          return _ && (this._edgeLabels[w] = g), this;
         if (m !== void 0 && !this._isMultigraph)
           throw new Error("Cannot set a named edge when isMultigraph = false");
-        this.setNode(r), this.setNode(s), this._edgeLabels[w] = k ? g : this._defaultEdgeLabelFn(r, s, m);
-        var _ = d(this._isDirected, r, s, m);
-        return r = _.v, s = _.w, Object.freeze(_), this._edgeObjs[w] = _, i(this._preds[s], r), i(this._sucs[r], s), this._in[s][w] = _, this._out[r][w] = _, this._edgeCount++, this;
+        this.setNode(r), this.setNode(s), this._edgeLabels[w] = _ ? g : this._defaultEdgeLabelFn(r, s, m);
+        var k = d(this._isDirected, r, s, m);
+        return r = k.v, s = k.w, Object.freeze(k), this._edgeObjs[w] = k, i(this._preds[s], r), i(this._sucs[r], s), this._in[s][w] = k, this._out[r][w] = k, this._edgeCount++, this;
       }
       /**
          * Gets the label for the specified edge.
@@ -2119,8 +2126,8 @@ const pt = (function() {
          * Complexity: O(1).
          */
       removeEdge(r, s, m) {
-        var g = arguments.length === 1 ? l(this._isDirected, arguments[0]) : t(this._isDirected, r, s, m), k = this._edgeObjs[g];
-        return k && (r = k.v, s = k.w, delete this._edgeLabels[g], delete this._edgeObjs[g], n(this._preds[s], r), n(this._sucs[r], s), delete this._in[s][g], delete this._out[r][g], this._edgeCount--), this;
+        var g = arguments.length === 1 ? l(this._isDirected, arguments[0]) : t(this._isDirected, r, s, m), _ = this._edgeObjs[g];
+        return _ && (r = _.v, s = _.w, delete this._edgeLabels[g], delete this._edgeObjs[g], n(this._preds[s], r), n(this._sucs[r], s), delete this._in[s][g], delete this._out[r][g], this._edgeCount--), this;
       }
       /**
          * Return all edges that point to the node v. Optionally filters those edges down to just those
@@ -2131,7 +2138,7 @@ const pt = (function() {
         var m = this._in[r];
         if (m) {
           var g = Object.values(m);
-          return s ? g.filter((k) => k.v === s) : g;
+          return s ? g.filter((_) => _.v === s) : g;
         }
       }
       /**
@@ -2143,7 +2150,7 @@ const pt = (function() {
         var m = this._out[r];
         if (m) {
           var g = Object.values(m);
-          return s ? g.filter((k) => k.w === s) : g;
+          return s ? g.filter((_) => _.w === s) : g;
         }
       }
       /**
@@ -2164,20 +2171,20 @@ const pt = (function() {
       --f[r] || delete f[r];
     }
     function t(f, r, s, m) {
-      var g = "" + r, k = "" + s;
-      if (!f && g > k) {
+      var g = "" + r, _ = "" + s;
+      if (!f && g > _) {
         var L = g;
-        g = k, k = L;
+        g = _, _ = L;
       }
-      return g + p + k + p + (m === void 0 ? u : m);
+      return g + p + _ + p + (m === void 0 ? u : m);
     }
     function d(f, r, s, m) {
-      var g = "" + r, k = "" + s;
-      if (!f && g > k) {
+      var g = "" + r, _ = "" + s;
+      if (!f && g > _) {
         var L = g;
-        g = k, k = L;
+        g = _, _ = L;
       }
-      var w = { v: g, w: k };
+      var w = { v: g, w: _ };
       return m && (w.name = m), w;
     }
     function l(f, r) {
@@ -2216,29 +2223,29 @@ const pt = (function() {
   }, { "./graph": 44 }], 47: [function(e, o, a) {
     o.exports = "2.2.4";
   }, {}] }, {}, [1])(1);
-})(), mt = ["unstarted", "started", "completed", "canceled"];
-function gt(e, o) {
+})(), gt = ["unstarted", "started", "completed", "canceled"];
+function bt(e, o) {
   let a = 1;
   const u = () => `${e.slice(0, 40 - String(a).length - 1)}_${a}`;
   for (; o.some((h) => h.id === u()); ) a++;
   return u();
 }
-function bt(e, o) {
+function wt(e, o) {
   return [
     ...e.initial === o.id ? ["the initial state"] : [],
-    ...(e.transitions ?? []).filter((a) => a.to === o.id || a.from !== "any" && a.from.includes(o.id)).map((a) => `transition ${nt(a)}`),
+    ...(e.transitions ?? []).filter((a) => a.to === o.id || a.from !== "any" && a.from.includes(o.id)).map((a) => `transition ${rt(a)}`),
     ...e.states.filter((a) => a.regions?.some((u) => u.initial === o.id)).map((a) => `lanes in ${Le(a)}`),
     ...Object.entries(e.map ?? {}).filter(([, a]) => a === o.id).map(() => "existing item migration")
   ];
 }
-function wt(e, o) {
+function yt(e, o) {
   return e.states.flatMap((a) => [
     ...["on_pass", "on_fail", "on_cancel", "on_exhausted"].filter((u) => a.run?.[u] === o.id).map((u) => `${{ on_pass: "success", on_fail: "failure", on_cancel: "cancellation", on_exhausted: "exhaustion" }[u]} handler in ${Le(a)}`),
     ...(a.timers ?? []).filter((u) => u.then?.transition === o.id).map(() => "a timer")
   ]);
 }
-const Le = (e) => e?.name || "Untitled state", nt = (e) => e.name?.trim() || se(e.id), yt = (e) => ({ unstarted: "Not started", triage: "Triage", backlog: "Backlog", started: "In progress", completed: "Done", canceled: "Canceled" })[e] ?? "In progress", vt = (e) => ({ human: "Person", gate: "Approval", automated: "Automation", parallel: "Parallel" })[e ?? "human"] ?? "Person";
-function Et(e, o) {
+const Le = (e) => e?.name || "Untitled state", rt = (e) => e.name?.trim() || Q(e.id), vt = (e) => ({ unstarted: "Not started", triage: "Triage", backlog: "Backlog", started: "In progress", completed: "Done", canceled: "Canceled" })[e] ?? "In progress", Et = (e) => ({ human: "Person", gate: "Approval", automated: "Automation", parallel: "Parallel" })[e ?? "human"] ?? "Person";
+function _t(e, o) {
   if (e.id === o.initial) return "Starts here";
   if (e.category === "completed") return "Finished";
   if (e.category === "canceled") return "Work stops here";
@@ -2255,7 +2262,7 @@ function kt(e, o) {
   const a = e.release_when?.approvals?.min ?? 1, u = e.category === "completed" ? "Work is finished here." : e.category === "canceled" ? "Work stops here." : e.kind === "gate" ? e.release_when?.approvals ? `Items wait here until ${a === 1 ? "one person approves" : `${a} people approve`}.` : "Items wait until the release rules are met." : e.kind === "automated" ? "An automation runs when an item arrives." : e.kind === "parallel" ? `Items travel through lanes; ${Me(e)}.` : "A person chooses when to move the item on.", h = o.policy?.wip?.[e.id]?.limit;
   return u + (h !== void 0 ? ` At most ${h} at a time.` : "");
 }
-function _t(e) {
+function xt(e) {
   const o = e.transitions ?? [], a = [], u = /* @__PURE__ */ new Set();
   let h = e.states.find((c) => c.id === e.initial);
   const p = new Map(e.states.map((c, i) => [c.id, i]));
@@ -2270,16 +2277,16 @@ function Re(e) {
   return e.migration ?? (o?.kind === "automated" || o?.kind === "parallel" ? "pin" : "follow");
 }
 const H = (e) => JSON.parse(JSON.stringify(e));
-function xt(e) {
+function Ot(e) {
   return e?.admin === !0;
 }
-function Ot(e, o, a) {
+function Nt(e, o, a) {
   const u = o + a;
   if (o < 0 || o >= e.length || u < 0 || u >= e.length) return;
   const [h] = e.splice(o, 1);
   e.splice(u, 0, h);
 }
-function Nt(e, o, a) {
+function jt(e, o, a) {
   const u = o.code;
   if (u === a) return;
   if (e.fields?.some((n) => n.expression)) throw new Error("Clear formula expressions before renaming a field, then restore them with the new code.");
@@ -2323,7 +2330,7 @@ function Nt(e, o, a) {
 function ve({ migration: e, map: o, ...a }) {
   return JSON.stringify(a);
 }
-function jt(e, o) {
+function It(e, o) {
   const a = H(e);
   for (const h of a.processes ?? []) {
     const p = o.processes?.find((c) => c.id === h.id);
@@ -2353,7 +2360,7 @@ function jt(e, o) {
 function Ee(e) {
   return Object.fromEntries(Object.entries(e).filter(([, o]) => o !== "keep"));
 }
-function It(e, o, a, u = {}) {
+function Ct(e, o, a, u = {}) {
   const h = Ee(u), p = JSON.stringify({ declaration: e, configs: a, resolutions: h });
   return {
     declaration: H(e),
@@ -2363,8 +2370,8 @@ function It(e, o, a, u = {}) {
     matches: (c, i, n, t = {}) => o === i && p === JSON.stringify({ declaration: c, configs: n, resolutions: Ee(t) })
   };
 }
-const Ct = (e) => [...e?.refused ?? [], ...e?.changes ?? []].filter((o) => o.what === "field.remove" && o.path);
-function Lt(e) {
+const Lt = (e) => [...e?.refused ?? [], ...e?.changes ?? []].filter((o) => o.what === "field.remove" && o.path);
+function Mt(e) {
   const o = H(e), a = [...new Set(o.declaration.item_types?.flatMap((h) => h.fields) ?? [])], u = (h) => {
     const p = a.indexOf(h);
     return p < 0 ? a.length : p;
@@ -2377,24 +2384,24 @@ function Lt(e) {
   for (const h of o.declaration.processes ?? []) h.migration ??= o.compiled.processes?.find((p) => p.id === h.id)?.migration ?? Re(h);
   return o;
 }
-function Mt(e, o) {
+function Rt(e, o) {
   return (o.processes ?? []).filter((a) => Re(a) !== "pin" && e.changes.some((u) => u.code === "process " + a.id && u.what !== "add" && u.class !== "cosmetic" && u.class !== "refused")).map((a) => a.id);
 }
-function Rt(e, o, a) {
-  const u = [a, `item_type ${a}`, `relation ${a}`, `process ${a}`], h = e.refused.filter((p) => u.includes(p.code) && p.what !== "field.remove");
-  return o === "fields" && h.push(...e.changes.filter((p) => p.code === a && p.what === "removed" && p.class === "semantic")), h.length ? h.map(rt).join(" ") : void 0;
-}
 function Tt(e, o, a) {
+  const u = [a, `item_type ${a}`, `relation ${a}`, `process ${a}`], h = e.refused.filter((p) => u.includes(p.code) && p.what !== "field.remove");
+  return o === "fields" && h.push(...e.changes.filter((p) => p.code === a && p.what === "removed" && p.class === "semantic")), h.length ? h.map(it).join(" ") : void 0;
+}
+function At(e, o, a) {
   if (o === "fields") {
     e.fields = e.fields?.filter((u) => u.code !== a);
     for (const u of e.item_types ?? [])
       u.fields = u.fields.filter((h) => h !== a), u.inherit = u.inherit?.filter((h) => h !== a);
   } else o === "item_types" ? e.item_types = e.item_types?.filter((u) => u.id !== a) : o === "processes" ? e.processes = e.processes?.filter((u) => u.id !== a) : e.relation_types = e.relation_types?.filter((u) => u.id !== a);
 }
-function rt(e) {
+function it(e) {
   return e.what === "invalid" ? e.detail || "The definition is invalid." : [e.what === "removed" ? "Items still hold values in this field." : e.code.startsWith("item_type ") && e.what === "remove" ? "Items still use this item type." : e.code.startsWith("relation ") && e.what === "remove" ? "Links still use this relation type." : e.what === "options.remove" ? "Items still hold values in this option field." : e.what === "state.remove" ? "Items still occupy this state. Map them to a surviving state." : e.what === "process" ? "An existing item type cannot change process." : ["type", "form", "cardinality"].includes(e.what) || e.what.startsWith("config.") ? "This change alters the representation of stored values. Add a new field and migrate values first." : e.what === "state.kind" ? "An existing state cannot change kind. Create a new state and map existing items to it." : e.what === "shape" && e.code.startsWith("relation ") ? "Existing links prevent a cardinality or symmetry change." : "Stored data or a schema dependency prevents this change.", e.detail, e.count ? `${e.count} items` : ""].filter(Boolean).join(" ");
 }
-function At(e, o) {
+function St(e, o) {
   if (!(e instanceof q)) return [];
   const a = e.details ?? {};
   let u = typeof a.field == "string" ? a.field : "";
@@ -2404,35 +2411,35 @@ function At(e, o) {
   }
   return u ? [{ code: u, class: "refused", what: "invalid", detail: fe(e, "The definition is invalid.") }] : [];
 }
-const St = {
+const Pt = {
   unchanged: "Nothing changes.",
   cosmetic: "These changes update labels or settings. Saved item values keep their meaning.",
   additive: "New choices or definitions become available to items.",
   semantic: "These changes can affect existing items or how they are found.",
   refused: "Resolve the blocked changes before applying this draft.",
   initial: "These settings will be used when the board is ready."
-}, ke = (e) => !("problem" in e);
-function Pt(e) {
-  const o = ke(e) ? e.plugins.find((u) => u.problem && u.installed)?.problem : e.problem, a = o ? `${o.message} (Error code: ${o.code})` : ke(e) && e.plugins.some((u) => !u.installed) ? "A required plugin is unavailable." : void 0;
+}, _e = (e) => !("problem" in e);
+function Dt(e) {
+  const o = _e(e) ? e.plugins.find((u) => u.problem && u.installed)?.problem : e.problem, a = o ? `${o.message} (Error code: ${o.code})` : _e(e) && e.plugins.some((u) => !u.installed) ? "A required plugin is unavailable." : void 0;
   return { ...e, title: e.title ?? "Unnamed pack", icon: e.icon ?? "tabler:package-off", disabled: !!a, unavailable: a };
 }
-function Dt(e, o) {
+function Ft(e, o) {
   return { pack: e.id, version: e.version, expected_generation: o };
 }
-async function Ft(e, o) {
+async function $t(e, o) {
   const a = { ...H(e), resolutions: H(e.resolutions ?? {}) };
   let u = await o(a);
   return a.maps || (a.maps = H(u.maps), u = await o(a)), { request: a, plan: u };
 }
-function it() {
+function st() {
   let e = 0;
   return () => {
     const o = ++e;
     return () => o === e;
   };
 }
-function $t() {
-  const e = X([]), o = X(!1), a = X(""), u = it();
+function Gt() {
+  const e = X([]), o = X(!1), a = X(""), u = st();
   async function h(c = () => !0) {
     const i = u();
     a.value = "", o.value = !0;
@@ -2451,55 +2458,56 @@ function $t() {
   return { packs: e, loading: o, error: a, load: h, reset: p };
 }
 export {
-  Tt as A,
-  Nt as B,
-  vt as C,
-  q as D,
-  qe as E,
-  gt as F,
-  Ke as G,
-  kt as H,
-  wt as I,
-  bt as J,
-  ct as K,
-  Ze as L,
-  ie as M,
-  St as N,
-  H as O,
-  Ft as P,
-  Dt as Q,
-  Ct as R,
-  jt as S,
-  Mt as T,
-  Lt as U,
-  It as V,
-  At as W,
-  Rt as X,
-  ht as _,
-  ke as a,
-  xt as b,
-  et as c,
-  at as d,
-  ft as e,
+  it as A,
+  At as B,
+  jt as C,
+  Et as D,
+  q as E,
+  qe as F,
+  bt as G,
+  Ke as H,
+  kt as I,
+  yt as J,
+  wt as K,
+  ct as L,
+  Ze as M,
+  se as N,
+  Pt as O,
+  H as P,
+  $t as Q,
+  Ft as R,
+  Lt as S,
+  It as T,
+  Rt as U,
+  Mt as V,
+  Ct as W,
+  St as X,
+  Tt as Y,
+  pt as _,
+  _e as a,
+  ft as b,
+  tt as c,
+  Ot as d,
+  ht as e,
   fe as f,
-  pt as g,
-  Et as h,
-  J as i,
-  se as j,
-  lt as k,
-  it as l,
-  _t as m,
-  Ie as n,
-  ye as o,
-  Pt as p,
-  ut as q,
+  lt as g,
+  mt as h,
+  _t as i,
+  J as j,
+  Q as k,
+  st as l,
+  xt as m,
+  et as n,
+  Ie as o,
+  Dt as p,
+  ye as q,
   dt as r,
   Le as s,
-  nt as t,
-  $t as u,
-  mt as v,
+  rt as t,
+  Gt as u,
+  ut as v,
   Ce as w,
-  yt as x,
-  Ot as y,
-  rt as z
+  gt as x,
+  vt as y,
+  Nt as z
 };

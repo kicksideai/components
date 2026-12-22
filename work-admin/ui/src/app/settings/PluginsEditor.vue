@@ -11,7 +11,7 @@ import Tag from 'primevue/tag'
 import { computed, inject, ref, watch } from 'vue'
 import ChipPicker from './ChipPicker.vue'
 import { humanize } from '../../forms'
-import { configFields, eventDetail, firstConfigError, type FormValidity } from './config'
+import { boardChoices, configFields, eventDetail, firstConfigError, type FormValidity } from './config'
 import Button from 'primevue/button'
 import type { Declaration, InstalledRule, PluginOption, PluginState, Schema } from '../../types'
 import type { PluginConfigs } from './model'
@@ -49,9 +49,7 @@ const groups = computed(() => groupByCategory(rows.value, row => row.plugin.cate
 const readOnly = computed(() => !!busy.value || props.disabled)
 const activationDisabled = computed(() => readOnly.value || props.activationLocked)
 const emptyConfig: Record<string, unknown> = {}
-const choices = computed(() => JSON.stringify({
-  board_item_types: (props.draft.item_types ?? []).map(type => ({ value: type.id, label: type.title || humanize(type.id) })),
-}))
+const choices = computed(() => JSON.stringify(boardChoices(props.draft)))
 watch(() => rows.value.some(row => row.configurable), needed => { if (needed) void schemaForm.load() }, { immediate: true })
 const orphanedFilters = computed(() => {
   const filters = props.filters

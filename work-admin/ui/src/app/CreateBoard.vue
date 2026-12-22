@@ -8,7 +8,7 @@ import { computed, ref, watch } from 'vue'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Textarea from 'primevue/textarea'
-import { configFields, eventDetail, type FormValidity } from './settings/config'
+import { boardChoices, configFields, eventDetail, type FormValidity } from './settings/config'
 import { useTag } from './mount'
 import type { PluginConfigs } from './settings/model'
 import NativeDialog from '../NativeDialog.vue'
@@ -146,7 +146,7 @@ async function create() {
           <section v-for="plugin in requiredConfigs" :key="selected + ':' + plugin.id" class="work-settings-card work-stack work-tight">
             <h3>{{ plugin.title }}</h3>
             <wc-schema-form v-if="schemaForm.state.value === 'ready'" class="work-config-widget" :disabled="busy || !!created || undefined" :schema="JSON.stringify(plugin.schema)"
-              :config="JSON.stringify(configs[plugin.id] ?? emptyConfig)" :choices="JSON.stringify({ board_item_types: [] })"
+              :config="JSON.stringify(configs[plugin.id] ?? emptyConfig)" :choices="JSON.stringify(boardChoices({}))"
               @config-changed="configs[plugin.id] = eventDetail($event)" @validity-changed="validity(plugin.id, eventDetail($event))" />
             <p v-else-if="schemaForm.state.value === 'failed'" role="alert" class="kx-err">The configuration form is unavailable.
               <Button label="Reload configuration form" severity="secondary" outlined size="small" @click="schemaForm.load()" /></p>

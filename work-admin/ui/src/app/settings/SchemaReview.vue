@@ -12,7 +12,7 @@ import { classDescription, changeReason, type PluginConfigs, type SchemaPlan, ty
 import { flows } from './flows'
 import { stateTitle } from './process'
 import { reviewCopy } from './reviewCopy'
-import { configFields } from './config'
+import { boardChoices, configFields } from './config'
 
 const props = defineProps<{ boardId?: string; original?: Declaration; declaration?: Declaration; plan?: SchemaPlan; generation?: number; follows: string[]; configCount: number; packReview?: boolean; plugins?: PluginOption[]; pluginConfigs?: PluginConfigs }>()
 const empty: Declaration = {}
@@ -26,9 +26,10 @@ const configSummary = computed(() => (props.plugins ?? []).flatMap(plugin => {
   if (!config && !enabling) return []
   const fields = configFields(plugin.config_schema).map(field => {
     const value = config?.[field.key]
-    const items = field.schema.items
-    if (Array.isArray(value) && items && typeof items === 'object' && (items as Record<string, unknown>)['x-choices'] === 'board_item_types') {
-      const labels = value.map(id => draft.value.item_types?.find(type => type.id === id)?.title || humanize(String(id)))
+    const declared = (Array.isArray(value) ? field.schema.items : field.schema) as Record<string, unknown> | undefined
+    const offered = value === undefined ? undefined : boardChoices(draft.value)[declared?.['x-choices'] as string]
+    if (offered) {
+      const labels = [value].flat().map(id => offered.find(choice => choice.value === id)?.label ?? humanize(String(id)))
       return { title: field.title, value: labels.join(', ') || 'Uses default' }
     }
     if (value === undefined) return { title: field.title, value: 'Uses default' }

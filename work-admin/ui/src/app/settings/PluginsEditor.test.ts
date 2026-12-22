@@ -119,11 +119,12 @@ it('shows uncategorized plugins as one untitled list', () => {
   } finally { w.unmount() }
 })
 
-it('passes any plugin its declared schema and the board item types for x-choices fields', async () => {
+it('passes any plugin its declared schema and the board item types and indexed date fields for x-choices fields', async () => {
   const configSchema = { type: 'object', properties: { issue_types: { type: 'array', title: 'Plan these item types', items: { type: 'string', 'x-choices': 'board_item_types', not: { enum: ['issue'] } } } } }
   const plugin = { plugin: 'acme.planner:plugin', title: 'Planner', installed: true, active: true, requires: [], tools: [],
     lifecycle: { state: 'ready' as const }, projections: {}, config: { issue_types: ['task'] } }
-  const draft = reactive({ plugins: [{ use: plugin.plugin }], item_types: [{ id: 'task', title: 'Task', process: 'flow', fields: [] }, { id: 'support_request', process: 'flow', fields: [] }] })
+  const draft = reactive({ plugins: [{ use: plugin.plugin }], item_types: [{ id: 'task', title: 'Task', process: 'flow', fields: [] }, { id: 'support_request', process: 'flow', fields: [] }],
+    fields: [{ code: 'due_date', title: 'Due date', form: 'time' as const, index: 'key' }, { code: 'seen_at', form: 'time' as const }, { code: 'visits', form: 'time' as const, cardinality: 'set', index: 'key' }, { code: 'owner', form: 'text' as const, index: 'key' }] })
   const configs = reactive<Record<string, Record<string, unknown>>>({})
   const w = mount(PluginsEditor, { props: { boardId: 'b', schema: { ...schema(), plugins: [plugin] }, draft, options: [{ ...plugin, config_schema: configSchema }], configs } })
   try {
@@ -131,7 +132,8 @@ it('passes any plugin its declared schema and the board item types for x-choices
     const form = schemaForm(w)
     expect(form.schema()).toEqual(configSchema)
     expect(form.config()).toEqual({ issue_types: ['task'] })
-    expect(form.choices()).toEqual({ board_item_types: [{ value: 'task', label: 'Task' }, { value: 'support_request', label: 'Support request' }] })
+    expect(form.choices()).toEqual({ board_item_types: [{ value: 'task', label: 'Task' }, { value: 'support_request', label: 'Support request' }],
+      board_date_fields: [{ value: 'due_date', label: 'Due date' }] })
     expect(form.disabled()).toBe(false)
     await form.change({ issue_types: ['task', 'support_request'] })
     expect(configs).toEqual({ [plugin.plugin]: { issue_types: ['task', 'support_request'] } })
