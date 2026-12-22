@@ -200,6 +200,35 @@ entries:
       actions: '*'
       effect: allow
 
+  # The application grants every member the database and contract methods; a
+  # provider module grants its own descriptor.
+  - name: member_runtime
+    kind: security.policy
+    groups:
+      - kickside.security.groups:members
+    policy:
+      resources: app:db
+      actions: db.get
+      effect: allow
+
+  - name: member_contract_methods
+    kind: security.policy
+    groups:
+      - kickside.security.groups:members
+    policy:
+      resources: '*'
+      actions: contract.call
+      effect: allow
+
+  - name: member_provider_directory
+    kind: security.policy
+    groups:
+      - kickside.security.groups:members
+    policy:
+      resources: app:provider.directory
+      actions: [registry.get, registry.find]
+      effect: allow
+
   # The kickside/sso module under test loads through its local replacement. Its
   # production dependencies own Settings and Users; the harness supplies only
   # concrete host resource values below.

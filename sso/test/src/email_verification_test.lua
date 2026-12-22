@@ -23,6 +23,7 @@ local SHARED = "organizations"
 local HOME = "home-tenant"
 local OTHER = "other-tenant"
 local DOMAIN = "directory-allowed.com"
+local MEMBERS = "kickside.security.groups:members"
 
 local settings
 local saved_settings = {}
@@ -212,6 +213,30 @@ local run = test.run_cases(function()
             local outcome, value = callback(assert(json.decode(reply.body)).url, OTHER, { sub = sub, email = email })
             test.eq(outcome, "sso_linked", tostring(value))
             signed_in_as(id, sign_in(OTHER, { sub = sub, email = email }))
+        end)
+
+        test.it("lets a member connect, see and remove a provider of their own", function()
+            local id, email = account(false)
+            test.not_nil((groups.assign_user_to_group(id, MEMBERS)))
+            test.not_nil((groups.remove_user_from_group(id, "app.security:user")))
+            local tokens = assert(security.token_store("kickside.users.security:tokens"))
+            local token = assert(tokens:create(security.new_actor(id, { user_id = id }),
+                assert(security.named_scope(MEMBERS)), { expiration = "5m" }))
+            tokens:close()
+            local function member(method, path)
+                local reply = assert(http_client.request(method, host() .. "/api/v1/sso" .. path, {
+                    headers = { Authorization = "Bearer " .. token }, body = method ~= "GET" and "{}" or nil,
+                }))
+                test.eq(reply.status_code, 200, method .. " " .. path .. ": " .. tostring(reply.body))
+                return assert(json.decode(reply.body))
+            end
+            local started = member("POST", "/" .. PROVIDER .. "/link?redirect=/api/public/fixture/landing")
+            local outcome, value = callback(started.url, OTHER, { sub = subject(), email = email })
+            test.eq(outcome, "sso_linked", tostring(value))
+            test.eq(identities.count_by_user(id), 1)
+            test.contains(json.encode(member("GET", "/connections")), PROVIDER)
+            member("DELETE", "/" .. PROVIDER .. "/link")
+            test.eq(identities.count_by_user(id), 0)
         end)
 
         for _, claim in ipairs({ "groups", "roles" }) do
