@@ -8,6 +8,7 @@ local process = require("process")
 local approval_rules = require("approval_rules")
 local values = require("values")
 local fields = require("fields")
+local guards = require("guards")
 -- Prepare reads one projection position before subject CAS appends the plan.
 local component = require("component")
 local items = require("items")
@@ -33,6 +34,7 @@ function M.board(tx: storage_types.Executor, board_id: string, admitted: domain.
     if eerr or not effective then return nil, eerr end
     board.compiled.policy = effective
     board.caller, board.dialect, board.memberships = admitted.caller, dialect, admitted.memberships
+    board.guard_sources = admitted.guard_sources
     return board, nil
 end
 
@@ -156,6 +158,8 @@ function M.read(db: storage_types.Database, board_id: string, ops: { domain.Op }
         if merr then return nil, merr end
         local aerr = principals.resolve(admitted, nil, approval_groups)
         if aerr then return nil, aerr end
+        local gerr = guards.prepare(db, admitted)
+        if gerr then return nil, gerr end
     end
     local plans: { domain.OpPlan } = {}
     local board, err = database.with_snapshot(deadline, function(tx, dialect): (domain.Board?, error?)

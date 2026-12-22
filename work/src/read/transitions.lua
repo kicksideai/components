@@ -9,6 +9,7 @@ local guards = require("guards")
 local operands = require("operands")
 local search = require("search")
 local conditions = require("conditions")
+local database = require("database")
 local predicates = require("predicates")
 local flow = require("flow")
 local identity = require("identity")
@@ -18,6 +19,15 @@ local domain = require("domain")
 local types = require("types")
 local M = {}
 local hooks = { operands = operands.prepare, search = search.predicate }
+
+-- prepare resolves the guards a listing asks before the snapshot of the board opens.
+function M.prepare(board: domain.Board): error?
+    local _, err = database.with_db(function(db): (boolean?, error?)
+        local prepare_err = guards.prepare(db, board)
+        return prepare_err == nil, prepare_err
+    end)
+    return err
+end
 
 function M.list(tx: storage_types.Executor, board: domain.Board, items: { domain.Item }, dialect: string, writable: boolean): ({ [string]: { domain.TransitionView } }?, error?)
     local out: { [string]: { domain.TransitionView } } = {}

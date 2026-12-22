@@ -204,6 +204,14 @@ local function with_query_snapshot<T: domain.ReadStamp>(request: domain.QueryReq
             return nil
         end
     end
+    if includes(request.include, "transitions") then
+        local selection = prepare
+        prepare = function(board: domain.Board, deadline: domain.Deadline): error?
+            local err = selection and selection(board, deadline)
+            if err then return err end
+            return transitions.prepare(board)
+        end
+    end
     local result, err = access.with_snapshot(request.board_id, request, function(tx: storage_types.Executor, board: domain.Board, dialect: string): (T?, error?)
         if selected and (selected.applied_seq ~= board.applied_seq or selected.generation ~= board.generation) then
             return nil, errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "Work changed while resolving candidates",

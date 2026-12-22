@@ -6,6 +6,7 @@ local guards = require("guards")
 local registry = require("registry")
 local scopes = require("scopes")
 local search = require("search")
+local storage = require("storage")
 local types = require("types")
 
 local outage = errors.new({ kind = errors.INTERNAL, retryable = true,
@@ -23,11 +24,12 @@ return { run = test.run_cases(function()
         test.it("returns a describe failure during guard validation and evaluation", function()
             local guard = "app:guard_probe"
             local compiled = { plugins = { { use = "app:plugin_probe" } },
-                processes = { { states = { { invariants = { guard } } } } } } :: types.Compiled
+                processes = { { generation = 1, states = { { invariants = { guard } } }, transitions = {} } } } :: types.Compiled
             local board = { compiled = compiled } :: types.Board
             local load = catalog.load
             catalog.load = function() return nil, outage end
             local validation_err = guards.validate(compiled)
+            local prepare_err = guards.prepare({} :: storage.Executor, board)
             local allowed, findings, evaluation_err = guards.evaluate(board, {} :: types.Item, nil, { guard })
             catalog.load = load
 
@@ -35,7 +37,7 @@ return { run = test.run_cases(function()
             check_error(evaluation_err)
             test.is_false(allowed)
             test.is_nil(findings)
-            test.is_nil(assert(board.guard_declarations).app)
+            test.is_nil(prepare_err)
         end)
 
         test.it("treats an uninstalled plugin as absent during guard validation", function()
