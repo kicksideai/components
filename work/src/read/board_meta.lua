@@ -1,4 +1,5 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+local consts = require("consts")
 local board_repo = require("board_repo")
 local job_repo = require("job_repo")
 local rebuild_rules = require("rebuild_rules")
@@ -11,7 +12,7 @@ local M = {}
 function M.public_fields(db: storage.Executor, board_id: string): ({ [string]: unknown }?, error?)
     local metadata, merr = board_repo.get_meta(db, board_id)
     if merr then return nil, merr end
-    local fields: { [string]: unknown } = {}
+    local fields: { [string]: unknown } = { class = consts.BOARD_CLASS }
     if metadata then
         fields.title, fields.description, fields.icon, fields.ui_app = metadata.title, metadata.description, metadata.icon, metadata.ui_app
     end

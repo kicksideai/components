@@ -501,6 +501,7 @@ entries:
   kind: library.lua
   source: file://board_meta.lua
   imports:
+    consts: kickside.work.domain:consts
     rebuild_rules: kickside.work.domain:rebuilds
     domain: kickside.work:types
     board_repo: kickside.work.persist:board_repo

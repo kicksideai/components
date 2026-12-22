@@ -92,7 +92,7 @@ function M.create(input: domain.CreateRequest): (domain.CreateResult?, error?)
         -- no independent Work receipt behind.
         local result, call_err = service:register({ component_id = board_id, impl_id = consts.BOARD_IMPL,
             parent_id = parent_id ~= "" and parent_id or nil,
-            meta = { title = title, icon = ICON, ui_app = binding }, private_context = { work_creation = fingerprint } })
+            meta = { class = consts.BOARD_CLASS, title = title, icon = ICON, ui_app = binding }, private_context = { work_creation = fingerprint } })
         local creation_err = call_err :: error? or envelope.error_of(result :: component_types.ServiceEnvelope, "register")
         if creation_err then
             if not errors.is(creation_err,errors.CONFLICT) then return nil, creation_err end

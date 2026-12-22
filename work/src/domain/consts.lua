@@ -7,6 +7,7 @@ local M = {}
 M.PROJECTION_KIND = "kickside.work:board_model"
 M.PLUGIN_PROJECTION_KEY_PREFIX = "kickside.work.plugin:"
 M.BOARD_IMPL = "kickside.work.binding:board"
+M.BOARD_CLASS = "work_board"
 M.BOARD_CONTRACT = "kickside.work:board"
 M.THREAD_CLASS = "work.board"
 M.WAIT_TIMER = "$wait"
