@@ -218,7 +218,7 @@ function M.plan(db: storage.Database, snapshot: types.SchemaSnapshot, board_id: 
         compiled, config_changes = prepared.compiled, prepared.config_changes
     end
     local binding = creating and "kickside.work.command:stage_binding_preflight" or "kickside.work.command:stage_binding"
-    local _, binding_err = funcs.call(binding, { board_id = board_id, compiled = compiled })
+    local _, binding_err = funcs.call(binding, { board_id = board_id, compiled = compiled, previous = board and board.compiled })
     if binding_err then return nil, binding_err :: error end
     local _, limit_err = graph_repo.check(db, board_id, compiled)
     if limit_err then return nil, limit_err end

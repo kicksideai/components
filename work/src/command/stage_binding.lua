@@ -54,6 +54,17 @@ local function bound(compiled: types.Compiled): boolean
     return false
 end
 
+-- What a board runs under its stored principal: every bound stage and the launcher's capacity.
+local function runs(compiled: types.Compiled): { [string]: unknown }
+    local stages: { [string]: unknown } = {}
+    for _, p in ipairs(compiled.processes) do
+        for _, state in ipairs(p.states) do
+            if state.run and state.run.flow_ref then stages[values.canonical({ p.id, state.id })] = state.run end
+        end
+    end
+    return { stages = stages, capacity = compiled.policy.stage_max_active_runs or 0 }
+end
+
 local function validate(request: command_types.StageBindingRequest): error?
     for _, p in ipairs(request.compiled.processes) do
         for _, state in ipairs(p.states) do
@@ -133,8 +144,6 @@ function M.admit(request: command_types.StageBindingRequest): (boolean?, error?)
         if err then return nil, err end
         if not exists then return true, nil end
     end
-    local err = validate(request)
-    if err then return nil, err end
     local receipt, identity_err = component.get_identity_receipt(request.board_id)
     if identity_err then
         if not errors.is(identity_err, errors.INVALID) then return nil, identity_err end
@@ -144,7 +153,11 @@ function M.admit(request: command_types.StageBindingRequest): (boolean?, error?)
     if not identity then return nil, failure.invalid("board holds no execution identity", { code = "board_identity_absent" }) end
     local valid, ierr = execution_identity.validate(identity)
     if not valid then return nil, ierr :: error? end
-    if writer.actor_id() ~= execution_identity.actor_key((identity :: { principal: types.PrincipalDecl }).principal) then
+    local owner = writer.actor_id() == execution_identity.actor_key((identity :: { principal: types.PrincipalDecl }).principal)
+    if not owner and request.previous and values.equal(runs(request.previous), runs(request.compiled)) then return true, nil end
+    local err = validate(request)
+    if err then return nil, err end
+    if not owner then
         return nil, errors.new({ kind = errors.PERMISSION_DENIED, message = "launcher requires the stored board principal", details = { code = "stage_launch_principal_denied" } })
     end
     local result, run_err = execution_identity.run_as(identity, "kickside.work.command:stage_binding_selected", request,

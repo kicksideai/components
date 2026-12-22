@@ -431,6 +431,7 @@ entries:
   imports:
     commands: kickside.work.command:types
     catalog: kickside.work.plugins:packs
+    declaration: kickside.work.domain:declaration
     pack_catalog: kickside.work.domain:pack_catalog
     merge: kickside.work.domain:pack_merge
     schema_commands: kickside.work.command:schema_commands

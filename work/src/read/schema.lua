@@ -7,6 +7,7 @@ local domain = require("domain")
 local job_repo = require("job_repo")
 local json = require("json")
 local catalog = require("catalog")
+local declaration = require("declaration")
 local pack_catalog = require("pack_catalog")
 local plugin_rows = require("plugin_rows")
 local plugin_schema = require("plugin_schema")
@@ -81,6 +82,7 @@ local function get_schema(request: domain.SchemaGetRequest, context: types.ReadC
         if perr then return nil, perr end
         result.outdated = pack_catalog.is_outdated(current, result.pack.version :: string, result.pack.digest :: string)
     end
+    result.declaration = declaration.authored(result.declaration)
     result.generation = request.generation or result.generation
     return result :: domain.SchemaView, nil
 end

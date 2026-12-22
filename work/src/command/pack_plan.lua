@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local resources = require("resources")
 local catalog = require("catalog")
+local declaration = require("declaration")
 local pack_catalog = require("pack_catalog")
 local merge = require("merge")
 local schema_commands = require("schema_commands")
@@ -73,7 +74,7 @@ function M.plan(request: domain.PackRequest): (commands.PackExecution?, error?)
         plan.migration = "install a new named component and delete the old component through its owning contract before upgrading"
     end
     local public: domain.PackPlan = { pack = pack.id, version = pack.version, digest = pack.digest, generation = plan.generation, class = plan.class,
-        changes = plan.changes, refused = plan.refused, migration = plan.migration, declaration = merged,
+        changes = plan.changes, refused = plan.refused, migration = plan.migration, declaration = declaration.authored(merged),
         conflicts = conflicts, maps = proposals, views = managed.views, automations = managed.automations,
         traits = managed.traits, plugins = pack.requires, base = pack.data, initial = not board or not board.pack }
     return { plan = public, prepared = prepared, plugin_configs = request.plugin_configs }, nil

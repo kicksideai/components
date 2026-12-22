@@ -63,7 +63,7 @@ type ComponentMeta = { [string]: unknown }
 type ComponentRow = { component_id: string?, impl_id: string?, parent_id: string?, meta: ComponentMeta?, access_level: integer? }
 type ViewAnchor = { board_id: string, personal: boolean }
 
-type StageBindingRequest = { board_id: string, compiled: domain.Compiled, install: boolean?, reconfigure: boolean? }
+type StageBindingRequest = { board_id: string, compiled: domain.Compiled, previous: domain.Compiled?, install: boolean?, reconfigure: boolean? }
 
 type Token = { board_id: string, item: string, visit: integer, attempt: integer }
 type StageEntry = { board_id: string?, item: string?, visit: integer?, attempt: integer? }

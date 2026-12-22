@@ -36,6 +36,13 @@ function M.copy<T>(v: T): T
     return deep(v) :: T
 end
 
+-- authored returns the declaration a board administrator can send back: a plugin is named by its id.
+function M.authored(declaration: types.Declaration): types.Declaration
+    local out = M.copy(declaration)
+    for i, plugin in ipairs(out.plugins or {}) do (out.plugins :: { types.PluginDecl })[i] = { use = plugin.use } end
+    return out
+end
+
 function M.access_only(field: types.FieldDecl): boolean
     if field.access == nil then return false end
     for key in pairs(field) do
