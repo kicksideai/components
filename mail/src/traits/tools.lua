@@ -15,13 +15,22 @@ local function list_templates(): (types.ToolTemplateList?, error?)
     return {templates = rows}, nil
 end
 
-local function send(input: types.SendRequest): (types.SendResult?, error?)
+-- Who is sending, as the call context states it. A workflow run names itself over the agent inside it. The context
+-- names an agent by id alone; its title is read where history is shown.
+local function call_origin(): types.Origin?
     local run = ctx.get("run_context")
-    if type(input) == "table" and type(run) == "table" and type(run.run_id) == "string" and run.run_id ~= "" then
+    if type(run) == "table" and type(run.run_id) == "string" and run.run_id ~= "" then
         local ref = run.flow_ref
         local title = type(ref) == "table" and ref.title or nil
-        input.origin = {kind = "workflow", id = run.run_id, label = types.origin_text(title) and title :: string or ""}
+        return {kind = "workflow", id = run.run_id, label = types.origin_text(title) and title :: string or ""}
     end
+    local agent_id = ctx.get("agent_id")
+    if type(agent_id) ~= "string" or agent_id == "" then return nil end
+    return {kind = "agent", id = agent_id, label = "Agent"}
+end
+
+local function send(input: types.SendRequest): (types.SendResult?, error?)
+    if type(input) == "table" then input.origin = call_origin() end
     local mailer, err = client.mailer()
     if not mailer then return nil, err end
     return mailer:send(input)

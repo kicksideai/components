@@ -24,7 +24,10 @@ end
 function M.batch(owner: work_types.OperationRow): (boolean?, error?)
     local ids = owner.data.ids :: { string }
     if owner.status == "done" then return true,nil end
-    if owner.status == "cancelled" then return publish(owner, #ids) end
+    -- An open page finishes after a cancellation, so the counts name every item it changed.
+    local page = owner.data.bulk_page :: {after: integer, through: integer, size: integer}?
+    local open = page ~= nil and page.after == owner.processed and owner.processed < #ids
+    if owner.status == "cancelled" and not open then return publish(owner, #ids) end
     if owner.processed == #ids then
         if owner.status ~= "finishing" then
             local err = operation_commands.update(owner, "finishing", nil)
@@ -34,13 +37,12 @@ function M.batch(owner: work_types.OperationRow): (boolean?, error?)
     end
     local admitted = operation_commands.update(owner, "running", nil)
     if admitted then return nil, admitted end
-    if owner.status == "cancelled" then return publish(owner, #ids) end
+    if owner.status == "cancelled" and not open then return publish(owner, #ids) end
     local applied_before = owner.counts.applied or 0
     local templates = owner.data.ops_template :: { work_types.Op }
     -- A page's boundaries commit before any chunk. Recovery reuses them even
     -- when the installation changes its throughput settings between attempts.
-    local page = owner.data.bulk_page :: {after: integer, through: integer, size: integer}?
-    if not page or page.after ~= owner.processed then
+    if not page or not open then
         local settings, settings_err = limits.read()
         if settings_err or not settings then return nil, settings_err end
         if #templates > settings.bulk_batch_ops then

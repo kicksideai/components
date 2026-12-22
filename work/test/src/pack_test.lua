@@ -11,6 +11,7 @@ local component = require("component")
 local probe = require("probe")
 local provider = require("provider")
 local steps = require("steps")
+local rows = require("rows")
 
 type Map = { [string]: unknown }
 
@@ -511,6 +512,22 @@ local function define()
                 local count = assert(admin.call("count", { token = created.token }, created.board_id))
                 test.eq(count.total, starter and 2 or 0)
             end
+        end)
+        test.it("returns the token of the last write when a cancelled installation is finished by its repeat", function()
+            local admin = scoped.admin()
+            local request = { idempotency_key = uuid.v4(), title = "Packed after a cancellation", pack = PACK, starter = true }
+            local created = assert(admin.call("create", request))
+            track(admin, created.board_id)
+            local stored = rows.query("SELECT operation_id, data FROM kickside_work_operation WHERE board_id = $1 AND kind = 'pack'", { created.board_id })
+            test.eq(#stored, 1)
+            local data = json.decode(stored[1].data)
+            data.token = nil
+            rows.query("UPDATE kickside_work_operation SET status = 'cancelled', processed = processed - 1, data = $1 WHERE board_id = $2 AND operation_id = $3 RETURNING status",
+                { json.encode(data), created.board_id, stored[1].operation_id })
+            local again = assert(admin.call("create", request))
+            test.eq(again.board_id, created.board_id)
+            test.eq(type(again.token), "string")
+            test.eq(assert(admin.call("count", { token = again.token }, created.board_id)).total, 2)
         end)
         extension_case("activates required plugins and installs a pipeline gate and automated stage", function()
             local admin = scoped.admin()
