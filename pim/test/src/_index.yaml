@@ -2490,7 +2490,7 @@ entries:
     meta: { type: test, suite: kickside_pim, timeout: 120s }
     source: file://plugin_projection_test.lua
     method: run
-    modules: [funcs, sql, json, security, process]
+    modules: [funcs, sql, json, security, process, time]
     imports:
       lifecycle_trace: app:plugin_lifecycle_trace_lib
       job_wait: app:job_wait

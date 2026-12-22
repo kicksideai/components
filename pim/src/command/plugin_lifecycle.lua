@@ -46,7 +46,10 @@ function M.stale(catalog: types.CatalogState): error?
         elseif intent.active and intent.lifecycle.state ~= "pending" then
             local described, err = plugins.load(id)
             if err and err:kind() ~= errors.INVALID then return err end
-            stale = described ~= nil and plugin_shape.stale(intent, described)
+            -- A refused attachment is read again: the job decides from the component as it stands.
+            local refused = intent.lifecycle.error
+            stale = described ~= nil and (plugin_shape.stale(intent, described)
+                or (refused ~= nil and refused.code == "attachment_mismatch"))
         end
         if stale then
             local _, err = jobs.enqueue(job_params(catalog.catalog_id))
@@ -91,7 +94,7 @@ local function converge(catalog_id: string, id: string, intent: types.PluginInte
     local attachment_id, created, aerr = attachments.ensure(catalog_id, id, active.manifest, intent.generation,
         active.attachment, active.title, intent.config, intent.attachment_id)
     if aerr or not attachment_id then return nil, aerr end
-    if created or intent.lifecycle.state == "pending" or intent.digest ~= active.digest then
+    if created or intent.lifecycle.state ~= "ready" or intent.digest ~= active.digest then
         local err = lifecycle_calls.attached(id, catalog_id, attachment_id, intent)
         if err then return nil, err end
     end
