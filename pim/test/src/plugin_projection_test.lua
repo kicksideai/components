@@ -295,6 +295,7 @@ local function define()
                 message = "attachment execution identity differs from its catalog" } }
             store_plugins(h, state)
             test.eq(assert(h.call("plugin_context", { plugin = PLUGIN })).lifecycle.state, "failed")
+            lifecycle_trace.start(h.id)
 
             test.eq(assert(funcs.call("kickside.pim.jobs:plugins_boot")).status, "success")
             local deadline = time.now():add(30 * time.SECOND)
@@ -304,6 +305,7 @@ local function define()
                 lifecycle = assert(h.call("plugin_context", { plugin = PLUGIN })).lifecycle
             end
             test.eq(lifecycle.state, "ready", json.encode(lifecycle))
+            test.eq(lifecycle_trace.read(h.id).calls[1], "attached")
         end)
 
         test.it("keeps the state feed working after saving unchanged configuration",function()
