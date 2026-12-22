@@ -183,6 +183,7 @@ entries:
   source: file://types.lua
   imports:
     domain: kickside.work:types
+    storage: kickside.work.persist:types
 - name: failures
   kind: library.lua
   source: file://failures.lua
