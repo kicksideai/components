@@ -33,7 +33,7 @@ end
 
 function M.catalog_not_initialized(): error
     return errors.new({ kind = errors.CONFLICT, retryable = false,
-        message = "catalog initialization did not complete; retry creation with a new idempotency key",
+        message = "catalog initialization did not complete; repeat the creation with the same idempotency key",
         details = { code = "catalog_not_initialized" } })
 end
 
