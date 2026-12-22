@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.10](https://github.com/kicksideai/components/compare/mail-v0.1.9...mail-v0.1.10) (2026-12-22)
+
+
+### Bug Fixes
+
+* **mail:** keep the template list tool ([2a2b085](https://github.com/kicksideai/components/commit/2a2b085560e9827db1b02f617c6c2e3ec0eac477))
+* **mail:** record the agent that sends a message ([f9c6452](https://github.com/kicksideai/components/commit/f9c6452cbf6848210a34471d05cc7fec6daa9d6e))
+* **mail:** record the agent that sends a message ([c911dc5](https://github.com/kicksideai/components/commit/c911dc56f2c0cb233e6fdeb4d7fbe593307a9170))
+* **mail:** record the sending agent without looking it up ([c1ddf91](https://github.com/kicksideai/components/commit/c1ddf91cc0a2f55ba1bfea09aa2873377edceffc))
+
 ## [0.1.9](https://github.com/kicksideai/components/compare/mail-v0.1.8...mail-v0.1.9) (2026-12-12)
 
 
