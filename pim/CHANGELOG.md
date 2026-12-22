@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.9](https://github.com/kicksideai/components/compare/pim-v0.2.8...pim-v0.2.9) (2026-12-22)
+
+
+### Bug Fixes
+
+* **pim:** restore 0.1.29-to-0.2.0 database migration and unfinished catalogue listing ([#695](https://github.com/kicksideai/components/issues/695)) ([e041281](https://github.com/kicksideai/components/commit/e04128114197e9ee75bb0a752f03d02722eba92f))
+
 ## [0.2.8](https://github.com/kicksideai/components/compare/pim-v0.2.7...pim-v0.2.8) (2026-12-22)
 
 
