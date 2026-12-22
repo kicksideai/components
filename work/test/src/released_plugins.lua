@@ -69,15 +69,18 @@ local function idle(job: Map): boolean
     return job.status == "pending" and job.scheduled_at == nil and job.last_error == nil
 end
 
+local function detach_with(target: string)
+    local entry = assert(registry.get(PLUGIN))
+    entry.data.contracts[1].methods.detached = target
+    local changes = assert(registry.snapshot()):changes()
+    changes:update(entry)
+    assert(changes:apply())
+end
+
 function M.prepare()
     local owner = scoped.admin()
-    local original = assert(registry.get(PLUGIN))
-    local failing = assert(registry.get(PLUGIN))
-    failing.data.contracts[1].methods.detached = "app:retryable_plugin_attach"
-    local changes = assert(registry.snapshot()):changes()
-    changes:update(failing)
-    assert(changes:apply())
-    for _, title in ipairs({ ATTACHED, HALF, DETACHING, FAILED }) do
+    -- The plugin refuses its removal until this stage ends, so no retry succeeds before the update.
+    for _, title in ipairs({ ATTACHED, HALF, FAILED, DETACHING }) do
         local board = scoped.board(owner)
         assert(board.call("update", { title = title, description = owner.id }))
         declare(board, true)
@@ -88,15 +91,20 @@ function M.prepare()
         test.eq(calls(board), "attached")
         local comment = steps.one(board, { op = "comment", item = id, body = "Deleted before" }).comment
         test.eq(steps.one(board, { op = "comment", item = id, comment = comment, delete = true }).status, "applied")
-        if title == DETACHING or title == FAILED then
+        if title == DETACHING then
+            -- A removal that may succeed later keeps a scheduled retry.
+            detach_with("app:retryable_plugin_attach")
             declare(board, false)
             settled(board, function(job: Map): boolean return job.scheduled_at ~= nil and job.last_error ~= nil end)
             test.eq(assert(plugin_row(board)).active, 0)
+        elseif title == FAILED then
+            -- A refused removal leaves its row and no work for the job.
+            detach_with("app:refused_plugin_detach")
+            declare(board, false)
+            settled(board, function(job: Map): boolean return idle(job) and lifecycle(board).error ~= nil end)
+            test.eq(assert(plugin_row(board)).active, 0)
         end
     end
-    local restore = assert(registry.snapshot()):changes()
-    restore:update(original)
-    assert(restore:apply())
 end
 
 -- reshape gives the plugin, item and comment tables and the prepared rows the state Work 0.1.55 stored.
@@ -150,12 +158,20 @@ function M.verify()
         test.eq(calls(board), "attached")
     end
 
-    -- Clean-up keeps an open detach; the board's next schema finishes it without an attached call.
+    -- The scheduled retry runs before the clean-up: the plugin gets its detached call, then the row leaves.
+    settled(detaching, function(job: Map): boolean return idle(job) and plugin_row(detaching) == nil end)
+    test.eq(calls(detaching), "detached")
+    -- The failed removal has no scheduled run, so the clean-up comes first and keeps its row.
+    test.eq(calls(failed), "")
     steps.retention_sweep()
     test.not_nil(plugin_row(failed))
+    test.eq(calls(failed), "")
+    test.eq(calls(detaching), "detached")
+
+    -- The board's next schema finishes the failed removal and leaves the finished one alone.
     for _, board in ipairs({ detaching, failed }) do
         declare(board, false, "extra")
-        settled(board, function(): boolean return plugin_row(board) == nil end)
+        settled(board, function(job: Map): boolean return idle(job) and plugin_row(board) == nil end)
         test.eq(calls(board), "detached")
         test.eq(held(board), 0)
         test.eq(steps.call(board, "count", {}).total, 2)
