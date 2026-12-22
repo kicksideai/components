@@ -67,6 +67,16 @@ local function visit(db: storage.Database, client: domain.ThreadClient, state: d
     return page, nil
 end
 
+-- finish deletes one page of a board that Component removed while Work was not installed.
+local function finish(db: storage.Database, row: domain.Row, limit: integer): (types.BoardPage?, error?)
+    local page, err = database.with_tx(function(tx, dialect)
+        return rows.delete_board(tx, dialect, row.board_id :: string, limit)
+    end, db)
+    if err or not page then return nil, err end
+    local after = not page.success and (codec.text(row.retention_after) or "") or nil
+    return { removed = page.deleted, spent = page.deleted, after = after }, nil
+end
+
 function M.sweep(db: storage.Database, base: types.SweepPolicy, now: time.Time): types.Result
     local snapshot = clock.deadline(0, now)
     local now_ms = snapshot.ns // 1000000
@@ -113,17 +123,27 @@ function M.sweep(db: storage.Database, base: types.SweepPolicy, now: time.Time):
     add(directory, board_limit)
 
     local deleting: { [string]: boolean } = {}
+    local present: { [string]: boolean } = {}
     if #ids > 0 then
         local components, list_err = component.list_system({ component_ids = ids, include = { meta = false }, limit = #ids })
         if list_err then return { success = false, error = list_err } end
-        for _, entry in ipairs(components or {}) do deleting[entry.component_id] = entry.deleting_at ~= nil end
+        if not components then return { success = false, error = codec.corrupt("component listing is absent") } end
+        for _, entry in ipairs(components) do
+            present[entry.component_id], deleting[entry.component_id] = true, entry.deleting_at ~= nil
+        end
     end
     local visits: { domain.RetentionVisit } = {}
     local states: { [string]: domain.RetentionVisit } = {}
     local cached: { [integer]: string } = {}
+    -- A board is written after its component and its thread, so a stored board without both is a finished
+    -- component deletion that Work has not followed yet.
+    local leftover: { [string]: boolean } = {}
     for _, id in ipairs(ids) do
-        if not deleting[id] then
-            local boundary, boundary_err = client:prune_boundary({ thread_id = id })
+        local boundary, boundary_err = nil, nil
+        if not deleting[id] then boundary, boundary_err = client:prune_boundary({ thread_id = id }) end
+        if boundary_err and not present[id] and errors.is(boundary_err, errors.NOT_FOUND) then
+            leftover[id] = true
+        elseif not deleting[id] then
             if not boundary then return { success = false, error = boundary_err } end
             local row = selected[id] :: domain.Row
             local compiled, config_err = codec.compiled(row.compiled)
@@ -155,6 +175,10 @@ function M.sweep(db: storage.Database, base: types.SweepPolicy, now: time.Time):
             local collected, rerr = visit(db, client, state, left, eligibility[id] :: storage.Eligibility, snapshot.at)
             if rerr or not collected then visit_err = rerr; break end
             page = collected
+        elseif leftover[id] then
+            local finished, ferr = finish(db, row, left)
+            if ferr or not finished then visit_err = ferr; break end
+            page = finished
         end
         local due = page.deadline_ms
         if page.after then
