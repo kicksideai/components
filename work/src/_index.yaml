@@ -58,7 +58,7 @@ entries:
     path: .meta.target_db
   - entry: kickside.work.migrations:04_operation_authority
     path: .meta.target_db
-  - entry: kickside.work.migrations:05_published_form
+  - entry: kickside.work.migrations:06_published_form
     path: .meta.target_db
   - entry: kickside.work.persist:config
     path: .meta.db_id

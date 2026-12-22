@@ -16,7 +16,7 @@ local function configure()
 end
 
 return require("migration").define(function()
-    migration("05 published form", function()
+    migration("06 published form", function()
         database("postgres", configure)
         database("sqlite", configure)
     end)
