@@ -109,7 +109,7 @@ end
 
 local function leaf(c: types.FilterCompilation, n: { [string]: unknown }): (types.Predicate?, error?)
     for k in pairs(n) do
-        if not LEAF_KEYS[k] then return nil, invalid("filter leaf has unknown key " .. tostring(k)) end
+        if not LEAF_KEYS[k] then return nil, invalid("filter leaf has unknown key " .. tostring(k) .. "; a leaf is {field, op, value} with an optional ctx") end
     end
     local field, op = n.field, n.op
     if type(field) ~= "string" then return nil, invalid("filter leaf needs a field") end

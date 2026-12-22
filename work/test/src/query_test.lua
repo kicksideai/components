@@ -45,7 +45,7 @@ local function define()
             end
             local _, group = h.call("query", { group_by = "stage" })
             test.eq(group:details().code, "unknown_field")
-            local names = "built-in fields are category, created_at, created_seq, id, key, life, number, parent, rank, state, type, updated_at, updated_seq"
+            local names = "the built-in fields are category, created_at, created_seq, id, key, life, number, parent, rank, state, type, updated_at, updated_seq"
             test.is_true(group:message():find(names, 1, true) ~= nil, group:message())
             local _, filter = h.call("count", { where = { stage = "next" } })
             test.eq(filter:details().code, "invalid_filter")

@@ -5,6 +5,13 @@ local M = {}
 local SYSTEM: { [string]: string } = { id = "item_id", type = "type", state = "state", category = "category", parent = "parent_id", rank = "rank",
     number = "number", life = "life", created_seq = "created_seq", updated_seq = "updated_seq", created_at = "created_at", updated_at = "updated_at" }
 
+local names: { string } = { "key" }
+for code in pairs(SYSTEM) do names[#names + 1] = code end
+table.sort(names)
+
+-- NAMES lists the built-in fields a query sorts, groups and filters by.
+M.NAMES = table.concat(names, ", ")
+
 function M.system_column(code: string): string?
     return SYSTEM[code]
 end

@@ -44,7 +44,8 @@ function M.targets(compiled: types.Compiled, key: ((unknown) -> (unknown, error?
         end
         local id = bound and identifiers.field_id(code) or nil
         local f = id and by_id[id] or fields[code]
-        if not f then return nil, target_invalid("unknown_field", code, "unknown or retired field " .. code) end
+        if not f then return nil, target_invalid("unknown_field", code, "unknown or retired field " .. code ..
+            "; the built-in fields are " .. identifiers.NAMES .. ", and WorkGetSchema lists the fields of the board") end
         for _, list in ipairs({ l.columns, l.sets }) do
             for _, c in ipairs(list) do
                 if c.field_id == f.id and c.kind ~= "state" then
