@@ -48,3 +48,15 @@ entries:
   imports:
     migration: wippy.migration:migration
     legacy_workload: kickside.execution:legacy_workload
+
+- name: 05_prefix_and_retention_columns
+  kind: function.lua
+  meta:
+    type: migration
+    tags: [work, board]
+    comment: Current prefix claim and retention position tables on installs created by an older Work.
+    timestamp: '2026-12-22T00:00:05Z'
+  source: file://05_prefix_and_retention_columns.lua
+  imports:
+    migration: wippy.migration:migration
+  method: migrate
