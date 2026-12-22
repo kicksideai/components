@@ -260,30 +260,31 @@ local function define()
             test.eq(lifecycle.error.code, "attachment_mismatch")
         end)
 
-        test.it("refuses an attachment recorded from another catalog of the same principal", function()
+        test.it("refuses an attachment of another catalog that runs as the same principal", function()
             local h = fixture.catalog()
             activate(h, true)
             wait_for(h, false)
-            local made, made_err = (h.executor :: funcs.Executor):call("app:pim_call", { op = "create",
-                request = { idempotency_key = "second", title = "Second catalog", declaration = fixture.DECLARATION } })
-            assert(not made_err, tostring(made_err))
-            local other: fixture.Handle = { id = made.catalog_id, actor = h.actor, executor = h.executor,
-                call = function(op: string, request: unknown): (unknown, error?)
-                    return (h.executor :: funcs.Executor):call("app:pim_call", { op = op, catalog_id = made.catalog_id, request = request })
-                end, async = h.async }
-            activate(other, true)
-            wait_for(other, false)
-            local foreign = assert(attachment(other)).component_id
-            local state = stored_plugins(h)
-            state[PLUGIN].attachment_id = foreign
-            store_plugins(h, state)
+            local original = assert(attachment(h))
+            local context = original.private_context :: Map
+            rows(h)
+            local deleted = assert((h.executor :: funcs.Executor):call("app:pim_call", {
+                op = "delete_component", catalog_id = original.component_id,
+            }))
+            test.is_true(deleted.success, tostring(deleted.error))
+            test.eq(job_wait.settled(assert(deleted.job_id), 30).status, "done")
+
+            local foreign = assert(h.call("register_component", {
+                component_id = original.component_id, impl_id = original.impl_id,
+                private_context = { catalog_id = fixture.catalog({ bare = true }).id, pim_plugin = PLUGIN,
+                    generation = context.generation, config = context.config },
+            }))
+            test.is_true(foreign.success, tostring(foreign.error))
             assert(h.call("configure_plugin", { plugin = PLUGIN, config = { fail = false }, reset = true }))
             fixture.await_plugin_job(h, 10)
 
             local lifecycle = assert(h.call("plugin_context", { plugin = PLUGIN })).lifecycle
             test.eq(lifecycle.state, "failed")
             test.eq(lifecycle.error.code, "attachment_mismatch")
-            test.eq(assert(attachment(other)).private_context.catalog_id, other.id)
         end)
 
         test.it("recovers a plugin that stands refused for its attachment at the next reconcile", function()

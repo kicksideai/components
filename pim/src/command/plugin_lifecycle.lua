@@ -46,7 +46,10 @@ function M.stale(catalog: types.CatalogState): error?
         elseif intent.active and intent.lifecycle.state ~= "pending" then
             local described, err = plugins.load(id)
             if err and err:kind() ~= errors.INVALID then return err end
-            stale = described ~= nil and plugin_shape.stale(intent, described)
+            -- A refused attachment is read again: the job decides from the component as it stands.
+            local refused = intent.lifecycle.error
+            stale = described ~= nil and (plugin_shape.stale(intent, described)
+                or (refused ~= nil and refused.code == "attachment_mismatch"))
         end
         if stale then
             local _, err = jobs.enqueue(job_params(catalog.catalog_id))
