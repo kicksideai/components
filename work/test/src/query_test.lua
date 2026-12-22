@@ -35,7 +35,8 @@ local function define()
             for _, tool in ipairs({ "find_items", "explain", "create_view", "save_view" }) do
                 local entry = assert(registry.get("kickside.work.traits:" .. tool))
                 local schema = assert(json.decode(entry.meta.input_schema))
-                local description = schema.properties.group_by.description
+                local view = schema.properties.view
+                local description = (view or schema).properties.group_by.description
                 for _, field in ipairs({ "state", "category", "type", "parent", "life" }) do
                     test.is_true(description:find(field, 1, true) ~= nil, tool .. " names " .. field)
                 end
