@@ -95,7 +95,8 @@ function M.plan(r: types.Reader, t: persist_types.Table, dialect: string, q: typ
         elseif dialect == sql.type.POSTGRES then
             clauses[#clauses + 1] = { sql = "(i.search @> string_to_array(?, ' ') OR " .. key_sql .. ")", args = { table.concat(tokens, " "), key_arg } }
         else
-            clauses[#clauses + 1] = { sql = "(EXISTS (SELECT 1 FROM " .. names.fts .. " WHERE rowid = i.rowid AND " .. names.fts .. " MATCH ?) OR "
+            -- The uncorrelated set is matched once per statement and probed per row.
+            clauses[#clauses + 1] = { sql = "(i.rowid IN (SELECT rowid FROM " .. names.fts .. " WHERE " .. names.fts .. " MATCH ?) OR "
                 .. key_sql .. ")", args = { table.concat(tokens, " AND "), key_arg } }
         end
     end

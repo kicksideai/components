@@ -8,7 +8,7 @@ SHELL := bash
 
 .PHONY: dev release-check postgres-up postgres-down setup lockrefresh ui-kit ui-setup ui-lock ui-test test-ui typecheck build lint strict check test test-pg pack verify publish structure
 setup: ui-setup
-	cd test && $(WIPPY) install $(PIM_PROFILE)
+	cd test && $(WIPPY) update $(PIM_PROFILE)
 lockrefresh:
 	cd test && $(WIPPY) update
 ui-kit:

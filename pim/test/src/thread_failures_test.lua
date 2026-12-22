@@ -144,6 +144,40 @@ local function define()
             test.is_true(assert(call("delete_component", {})).success)
         end)
 
+        test.it("keeps the caller's other catalogs usable beside unfinished ones", function()
+            local h = fixture.catalog({ bare = true })
+            local function call(op, catalog_id)
+                return h.executor:call("app:pim_call", { op = op, catalog_id = catalog_id, request = {} })
+            end
+            local ids = {}
+            for i = 1, 3 do
+                local key = "unfinished-" .. i
+                local id = assert(identity.catalog_id(h.actor:id(), key))
+                faults.arm(id, "ensure")
+                local created, err = h.call("create", { idempotency_key = key, title = "Shoes" })
+                test.is_nil(created)
+                test.eq(assert(err):details().code, "thread_ensure_failed")
+                ids[i] = id
+            end
+
+            local listed, list_err = call("list")
+            test.is_nil(list_err, tostring(list_err))
+            test.eq(#listed.catalogs, 1)
+            test.eq(listed.catalogs[1].catalog_id, h.id)
+            local schema, schema_err = call("get_schema")
+            test.is_nil(schema_err, tostring(schema_err))
+            test.eq(schema.schema_generation, 1)
+
+            local fresh = assert(h.call("create", { idempotency_key = "again", title = "Shoes" }))
+            test.is_false(fresh.replayed)
+            local finished = assert(h.call("create", { idempotency_key = "unfinished-1", title = "Shoes" }))
+            test.eq(finished.catalog_id, ids[1])
+            test.eq(#assert(call("list")).catalogs, 3)
+
+            test.is_true(assert(call("delete_component", ids[2])).success)
+            test.eq(#assert(call("list")).catalogs, 3)
+        end)
+
         test.it("answers a repeated create as still being prepared while the projection is behind", function()
             local h = fixture.catalog({ bare = true })
             local key = "lagging"
