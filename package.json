@@ -1,0 +1,8 @@
+{
+  "name": "kickside-components-checks",
+  "private": true,
+  "description": "Dependencies of the repository checks.",
+  "devDependencies": {
+    "yaml": "2.9.1"
+  }
+}

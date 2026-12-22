@@ -173,8 +173,9 @@
       "pg_database": "docscout_test",
       "extra_tests": [
         [
-          "python3",
-          "test/test_build_inputs.py"
+          "node",
+          "--test",
+          "test/build-inputs.test.mjs"
         ]
       ]
     },
