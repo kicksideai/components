@@ -544,16 +544,29 @@ local function define()
                 test.is_nil(run.outputs)
             end)
         end
-        test.it("refuses the route of a completed run while a field its target requires is empty, and takes it once the field is filled", function()
+        test.it("says why a completed run could not move its item, and moves it when the missing field is filled", function()
             local h, entry, ref = setup({ required_result = true })
-            local input = envelope(entry, ref, "completed")
-            local ack, err = actor(h, { op = "complete", envelope = input })
-            test.is_nil(ack)
-            test.contains(steps.detail(err), "state done needs points")
-            test.eq(steps.get(h, entry.item).item.state, "build")
+            assert(actor(h, { op = "complete", envelope = envelope(entry, ref, "completed") }))
+            local item = steps.get(h, entry.item).item
+            test.eq(item.state, "build")
+            local runs = steps.call(h, "list_stage_runs", { item = { id = entry.item } }).stage_runs
+            test.eq(#runs, 1)
+            test.eq(runs[1].outcome, "passed")
+            local stopped = assert(item.stopped, "the item does not say that its route is refused")
+            test.eq(stopped.transition, "passed")
+            test.eq(stopped.findings[1].code, "required_field")
+            test.eq(stopped.findings[1].field, "points")
+
+            test.eq(steps.one(h, { op = "set", item = entry.item, values = { title = "Renamed" } }).status, "applied")
+            item = steps.get(h, entry.item).item
+            test.eq(item.state, "build")
+            test.eq(item.stopped.findings[1].field, "points")
+
             test.eq(steps.one(h, { op = "set", item = entry.item, values = { points = 3 } }).status, "applied")
-            assert(actor(h, { op = "complete", envelope = input }))
-            test.eq(steps.get(h, entry.item).item.state, "done")
+            item = steps.get(h, entry.item).item
+            test.eq(item.state, "done")
+            test.is_nil(item.stopped)
+            test.eq(#steps.call(h, "list_stage_runs", { item = { id = entry.item } }).stage_runs, 1)
         end)
         test.it("takes the cancellation route when a completed run is declined, and stays in the stage without one", function()
             for _, routed in ipairs({ true, false }) do
