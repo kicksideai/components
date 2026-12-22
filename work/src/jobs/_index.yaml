@@ -202,6 +202,7 @@ entries:
   method: process
   modules: [time]
   imports: &process_imports
+    guards: kickside.work.plugins:guards
     job_types: kickside.core.jobs:types
     storage: kickside.work.persist:types
     item_repo: kickside.work.persist:item_repo

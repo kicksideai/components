@@ -15,4 +15,5 @@ entries:
     guards: kickside.work.plugins:guards
     scopes: kickside.work.plugins:scopes
     search: kickside.work.plugins:search
+    storage: kickside.work.persist:types
     types: kickside.work:types

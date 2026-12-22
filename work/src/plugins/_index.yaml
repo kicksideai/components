@@ -26,6 +26,9 @@ entries:
   source: file://guards.lua
   modules: [contract]
   imports:
+    defaults: kickside.work.settings:defaults
+    plugin_rows: kickside.work.persist:plugin_repo
+    storage: kickside.work.persist:types
     call: kickside.work.plugins:call
     catalog: kickside.work.plugins:catalog
     failure: kickside.work.domain:failure

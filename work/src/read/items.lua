@@ -135,7 +135,7 @@ local function get(request: domain.GetRequest, board_id: string, ref: domain.Ite
             out.comments = comments
         end
         return out, nil
-    end, context)
+    end, context, nil, nil, nil, writable and transitions.prepare or nil)
     if err or not result then return nil, err end
     local redact = peers.redactor(catalog)
     local rerr = peers.items({ result.item }, redact)

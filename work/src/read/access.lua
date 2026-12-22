@@ -90,7 +90,7 @@ local function snapshot<T: domain.ReadStamp>(board_id: string, min_seq: integer?
         if pending then return nil, pending end
         if admitted then
             if board.digest ~= admitted.digest then return nil, M.changed() end
-            board.caller, board.memberships = admitted.caller, admitted.memberships
+            board.caller, board.memberships, board.guard_sources = admitted.caller, admitted.memberships, admitted.guard_sources
         end
         board.dialect = dialect
         local result, read_err = fn(tx, board, dialect)
