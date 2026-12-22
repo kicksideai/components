@@ -15,7 +15,7 @@ SHELL := bash
 .PHONY: setup lockrefresh lint typecheck check-plugin-docs check-plugin-ids check-module-layout check-conformance check test test-pg test-bare structure verify postgres-up postgres-down release-check publish sync-handbook check-handbook
 setup:
 	$(WIPPY) update
-	cd test && $(WIPPY) install
+	cd test && $(WIPPY) update
 lockrefresh:
 	$(WIPPY) update
 	cd test && $(WIPPY) update

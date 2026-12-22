@@ -8,7 +8,7 @@ WIPPY_ARGS ?=
 .PHONY: postgres-up postgres-down publish setup lockrefresh lint typecheck strict check check-module structure plugin-structure test test-bare test-pg test-pg-snapshot pack verify release-check
 setup:
 	$(WIPPY) install
-	cd test && $(WIPPY) install
+	cd test && $(WIPPY) update
 lockrefresh:
 	$(WIPPY) update
 	cd test && $(WIPPY) update

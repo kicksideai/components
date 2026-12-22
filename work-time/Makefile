@@ -9,7 +9,7 @@ SHELL := bash
 
 .PHONY: setup lint test test-pg structure verify
 setup:
-	cd "$(TEST_DIR)" && "$(WIPPY)" install
+	cd "$(TEST_DIR)" && "$(WIPPY)" update
 
 lint:
 	cd "$(TEST_DIR)" && "$(WIPPY)" lint --ns kickside.work.time --ns 'kickside.work.time.*' --level warning
