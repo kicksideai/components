@@ -51,6 +51,11 @@ local function setup(opts)
         d.item_types[1].fields = { "points" }
         d.processes[1].transitions[3].when = { field = "points", op = "gte", value = 1 }
     end
+    if opts.required_result then
+        d.fields = { { code = "points", form = "int" } }
+        d.item_types[1].fields = { "points" }
+        d.processes[1].states[3].require = { "points" }
+    end
     if opts.no_cancel_route then
         d.processes[1].states[2].run.on_cancel = nil
         table.remove(d.processes[1].transitions, 4)
@@ -539,6 +544,17 @@ local function define()
                 test.is_nil(run.outputs)
             end)
         end
+        test.it("refuses the route of a completed run while a field its target requires is empty, and takes it once the field is filled", function()
+            local h, entry, ref = setup({ required_result = true })
+            local input = envelope(entry, ref, "completed")
+            local ack, err = actor(h, { op = "complete", envelope = input })
+            test.is_nil(ack)
+            test.contains(steps.detail(err), "state done needs points")
+            test.eq(steps.get(h, entry.item).item.state, "build")
+            test.eq(steps.one(h, { op = "set", item = entry.item, values = { points = 3 } }).status, "applied")
+            assert(actor(h, { op = "complete", envelope = input }))
+            test.eq(steps.get(h, entry.item).item.state, "done")
+        end)
         test.it("takes the cancellation route when a completed run is declined, and stays in the stage without one", function()
             for _, routed in ipairs({ true, false }) do
                 local h, entry, ref = setup({ no_cancel_route = not routed, backoff = "PT0.1S" })
