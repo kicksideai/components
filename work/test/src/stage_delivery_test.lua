@@ -60,6 +60,7 @@ local function setup(opts)
             if state.id == opts.required_state and not opts.optional_result then state.require = { "points" } end
         end
     end
+    if opts.reserved_route then d.processes[1].transitions[2].people = false end
     if opts.members_route then
         d.plugins = { { use = "app:model_plugin" }, { use = "app:work_plugin" } }
         d.processes[1].transitions[2].guards = { "app:model_group_guard" }
@@ -129,11 +130,11 @@ local function stopped_item(opts, status)
     assert(actor(h, { op = "complete", envelope = input }))
     return h, entry, ref, d
 end
-local function offers(h, item, transition)
-    for _, offered in ipairs(steps.get(h, item, { "transitions" }).transitions) do
-        if offered.id == transition then return true end
-    end
-    return false
+-- offered lists the moves that a caller can choose for an item.
+local function offered(call, item)
+    local out, err = call("get", { item = { id = item }, include = { "transitions" } })
+    assert(out, steps.detail(err))
+    return out.transitions or {}
 end
 local function moves(h, item, from)
     local count = 0
@@ -685,10 +686,10 @@ local function define()
             local stop = steps.get(h, entry.item).item.stopped[1]
             test.eq(stop.code, "wip_limit")
             test.eq(stop.message, "Stopped: done is full. Move the item when there is room.")
-            test.is_false(offers(h, entry.item, "passed"))
+            test.eq(#offered(h.call, entry.item), 0)
             assert(h.call("apply_schema", { declaration = { policy = { wip = { done = { limit = 1, hard = true } } } } }))
             test.eq(steps.get(h, entry.item).item.state, "build")
-            test.is_true(offers(h, entry.item, "passed"))
+            test.eq(offered(h.call, entry.item)[1].id, "passed")
             test.eq(steps.one(h, { op = "set", item = entry.item, values = { note = "Room" } }).status, "applied")
             test.eq(steps.get(h, entry.item).item.state, "done")
         end)
@@ -705,6 +706,40 @@ local function define()
             assert(out, steps.detail(err))
             test.is_true(out.applied)
             test.eq(steps.get(h, entry.item).item.state, "done")
+        end)
+        test.it("offers only the refused route, only while the item is stopped and only to people who may take it", function()
+            local running, held = setup({ required_state = "done" })
+            test.eq(#offered(running.call, held.item), 0)
+
+            local h, entry = stopped_item()
+            local list = offered(h.call, entry.item)
+            test.eq(#list, 1)
+            test.eq(list[1].id, "passed")
+            local reader, reader_id = fixture.user(h, "member", "app:stage_fixture_calls")
+            assert(h.call("grant", { subject_id = reader_id, mask = 1 }))
+            test.eq(#offered(reader, entry.item), 0)
+            test.eq(steps.one(h, { op = "transition", item = entry.item, transition = "canceled" }).status, "applied")
+            test.eq(steps.one(h, { op = "transition", item = entry.item, transition = "again" }).status, "applied")
+            test.eq(steps.get(h, entry.item).item.state, "build")
+            test.eq(#offered(h.call, entry.item), 0)
+
+            local guarded, waiting = stopped_item({ optional_result = true, members_route = true })
+            test.eq(#offered(guarded.call, waiting.item), 0)
+            local member, member_id = fixture.user(guarded, "member", "app:stage_fixture_calls")
+            assert(guarded.call("grant", { subject_id = member_id, mask = 3 }))
+            list = offered(member, waiting.item)
+            test.eq(#list, 1)
+            test.eq(list[1].id, "passed")
+        end)
+        test.it("never offers a refused route that the board reserves for the process or has replaced", function()
+            local h, entry = stopped_item({ reserved_route = true })
+            test.eq(steps.get(h, entry.item).item.stopped[1].to, "done")
+            test.eq(#offered(h.call, entry.item), 0)
+
+            local other, held, _, d = stopped_item()
+            d.processes[1].states[2].run.on_pass = "failed"
+            assert(other.call("apply_schema", { declaration = d }))
+            test.eq(#offered(other.call, held.item), 0)
         end)
         test.it("ends the stop with a move by hand", function()
             local h, entry = stopped_item()
