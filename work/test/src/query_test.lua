@@ -1,6 +1,8 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Queries run through authenticated endpoints and the board ACL.
 local test = require("test")
+local json = require("json")
+local registry = require("registry")
 local scoped = require("scoped")
 local fixture = require("fixture")
 local steps = require("steps")
@@ -27,6 +29,29 @@ local function define()
         end)
     end)
     test.describe("declared query grouping and order", function()
+        test.it("names the built-in fields in the tool description and in the refusal of an unknown one", function()
+            local h = fixture.board()
+            steps.create(h, "task")
+            for _, tool in ipairs({ "find_items", "explain", "create_view", "save_view" }) do
+                local entry = assert(registry.get("kickside.work.traits:" .. tool))
+                local schema = assert(json.decode(entry.meta.input_schema))
+                local description = schema.properties.group_by.description
+                for _, field in ipairs({ "state", "category", "type", "parent", "life" }) do
+                    test.is_true(description:find(field, 1, true) ~= nil, tool .. " names " .. field)
+                end
+            end
+            for _, field in ipairs({ "state", "category", "type", "parent", "life" }) do
+                test.eq(assert(h.call("query", { group_by = field })).groups[1].count, 1)
+            end
+            local _, group = h.call("query", { group_by = "stage" })
+            test.eq(group:details().code, "unknown_field")
+            local names = "built-in fields are category, created_at, created_seq, id, key, life, number, parent, rank, state, type, updated_at, updated_seq"
+            test.is_true(group:message():find(names, 1, true) ~= nil, group:message())
+            local _, filter = h.call("count", { where = { stage = "next" } })
+            test.eq(filter:details().code, "invalid_filter")
+            test.is_true(filter:message():find("{field, op, value}", 1, true) ~= nil, filter:message())
+        end)
+
         test.it("continues past 200 distinct lanes with exact counts and missing keys last", function()
             local h = fixture.board()
             local ops = {}
