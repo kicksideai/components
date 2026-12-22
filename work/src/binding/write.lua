@@ -19,8 +19,6 @@ local M = {}
 
 local SOURCE = "kickside.work.sink:automations"
 
-type Target = { op: domain.Op, head: integer?, created: boolean? }
-
 local function invalid(message: string, code: string): local_types.ItemWriteResult
     return data_error.failure(errors.new({ kind = errors.INVALID, message = message, details = { code = code } }))
 end
@@ -40,7 +38,7 @@ local function changes(item: string, input: local_types.ItemWriteInput): domain.
 end
 
 -- The board position of the lookup fences a write that depends on nobody else holding the value.
-local function resolve(client: domain.BoardClient, board_id: string, match: string, input: local_types.ItemWriteInput): (Target?, error?)
+local function resolve(client: domain.BoardClient, board_id: string, match: string, input: local_types.ItemWriteInput): (local_types.ItemTarget?, error?)
     local value = (input.values or {})[match]
     if type(value) ~= "string" or writable_sink.trim(value) == "" then
         return nil, refuse("match_required", "input.values." .. match .. " holds the outside record's id as text")
@@ -78,7 +76,7 @@ local function resolve(client: domain.BoardClient, board_id: string, match: stri
     return { op = { op = "create", type = input.type, values = input.values }, head = held.as_of, created = true }, nil
 end
 
-local function aim(client: domain.BoardClient, board_id: string, match: string, identity: string, input: local_types.ItemWriteInput): (Target?, error?)
+local function aim(client: domain.BoardClient, board_id: string, match: string, identity: string, input: local_types.ItemWriteInput): (local_types.ItemTarget?, error?)
     if match ~= "" then return resolve(client, board_id, match, input) end
     local held, err = client:get({ board_id = board_id, item = reference(identity) })
     if err or not held then return nil, err end
@@ -138,7 +136,7 @@ function M.write(req: local_types.ItemWriteRequest): local_types.ItemWriteResult
         if result then return result end
         local reason = refusal :: error
         local code = (reason:details() or {}).code
-        if code == "busy" then break end
+        if code == "busy" or code == "read_deadline" then break end
         if code ~= "head_changed" then return data_error.failure(reason) end
     until clock.passed(deadline, time.now())
     return data_error.failure(failure.busy("The board is busy with other changes. The next try comes by itself."))

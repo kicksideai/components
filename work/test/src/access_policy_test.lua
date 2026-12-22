@@ -209,13 +209,13 @@ local function define()
         end)
 
         test.it("publishes a member policy and an administration policy that include private ones", function()
-            local cases = { { "module_access", "module_access" }, { "work_admin", "module_management" } }
+            local cases = { { "module_access", "module_access", 4 }, { "work_admin", "module_management", 3 } }
             for _, c in ipairs(cases) do
                 local public = assert(registry.get("kickside.work.security:" .. c[1]))
                 test.eq(public.meta.intent, c[2])
                 test.eq(public.meta.surface, "kickside.work")
                 test.is_nil(public.meta.private)
-                test.eq(#public.meta.includes, 3)
+                test.eq(#public.meta.includes, c[3])
                 for _, id in ipairs(public.meta.includes) do
                     test.is_true(assert(registry.get(id)).meta.private == true, id)
                 end
