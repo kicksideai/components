@@ -414,6 +414,7 @@ entries:
     type: object
     additionalProperties: false
     properties:
+      stopped: {type: array, description: "Stops of finished stage runs that this event sets or, without stop, ends.", items: {type: object, required: [visit], properties: {visit: {type: integer}, stop: {type: object, required: [outcome, transition, to, code], properties: {outcome: {type: string}, transition: {type: string}, to: {type: string}, code: {type: string}, field: {type: string}, denied: {type: boolean}}}}}}
       findings: {type: array, items: {type: object, required: [code, message], properties: {code: {type: string}, message: {type: string}, field: {type: string}}}}
       actor: {type: string}
       at: {type: string, description: 'Command time, RFC3339 UTC.'}
@@ -552,6 +553,7 @@ entries:
     type: object
     additionalProperties: false
     properties:
+      stopped: {type: array, description: "Stops of finished stage runs that this event sets or, without stop, ends.", items: {type: object, required: [visit], properties: {visit: {type: integer}, stop: {type: object, required: [outcome, transition, to, code], properties: {outcome: {type: string}, transition: {type: string}, to: {type: string}, code: {type: string}, field: {type: string}, denied: {type: boolean}}}}}}
       findings: {type: array, items: {type: object, required: [code, message], properties: {code: {type: string}, message: {type: string}, field: {type: string}}}}
       actor: {type: string}
       at: {type: string, description: 'Command time, RFC3339 UTC.'}

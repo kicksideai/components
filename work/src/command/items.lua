@@ -15,6 +15,7 @@ local references = require("references")
 local writer = require("writer")
 
 local prepare_context = require("prepare_context")
+local stops = require("stops")
 local item_fields = require("item_fields")
 local process_context = require("process_context")
 local approval = require("approval")
@@ -171,33 +172,80 @@ local function admit_rollups(work: types.PrepareContext, plan: domain.OpPlan): d
     return plan
 end
 
-function M.plan_op(ctx: types.PrepareContext, op: domain.Op): domain.OpPlan
+-- take_route plans a route on a separate working copy, so its refusal leaves the planned fact and its item CAS intact.
+local function take_route(work: types.PrepareContext, plan: domain.OpPlan, id: string, region: string?, model: domain.Model): (domain.OpPlan, types.PrepareContext)
+    local routed = prepare_context.fork(work)
+    local root = routed.items[plan.item :: string] :: domain.Item
+    local definition = model.processes[model.item_types[root.type].process]
+    local item = region and process.region(root, region, definition) or root
+    local routed_plan: domain.OpPlan = process_context.route(routed, item :: domain.StateItem, definition, id, {}, model)
+    routed_plan = wip(routed, work, admit_patches(routed, routed_plan))
+    if routed_plan.status == "applied" then
+        local events: { domain.Event } = {}
+        for _, event in ipairs(plan.events) do events[#events + 1] = event end
+        for _, event in ipairs(routed_plan.events) do events[#events + 1] = event end
+        routed_plan.events = events
+        routed_plan = admit_rollups(routed, routed_plan)
+    end
+    return routed_plan, routed
+end
+
+-- finish_stage takes the route of a reported outcome, or records on the report why the route is refused.
+local function finish_stage(work: types.PrepareContext, plan: domain.OpPlan): (domain.OpPlan, types.PrepareContext)
+    local route = plan.route :: domain.PlanRoute
+    local routed_plan, routed = take_route(work, plan, route.id, route.region, route.model)
+    if routed_plan.status == "applied" then return routed_plan, routed end
+    plan.findings = routed_plan.findings
+    if route.outcome then
+        local root = work.items[plan.item :: string] :: domain.Item
+        local definition = route.model.processes[route.model.item_types[root.type].process]
+        local item = (route.region and process.region(root, route.region, definition) or root) :: domain.StateItem
+        local declared = stops.route(definition, process.state_of(definition, item.state), route.outcome)
+        if declared then stops.set(item, plan.events[#plan.events].body, stops.of(route.outcome, declared, routed_plan)) end
+    end
+    return admit_rollups(work, plan), work
+end
+
+-- resume_stage tries the declared route of every stopped stage again after an edit of its item. A refusal keeps the edit.
+local function resume_stage(work: types.PrepareContext, plan: domain.OpPlan): (domain.OpPlan, types.PrepareContext)
+    local root = work.items[plan.item :: string] :: domain.Item
+    local model, err = schema_repo.process_model(work.db, work.board, root)
+    if err or not model then return plan_rules.failed(err :: error), work end
+    local definition = model.processes[model.item_types[root.type].process]
+    local edit = plan.events[1].body
+    local current, context, moved = plan, work, false
+    for _, held in ipairs(stops.held(root, definition)) do
+        local item = process.for_visit(context.items[plan.item :: string] :: domain.Item, held.work.visit or held.visit, definition)
+        local stop = item and item.work.stopped
+        if item and stop then
+            local declared, same = stops.declared(work.board.model, root.type, definition, item.state, stop.outcome)
+            if not declared then
+                stops.set(item, edit, nil)
+            elseif same then
+                local routed_plan, routed = take_route(context, current, declared.id, item.region, model)
+                if routed_plan.status == "applied" then current, context, moved = routed_plan, routed, true
+                else
+                    local latest = stops.of(stop.outcome, declared, routed_plan)
+                    if not stops.same(stop, latest) then stops.set(item, edit, latest) end
+                end
+            end
+        end
+    end
+    if moved then return current, context end
+    return admit_rollups(work, plan), work
+end
+
+-- plan_op plans one operation. leaves reports that a later operation of the same command moves the item by hand.
+function M.plan_op(ctx: types.PrepareContext, op: domain.Op, leaves: boolean?): domain.OpPlan
     local work: types.PrepareContext = prepare_context.fork(ctx)
     local plan: domain.OpPlan = plan_op(work, op)
-    local route = plan.route
-    if route then
-        -- Route admission uses a separate working copy so its failures leave the fact and its item CAS intact.
-        local routed = prepare_context.fork(work)
-        local root = routed.items[plan.item :: string] :: domain.Item
-        local definition = route.model.processes[route.model.item_types[root.type].process]
-        local item = route.region and process.region(root, route.region, definition) or root
-        local routed_plan: domain.OpPlan = process_context.route(routed, item :: domain.StateItem, definition, route.id, {}, route.model)
-        routed_plan = wip(routed, work, admit_patches(routed, routed_plan))
-        if routed_plan.status == "applied" then
-            local events: { domain.Event } = {}
-            for _, event in ipairs(plan.events) do events[#events + 1] = event end
-            for _, event in ipairs(routed_plan.events) do events[#events + 1] = event end
-            routed_plan.events = events
-            routed_plan = admit_rollups(routed, routed_plan)
-        end
-        if routed_plan.status == "applied" then
-            plan, work = routed_plan, routed
-        else
-            plan.findings = routed_plan.findings
-            plan = admit_rollups(work, plan)
-        end
+    if plan.route then
+        plan, work = finish_stage(work, plan)
     else
-        plan = admit_rollups(work, wip(work, ctx, admit_patches(work, plan)))
+        plan = wip(work, ctx, admit_patches(work, plan))
+        local edited = op.op == "set" and plan.status == "applied" and plan.events[1].type == consts.EVENTS.ITEM_CHANGED
+        if edited and not leaves and stops.any(work.items[plan.item :: string] :: domain.Item) then plan, work = resume_stage(work, plan)
+        else plan = admit_rollups(work, plan) end
     end
     if plan.status == "applied" and op.op ~= "comment" then
         local checked: { [string]: boolean } = {}

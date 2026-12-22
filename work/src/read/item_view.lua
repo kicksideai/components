@@ -3,6 +3,8 @@ local item_repo = require("item_repo")
 local alias_repo = require("alias_repo")
 local identifiers = require("identifiers")
 local storage_types = require("storage_types")
+local schema_repo = require("schema_repo")
+local stops = require("stops")
 local gate = require("gate")
 local access = require("access")
 local fields = require("fields")
@@ -54,6 +56,11 @@ local function render(tx: storage_types.Executor, board: domain.Board, item: dom
         local current, waiting, gerr = gate.read(tx, board, item, include_gate, include_awaiting)
         if gerr then return nil, gerr end
         view.gate, view.awaiting = current, waiting
+    end
+    if item.life == "live" and stops.any(item) then
+        local model, merr = schema_repo.process_model(tx, board, item)
+        if merr or not model then return nil, merr end
+        view.stopped = stops.views(board.model, model, model.processes[model.item_types[item.type].process], item)
     end
     return view, nil
 end

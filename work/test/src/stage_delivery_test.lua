@@ -2,6 +2,8 @@
 local test=require("test")
 local fixture=require("fixture")
 local steps=require("steps")
+local refold=require("refold")
+local actors=require("actors")
 local rows=require("rows")
 local uuid=require("uuid")
 local json=require("json")
@@ -51,10 +53,16 @@ local function setup(opts)
         d.item_types[1].fields = { "points" }
         d.processes[1].transitions[3].when = { field = "points", op = "gte", value = 1 }
     end
-    if opts.required_result then
-        d.fields = { { code = "points", form = "int" } }
-        d.item_types[1].fields = { "points" }
-        d.processes[1].states[3].require = { "points" }
+    if opts.required_state then
+        d.fields = { { code = "points", title = "Story points", form = "int" }, { code = "note", form = "text" } }
+        d.item_types[1].fields = { "points", "note" }
+        for _, state in ipairs(d.processes[1].states) do
+            if state.id == opts.required_state and not opts.optional_result then state.require = { "points" } end
+        end
+    end
+    if opts.members_route then
+        d.plugins = { { use = "app:model_plugin" }, { use = "app:work_plugin" } }
+        d.processes[1].transitions[2].guards = { "app:model_group_guard" }
     end
     if opts.no_cancel_route then
         d.processes[1].states[2].run.on_cancel = nil
@@ -109,6 +117,24 @@ local function stage_facts(h, name)
         if event.type == "kickside.work.events:" .. name then found[#found + 1] = event.body end
     end
     return found
+end
+
+-- stopped_item returns a board whose item holds a finished run with a refused route.
+local function stopped_item(opts, status)
+    opts = opts or {}
+    opts.required_state = opts.required_state or "done"
+    local h, entry, ref, d = setup(opts)
+    if opts.members_route then actors.set_groups(h.actor:id(), { actors.ADMIN }) end
+    local input = envelope(entry, ref, status or "completed")
+    assert(actor(h, { op = "complete", envelope = input }))
+    return h, entry, ref, d
+end
+local function moves(h, item, from)
+    local count = 0
+    for _, body in ipairs(stage_facts(h, "item.transitioned")) do
+        if body.item == item and body.from == from then count = count + 1 end
+    end
+    return count
 end
 
 local function timer_due(h, entry)
@@ -545,32 +571,159 @@ local function define()
             end)
         end
         test.it("says on the item why its completed run could not move it", function()
-            local h, entry, ref = setup({ required_result = true })
-            assert(actor(h, { op = "complete", envelope = envelope(entry, ref, "completed") }))
+            local h, entry = stopped_item()
             local item = steps.get(h, entry.item).item
             test.eq(item.state, "build")
             local runs = steps.call(h, "list_stage_runs", { item = { id = entry.item } }).stage_runs
             test.eq(#runs, 1)
             test.eq(runs[1].outcome, "passed")
-            local stopped = assert(item.stopped, "the item does not say that its route is refused")
-            test.eq(stopped.transition, "passed")
-            test.eq(stopped.findings[1].code, "required_field")
-            test.eq(stopped.findings[1].field, "points")
-
-            test.eq(steps.one(h, { op = "set", item = entry.item, values = { title = "Renamed" } }).status, "applied")
-            item = steps.get(h, entry.item).item
-            test.eq(item.state, "build")
-            test.eq(item.stopped.findings[1].field, "points")
+            local stop = assert(item.stopped, "the item does not say that its route is refused")[1]
+            test.eq(stop.visit, entry.visit)
+            test.eq(stop.outcome, "passed")
+            test.eq(stop.to, "done")
+            test.eq(stop.code, "required_field")
+            test.eq(stop.field, "points")
+            test.eq(stop.message, "Stopped: done needs Story points. Fill it and the item moves on.")
         end)
-        test.it("moves an item whose finished run could not move it as soon as the missing field is filled", function()
-            local h, entry, ref = setup({ required_result = true })
-            assert(actor(h, { op = "complete", envelope = envelope(entry, ref, "completed") }))
-            test.eq(steps.get(h, entry.item).item.state, "build")
-            test.eq(steps.one(h, { op = "set", item = entry.item, values = { points = 3 } }).status, "applied")
+        test.it("keeps an edit that leaves the route refused and the reason with it", function()
+            local h, entry = stopped_item()
+            test.eq(steps.one(h, { op = "set", item = entry.item, values = { note = "Later" } }).status, "applied")
+            local item = steps.get(h, entry.item).item
+            test.eq(item.state, "build")
+            test.eq(item.values.note, "Later")
+            test.eq(item.stopped[1].field, "points")
+        end)
+        test.it("moves a stopped item as soon as the missing field is filled", function()
+            for _, regional in ipairs({ false, true }) do
+                local h, entry = stopped_item({ regional = regional })
+                test.eq(steps.get(h, entry.item).item.stopped[1].visit, entry.visit)
+                test.eq(steps.one(h, { op = "set", item = entry.item, values = { points = 3 } }).status, "applied")
+                local item = steps.get(h, entry.item).item
+                if regional then test.eq(item.state.lane, "done") else test.eq(item.state, "done") end
+                test.is_nil(item.stopped)
+                test.eq(#steps.call(h, "list_stage_runs", { item = { id = entry.item } }).stage_runs, 1)
+            end
+        end)
+        test.it("continues on the route of the outcome that the run reported", function()
+            for status, target in pairs({ failed = "failed", cancelled = "canceled" }) do
+                local h, entry = stopped_item({ required_state = target }, status)
+                test.eq(steps.get(h, entry.item).item.stopped[1].to, target)
+                test.eq(steps.one(h, { op = "set", item = entry.item, values = { points = 3 } }).status, "applied")
+                test.eq(steps.get(h, entry.item).item.state, target)
+            end
+        end)
+        test.it("moves a stopped item once when two edits fill the field at the same time", function()
+            local h, entry = stopped_item()
+            local pending = {}
+            for i = 1, 2 do
+                pending[i] = assert(h.executor:async("app:work_call", { op = "apply", board_id = h.id,
+                    request = { ops = { { op = "set", item = entry.item, values = { points = i } } } } }))
+            end
+            for _, call in ipairs(pending) do
+                local selected = channel.select({ call:response():case_receive(), time.after("120s"):case_receive() })
+                test.is_true(selected.ok)
+                call:result()
+            end
             local item = steps.get(h, entry.item).item
             test.eq(item.state, "done")
             test.is_nil(item.stopped)
-            test.eq(#steps.call(h, "list_stage_runs", { item = { id = entry.item } }).stage_runs, 1)
+            test.eq(moves(h, entry.item, "build"), 1)
+        end)
+        test.it("moves an item only where the person puts it when one command fills the field and moves it", function()
+            local h, entry = stopped_item()
+            local out = assert(steps.apply(h, { { op = "set", item = entry.item, values = { points = 3 } },
+                { op = "transition", item = entry.item, transition = "failed" } }))
+            test.is_true(out.applied)
+            local item = steps.get(h, entry.item).item
+            test.eq(item.state, "failed")
+            test.is_nil(item.stopped)
+            test.eq(moves(h, entry.item, "build"), 1)
+        end)
+        test.it("takes the route that the board declares when the stopped item is edited", function()
+            local h, entry, _, d = stopped_item({ follow = true })
+            d.processes[1].states[2].run.on_pass = "failed"
+            assert(h.call("apply_schema", { declaration = d }))
+            steps.wait_for("the stage with its new route", function()
+                return steps.get(h, entry.item).item.stopped[1].to == "failed"
+            end)
+            test.eq(steps.get(h, entry.item).item.stopped[1].code, "reason_changed")
+            test.eq(steps.one(h, { op = "set", item = entry.item, values = { note = "Later" } }).status, "applied")
+            test.eq(steps.get(h, entry.item).item.state, "failed")
+        end)
+        test.it("never takes a route that the board has replaced for an item with a pinned process", function()
+            local h, entry, _, d = stopped_item()
+            d.processes[1].states[2].run.on_pass = "failed"
+            assert(h.call("apply_schema", { declaration = d }))
+            test.eq(steps.one(h, { op = "set", item = entry.item, values = { points = 3 } }).status, "applied")
+            local item = steps.get(h, entry.item).item
+            test.eq(item.state, "build")
+            test.eq(item.stopped[1].message, "Stopped: the settings of this stage have changed. Move the item by hand.")
+        end)
+        test.it("ends the stop and leaves the item when the board has no route for the outcome", function()
+            for _, follow in ipairs({ true, false }) do
+                local h, entry, _, d = stopped_item({ follow = follow })
+                d.processes[1].states[2].run.on_pass = nil
+                d.processes[1].transitions[2].id = "finish"
+                assert(h.call("apply_schema", { declaration = d }))
+                steps.wait_for("the stage without its route", function()
+                    return steps.get(h, entry.item).item.stopped == nil
+                end)
+                test.eq(steps.one(h, { op = "set", item = entry.item, values = { points = 3 } }).status, "applied")
+                local item = steps.get(h, entry.item).item
+                test.eq(item.state, "build")
+                test.is_nil(item.stopped)
+            end
+        end)
+        test.it("asks for a move by hand when the target is full, and moves the item with an edit once there is room", function()
+            local h, entry = stopped_item({ policy = { wip = { done = { limit = 0, hard = true } } }, optional_result = true })
+            local stop = steps.get(h, entry.item).item.stopped[1]
+            test.eq(stop.code, "wip_limit")
+            test.eq(stop.message, "Stopped: done is full. Move the item when there is room.")
+            assert(h.call("apply_schema", { declaration = { policy = { wip = { done = { limit = 1, hard = true } } } } }))
+            test.eq(steps.get(h, entry.item).item.state, "build")
+            test.eq(steps.one(h, { op = "set", item = entry.item, values = { note = "Room" } }).status, "applied")
+            test.eq(steps.get(h, entry.item).item.state, "done")
+        end)
+        test.it("waits for a person who may take the route and moves the item with that person's edit", function()
+            local h, entry = stopped_item({ optional_result = true, members_route = true })
+            local stop = steps.get(h, entry.item).item.stopped[1]
+            test.eq(stop.code, "model_group_required")
+            test.eq(stop.message, "Stopped: a person with the right to make this move has to move the item to done.")
+            test.eq(steps.one(h, { op = "set", item = entry.item, values = { note = "Mine" } }).status, "applied")
+            test.eq(steps.get(h, entry.item).item.state, "build")
+            local member, id = fixture.user(h, "member", "app:stage_fixture_calls")
+            assert(h.call("grant", { subject_id = id, mask = 3 }))
+            local out, err = member("apply", { ops = { { op = "set", item = entry.item, values = { note = "Theirs" } } } })
+            assert(out, steps.detail(err))
+            test.is_true(out.applied)
+            test.eq(steps.get(h, entry.item).item.state, "done")
+        end)
+        test.it("ends the stop with a move by hand", function()
+            local h, entry = stopped_item()
+            test.eq(steps.one(h, { op = "transition", item = entry.item, transition = "canceled" }).status, "applied")
+            test.is_nil(steps.get(h, entry.item).item.stopped)
+            test.eq(steps.one(h, { op = "transition", item = entry.item, transition = "again" }).status, "applied")
+            local item = steps.get(h, entry.item).item
+            test.eq(item.state, "build")
+            test.is_nil(item.stopped)
+        end)
+        test.it("shows no stop on an archived item and tries no route for it", function()
+            local h, entry = stopped_item()
+            test.eq(steps.one(h, { op = "delete", item = entry.item }).status, "applied")
+            local archived = steps.get(h, entry.item)
+            test.is_nil(archived and archived.item.stopped)
+            test.eq(steps.one(h, { op = "restore", item = entry.item }).status, "applied")
+            test.eq(steps.get(h, entry.item).item.stopped[1].field, "points")
+        end)
+        test.it("rebuilds the stop of an item from the board's history", function()
+            local h, entry = stopped_item()
+            local before = json.decode(rows.query("SELECT process_data FROM kickside_work_item WHERE board_id = $1 AND item_id = $2",
+                { h.id, entry.item })[1].process_data)
+            test.eq(before.stopped.field, "points")
+            local after = json.decode(assert(refold.item(h.id, entry.item, steps.events(h))))
+            test.eq(after.stopped.outcome, "passed")
+            test.eq(after.stopped.field, "points")
+            test.eq(after.attempt, before.attempt)
         end)
         test.it("takes the cancellation route when a completed run is declined, and stays in the stage without one", function()
             for _, routed in ipairs({ true, false }) do

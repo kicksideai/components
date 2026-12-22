@@ -134,7 +134,7 @@ function H.finish(ctx: types.PrepareContext, target: types.ProcessTarget, op: do
         if not id then return done(ctx, item, plan_rules.item_group(item.item_id), events) end
     end
     if not id then return plan_rules.invalid("stage_outcome_transition_missing", "stage declares no transition for its outcome") end
-    return context.record(ctx, item, target.model, id, events)
+    return context.record(ctx, item, target.model, id, events, op.outcome)
 end
 
 return H

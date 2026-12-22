@@ -349,6 +349,8 @@ entries:
   source: file://item_view.lua
   modules: [json]
   imports:
+    schema_repo: kickside.work.persist:schema_repo
+    stops: kickside.work.domain:stops
     item_repo: kickside.work.persist:item_repo
     alias_repo: kickside.work.persist:alias_repo
     identifiers: kickside.work.domain:identifiers

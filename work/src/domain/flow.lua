@@ -23,7 +23,7 @@ function M.copy(item: types.Item): types.Item
 end
 
 -- present reports whether a field holds a value after the transition; the board assigns counters.
-local function present(model: types.Model, doc: types.Document, key: string): boolean
+function M.present(model: types.Model, doc: types.Document, key: string): boolean
     local f = model.fields[key]
     return f ~= nil and (f.type == "counter" or f.type == "rank" or document.value(doc, f.id) ~= nil)
 end
@@ -76,7 +76,7 @@ end
 
 local function required(model: types.Model, state: types.State, doc: types.Document): types.Finding?
     for _, key in ipairs(state.require) do
-        if not present(model, doc, key) then return plan_rules.finding("required_field", "state " .. state.id .. " needs " .. key, key) end
+        if not M.present(model, doc, key) then return plan_rules.finding("required_field", "state " .. state.id .. " needs " .. key, key) end
     end
     return nil
 end
@@ -146,7 +146,7 @@ function M.take(board: types.Board, item: types.Item, t: types.Transition, steps
     for _, s in ipairs(steps) do patch[#patch + 1] = s end
     for _, s in ipairs(effects) do patch[#patch + 1] = s end
     for _, key in ipairs(t.require) do
-        if not present(model, doc, key) then
+        if not M.present(model, doc, key) then
             return nil, plan_rules.finding("required_field", "transition " .. t.id .. " needs " .. key, key)
         end
     end

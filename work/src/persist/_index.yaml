@@ -215,6 +215,7 @@ entries:
   - sql
   - time
   imports:
+    stops: kickside.work.domain:stops
     fold_rank: kickside.work.persist:fold_rank
     receipt_repo: kickside.work.persist:receipt_repo
     item_repo: kickside.work.persist:item_repo

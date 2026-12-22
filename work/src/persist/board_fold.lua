@@ -13,6 +13,7 @@ local codec = require("codec")
 local receipt_repo = require("receipt_repo")
 local types = require("types")
 local fold_batch = require("fold_batch")
+local stops = require("stops")
 local fold_schema = require("fold_schema")
 local fold_items = require("fold_items")
 local fold_rank = require("fold_rank")
@@ -159,6 +160,12 @@ function M.fold(tx: sql.Transaction, dialect: string, per: integer, board_id: st
                 err = fold_items.apply_comment(tx, board, event, batch)
             end
             if err then return nil, errors.wrap(err, "fold of event " .. tostring(event.seq) .. " failed") end
+            if event.body.stopped then
+                local item, read_err = fold_batch.load(tx, board_id, batch, event.body.item)
+                if read_err or not item then return nil, read_err end
+                stops.apply(item, event.body.stopped)
+                batch.dirty[item.item_id] = true
+            end
             if event.body.findings then
                 local item, read_err = fold_batch.load(tx, board_id, batch, event.body.item)
                 if read_err or not item then return nil, read_err end

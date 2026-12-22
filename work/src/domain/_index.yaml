@@ -343,6 +343,15 @@ entries:
     fields: kickside.work.domain:fields
     process: kickside.work.domain:process
     types: kickside.work:types
+- name: stops
+  kind: library.lua
+  meta:
+    comment: Why a finished stage run could not take its item along the stage's route.
+  source: file://stops.lua
+  imports:
+    flow: kickside.work.domain:flow
+    process: kickside.work.domain:process
+    types: kickside.work:types
 - name: plans
   kind: library.lua
   source: file://plans.lua
