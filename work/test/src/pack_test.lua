@@ -516,19 +516,20 @@ local function define()
         test.it("keeps the token of the last write when a cancelled installation is finished by its repeat", function()
             local admin = scoped.admin()
             local id = empty(admin)
-            local first = assert(install(admin, id, nil, true, "cancelled"))
-            local function stored(): Map
-                local found = rows.query("SELECT data FROM kickside_work_operation WHERE board_id = $1 AND operation_id = $2", { id, first.operation_id })
-                return json.decode(found[1].data) :: Map
+            local function stored(): string
+                local found = rows.query("SELECT data FROM kickside_work_operation WHERE board_id = $1 AND kind = 'pack'", { id })
+                return json.decode(found[1].data).token :: string
             end
-            local data = stored()
-            test.eq(type(data.token), "string")
-            data.token = nil
-            rows.query("UPDATE kickside_work_operation SET status = 'cancelled', processed = processed - 1, data = $1 WHERE board_id = $2 AND operation_id = $3 RETURNING status",
-                { json.encode(data), id, first.operation_id })
-            test.eq(assert(install(admin, id, nil, true, "cancelled")).operation_id, first.operation_id)
-            test.eq(type(stored().token), "string")
-            test.eq(assert(admin.call("count", { token = stored().token }, id)).total, 2)
+            probe.set_pause(id, "paused")
+            local _, interrupted = install(admin, id, nil, true, "cancelled")
+            test.eq(interrupted:details().code, "pack_test_interrupted")
+            local schema_token = stored()
+            test.eq(type(schema_token), "string")
+            rows.query("UPDATE kickside_work_operation SET status = 'cancelled' WHERE board_id = $1 AND kind = 'pack' RETURNING status", { id })
+            probe.set_pause(id, "ready")
+            assert(install(admin, id, nil, true, "cancelled"))
+            test.neq(stored(), schema_token)
+            test.eq(assert(admin.call("count", { token = stored() }, id)).total, 2)
         end)
         extension_case("activates required plugins and installs a pipeline gate and automated stage", function()
             local admin = scoped.admin()
