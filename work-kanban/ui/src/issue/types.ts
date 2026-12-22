@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+import type { Stop } from '../presentation/query'
 import type { BoardAccess } from '../work/types'
 
 export interface Principal { kind: 'user' | 'group' | 'service'; id: string }
@@ -56,6 +57,7 @@ export interface Schema {
 }
 
 export interface Issue {
+  stopped?: Stop[]
   id: string
   key: string
   type: string

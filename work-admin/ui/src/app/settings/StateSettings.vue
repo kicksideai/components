@@ -18,7 +18,7 @@ import PrincipalsPicker from './PrincipalsPicker.vue'
 import ConditionEditor from './ConditionEditor.vue'
 import TimersEditor from './TimersEditor.vue'
 import ChipPicker from './ChipPicker.vue'
-import { uniqueId, stateTitle, kindTitle, transitionTitle } from './process'
+import { uniqueId, routeGap, stateTitle, kindTitle, transitionTitle } from './process'
 import PrincipalSourceEditor from './PrincipalSourceEditor.vue'
 import ApproversEditor from './ApproversEditor.vue'
 const props = defineProps<{ state: State & { stage?: string }; process: Process; draft: Declaration; boardId?: string }>()
@@ -33,7 +33,14 @@ function changeKind(value: string) {
   if (value === 'parallel') { s.regions = [{ id: 'region_1', initial: props.process.states.find(state => state.id !== s.id)?.id ?? '' }]; s.join = 'all' }
   emit('kind', value)
 }
-function failure(value: string | null) { if (!props.state.run) return; if (value) props.state.run.on_fail = value; else delete props.state.run.on_fail }
+type RouteKey = 'on_pass' | 'on_cancel' | 'on_fail'
+const ROUTES: { key: RouteKey; label: string }[] = [
+  { key: 'on_pass', label: 'If it succeeds, go to' }, { key: 'on_cancel', label: 'If declined or canceled, go to' }, { key: 'on_fail', label: 'If it fails, go to' },
+]
+const outcomeOptions = computed(() => outcomeTransitions.value.map(t => ({ label: transitionTitle(t) + ' → ' + stateTitle(props.process.states.find(s => s.id === t.to)), value: t.id })))
+const outcomeRoutes = computed(() => ROUTES.map(route => ({ ...route,
+  gap: routeGap(props.process, props.draft, props.state, outcomeTransitions.value.find(t => t.id === props.state.run?.[route.key])) })))
+function setRoute(key: RouteKey, value: string | null) { if (!props.state.run) return; if (value) props.state.run[key] = value; else delete props.state.run[key] }
 
 </script>
 <template>
@@ -132,23 +139,12 @@ function failure(value: string | null) { if (!props.state.run) return; if (value
           ><InputNumber v-model="state.run.retry.max" :min="1" :useGrouping="false" /></label
         ><DurationControl v-model="state.run.retry.backoff" label="Wait between attempts" @validity="(valid, key) => emit('validity', key, valid)"
       /></template>
-      <label v-for="route in ([{ key: 'on_pass', label: 'On success' }, { key: 'on_cancel', label: 'On cancellation' }] as const)" :key="route.key" class="work-stack work-tight">{{ route.label }}<Select :model-value="state.run[route.key]" :aria-label="route.label" appendTo="self" optionLabel="label" optionValue="value" showClear :options="outcomeTransitions.map(t => ({ label: transitionTitle(t), value: t.id }))" @update:model-value="state.run[route.key] = $event || undefined" /></label>
-      <label class="work-stack work-tight"
-        >If it fails, go to<Select
-          aria-label="If it fails, go to"
-          :model-value="state.run.on_fail"
-          @update:model-value="failure"
-          appendTo="self"
-          optionLabel="label"
-          optionValue="value"
-          showClear
-          :options="
-            outcomeTransitions.map((t) => ({
-              label: transitionTitle(t) + ' → ' + stateTitle(process.states.find((s) => s.id === t.to)),
-              value: t.id,
-            }))
-          "
-      /></label>
+      <div v-for="route in outcomeRoutes" :key="route.key" class="work-stack work-tight">
+        <label class="work-stack work-tight">{{ route.label }}<Select
+          :model-value="state.run[route.key]" :aria-label="route.label" appendTo="self" optionLabel="label" optionValue="value" showClear
+          :options="outcomeOptions" @update:model-value="setRoute(route.key, $event)" /></label>
+        <small v-if="route.gap" class="work-route-gap" role="note">{{ route.gap }}</small>
+      </div>
       <Disclosure class="work-disclosure" label="Board automation defaults">
         <div class="work-stack">
           <p class="work-muted">These values apply to automated states without their own limit.</p>

@@ -276,7 +276,10 @@ type Cell = { p: Value?, c: integer? }
 type Document = { [string]: Cell }
 type StateData = { stage_visit: integer?, visit: integer?, entered_at: string?, entered_by: string?, pending_entry: boolean?, rejected: boolean?, attempt: integer?, waiting: boolean?,
     approvals: { [string]: string }?, wait_done: boolean?, timer_due: { [string]: string }?,
-    stage_delivery: { state: string, flow_ref: FlowRef }?, stage_timeout_pending: string? }
+    stage_delivery: { state: string, flow_ref: FlowRef }?, stage_timeout_pending: string?, stopped: Stop? }
+type Stop = { outcome: string, transition: string, to: string, code: string, field: string?, denied: boolean? }
+type StopChange = { visit: integer, stop: Stop? }
+type StopView = { visit: integer, state: string, outcome: string, transition: string, to: string, code: string, field: string?, message: string }
 type ProcessData = StateData & { stage_visits: { [string]: integer }?, region_data: { [string]: StateData }?, regions: { [string]: string }? }
 type Item = {
     move_id: string?,
@@ -299,7 +302,7 @@ type EventBody = { board_id: string?, flow_ref: FlowRef?, pack: JsonObject?,
     title: string?, description: string?, icon: string?, ui_app: string?,
     operation_id: string?, processed: integer?, total: integer?, status: string?, counts: { [string]: integer }?, moved_from: Target?, moved_to: Target?, old_key: string?,
     region: string?, decision: string?, gate: string?, attempt: integer?, outcome: string?, outputs: JsonObject?, progress: JsonObject?, timer: string?, scheduled_at: string?, emitted: string?, force: boolean?,
-    command_key: string?,
+    command_key: string?, stopped: { StopChange }?,
     plugin: string?, attachment: string?, config: JsonObject?, audit: string?, actor: string?, at: string?, source: string?, origin: JsonObject?, receipt: Receipt?,
     plugin_configs: { [string]: JsonObject }?, generation: integer?, declaration: Declaration?, compiled: Compiled?, digest: string?, class: string?, changes: { SchemaChange }?,
     item: string?, type: string?, parent: string?, previous: string?, state: string?, patch: { PatchStep }?, schema_generation: integer?, findings: { Finding }?,
@@ -323,7 +326,7 @@ type DeleteResult = { success: boolean }
 type ReadStamp = { as_of: integer?, generation: integer? }
 type PluginContext = ReadStamp & { access: BoardAccess, attachment_id: string?, interface_version: integer, config: JsonObject?, lifecycle: PluginLifecycle, projections: { [string]: PluginProjectionState } }
 type ChangeLife = "live" | "trashed" | "purged" | "moved"
-type ChangeItem = { awaiting: AwaitingView?, gate: GateView?, rank: string?, life: ChangeLife?,
+type ChangeItem = { stopped: { StopView }?, awaiting: AwaitingView?, gate: GateView?, rank: string?, life: ChangeLife?,
     item_id: string, op: string, updated_seq: integer, key: string?, type: string?, visit: integer?, process_generation: integer?, state: string | { [string]: string } | nil, category: string?, parent: string?,
     comments_truncated: boolean?, comments: { CommentRow }?, version: integer?, value_states: { [string]: string }?, values: { [string]: unknown }?,
 }
@@ -335,7 +338,7 @@ type SchemaView = ReadStamp & { pack: JsonObject?, outdated: boolean?, plugins: 
 type ApprovalView = { principal: PrincipalDecl, decision: string, at: string }
 type GateView = { entered_by: PrincipalDecl, entered_at: string, approvals: { ApprovalView }, can_approve: boolean }
 type AwaitingView = { since: string, by: string?, can_act: boolean, principals: { PrincipalDecl }? }
-type ItemView = { board_id: string,
+type ItemView = { board_id: string, stopped: { StopView }?,
     id: string, key: string, type: string, state: string | { [string]: string }, category: string, visit: integer, process_generation: integer, version: integer, parent: string?, life: string,
     awaiting: AwaitingView?, gate: GateView?, findings: { Finding }?, transitions: { TransitionView }?, rank: string?, value_states: { [string]: string }, values: { [string]: unknown }, created_seq: integer, updated_seq: integer,
 }
@@ -545,10 +548,11 @@ type Run = { actor: string, at: string, principal: PrincipalDecl?, principal_err
 
 -- OpPlan is the planned result of one op: its status, the events it appends and
 -- the write group they join. Ops of one group share one write and one expect.
+type PlanRoute = { id: string, model: Model, region: string?, outcome: string? }
 type OpPlan = {
     error: CommandError?, status: string, events: { Event }, group: string, item: string?, comment: string?, version: integer?, findings: { Finding }?,
     guards: { [string]: integer }?, expected: integer?, head: integer?, schema_version: integer?,
-    route: { id: string, model: Model, region: string? }?,
+    route: PlanRoute?,
 }
 type Write = {
     group: string, events: { Event }, ops: { integer }, expect_subject: string?, expect_version: integer?, expect_head: integer?,
@@ -600,6 +604,7 @@ return {
     OperandRef = OperandRef, OperandEnv = OperandEnv, OperandResult = OperandResult, Process = Process, Policy = Policy,
     PluginChecks = PluginChecks, Compiled = Compiled, Model = Model, SchemaChange = SchemaChange, FieldRemoval = FieldRemoval, Usage = Usage,
     StateUsageTarget = StateUsageTarget, UsageTargets = UsageTargets, Board = Board, Cell = Cell, Document = Document,
+    PlanRoute = PlanRoute, Stop = Stop, StopChange = StopChange, StopView = StopView,
     ProcessData = ProcessData, Item = Item, StateItem = StateItem, RankRange = RankRange, PatchStep = PatchStep,
     Target = Target, Receipt = Receipt, EventBody = EventBody, PatchEventBody = PatchEventBody, External = External,
     TraceContext = TraceContext, Event = Event, BoardAccess = BoardAccess, BoardMeta = BoardMeta,

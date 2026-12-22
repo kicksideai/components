@@ -16,6 +16,7 @@ entries:
     comment: Prepare - turns ops into events against the projection, with per-item expectations.
   source: file://items.lua
   imports:
+    stops: kickside.work.domain:stops
     schema_repo: kickside.work.persist:schema_repo
     item_repo: kickside.work.persist:item_repo
     item_index: kickside.work.persist:item_index

@@ -147,7 +147,7 @@ entries:
   input_mode: transform_output
   capabilities: {receipt_identity: 2, structured_failure: 1}
   operations: {upsert: {}}
-  config_schema: {"board_id":{"type":"string","minLength":1,"maxLength":255,"description":"Exact Work board component id.","title":"Board","picker":"wc-component-picker","class":"work_board","role":"primary","required":true},"template_id":{"type":"string","minLength":1,"maxLength":64,"pattern":"^[a-z][a-z0-9_-]*$","description":"Board-local template id.","title":"Template id","required":true},"version":{"type":"string","minLength":1,"maxLength":36,"pattern":"^[0-9a-f-]{36}$","description":"An exact immutable template version from the catalog.","title":"Template version","required":true}}
+  config_schema: {"board_id":{"type":"string","minLength":1,"maxLength":255,"description":"Exact Work board component id.","title":"Board","picker":"wc-component-picker","class":"work.board","role":"primary","required":true},"template_id":{"type":"string","minLength":1,"maxLength":64,"pattern":"^[a-z][a-z0-9_-]*$","description":"Board-local template id.","title":"Template id","required":true},"version":{"type":"string","minLength":1,"maxLength":36,"pattern":"^[0-9a-f-]{36}$","description":"An exact immutable template version from the catalog.","title":"Template version","required":true}}
   input_schema: {"type":"object","properties":{"overrides":{"type":"object","maxProperties":200,"additionalProperties":{},"description":"Work field codes mapped to values accepted on create."}},"required":[],"additionalProperties":false}
   output_schema: {"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":255,"description":"Created Work item id."}},"required":["id"],"additionalProperties":false}
 # END generated contracts

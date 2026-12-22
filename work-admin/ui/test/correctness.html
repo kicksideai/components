@@ -51,7 +51,7 @@
       --p-text-color:#1e293b; --p-text-muted-color:#475569; --p-content-background:#fff;
       --p-content-border-color:#cbd5e1; --p-primary-color:#2563eb; --p-primary-contrast-color:#fff;
       --p-warn-600:#d97706; --kx-surface-1:#f8fafc; --kx-control-height:34px;
-      --p-focus-ring-color:#2563eb; font-family:system-ui,sans-serif; color:#1e293b;
+      --p-focus-ring-color:#2563eb; font-family:system-ui,sans-serif; color:var(--p-text-color);
     } body { padding:24px; } #fixture { min-height:700px; } dialog { border:1px solid #cbd5e1; border-radius:12px; padding:24px; }`
     document.head.append(sheet)
     const mode = new URLSearchParams(location.search).get('mode')

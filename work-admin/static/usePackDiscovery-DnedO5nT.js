@@ -1,6 +1,6 @@
-import { defineComponent as _e, useId as Pe, openBlock as ue, createElementBlock as ce, unref as ge, normalizeClass as De, createElementVNode as Q, createTextVNode as Fe, toDisplayString as be, createCommentVNode as $e, renderSlot as ee, ref as X, watch as xe, onUnmounted as Ge, onMounted as Ve, onBeforeUnmount as Be, nextTick as Ue } from "vue";
-import { api as Oe } from "@wippy-fe/proxy";
-const We = ["aria-labelledby"], Ye = { class: "kx-railhead" }, ze = ["id"], He = { key: 0 }, Je = { class: "kx-railhead-acts" }, Xe = { class: "kx-rail-body" }, at = /* @__PURE__ */ _e({
+import { defineComponent as xe, useId as Pe, openBlock as ue, createElementBlock as ce, unref as be, normalizeClass as De, createElementVNode as Z, createTextVNode as Fe, toDisplayString as we, createCommentVNode as $e, renderSlot as te, ref as q, watch as Oe, onUnmounted as Ge, onMounted as Ve, onBeforeUnmount as Be, nextTick as Ue } from "vue";
+import { api as Ne } from "@wippy-fe/proxy";
+const We = ["aria-labelledby"], Ye = { class: "kx-railhead" }, ze = ["id"], He = { key: 0 }, Je = { class: "kx-railhead-acts" }, qe = { class: "kx-rail-body" }, at = /* @__PURE__ */ xe({
   __name: "ListRail",
   props: {
     title: {},
@@ -11,90 +11,90 @@ const We = ["aria-labelledby"], Ye = { class: "kx-railhead" }, ze = ["id"], He =
     const o = Pe();
     return (a, u) => (ue(), ce("aside", {
       class: De(["kx-rail", { "kx-settings-list-rail": e.settings }]),
-      "aria-labelledby": ge(o)
+      "aria-labelledby": be(o)
     }, [
-      Q("div", Ye, [
-        Q("span", {
-          id: ge(o),
+      Z("div", Ye, [
+        Z("span", {
+          id: be(o),
           class: "kx-railhead-title"
         }, [
-          Fe(be(e.title), 1),
-          e.count !== void 0 ? (ue(), ce("b", He, be(e.count), 1)) : $e("", !0)
+          Fe(we(e.title), 1),
+          e.count !== void 0 ? (ue(), ce("b", He, we(e.count), 1)) : $e("", !0)
         ], 8, ze),
-        Q("div", Je, [
-          ee(a.$slots, "actions")
+        Z("div", Je, [
+          te(a.$slots, "actions")
         ])
       ]),
-      ee(a.$slots, "toolbar"),
-      Q("div", Xe, [
-        ee(a.$slots, "default")
+      te(a.$slots, "toolbar"),
+      Z("div", qe, [
+        te(a.$slots, "default")
       ])
     ], 10, We));
   }
 });
-class q extends Error {
+class X extends Error {
   constructor(o, a, u) {
     super(o.message ?? o.error ?? `${a} failed`), this.name = "ApiError", this.kind = o.kind, this.details = o.details, this.retryable = o.retryable, this.status = u;
   }
 }
-function te(e) {
+function ne(e) {
   return typeof e == "object" && e !== null && !Array.isArray(e);
 }
-function Ne(e, o, a) {
-  return new q({
+function je(e, o, a) {
+  return new X({
     message: typeof e.message == "string" ? e.message : void 0,
     error: typeof e.error == "string" ? e.error : void 0,
     kind: typeof e.kind == "string" ? e.kind : void 0,
-    details: te(e.details) ? e.details : void 0,
+    details: ne(e.details) ? e.details : void 0,
     retryable: typeof e.retryable == "boolean" ? e.retryable : void 0
   }, o, a);
 }
-function qe(e, o) {
-  if (e instanceof q) return e;
-  if (te(e) && te(e.response) && te(e.response.data)) {
+function Xe(e, o) {
+  if (e instanceof X) return e;
+  if (ne(e) && ne(e.response) && ne(e.response.data)) {
     const { data: a, status: u } = e.response;
-    return Ne(a, o, typeof u == "number" ? u : void 0);
+    return je(a, o, typeof u == "number" ? u : void 0);
   }
-  return e instanceof Error ? e : new q({ kind: "UNAVAILABLE" }, o);
+  return e instanceof Error ? e : new X({ kind: "UNAVAILABLE" }, o);
 }
-async function je(e, o) {
+async function Ie(e, o) {
   let a;
   try {
     a = (await e()).data;
   } catch (u) {
-    throw qe(u, o);
+    throw Xe(u, o);
   }
   if (a?.success === !0 && a.data !== void 0) return a.data;
-  throw a?.success === !1 ? Ne(a, o) : new q({ kind: "INTERNAL", message: `${o}: invalid response envelope`, details: { code: "response_envelope_invalid" } }, o);
+  throw a?.success === !1 ? je(a, o) : new X({ kind: "INTERNAL", message: `${o}: invalid response envelope`, details: { code: "response_envelope_invalid" } }, o);
 }
-const we = {
+const ye = {
   key_prefix_taken: "That item key prefix is already in use. Choose another prefix.",
   plugin_config_invalid: "The plugin rejected this configuration. Check its settings and try again.",
   generation_changed: "The board settings changed. Review your changes again before applying them.",
   no_parked_migration: "There is no paused migration to resume."
 };
 function fe(e, o) {
-  const a = e instanceof q ? e.details?.code : void 0, u = e instanceof Error && e.message || o;
-  return typeof a != "string" || !a.trim() ? u : `${Object.hasOwn(we, a) ? we[a] : u}
+  const a = e instanceof X ? e.details?.code : void 0, u = e instanceof Error && e.message || o;
+  return typeof a != "string" || !a.trim() ? u : `${Object.hasOwn(ye, a) ? ye[a] : u}
 Error code: ${a}`;
 }
 function le(e, o, a) {
-  return je(() => Oe.get(e, { params: a }), o);
+  return Ie(() => Ne.get(e, { params: a }), o);
 }
 function J(e, o, a) {
-  return je(() => Oe.post(e, o), a);
+  return Ie(() => Ne.post(e, o), a);
 }
-function ye(e) {
+function ve(e) {
   return e && typeof e == "object" && !Array.isArray(e) ? e : {};
 }
-const ie = (e) => /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|^[\w.]+:[\w.]+$/i.test(e), de = /* @__PURE__ */ new Map();
-function re(e, o = /* @__PURE__ */ new Map()) {
-  if (Array.isArray(e)) return e.map((u) => re(u, o)).join(", ");
+const se = (e) => /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|^[\w.]+:[\w.]+$/i.test(e), de = /* @__PURE__ */ new Map();
+function ie(e, o = /* @__PURE__ */ new Map()) {
+  if (Array.isArray(e)) return e.map((u) => ie(u, o)).join(", ");
   if (typeof e == "string") return o.get("user:" + e) ?? (/^[^@\s]+@[^@\s]+$/.test(e) ? e : "Unavailable person");
   if (!e || typeof e != "object") return e ? "Unknown person" : "—";
   const a = e;
-  for (const u of ["display_name", "displayName", "name", "label"]) if (typeof a[u] == "string" && a[u] && !ie(a[u])) return a[u];
-  return o.get(`${a.kind ?? "user"}:${a.id}`) ?? (typeof a.email == "string" && a.email ? a.email : a.kind === "group" ? "Unavailable group" : typeof a.id == "string" ? re(a.id, o) : "Unavailable person");
+  for (const u of ["display_name", "displayName", "name", "label"]) if (typeof a[u] == "string" && a[u] && !se(a[u])) return a[u];
+  return o.get(`${a.kind ?? "user"}:${a.id}`) ?? (typeof a.email == "string" && a.email ? a.email : a.kind === "group" ? "Unavailable group" : typeof a.id == "string" ? ie(a.id, o) : "Unavailable person");
 }
 function Ke(e) {
   if (Array.isArray(e)) return e.flatMap(Ke);
@@ -110,7 +110,7 @@ async function Qe(e, o) {
     const i = /* @__PURE__ */ new Map();
     for (let n = 0; n < a.length; n += 200) {
       const t = await J(`/api/v1/work-admin/boards/${encodeURIComponent(e)}/principal_labels`, { refs: a.slice(n, n + 200) }, "Display names");
-      for (const d of t.principals) d.label.trim() && !ie(d.label) && d.label !== d.id && i.set(`${d.type}:${d.id}`, d.label.trim());
+      for (const d of t.principals) d.label.trim() && !se(d.label) && d.label !== d.id && i.set(`${d.type}:${d.id}`, d.label.trim());
     }
     return i;
   })();
@@ -122,9 +122,9 @@ async function Qe(e, o) {
   }
 }
 function Ze(e, o) {
-  const a = X(/* @__PURE__ */ new Map()), u = X("");
+  const a = q(/* @__PURE__ */ new Map()), u = q("");
   let h = 0;
-  return xe([e, o], async ([p, c]) => {
+  return Oe([e, o], async ([p, c]) => {
     const i = ++h;
     if (a.value = /* @__PURE__ */ new Map(), u.value = "", !(!p || !c.length))
       try {
@@ -138,22 +138,22 @@ function Ze(e, o) {
   }), {
     labels: a,
     error: u,
-    label: (p) => re(p, a.value),
+    label: (p) => ie(p, a.value),
     remember: (p, c) => {
-      c.trim() && !ie(c) && c !== p.id && a.value.set(`${p.kind}:${p.id}`, c.trim());
+      c.trim() && !se(c) && c !== p.id && a.value.set(`${p.kind}:${p.id}`, c.trim());
     }
   };
 }
-function se(e) {
-  if (ie(e)) return "Untitled";
+function Q(e) {
+  if (se(e)) return "Untitled";
   const o = e.replace(/[_-]+/g, " ");
   return o.charAt(0).toUpperCase() + o.slice(1);
 }
 function lt(e) {
-  return e.title?.trim() || se(e.code);
+  return e.title?.trim() || Q(e.code);
 }
-function Ie(e, o, a = re) {
-  return e == null ? "—" : o?.type === "principal" ? a(e) : Array.isArray(e) ? e.map((u) => Ie(u, o, a)).join(", ") : o?.type === "option" && typeof e == "string" ? o.options?.find((u) => u.id === e)?.label || se(e) : typeof e == "boolean" ? e ? "Yes" : "No" : typeof e == "object" ? (o?.form === "ref" || o?.type === "item") && "unavailable" in e ? "Unavailable" : o?.form === "dec" && "m" in e && "e" in e && typeof e.m == "number" && typeof e.e == "number" ? (e.m * 10 ** e.e).toFixed(Math.max(0, -e.e)) : o?.form === "ref" && "ref" in e && Array.isArray(e.ref) || o?.form === "ref" && "id" in e && typeof e.id == "string" || o?.type === "item" && "item" in e && typeof e.item == "string" ? "Linked item" : JSON.stringify(e) : String(e);
+function Ce(e, o, a = ie) {
+  return e == null ? "—" : o?.type === "principal" ? a(e) : Array.isArray(e) ? e.map((u) => Ce(u, o, a)).join(", ") : o?.type === "option" && typeof e == "string" ? o.options?.find((u) => u.id === e)?.label || Q(e) : typeof e == "boolean" ? e ? "Yes" : "No" : typeof e == "object" ? (o?.form === "ref" || o?.type === "item") && "unavailable" in e ? "Unavailable" : o?.form === "dec" && "m" in e && "e" in e && typeof e.m == "number" && typeof e.e == "number" ? (e.m * 10 ** e.e).toFixed(Math.max(0, -e.e)) : o?.form === "ref" && "ref" in e && Array.isArray(e.ref) || o?.form === "ref" && "id" in e && typeof e.id == "string" || o?.type === "item" && "item" in e && typeof e.item == "string" ? "Linked item" : JSON.stringify(e) : String(e);
 }
 function dt(e) {
   return ["formula", "rollup", "counter", "rank"].includes(e.type ?? "");
@@ -161,7 +161,7 @@ function dt(e) {
 function ut(e, o) {
   const a = Ze(e, o);
   return {
-    display: (u, h) => Ie(u, h, a.label),
+    display: (u, h) => Ce(u, h, a.label),
     principalLabel: a.label,
     rememberPrincipal: a.remember,
     nameError: a.error,
@@ -169,9 +169,9 @@ function ut(e, o) {
   };
 }
 function et(e) {
-  return Object.entries(ye(e.properties)).map(([o, a]) => {
-    const u = ye(a);
-    return { key: o, title: typeof u.title == "string" && u.title.trim() ? u.title : se(o), description: typeof u.description == "string" ? u.description : "", required: Array.isArray(e.required) && e.required.includes(o), schema: u };
+  return Object.entries(ve(e.properties)).map(([o, a]) => {
+    const u = ve(a);
+    return { key: o, title: typeof u.title == "string" && u.title.trim() ? u.title : Q(o), description: typeof u.description == "string" ? u.description : "", required: Array.isArray(e.required) && e.required.includes(o), schema: u };
   });
 }
 function ct(e, o) {
@@ -181,7 +181,7 @@ function ct(e, o) {
 function ft(e) {
   return e.detail;
 }
-const tt = ["aria-label", "aria-busy"], ht = /* @__PURE__ */ _e({
+const tt = ["aria-label", "aria-busy"], ht = /* @__PURE__ */ xe({
   __name: "NativeDialog",
   props: {
     visible: { type: Boolean },
@@ -191,7 +191,7 @@ const tt = ["aria-label", "aria-busy"], ht = /* @__PURE__ */ _e({
   },
   emits: ["close"],
   setup(e, { emit: o }) {
-    const a = e, u = o, h = X(null);
+    const a = e, u = o, h = q(null);
     let p = null;
     async function c() {
       await Ue();
@@ -205,7 +205,7 @@ const tt = ["aria-label", "aria-busy"], ht = /* @__PURE__ */ _e({
     function i(n) {
       n.preventDefault(), a.busy || u("close");
     }
-    return xe(() => a.visible, c), Ve(c), Be(() => {
+    return Oe(() => a.visible, c), Ve(c), Be(() => {
       h.value?.open && h.value.close(), p?.focus();
     }), (n, t) => (ue(), ce("dialog", {
       ref_key: "dialog",
@@ -219,30 +219,30 @@ const tt = ["aria-label", "aria-busy"], ht = /* @__PURE__ */ _e({
         e.visible && !e.busy && u("close");
       })
     }, [
-      ee(n.$slots, "default")
+      te(n.$slots, "default")
     ], 40, tt));
   }
-}), ne = "/api/v1/work", Z = (e) => `${ne}/boards/${encodeURIComponent(e)}`, Ce = {
+}), re = "/api/v1/work", ee = (e) => `${re}/boards/${encodeURIComponent(e)}`, Le = {
   boards: async () => {
     const e = [];
     let o;
     do {
-      const a = await le(`${ne}/boards${o ? "?after=" + encodeURIComponent(o) : ""}`, "Boards");
+      const a = await le(`${re}/boards${o ? "?after=" + encodeURIComponent(o) : ""}`, "Boards");
       e.push(...a.boards), o = a.next;
     } while (o);
     return e;
   },
-  packs: () => le(`${ne}/packs`, "Packs").then((e) => e.packs),
-  createBoard: (e, o, a, u = {}) => J(`${ne}/boards`, { title: e, declaration: o, idempotency_key: a, ...u }, "Create board"),
-  updateBoard: (e, o) => J(`${Z(e)}/update`, o, "Update board"),
-  schema: (e, o, a) => J(`${Z(e)}/get_schema`, { generation: o, ...a ? { check_plugins: !0 } : {} }, "Schema"),
+  packs: () => le(`${re}/packs`, "Packs").then((e) => e.packs),
+  createBoard: (e, o, a, u = {}) => J(`${re}/boards`, { title: e, declaration: o, idempotency_key: a, ...u }, "Create board"),
+  updateBoard: (e, o) => J(`${ee(e)}/update`, o, "Update board"),
+  schema: (e, o, a) => J(`${ee(e)}/get_schema`, { generation: o, ...a ? { check_plugins: !0 } : {} }, "Schema"),
   // Typed operands in conditions and transition assignments can select an item.
-  query: (e, o) => J(`${Z(e)}/query`, o, "Item choices"),
+  query: (e, o) => J(`${ee(e)}/query`, o, "Item choices"),
   async stateCounts(e) {
     const o = /* @__PURE__ */ Object.create(null);
     let a;
     do {
-      const u = await Ce.query(e, { group_by: "type", sub_group_by: "state", group_after: a, limit: 1 });
+      const u = await Le.query(e, { group_by: "type", sub_group_by: "state", group_after: a, limit: 1 });
       if (u.incomplete || u.reindexing) throw new Error("Counts unavailable");
       for (const h of u.groups ?? []) {
         if (typeof h.value != "string") continue;
@@ -253,7 +253,7 @@ const tt = ["aria-label", "aria-busy"], ht = /* @__PURE__ */ _e({
     } while (a);
     return o;
   },
-  item: (e, o) => J(`${Z(e)}/get`, { item: o }, "Item choice"),
+  item: (e, o) => J(`${ee(e)}/get`, { item: o }, "Item choice"),
   async options(e) {
     const o = await le(`/api/v1/work-admin/boards/${encodeURIComponent(e)}/options`, "Configuration options"), a = o.schema_options;
     return {
@@ -569,13 +569,13 @@ const pt = (function() {
     }
     function P(E) {
       let O = Number.POSITIVE_INFINITY, I = 0, A = Number.POSITIVE_INFINITY, F = 0, $ = E.graph(), V = $.marginx || 0, U = $.marginy || 0;
-      function he(W) {
-        let B = W.x, K = W.y, pe = W.width, me = W.height;
-        O = Math.min(O, B - pe / 2), I = Math.max(I, B + pe / 2), A = Math.min(A, K - me / 2), F = Math.max(F, K + me / 2);
+      function pe(W) {
+        let B = W.x, K = W.y, me = W.width, ge = W.height;
+        O = Math.min(O, B - me / 2), I = Math.max(I, B + me / 2), A = Math.min(A, K - ge / 2), F = Math.max(F, K + ge / 2);
       }
-      E.nodes().forEach((W) => he(E.node(W))), E.edges().forEach((W) => {
+      E.nodes().forEach((W) => pe(E.node(W))), E.edges().forEach((W) => {
         let B = E.edge(W);
-        Object.hasOwn(B, "x") && he(B);
+        Object.hasOwn(B, "x") && pe(B);
       }), O -= V, A -= U, E.nodes().forEach((W) => {
         let B = E.node(W);
         B.x -= O, B.y -= A;
@@ -2227,17 +2227,17 @@ function bt(e, o) {
   return [
     ...e.initial === o.id ? ["the initial state"] : [],
     ...(e.transitions ?? []).filter((a) => a.to === o.id || a.from !== "any" && a.from.includes(o.id)).map((a) => `transition ${nt(a)}`),
-    ...e.states.filter((a) => a.regions?.some((u) => u.initial === o.id)).map((a) => `lanes in ${Le(a)}`),
+    ...e.states.filter((a) => a.regions?.some((u) => u.initial === o.id)).map((a) => `lanes in ${he(a)}`),
     ...Object.entries(e.map ?? {}).filter(([, a]) => a === o.id).map(() => "existing item migration")
   ];
 }
 function wt(e, o) {
   return e.states.flatMap((a) => [
-    ...["on_pass", "on_fail", "on_cancel", "on_exhausted"].filter((u) => a.run?.[u] === o.id).map((u) => `${{ on_pass: "success", on_fail: "failure", on_cancel: "cancellation", on_exhausted: "exhaustion" }[u]} handler in ${Le(a)}`),
+    ...["on_pass", "on_fail", "on_cancel", "on_exhausted"].filter((u) => a.run?.[u] === o.id).map((u) => `${{ on_pass: "success", on_fail: "failure", on_cancel: "cancellation", on_exhausted: "exhaustion" }[u]} handler in ${he(a)}`),
     ...(a.timers ?? []).filter((u) => u.then?.transition === o.id).map(() => "a timer")
   ]);
 }
-const Le = (e) => e?.name || "Untitled state", nt = (e) => e.name?.trim() || se(e.id), yt = (e) => ({ unstarted: "Not started", triage: "Triage", backlog: "Backlog", started: "In progress", completed: "Done", canceled: "Canceled" })[e] ?? "In progress", vt = (e) => ({ human: "Person", gate: "Approval", automated: "Automation", parallel: "Parallel" })[e ?? "human"] ?? "Person";
+const he = (e) => e?.name || "Untitled state", nt = (e) => e.name?.trim() || Q(e.id), yt = (e) => ({ unstarted: "Not started", triage: "Triage", backlog: "Backlog", started: "In progress", completed: "Done", canceled: "Canceled" })[e] ?? "In progress", vt = (e) => ({ human: "Person", gate: "Approval", automated: "Automation", parallel: "Parallel" })[e ?? "human"] ?? "Person";
 function Et(e, o) {
   if (e.id === o.initial) return "Starts here";
   if (e.category === "completed") return "Finished";
@@ -2255,7 +2255,13 @@ function kt(e, o) {
   const a = e.release_when?.approvals?.min ?? 1, u = e.category === "completed" ? "Work is finished here." : e.category === "canceled" ? "Work stops here." : e.kind === "gate" ? e.release_when?.approvals ? `Items wait here until ${a === 1 ? "one person approves" : `${a} people approve`}.` : "Items wait until the release rules are met." : e.kind === "automated" ? "An automation runs when an item arrives." : e.kind === "parallel" ? `Items travel through lanes; ${Me(e)}.` : "A person chooses when to move the item on.", h = o.policy?.wip?.[e.id]?.limit;
   return u + (h !== void 0 ? ` At most ${h} at a time.` : "");
 }
-function _t(e) {
+function _t(e, o, a, u) {
+  const h = e.states.find((i) => i.id === u?.to);
+  if (!u || !h) return "";
+  const p = /* @__PURE__ */ new Set([...a.require ?? [], ...(u.set ?? []).filter((i) => !i.clear).map((i) => i.field)]), c = [.../* @__PURE__ */ new Set([...h.require ?? [], ...u.require ?? []])].filter((i) => !p.has(i)).map((i) => o.fields?.find((n) => n.code === i)?.title || Q(i));
+  return c.length ? `${he(h)} needs ${new Intl.ListFormat("en").format(c)}. Fill ${c.length > 1 ? "them" : "it"} before this route can be used.` : "";
+}
+function xt(e) {
   const o = e.transitions ?? [], a = [], u = /* @__PURE__ */ new Set();
   let h = e.states.find((c) => c.id === e.initial);
   const p = new Map(e.states.map((c, i) => [c.id, i]));
@@ -2270,16 +2276,16 @@ function Re(e) {
   return e.migration ?? (o?.kind === "automated" || o?.kind === "parallel" ? "pin" : "follow");
 }
 const H = (e) => JSON.parse(JSON.stringify(e));
-function xt(e) {
+function Ot(e) {
   return e?.admin === !0;
 }
-function Ot(e, o, a) {
+function Nt(e, o, a) {
   const u = o + a;
   if (o < 0 || o >= e.length || u < 0 || u >= e.length) return;
   const [h] = e.splice(o, 1);
   e.splice(u, 0, h);
 }
-function Nt(e, o, a) {
+function jt(e, o, a) {
   const u = o.code;
   if (u === a) return;
   if (e.fields?.some((n) => n.expression)) throw new Error("Clear formula expressions before renaming a field, then restore them with the new code.");
@@ -2320,14 +2326,14 @@ function Nt(e, o, a) {
     }
   }
 }
-function ve({ migration: e, map: o, ...a }) {
+function Ee({ migration: e, map: o, ...a }) {
   return JSON.stringify(a);
 }
-function jt(e, o) {
+function It(e, o) {
   const a = H(e);
   for (const h of a.processes ?? []) {
     const p = o.processes?.find((c) => c.id === h.id);
-    if (p && ve(h) !== ve(p) && (h.migration = "follow"), h.map) {
+    if (p && Ee(h) !== Ee(p) && (h.migration = "follow"), h.map) {
       for (const [c, i] of Object.entries(h.map))
         (h.states.some((n) => n.id === c) || !h.states.some((n) => n.id === i)) && delete h.map[c];
       Object.keys(h.map).length || delete h.map;
@@ -2350,21 +2356,21 @@ function jt(e, o) {
   }
   return Object.keys(u).length ? a.remove = u : delete a.remove, a;
 }
-function Ee(e) {
+function ke(e) {
   return Object.fromEntries(Object.entries(e).filter(([, o]) => o !== "keep"));
 }
-function It(e, o, a, u = {}) {
-  const h = Ee(u), p = JSON.stringify({ declaration: e, configs: a, resolutions: h });
+function Ct(e, o, a, u = {}) {
+  const h = ke(u), p = JSON.stringify({ declaration: e, configs: a, resolutions: h });
   return {
     declaration: H(e),
     expected_generation: o,
     plugin_configs: H(a),
     resolutions: H(h),
-    matches: (c, i, n, t = {}) => o === i && p === JSON.stringify({ declaration: c, configs: n, resolutions: Ee(t) })
+    matches: (c, i, n, t = {}) => o === i && p === JSON.stringify({ declaration: c, configs: n, resolutions: ke(t) })
   };
 }
-const Ct = (e) => [...e?.refused ?? [], ...e?.changes ?? []].filter((o) => o.what === "field.remove" && o.path);
-function Lt(e) {
+const Lt = (e) => [...e?.refused ?? [], ...e?.changes ?? []].filter((o) => o.what === "field.remove" && o.path);
+function Mt(e) {
   const o = H(e), a = [...new Set(o.declaration.item_types?.flatMap((h) => h.fields) ?? [])], u = (h) => {
     const p = a.indexOf(h);
     return p < 0 ? a.length : p;
@@ -2377,14 +2383,14 @@ function Lt(e) {
   for (const h of o.declaration.processes ?? []) h.migration ??= o.compiled.processes?.find((p) => p.id === h.id)?.migration ?? Re(h);
   return o;
 }
-function Mt(e, o) {
+function Rt(e, o) {
   return (o.processes ?? []).filter((a) => Re(a) !== "pin" && e.changes.some((u) => u.code === "process " + a.id && u.what !== "add" && u.class !== "cosmetic" && u.class !== "refused")).map((a) => a.id);
 }
-function Rt(e, o, a) {
+function Tt(e, o, a) {
   const u = [a, `item_type ${a}`, `relation ${a}`, `process ${a}`], h = e.refused.filter((p) => u.includes(p.code) && p.what !== "field.remove");
   return o === "fields" && h.push(...e.changes.filter((p) => p.code === a && p.what === "removed" && p.class === "semantic")), h.length ? h.map(rt).join(" ") : void 0;
 }
-function Tt(e, o, a) {
+function At(e, o, a) {
   if (o === "fields") {
     e.fields = e.fields?.filter((u) => u.code !== a);
     for (const u of e.item_types ?? [])
@@ -2394,8 +2400,8 @@ function Tt(e, o, a) {
 function rt(e) {
   return e.what === "invalid" ? e.detail || "The definition is invalid." : [e.what === "removed" ? "Items still hold values in this field." : e.code.startsWith("item_type ") && e.what === "remove" ? "Items still use this item type." : e.code.startsWith("relation ") && e.what === "remove" ? "Links still use this relation type." : e.what === "options.remove" ? "Items still hold values in this option field." : e.what === "state.remove" ? "Items still occupy this state. Map them to a surviving state." : e.what === "process" ? "An existing item type cannot change process." : ["type", "form", "cardinality"].includes(e.what) || e.what.startsWith("config.") ? "This change alters the representation of stored values. Add a new field and migrate values first." : e.what === "state.kind" ? "An existing state cannot change kind. Create a new state and map existing items to it." : e.what === "shape" && e.code.startsWith("relation ") ? "Existing links prevent a cardinality or symmetry change." : "Stored data or a schema dependency prevents this change.", e.detail, e.count ? `${e.count} items` : ""].filter(Boolean).join(" ");
 }
-function At(e, o) {
-  if (!(e instanceof q)) return [];
+function St(e, o) {
+  if (!(e instanceof X)) return [];
   const a = e.details ?? {};
   let u = typeof a.field == "string" ? a.field : "";
   if (!u) {
@@ -2404,22 +2410,22 @@ function At(e, o) {
   }
   return u ? [{ code: u, class: "refused", what: "invalid", detail: fe(e, "The definition is invalid.") }] : [];
 }
-const St = {
+const Pt = {
   unchanged: "Nothing changes.",
   cosmetic: "These changes update labels or settings. Saved item values keep their meaning.",
   additive: "New choices or definitions become available to items.",
   semantic: "These changes can affect existing items or how they are found.",
   refused: "Resolve the blocked changes before applying this draft.",
   initial: "These settings will be used when the board is ready."
-}, ke = (e) => !("problem" in e);
-function Pt(e) {
-  const o = ke(e) ? e.plugins.find((u) => u.problem && u.installed)?.problem : e.problem, a = o ? `${o.message} (Error code: ${o.code})` : ke(e) && e.plugins.some((u) => !u.installed) ? "A required plugin is unavailable." : void 0;
+}, _e = (e) => !("problem" in e);
+function Dt(e) {
+  const o = _e(e) ? e.plugins.find((u) => u.problem && u.installed)?.problem : e.problem, a = o ? `${o.message} (Error code: ${o.code})` : _e(e) && e.plugins.some((u) => !u.installed) ? "A required plugin is unavailable." : void 0;
   return { ...e, title: e.title ?? "Unnamed pack", icon: e.icon ?? "tabler:package-off", disabled: !!a, unavailable: a };
 }
-function Dt(e, o) {
+function Ft(e, o) {
   return { pack: e.id, version: e.version, expected_generation: o };
 }
-async function Ft(e, o) {
+async function $t(e, o) {
   const a = { ...H(e), resolutions: H(e.resolutions ?? {}) };
   let u = await o(a);
   return a.maps || (a.maps = H(u.maps), u = await o(a)), { request: a, plan: u };
@@ -2431,13 +2437,13 @@ function it() {
     return () => o === e;
   };
 }
-function $t() {
-  const e = X([]), o = X(!1), a = X(""), u = it();
+function Gt() {
+  const e = q([]), o = q(!1), a = q(""), u = it();
   async function h(c = () => !0) {
     const i = u();
     a.value = "", o.value = !0;
     try {
-      const n = await Ce.packs();
+      const n = await Le.packs();
       i() && c() && (e.value = n);
     } catch (n) {
       i() && c() && (a.value = fe(n, "Could not load packs."));
@@ -2451,33 +2457,34 @@ function $t() {
   return { packs: e, loading: o, error: a, load: h, reset: p };
 }
 export {
-  Tt as A,
-  Nt as B,
+  At as A,
+  jt as B,
   vt as C,
-  q as D,
-  qe as E,
+  X as D,
+  Xe as E,
   gt as F,
   Ke as G,
-  kt as H,
-  wt as I,
-  bt as J,
-  ct as K,
-  Ze as L,
-  ie as M,
-  St as N,
-  H as O,
-  Ft as P,
-  Dt as Q,
-  Ct as R,
-  jt as S,
-  Mt as T,
-  Lt as U,
-  It as V,
-  At as W,
-  Rt as X,
+  _t as H,
+  kt as I,
+  wt as J,
+  bt as K,
+  ct as L,
+  Ze as M,
+  se as N,
+  Pt as O,
+  H as P,
+  $t as Q,
+  Ft as R,
+  Lt as S,
+  It as T,
+  Rt as U,
+  Mt as V,
+  Ct as W,
+  St as X,
+  Tt as Y,
   ht as _,
-  ke as a,
-  xt as b,
+  _e as a,
+  Ot as b,
   et as c,
   at as d,
   ft as e,
@@ -2485,21 +2492,21 @@ export {
   pt as g,
   Et as h,
   J as i,
-  se as j,
+  Q as j,
   lt as k,
   it as l,
-  _t as m,
-  Ie as n,
-  ye as o,
-  Pt as p,
+  xt as m,
+  Ce as n,
+  ve as o,
+  Dt as p,
   ut as q,
   dt as r,
-  Le as s,
+  he as s,
   nt as t,
-  $t as u,
+  Gt as u,
   mt as v,
-  Ce as w,
+  Le as w,
   yt as x,
-  Ot as y,
+  Nt as y,
   rt as z
 };

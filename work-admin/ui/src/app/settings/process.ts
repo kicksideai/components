@@ -47,6 +47,15 @@ export function stateMeaning(state: State, draft: Declaration): string {
   const limit = draft.policy?.wip?.[state.id]?.limit
   return meaning + (limit !== undefined ? ` At most ${limit} at a time.` : '')
 }
+/** Names the required fields that neither the state being left nor the route itself fills. */
+export function routeGap(process: Process, draft: Declaration, from: State, route?: Transition): string {
+  const to = process.states.find(state => state.id === route?.to)
+  if (!route || !to) return ''
+  const filled = new Set([...(from.require ?? []), ...(route.set ?? []).filter(effect => !effect.clear).map(effect => effect.field)])
+  const missing = [...new Set([...(to.require ?? []), ...(route.require ?? [])])].filter(code => !filled.has(code))
+    .map(code => draft.fields?.find(field => field.code === code)?.title || humanize(code))
+  return missing.length ? `${stateTitle(to)} needs ${new Intl.ListFormat('en').format(missing)}. Fill ${missing.length > 1 ? 'them' : 'it'} before this route can be used.` : ''
+}
 export { processLayout } from './processLayout'
 export type { GraphNode, GraphEdge } from './processLayout'
 

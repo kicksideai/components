@@ -483,6 +483,10 @@ function saveMove() {
             <small v-if="issueProblem(writeError, schema).code">{{ issueProblem(writeError, schema).code }}</small>
             <Button v-if="uncertain" type="button" text size="small" label="Retry change" :loading="saving" @click="retryWrite" />
           </div>
+          <div v-for="stop in item.stopped" :key="stop.visit" class="kx-notice warn kanban-issue-stopped" role="status">
+            <Icon icon="tabler:player-pause" aria-hidden="true" />
+            <span class="kx-notice-text">{{ stop.message }}</span>
+          </div>
           <div v-if="blockers.length" class="kanban-issue-blockers" role="group" aria-label="Blocked by">
             <Icon icon="tabler:ban" aria-hidden="true" />
             <span>Blocked by</span>

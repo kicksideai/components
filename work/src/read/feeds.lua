@@ -114,7 +114,7 @@ local function page(tx: storage_types.Executor, board: domain.Board, dialect: st
                 item.state, item.category, item.parent, item.values = view.state, view.category, view.parent, view.values
                 item.rank = view.rank
                 item.visit, item.process_generation = view.visit, view.process_generation
-                item.value_states, item.gate, item.awaiting = view.value_states, view.gate, view.awaiting
+                item.value_states, item.gate, item.awaiting, item.stopped = view.value_states, view.gate, view.awaiting, view.stopped
                 local comments, cerr = comment_repo.page(tx, board.board_id, held.item_id, "", 10001)
                 if cerr then return nil, cerr end
                 if #(comments or {}) > 10000 then

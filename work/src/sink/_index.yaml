@@ -37,7 +37,7 @@ entries:
     board_id:
       type: string
       picker: wc-component-picker
-      class: work_board
+      class: work.board
       role: primary
       required: true
       title: Board
@@ -75,5 +75,5 @@ entries:
   capabilities: { receipt_identity: 2, structured_failure: 1 }
   operations: { upsert: {} }
   config_schema:
-    board_id: { type: string, picker: wc-component-picker, class: work_board, role: primary, required: true, title: Board }
+    board_id: { type: string, picker: wc-component-picker, class: work.board, role: primary, required: true, title: Board }
   input_schema: { type: object }

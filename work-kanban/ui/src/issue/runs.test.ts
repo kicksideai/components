@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { describe, expect, it } from 'vitest'
-import { hasRuns, runOutcome, runOutputs } from './runs'
+import { hasRuns, runOutcome, runOutputs, runStop } from './runs'
 import type { Schema, StageRun } from './types'
 
 const run = (patch: Partial<StageRun> = {}): StageRun => ({ visit: 3, attempt: 1, state: 'building', started_at: '2026-12-20T10:00:00Z', ...patch })
@@ -28,8 +28,17 @@ describe('stage runs', () => {
   it('names the outcome of finished, retrying and running attempts', () => {
     expect(runOutcome(run({ outcome: 'passed', finished_at: '2026-12-20T10:01:00Z' }))).toEqual({ label: 'Passed', severity: 'success' })
     expect(runOutcome(run({ outcome: 'failed' })).severity).toBe('danger')
+    expect(runOutcome(run({ outcome: 'canceled', outputs: { reason: 'transition' } })).label).toBe('Canceled')
+    expect(runOutcome(run({ outcome: 'canceled', outputs: { reason: 'declined' } }))).toEqual({ label: 'Declined', severity: 'warn' })
     expect(runOutcome(run({ retry_at: '2026-12-20T10:02:00Z' })).label).toBe('Retry scheduled')
     expect(runOutcome(run()).label).toBe('Running')
+  })
+
+  it('gives the reason of a stop to the last attempt of its visit', () => {
+    const stop = { visit: 2, code: 'required_field', field: 'priority', message: 'Stopped: Done needs Priority. Fill it and the item moves on.' }
+    const rows = [run({ visit: 2, attempt: 2 }), run({ visit: 2, attempt: 1 }), run({ visit: 1, attempt: 1 })]
+    expect(rows.map(row => runStop(row, rows, [stop]))).toEqual([stop, undefined, undefined])
+    expect(runStop(rows[0], rows)).toBeUndefined()
   })
 
   it('links only http outputs and shows other values as text', () => {

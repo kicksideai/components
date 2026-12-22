@@ -10,6 +10,7 @@ entries:
     timeout: 600s
   source: file://../query_test.lua
   method: run
+  modules: [json, registry]
   imports:
     test: wippy.test:test
     scoped: app:scoped

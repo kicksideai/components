@@ -1,7 +1,7 @@
 // @vitest-environment node
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { afterAll, beforeAll, expect, it } from 'vitest'
-import { chromium, type Browser, type Page, type Route } from 'playwright'
+import { chromium, type Browser, type Locator, type Page, type Route } from 'playwright'
 import { createServer, type ViteDevServer } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { mkdir } from 'node:fs/promises'
@@ -22,6 +22,24 @@ async function shot(page: Page, name: string) {
     await mkdir(process.env.WORK_ADMIN_SCREENSHOTS, { recursive: true })
     await page.screenshot({ path: resolve(process.env.WORK_ADMIN_SCREENSHOTS, name + '.png'), fullPage: true })
   }
+}
+/** Contrast of an element's text on the first opaque background behind it. */
+function contrast(target: Locator) {
+  return target.evaluate(element => {
+    const paint = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+    const rgba = (color: string) => {
+      paint.clearRect(0, 0, 1, 1); paint.fillStyle = color; paint.fillRect(0, 0, 1, 1)
+      return [...paint.getImageData(0, 0, 1, 1).data]
+    }
+    const luminance = (color: number[]) => {
+      const [r, g, b] = color.slice(0, 3).map(c => c / 255).map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    let box: Element | null = element, background = [255, 255, 255, 0]
+    while (box && background[3] < 255) { background = rgba(getComputedStyle(box).backgroundColor); box = box.parentElement }
+    const [light, dark] = [luminance(rgba(getComputedStyle(element).color)), luminance(background)].sort((a, b) => b - a)
+    return (light + 0.05) / (dark + 0.05)
+  })
 }
 const longBoardName = 'UnbrokenBoardName'.repeat(10)
 
@@ -64,6 +82,7 @@ async function fixture(mode: string, missing = false, width = 1500, input: { has
     process.name = 'Delivery process'
     process.states[1].kind = 'automated'
     process.states[1].run = { stage: 'Verify', on_pass: 'finish' }
+    process.states[2].require = ['priority']
     process.transitions!.push({ id: 'cancel', name: 'Return to queue', from: 'any', to: 'todo' })
   }
   const access = { read: true, write: true, admin: true }
@@ -427,6 +446,28 @@ it('keeps a transition used by a stage when removal is requested on the map', as
     await page.keyboard.press('Delete')
     await inspector.getByRole('alert').filter({ hasText: 'Used by success handler in In progress' }).waitFor()
     expect(await map.getByRole('button', { name: 'Edit transition Complete' }).count()).toBe(2)
+  } finally { await page.close() }
+}, 30000)
+
+it.each([[390, 'light'], [390, 'dark'], [1440, 'light'], [1440, 'dark']] as const)('names what each result of a stage leaves empty at %s px in %s', async (width, theme) => {
+  const { page, map, errors } = await processEditing(width, theme)
+  try {
+    await map.getByRole('button', { name: 'Edit state In progress' }).press('Enter')
+    const inspector = page.getByRole('complementary', { name: 'State inspector' })
+    for (const label of ['If it succeeds, go to', 'If declined or canceled, go to', 'If it fails, go to']) {
+      await inspector.getByRole('combobox', { name: label }).waitFor()
+    }
+    const gap = inspector.getByRole('note').filter({ hasText: 'Done needs Priority. Fill it before this route can be used.' })
+    await gap.scrollIntoViewIfNeeded()
+    expect(await inspector.getByRole('note').count()).toBe(1)
+    for (const text of [gap, page.getByText('Delivery process', { exact: true }).first(), inspector.getByText('Items allowed here', { exact: true })]) {
+      expect(await contrast(text)).toBeGreaterThanOrEqual(4.5)
+    }
+    const bounds = (await gap.boundingBox())!
+    expect(bounds.x).toBeGreaterThanOrEqual(0)
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(width)
+    await shot(page, `stage-routes-${width}-${theme}`)
+    expect(errors).toEqual([])
   } finally { await page.close() }
 }, 30000)
 

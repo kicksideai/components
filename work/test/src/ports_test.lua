@@ -22,13 +22,36 @@ local function define()
                     test.eq(entry.data.event, output.type)
                     test.eq(entry.data.binding, binding.id)
                     local picker = entry.data.config_schema.thread_id
-                    test.eq(picker.class, "work_board")
+                    test.eq(picker.class, binding.meta.thread_class)
                     test.eq(picker.role, "primary")
                     test.is_true(picker.required)
                     test.is_nil(entry.data.config_schema.states)
                     test.is_nil(entry.data.config_schema.item_types)
                 end
                 test.eq(assert(registry.get(output.type)).data.schema.type, "object")
+            end
+        end)
+        test.it("lists a board for every picker that offers boards", function()
+            local h = fixture.board()
+            local classes: { [string]: string } = {}
+            local function collect(node: unknown, id: string)
+                if type(node) ~= "table" then return end
+                local map = node :: Map
+                if map.picker == "wc-component-picker" then classes[tostring(map.class)] = id end
+                for _, child in pairs(map) do collect(child, id) end
+            end
+            for _, namespace in ipairs({ "events", "sink", "binding", "blocks" }) do
+                for _, entry in ipairs(assert(registry.find({ [".ns"] = "kickside.work." .. namespace }))) do
+                    collect(entry.data, tostring(entry.id))
+                end
+            end
+            test.not_nil(next(classes))
+            for class, id in pairs(classes) do
+                local page = assert(h.call("contract_request", { contract = "kickside.core:threads", method = "list",
+                    value = { thread_class = class, limit = 1000 } }))
+                local found = false
+                for _, thread in ipairs(page.threads) do found = found or thread.component_id == h.id end
+                test.is_true(found, id .. " offers " .. class)
             end
         end)
         test.it("lists integration and tool discovery entries in their independent exact-id capabilities", function()

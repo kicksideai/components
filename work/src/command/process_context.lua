@@ -61,9 +61,9 @@ function C.take(ctx: types.PrepareContext, item: domain.StateItem, p: domain.Pro
     return nil
 end
 
-function C.record(ctx: types.PrepareContext, item: domain.StateItem, model: domain.Model, id: string, events: { domain.Event }): domain.OpPlan
+function C.record(ctx: types.PrepareContext, item: domain.StateItem, model: domain.Model, id: string, events: { domain.Event }, outcome: string?): domain.OpPlan
     local plan = C.done(ctx, item, plan_rules.item_group(item.item_id), events)
-    plan.route = { id = id, region = item.region, model = model }
+    plan.route = { id = id, region = item.region, model = model, outcome = outcome }
     return plan
 end
 

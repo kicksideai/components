@@ -168,7 +168,15 @@ function M.read(db: storage_types.Database, board_id: string, ops: { domain.Op }
         ctx.peer_boards = peers
         ctx.peer_errors = peer_errors
         for _, i in ipairs(indices) do if ops[i].moved_from then ctx.importing = true end end
-        for _, i in ipairs(indices) do plans[i] = items.plan_op(ctx, ops[i]) end
+        local moves: { [string]: integer } = {}
+        for n, i in ipairs(indices) do
+            local op = ops[i]
+            if op.op == "transition" and op.item then moves[op.item] = n end
+        end
+        for n, i in ipairs(indices) do
+            local op = ops[i]
+            plans[i] = items.plan_op(ctx, op, op.item ~= nil and (moves[op.item] or 0) > n)
+        end
         if ctx.importing then
             ctx.importing = nil
             for _, i in ipairs(indices) do
