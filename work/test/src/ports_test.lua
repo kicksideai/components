@@ -31,6 +31,18 @@ local function define()
                 test.eq(assert(registry.get(output.type)).data.schema.type, "object")
             end
         end)
+        test.it("says in its own words what every trigger and action does", function()
+            local found = 0
+            for _, port in ipairs(assert(registry.find({ ["meta.type"] = "kickside.automation.port" }))) do
+                if tostring(port.id):find("^kickside%.work%.") then
+                    found = found + 1
+                    local comment = port.meta.comment
+                    test.is_true(type(comment) == "string" and comment ~= "", tostring(port.id))
+                    test.is_true(comment ~= assert(registry.get(port.data.binding :: string)).meta.comment, tostring(port.id))
+                end
+            end
+            test.is_true(found >= 30)
+        end)
         test.it("lists a board for every picker that offers boards", function()
             local h = fixture.board()
             local classes: { [string]: string } = {}

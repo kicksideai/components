@@ -47,7 +47,7 @@ entries:
     title: Work board
     icon: tabler:layout-kanban
     thread_class: work.board
-    comment: One board per component; its thread is the command log and its projection owns the board tables.
+    comment: A board with its items, stages and history.
     retention:
       event_days: 90
     events:
@@ -197,6 +197,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work items
+    comment: Reads the items of the board you choose, and later their changes.
     group: Work
     class: kickside.work
     icon: tabler:layout-kanban
@@ -233,6 +234,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work changes
+    comment: Reads the items of the board you choose that have changed.
     group: Work
     class: kickside.work
     icon: tabler:layout-kanban

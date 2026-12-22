@@ -8,7 +8,7 @@ entries:
     type: kickside.block
     public: true
     title: Wait for Work item
-    description: Waits for a single live item state until the deadline passes. A live item with parallel regions returns work_wait_parallel_unsupported.
+    description: Waits until an item reaches the status you choose or the time is up. Items with parallel stages cannot be waited for.
   data:
     block:
       api_version: kickside.block/v1

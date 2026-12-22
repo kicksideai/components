@@ -35,6 +35,10 @@ local function define()
             local events = "kickside.work.time.events:"
             test.eq(found[events .. "worklog_changed_port"], events .. "worklog.changed")
             test.eq(found[events .. "over_estimate_port"], events .. "time.over_estimate")
+            for _, name in ipairs({ "worklog_changed_port", "over_estimate_port" }) do
+                local comment = assert(registry.get(events .. name)).meta.comment
+                test.is_true(type(comment) == "string" and comment ~= "", name)
+            end
         end)
 
         test.it("registers a Work-managed projection when a board enables Time", function()

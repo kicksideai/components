@@ -22,7 +22,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work items
-    description: Updates the items of a board, or creates them when a match field is set.
+    comment: Updates the items of a board, or creates them when a match field is set.
     icon: tabler:layout-kanban
     group: Work
     class: kickside.work
@@ -69,7 +69,7 @@ entries:
       write: kickside.work.binding:stage_launch
 - name: stage_launch_port
   kind: registry.entry
-  meta: { type: kickside.automation.port, title: Work stage launcher, private: true }
+  meta: { type: kickside.automation.port, title: Work stage launcher, comment: Starts the workflow of a stage., private: true }
   binding: kickside.work.sink:stage_launcher
   input_mode: transform_output
   capabilities: { receipt_identity: 2, structured_failure: 1 }

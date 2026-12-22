@@ -59,7 +59,7 @@ entries:
   schema: *payload
 - name: worklog_changed_port
   kind: registry.entry
-  meta: {type: kickside.automation.port, title: Work time logged or changed, group: Work}
+  meta: {type: kickside.automation.port, title: Work time logged or changed, comment: Starts when someone logs time or changes a time entry on the board you choose., group: Work}
   binding: kickside.work.time:attachment
   event: kickside.work.time.events:worklog.changed
   config_schema: &source
@@ -69,10 +69,10 @@ entries:
       class: work.time
       role: primary
       required: true
-      title: Work Time attachment
+      title: Board
 - name: over_estimate_port
   kind: registry.entry
-  meta: {type: kickside.automation.port, title: Work time over estimate, group: Work}
+  meta: {type: kickside.automation.port, title: Work time over estimate, comment: Starts when the time on an item passes its estimate on the board you choose., group: Work}
   binding: kickside.work.time:attachment
   event: kickside.work.time.events:time.over_estimate
   config_schema: *source

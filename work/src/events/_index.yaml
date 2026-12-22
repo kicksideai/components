@@ -1052,6 +1052,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work plugin rebuild
+    comment: Starts when the data a plugin keeps for the board you choose is built again.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:plugin.rebuild
@@ -1068,6 +1069,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work command recorded
+    comment: Starts when a change request to the board you choose is recorded.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:command.recorded
@@ -1078,6 +1080,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work schema applied
+    comment: Starts when new types, fields or stages take effect on the board you choose.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:schema.applied
@@ -1088,6 +1091,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work item created
+    comment: Starts when an item is added to the board you choose.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.created
@@ -1097,6 +1101,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work item changed
+    comment: Starts when a field of an item changes on the board you choose.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.changed
@@ -1106,6 +1111,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work item transitioned
+    comment: Starts when an item moves to another status on the board you choose.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.transitioned
@@ -1115,6 +1121,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work item migrated
+    comment: Starts when an item takes over a new version of its process on the board you choose.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.migrated
@@ -1124,6 +1131,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work item ranked
+    comment: Starts when an item gets another place in the order of the board you choose.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.ranked
@@ -1133,6 +1141,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work rank rebalanced
+    comment: Starts when the board you choose stores the order of its items again.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:rank.rebalanced
@@ -1142,6 +1151,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work rollups recomputed
+    comment: Starts when totals are calculated again for items on the board you choose.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:rollups.recomputed
@@ -1151,6 +1161,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work item parented
+    comment: Starts when an item gets another parent item, or none, on the board you choose.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.parented
@@ -1160,6 +1171,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work item linked
+    comment: Starts when an item is linked to another item on the board you choose.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.linked
@@ -1169,6 +1181,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work item unlinked
+    comment: Starts when a link between items is removed on the board you choose.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.unlinked
@@ -1178,6 +1191,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work item purged
+    comment: Starts when an item leaves the trash of the board you choose for good.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.purged
@@ -1187,6 +1201,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work item deleted
+    comment: Starts when an item is moved to the trash on the board you choose.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.deleted
@@ -1196,6 +1211,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work item restored
+    comment: Starts when an item comes back from the trash on the board you choose.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.restored
@@ -1205,6 +1221,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work comment added
+    comment: Starts when someone comments on an item on the board you choose.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:comment.added
@@ -1214,6 +1231,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work comment edited
+    comment: Starts when a comment changes on the board you choose.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:comment.edited
@@ -1223,6 +1241,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work comment deleted
+    comment: Starts when a comment is deleted on the board you choose.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:comment.deleted
@@ -1232,6 +1251,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work plugin configured
+    comment: Starts when the settings of a plugin change on the board you choose.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:plugin.configured
@@ -1241,6 +1261,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work stage entered
+    comment: Starts when an item enters an automated stage on the board you choose.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:stage.entered
@@ -1257,6 +1278,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work stage progressed
+    comment: Starts when an automated stage reports progress on the board you choose.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:stage.progressed
@@ -1266,6 +1288,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work stage reported
+    comment: Starts when an automated stage ends with a result on the board you choose.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:stage.reported
@@ -1282,6 +1305,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work approval recorded
+    comment: Starts when a person approves or rejects an item on the board you choose.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:approval.recorded
@@ -1298,6 +1322,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work timer fired
+    comment: Starts when a timer of an item runs out on the board you choose.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:timer.fired
@@ -1314,6 +1339,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work bulk progress
+    comment: Starts each time a bulk change on the board you choose finishes a part.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:bulk.progress
@@ -1329,7 +1355,8 @@ entries:
   kind: registry.entry
   meta:
     type: kickside.automation.port
-    title: Work item move_prepared
+    title: Work item about to move
+    comment: Starts when an item is about to move from the board you choose to another board.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.move_prepared
@@ -1345,7 +1372,8 @@ entries:
   kind: registry.entry
   meta:
     type: kickside.automation.port
-    title: Work item moved_out
+    title: Work item moved to another board
+    comment: Starts when an item has moved from the board you choose to another board.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.moved_out
@@ -1361,7 +1389,8 @@ entries:
   kind: registry.entry
   meta:
     type: kickside.automation.port
-    title: Work item moved_in
+    title: Work item moved from another board
+    comment: Starts when an item arrives on the board you choose from another board.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.moved_in
@@ -1378,6 +1407,7 @@ entries:
   meta:
     type: kickside.automation.port
     title: Work board updated
+    comment: Starts when the title or other details of the board you choose change.
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:board.updated
