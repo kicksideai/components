@@ -78,6 +78,13 @@ local function resolve(client: domain.BoardClient, board_id: string, match: stri
     return { op = { op = "create", type = input.type, values = input.values }, head = held.as_of, created = true }, nil
 end
 
+local function aim(client: domain.BoardClient, board_id: string, match: string, identity: string, input: local_types.ItemWriteInput): (Target?, error?)
+    if match ~= "" then return resolve(client, board_id, match, input) end
+    local held, err = client:get({ board_id = board_id, item = reference(identity) })
+    if err or not held then return nil, err end
+    return { op = changes(held.item.id, input) }, nil
+end
+
 local function settled(applied: domain.ApplyResult, created: boolean?): local_types.ItemWriteResult
     local outcome = applied.outcomes[1]
     if outcome.status == "applied" or outcome.status == "unchanged" then
@@ -85,15 +92,6 @@ local function settled(applied: domain.ApplyResult, created: boolean?): local_ty
             dest_ref = { item_id = outcome.item } }
     end
     return data_error.failure(outcomes.error(outcome.status, outcome.findings, outcome.error) :: error)
-end
-
-local function contended(err: error): boolean
-    local code = (err:details() or {}).code
-    return code == "head_changed" or code == "busy"
-end
-
-local function waiting(): error
-    return failure.busy("Other changes to this board came first. The next try comes by itself.")
 end
 
 function M.write(req: local_types.ItemWriteRequest): local_types.ItemWriteResult
@@ -124,25 +122,25 @@ function M.write(req: local_types.ItemWriteRequest): local_types.ItemWriteResult
     local client, err = board_client.board()
     if err or not client then return data_error.failure(err :: error) end
     local receipt = "sink/" .. tostring(hash.sha256(values.canonical({ origin, "upsert", key })))
+    local function attempt(): (local_types.ItemWriteResult?, error?)
+        local target, refusal = aim(client, board_id, match, identity, input)
+        if not target then return nil, refusal end
+        -- A fenced write carries no receipt: a repeated delivery finds the item by its value.
+        local applied, apply_err = client:apply({ board_id = board_id, source = source, origin = { type = "automation", id = origin },
+            trace_context = req.trace_context, expected_head = target.head, key = not target.head and receipt or nil, ops = { target.op } })
+        if not applied then return nil, apply_err end
+        return settled(applied, target.created), nil
+    end
     local deadline, deadline_err = limits.deadline("command_deadline_ms")
     if deadline_err or not deadline then return data_error.failure(deadline_err :: error) end
-    while true do
-        local target: Target?, refusal: error? = nil, nil
-        if match == "" then
-            local held, get_err = client:get({ board_id = board_id, item = reference(identity) })
-            if held then target = { op = changes(held.item.id, input) } else refusal = get_err end
-        else
-            target, refusal = resolve(client, board_id, match, input)
-        end
-        if target then
-            -- A fenced write carries no receipt: a repeated delivery finds the item by its value.
-            local applied, apply_err = client:apply({ board_id = board_id, source = source, origin = { type = "automation", id = origin },
-                trace_context = req.trace_context, expected_head = target.head, key = not target.head and receipt or nil, ops = { target.op } })
-            if applied then return settled(applied, target.created) end
-            refusal = apply_err
-        end
-        if not contended(refusal :: error) then return data_error.failure(refusal :: error) end
-        if clock.passed(deadline, time.now()) then return data_error.failure(waiting()) end
-    end
+    repeat
+        local result, refusal = attempt()
+        if result then return result end
+        local reason = refusal :: error
+        local code = (reason:details() or {}).code
+        if code == "busy" then break end
+        if code ~= "head_changed" then return data_error.failure(reason) end
+    until clock.passed(deadline, time.now())
+    return data_error.failure(failure.busy("The board is busy with other changes. The next try comes by itself."))
 end
 return M
