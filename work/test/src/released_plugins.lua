@@ -101,7 +101,9 @@ function M.prepare()
             -- A refused removal leaves its row and no work for the job.
             detach_with("app:refused_plugin_detach")
             declare(board, false)
-            settled(board, function(job: Map): boolean return idle(job) and lifecycle(board).error ~= nil end)
+            settled(board, function(job: Map): boolean
+                return job.status ~= "running" and job.scheduled_at == nil and assert(plugin_row(board)).cleanup_blocked == 1
+            end)
             test.eq(assert(plugin_row(board)).active, 0)
         end
     end
