@@ -36,9 +36,11 @@ function M.copy<T>(v: T): T
     return deep(v) :: T
 end
 
--- authored returns the declaration a board administrator can send back: a plugin is named by its id.
+-- authored returns the declaration a board administrator can send back: a plugin is named by its id, and a policy
+-- without settings is omitted.
 function M.authored(declaration: types.Declaration): types.Declaration
     local out = M.copy(declaration)
+    if out.policy and next(out.policy) == nil then out.policy = nil end
     for i, plugin in ipairs(out.plugins or {}) do (out.plugins :: { types.PluginDecl })[i] = { use = plugin.use } end
     return out
 end

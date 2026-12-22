@@ -70,6 +70,16 @@ local function define()
             end
             owned = {}
         end)
+        test.it("reads a pack board's declaration without an empty policy and accepts it back", function()
+            local admin = scoped.admin()
+            local id = empty(admin)
+            assert(install(admin, id, PACK, false))
+            local current = schema(admin, id)
+            test.is_nil(current.declaration.policy, "a policy without settings is omitted")
+            test.is_nil(json.encode(current.declaration):find('"policy"', 1, true))
+            test.eq(assert(admin.call("apply_schema", { declaration = current.declaration,
+                expected_generation = current.generation }, id)).generation, current.generation)
+        end)
         test.it("rejects a malformed saved-view definition before committing a pack", function()
             originals[#originals + 1] = assert(registry.get(PACK))
             local invalid = assert(registry.get(PACK))
