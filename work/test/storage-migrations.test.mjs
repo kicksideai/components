@@ -124,6 +124,28 @@ assert db.execute("SELECT applied_seq, command_versions FROM kickside_work_board
 `], {}, JSON.stringify([initial, upgrade]))
 })
 
+test('boards installed before the published form wait for their publication on an index', async () => {
+  const earlier = [...await statements('01_work', 'up'), ...await statements('02_command_versions', 'up')]
+  const upgrade = await statements('05_published_form', 'up')
+  assert.deepEqual(await statements('05_published_form', 'up', 'postgres'), upgrade)
+  const result = await run('python3', ['-c', `
+import json, sqlite3, sys
+earlier, upgrade = json.load(sys.stdin)
+db = sqlite3.connect(':memory:')
+for sql in earlier: db.execute(sql)
+db.execute("""INSERT INTO kickside_work_board
+  (board_id,key_prefix,generation,schema_version,compiled,digest,applied_seq,counter,tombstone_floor_seq,created_at,updated_at)
+  VALUES ('board','WORK',1,1,'{}','digest',10,0,0,'2026','2026')""")
+for sql in upgrade: db.execute(sql)
+query = "SELECT board_id FROM kickside_work_board WHERE published_form < 1 ORDER BY published_form, board_id LIMIT 101"
+print(json.dumps([db.execute(query).fetchall(), db.execute("EXPLAIN QUERY PLAN " + query).fetchall()]))
+`], {}, JSON.stringify([earlier, upgrade]))
+  const [waiting, plan] = JSON.parse(result)
+  assert.deepEqual(waiting, [['board']])
+  assert.match(JSON.stringify(plan), /USING COVERING INDEX kickside_work_board_published_form/)
+  assert.doesNotMatch(JSON.stringify(plan), /TEMP B-TREE/)
+})
+
 test('purged comments and incoming board links have bounded ordered seeks on a populated board', async () => {
   const initial = await statements('01_work', 'up')
   const result = await run('python3', ['-c', `

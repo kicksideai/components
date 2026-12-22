@@ -72,6 +72,18 @@ entries:
     fixture: app:fixture
     scoped: app:scoped
     steps: app:steps
+- name: publication_test
+  kind: function.lua
+  meta: {type: test, suite: kickside_work, timeout: 300s}
+  source: file://../publication_test.lua
+  method: run
+  modules: [funcs, sql, uuid]
+  imports:
+    board_repo: kickside.work.persist:board_repo
+    fixture: app:fixture
+    scoped: app:scoped
+    steps: app:steps
+    test: wippy.test:test
 - name: schema_test
   kind: function.lua
   meta:
