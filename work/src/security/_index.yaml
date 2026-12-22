@@ -484,6 +484,7 @@ entries:
     - kickside.work.binding:create
     - kickside.work.binding:projection_committed
     - kickside.work.jobs:operation_batch
+    - kickside.work.jobs:owner
   policy:
     resources: [kickside.work.binding:board]
     actions: component.kind.update

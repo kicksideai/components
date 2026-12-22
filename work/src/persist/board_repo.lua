@@ -2,6 +2,7 @@
 local sql = require("sql")
 local json = require("json")
 local codec = require("codec")
+local consts = require("consts")
 local storage = require("storage")
 local types = require("types")
 
@@ -108,8 +109,20 @@ end
 
 function M.insert(tx: storage.Executor, board_id: string, prefix: string, generation: integer, compiled: string, digest: string, at: string): (unknown?, error?)
     return tx:execute([[INSERT INTO kickside_work_board (board_id, key_prefix, generation, schema_version, compiled, digest, layout, applied_seq, counter,
-            tombstone_floor_seq, created_at, updated_at)
-        VALUES ($1, $2, $3, 1, $4, $5, NULL, 0, 0, 0, $6, $6)]], { board_id, prefix, generation, compiled, digest, at })
+            tombstone_floor_seq, created_at, updated_at, published_form)
+        VALUES ($1, $2, $3, 1, $4, $5, NULL, 0, 0, 0, $6, $6, $7)]], { board_id, prefix, generation, compiled, digest, at, consts.PUBLISHED_FORM })
+end
+
+function M.unpublished(ex: storage.Executor, form: integer, limit: integer): ({ string }?, error?)
+    local rows, err = ex:query("SELECT board_id FROM kickside_work_board WHERE published_form < $1 ORDER BY published_form, board_id LIMIT $2", { form, limit })
+    if err or not rows then return nil, err end
+    local ids: { string } = {}
+    for i, row in ipairs(rows) do ids[i] = row.board_id :: string end
+    return ids, nil
+end
+
+function M.mark_published(ex: storage.Executor, board_id: string, form: integer): (unknown?, error?)
+    return ex:execute("UPDATE kickside_work_board SET published_form = $1 WHERE board_id = $2", { form, board_id })
 end
 
 function M.update_schema(tx: storage.Executor, board_id: string, prefix: string, generation: integer, compiled: string, digest: string, at: string): (unknown?, error?)

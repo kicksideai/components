@@ -436,12 +436,27 @@ entries:
     - kickside.work.security:subject_retirement
     - kickside.work.security:prune_boundary_read
     - kickside.work.security:retention_output_publish
+    - kickside.work.security:board_meta_write
+    - kickside.work.security:board_kind_update
+    - kickside.work.security:runtime_meta_call
   imports:
     database: kickside.work.persist:db
     defaults: kickside.work.settings:defaults
     limits: kickside.work.settings:limits
     owner: kickside.work.jobs:retention
+    publication: kickside.work.jobs:publication
     types: kickside.work.jobs:types
+
+- name: publication
+  kind: library.lua
+  meta: {private: true}
+  source: file://publication.lua
+  imports:
+    board_repo: kickside.work.persist:board_repo
+    component: kickside.component:component
+    consts: kickside.work.domain:consts
+    database: kickside.work.persist:db
+    storage: kickside.work.persist:types
 
 - name: retention
   kind: library.lua

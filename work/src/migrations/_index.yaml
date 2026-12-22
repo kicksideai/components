@@ -48,3 +48,11 @@ entries:
   imports:
     migration: wippy.migration:migration
     legacy_workload: kickside.execution:legacy_workload
+
+- name: 05_published_form
+  kind: function.lua
+  meta: {type: migration, timestamp: "2026-12-21T20:00:00Z"}
+  source: file://05_published_form.lua
+  method: migrate
+  imports:
+    migration: wippy.migration:migration

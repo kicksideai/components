@@ -8,6 +8,8 @@ M.PROJECTION_KIND = "kickside.work:board_model"
 M.PLUGIN_PROJECTION_KEY_PREFIX = "kickside.work.plugin:"
 M.BOARD_IMPL = "kickside.work.binding:board"
 M.BOARD_CLASS = "work_board"
+-- The shape of the metadata a board publishes; a higher number publishes every existing board once more.
+M.PUBLISHED_FORM = 1
 M.BOARD_CONTRACT = "kickside.work:board"
 M.THREAD_CLASS = "work.board"
 M.WAIT_TIMER = "$wait"

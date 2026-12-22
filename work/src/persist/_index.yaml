@@ -45,6 +45,7 @@ entries:
   source: file://board_repo.lua
   modules: [json, sql]
   imports:
+    consts: kickside.work.domain:consts
     codec: kickside.work.persist:codec
     storage: kickside.work.persist:types
     types: kickside.work:types

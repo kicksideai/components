@@ -5,7 +5,10 @@ local limits = require("limits")
 local security = require("security")
 local time = require("time")
 local owner = require("owner")
+local publication = require("publication")
 local types = require("types")
+
+local PUBLICATION_PAGE = 100
 
 local function run(_input: unknown): types.Result
     if not security.can("threads.prune_boundary.read", "work.board") then
@@ -20,7 +23,11 @@ local function run(_input: unknown): types.Result
     local result, db_err = database.with_db(function(db)
         return owner.sweep(db, base, time.now()), nil
     end)
-    return result or { success = false, error = db_err }
+    if not result or not result.success then return result or { success = false, error = db_err } end
+    local unpublished, publish_err = publication.run(PUBLICATION_PAGE)
+    if publish_err then return { success = false, error = publish_err, deleted = result.deleted } end
+    result.needs_continue = result.needs_continue or unpublished
+    return result
 end
 
 return { run = run }
