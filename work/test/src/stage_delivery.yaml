@@ -27,6 +27,7 @@ entries:
 - name: refold
   kind: library.lua
   source: file://refold.lua
+  modules: [json]
   imports:
     board_fold: kickside.work.persist:board_fold
     database: kickside.work.persist:db
