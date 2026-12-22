@@ -584,6 +584,7 @@ entries:
   kind: function.lua
   source: file://fixture_constrained.lua
   method: status
+  modules: [json]
 - name: fixture_constrained_driver
   kind: contract.binding
   contracts:
@@ -1890,6 +1891,9 @@ entries:
   kind: function.lua
   source: file://fixture_context_generated.lua
   method: status
+  modules: [json, fs]
+  imports:
+    canonical_json: kickside.contract:canonical_json
 
 - name: fixture_context_generated_driver
   kind: contract.binding
