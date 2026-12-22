@@ -228,7 +228,7 @@ local function define()
             test.eq(scope.data.default, "kickside.security.groups:members")
             local targets = {}
             for _, t in ipairs(scope.data.targets) do targets[t.entry] = t.path end
-            for _, id in ipairs({ "module_access", "module_runtime", "member_endpoints", "stage_sink_runtime" }) do
+            for _, id in ipairs({ "module_access", "module_runtime", "member_endpoints", "stage_sink_runtime", "write_source_use" }) do
                 test.eq(targets["kickside.work.security:" .. id], ".groups +=", id)
             end
             local expected = { ["kickside.work:api_router"] = "http.router", ["kickside.work:target_db"] = "db.sql" }

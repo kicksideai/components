@@ -12,11 +12,17 @@ entries:
   - contract: kickside.data:writable
     methods:
       write: kickside.work.binding:write
+- name: automations
+  kind: registry.entry
+  meta:
+    type: kickside.work.write_source
+    title: Automations
 - name: items_port
   kind: registry.entry
   meta:
     type: kickside.automation.port
     title: Work items
+    description: Updates the items of a board, or creates them when a match field is set.
     icon: tabler:layout-kanban
     group: Work
     class: kickside.work
@@ -35,12 +41,24 @@ entries:
       role: primary
       required: true
       title: Board
+    match:
+      type: string
+      title: Match field
+      description: Code of an indexed text field that holds the outside record's id. A record with a new id becomes an
+        item. If a second automation writes the board's changes back, let each field go in one direction, or map its
+        value exactly; a value that changes on the way goes around forever.
     source:
       type: string
-      required: true
-      title: Registered Work write source
-  input_schema: '{"type": "object", "additionalProperties": false, "properties": {"values": {"type": "object"},
-    "clear": {"type": "array", "items": {"type": "string"}}, "unset": {"type": "array", "items": {"type": "string"}}}}'
+      default: kickside.work.sink:automations
+      title: Write source
+      description: Registered source that names the writer in the item's history.
+  input_schema: |
+    { "type": "object", "additionalProperties": false, "properties": {
+      "type": { "type": "string", "description": "Item type of an item this delivery creates." },
+      "item": { "type": "string", "description": "Key or id of the board item the outside record already names." },
+      "values": { "type": "object", "description": "Field values by code. With a match field, its value is the outside record's id." },
+      "clear": { "type": "array", "items": { "type": "string" } },
+      "unset": { "type": "array", "items": { "type": "string" } } } }
   output_schema: '{"type":"object","properties":{"item_id":{"type":"string"}}}'
 - name: stage_launcher
   kind: contract.binding

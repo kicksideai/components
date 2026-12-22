@@ -269,8 +269,11 @@ entries:
   kind: function.lua
   source: file://write.lua
   method: write
-  modules: [hash, registry, security]
+  modules: [hash, registry, security, time]
   imports:
+    clock: kickside.work.domain:clock
+    failure: kickside.work.domain:failure
+    limits: kickside.work.settings:limits
     outcomes: kickside.work.domain:outcomes
     local_types: kickside.work.binding:types
     identifiers: kickside.work.domain:identifiers

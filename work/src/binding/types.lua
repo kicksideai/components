@@ -7,8 +7,8 @@ type Request = { config: Config?, cursor: domain.ChangesCursor?, limit: integer?
 type Item = { item_key: string, dedup_key: string, source_version: string, op: string, payload: domain.ChangeItem? }
 type Result = { success: boolean, items: { Item }?, next_cursor: domain.ChangesCursor?, has_more: boolean? }
 
-type ItemWriteConfig = { board_id: string?, source: string? }
-type ItemWriteInput = { values: { [string]: unknown }?, clear: { string }?, unset: { string }? }
+type ItemWriteConfig = { board_id: string?, source: string?, match: string? }
+type ItemWriteInput = { type: string?, item: string?, values: { [string]: unknown }?, clear: { string }?, unset: { string }? }
 type ItemWriteRequest = { config: ItemWriteConfig?, input: ItemWriteInput?, identity_key: string?, idempotency_key: string?, origin: string?,
     automation_ref: unknown, sink_op: string?, trace_context: domain.TraceContext? }
 type ItemWriteResult = { success: true, result: string, dest_ref: { item_id: string? } } | domain.Failure

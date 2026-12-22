@@ -280,6 +280,8 @@ entries:
     path: .groups +=
   - entry: kickside.work.security:stage_sink_runtime
     path: .groups +=
+  - entry: kickside.work.security:write_source_use
+    path: .groups +=
 - name: migrate_defer
   kind: security.policy
   meta:
@@ -533,6 +535,7 @@ entries:
     - kickside.work.security:module_runtime
     - kickside.work.security:member_endpoints
     - kickside.work.security:stage_sink_runtime
+    - kickside.work.security:write_source_use
   groups: []
   policy:
     resources:
@@ -873,6 +876,16 @@ entries:
   policy:
     resources: [kickside.work.command:stage_binding, kickside.work.command:stage_binding_preflight]
     actions: funcs.call
+    effect: allow
+- name: write_source_use
+  kind: security.policy
+  meta:
+    private: true
+    comment: Members deliver to the Work items destination; the board ACL still decides every write.
+  groups: []
+  policy:
+    resources: kickside.work.sink:automations
+    actions: [registry.get, work.source.write]
     effect: allow
 - name: stage_sink_runtime
   kind: security.policy

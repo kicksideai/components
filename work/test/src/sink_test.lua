@@ -53,7 +53,7 @@ local function define()
         end)
         test.it("validates the delivery behind the writable binding and preserves native errors", function()
             local h = fixture.board()
-            local rejected = write(h, { origin = "sync", config = { board_id = h.id } })
+            local rejected = write(h, { origin = "sync", config = { source = "app:work_write_source" } })
             test.is_false(rejected.success)
             test.eq(rejected.error.kind, errors.INVALID)
             test.eq(rejected.error.code, "invalid_config")
@@ -128,7 +128,7 @@ local function define()
             test.is_true(write(h, req).success == true)
             test.eq(steps.version(h, id), version)
         end)
-        test.it("refuses missing identity, origin and source and preserves board access", function()
+        test.it("refuses missing identity, origin and board and preserves board access", function()
             local h = fixture.board({ policy = "app:sink_fixture_sources" })
             steps.create(h, "task", { title = "A" })
             local base: Map = { config = { board_id = h.id, source = "app:work_write_source" }, origin = "sync", sink_op = "upsert",
@@ -138,7 +138,7 @@ local function define()
             base.origin = nil
             test.is_false(write(h, base).success == true)
             base.origin = "sync"
-            base.config = { board_id = h.id }
+            base.config = { source = "app:work_write_source" }
             test.eq((write(h, base).error :: Map).code, "invalid_config")
             base.config = { board_id = h.id, source = "app:work_write_source" }
             local other = fixture.board({ policy = "app:sink_fixture_sources" })

@@ -52,6 +52,24 @@ entries:
     test: wippy.test:test
     fixture: app:fixture
     steps: app:steps
+- name: sink_match_test
+  kind: function.lua
+  meta:
+    type: test
+    suite: kickside_work
+    timeout: 300s
+  source: file://sink_match_test.lua
+  method: run
+  modules:
+  - registry
+  - time
+  - channel
+  - funcs
+  imports:
+    scoped: app:scoped
+    test: wippy.test:test
+    fixture: app:fixture
+    steps: app:steps
 - name: blocks_test
   kind: function.lua
   meta:
