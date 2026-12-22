@@ -145,8 +145,8 @@ function dateChosen(value: unknown) {
 <template>
   <section ref="root" class="calendar" aria-label="Calendar" :data-dragging="dragged ? true : undefined">
     <header class="calendar-bar">
-      <Button type="button" text rounded size="small" severity="secondary" aria-label="Previous month" @click="month = shiftMonth(month, -1)"><template #icon><Icon icon="tabler:chevron-left" aria-hidden="true" /></template></Button>
-      <Button type="button" text rounded size="small" severity="secondary" aria-label="Next month" @click="month = shiftMonth(month, 1)"><template #icon><Icon icon="tabler:chevron-right" aria-hidden="true" /></template></Button>
+      <button type="button" class="kx-iconbtn lg" aria-label="Previous month" @click="month = shiftMonth(month, -1)"><Icon icon="tabler:chevron-left" aria-hidden="true" /></button>
+      <button type="button" class="kx-iconbtn lg" aria-label="Next month" @click="month = shiftMonth(month, 1)"><Icon icon="tabler:chevron-right" aria-hidden="true" /></button>
       <Button type="button" text size="small" severity="secondary" label="Today" @click="month = monthOf(today)" />
       <h2 aria-live="polite">{{ monthTitle }}</h2>
       <Button type="button" :text="side !== 'none'" size="small" severity="secondary" :aria-pressed="side === 'none'" @click="show('none')">No date<span v-if="undatedCount !== undefined" class="calendar-count">{{ undatedCount }}</span></Button>
@@ -170,7 +170,7 @@ function dateChosen(value: unknown) {
         </template>
         <template v-else>
           <h3>{{ formatDay(side, { weekday: 'long', day: 'numeric', month: 'long' }) }}
-            <Button type="button" text rounded size="small" severity="secondary" aria-label="Close the day" @click="side = undefined"><template #icon><Icon icon="tabler:x" aria-hidden="true" /></template></Button></h3>
+            <button type="button" class="kx-iconbtn lg" aria-label="Close the day" @click="side = undefined"><Icon icon="tabler:x" aria-hidden="true" /></button></h3>
           <ItemList :entries="dayEntries" :writable="writable" @open="open" @date="chooseDate" @grab="begin" />
         </template>
       </aside>

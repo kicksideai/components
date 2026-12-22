@@ -47,7 +47,7 @@ button { font-family: inherit; }
 .calendar-agenda h3[data-today] { color: var(--p-primary-color); }
 .calendar-agenda .calendar-row { min-block-size: 44px; }
 @media (max-width: 640px) { .calendar { padding-inline: 16px; } }
-.calendar-bar .p-button:first-child { margin-inline-start: -8px; }
+.calendar-bar .kx-iconbtn:first-child { margin-inline-start: -8px; }
 .calendar-count { color: var(--p-text-muted-color); font-weight: 400; margin-inline-start: 6px; }
 .calendar-agenda h3[data-late] { color: var(--kx-ink-danger, var(--p-danger-600)); }
 .calendar-body { grid-row: 3; }
@@ -63,5 +63,5 @@ button { font-family: inherit; }
 .calendar-open { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; column-gap: 10px; min-inline-size: 0; min-block-size: inherit; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .calendar-open:hover .calendar-title { text-decoration: underline; }
 .calendar-row[data-done] .calendar-title { text-decoration: line-through; color: var(--p-text-muted-color); }
-.calendar-row:not(:has(.p-button)) { grid-template-columns: minmax(0, 1fr); }
+.calendar-row:not(:has(.kx-iconbtn)) { grid-template-columns: minmax(0, 1fr); }
 .calendar .p-popover .p-datepicker-panel { padding: 0; border: 0; }

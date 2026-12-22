@@ -1,7 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
 import { Icon } from '@iconify/vue'
-import Button from 'primevue/button'
 import type { Entry } from '../types'
 
 defineProps<{ entries: Entry[]; writable: boolean; note?: (entry: Entry) => string }>()
@@ -16,10 +15,10 @@ defineEmits<{ open: [entry: Entry]; date: [event: Event, entry: Entry]; grab: [e
         <span class="calendar-title">{{ entry.title }}</span>
         <small>{{ note?.(entry) ?? entry.status }}</small>
       </button>
-      <Button v-if="writable" type="button" text rounded size="small" severity="secondary"
+      <button v-if="writable" type="button" class="kx-iconbtn lg"
         :aria-label="(entry.due ? 'Change the due date of ' : 'Set a due date for ') + entry.title" @click.stop="$emit('date', $event, entry)">
-        <template #icon><Icon icon="tabler:calendar-plus" aria-hidden="true" /></template>
-      </Button>
+        <Icon icon="tabler:calendar-plus" aria-hidden="true" />
+      </button>
     </li>
   </ul>
 </template>
