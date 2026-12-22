@@ -46,6 +46,11 @@ local function audited(moment: time.Time): string
     return clock.timestamp(moment:add(-(steps.policy_defaults().audit_days :: integer) * 24 * time.HOUR))
 end
 
+-- sweep_probe passes the probe's boards at one time until the check holds.
+local function sweep_probe(at: time.Time, check: () -> boolean)
+    steps.retention_sweep(check, function() return assert(retention_probe.sweep(at)) :: { [string]: unknown } end)
+end
+
 local function define()
     test.describe("retention selection", function()
         test.after_each(retention_probe.close)
@@ -181,9 +186,10 @@ local function define()
             steps.wait_for_job(owners.dead.job_id, function(job): boolean return job.status == "dead" end)
 
             local future = now:add(366 * 24 * time.HOUR)
-            steps.retention_sweep(function(): boolean
+            retention_probe.open({ board.id })
+            sweep_probe(future, function(): boolean
                 return steps.count_rows("kickside_work_operation", board.id) == 1
-            end, function() return steps.retention_run(future) end)
+            end)
             local check = assert(sql.get("app:db"))
             local prune = assert(check:begin())
             local old = clock.timestamp(future)
@@ -384,9 +390,10 @@ local function define()
                 test.eq(owner.status, "cancelled")
             end
 
-            steps.retention_sweep(function(): boolean
+            retention_probe.open({ board.id })
+            sweep_probe(time.now():add(366 * 24 * time.HOUR), function(): boolean
                 return steps.count_rows("kickside_work_operation", board.id) == 0
-            end, function() return steps.retention_run(time.now():add(366 * 24 * time.HOUR)) end)
+            end)
             local reused = steps.call(board, "bulk", request)
             test.is_true(reused.bulk_id ~= expired_id)
             steps.wait_for_slot(reused.job_id :: string)
