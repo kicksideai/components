@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 organization: kickside
 module: pim-admin
+type: plugin
 description: System administration for KickSide PIM catalog schemas, vocabularies, policy and plugins.
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components
