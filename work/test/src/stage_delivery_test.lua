@@ -51,6 +51,10 @@ local function setup(opts)
         d.item_types[1].fields = { "points" }
         d.processes[1].transitions[3].when = { field = "points", op = "gte", value = 1 }
     end
+    if opts.no_cancel_route then
+        d.processes[1].states[2].run.on_cancel = nil
+        table.remove(d.processes[1].transitions, 4)
+    end
     if opts.backoff then
         d.processes[1].states[2].run.retry = { max = 2, backoff = opts.backoff }
     end
@@ -535,6 +539,28 @@ local function define()
                 test.is_nil(run.outputs)
             end)
         end
+        test.it("takes the cancellation route when a completed run is declined, and stays in the stage without one", function()
+            for _, routed in ipairs({ true, false }) do
+                local h, entry, ref = setup({ no_cancel_route = not routed, backoff = "PT0.1S" })
+                local input = envelope(entry, ref, "completed")
+                input.outputs = { result = { outcome = "reject" } }
+                input.declined = true
+                local ack, err = actor(h, { op = "complete", envelope = input })
+                assert(ack, steps.detail(err))
+                test.is_true(ack.acknowledged)
+                test.eq(steps.get(h, entry.item).item.state, routed and "canceled" or "build")
+                local count = #steps.events(h)
+                test.is_true(assert(actor(h, { op = "complete", envelope = input })).acknowledged)
+                time.sleep("500ms")
+                test.eq(#steps.events(h), count)
+                local runs = steps.call(h, "list_stage_runs", { item = { id = entry.item } }).stage_runs
+                test.eq(#runs, 1)
+                test.eq(runs[1].outcome, "canceled")
+                test.is_nil(runs[1].retry_at)
+                test.eq(runs[1].outputs.reason, "declined")
+                test.eq(runs[1].outputs.result.outcome, "reject")
+            end
+        end)
         test.it("stores the completed Flow output map and acknowledges redelivery after commit", function()
             local h, entry, ref = setup()
             local input = envelope(entry, ref, "completed")
