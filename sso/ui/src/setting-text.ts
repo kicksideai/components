@@ -1,3 +1,4 @@
+import { WippyVueElement, define, lazyVueConfig } from '@wippy-fe/webcomponent-vue'
 interface SettingText { key: string, title?: string | null, description?: string | null }
 
 // titleOf is a setting's declared title, or its key in readable form.
