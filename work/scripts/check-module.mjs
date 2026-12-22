@@ -82,6 +82,12 @@ const declaredFixtures = new Set([
   // Seed the prefix and retention rows of a released install before the upgrade.
   'work/test/src/install_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_prefix',
   'work/test/src/install_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_retention',
+  // Give stored plugins and comments the state a released install left before the upgrade.
+  'work/test/src/released_plugins.lua: SQL write into module or platform state: UPDATE kickside_work_comment',
+  'work/test/src/released_plugins.lua: SQL write into module or platform state: UPDATE kickside_work_plugin',
+  // The migrations of released versions stay as they were published.
+  'work/test/src/released/v0_1_55_01_work.lua: SQL write into module or platform state: INSERT INTO kickside_work_retention',
+  'work/test/src/released/v0_1_55_05_snapshot_seq.lua: SQL write into module or platform state: UPDATE kickside_work_board',
 ])
 const usedFixtures = new Set()
 function fixture(path, message, token) {

@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+# The migrations Work 0.1.55 and 0.1.56 were released with, unchanged. Only the released schema test calls them.
+version: '1.0'
+namespace: app.released
+entries:
+- name: operation_expiry
+  kind: library.lua
+  source: file://operation_expiry.lua
+- name: v0_1_55_01_work
+  kind: function.lua
+  source: file://v0_1_55_01_work.lua
+  method: migrate
+  imports:
+    migration: wippy.migration:migration
+    operation_expiry: app.released:operation_expiry
+- name: v0_1_55_02_board_ui_app
+  kind: function.lua
+  source: file://v0_1_55_02_board_ui_app.lua
+  method: migrate
+  imports:
+    migration: wippy.migration:migration
+- name: v0_1_55_03_move_alias_indexes
+  kind: function.lua
+  source: file://v0_1_55_03_move_alias_indexes.lua
+  method: migrate
+  imports:
+    migration: wippy.migration:migration
+- name: v0_1_55_04_plugin_attachments
+  kind: function.lua
+  source: file://v0_1_55_04_plugin_attachments.lua
+  method: migrate
+  imports:
+    migration: wippy.migration:migration
+- name: v0_1_55_05_snapshot_seq
+  kind: function.lua
+  source: file://v0_1_55_05_snapshot_seq.lua
+  method: migrate
+  imports:
+    migration: wippy.migration:migration
+- name: v0_1_56_01_work
+  kind: function.lua
+  source: file://v0_1_56_01_work.lua
+  method: migrate
+  imports:
+    migration: wippy.migration:migration
