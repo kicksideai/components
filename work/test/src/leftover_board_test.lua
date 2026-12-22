@@ -35,13 +35,6 @@ local function has_table(name: string): boolean
     return count(statement, name) == 1
 end
 
-local function execute(statement: string, params: { unknown })
-    local db = assert(sql.get("app:db"))
-    local _, err = db:execute(statement, params)
-    db:release()
-    assert(not err, tostring(err))
-end
-
 local function take_kind_away()
     local entry = assert(registry.get(KIND))
     local changes = assert(registry.snapshot()):changes()
@@ -137,10 +130,12 @@ local function define()
         test.it("keeps a board whose component is being deleted", function()
             local h = fixture.board()
             local item = steps.create(h, "task")
-            execute("UPDATE kickside_components SET deleting_at = $1 WHERE component_id = $2", { clock.timestamp(time.now()), h.id })
-            sweep_all(time.now())
-            execute("UPDATE kickside_components SET deleting_at = NULL WHERE component_id = $1", { h.id })
-            test.eq(steps.get(h, item).item.id, item)
+            assert(probe("component", [[return { list_system = function(request)
+                local entries = {}
+                for i, id in ipairs(request.component_ids) do entries[i] = { component_id = id, deleting_at = "2026-01-01T00:00:00Z" } end
+                return entries, nil
+            end }]]))
+            test.eq(steps.item(h, item).id, item)
         end)
 
         test.it("keeps a board whose kind is not installed", function()
@@ -149,7 +144,7 @@ local function define()
             take_kind_away()
             sweep_all(time.now())
             bring_kind_back()
-            test.eq(steps.get(h, item).item.id, item)
+            test.eq(steps.item(h, item).id, item)
         end)
 
         for _, answer in ipairs({ "UNAVAILABLE", "PERMISSION_DENIED", "NOT_FOUND" }) do
@@ -164,7 +159,7 @@ local function define()
                     local out, err = probe(read.import, read.source)
                     test.is_nil(out)
                     test.eq(assert(err):kind(), errors[answer])
-                    test.eq(steps.get(h, item).item.id, item)
+                    test.eq(steps.item(h, item).id, item)
                 end)
             end
         end
@@ -173,7 +168,7 @@ local function define()
             local h = fixture.board()
             local item = steps.create(h, "task")
             assert(probe("component", "return { list_system = function() return {}, nil end }"))
-            test.eq(steps.get(h, item).item.id, item)
+            test.eq(steps.item(h, item).id, item)
         end)
     end)
 end
