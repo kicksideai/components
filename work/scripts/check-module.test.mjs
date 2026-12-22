@@ -118,21 +118,23 @@ test('a host-scoped module names its access policy and declares no intent', () =
 
 test('a declared hold fixture passes only in its own file and is reported once it is gone', () => {
   const declared = 'work/test/src/retention_fleet.yaml'
-  write(declared, "entries:\n- name: retention_at\n  owner: kickside.work.jobs:retention\n")
+  write(declared, "entries:\n- name: retention_at\n  owner: kickside.work.jobs:retention\n  read_threads: kickside.work.read:threads\n")
   try {
     const clean = conformance()
     assert.equal(clean.status, 0, clean.output)
 
-    write('work/test/src/other.yaml', "owner: kickside.work.jobs:retention\n")
+    write('work/test/src/other.yaml', "owner: kickside.work.jobs:retention\nread_threads: kickside.work.read:threads\n")
     const copied = conformance()
     assert.equal(copied.status, 1, copied.output)
     assert.ok(copied.output.includes('work/test/src/other.yaml:1: private Work reference'), copied.output)
+    assert.ok(copied.output.includes('work/test/src/other.yaml:2: private Work reference'), copied.output)
     rmSync(resolve(root, 'work/test/src/other.yaml'))
 
     write(declared, 'entries: []\n')
     const stale = conformance()
     assert.equal(stale.status, 1, stale.output)
     assert.match(stale.output, /retention_fleet\.yaml: private Work reference: kickside\.work\.jobs:retention: declared fixture is no longer present/)
+    assert.match(stale.output, /retention_fleet\.yaml: private Work reference: kickside\.work\.read:threads: declared fixture is no longer present/)
   } finally {
     rmSync(resolve(root, declared))
   }
