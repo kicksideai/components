@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.76](https://github.com/kicksideai/components/compare/work-v0.1.75...work-v0.1.76) (2026-12-22)
+
+
+### Bug Fixes
+
+* **work:** boards created with Work 0.1.56 or older open again ([23eb862](https://github.com/kicksideai/components/commit/23eb8624162e4d4f7011169b85a7e0517ebc9579))
+* **work:** give databases of Work 0.1.55 or older the current columns, types and indexes ([3b14c4c](https://github.com/kicksideai/components/commit/3b14c4ca7745ed7816594c7ebdae6a31f306ebca))
+
 ## [0.1.75](https://github.com/kicksideai/components/compare/work-v0.1.74...work-v0.1.75) (2026-12-22)
 
 
