@@ -46,6 +46,7 @@ entries:
     board_tables: app:board_table_upgrade
     fixture: app:fixture
     migrations: wippy.migration:runner
+    released_plugins: app:released_plugins
     test: wippy.test:test
     scoped: app:scoped
     steps: app:steps
@@ -56,6 +57,18 @@ entries:
   method: upgrade
   modules: [security, sql]
   imports: *install_upgrade_imports
+- name: released_schema_test
+  kind: function.lua
+  meta:
+    type: test
+    suite: kickside_work
+    timeout: 120s
+    comment: The tables of released Work versions compared with a new install after the later migrations.
+  source: file://../released_schema_test.lua
+  method: run
+  modules: [funcs, registry, sql]
+  imports:
+    test: wippy.test:test
 - name: board_test
   kind: function.lua
   meta:

@@ -8,6 +8,7 @@ local board_tables = require("board_tables")
 local fixture = require("fixture")
 local security = require("security")
 local migrations = require("migrations")
+local released_plugins = require("released_plugins")
 
 local M = {}
 
@@ -55,6 +56,7 @@ end
 M.install = test.run_cases(function()
     test.describe("Work installation", function()
         test.it("prepares boards with the released index table names", board_tables.prepare)
+        test.it("prepares boards with plugins and deleted comments", released_plugins.prepare)
 
         test.it("prepares the released Work schema with a partially installed column", function()
             local owner = scoped.admin()
@@ -63,11 +65,12 @@ M.install = test.run_cases(function()
             local first = assert(steps.apply(board, { { op = "create", type = "task", values = { title = "Before upgrade" } } }))
             test.is_true(first.applied)
             local result = migrations.setup("app:db"):rollback({
-                count = 3,
-                allowed_ids = { "kickside.work.migrations:02_command_versions", MIGRATION, board_tables.MIGRATION },
+                count = 4,
+                allowed_ids = { "kickside.work.migrations:02_command_versions", MIGRATION, board_tables.MIGRATION,
+                    released_plugins.MIGRATION },
             })
             test.eq(result.status, "complete", result.error)
-            test.eq(result.migrations_reverted, 3)
+            test.eq(result.migrations_reverted, 4)
             local db = assert(sql.get("app:db"))
             assert(db:query("SELECT board_id FROM kickside_work_board", {}))
             local _, missing_column = db:query("SELECT command_versions FROM kickside_work_board", {})
@@ -76,6 +79,7 @@ M.install = test.run_cases(function()
             test.not_nil(missing_meta_column)
             assert(db:execute("ALTER TABLE kickside_work_board_meta ADD COLUMN command_versions text NOT NULL DEFAULT '{}'", {}))
             released_tables(db, board.id)
+            released_plugins.reshape(db)
             db:release()
         end)
     end)
@@ -84,6 +88,8 @@ end)
 M.upgrade = test.run_cases(function()
     test.describe("Work installation", function()
         test.it("gives boards created by Work 0.1.56 or older the current index tables", board_tables.verify)
+
+        test.it("keeps the plugins and comments of boards created by Work 0.1.55 or older", released_plugins.verify)
 
         test.it("runs keyed writes on an install created with the released schema", function()
             local db = assert(sql.get("app:db"))

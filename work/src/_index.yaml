@@ -62,6 +62,8 @@ entries:
     path: .meta.target_db
   - entry: kickside.work.migrations:06_board_table_names
     path: .meta.target_db
+  - entry: kickside.work.migrations:07_released_shapes
+    path: .meta.target_db
   - entry: kickside.work.persist:config
     path: .meta.db_id
   - entry: kickside.work.security:plugin_feed_db

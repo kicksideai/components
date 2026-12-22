@@ -116,7 +116,7 @@ function M.prepare()
 end
 
 -- held opens a board of the released install as its owner.
-local function held(title: string): fixture.Handle
+function M.held(title: string): fixture.Handle
     local db = assert(sql.get("app:db"))
     local rows = assert(db:query([[SELECT m.board_id, m.description, b.key_prefix FROM kickside_work_board_meta m
         JOIN kickside_work_board b ON b.board_id = m.board_id WHERE m.title = $1]], { title }))
@@ -175,7 +175,7 @@ end
 
 function M.verify()
     local db = assert(sql.get("app:db"))
-    local changed, quiet, both, other = held(CHANGED), held(QUIET), held(BOTH), held(OTHER)
+    local changed, quiet, both, other = M.held(CHANGED), M.held(QUIET), M.held(BOTH), M.held(OTHER)
 
     -- A board of today with the same schema gives the expected columns and index names.
     local today = fixture.workflow_board()

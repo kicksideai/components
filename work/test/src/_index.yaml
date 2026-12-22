@@ -12,6 +12,11 @@ entries:
   meta:
     comment: Test database; the postgres profile replaces it.
   file: ./.wippy/work-test.sqlite
+- name: released_db
+  kind: db.sql.sqlite
+  meta:
+    comment: Holds the tables of released Work versions; the postgres profile makes it a schema of the test database.
+  file: ./.wippy/work-released.sqlite
 - name: env_storage
   kind: env.storage.file
   meta:
@@ -312,6 +317,18 @@ entries:
     actors: app:actors
     fixture: app:fixture
     migrations: wippy.migration:runner
+    scoped: app:scoped
+    steps: app:steps
+    test: wippy.test:test
+- name: released_plugins
+  kind: library.lua
+  meta:
+    comment: Boards whose plugins and comments an older Work stored, before and after the upgrade.
+  source: file://released_plugins.lua
+  modules: [registry, sql, time]
+  imports:
+    board_tables: app:board_table_upgrade
+    fixture: app:fixture
     scoped: app:scoped
     steps: app:steps
     test: wippy.test:test

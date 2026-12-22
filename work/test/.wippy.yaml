@@ -182,6 +182,14 @@ profiles:
       app:db:options.sslmode: disable
       app:db:pool.max_open: 16
       app:db:pool.max_idle: 8
+      app:released_db:kind: db.sql.postgres
+      app:released_db:host: ${pg_host}
+      app:released_db:port: ${pg_port}
+      app:released_db:database: ${pg_database}
+      app:released_db:username: ${pg_username}
+      app:released_db:password: ${pg_password}
+      app:released_db:options.sslmode: disable
+      app:released_db:options.search_path: work_released
   metadata_failure:
     override:
       kickside.component.binding:component_service_impl:contracts:
