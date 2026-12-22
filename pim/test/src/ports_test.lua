@@ -4,9 +4,11 @@ local retention = require("retention")
 local time = require("time")
 local registry = require("registry")
 local json = require("json")
+local contract = require("contract")
 local fixture = require("fixture")
 local steps = require("steps")
 local types = require("types")
+local member_scope = require("member_scope")
 
 -- Drive the public commands through their catalog binding.
 local function every_event(h: fixture.Handle)
@@ -212,6 +214,31 @@ local function define()
                 local binding = assert(registry.get(port.data.binding))
                 test.eq(binding.data.contracts[1].contract, "kickside.data:pullable")
                 test.is_true(port.data.config_schema.catalog_id.required)
+            end
+        end)
+
+        test.it("lists a catalog for every picker that offers catalogs", function()
+            local h = fixture.catalog()
+            local classes: { [string]: string } = {}
+            local function collect(node: unknown, id: string)
+                if type(node) ~= "table" then return end
+                local map = node :: { [string]: unknown }
+                if map.picker == "wc-component-picker" then classes[tostring(map.class)] = id end
+                for _, child in pairs(map) do collect(child, id) end
+            end
+            for _, namespace in ipairs({ "events", "sink", "binding", "blocks" }) do
+                for _, entry in ipairs(assert(registry.find({ [".ns"] = "kickside.pim." .. namespace }))) do
+                    collect(entry.data, tostring(entry.id))
+                end
+            end
+            test.not_nil(next(classes))
+            local definition = assert(contract.get("kickside.core:threads")):with_actor(h.actor):with_scope(assert(member_scope.resolve(h.actor)))
+            local threads = assert(definition:open())
+            for class, id in pairs(classes) do
+                local page = assert(threads:list({ thread_class = class, limit = 1000 }))
+                local found = false
+                for _, thread in ipairs(page.threads) do found = found or thread.component_id == h.id end
+                test.is_true(found, id .. " offers " .. class)
             end
         end)
 

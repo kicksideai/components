@@ -1428,13 +1428,14 @@ entries:
     meta: { type: test, suite: kickside_pim, timeout: 300s, comment: "Automation ports resolve to their bindings and events, and every emitted event matches its declared schema." }
     source: file://ports_test.lua
     method: run
-    modules: [registry, json, time]
+    modules: [registry, json, time, contract]
     imports:
       retention: app:retention_fixture
       steps: app:steps
       test: wippy.test:test
       fixture: app:fixture
       types: kickside.pim:types
+      member_scope: app:member_scope
 
   - name: access_test
     kind: function.lua
