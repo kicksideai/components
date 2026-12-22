@@ -1059,7 +1059,7 @@ entries:
     thread_id:
       type: string
       picker: wc-component-picker
-      class: work_board
+      class: work.board
       required: true
       role: primary
       title: Board
@@ -1072,7 +1072,7 @@ entries:
   binding: kickside.work.binding:board
   event: kickside.work.events:command.recorded
   config_schema:
-    thread_id: {type: string, picker: wc-component-picker, class: work_board, required: true, role: primary, title: Board}
+    thread_id: {type: string, picker: wc-component-picker, class: work.board, required: true, role: primary, title: Board}
 - name: schema_applied_port
   kind: registry.entry
   meta:
@@ -1082,7 +1082,7 @@ entries:
   binding: kickside.work.binding:board
   event: kickside.work.events:schema.applied
   config_schema:
-    thread_id: {type: string, picker: wc-component-picker, class: work_board, required: true, role: primary, title: Board}
+    thread_id: {type: string, picker: wc-component-picker, class: work.board, required: true, role: primary, title: Board}
 - name: item_created_port
   kind: registry.entry
   meta:
@@ -1091,7 +1091,7 @@ entries:
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.created
-  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work_board, required: true, role: primary, title: Board}}
+  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work.board, required: true, role: primary, title: Board}}
 - name: item_changed_port
   kind: registry.entry
   meta:
@@ -1100,7 +1100,7 @@ entries:
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.changed
-  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work_board, required: true, role: primary, title: Board}}
+  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work.board, required: true, role: primary, title: Board}}
 - name: item_transitioned_port
   kind: registry.entry
   meta:
@@ -1109,7 +1109,7 @@ entries:
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.transitioned
-  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work_board, required: true, role: primary, title: Board}}
+  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work.board, required: true, role: primary, title: Board}}
 - name: item_migrated_port
   kind: registry.entry
   meta:
@@ -1118,7 +1118,7 @@ entries:
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.migrated
-  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work_board, required: true, role: primary, title: Board}}
+  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work.board, required: true, role: primary, title: Board}}
 - name: item_ranked_port
   kind: registry.entry
   meta:
@@ -1127,7 +1127,7 @@ entries:
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.ranked
-  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work_board, required: true, role: primary, title: Board}}
+  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work.board, required: true, role: primary, title: Board}}
 - name: rank_rebalanced_port
   kind: registry.entry
   meta:
@@ -1136,7 +1136,7 @@ entries:
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:rank.rebalanced
-  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work_board, required: true, role: primary, title: Board}}
+  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work.board, required: true, role: primary, title: Board}}
 - name: rollups_recomputed_port
   kind: registry.entry
   meta:
@@ -1145,7 +1145,7 @@ entries:
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:rollups.recomputed
-  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work_board, required: true, role: primary, title: Board}}
+  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work.board, required: true, role: primary, title: Board}}
 - name: item_parented_port
   kind: registry.entry
   meta:
@@ -1154,7 +1154,7 @@ entries:
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.parented
-  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work_board, required: true, role: primary, title: Board}}
+  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work.board, required: true, role: primary, title: Board}}
 - name: item_linked_port
   kind: registry.entry
   meta:
@@ -1163,7 +1163,7 @@ entries:
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.linked
-  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work_board, required: true, role: primary, title: Board}}
+  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work.board, required: true, role: primary, title: Board}}
 - name: item_unlinked_port
   kind: registry.entry
   meta:
@@ -1172,7 +1172,7 @@ entries:
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.unlinked
-  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work_board, required: true, role: primary, title: Board}}
+  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work.board, required: true, role: primary, title: Board}}
 - name: item_purged_port
   kind: registry.entry
   meta:
@@ -1181,7 +1181,7 @@ entries:
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.purged
-  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work_board, required: true, role: primary, title: Board}}
+  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work.board, required: true, role: primary, title: Board}}
 - name: item_deleted_port
   kind: registry.entry
   meta:
@@ -1190,7 +1190,7 @@ entries:
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.deleted
-  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work_board, required: true, role: primary, title: Board}}
+  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work.board, required: true, role: primary, title: Board}}
 - name: item_restored_port
   kind: registry.entry
   meta:
@@ -1199,7 +1199,7 @@ entries:
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:item.restored
-  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work_board, required: true, role: primary, title: Board}}
+  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work.board, required: true, role: primary, title: Board}}
 - name: comment_added_port
   kind: registry.entry
   meta:
@@ -1208,7 +1208,7 @@ entries:
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:comment.added
-  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work_board, required: true, role: primary, title: Board}}
+  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work.board, required: true, role: primary, title: Board}}
 - name: comment_edited_port
   kind: registry.entry
   meta:
@@ -1217,7 +1217,7 @@ entries:
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:comment.edited
-  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work_board, required: true, role: primary, title: Board}}
+  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work.board, required: true, role: primary, title: Board}}
 - name: comment_deleted_port
   kind: registry.entry
   meta:
@@ -1226,7 +1226,7 @@ entries:
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:comment.deleted
-  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work_board, required: true, role: primary, title: Board}}
+  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work.board, required: true, role: primary, title: Board}}
 - name: plugin_configured_port
   kind: registry.entry
   meta:
@@ -1235,7 +1235,7 @@ entries:
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:plugin.configured
-  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work_board, required: true, role: primary, title: Board}}
+  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work.board, required: true, role: primary, title: Board}}
 - name: stage_entered_port
   kind: registry.entry
   meta:
@@ -1248,7 +1248,7 @@ entries:
     thread_id:
       type: string
       picker: wc-component-picker
-      class: work_board
+      class: work.board
       required: true
       role: primary
       title: Board
@@ -1260,7 +1260,7 @@ entries:
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:stage.progressed
-  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work_board, required: true, role: primary, title: Board}}
+  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work.board, required: true, role: primary, title: Board}}
 - name: stage_reported_port
   kind: registry.entry
   meta:
@@ -1273,7 +1273,7 @@ entries:
     thread_id:
       type: string
       picker: wc-component-picker
-      class: work_board
+      class: work.board
       required: true
       role: primary
       title: Board
@@ -1289,7 +1289,7 @@ entries:
     thread_id:
       type: string
       picker: wc-component-picker
-      class: work_board
+      class: work.board
       required: true
       role: primary
       title: Board
@@ -1305,7 +1305,7 @@ entries:
     thread_id:
       type: string
       picker: wc-component-picker
-      class: work_board
+      class: work.board
       required: true
       role: primary
       title: Board
@@ -1321,7 +1321,7 @@ entries:
     thread_id:
       type: string
       picker: wc-component-picker
-      class: work_board
+      class: work.board
       required: true
       role: primary
       title: Board
@@ -1337,7 +1337,7 @@ entries:
     thread_id:
       type: string
       picker: wc-component-picker
-      class: work_board
+      class: work.board
       required: true
       role: primary
       title: Board
@@ -1353,7 +1353,7 @@ entries:
     thread_id:
       type: string
       picker: wc-component-picker
-      class: work_board
+      class: work.board
       required: true
       role: primary
       title: Board
@@ -1369,7 +1369,7 @@ entries:
     thread_id:
       type: string
       picker: wc-component-picker
-      class: work_board
+      class: work.board
       required: true
       role: primary
       title: Board
@@ -1381,4 +1381,4 @@ entries:
     icon: tabler:layout-kanban
   binding: kickside.work.binding:board
   event: kickside.work.events:board.updated
-  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work_board, required: true, role: primary, title: Board}}
+  config_schema: {thread_id: {type: string, picker: wc-component-picker, class: work.board, required: true, role: primary, title: Board}}

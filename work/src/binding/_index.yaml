@@ -206,7 +206,7 @@ entries:
       type: string
       required: true
       picker: wc-component-picker
-      class: work_board
+      class: work.board
       role: primary
       title: Board
     where:
@@ -242,7 +242,7 @@ entries:
       type: string
       required: true
       picker: wc-component-picker
-      class: work_board
+      class: work.board
       role: primary
       title: Board
   output_schema: '{"type": "object", "required": ["item_id", "updated_seq", "op"], "properties": {"item_id": {"type":
