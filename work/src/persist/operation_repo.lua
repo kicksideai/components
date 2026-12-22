@@ -95,13 +95,14 @@ function M.cancel(db: storage.Executor, board_id: string, id: string): (boolean,
     return rows ~= nil and rows[1] ~= nil, err
 end
 
+-- update saves the progress of an operation. A cancelled bulk change opens no page; a pack keeps its token in any status.
 function M.update(db: storage.Executor, owner: work_types.OperationRow, status: string, code: string?, save_data: boolean?): (string?, error?)
     local params: {unknown} = { status, owner.processed, codec.encode(owner.counts), code or sql.NULL }
     if save_data then params[5] = codec.encode(owner.data) end
     local board_param = save_data and 6 or 5
     params[board_param], params[board_param+1] = owner.board_id, owner.operation_id
     local updated, uerr = db:query([[UPDATE kickside_work_operation SET status = CASE WHEN status = 'cancelled' THEN status ELSE $1 END,
-        processed = $2, counts = $3, error_code = $4]] .. (save_data and ", data = CASE WHEN status = 'cancelled' THEN data ELSE $5 END" or "") .. " WHERE board_id = $" .. board_param .. " AND operation_id = $" .. (board_param+1) .. " RETURNING status", params)
+        processed = $2, counts = $3, error_code = $4]] .. (save_data and ", data = CASE WHEN status = 'cancelled' AND kind = 'bulk' THEN data ELSE $5 END" or "") .. " WHERE board_id = $" .. board_param .. " AND operation_id = $" .. (board_param+1) .. " RETURNING status", params)
     if uerr then return nil, uerr end
     if not updated or not updated[1] then return nil, errors.new({ kind = errors.NOT_FOUND, message = "operation owner is absent", details = { code = "operation_not_found" } }) end
     return updated[1].status :: string, nil
