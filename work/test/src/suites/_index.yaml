@@ -40,8 +40,10 @@ entries:
   meta: {type: test, suite: work_install}
   source: file://../install_upgrade_test.lua
   method: install
-  modules: [sql]
+  modules: [security, sql]
   imports: &install_upgrade_imports
+    actors: app:actors
+    fixture: app:fixture
     migrations: wippy.migration:runner
     test: wippy.test:test
     scoped: app:scoped
@@ -51,7 +53,7 @@ entries:
   meta: {type: test, suite: work_install}
   source: file://../install_upgrade_test.lua
   method: upgrade
-  modules: [sql]
+  modules: [security, sql]
   imports: *install_upgrade_imports
 - name: board_test
   kind: function.lua
