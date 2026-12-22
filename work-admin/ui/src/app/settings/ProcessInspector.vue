@@ -15,7 +15,7 @@ import type { Declaration, InstalledRule, Process, State, Transition } from '../
 type Opener = HTMLElement | SVGElement
 const props = defineProps<{
   process: Process; draft: Declaration; boardId?: string; guards: InstalledRule[]; error: string
-  selectedState?: State; selectedTransition?: Transition; insertedRoute?: string; processCounts?: Record<string, number>
+  selectedState?: State; selectedTransition?: Transition; kindLocked?: boolean; insertedRoute?: string; processCounts?: Record<string, number>
 }>()
 const emit = defineEmits<{
   close: []; 'focus-editor': []; validity: [key: string, valid: boolean]; kind: [state: State, kind: string]
@@ -58,7 +58,9 @@ async function showTarget(open: boolean) {
   choosingTarget.value = open
   await nextTick()
   const control = open ? '[role="combobox"]' : 'button'
-  panel.value?.querySelector<HTMLElement>('.work-next-transition ' + control)?.focus()
+  const element = panel.value?.querySelector<HTMLElement>('.work-next-transition ' + control)
+  if (open) panel.value?.querySelector<HTMLElement>('.work-next-transition')?.scrollIntoView?.({ block: 'nearest' })
+  element?.focus()
 }
 function removeByShortcut(event: KeyboardEvent) {
   if (!props.selectedTransition || event.defaultPrevented || event.repeat) return
@@ -109,6 +111,7 @@ defineExpose({ open, close, reset, editName, removeByShortcut })
           :process="process"
           :draft="draft"
           :board-id="boardId"
+          :kind-locked="kindLocked"
           @kind="emit('kind', state, $event)"
           @validity="(key, valid) => emit('validity', key.includes('duration:') ? key : process.id + ':' + state.id + ':' + key, valid)"
         />
@@ -129,9 +132,16 @@ defineExpose({ open, close, reset, editName, removeByShortcut })
             <template #icon><Icon icon="tabler:plus" aria-hidden="true" /></template>
           </Button>
           <template v-else>
-            <Select v-model="target" aria-label="Next state" placeholder="Choose the next state" appendTo="self"
-              optionLabel="label" optionValue="value"
-              :options="process.states.filter(s => s !== state).map(s => ({ label: stateTitle(s), value: s.id }))" />
+            <label class="work-stack work-tight"
+              >Next state<Select
+                v-model="target"
+                aria-label="Next state"
+                placeholder="Choose the next state"
+                appendTo="self"
+                optionLabel="label"
+                optionValue="value"
+                :options="process.states.filter(s => s.id !== state.id).map(s => ({ label: stateTitle(s), value: s.id }))"
+            /></label>
             <div class="work-row work-wrap">
               <Button label="Add transition" size="small" :disabled="!target" @click="emit('connect', state.id, target, opener)" />
               <Button label="Cancel" severity="secondary" text size="small" @click="showTarget(false)" />

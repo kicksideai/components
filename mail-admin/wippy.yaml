@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 organization: kickside
 module: mail-admin
+type: plugin
 description: "Edit the e-mail templates and see what was sent."
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components

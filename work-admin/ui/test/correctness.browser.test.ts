@@ -969,3 +969,68 @@ it.each([1500, 900])('keeps CI/CD transitions available at readable zoom with th
     await shot(page, `cicd-inspector-${width}`); expect(errors).toEqual([])
   } finally { await page.close() }
 }, 30000)
+
+it('locks state kind on existing states and allows editing on newly added states', async () => {
+  const { page, errors } = await fixture('admin')
+  try {
+    await page.getByLabel('Settings for Delivery', { exact: true }).click()
+    await boardSection(page, 'Workflow').click()
+    const panel = page.getByRole('region', { name: 'Workflow', exact: true })
+    await panel.getByRole('button', { name: 'Edit state To do', exact: true }).click()
+    const inspector = panel.getByRole('complementary', { name: 'State inspector' })
+    await inspector.waitFor()
+
+    const kinds = inspector.getByRole('group', { name: 'Who moves the item on', exact: true })
+    await expect.poll(() => kinds.getByRole('button', { name: 'Automation', exact: true }).isDisabled()).toBe(true)
+    await inspector.getByText('Existing states cannot change kind. Add a new state instead.', { exact: true }).waitFor()
+
+    await panel.getByRole('button', { name: 'Add state', exact: true }).click()
+    await expect.poll(() => inspector.getByRole('group', { name: 'Who moves the item on', exact: true }).getByRole('button', { name: 'Approval', exact: true }).isEnabled()).toBe(true)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 30000)
+
+it('opens Next state picker by click and ArrowDown in desktop Shadow DOM and tall inspectors', async () => {
+  const { page, errors } = await fixture('admin')
+  try {
+    await page.getByLabel('Settings for Delivery', { exact: true }).click()
+    await boardSection(page, 'Workflow').click()
+    const panel = page.getByRole('region', { name: 'Workflow', exact: true })
+    await panel.getByRole('button', { name: 'Edit state To do', exact: true }).click()
+    const inspector = panel.getByRole('complementary', { name: 'State inspector' })
+    await inspector.waitFor()
+
+    await inspector.getByRole('button', { name: 'Add transition', exact: true }).click()
+    const destination = inspector.getByRole('combobox', { name: 'Next state', exact: true })
+    await destination.waitFor()
+    await destination.click()
+    const clickOption = inspector.getByRole('option', { name: 'Done', exact: true })
+    await clickOption.waitFor({ state: 'visible', timeout: 3000 })
+    await destination.press('Escape')
+    await destination.press('ArrowDown')
+    await clickOption.waitFor({ state: 'visible', timeout: 3000 })
+    await clickOption.click()
+    await inspector.getByRole('button', { name: 'Add transition', exact: true }).click()
+    await panel.getByRole('textbox', { name: 'Transition name', exact: true }).waitFor()
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+
+  const { page: tall, errors: tallErrors } = await fixture('process-editing')
+  try {
+    await boardSection(tall, 'Workflow').click()
+    const panel = tall.getByRole('region', { name: 'Workflow', exact: true })
+    await panel.getByRole('button', { name: 'Edit state In progress', exact: true }).click()
+    const inspector = panel.getByRole('complementary', { name: 'State inspector' })
+    await inspector.waitFor()
+    await inspector.getByRole('button', { name: 'Add transition', exact: true }).click()
+    const destination = inspector.getByRole('combobox', { name: 'Next state', exact: true })
+    await destination.waitFor()
+    await destination.click()
+    const option = inspector.getByRole('option', { name: 'To do', exact: true })
+    await option.waitFor({ state: 'visible', timeout: 3000 })
+    await option.click()
+    await inspector.getByRole('button', { name: 'Add transition', exact: true }).click()
+    await panel.getByRole('textbox', { name: 'Transition name', exact: true }).waitFor()
+    expect(tallErrors).toEqual([])
+  } finally { await tall.close() }
+}, 30000)
