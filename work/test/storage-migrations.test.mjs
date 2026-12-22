@@ -11,7 +11,7 @@ const capture = `
 local direction, engine = arg[2], arg[3]
 local db = {
     query = function(_, statement)
-        local table_name = statement:match("table_info%(([^%)]+)%)") or statement:match("table_name = '([^']+)'")
+        local table_name = statement:match("table_info%('?([%w_]+)'?%)") or statement:match("table_name = '([^']+)'")
         assert(table_name, statement)
         for i = 4, #arg do
             if arg[i] == table_name then return { { name = "command_versions" } }, nil end
@@ -121,6 +121,45 @@ db.execute("""INSERT INTO kickside_work_board
   VALUES ('board','WORK',1,1,'{}','digest',10,0,0,'2026','2026')""")
 for sql in upgrade: db.execute(sql)
 assert db.execute("SELECT applied_seq, command_versions FROM kickside_work_board WHERE board_id = 'board'").fetchone() == (10, '{}')
+`], {}, JSON.stringify([initial, upgrade]))
+})
+
+test('an install created by Work 0.1.56 to 0.1.70 ends with the prefix and retention tables of a new one', async () => {
+  const tables = ['kickside_work_prefix', 'kickside_work_retention']
+  for (const engine of ['sqlite', 'postgres']) {
+    assert.deepEqual(await statements('05_prefix_and_retention_columns', 'up', engine), [])
+  }
+  const initial = await statements('01_work', 'up')
+  const upgrade = await statements('05_prefix_and_retention_columns', 'up', 'sqlite', tables)
+  await run('python3', ['-c', `
+import json, sqlite3, sys
+initial, upgrade = json.load(sys.stdin)
+def shape(db):
+    out = {}
+    for table in ('kickside_work_prefix', 'kickside_work_retention'):
+        sql, = db.execute('SELECT sql FROM sqlite_master WHERE name=?', (table,)).fetchone()
+        out[table] = (db.execute('PRAGMA table_xinfo(' + table + ')').fetchall(), sql.count('CHECK'), sql.rstrip().endswith('STRICT'),
+            db.execute("SELECT name, sql FROM sqlite_master WHERE type='index' AND sql IS NOT NULL AND tbl_name=?", (table,)).fetchall())
+    return out
+fresh = sqlite3.connect(':memory:')
+for sql in initial: fresh.execute(sql)
+db = sqlite3.connect(':memory:')
+for sql in initial: db.execute(sql)
+for sql in ('DROP TABLE kickside_work_prefix', 'DROP TABLE kickside_work_retention',
+    'CREATE TABLE kickside_work_prefix (prefix TEXT NOT NULL PRIMARY KEY, board_id TEXT NOT NULL, claimed_seq INTEGER NOT NULL, claim_version INTEGER NOT NULL) STRICT',
+    'CREATE INDEX kickside_work_prefix_board ON kickside_work_prefix (board_id)',
+    """CREATE TABLE kickside_work_retention (owner_id TEXT NOT NULL PRIMARY KEY, orphan_after TEXT NOT NULL, board_after TEXT NOT NULL,
+        inclusive INTEGER NOT NULL, board_scan TEXT NOT NULL CHECK (board_scan IN ('all','pending')), board_through TEXT,
+        discovery_turn INTEGER NOT NULL DEFAULT 0, pending_page_budget INTEGER NOT NULL DEFAULT 0 CHECK (pending_page_budget >= 0)) STRICT""",
+    """INSERT INTO kickside_work_board (board_id,key_prefix,generation,schema_version,compiled,digest,applied_seq,counter,tombstone_floor_seq,created_at,updated_at)
+        VALUES ('board','WORK',1,1,'{}','digest',10,2,0,'2026','2026')""",
+    "INSERT INTO kickside_work_prefix VALUES ('WORK','board',4,1), ('OLD','board',2,3), ('GONE','deleted',5,1)",
+    "INSERT INTO kickside_work_retention VALUES ('work','M','board',1,'pending','last',7,40)"):
+    db.execute(sql)
+for sql in upgrade: db.execute(sql)
+assert shape(db) == shape(fresh), (shape(db), shape(fresh))
+assert db.execute('SELECT * FROM kickside_work_prefix ORDER BY prefix').fetchall() == [('OLD','board',2,None), ('WORK','board',4,None)]
+assert db.execute('SELECT * FROM kickside_work_retention').fetchall() == [('work','board',1,'pending','last',7,40)]
 `], {}, JSON.stringify([initial, upgrade]))
 })
 
