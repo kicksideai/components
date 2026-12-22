@@ -15,7 +15,7 @@ import { uniqueId, stateUses, transitionUses, stateTitle, mainPath } from './pro
 import { type RemovalGuard, type SchemaChange, changeReason, removeEntry } from './model'
 import type { Declaration, InstalledRule, ItemType, Process, State, StateCounts, Transition } from '../../types'
 import { sectionRow } from './sectionRow'
-const props = defineProps<{ draft: Declaration; guardRemoval?: RemovalGuard; issues?: SchemaChange[]; boardId?: string; counts?: StateCounts; countTypes?: ItemType[]; guards?: InstalledRule[]; createForItemType?: boolean; creationOpener?: HTMLElement }>()
+const props = defineProps<{ draft: Declaration; original?: Declaration; guardRemoval?: RemovalGuard; issues?: SchemaChange[]; boardId?: string; counts?: StateCounts; countTypes?: ItemType[]; guards?: InstalledRule[]; createForItemType?: boolean; creationOpener?: HTMLElement }>()
 const emit = defineEmits<{ validity: [key: string, valid: boolean]; created: [id: string]; 'cancel-creation': [] }>()
 const location = inject(sectionRow, undefined)
 const processes = computed(() => props.draft.processes ?? [])
@@ -30,6 +30,11 @@ const editor = ref<HTMLElement>(), inspector = ref<InstanceType<typeof ProcessIn
 const insertions = new WeakMap<State, { entry: Transition; continuation?: Transition; automatic: boolean }>()
 type InspectorOpener = HTMLElement | SVGElement
 const process = computed(() => processes.value.find(p => p.id === selected.value) ?? processes.value[0])
+const kindLocked = computed(() => {
+  const state = selectedState.value, workflow = process.value
+  if (!state || !workflow || !props.original) return false
+  return props.original.processes?.find(p => p.id === workflow.id)?.states.some(s => s.id === state.id) ?? false
+})
 const insertedRoute = computed(() => {
   const state = selectedState.value
   const workflow = process.value
@@ -352,6 +357,7 @@ async function remove(p: Process) {
         :error="error"
         :selected-state="selectedState"
         :selected-transition="selectedTransition"
+        :kind-locked="kindLocked"
         :inserted-route="insertedRoute"
         :process-counts="processCounts"
         @close="closeInspector"

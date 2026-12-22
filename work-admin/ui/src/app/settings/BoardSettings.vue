@@ -459,7 +459,7 @@ onUnmounted(() => { stop(); beginRead(); beginReview(); beginCounts(); pack.inva
 
                 <section v-if="visited.has('Workflow')" v-show="tab === 'Workflow'" class="work-ia-section">
                   <p v-if="countsError" class="work-muted">Item counts are unavailable. <Button label="Reload counts" text @click="loadCounts(boardId)" /></p>
-                  <ProcessEditor :board-id="boardId" :draft="draft" :guard-removal="guardRemoval" :issues="issues" :counts="stateCounts" :count-types="schema.declaration.item_types" :guards="options?.schema_options.guards"
+                  <ProcessEditor :board-id="boardId" :draft="draft" :original="schema.declaration" :guard-removal="guardRemoval" :issues="issues" :counts="stateCounts" :count-types="schema.declaration.item_types" :guards="options?.schema_options.guards"
                     :create-for-item-type="creation?.section === 'Workflow'" :creation-opener="creation?.opener"
                     @created="finishCreation" @cancel-creation="finishCreation()" @validity="(key, valid) => validity('process:' + key, valid)" />
                 </section>
