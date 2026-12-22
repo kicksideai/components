@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { describe, expect, it, vi } from 'vitest'
 import { WorkError } from '../work/client'
-import { checkedWrite, historyRows, issueProblem, KeyedWrite, transitionInputs, visibleFields, fieldChanges, statusChoices } from './model'
+import { checkedWrite, historyRows, historyText, issueProblem, KeyedWrite, showsValues, transitionInputs, visibleFields, fieldChanges, statusChoices } from './model'
 import { completeItemPage } from './work'
 import type { Detail, History, Schema } from './types'
 
@@ -121,6 +121,17 @@ describe('issue field and command mapping', () => {
     const label = (id: unknown) => row?.field?.options?.find(option => option.id === id)?.label
     expect(label(row?.entry.before)).toBe('To Do')
     expect((row?.entry.after as unknown as string[]).map(label)).toEqual(['Functional check', 'Safety check'])
+  })
+  it.each([
+    { kind: 'stage.entered', after: { visit: 1, attempt: 1 }, text: 'started the stage' },
+    { kind: 'stage.reported', after: { visit: 1, attempt: 1, outcome: 'passed' }, text: 'reported the stage as passed' },
+    { kind: 'link', after: { type: 'blocks', target: { board: 'b1', item: 'i2' } }, text: 'added a link' },
+    { kind: 'parent', after: 'i2', text: 'changed the parent' },
+    { kind: 'created', after: { parent: 'i2' }, text: 'created the issue' },
+  ])('says in words what $kind did, without the data of the event', ({ kind, after, text }) => {
+    const [row] = historyRows(schema, { created_seq: 1 }, [{ seq: 9, n: 1, kind, actor: 'u1', at: '2026-12-11T10:00:09Z', after: after as unknown as History['after'] }])
+    expect(historyText(row!, 'issue')).toBe(text)
+    expect(showsValues(row!)).toBe(false)
   })
   it('pairs field history with the schema field that labels its options', () => {
     const priority = { code: 'priority', title: 'Priority', form: 'enum', options: [{ id: 'high', label: 'High' }, { id: 'low', label: 'Low' }] }

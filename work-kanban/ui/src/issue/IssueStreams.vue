@@ -14,7 +14,7 @@ import MarkdownEditor from './MarkdownEditor.vue'
 import MarkdownView from './MarkdownView.vue'
 import { exactTime, relativeTime } from './markdown'
 import { useCursorPage } from './cursor'
-import { historyRows, issuePageLimit, issueProblem, stateLabel, title, type HistoryRow } from './model'
+import { historyRows, historyText, issuePageLimit, issueProblem, showsValues, stateLabel, title, type HistoryRow } from './model'
 import { usePrincipalNames } from './principals'
 import LinkIssue from './LinkIssue.vue'
 import { unlinkOperation, type LinkRow } from './links'
@@ -159,13 +159,6 @@ function follow(event: MouseEvent, item: string, board = props.board) {
 }
 
 
-function historyLabel({ entry, field }: HistoryRow) {
-  if (entry.kind === 'state') return 'Changed status'
-  if (entry.field) return 'Changed ' + (field?.title ?? entry.field)
-  if (entry.kind === 'approval.recorded') return 'Recorded an approval'
-  if (entry.kind === 'created') return 'Created the ' + noun.value.one
-  return entry.kind.replace(/[._]/g, ' ')
-}
 </script>
 
 <template>
@@ -226,8 +219,8 @@ function historyLabel({ entry, field }: HistoryRow) {
             <span class="issue-event-dot" aria-hidden="true" />
             <span class="issue-event-text">
               <strong>{{ name(row.entry.actor) ?? 'Person unavailable' }}</strong>
-              {{ historyLabel(row).charAt(0).toLowerCase() + historyLabel(row).slice(1) }}
-              <template v-if="row.entry.kind !== 'created' && (row.entry.before != null || row.entry.after != null)">
+              {{ historyText(row, noun.one) }}
+              <template v-if="showsValues(row)">
                 <FieldDisplay :field="row.field" :value="row.entry.before" :name="name" />
                 <span aria-label="changed to">→</span>
                 <FieldDisplay :field="row.field" :value="row.entry.after" :name="name" />

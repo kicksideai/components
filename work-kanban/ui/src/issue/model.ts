@@ -132,6 +132,41 @@ export function historyRows(schema: Schema, issue: Pick<IssueDetail, 'created_se
       : { entry, field: entry.field ? schema.fields.find(field => field.code === entry.field) : undefined })
 }
 
+const outcomes = ['passed', 'failed', 'canceled']
+const events: Record<string, (one: string) => string> = {
+  created: one => 'created the ' + one,
+  deleted: one => 'deleted the ' + one,
+  restored: one => 'restored the ' + one,
+  purged: one => 'deleted the ' + one + ' for good',
+  moved_in: one => 'moved the ' + one + ' here from another board',
+  moved_out: one => 'moved the ' + one + ' to another board',
+  migration: one => 'fitted the ' + one + ' to new board settings',
+  parent: () => 'changed the parent',
+  parent_refused: () => 'could not change the parent',
+  link: () => 'added a link',
+  unlink: () => 'removed a link',
+  rank: () => 'changed the order',
+  'approval.recorded': () => 'recorded an approval',
+  'stage.entered': () => 'started the stage',
+  'stage.progressed': () => 'reported progress',
+  'stage.reported': () => 'finished the stage',
+  'timer.fired': () => 'ran a timer',
+}
+
+// historyText says what an entry did, after the name of its actor. The values of a changed field or status follow it.
+export function historyText({ entry, field }: HistoryRow, one: string): string {
+  if (entry.kind === 'state') return 'changed status'
+  if (entry.field) return 'changed ' + (field?.title ?? entry.field)
+  const after = entry.after as { outcome?: string } | null | undefined
+  if (entry.kind === 'stage.reported' && after?.outcome && outcomes.includes(after.outcome)) return 'reported the stage as ' + after.outcome
+  return events[entry.kind]?.(one) ?? entry.kind.replace(/[._]/g, ' ')
+}
+
+// showsValues tells whether an entry reads with its values: those of a field or the status, not the data of an event.
+export function showsValues({ entry }: HistoryRow): boolean {
+  return (entry.kind === 'state' || !!entry.field) && (entry.before != null || entry.after != null)
+}
+
 // The status as a field, so that a change of it reads with the names of the board's columns.
 function statusField(schema: Schema): Field {
   const names = new Map(schema.processes.flatMap(process => process.states).map(state => [state.id, state.name]))
