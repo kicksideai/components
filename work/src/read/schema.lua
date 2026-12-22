@@ -83,6 +83,7 @@ local function get_schema(request: domain.SchemaGetRequest, context: types.ReadC
         result.outdated = pack_catalog.is_outdated(current, result.pack.version :: string, result.pack.digest :: string)
     end
     result.declaration = declaration.authored(result.declaration)
+    plugins.answer((result.plugins or {}) :: { domain.PluginView })
     result.generation = request.generation or result.generation
     return result :: domain.SchemaView, nil
 end

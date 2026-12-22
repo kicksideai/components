@@ -55,6 +55,7 @@ function M.options(request: domain.SchemaGetRequest): (domain.PluginOptions?, er
         local options, oerr = authoring.list(admitted or {})
         if oerr or not options then return nil, oerr end
         plugins.projections(request.board_id, listed)
+        plugins.answer(listed)
         return { as_of = selected.as_of, generation = selected.generation, plugins = listed, field_types = field_types,
             guards = options.guards, scopes = options.scopes, ui_apps = options.ui_apps }, nil
     end)

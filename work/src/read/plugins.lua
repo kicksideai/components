@@ -3,6 +3,7 @@
 local consts = require("consts")
 local contract = require("contract")
 local catalog = require("catalog")
+local declaration = require("declaration")
 local plugin_rules = require("plugin_rules")
 local defaults = require("defaults")
 local threads = require("threads")
@@ -86,6 +87,11 @@ function M.list(board_id: string, desired: { types.PluginState }, activations: {
     end)
     return out, nil, admitted_plugins
 end
+-- answer prepares the listed plugins for a reader: a plugin without settings carries no config.
+function M.answer(listed: { types.PluginView })
+    for _, view in ipairs(listed) do view.config = declaration.filled(view.config) end
+end
+
 function M.projection_states(board_id: string, plugin: types.Plugin): { [string]: types.PluginProjectionState }
     local out: { [string]: types.PluginProjectionState } = table.create(0, 1)
     local client, err = threads.open()

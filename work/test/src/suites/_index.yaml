@@ -536,6 +536,7 @@ entries:
     component: kickside.component:component
     provider: app:plugin_provider
     probe: app:pack_pause_fixture
+    values: kickside.work.domain:values
 
 - name: pack_bounds_test
   kind: function.lua

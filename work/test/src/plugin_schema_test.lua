@@ -70,6 +70,18 @@ local function define()
             test.is_nil(assert(steps.get(h, task)).item.values[code])
         end)
 
+        test.it("reads no entry for a plugin field the board restricts to nobody in particular", function()
+            local admin = scoped.admin()
+            local h = scoped.board(admin)
+            provider.seed(h.id, fragment())
+            test.eq(activate(admin, h, "app:schema_provider").status, 200)
+            assert(h.call("apply_schema", { declaration = { fields = { { code = "dynamic", access = {} } } } }))
+            local current = assert(h.call("get_schema", {}))
+            for _, entry in ipairs(current.declaration.fields) do test.is_true(entry.code ~= "dynamic") end
+            assert(h.call("apply_schema", { declaration = current.declaration, expected_generation = current.generation }))
+            test.eq(assert(field(h, "dynamic")).plugin, "app:schema_provider")
+        end)
+
         test.it("writes non-schema settings without resolving providers or changing the generation", function()
             local admin = scoped.admin()
             local h = scoped.board(admin)

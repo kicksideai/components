@@ -411,6 +411,7 @@ entries:
   modules: [json, contract]
   imports:
     consts: kickside.work.domain:consts
+    declaration: kickside.work.domain:declaration
     plugin_rules: kickside.work.domain:plugin_rules
     defaults: kickside.work.settings:defaults
     catalog: kickside.work.plugins:catalog

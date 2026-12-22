@@ -12,6 +12,7 @@ local probe = require("probe")
 local provider = require("provider")
 local steps = require("steps")
 local rows = require("rows")
+local values = require("values")
 
 type Map = { [string]: unknown }
 
@@ -39,6 +40,24 @@ local function schema(admin, id)
 end
 local function field(declaration, code)
     for _, value in ipairs(declaration.fields) do if value.code == code then return value end end
+end
+-- accepted_back sends the declaration as it was read through the input check of the schema tools.
+local function accepted_back(admin, id)
+    local current = schema(admin, id)
+    local configs: { [string]: unknown } = {}
+    for _, plugin in ipairs(current.plugins) do if plugin.active then configs[plugin.plugin] = plugin.config end end
+    local request = { board_id = id, declaration = current.declaration, expected_generation = current.generation,
+        plugin_configs = next(configs) and configs or nil }
+    for _, tool in ipairs({ "plan_schema", "apply_schema" }) do
+        local input = assert(registry.get("kickside.work.traits:" .. tool)).meta.input_schema
+        local ok, err = json.validate_string(input, assert(json.encode(request)))
+        test.is_true(ok == true, tool .. ": " .. tostring(err))
+    end
+    request.board_id = nil
+    assert(admin.call("apply_schema", request, id))
+    local after = schema(admin, id)
+    test.is_true(values.equal(after.declaration, current.declaration))
+    return after.declaration, after.plugins
 end
 local function invalid_in_catalog(admin, id)
     local pack
@@ -70,15 +89,40 @@ local function define()
             end
             owned = {}
         end)
-        test.it("reads a pack board's declaration without an empty policy and accepts it back", function()
+        test.it("reads a declaration the schema tools accept when its settings objects are empty", function()
             local admin = scoped.admin()
             local id = empty(admin)
             assert(install(admin, id, PACK, false))
-            local current = schema(admin, id)
-            test.is_nil(current.declaration.policy, "a policy without settings is omitted")
-            test.is_nil(json.encode(current.declaration):find('"policy"', 1, true))
-            test.eq(assert(admin.call("apply_schema", { declaration = current.declaration,
-                expected_generation = current.generation }, id)).generation, current.generation)
+            accepted_back(admin, id)
+            for _, policy in ipairs({ {}, { wip = {} }, { wip = {}, trash_days = 3 } }) do
+                local declaration = fixture.declaration(fixture.fresh_prefix())
+                declaration.policy = policy
+                local fields = declaration.fields :: { Map }
+                fields[1].config, fields[1].access, fields[2].access = {}, {}, {}
+                local h = scoped.board(admin, declaration)
+                local read = accepted_back(admin, h.id)
+                test.is_nil(read.fields[1].config)
+                test.is_nil(read.fields[1].access)
+                test.is_nil(read.fields[2].access)
+                test.is_true(values.equal(read.policy, policy.trash_days and { trash_days = 3 } or nil))
+            end
+        end)
+        extension_case("reads plugins whose settings the schema tools accept when one of them has none", function()
+            local admin = scoped.admin()
+            local h = scoped.board(admin)
+            provider.seed(h.id, provider.fragment())
+            assert(h.call("apply_schema", { declaration = { plugins = { { use = "app:schema_provider" }, { use = "app:work_plugin" } } } }))
+            assert(h.call("configure_plugin", { plugin = "app:work_plugin", config = { threshold = 12 } }))
+            local _, plugins = accepted_back(admin, h.id)
+            local seen: Map = {}
+            for _, plugin in ipairs(plugins) do
+                if plugin.active then seen[plugin.plugin] = { config = plugin.config } end
+            end
+            test.is_nil(seen["app:schema_provider"].config)
+            test.eq(seen["app:work_plugin"].config.threshold, 12)
+            for _, plugin in ipairs(assert(h.call("schema_options", {})).plugins) do
+                if plugin.plugin == "app:schema_provider" then test.is_nil(plugin.config) end
+            end
         end)
         test.it("rejects a malformed saved-view definition before committing a pack", function()
             originals[#originals + 1] = assert(registry.get(PACK))

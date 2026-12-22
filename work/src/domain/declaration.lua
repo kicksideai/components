@@ -36,21 +36,37 @@ function M.copy<T>(v: T): T
     return deep(v) :: T
 end
 
--- authored returns the declaration a board administrator can send back: a plugin is named by its id, and a policy
--- without settings is omitted.
-function M.authored(declaration: types.Declaration): types.Declaration
-    local out = M.copy(declaration)
-    if out.policy and next(out.policy) == nil then out.policy = nil end
-    for i, plugin in ipairs(out.plugins or {}) do (out.plugins :: { types.PluginDecl })[i] = { use = plugin.use } end
-    return out
-end
-
 function M.access_only(field: types.FieldDecl): boolean
     if field.access == nil then return false end
     for key in pairs(field) do
         if key ~= "code" and key ~= "id" and key ~= "access" then return false end
     end
     return true
+end
+
+-- filled answers a settings object that holds an entry; one without entries declares nothing.
+function M.filled<T>(settings: T?): T?
+    if type(settings) == "table" and next(settings :: { [unknown]: unknown }) == nil then return nil end
+    return settings
+end
+
+-- authored returns the declaration a board administrator can send back: a plugin is named by its id and settings
+-- objects without entries are omitted. Lua has one empty table, which encodes as a list.
+function M.authored(declaration: types.Declaration): types.Declaration
+    local out = M.copy(declaration)
+    if out.policy then out.policy.wip = M.filled(out.policy.wip) end
+    out.policy = M.filled(out.policy)
+    if out.fields then
+        local fields: { types.FieldDecl } = {}
+        for _, field in ipairs(out.fields :: { types.FieldDecl }) do
+            local rule = M.access_only(field)
+            field.config, field.access = M.filled(field.config), M.filled(field.access)
+            if not rule or field.access then fields[#fields + 1] = field end
+        end
+        out.fields = fields
+    end
+    for i, plugin in ipairs(out.plugins or {}) do (out.plugins :: { types.PluginDecl })[i] = { use = plugin.use } end
+    return out
 end
 
 -- merge_list keeps base entries in order, replaces those named again in incoming and appends new ones.
