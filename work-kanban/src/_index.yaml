@@ -107,7 +107,7 @@ entries:
   meta:
     type: kickside.work.pack
     title: Kanban
-    version: 1.2.0
+    version: 1.3.0
     icon: tabler:layout-kanban
     description: Track issues and defects on a Work board.
   data:
@@ -136,7 +136,7 @@ entries:
       - {code: story_points, title: Story points, form: int, index: number, track: true}
       - {code: labels, title: Labels, form: text, cardinality: set, index: key}
       - {code: components, title: Components, form: text, cardinality: set, index: key}
-      - {code: due_date, title: Due date, form: time, config: {format: date}}
+      - {code: due_date, title: Due date, form: time, index: key, config: {format: date}}
       - code: resolution
         title: Resolution
         type: option

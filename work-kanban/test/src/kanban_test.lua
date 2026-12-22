@@ -53,7 +53,7 @@ local function ok(status: number, body: Map): Map
 end
 
 local function draft(title: string): Map
-    return { idempotency_key = (uuid.v4()), title = title, pack = PACK, version = "1.2.0", starter = false }
+    return { idempotency_key = (uuid.v4()), title = title, pack = PACK, version = "1.3.0", starter = false }
 end
 
 local function apply(owner, board: string, op: Map): Map
@@ -93,7 +93,7 @@ local function define()
         test.it("creates the Kanban pack without activating plugins or declaring planning periods", function()
             local owner = session("admin")
             local board = ok(owner.http("POST", BOARDS, {
-                idempotency_key = (uuid.v4()), title = "Independent Kanban", pack = PACK, version = "1.2.0",
+                idempotency_key = (uuid.v4()), title = "Independent Kanban", pack = PACK, version = "1.3.0",
             })).board_id :: string
             local schema = ok(owner.http("POST", BOARDS .. "/" .. board .. "/get_schema", {}))
             for _, kind in ipairs(schema.compiled.item_types) do
@@ -138,7 +138,7 @@ local function define()
             test.eq(ok(member.http("GET", "/api/v1/work/packs")).can_create_board, false)
             local pack
             for _, entry in ipairs(catalog.packs) do if entry.id == PACK then pack = entry end end
-            test.eq(assert(pack).version, "1.2.0")
+            test.eq(assert(pack).version, "1.3.0")
             test.eq(pack.ui_app, "kickside.work.kanban:board_app")
             test.is_nil(pack.problem)
             local app = checked(member.call("registry_get", { id = APP }))

@@ -33,7 +33,7 @@ pencil beside a title or description, to change it. Choosing an option, Enter or
 the draft. Work supplies the available transitions and field permissions.
 
 The **New board** dialog uses Work's board creation capability, installs
-`kickside.work.kanban:pack` version 1.2.0 and opens the created board.
+`kickside.work.kanban:pack` version 1.3.0 and opens the created board.
 The pack supplies the board app binding and creates an empty board. Work
 generates a key prefix when the dialog leaves it blank.
 
