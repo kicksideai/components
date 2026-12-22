@@ -61,12 +61,7 @@ local function probe(id: string, import: string, source: string): (unknown, erro
     entry.id, entry.data.imports.owner = PROBE[1], PROBE[2]
     changes:create(entry)
     assert(changes:apply())
-    -- Every pass reads the due boards, the longest due first.
-    local db = assert(sql.get("app:db"))
-    local _, err = db:execute("UPDATE kickside_work_board SET retention_due_ms = 1 WHERE board_id = $1", { id })
-    db:release()
-    assert(not err, tostring(err))
-    return funcs.call(PROBE[1], { at = clock.timestamp(time.now()) })
+    return funcs.call(PROBE[1], { at = clock.timestamp(time.now()), due = id })
 end
 
 local function drop_probe()
