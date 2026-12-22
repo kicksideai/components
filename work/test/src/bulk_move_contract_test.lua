@@ -271,13 +271,19 @@ local function define()
             test.eq(result.applied, 225)
             test.eq(call(h, "count", { where = { field = "estimate", op = "eq", value = 3 } }).total, 75)
         end)
-        test.it("finishes an executing page on cancellation and emits its final cancelled progress", function()
+        for _, interrupted in ipairs({ false, true }) do
+        test.it("finishes an executing page on cancellation and emits its final cancelled progress" .. (interrupted and " when the page is retried" or ""), function()
             local h = operations.board()
             gate(h, true)
             local ops: { Map } = {}
             for _ = 1, 75 do ops[#ops + 1] = { op = "create", type = "task", values = { estimate = 1 } } end
             call(h, "apply", { ops = ops })
             operations.page_gate(h, false)
+            if interrupted then
+                local db = assert(sql.get("app:db"))
+                assert(db:execute("UPDATE work_bulk_page_gate SET interrupt = 2 WHERE board_id = $1", { h.id }))
+                db:release()
+            end
             local started = call(h, "bulk", { key = "cancel-page", query = {}, ops_template = {
                 { op = "set", values = { estimate = 2 } }, { op = "set", values = { title = "bulk" } }, { op = "set", values = { estimate = 3 } },
             } })
@@ -303,6 +309,26 @@ local function define()
             end)
             test.eq(last.processed, 75)
             test.eq(last.status, "cancelled")
+        end)
+        end
+        test.it("keeps the stored boundaries when a cancelled operation opens a page", function()
+            local h = operations.board()
+            gate(h)
+            steps.create(h, "task", { estimate = 1 })
+            local started = call(h, "bulk", { key = "cancel-before-page", query = {}, ops_template = { { op = "set", values = { estimate = 2 } } } })
+            local db = assert(sql.get("app:db"))
+            local tx = assert(db:begin())
+            local cancelled = operation_repo.cancel(tx, h.id, started.bulk_id :: string)
+            local status, err = operation_repo.update(tx, { board_id = h.id, operation_id = started.bulk_id, processed = 0, counts = {},
+                data = { bulk_page = { after = 0, through = 1, size = 1 } } } :: any, "running", nil, true)
+            local rows = tx:query("SELECT data FROM kickside_work_operation WHERE board_id = $1 AND operation_id = $2", { h.id, started.bulk_id })
+            tx:rollback()
+            db:release()
+            gate(h, true)
+            test.is_true(cancelled)
+            assert(not err, steps.detail(err))
+            test.eq(status, "cancelled")
+            test.is_nil(assert(json.decode(rows[1].data)).bulk_page)
         end)
         test.it("replays accepted chunks after an interrupted page without duplicate mutations or counts", function()
             local h = operations.board()
