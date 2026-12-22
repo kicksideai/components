@@ -10,6 +10,7 @@ const outcomes: Record<string, { label: string; severity: Severity }> = {
 }
 
 export function runOutcome(run: StageRun): { label: string; severity: Severity } {
+  if (run.outcome === 'canceled' && run.outputs?.reason === 'declined') return { label: 'Declined', severity: 'warn' }
   if (run.outcome) return outcomes[run.outcome] ?? { label: run.outcome.replace(/_/g, ' '), severity: 'secondary' }
   if (run.retry_at) return { label: 'Retry scheduled', severity: 'warn' }
   return { label: 'Running', severity: 'info' }
