@@ -28,6 +28,8 @@ describe('stage runs', () => {
   it('names the outcome of finished, retrying and running attempts', () => {
     expect(runOutcome(run({ outcome: 'passed', finished_at: '2026-12-20T10:01:00Z' }))).toEqual({ label: 'Passed', severity: 'success' })
     expect(runOutcome(run({ outcome: 'failed' })).severity).toBe('danger')
+    expect(runOutcome(run({ outcome: 'canceled', outputs: { reason: 'transition' } })).label).toBe('Canceled')
+    expect(runOutcome(run({ outcome: 'canceled', outputs: { reason: 'declined' } }))).toEqual({ label: 'Declined', severity: 'warn' })
     expect(runOutcome(run({ retry_at: '2026-12-20T10:02:00Z' })).label).toBe('Retry scheduled')
     expect(runOutcome(run()).label).toBe('Running')
   })
