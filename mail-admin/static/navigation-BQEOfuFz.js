@@ -1,10 +1,10 @@
-import { api as n, on as I } from "@wippy-fe/proxy";
-import { onBeforeUnmount as P, defineComponent as R, openBlock as b, createElementBlock as A, createElementVNode as _, toDisplayString as k, renderSlot as C, createCommentVNode as j, useModel as q, createBlock as H, unref as h, withCtx as g, createVNode as v, createTextVNode as K, mergeModels as Y } from "vue";
-import V from "primevue/accordion";
-import G from "primevue/accordioncontent";
-import O from "primevue/accordionheader";
-import J from "primevue/accordionpanel";
-function he() {
+import { api as n, on as C } from "@wippy-fe/proxy";
+import { reactive as q, onBeforeUnmount as H, defineComponent as S, openBlock as b, createElementBlock as M, createElementVNode as _, toDisplayString as k, renderSlot as U, createCommentVNode as K, useModel as Y, createBlock as V, unref as h, withCtx as g, createVNode as v, createTextVNode as G, mergeModels as O } from "vue";
+import J from "primevue/accordion";
+import z from "primevue/accordioncontent";
+import W from "primevue/accordionheader";
+import Q from "primevue/accordionpanel";
+function ye() {
   let e = 0;
   return () => {
     const t = ++e;
@@ -23,7 +23,7 @@ class c extends Error {
 function p(e) {
   return typeof e == "object" && e !== null && !Array.isArray(e);
 }
-function S(e, t, a) {
+function F(e, t, a) {
   const s = p(e) ? e : {};
   return new c({
     message: typeof s.message == "string" ? s.message : void 0,
@@ -33,11 +33,11 @@ function S(e, t, a) {
     retryable: typeof s.retryable == "boolean" ? s.retryable : void 0
   }, t, a);
 }
-function z(e, t) {
+function X(e, t) {
   if (e instanceof c) return e;
   if (p(e) && p(e.response) && p(e.response.data)) {
     const { data: a, status: s } = e.response;
-    return S(a, t, typeof s == "number" ? s : void 0);
+    return F(a, t, typeof s == "number" ? s : void 0);
   }
   return e instanceof Error ? e : new c({ kind: "UNAVAILABLE" }, t);
 }
@@ -46,10 +46,24 @@ async function i(e, t) {
   try {
     a = (await e()).data;
   } catch (s) {
-    throw z(s, t);
+    throw X(s, t);
   }
   if (a?.success === !0 && a.data !== void 0) return a.data;
-  throw a?.success === !1 ? S(a, t) : new c({ kind: "INTERNAL", message: `${t}: invalid response envelope`, details: { code: "response_envelope_invalid" } }, t);
+  throw a?.success === !1 ? F(a, t) : new c({ kind: "INTERNAL", message: `${t}: invalid response envelope`, details: { code: "response_envelope_invalid" } }, t);
+}
+const $ = q({});
+async function T(e) {
+  const t = [...new Set(e.flatMap((a) => a.origin?.kind === "agent" ? [a.origin.id] : []))];
+  if (t.length)
+    try {
+      const { data: a } = await n.get("/api/v1/agents/by-name", { params: { agents: t.join(",") } });
+      for (const s of t) {
+        const r = a?.agents?.[s];
+        r ? $[s] = r : delete $[s];
+      }
+    } catch (a) {
+      console.warn("Mail could not read agent names", a);
+    }
 }
 const o = "/api/v1/mail", u = (e) => `${o}/library/${e.kind}/${encodeURIComponent(e.name)}`;
 function y(e) {
@@ -58,13 +72,13 @@ function y(e) {
   return t;
 }
 function w(e) {
-  const { kind: t, name: a, title: s, description: r, html: l, text: d, base: N, subject: L, schema: $, samples: T } = e;
-  return t === "message" ? { kind: t, name: a, title: s, description: r, html: l, text: d, base: N, subject: L, schema: $, samples: T } : { kind: t, name: a, title: s, description: r, html: l, text: d, schema: $, samples: T };
+  const { kind: t, name: a, title: s, description: r, html: l, text: d, base: L, subject: P, schema: A, samples: D } = e;
+  return t === "message" ? { kind: t, name: a, title: s, description: r, html: l, text: d, base: L, subject: P, schema: A, samples: D } : { kind: t, name: a, title: s, description: r, html: l, text: d, schema: A, samples: D };
 }
-const W = (e) => e.kind === "message" ? e.name : "notice";
+const Z = (e) => e.kind === "message" ? e.name : "notice";
 async function f(e, t) {
   const a = await i(
-    () => n.post(`${o}/library/preview`, { message: W(e), ...t }),
+    () => n.post(`${o}/library/preview`, { message: Z(e), ...t }),
     "Review changes"
   ), s = a.errors?.[0];
   if (s)
@@ -79,7 +93,7 @@ async function f(e, t) {
 async function m(e, t) {
   let a = () => {
   };
-  const s = I("mail.library", () => a());
+  const s = C("mail.library", () => a());
   try {
     const r = await t();
     if ("kind" in r) return r;
@@ -88,10 +102,10 @@ async function m(e, t) {
         a = d;
       });
       try {
-        const d = await X.get(e);
+        const d = await te.get(e);
         if ((d.seq ?? 0) >= r.seq) return d;
       } catch (d) {
-        if (!ee(d)) throw d;
+        if (!se(d)) throw d;
       }
       await l;
     }
@@ -99,23 +113,26 @@ async function m(e, t) {
     s();
   }
 }
-async function D(e, t) {
+async function x(e, t) {
   const a = { ...e, note: t ?? ("note" in e ? e.note : void 0) }, s = await f(e, { create: a }), r = crypto.randomUUID();
   return m(e, () => i(
     () => n.post(`${o}/library`, { ...a, preview_id: s, command_id: r }),
     "Create resource"
   ));
 }
-function Q(e = {}) {
+function ee(e = {}) {
   const { names: t, ...a } = e;
   return i(
     () => n.get(`${o}/library`, { params: y({ limit: 100, ...a, names: t?.join(",") }) }),
     "Mail library"
   );
 }
-const X = {
-  page: Q,
-  get: (e) => i(() => n.get(u(e)), "Mail resource"),
+const te = {
+  page: ee,
+  get: async (e) => {
+    const t = await i(() => n.get(u(e)), "Mail resource");
+    return T(t.used_by?.recent_senders ?? []), t;
+  },
   history: (e, t) => i(
     () => n.get(`${u(e)}/history`, { params: y({ cursor: t }) }),
     "Resource history"
@@ -124,8 +141,8 @@ const X = {
     () => n.get(`${u(e)}/history`, { params: y({ seq: t }) }),
     "Resource version"
   ),
-  copy: (e) => D(e),
-  create: (e, t) => D(w(e), t),
+  copy: (e) => x(e),
+  create: (e, t) => x(w(e), t),
   async update(e, t, a) {
     const s = { ...w(e), expected_revision: t, note: a }, r = await f(e, { resources: [s] }), l = crypto.randomUUID();
     return m(e, () => i(
@@ -170,7 +187,7 @@ const X = {
       "Replace image"
     ));
   }
-}, ge = {
+}, _e = {
   // The platform upload flow: the file becomes the caller's upload, which Mail adopts as an asset once the platform
   // reports it completed.
   async add(e) {
@@ -187,37 +204,43 @@ const X = {
       return a?.success && a.upload && a.component_id ? { data: { success: !0, data: { component_id: a.component_id, status: String(a.upload.status ?? ""), error: a.upload.error } } } : { data: { success: !1, error: a?.error } };
     }, "Upload");
   }
-}, fe = {
+}, ve = {
   capabilities: () => i(() => n.get(`${o}/capabilities`), "Mail access")
-}, ye = {
+}, we = {
   list: () => i(() => n.get(`${o}/library-sharing`), "Library sharing"),
   share: (e) => i(() => n.put(`${o}/library-sharing`, e), "Share library"),
   revoke: (e) => i(() => n.delete(`${o}/library-sharing`, { data: e }), "Remove access")
-}, _e = {
+}, be = {
   resolve: (e) => i(async () => {
     const a = (await n.post("/api/v1/principals/resolve", { refs: e })).data;
     return { data: a?.success && Array.isArray(a.principals) ? { success: !0, data: a.principals } : { success: !1, error: a?.error } };
   }, "Names")
-}, ve = {
-  list: (e) => i(() => n.get(`${o}/activity`, { params: y({ limit: 50, ...e }) }), "Mail activity"),
-  get: (e) => i(() => n.get(`${o}/activity/${encodeURIComponent(e)}`), "Mail message"),
+}, ke = {
+  list: async (e) => {
+    const t = await i(() => n.get(`${o}/activity`, { params: y({ limit: 50, ...e }) }), "Mail activity");
+    return T(t.items), t;
+  },
+  get: async (e) => {
+    const t = await i(() => n.get(`${o}/activity/${encodeURIComponent(e)}`), "Mail message");
+    return T([t]), t;
+  },
   resend: (e) => i(() => n.post(`${o}/activity/${encodeURIComponent(e)}/resend`, {}), "Send again")
-}, we = {
+}, $e = {
   status: () => i(() => n.get(`${o}/delivery`), "Delivery status"),
   sendTest: () => i(() => n.post(`${o}/delivery/send-test`, {}), "Send test email")
 };
-function Z(e) {
+function ae(e) {
   if (!(e instanceof c)) return;
   const t = e.details?.code;
   return typeof t == "string" ? t : void 0;
 }
-function be(e) {
+function Te(e) {
   return e instanceof c && (e.status === 403 || e.kind === "PERMISSION_DENIED");
 }
-function ee(e) {
+function se(e) {
   return e instanceof c && (e.status === 404 || e.kind === "NOT_FOUND");
 }
-const ke = { message: "Message", base: "Base template", part: "Part", asset: "Image" }, $e = { message: "Messages", base: "Base templates", part: "Parts", asset: "Images" }, Te = { message: "tabler:mail", base: "tabler:layout", part: "tabler:puzzle", asset: "tabler:photo" }, Ae = {
+const Ae = { message: "Message", base: "Base template", part: "Part", asset: "Image" }, De = { message: "Messages", base: "Base templates", part: "Parts", asset: "Images" }, Me = { message: "tabler:mail", base: "tabler:layout", part: "tabler:puzzle", asset: "tabler:photo" }, xe = {
   created: "Created",
   edited: "Edited",
   base_changed: "Base template changed",
@@ -226,54 +249,58 @@ const ke = { message: "Message", base: "Base template", part: "Part", asset: "Im
   archived: "Archived",
   deleted: "Deleted"
 };
-function De(e) {
+function Ie(e) {
   return e.action !== "archived" && e.action !== "deleted";
 }
-function Me(e, t) {
+function Re(e, t) {
   return e?.label ?? t ?? "";
 }
-function M(e) {
+function I(e) {
   return e === void 0 ? "" : e < 1024 ? `${e} B` : e < 1024 * 1024 ? `${Math.round(e / 1024)} KB` : `${(e / 1024 / 1024).toFixed(1)} MB`;
 }
-const xe = { queued: "Pending", sent: "Sent", failed: "Failed" }, Ie = { queued: "secondary", sent: "success", failed: "danger" }, te = {
+const Ce = { queued: "Pending", sent: "Sent", failed: "Failed" }, Se = { queued: "secondary", sent: "success", failed: "danger" }, ne = {
   workflow: "Workflow",
+  agent: "Agent",
   automation: "Automation",
   test: "Test send",
   resend: "Sent again"
 };
-function Re(e) {
+function Ue(e) {
   if (!e) return "";
-  const t = te[e.kind];
-  return t ? e.kind === "test" || e.kind === "resend" ? t : e.label ? `${t} · ${e.label}` : t : e.label;
+  const t = ne[e.kind];
+  if (!t) return e.label;
+  if (e.kind === "test" || e.kind === "resend") return t;
+  const a = e.kind === "agent" && $[e.id] || e.label;
+  return a && a !== t ? `${t} · ${a}` : t;
 }
-const U = 1440 * 60 * 1e3, F = new Intl.DateTimeFormat(void 0, { month: "short", day: "numeric" }), B = new Intl.DateTimeFormat(void 0, { month: "short", day: "numeric", year: "numeric" }), ae = new Intl.DateTimeFormat(void 0, { hour: "2-digit", minute: "2-digit" }), se = new Intl.DateTimeFormat(void 0, { dateStyle: "medium", timeStyle: "short" });
-function E(e) {
+const B = 1440 * 60 * 1e3, E = new Intl.DateTimeFormat(void 0, { month: "short", day: "numeric" }), N = new Intl.DateTimeFormat(void 0, { month: "short", day: "numeric", year: "numeric" }), ie = new Intl.DateTimeFormat(void 0, { hour: "2-digit", minute: "2-digit" }), re = new Intl.DateTimeFormat(void 0, { dateStyle: "medium", timeStyle: "short" });
+function j(e) {
   const t = new Date(e);
   return t.setHours(0, 0, 0, 0), t.getTime();
 }
-function ne(e, t = Date.now()) {
+function oe(e, t = Date.now()) {
   if (!e) return "—";
-  const a = E(t);
-  return e >= a ? "Today" : e >= a - U ? "Yesterday" : new Date(e).getFullYear() === new Date(t).getFullYear() ? F.format(e) : B.format(e);
+  const a = j(t);
+  return e >= a ? "Today" : e >= a - B ? "Yesterday" : new Date(e).getFullYear() === new Date(t).getFullYear() ? E.format(e) : N.format(e);
 }
-function Ce(e, t = Date.now()) {
-  const a = ne(e, t);
+function Fe(e, t = Date.now()) {
+  const a = oe(e, t);
   return a === "Today" || a === "Yesterday" ? a.toLowerCase() : "on " + a;
 }
-function Se(e, t = Date.now()) {
-  const a = E(t);
-  return e >= a ? ae.format(e) : e >= a - U ? "Yesterday" : new Date(e).getFullYear() === new Date(t).getFullYear() ? F.format(e) : B.format(e);
+function Be(e, t = Date.now()) {
+  const a = j(t);
+  return e >= a ? ie.format(e) : e >= a - B ? "Yesterday" : new Date(e).getFullYear() === new Date(t).getFullYear() ? E.format(e) : N.format(e);
 }
-function Ue(e) {
-  return e ? se.format(e) : "—";
+function Ee(e) {
+  return e ? re.format(e) : "—";
 }
-function Fe(e) {
+function Ne(e) {
   return e.length ? e.length === 1 ? `To ${e[0]}` : `To ${e[0]} +${e.length - 1}` : "";
 }
-function Be(e, t, a = t + "s") {
+function je(e, t, a = t + "s") {
   return `${e} ${e === 1 ? t : a}`;
 }
-const x = {
+const R = {
   mail_revision_conflict: "Someone saved this resource while you were looking at it. The latest version is shown now; review it and try again.",
   mail_resource_not_found: "This resource no longer exists.",
   mail_revision_not_found: "That version is no longer in History.",
@@ -313,7 +340,7 @@ const x = {
   message_too_large: "The message with its attachments is larger than the delivery service accepts.",
   upload_still_processing: "The image is still being processed. Mail adds it as soon as it is ready."
 };
-function Ee(e, t, a = "in Settings → Mail") {
+function Le(e, t, a = "in Settings → Mail") {
   switch (e) {
     case "credentials_invalid":
       return { lead: `${t} refused the credentials.`, next: `Check the API key ${a}, save, and send again.` };
@@ -341,45 +368,45 @@ function Ee(e, t, a = "in Settings → Mail") {
       return;
   }
 }
-function Ne(e, t) {
+function Pe(e, t) {
   if (!(e instanceof c) || e.status === void 0) return `${t} Check your connection and try again.`;
-  const a = Z(e);
-  return a && x[a] ? x[a] : e.status >= 500 ? `${t} Try again in a moment.` : e.message || t;
+  const a = ae(e);
+  return a && R[a] ? R[a] : e.status >= 500 ? `${t} Try again in a moment.` : e.message || t;
 }
-function Le(e) {
-  return e.code === "gmail_html_clipping" && e.bytes && e.threshold_bytes ? `Gmail may clip this email: its HTML is ${M(e.bytes)}, above Gmail’s ${M(e.threshold_bytes)}. Readers then see only the start until they open the rest.` : e.message;
+function qe(e) {
+  return e.code === "gmail_html_clipping" && e.bytes && e.threshold_bytes ? `Gmail may clip this email: its HTML is ${I(e.bytes)}, above Gmail’s ${I(e.threshold_bytes)}. Readers then see only the start until they open the rest.` : e.message;
 }
-function Pe(e) {
+function He(e) {
   return e.trim().toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64);
 }
-const je = "Use lower-case letters, digits, hyphens and underscores, starting with a letter or digit.";
-function qe(e, t) {
-  const a = I(e, t);
-  P(a);
+const Ke = "Use lower-case letters, digits, hyphens and underscores, starting with a letter or digit.";
+function Ye(e, t) {
+  const a = C(e, t);
+  H(a);
 }
-const ie = { class: "system-section-head" }, re = { class: "system-section-head-text" }, oe = {
+const de = { class: "system-section-head" }, ce = { class: "system-section-head-text" }, le = {
   key: 0,
   class: "kx-head-actions"
-}, He = /* @__PURE__ */ R({
+}, Ve = /* @__PURE__ */ S({
   __name: "SettingsSectionHead",
   props: {
     title: {},
     description: {}
   },
   setup(e) {
-    return (t, a) => (b(), A("header", ie, [
-      _("div", re, [
+    return (t, a) => (b(), M("header", de, [
+      _("div", ce, [
         _("h1", null, k(e.title), 1),
         _("p", null, k(e.description), 1)
       ]),
-      t.$slots.actions ? (b(), A("div", oe, [
-        C(t.$slots, "actions")
-      ])) : j("", !0)
+      t.$slots.actions ? (b(), M("div", le, [
+        U(t.$slots, "actions")
+      ])) : K("", !0)
     ]));
   }
-}), Ke = /* @__PURE__ */ R({
+}), Ge = /* @__PURE__ */ S({
   __name: "Disclosure",
-  props: /* @__PURE__ */ Y({
+  props: /* @__PURE__ */ O({
     label: {}
   }, {
     open: { type: Boolean, default: !1 },
@@ -387,30 +414,30 @@ const ie = { class: "system-section-head" }, re = { class: "system-section-head-
   }),
   emits: ["update:open"],
   setup(e) {
-    const t = q(e, "open");
-    return (a, s) => (b(), H(h(V), {
+    const t = Y(e, "open");
+    return (a, s) => (b(), V(h(J), {
       class: "kx-disclosure",
       value: t.value ? "content" : void 0,
       "onUpdate:value": s[0] || (s[0] = (r) => t.value = r === "content")
     }, {
       default: g(() => [
-        v(h(J), {
+        v(h(Q), {
           class: "kx-disclosure-panel",
           value: "content"
         }, {
           default: g(() => [
-            v(h(O), { class: "kx-disclosure-toggle" }, {
+            v(h(W), { class: "kx-disclosure-toggle" }, {
               default: g(() => [
-                K(k(e.label), 1)
+                G(k(e.label), 1)
               ]),
               _: 1
             }),
-            v(h(G), { pt: {
+            v(h(z), { pt: {
               transition: { name: "kx-disclosure-motion" },
               contentWrapper: { class: "kx-disclosure-content" }
             } }, {
               default: g(() => [
-                C(a.$slots, "default")
+                U(a.$slots, "default")
               ]),
               _: 3
             })
@@ -422,47 +449,47 @@ const ie = { class: "system-section-head" }, re = { class: "system-section-head-
     }, 8, ["value"]));
   }
 });
-function Ye(e, t) {
+function Oe(e, t) {
   e?.dispatchEvent(new CustomEvent("navigate", { detail: { path: t }, bubbles: !0, composed: !0 }));
 }
 export {
   c as A,
-  je as B,
-  Ee as C,
-  xe as D,
-  Ie as E,
-  ve as F,
-  Fe as G,
-  Se as H,
-  fe as I,
-  we as J,
-  S as K,
-  z as L,
-  He as _,
-  he as a,
-  M as b,
-  Be as c,
-  Ne as d,
-  Z as e,
-  Me as f,
-  $e as g,
-  Te as h,
-  ne as i,
-  be as j,
-  ke as k,
-  X as l,
-  Ke as m,
-  Ae as n,
-  Ue as o,
-  _e as p,
-  De as q,
-  Re as r,
-  ye as s,
-  Ce as t,
-  qe as u,
-  ee as v,
-  Le as w,
-  Ye as x,
-  ge as y,
-  Pe as z
+  Ke as B,
+  Le as C,
+  Ce as D,
+  Se as E,
+  ke as F,
+  Ne as G,
+  Be as H,
+  ve as I,
+  $e as J,
+  F as K,
+  X as L,
+  Ve as _,
+  ye as a,
+  I as b,
+  je as c,
+  Pe as d,
+  ae as e,
+  Re as f,
+  De as g,
+  Me as h,
+  oe as i,
+  Te as j,
+  Ae as k,
+  te as l,
+  Ge as m,
+  xe as n,
+  Ee as o,
+  be as p,
+  Ie as q,
+  Ue as r,
+  we as s,
+  Fe as t,
+  Ye as u,
+  se as v,
+  qe as w,
+  Oe as x,
+  _e as y,
+  He as z
 };
