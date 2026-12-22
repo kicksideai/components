@@ -699,7 +699,7 @@ jobs:
     - name: Test the Mail structure gate
       if: ${{ matrix.module == 'mail' && matrix.engine == 'sqlite' }}
       run: |
-        python3 -B scripts/test_check_structure.py
+        node --test scripts/test_check_structure.mjs
         npm ci --ignore-scripts --no-audit --no-fund
         node scripts/check-released-migrations.mjs mail
         make structure-mail-platform
@@ -713,14 +713,14 @@ jobs:
       env:
         STRUCTURE_PLATFORM: ${{ github.workspace }}/kickside
       run: |
-        python3 -B scripts/test_check_structure.py
+        node --test scripts/test_check_structure.mjs
         make -C pim structure plugin-structure
-        python3 -B scripts/check_structure.py pim --peer pim-admin --platform "$STRUCTURE_PLATFORM"
-        python3 -B scripts/check_structure.py pim/test/plugins/example-shelf --peer pim --greenfield example-shelf --platform "$STRUCTURE_PLATFORM"
-        python3 -B scripts/check_structure.py pim/test/plugins/third-plugin --peer pim --greenfield third-plugin --platform "$STRUCTURE_PLATFORM"
-        python3 -B scripts/check_structure.py pim/test/plugins/cap-consumer --peer pim --peer pim/test/plugins/cap-provider --platform "$STRUCTURE_PLATFORM"
-        python3 -B scripts/check_structure.py pim/test/plugins/cap-provider --peer pim --peer pim/test/plugins/cap-consumer --platform "$STRUCTURE_PLATFORM"
-        python3 -B scripts/check_structure.py pim-admin --greenfield pim-admin --peer pim --platform "$STRUCTURE_PLATFORM"
+        node scripts/check_structure.mjs pim --peer pim-admin --platform "$STRUCTURE_PLATFORM"
+        node scripts/check_structure.mjs pim/test/plugins/example-shelf --peer pim --greenfield example-shelf --platform "$STRUCTURE_PLATFORM"
+        node scripts/check_structure.mjs pim/test/plugins/third-plugin --peer pim --greenfield third-plugin --platform "$STRUCTURE_PLATFORM"
+        node scripts/check_structure.mjs pim/test/plugins/cap-consumer --peer pim --peer pim/test/plugins/cap-provider --platform "$STRUCTURE_PLATFORM"
+        node scripts/check_structure.mjs pim/test/plugins/cap-provider --peer pim --peer pim/test/plugins/cap-consumer --platform "$STRUCTURE_PLATFORM"
+        node scripts/check_structure.mjs pim-admin --greenfield pim-admin --peer pim --platform "$STRUCTURE_PLATFORM"
     - name: Check Work PostgreSQL shard coverage
       if: ${{ matrix.module == 'work' && matrix.engine == 'postgres' }}
       working-directory: source/work/test
@@ -786,9 +786,9 @@ jobs:
       if: ${{ !cancelled() && matrix.module == 'work' && matrix.engine == 'sqlite' }}
       run: |
         status=0
-        python3 -B scripts/test_check_structure.py || status=1
-        python3 -B scripts/check_structure.py work/test/plugins/example-shelf --greenfield example-shelf --peer work --platform ../kickside || status=1
-        python3 -B scripts/check_structure.py work/test/plugins/third-plugin --peer work --platform ../kickside || status=1
+        node --test scripts/test_check_structure.mjs || status=1
+        node scripts/check_structure.mjs work/test/plugins/example-shelf --greenfield example-shelf --peer work --platform ../kickside || status=1
+        node scripts/check_structure.mjs work/test/plugins/third-plugin --peer work --platform ../kickside || status=1
         make -k -C work check-plugin-ids check-conformance || status=1
         exit "$status"
     - name: Verify PostgreSQL export snapshot

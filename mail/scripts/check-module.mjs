@@ -19,8 +19,8 @@ async function exists(path) {
 }
 
 async function checkStructure() {
-  const checker = resolve(root, '../scripts/check_structure.py')
-  const args = ['-B', checker, root]
+  const checker = resolve(root, '../scripts/check_structure.mjs')
+  const args = [checker, root]
   const providers = resolve(root, '../../providers')
   const peers = ['../mail-admin']
   if (await exists(providers)) {
@@ -45,7 +45,7 @@ async function checkStructure() {
     const peer = resolve(root, path)
     if (await exists(resolve(peer, 'wippy.yaml'))) args.push('--peer', peer)
   }
-  const { error, status, signal } = spawnSync('python3', args, { stdio: 'inherit' })
+  const { error, status, signal } = spawnSync(process.execPath, args, { stdio: 'inherit' })
   if (error) throw error
   if (signal) throw new Error(`Mail structure checker terminated by ${signal}`)
   if (status !== 0) process.exit(status)
