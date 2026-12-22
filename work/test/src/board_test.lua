@@ -12,7 +12,7 @@ local function define()
     local extension_case = fixture.bare_profile() and test.it_skip or test.it
     test.describe("board", function()
         test.it("names its component class from creation and restores it with every published change", function()
-            local owner = scoped.admin()
+            local owner = scoped.admin("app:board_class_reset")
             local h = scoped.board(owner)
             local function class(): string?
                 return assert(owner.call("get_meta", {}, h.id)).meta.class

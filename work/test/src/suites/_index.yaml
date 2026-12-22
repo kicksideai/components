@@ -72,6 +72,19 @@ entries:
     fixture: app:fixture
     scoped: app:scoped
     steps: app:steps
+- name: publish_boards
+  kind: function.lua
+  source: file://../publish_boards.lua
+  method: run
+  security:
+    actor: {id: 'system:kickside.work.retention'}
+    policies:
+    - kickside.work.security:database_config
+    - kickside.work.security:board_meta_write
+    - kickside.work.security:board_kind_update
+    - kickside.work.security:runtime_meta_call
+  imports:
+    publication: kickside.work.jobs:publication
 - name: publication_test
   kind: function.lua
   meta: {type: test, suite: kickside_work, timeout: 300s}

@@ -71,6 +71,11 @@ entries:
     - funcs.call
     - funcs.security
     effect: allow
+- name: board_class_reset
+  kind: security.policy
+  meta:
+    comment: Lets a harness session clear the class of a board as a board from before the class has it.
+  policy: {resources: ['kickside.work.binding:board'], actions: component.kind.update, effect: allow}
 - name: client_openings_call
   kind: security.policy
   policy: {resources: ['app:client_openings'], actions: funcs.call, effect: allow}
