@@ -52,7 +52,7 @@ local function define()
                 local config = block.config :: Map
                 local field = (config.properties :: Map).catalog_id :: Map
                 test.eq(field.picker, "wc-component-picker", name)
-                test.eq(field.class, "pim_catalog", name)
+                test.eq(field.class, "pim.catalog", name)
                 test.eq(field.value_field, "id", name)
                 test.eq((config.required :: { string })[1], "catalog_id", name)
                 local execution = block.execution :: Map
