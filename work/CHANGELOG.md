@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.75](https://github.com/kicksideai/components/compare/work-v0.1.74...work-v0.1.75) (2026-12-22)
+
+
+### Bug Fixes
+
+* **work:** existing databases get the current prefix and retention tables ([7825bc9](https://github.com/kicksideai/components/commit/7825bc97316634327e8127aa969d4192359dee9c))
+* **work:** existing installations can create boards again ([79fa2f0](https://github.com/kicksideai/components/commit/79fa2f07c24c3aaab6ede742014e71046abd96e2))
+
 ## [0.1.74](https://github.com/kicksideai/components/compare/work-v0.1.73...work-v0.1.74) (2026-12-21)
 
 
