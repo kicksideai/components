@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Work Planning
 
-Work Planning requires `kickside/work` 0.1.53 or newer for reads that stay
+Work Planning requires `kickside/work` 0.1.62 or newer for reads that stay
 consistent across index rebuilds. It also declares direct dependencies on
 `kickside/component` and `kickside/execution`.
 

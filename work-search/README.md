@@ -2,7 +2,7 @@
 # Work Search
 
 Work Search adds lexical issue search to Work on SQLite and PostgreSQL. It requires
-`kickside/work` 0.1.49 or newer, `kickside/search-index` 0.1.4 or newer,
+`kickside/work` 0.1.56 or newer, `kickside/search-index` 0.1.4 or newer,
 `wippy/migration`, and `kickside/contract`. Install
 `kickside/work-search` and bind `kickside.work.search:target_db` to a SQL database
 with SQLite FTS5 or PostgreSQL full-text search support. Search can use a

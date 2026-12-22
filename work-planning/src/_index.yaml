@@ -10,7 +10,7 @@ entries:
 - name: dep.work
   kind: ns.dependency
   component: kickside/work
-  version: '>=0.1.53'
+  version: '>=0.1.62'
 - name: dep.core
   kind: ns.dependency
   component: kickside/core

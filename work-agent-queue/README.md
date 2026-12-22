@@ -2,7 +2,7 @@
 # Work Agent Queue
 
 `kickside/work-agent-queue` ships one KickSide Work pack, `Agent Queue`, for
-boards where agents or people claim tasks. It requires Work 0.1.53 or newer,
+boards where agents or people claim tasks. It requires Work 0.1.56 or newer,
 owns no tables and declares no host requirements.
 
 Install the pack on a board from Work Admin or pass

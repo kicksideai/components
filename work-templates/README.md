@@ -2,7 +2,7 @@
 # Work Templates
 
 `kickside/work-templates` adds reusable item presets to KickSide Work and
-requires Work 0.1.53 or newer. Bind `kickside.work.templates:target_db` to the
+requires Work 0.1.62 or newer. Bind `kickside.work.templates:target_db` to the
 same SQLite or PostgreSQL database as `kickside.work:target_db` and
 `kickside.work.templates:api_router` to Work's authenticated HTTP router.
 

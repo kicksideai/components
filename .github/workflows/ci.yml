@@ -774,6 +774,7 @@ jobs:
         python3 -B scripts/check_structure.py work/test/plugins/example-shelf --greenfield example-shelf --peer work --platform ../kickside || status=1
         python3 -B scripts/check_structure.py work/test/plugins/third-plugin --peer work --platform ../kickside || status=1
         make -k -C work check-plugin-ids check-conformance || status=1
+        node scripts/check-work-floors.mjs || status=1
         exit "$status"
     - name: Verify PostgreSQL export snapshot
       if: ${{ matrix.module == 'pim' && matrix.engine == 'postgres' }}

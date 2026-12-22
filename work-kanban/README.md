@@ -52,7 +52,7 @@ make -C work-kanban test WIPPY_ARGS='--profile postgres --set vars.pg_port=5434 
 
 The PostgreSQL profile expects an empty database. The build materializes
 the ui-kit version locked in `ui/build-inputs/wippy.lock` and emits `static/index.js` and Wippy metadata. Packaging embeds
-`kickside.work.kanban:ui_fs`. The runtime requires Work 0.1.45 or newer for
+`kickside.work.kanban:ui_fs`. The runtime requires Work 0.1.74 or newer for
 consumer extension discovery and the pack catalog's create capability.
 The host supplies
 `kickside.work.kanban:ui_server`. Member access uses
