@@ -51,8 +51,8 @@ local function bring_kind_back()
     kind = nil
 end
 
--- probe runs Work's own sweep with one library it reads replaced.
-local function probe(import: string, source: string): (unknown, error?)
+-- probe makes a board due and runs Work's own sweep with one library it reads replaced.
+local function probe(id: string, import: string, source: string): (unknown, error?)
     local entry, owner = assert(registry.get("app:retention_at")), assert(registry.get("kickside.work.jobs:retention"))
     local changes = assert(registry.snapshot()):changes()
     changes:create({ id = PROBE[3], kind = "library.lua", meta = {}, data = { source = source } })
@@ -61,6 +61,11 @@ local function probe(import: string, source: string): (unknown, error?)
     entry.id, entry.data.imports.owner = PROBE[1], PROBE[2]
     changes:create(entry)
     assert(changes:apply())
+    -- Every pass reads the due boards, the longest due first.
+    local db = assert(sql.get("app:db"))
+    local _, err = db:execute("UPDATE kickside_work_board SET retention_due_ms = 1 WHERE board_id = $1", { id })
+    db:release()
+    assert(not err, tostring(err))
     return funcs.call(PROBE[1], { at = clock.timestamp(time.now()) })
 end
 
@@ -130,7 +135,7 @@ local function define()
         test.it("keeps a board whose component is being deleted", function()
             local h = fixture.board()
             local item = steps.create(h, "task")
-            assert(probe("component", [[return { list_system = function(request)
+            assert(probe(h.id, "component", [[return { list_system = function(request)
                 local entries = {}
                 for i, id in ipairs(request.component_ids) do entries[i] = { component_id = id, deleting_at = "2026-01-01T00:00:00Z" } end
                 return entries, nil
@@ -156,7 +161,7 @@ local function define()
                 test.it("stops and keeps its boards when the " .. read.name .. " read answers " .. answer, function()
                     local h = fixture.board()
                     local item = steps.create(h, "task")
-                    local out, err = probe(read.import, read.source)
+                    local out, err = probe(h.id, read.import, read.source)
                     test.is_nil(out)
                     test.eq(assert(err):kind(), errors[answer])
                     test.eq(steps.item(h, item).id, item)
@@ -167,7 +172,7 @@ local function define()
         test.it("keeps a board whose component is not listed while its thread exists", function()
             local h = fixture.board()
             local item = steps.create(h, "task")
-            assert(probe("component", "return { list_system = function() return {}, nil end }"))
+            assert(probe(h.id, "component", "return { list_system = function() return {}, nil end }"))
             test.eq(steps.item(h, item).id, item)
         end)
     end)
