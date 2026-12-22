@@ -79,10 +79,10 @@ mkdirSync(resolve(unboundRoot, '.wippy'), { recursive: true })
 try {
   const testIndex = read('test/src/_index.yaml')
   const stripped = testIndex.replace(
-    /(- name: dep\.work_search\n(?:  .*\n)*?)  parameters:\n  - \{ name: 'kickside\.work\.search:target_db', value: 'app:search_db' \}\n/,
+    /(- name: dep\.search\n(?:  .*\n)*?)  parameters:\n  - \{ name: 'kickside\.work\.search:target_db', value: 'app:search_db' \}\n/,
     '$1',
   )
-  assert.notEqual(stripped, testIndex, 'stripped explicit target_db parameter from dep.work_search')
+  assert.notEqual(stripped, testIndex, 'stripped explicit target_db parameter from dep.search')
   writeFileSync(resolve(unboundRoot, 'src', '_index.yaml'), stripped)
   for (const entry of readdirSync(resolve(root, 'test', 'src'))) {
     if (entry === '_index.yaml') continue
