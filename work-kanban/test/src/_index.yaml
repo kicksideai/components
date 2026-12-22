@@ -303,7 +303,7 @@ entries:
   meta: {type: test, suite: kickside_work_kanban, timeout: 120s}
   source: file://kanban_test.lua
   method: run
-  modules: [funcs, security, uuid, json, http_client, time, contract]
+  modules: [funcs, security, uuid, json, http_client, time, contract, registry]
   imports:
     test: wippy.test:test
     actors: app:actors

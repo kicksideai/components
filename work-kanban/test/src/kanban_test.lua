@@ -10,6 +10,7 @@ local json = require("json")
 local http_client = require("http_client")
 local time = require("time")
 local job_wait = require("job_wait")
+local registry = require("registry")
 
 type Map = { [string]: unknown }
 local PACK = "kickside.work.kanban:pack"
@@ -67,6 +68,22 @@ local function create_item(owner, board: string, issue_type: string, values: Map
     return reply.item :: string
 end
 
+local function replace_pack(entry: Map)
+    local changes = assert(registry.snapshot()):changes()
+    changes:update(entry :: registry.Entry)
+    assert(changes:apply())
+end
+
+-- The pack before due dates had an index.
+local function pack_1_2(current: Map): Map
+    local entry = assert(json.decode(json.encode(current))) :: Map
+    entry.meta.version = "1.2.0"
+    for _, field in ipairs(entry.data.schema.fields) do
+        if field.code == "due_date" then field.index = nil end
+    end
+    return entry
+end
+
 local function await_attachment(owner, board: string, plugin: string): Map
     local request = { plugin = plugin }
     local context: Map = {}
@@ -105,6 +122,45 @@ local function define()
                 for i, state in ipairs(process.states) do states[i] = state.id end
                 test.eq(table.concat(states, " "), "todo doing blocked review done", process.id)
             end
+        end)
+
+        test.it("finds the due dates of a board that takes the pack update", function()
+            local owner = session("admin")
+            local entry = assert(registry.get(PACK))
+            local current = { id = tostring(entry.id), kind = entry.kind, meta = entry.meta, data = entry.data }
+            replace_pack(pack_1_2(current))
+            local request = draft("Older board")
+            request.version = "1.2.0"
+            local status, created = owner.http("POST", BOARDS, request)
+            local board = status == 200 and created.data.board_id :: string or ""
+            local early = status == 200 and create_item(owner, board, "task", { title = "Early", due_date = "2026-12-01" })
+            local late = status == 200 and create_item(owner, board, "task", { title = "Late", due_date = "2027-01-15" })
+            replace_pack(current)
+            test.eq(status, 200, json.encode(created))
+
+            local path = BOARDS .. "/" .. board
+            local december = { where = { ["and"] = {
+                { field = "due_date", op = "gte", value = "2026-12-01" }, { field = "due_date", op = "lt", value = "2027-01-01" } } } }
+            local refused, reason = owner.http("POST", path .. "/query", december)
+            test.is_true(refused >= 400, json.encode(reason))
+            test.contains(json.encode(reason), "field_unindexed")
+
+            local schema = ok(owner.http("POST", path .. "/get_schema", {}))
+            local update = { pack = PACK, expected_generation = schema.generation, key = "due-date-index" }
+            local plan = checked(owner.call("pack_plan", update, board))
+            test.eq(#(plan.conflicts or {}), 0, json.encode(plan))
+            checked(owner.call("pack_apply", update, board))
+            local found: Map = {}
+            job_wait.until_ready(board, function(): boolean
+                local code, body = owner.http("POST", path .. "/query", december)
+                found = code == 200 and body.data or {}
+                return found.items ~= nil and not found.reindexing and not found.incomplete
+            end)
+            test.eq(#found.items, 1)
+            test.eq(found.items[1].id, early)
+            test.eq(found.items[1].values.due_date, "2026-12-01")
+            local item = ok(owner.http("POST", path .. "/get", { item = { id = late } })).item
+            test.eq(item.values.due_date, "2027-01-15")
         end)
 
         test.it("files stories, tasks and bugs without a parent and keeps sub-tasks under an issue", function()
