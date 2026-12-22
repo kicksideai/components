@@ -1,8 +1,8 @@
-import { defineComponent as D, computed as w, ref as E, shallowRef as L, onDeactivated as P, openBlock as r, createElementBlock as k, createVNode as y, unref as s, withCtx as f, Fragment as q, renderList as F, createBlock as x, createElementVNode as v, normalizeStyle as R, toDisplayString as p, mergeProps as j, createCommentVNode as z, renderSlot as J, createTextVNode as K } from "vue";
-import { u as G, E as H, z as S, S as Q, k as U, A, _ as W } from "./kanban-page-DhPyvcyp.js";
+import { defineComponent as D, computed as w, ref as E, shallowRef as L, onDeactivated as P, openBlock as r, createElementBlock as k, createVNode as y, unref as s, withCtx as f, Fragment as q, renderList as F, createBlock as x, createElementVNode as v, normalizeStyle as R, toDisplayString as p, mergeProps as j, createCommentVNode as z, renderSlot as G, createTextVNode as J } from "vue";
+import { u as K, G as U, B, U as H, k as Q, C as T, _ as W } from "./kanban-page-DYGe1U1G.js";
 import { Icon as X } from "@iconify/vue";
-import B from "primevue/button";
-import T from "primevue/column";
+import S from "primevue/button";
+import A from "primevue/column";
 import Y from "primevue/datatable";
 import Z from "primevue/menu";
 import { d as _, _ as ee } from "./date-CsTbeVRO.js";
@@ -56,7 +56,7 @@ const ae = ["aria-label", "aria-busy"], se = ["data-backlog-id"], ie = ["aria-la
   },
   emits: ["open", "page", "edit"],
   setup(t, { expose: a, emit: u }) {
-    const g = G(), m = t, d = w(() => ne(m.columns, m.context.fields, g.value.One)), i = w(() => Math.max(0, ...m.page.items.map((l) => l.key.length))), o = (l) => ({ marginInlineEnd: i.value - l.key.length + "ch" }), b = u, h = E(), N = L([]), C = E();
+    const g = K(), m = t, d = w(() => ne(m.columns, m.context.fields, g.value.One)), i = w(() => Math.max(0, ...m.page.items.map((l) => l.key.length))), o = (l) => ({ marginInlineEnd: i.value - l.key.length + "ch" }), b = u, h = E(), N = L([]), C = E();
     P(() => h.value?.hide());
     function O(l, c) {
       N.value = [{ label: "Edit fields", command: () => b("edit", c) }], h.value?.toggle(l);
@@ -85,12 +85,12 @@ const ae = ["aria-label", "aria-busy"], se = ["data-backlog-id"], ie = ["aria-la
         pt: { table: { "aria-label": t.label + " " + s(g).many } }
       }, {
         empty: f(() => [
-          J(l.$slots, "empty", {}, () => [
-            K("No " + p(s(g).many) + " in the backlog.", 1)
+          G(l.$slots, "empty", {}, () => [
+            J("No " + p(s(g).many) + " in the backlog.", 1)
           ])
         ]),
         default: f(() => [
-          (r(!0), k(q, null, F(d.value, (e) => (r(), x(s(T), {
+          (r(!0), k(q, null, F(d.value, (e) => (r(), x(s(A), {
             key: e.code,
             header: e.header,
             "header-class": $(e.kind),
@@ -102,34 +102,34 @@ const ae = ["aria-label", "aria-busy"], se = ["data-backlog-id"], ie = ["aria-la
                 class: "kanban-backlog-issue",
                 "data-backlog-id": n.id
               }, [
-                y(H, {
+                y(U, {
                   type: n.type,
                   label: t.context.typeLabels[n.type]
                 }, null, 8, ["type", "label"]),
                 v("button", {
                   type: "button",
                   class: "kanban-backlog-title kx-focus-outline",
-                  "aria-label": n.key + " " + s(S)(n),
-                  title: s(S)(n),
+                  "aria-label": n.key + " " + s(B)(n),
+                  title: s(B)(n),
                   onClick: (ue) => b("open", n)
                 }, [
                   v("span", {
                     class: "kanban-backlog-key",
                     style: R(o(n))
                   }, p(n.key), 5),
-                  v("span", oe, p(s(S)(n)), 1)
+                  v("span", oe, p(s(B)(n)), 1)
                 ], 8, ie)
               ], 8, se)) : e.kind === "status" ? (r(), x(ee, j({
                 key: 1,
                 ref_for: !0
-              }, s(Q)(t.context, n.state)), null, 16)) : e.kind === "priority" && typeof n.values[e.code] == "string" ? (r(), x(U, {
+              }, s(H)(t.context, n.state)), null, 16)) : e.kind === "priority" && typeof n.values[e.code] == "string" ? (r(), x(Q, {
                 key: 2,
                 priority: n.values[e.code],
                 label: t.context.priorityLabels[n.values[e.code]],
                 text: ""
-              }, null, 8, ["priority", "label"])) : e.kind === "principal" && s(A)(n.values[e.code]) ? (r(), x(W, {
+              }, null, 8, ["priority", "label"])) : e.kind === "principal" && s(T)(n.values[e.code]) ? (r(), x(W, {
                 key: 3,
-                id: s(A)(n.values[e.code]).id,
+                id: s(T)(n.values[e.code]).id,
                 name: t.person(n, e.code),
                 text: ""
               }, null, 8, ["id", "name"])) : e.kind === "number" && typeof n.values[e.code] == "number" ? (r(), k("span", le, p(n.values[e.code]), 1)) : s(I)(e, n.values[e.code]) ? (r(), k("span", {
@@ -140,7 +140,7 @@ const ae = ["aria-label", "aria-busy"], se = ["data-backlog-id"], ie = ["aria-la
             ]),
             _: 2
           }, 1032, ["header", "header-class", "body-class"]))), 128)),
-          t.writable && t.canEdit ? (r(), x(s(T), {
+          t.writable && t.canEdit ? (r(), x(s(A), {
             key: 0,
             "header-class": "kanban-backlog-actions",
             "body-class": "kanban-backlog-actions"
@@ -149,7 +149,7 @@ const ae = ["aria-label", "aria-busy"], se = ["data-backlog-id"], ie = ["aria-la
               v("span", { class: "kanban-visually-hidden" }, "Actions", -1)
             ])]),
             body: f(({ data: e }) => [
-              y(s(B), {
+              y(s(S), {
                 "aria-label": "Actions for " + e.key,
                 text: "",
                 size: "small",
@@ -169,7 +169,7 @@ const ae = ["aria-label", "aria-busy"], se = ["data-backlog-id"], ie = ["aria-la
         _: 3
       }, 8, ["value", "pt"]),
       t.page.after || t.pageIndex ? (r(), k("div", de, [
-        y(s(B), {
+        y(s(S), {
           label: "Previous",
           text: "",
           size: "small",
@@ -178,7 +178,7 @@ const ae = ["aria-label", "aria-busy"], se = ["data-backlog-id"], ie = ["aria-la
           onClick: c[0] || (c[0] = (e) => b("page", -1))
         }, null, 8, ["disabled"]),
         v("span", be, "Page " + p(t.pageIndex + 1), 1),
-        y(s(B), {
+        y(s(S), {
           label: "Next",
           text: "",
           size: "small",

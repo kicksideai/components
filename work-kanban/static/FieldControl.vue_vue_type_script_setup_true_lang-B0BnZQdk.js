@@ -7,23 +7,23 @@ import qe from "primevue/inputnumber";
 import se from "primevue/inputtext";
 import $e from "primevue/multiselect";
 import de from "primevue/select";
-import { M as Ne, s as Me, v as Be, m as Ee, r as Ie, a as Le, t as Te, j as _, q as ze } from "./kanban-page-DhPyvcyp.js";
+import { O as Ne, x as Me, y as Be, m as Ee, r as Ie, a as Le, t as Te, j as _, q as ze } from "./kanban-page-DYGe1U1G.js";
 import { Icon as ue } from "@iconify/vue";
 import De from "primevue/popover";
-import Pe from "primevue/textarea";
-const Ue = /^(```|~~~)/;
-function Oe(e) {
+import Oe from "primevue/textarea";
+const Pe = /^(```|~~~)/;
+function Ue(e) {
   return e.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 function be(e) {
-  return new RegExp("(^|[^\\w/#-])(" + Oe(e) + "-\\d+)(?![\\w-])", "g");
+  return new RegExp("(^|[^\\w/#-])(" + Ue(e) + "-\\d+)(?![\\w-])", "g");
 }
 function Re(e, o, v) {
   if (!o) return e;
   const l = be(o);
   let s = !1;
   return e.split(`
-`).map((d) => Ue.test(d.trimStart()) ? (s = !s, d) : s ? d : d.split(/(`[^`]*`|\[[^\]]*\]\([^)]*\)|<[^>]+>)/).map((y, V) => V % 2 ? y : y.replace(l, (g, $, u) => {
+`).map((d) => Pe.test(d.trimStart()) ? (s = !s, d) : s ? d : d.split(/(`[^`]*`|\[[^\]]*\]\([^)]*\)|<[^>]+>)/).map((y, V) => V % 2 ? y : y.replace(l, (g, $, u) => {
     const b = v(u);
     return b ? $ + "[" + u + "](" + b + ")" : g;
   })).join("")).join(`
@@ -197,16 +197,16 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
     function z(i) {
       b.value = i.relatedTarget instanceof Node && !!g.value?.contains(i.relatedTarget);
     }
-    async function O(i) {
+    async function U(i) {
       s.value = i.text, await ge();
       const n = B();
       n?.focus(), n?.setSelectionRange(i.start, i.end);
     }
     function H(i) {
       const n = B();
-      !n || l.disabled || O(Ke(s.value, n.selectionStart, n.selectionEnd, i));
+      !n || l.disabled || U(Ke(s.value, n.selectionStart, n.selectionEnd, i));
     }
-    function P(i) {
+    function O(i) {
       const n = B();
       if (!n || i.isComposing) return;
       const r = i.metaKey || i.ctrlKey;
@@ -227,7 +227,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
       }
       if (i.key === "Enter" && !i.shiftKey && n.selectionStart === n.selectionEnd) {
         const h = Ae(s.value, n.selectionStart);
-        h && (i.preventDefault(), O(h));
+        h && (i.preventDefault(), U(h));
       }
     }
     function Z(i) {
@@ -242,7 +242,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
       }
       $.value?.show(new Event("click"), i ?? B());
     }
-    function U(i) {
+    function P(i) {
       const n = i.detail, r = n?.type, h = n?.id ?? n?.principal_id;
       r !== "user" && r !== "group" || !h || (p.value = { kind: r, id: h });
     }
@@ -251,7 +251,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
       if (!n || !i) return;
       p.value = void 0, $.value?.hide(), d.value.some((X) => X.id === n.id && X.kind === n.kind) || (d.value = [...d.value, n]);
       const h = B()?.selectionStart ?? s.value.length, R = s.value[h - 1] === "@", F = "@" + i.replace(/\s+/g, " ") + " ", K = R ? h - 1 : h;
-      await O({ text: s.value.slice(0, K) + F + s.value.slice(h), start: K + F.length, end: K + F.length });
+      await U({ text: s.value.slice(0, K) + F + s.value.slice(h), start: K + F.length, end: K + F.length });
     }), o({ focus: () => B()?.focus() }), (i, n) => (m(), w("div", {
       ref_key: "root",
       ref: g,
@@ -336,7 +336,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
           [oe, u.value === "write"]
         ])
       ], 8, _e)) : I("", !0),
-      ne(E(a(Pe), {
+      ne(E(a(Oe), {
         id: a(V),
         modelValue: s.value,
         "onUpdate:modelValue": n[5] || (n[5] = (r) => s.value = r),
@@ -349,7 +349,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
         fluid: "",
         dir: "auto",
         autofocus: e.autofocus,
-        onKeydown: P,
+        onKeydown: O,
         onInput: Z
       }, null, 8, ["id", "modelValue", "aria-label", "placeholder", "disabled", "rows", "autofocus"]), [
         [oe, u.value === "write"]
@@ -380,7 +380,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
             value: "{}",
             kinds: "user,group",
             placeholder: "Search people…",
-            onConfigChanged: U
+            onConfigChanged: P
           }, null, 32)) : (m(), w("span", nt, "The people picker is unavailable."))
         ]),
         _: 1
@@ -423,10 +423,10 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
         ...x?.length ? [{ field: "state", op: "in", value: x }] : []
       ], j = S.length > 1 ? { and: S } : S[0];
       return ze(l.work, l.board, { where: j, limit: 20, after: t });
-    }, (t) => t.id), { rows: O, after: H, error: P } = z, Z = q(() => {
-      const t = O.value.map((c) => ({ id: c.id, label: c.key + " · " + Te(c) }));
+    }, (t) => t.id), { rows: U, after: H, error: O } = z, Z = q(() => {
+      const t = U.value.map((c) => ({ id: c.id, label: c.key + " · " + Te(c) }));
       return B.value && !t.some((c) => c.id === B.value?.item) && t.push({ id: B.value.item, label: "Current reference" }), t;
-    }), Q = q(() => u.value ? "{}" : JSON.stringify(l.modelValue ?? {})), U = q(() => l.inline ? "self" : "body"), i = N("");
+    }), Q = q(() => u.value ? "{}" : JSON.stringify(l.modelValue ?? {})), P = q(() => l.inline ? "self" : "body"), i = N("");
     J(() => l.modelValue, (t) => {
       if (u.value && !b.value && !p.value.length && !f.value) {
         const c = Array.isArray(t) ? t.map(String) : [];
@@ -539,7 +539,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
         "option-label": "label",
         "option-value": "id",
         disabled: e.disabled,
-        "append-to": U.value,
+        "append-to": P.value,
         fluid: "",
         "onUpdate:modelValue": r
       }, null, 8, ["input-id", "aria-label", "aria-required", "model-value", "options", "disabled", "append-to"])) : p.value.length ? (m(), M(a(de), {
@@ -555,7 +555,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
         placeholder: e.field.code === "priority" ? "Select priority" : "Choose an option",
         "show-clear": !e.required,
         disabled: e.disabled,
-        "append-to": U.value,
+        "append-to": P.value,
         fluid: "",
         "onUpdate:modelValue": h
       }, null, 8, ["input-id", "aria-label", "aria-required", "model-value", "options", "placeholder", "show-clear", "disabled", "append-to"])) : f.value ? (m(), M(a(de), {
@@ -569,20 +569,20 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
         "option-value": "id",
         "show-clear": !e.required,
         disabled: e.disabled,
-        "append-to": U.value,
+        "append-to": P.value,
         fluid: "",
         onShow: c[2] || (c[2] = (x) => !a(z).loaded.value && a(z).load()),
         "onUpdate:modelValue": X
       }, {
         footer: G(() => [
-          a(P) ? (m(), w("span", vt, "Could not load references.")) : I("", !0),
-          a(H) || a(P) ? (m(), M(a(T), {
+          a(O) ? (m(), w("span", vt, "Could not load references.")) : I("", !0),
+          a(H) || a(O) ? (m(), M(a(T), {
             key: 1,
             type: "button",
             text: "",
             size: "small",
-            label: a(P) ? "Retry" : "Load more",
-            onClick: c[1] || (c[1] = Y((x) => a(P) ? a(z).retry() : a(z).load(!0), ["stop"]))
+            label: a(O) ? "Retry" : "Load more",
+            onClick: c[1] || (c[1] = Y((x) => a(O) ? a(z).retry() : a(z).load(!0), ["stop"]))
           }, null, 8, ["label"])) : I("", !0)
         ]),
         _: 1
@@ -615,7 +615,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
         "show-time": e.field.config?.format !== "date",
         required: e.required,
         disabled: e.disabled,
-        "append-to": U.value,
+        "append-to": P.value,
         fluid: "",
         "update-model-type": e.field.config?.format === "date" ? "string" : "date",
         "onUpdate:modelValue": ye
