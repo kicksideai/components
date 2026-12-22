@@ -126,8 +126,8 @@ assert db.execute("SELECT applied_seq, command_versions FROM kickside_work_board
 
 test('boards installed before the published form wait for their publication on an index', async () => {
   const earlier = [...await statements('01_work', 'up'), ...await statements('02_command_versions', 'up')]
-  const upgrade = await statements('06_published_form', 'up')
-  assert.deepEqual(await statements('06_published_form', 'up', 'postgres'), upgrade)
+  const upgrade = await statements('07_published_form', 'up')
+  assert.deepEqual(await statements('07_published_form', 'up', 'postgres'), upgrade)
   const result = await run('python3', ['-c', `
 import json, sqlite3, sys
 earlier, upgrade = json.load(sys.stdin)
