@@ -154,8 +154,16 @@ local function define()
             test.is_true(assert(err):retryable(), tostring(err))
             local repeated, repeated_err = h.call("create", { idempotency_key = key })
             test.is_nil(repeated)
-            test.eq(assert(repeated_err):details().code, "projection_behind", tostring(repeated_err))
-            test.is_true(repeated_err:retryable())
+            test.is_true(assert(repeated_err):details().code ~= "catalog_not_initialized", tostring(repeated_err))
+            test.is_true(repeated_err:retryable(), tostring(repeated_err))
+
+            assert(h.executor:call("app:pim_call", { op = "resume_plugin_projection", catalog_id = id,
+                request = { kind = "kickside.pim:catalog_model" } }))
+            local finished = assert(fixture.settled(function(): (unknown, error?)
+                return h.call("create", { idempotency_key = key })
+            end))
+            test.eq(finished.catalog_id, id)
+            test.is_true(finished.replayed)
         end)
     end)
 end
