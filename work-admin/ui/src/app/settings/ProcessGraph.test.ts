@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import ProcessGraph from './ProcessGraph.vue'
 import type { Process } from '../../types'
@@ -86,6 +86,19 @@ it('travels through stops with arrow keys, selects with Enter, and clears on Esc
   expect(document.activeElement).toBe(stops[0].element)
   await w.get('.work-process-canvas').trigger('keydown', { key: 'Escape' })
   expect(w.emitted('clear')).toHaveLength(1)
+  w.unmount(); host.remove()
+})
+it.each([{ by: 'the keyboard', visible: true }, { by: 'a pointer press', visible: false }])('$by on a stop out of view moves the map: $visible', async ({ visible }) => {
+  const host = document.createElement('div'); document.body.append(host)
+  const w = mount(ProcessGraph, { props: { process: release, draft: {} }, attachTo: host })
+  const view = () => w.get('svg[aria-label="States and transitions"]').attributes('viewBox')
+  for (let step = 0; step < 6; step++) w.vm.zoomIn()
+  await w.vm.$nextTick()
+  const before = view(), stop = w.findAll('.work-graph-node').at(-1)!.element as SVGElement
+  vi.spyOn(stop, 'matches').mockImplementation(query => query === ':focus-visible' && visible)
+  stop.focus()
+  await w.vm.$nextTick()
+  expect(view() !== before).toBe(visible)
   w.unmount(); host.remove()
 })
 it('uses human names for stop selection and connection without exposing opaque ids', () => {

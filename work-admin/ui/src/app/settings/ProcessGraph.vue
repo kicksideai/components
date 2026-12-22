@@ -56,6 +56,10 @@ function reveal(node: { x: number; y: number; width: number; height: number }) {
   const width = viewport.value.width / zoom.value, height = viewport.value.height / zoom.value
   if (node.x - node.width / 2 < pan.value.x || node.x + node.width / 2 > pan.value.x + width || node.y - node.height / 2 < pan.value.y || node.y + node.height / 2 > pan.value.y + height) pan.value = { x: node.x - width / 2, y: node.y - height / 2 }
 }
+// The keyboard brings its stop into view. A pointer press leaves the map in place, so that its release lands on the same stop.
+function revealFocused(event: FocusEvent, node: { x: number; y: number; width: number; height: number }) {
+  if ((event.currentTarget as Element).matches(':focus-visible')) reveal(node)
+}
 function revealSelection() {
   const selected = layout.value.nodes.find(n => n.state === props.selectedState) ?? layout.value.edges.find(e => e.transition === props.selectedTransition)
   if (!selected) {
@@ -181,7 +185,7 @@ function icon(state: State) {
       <g v-for="edge in layout.edges" :key="edge.key" class="work-graph-edge" :class="['work-edge-' + edge.type, { 'work-selected': selectedTransition === edge.transition }]"
         role="button" tabindex="0" :aria-label="'Edit transition ' + transitionTitle(edge.transition)" :aria-pressed="selectedTransition === edge.transition" :aria-keyshortcuts="selectedTransition === edge.transition ? 'Delete Backspace' : undefined"
         @keydown.delete="transitionKey($event, edge.transition)" @keydown.backspace="transitionKey($event, edge.transition)"
-        @focus="reveal(edge)" @click="emit('transition', edge.transition, $event.currentTarget as SVGElement)" @keydown.enter.prevent="emit('transition', edge.transition, $event.currentTarget as SVGElement)" @keydown.space.prevent="emit('transition', edge.transition, $event.currentTarget as SVGElement)">
+        @focus="revealFocused($event, edge)" @click="emit('transition', edge.transition, $event.currentTarget as SVGElement)" @keydown.enter.prevent="emit('transition', edge.transition, $event.currentTarget as SVGElement)" @keydown.space.prevent="emit('transition', edge.transition, $event.currentTarget as SVGElement)">
         <path :d="edge.path" class="work-edge-hit" />
         <path :d="edge.path" class="work-edge-line" :marker-end="`url(#${prefix}-arrow)`" />
         <rect :x="edge.x - edge.width / 2" :y="edge.y - edge.height / 2" :width="edge.width" :height="edge.height" rx="6" class="work-edge-label-bg" />
@@ -189,19 +193,19 @@ function icon(state: State) {
       </g>
       <g v-for="node in layout.nodes" :key="node.state.id" class="work-graph-node" :class="['work-stop-' + node.state.category, { 'work-selected': selectedState === node.state }]"
         role="button" tabindex="0" :aria-label="'Edit state ' + stateTitle(node.state)" :aria-pressed="selectedState === node.state"
-        @click="activateState(node.state, $event)" @keydown="keyboard($event, node.state)" @focus="reveal(node)" @pointerup="dropOnState($event, node.state)">
+        @click="activateState(node.state, $event)" @keydown="keyboard($event, node.state)" @focus="revealFocused($event, node)" @pointerup="dropOnState($event, node.state)">
         <rect :x="node.x - node.width / 2" :y="node.y - node.height / 2" :width="node.width" :height="node.height" rx="10" class="work-state-card" />
         <circle :cx="node.x - node.width / 2 + 22" :cy="node.y - node.height / 2 + 25" r="10" class="work-stop-ring" />
         <Icon :icon="'tabler:' + icon(node.state)" :x="node.x - node.width / 2 + 15" :y="node.y - node.height / 2 + 18" width="14" height="14" class="work-stop-icon" aria-hidden="true" />
         <text :x="node.x - node.width / 2 + 42" :y="node.y - node.height / 2 + 29" class="work-node-name"><tspan v-for="(line, i) in node.title" :key="i" :x="node.x - node.width / 2 + 42" :dy="i ? 18 : 0">{{ line }}</tspan></text>
         <text :x="node.x - node.width / 2 + 16" :y="node.y - node.height / 2 + 33 + node.title.length * 18" class="work-node-meta"><tspan v-for="(line, i) in node.caption" :key="i" :x="node.x - node.width / 2 + 16" :dy="i ? 16 : 0">{{ line }}</tspan><tspan v-if="draft.policy?.wip?.[node.state.id]" class="work-limit-text"> · limit {{ draft.policy.wip[node.state.id].limit }}</tspan></text>
         <g v-for="(transition, badge) in node.badges" :key="transition.id" class="work-any-transition" role="button" tabindex="0" :aria-label="'Edit transition ' + transitionTitle(transition)" :aria-pressed="selectedTransition === transition" :aria-keyshortcuts="selectedTransition === transition ? 'Delete Backspace' : undefined"
-          @focus="reveal(node)" @keydown.delete="transitionKey($event, transition)" @keydown.backspace="transitionKey($event, transition)"
+          @focus="revealFocused($event, node)" @keydown.delete="transitionKey($event, transition)" @keydown.backspace="transitionKey($event, transition)"
           @click.stop="emit('transition', transition, $event.currentTarget as SVGElement)" @keydown.enter.stop.prevent="emit('transition', transition, $event.currentTarget as SVGElement)" @keydown.space.stop.prevent="emit('transition', transition, $event.currentTarget as SVGElement)">
           <text :x="node.x - node.width / 2 + 16" :y="node.y - node.height / 2 + 33 + node.title.length * 18 + node.caption.length * 16 + node.badges.slice(0, badge).reduce((n, t) => n + graphLines(transitionTitle(t) + ' works from any state').length * 18, 0)" class="work-node-meta"><tspan v-for="(line, i) in graphLines(transitionTitle(transition) + ' works from any state')" :key="i" :x="node.x - node.width / 2 + 16" :dy="i ? 18 : 0">{{ line }}</tspan></text>
         </g>
         <circle v-if="!['completed', 'canceled'].includes(node.state.category)" :cx="layout.direction === 'TB' ? node.x : node.x + node.width / 2" :cy="layout.direction === 'TB' ? node.y + node.height / 2 : node.y" r="9" class="work-node-connector" role="button" tabindex="0" :aria-label="'Connect from ' + stateTitle(node.state)" :aria-pressed="connecting === node.state.id"
-          @focus="reveal(node)" @pointerdown.stop="startDrag($event, node)" @click.stop="startConnection(node)" @keydown.enter.stop.prevent="startConnection(node)" @keydown.space.stop.prevent="startConnection(node)" />
+          @focus="revealFocused($event, node)" @pointerdown.stop="startDrag($event, node)" @click.stop="startConnection(node)" @keydown.enter.stop.prevent="startConnection(node)" @keydown.space.stop.prevent="startConnection(node)" />
       </g>
       <path v-if="source" :d="`M ${layout.direction === 'TB' ? source.x : source.x + source.width / 2} ${layout.direction === 'TB' ? source.y + source.height / 2 : source.y} L ${ghost.x} ${ghost.y}`" class="work-connect-ghost" />
     </svg>
