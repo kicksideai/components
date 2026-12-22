@@ -350,8 +350,8 @@ entries:
     - kickside.work.read:resolve_principal
     comment: Checks declared holder group identities inside the principal resolver.
   policy:
-    resources: '*'
-    actions: security.policy_group.get
+    resources: [kickside.security.runtime:resolve_groups]
+    actions: funcs.call
     effect: allow
 - name: process_defer
   kind: security.policy
