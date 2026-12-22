@@ -72,6 +72,7 @@ function contractMethod(name, op) {
 
 let contracts = `- name: api_router
   kind: ns.requirement
+  default: app:api
   meta: {value_kind: http.router, comment: The authenticated router used by Work.}
   targets:
 ${routes.map(op => `  - {entry: '${endpoint(op)}', path: .meta.router}`).join('\n')}
