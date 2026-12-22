@@ -91,7 +91,7 @@ const EXACT_OPERATORS = new Set(['eq'])
 const IDENTITY_ACTIONS = new Set(['security.actor.create', 'security.policy.get', 'security.policy_group.get'])
 const HTTP_URL_PREFIX = /^https?:\/\/(?:[a-zA-Z0-9.-]+|\[[a-fA-F0-9:.]+\])(?::[0-9]+)?\/(?:[^*?#\\\s]*\/)?\*$/
 const TEST_META_TYPES = new Set(['test', 'test_helper', 'test_support'])
-const HOST_DEFAULTS = new Set(['app:gateway', 'app:processes'])
+const HOST_DEFAULTS = new Set(['app:api', 'app:db', 'app:gateway', 'app:processes'])
 
 const PLATFORM_PUBLIC = new Set([
   'kickside.contract:*',
