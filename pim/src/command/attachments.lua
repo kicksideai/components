@@ -24,7 +24,9 @@ local function runs_for(attachment_id: string, catalog_id: string): (boolean?, e
     local owner, owner_err = component.get_identity_receipt(catalog_id)
     if owner_err then return nil, owner_err end
     local catalog = owner and (owner :: { execution_identity: Bound? }).execution_identity
-    return catalog ~= nil and execution_identity.same_principal(bound.principal, catalog.principal), nil
+    if not catalog then return false, nil end
+    if execution_identity.same_principal(bound.principal, catalog.principal) then return true, nil end
+    return false, nil
 end
 
 function M.ensure(catalog_id: string, plugin_id: string, manifest: string, generation: integer, kind: string, title: string?, config: types.JsonObject, expected_id: string?): (string?, boolean?, error?)
