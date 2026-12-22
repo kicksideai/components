@@ -981,7 +981,7 @@ it('locks state kind on existing states and allows editing on newly added states
     await inspector.waitFor()
 
     const kinds = inspector.getByRole('group', { name: 'Who moves the item on', exact: true })
-    await expect.poll(() => kinds.getByRole('button', { name: 'Automated', exact: true }).isDisabled()).toBe(true)
+    await expect.poll(() => kinds.getByRole('button', { name: 'Automation', exact: true }).isDisabled()).toBe(true)
     await inspector.getByText('Existing states cannot change kind. Add a new state instead.', { exact: true }).waitFor()
 
     await panel.getByRole('button', { name: 'Add state', exact: true }).click()
@@ -990,7 +990,7 @@ it('locks state kind on existing states and allows editing on newly added states
   } finally { await page.close() }
 }, 30000)
 
-it('opens Next state picker by click and ArrowDown in desktop Shadow DOM', async () => {
+it('opens Next state picker by click and ArrowDown in desktop Shadow DOM and tall inspectors', async () => {
   const { page, errors } = await fixture('admin')
   try {
     await page.getByLabel('Settings for Delivery', { exact: true }).click()
@@ -1005,26 +1005,7 @@ it('opens Next state picker by click and ArrowDown in desktop Shadow DOM', async
     await destination.waitFor()
     await destination.click()
     const clickOption = inspector.getByRole('option', { name: 'Done', exact: true })
-    try {
-      await clickOption.waitFor({ state: 'visible', timeout: 3000 })
-    } catch (e) {
-      const diag = await inspector.evaluate(el => {
-        const cb = el.querySelector('[aria-label="Next state"]')
-        const sel = cb?.closest('.p-select')
-        const ov = el.querySelector('.p-select-overlay') || document.querySelector('.p-select-overlay')
-        return {
-          cbOuter: cb?.outerHTML?.slice(0, 200),
-          selOuter: sel?.outerHTML?.slice(0, 400),
-          ariaExpanded: cb?.getAttribute('aria-expanded'),
-          ovInInspector: !!el.querySelector('.p-select-overlay'),
-          ovInDoc: !!document.querySelector('.p-select-overlay'),
-          ovRect: ov?.getBoundingClientRect?.().toJSON?.(),
-          sideformRect: el.getBoundingClientRect().toJSON(),
-          sideformScroll: { top: el.scrollTop, height: el.scrollHeight, client: el.clientHeight },
-        }
-      })
-      throw new Error(`Next state click failed: ${JSON.stringify(diag)} | ${(e as Error).message}`)
-    }
+    await clickOption.waitFor({ state: 'visible', timeout: 3000 })
     await destination.press('Escape')
     await destination.press('ArrowDown')
     await clickOption.waitFor({ state: 'visible', timeout: 3000 })
@@ -1033,4 +1014,23 @@ it('opens Next state picker by click and ArrowDown in desktop Shadow DOM', async
     await panel.getByRole('textbox', { name: 'Transition name', exact: true }).waitFor()
     expect(errors).toEqual([])
   } finally { await page.close() }
+
+  const { page: tall, errors: tallErrors } = await fixture('process-editing')
+  try {
+    await boardSection(tall, 'Workflow').click()
+    const panel = tall.getByRole('region', { name: 'Workflow', exact: true })
+    await panel.getByRole('button', { name: 'Edit state In progress', exact: true }).click()
+    const inspector = panel.getByRole('complementary', { name: 'State inspector' })
+    await inspector.waitFor()
+    await inspector.getByRole('button', { name: 'Add transition', exact: true }).click()
+    const destination = inspector.getByRole('combobox', { name: 'Next state', exact: true })
+    await destination.waitFor()
+    await destination.click()
+    const option = inspector.getByRole('option', { name: 'To do', exact: true })
+    await option.waitFor({ state: 'visible', timeout: 3000 })
+    await option.click()
+    await inspector.getByRole('button', { name: 'Add transition', exact: true }).click()
+    await panel.getByRole('textbox', { name: 'Transition name', exact: true }).waitFor()
+    expect(tallErrors).toEqual([])
+  } finally { await tall.close() }
 }, 30000)
