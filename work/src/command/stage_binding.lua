@@ -155,11 +155,11 @@ function M.admit(request: command_types.StageBindingRequest): (boolean?, error?)
     if not valid then return nil, ierr :: error? end
     local owner = writer.actor_id() == execution_identity.actor_key((identity :: { principal: types.PrincipalDecl }).principal)
     if not owner and request.previous and values.equal(runs(request.previous), runs(request.compiled)) then return true, nil end
-    local err = validate(request)
-    if err then return nil, err end
     if not owner then
         return nil, errors.new({ kind = errors.PERMISSION_DENIED, message = "launcher requires the stored board principal", details = { code = "stage_launch_principal_denied" } })
     end
+    local err = validate(request)
+    if err then return nil, err end
     local result, run_err = execution_identity.run_as(identity, "kickside.work.command:stage_binding_selected", request,
         { deferred_owner = "kickside.work.command:stage_binding", execution_root = request.board_id })
     return result :: boolean?, run_err :: error?

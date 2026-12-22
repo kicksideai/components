@@ -174,6 +174,23 @@ local function define()
             end
             test.eq(assert(h.call("get_schema", {})).generation, 2)
         end)
+        test.it("names the stored principal as the reason to an administrator without access to the Flow", function()
+            local h = fixture.board({ bare = true, policy = "app:stage_fixture_calls" })
+            local admin, admin_id = fixture.user(h, "admin", "app:stage_fixture_calls")
+            assert(h.call("grant", { subject_id = admin_id, mask = 15 }))
+            local ref = assert(actor(h, { op = "flow" }))
+            local _, hidden = admin("direct", { target = "app:flow_binding_actor", input = { op = "flow_read", ref = ref } })
+            test.eq(assert(hidden):kind(), errors.PERMISSION_DENIED)
+            local d = declaration(h, ref)
+            assert(h.call("apply_schema", { declaration = d }))
+            d.processes[1].states[2].run.stage = "Other input"
+            for _, method in ipairs({ "plan_schema", "apply_schema" }) do
+                local result, err = admin(method, { declaration = d, expected_generation = 2 })
+                test.is_nil(result)
+                test.eq(err:details().code, "stage_launch_principal_denied")
+            end
+            test.eq(assert(h.call("get_schema", {})).generation, 2)
+        end)
         test.it("keeps planning pure and reuses the constant installer request across schema retries and rebinding", function()
             local h = fixture.board({ bare = true, policy = "app:stage_fixture_calls" })
             local ref = assert(actor(h, { op = "flow" }))
