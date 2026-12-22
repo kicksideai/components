@@ -43,6 +43,24 @@ entries:
     retention: kickside.work.persist:retention_repo
     rules: kickside.work.domain:retention
     steps: app:steps
+- name: leftover_board_test
+  kind: function.lua
+  meta:
+    type: test
+    suite: kickside_work
+    timeout: 300s
+    comment: A board whose component was deleted while Work was away is finished by the sweep; every other board stays.
+  source: file://leftover_board_test.lua
+  method: run
+  modules: [funcs, registry, sql, time]
+  security:
+    policies: [app:retention_at_call, kickside.work.security:database_config]
+  imports:
+    test: wippy.test:test
+    clock: kickside.work.domain:clock
+    fixture: app:fixture
+    steps: app:steps
+    tables: kickside.work.persist:generated
 - name: retention_selection_test
   kind: function.lua
   meta: {type: test, suite: kickside_work, timeout: 120s}
@@ -87,6 +105,8 @@ entries:
 - name: retention_at_call
   kind: security.policy
   policy:
-    resources: [app:retention_at]
+    resources:
+    - app:retention_at
+    - app:retention_probe
     actions: [funcs.call]
     effect: allow
