@@ -687,6 +687,120 @@ entries:
     method: GET
     func: oauth_fixture_landing
 
+  - name: oauth_fixture_discovery
+    kind: function.lua
+    source: file://oauth_provider_fixture.lua
+    method: discovery
+    security:
+      actor: {id: app:oauth_provider_fixture}
+      policies: [app:admin_scope]
+    modules: [http, store, json, crypto]
+
+  - name: oauth_fixture_discovery.endpoint
+    kind: http.endpoint
+    meta: {router: app:api.public}
+    path: /fixture/directory/{tenant}/v2.0/.well-known/openid-configuration
+    method: GET
+    func: oauth_fixture_discovery
+
+  # A directory provider that serves many tenants, with the issuer discovered per
+  # tenant from the fixture endpoints.
+  - name: provider.directory
+    kind: registry.entry
+    meta: { type: sso.provider, comment: Harness-only multi-tenant directory provider. }
+    id: directory
+    label: Directory (test)
+    engine: oidc
+    settings_ns: kickside.sso.providers.directory
+    issuer_template: "https://directory.test/{tenant}/v2.0"
+    tenant_setting: tenant
+    trust_email: false
+    trust_email_setting: trust_email
+    email_verified_claim: directory_email_confirmed
+    shared_issuers: ["https://directory.test/everyone/v2.0"]
+    default_scopes: [openid, email, profile]
+    order: 60
+
+  - name: setting_directory_enabled
+    kind: registry.entry
+    meta: { type: "kickside.settings:definition" }
+    namespace: kickside.sso.providers.directory
+    key: enabled
+    value_type: bool
+    default: false
+    description: Harness directory enabled.
+    scope: global
+    editable: true
+    visible: false
+
+  - name: setting_directory_client_id
+    kind: registry.entry
+    meta: { type: "kickside.settings:definition" }
+    namespace: kickside.sso.providers.directory
+    key: client_id
+    value_type: string
+    default: ""
+    description: Harness directory client_id.
+    scope: global
+    editable: true
+    visible: false
+
+  - name: setting_directory_client_secret
+    kind: registry.entry
+    meta: { type: "kickside.settings:definition" }
+    namespace: kickside.sso.providers.directory
+    key: client_secret
+    value_type: secret
+    default: ""
+    description: Harness directory client_secret.
+    scope: global
+    editable: true
+    visible: false
+
+  - name: setting_directory_tenant
+    kind: registry.entry
+    meta: { type: "kickside.settings:definition" }
+    namespace: kickside.sso.providers.directory
+    key: tenant
+    value_type: string
+    default: "organizations"
+    description: Harness directory tenant.
+    scope: global
+    editable: true
+    visible: false
+
+  - name: setting_directory_trust_email
+    kind: registry.entry
+    meta: { type: "kickside.settings:definition" }
+    namespace: kickside.sso.providers.directory
+    key: trust_email
+    value_type: bool
+    default: false
+    description: Harness directory trust_email.
+    scope: global
+    editable: true
+    visible: false
+
+  - name: email_verification_test
+    kind: function.lua
+    meta: {type: test, suite: kickside_sso}
+    source: file://email_verification_test.lua
+    security:
+      actor: {id: app:test_runner}
+      policies: [app:admin_scope]
+    method: run
+    modules: [sql, crypto, contract, security, registry, http_client, json]
+    imports:
+      test: wippy.test:test
+      user_repo: kickside.users.persist:user_repo
+      user_groups_repo: kickside.users.persist:user_groups_repo
+      user_lifecycle_repo: kickside.users.persist:user_lifecycle_repo
+      identities_repo: kickside.sso.persist:identities_repo
+      sso_session: kickside.sso:session
+      sso_consts: kickside.sso:consts
+      oauth_fixture: app:oauth_provider_fixture
+      oidc_jwks_fixture: app:oidc_jwks_fixture
+
   - name: trim_test
     kind: function.lua
     meta: { type: test, suite: kickside_sso }

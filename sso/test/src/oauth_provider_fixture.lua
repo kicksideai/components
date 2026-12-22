@@ -70,13 +70,32 @@ end
 function M.userinfo()
     local identity = claims()
     if not identity then return respond(401, {error = "invalid_token"}) end
-    return respond(200, {id = identity.subject, login = "fixture-user", name = "Fixture User"})
+    return respond(200, identity.userinfo or {id = identity.subject, login = "fixture-user", name = "Fixture User"})
 end
 
 function M.emails()
     local identity = claims()
     if not identity then return respond(401, {error = "invalid_token"}) end
     return respond(200, {{email = identity.email, primary = true, verified = true}})
+end
+
+-- One issuer document per tenant: "organizations" serves every tenant through a
+-- templated issuer, any other tenant has an issuer of its own.
+function M.discovery()
+    local req = http.request()
+    local tenant = req:param("tenant")
+    local base = "http://" .. req:host() .. "/api/public/fixture"
+    return respond(200, {
+        issuer = M.issuer(tenant == "organizations" and "{tenantid}" or tenant),
+        authorization_endpoint = base .. "/landing",
+        token_endpoint = base .. "/exchange",
+        userinfo_endpoint = base .. "/userinfo",
+        jwks_uri = base .. "/jwks",
+    })
+end
+
+function M.issuer(tenant)
+    return "https://directory.test/" .. tenant .. "/v2.0"
 end
 
 function M.set_jwks(keys)

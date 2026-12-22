@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.16](https://github.com/kicksideai/components/compare/work-search-v0.1.15...work-search-v0.1.16) (2026-12-21)
+
+
+### Features
+
+* **work-kanban,work-pack-case,work-pack-cicd:** Kanban screens, stage runs, and the Support queue and Release pipeline packs ([#624](https://github.com/kicksideai/components/issues/624)) ([ea6ae9a](https://github.com/kicksideai/components/commit/ea6ae9ae1bc3d065ee3ce051258bb71160cf68e8))
+
 ## [0.1.15](https://github.com/kicksideai/components/compare/work-search-v0.1.14...work-search-v0.1.15) (2026-12-06)
 
 

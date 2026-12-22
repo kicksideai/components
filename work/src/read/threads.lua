@@ -27,10 +27,11 @@ function M.prune_boundary(board_id: string): (integer?, error?)
     return boundary and boundary.max_pruned_seq, read_err
 end
 
-function M.observe(board_id: string, kind: string, projection_key: string?): (string?, error?)
+function M.observe(board_id: string, kind: string, projection_key: string?, through: string?): (string?, error?)
     local client, err = M.open()
     if not client then return nil, err end
-    local observed, observe_err = client:observe_projection({ thread_id = board_id, kind = kind, projection_key = projection_key })
+    local observed, observe_err = client:observe_projection({ thread_id = board_id, kind = kind,
+        projection_key = projection_key, through = through })
     return observed and observed.token, observe_err
 end
 

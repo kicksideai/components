@@ -86,6 +86,8 @@ function M.resolve(name)
         client_secret = cfg.client_secret,
         scopes = merge_scopes(desc.default_scopes, cfg.scopes),
         trust_email = cfg.trust_email,
+        email_verified_claim = desc.email_verified_claim,
+        shared_issuers = desc.shared_issuers,
         group_claim_name = config.global().group_claim_name,
     }
 
