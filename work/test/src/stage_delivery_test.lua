@@ -129,6 +129,12 @@ local function stopped_item(opts, status)
     assert(actor(h, { op = "complete", envelope = input }))
     return h, entry, ref, d
 end
+local function offers(h, item, transition)
+    for _, offered in ipairs(steps.get(h, item, { "transitions" }).transitions) do
+        if offered.id == transition then return true end
+    end
+    return false
+end
 local function moves(h, item, from)
     local count = 0
     for _, body in ipairs(stage_facts(h, "item.transitioned")) do
@@ -679,8 +685,10 @@ local function define()
             local stop = steps.get(h, entry.item).item.stopped[1]
             test.eq(stop.code, "wip_limit")
             test.eq(stop.message, "Stopped: done is full. Move the item when there is room.")
+            test.is_false(offers(h, entry.item, "passed"))
             assert(h.call("apply_schema", { declaration = { policy = { wip = { done = { limit = 1, hard = true } } } } }))
             test.eq(steps.get(h, entry.item).item.state, "build")
+            test.is_true(offers(h, entry.item, "passed"))
             test.eq(steps.one(h, { op = "set", item = entry.item, values = { note = "Room" } }).status, "applied")
             test.eq(steps.get(h, entry.item).item.state, "done")
         end)

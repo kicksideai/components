@@ -14,7 +14,9 @@ function M.item(board_id: string, item_id: string, events: { Map }): string
     local db = assert(database.open())
     local tx = assert(db:begin())
     assert(tx:execute("DELETE FROM kickside_work_item WHERE board_id = $1 AND item_id = $2", { board_id, item_id }))
-    assert(tx:execute("UPDATE kickside_work_board SET applied_seq = $2 WHERE board_id = $1", { board_id, (own[1].seq :: integer) - 1 }))
+    for _, name in ipairs({ "kickside_work_board", "kickside_work_board_meta" }) do
+        assert(tx:execute("UPDATE " .. name .. " SET applied_seq = $2 WHERE board_id = $1", { board_id, (own[1].seq :: integer) - 1 }))
+    end
     local folded, err = board_fold.fold(tx, db:type(), 100, board_id, own :: { any }, own[#own].seq :: integer, 5000)
     local held = tx:query("SELECT process_data FROM kickside_work_item WHERE board_id = $1 AND item_id = $2", { board_id, item_id })
     tx:rollback()

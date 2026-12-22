@@ -193,6 +193,14 @@ The board's stored execution principal binds the stage; it needs board ADMIN and
    `WorkListStageRuns`. On success, `outputs.result` holds the task result.
    The `flow_run` field identifies the Workflow run.
 
+A route can be refused: its target requires an empty field, is full, or belongs to
+people with another right. The attempt keeps its outcome, the item stays in the stage,
+and item reads carry `stopped`: one entry per held visit with `code`, `field` and a
+`message` for people. Every later edit of the item tries the route that the board
+declares at that moment, as the person who makes the edit; a refused route keeps the
+edit. A stopped item also lists the route among its transitions. The entry ends when the
+item leaves the stage, starts another attempt, or the board drops the route.
+
 Follow the [Workflow rebinding rules](#workflow-rebinding) before changing the reference.
 
 ### Workflow rebinding

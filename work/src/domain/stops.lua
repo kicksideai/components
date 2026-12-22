@@ -78,6 +78,18 @@ function M.apply(item: types.Item, changes: { types.StopChange })
     end
 end
 
+-- offered lists the transitions a person can choose from a state. A stopped stage also offers the route its run could not take.
+function M.offered(board: types.Model, p: types.Process, item: types.Item): { types.Transition }
+    local out = process.people(p, item.state)
+    local stop = item.work and item.work.stopped
+    if not stop then return out end
+    local route, same = M.declared(board, item.type, p, item.state, stop.outcome)
+    if not route or not same or route.people == false then return out end
+    for _, transition in ipairs(out) do if transition.id == route.id then return out end end
+    out[#out + 1] = route
+    return out
+end
+
 local function requires(p: types.Process, route: types.Transition, code: string): boolean
     local lists = { route.require }
     local target = process.state_of(p, route.to)

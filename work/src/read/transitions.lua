@@ -11,6 +11,7 @@ local search = require("search")
 local conditions = require("conditions")
 local predicates = require("predicates")
 local flow = require("flow")
+local stops = require("stops")
 local identity = require("identity")
 local clock = require("clock")
 local security = require("security")
@@ -38,7 +39,7 @@ function M.list(tx: storage_types.Executor, board: domain.Board, items: { domain
             local definition, model = recorded.process, recorded.model
             local function leaving(active: domain.Item, region: string?): error?
                 local state = process.state_of(definition :: domain.Process, active.state) :: domain.State
-                for _, t in ipairs(process.people(definition :: domain.Process, active.state)) do
+                for _, t in ipairs(stops.offered(board.model, definition :: domain.Process, active)) do
                     if not process.named_refusal(state, t) then
                         local key = identity .. ":" .. t.id .. ":" .. (region or "")
                         local group = by_key[key]

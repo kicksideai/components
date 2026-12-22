@@ -366,6 +366,7 @@ entries:
   source: file://transitions.lua
   modules: [security, time]
   imports:
+    stops: kickside.work.domain:stops
     search: kickside.work.plugins:search
     schema_repo: kickside.work.persist:schema_repo
     item_index: kickside.work.persist:item_index
