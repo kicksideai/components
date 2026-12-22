@@ -13,8 +13,8 @@
   "work-planning": "0.1.24",
   "work-kanban": "0.1.11",
   "work-time": "0.1.8",
-  "mail": "0.1.9",
-  "mail-admin": "0.1.8",
+  "mail": "0.1.10",
+  "mail-admin": "0.1.9",
   "work-templates": "0.1.7",
   "work-agent-queue": "0.1.3"
 }
