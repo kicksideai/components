@@ -1069,6 +1069,7 @@ local function define_query_fence()
                 { id = "app:fold_scope", where = { marker = { eq = "over_estimate" } } },
             } } }))
             assert(h.call("configure_plugin", { plugin = PLUGIN, config = { fail = true } }))
+            ready(h, true)
             local edit = assert(member.call("apply", { ops = { { op = "create", type = "task",
                 values = { title = "Member estimate", estimate = 50 } } } }, h.id))
             local outcome = edit.outcomes[1]
@@ -1077,15 +1078,23 @@ local function define_query_fence()
             ready(h, true)
 
             local request = { view_id = saved.view_id, token = edit.token }
-            local page, err = member.call("run_view", request)
-            test.is_nil(page)
-            test.eq(assert(err):kind(), errors.UNAVAILABLE)
-            test.eq(err:details().code, "projection_pending")
+            local function pending()
+                local page, err = member.call("run_view", request)
+                test.is_nil(page, page and json.encode(page))
+                test.eq(assert(err):kind(), errors.UNAVAILABLE)
+                test.eq(err:details().code, "projection_pending")
+            end
+            pending()
+
+            assert(h.call("configure_plugin", { plugin = PLUGIN, config = { fail = true, marker = "replay" } }))
+            test.is_true(ready(h, true).bootstrapping)
+            pending()
 
             assert(h.call("configure_plugin", { plugin = PLUGIN, config = {} }))
             steps.plugins_settled(h)
+            ready(h, false)
             local fresh = assert(member.call("run_view", request))
-            test.eq(#fresh.items, 1)
+            test.eq(#fresh.items, 1, json.encode({ incomplete = fresh.incomplete, reindexing = fresh.reindexing, as_of = fresh.as_of }))
             test.eq(fresh.items[1].id, outcome.item)
             test.eq(fresh.items[1].values.title, "Member estimate")
         end)

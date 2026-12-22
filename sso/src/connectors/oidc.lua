@@ -20,6 +20,9 @@ local M = {}
 
 local CLOCK_SKEW = 120
 
+-- Stands for the token's own tenant in an issuer that serves many tenants.
+local TENANT_PLACEHOLDER = "{tenantid}"
+
 -- discover fetches and maps an issuer's OIDC configuration.
 function M.discover(issuer)
     if type(issuer) ~= "string" or issuer == "" then
@@ -109,11 +112,11 @@ function M.validate_id_token(d, id_token, nonce)
     -- template ("…/{tenantid}/v2.0", Microsoft) is pinned to the token's own
     -- `tid`, so an attacker-controlled tenant cannot pass with a matching aud.
     local expected_iss = d.endpoints.issuer
-    if expected_iss and expected_iss:find("{tenantid}", 1, true) then
+    if expected_iss and expected_iss:find(TENANT_PLACEHOLDER, 1, true) then
         if type(claims.tid) ~= "string" or claims.tid == "" then
             return nil, "id_token missing tid for multi-tenant issuer"
         end
-        expected_iss = (expected_iss:gsub("{tenantid}", claims.tid))
+        expected_iss = (expected_iss:gsub(TENANT_PLACEHOLDER, claims.tid))
     end
     if expected_iss and claims.iss ~= expected_iss then
         return nil, "id_token issuer mismatch"
@@ -143,10 +146,33 @@ function M.fetch_userinfo(url, access_token)
     return data
 end
 
-local function verified_from(claims, trust_email)
-    if claims.email_verified == true then return true end
-    if trust_email and type(claims.email) == "string" and claims.email ~= "" then return true end
+-- is_shared_issuer reports whether the issuer signs for organizations or people
+-- beyond one tenant: a templated issuer, or one the descriptor declares shared.
+local function is_shared_issuer(d)
+    local issuer = d.endpoints and d.endpoints.issuer
+    if type(issuer) ~= "string" then return false end
+    if issuer:find(TENANT_PLACEHOLDER, 1, true) then return true end
+    for _, shared in ipairs(d.shared_issuers or {}) do
+        if issuer == shared then return true end
+    end
     return false
+end
+
+-- email_verified reports whether a claim set vouches for the email it carries.
+-- Under a shared issuer only the claim the descriptor names counts; providers send
+-- it as true or "1".
+local function email_verified(d, claims)
+    if type(claims.email) ~= "string" or claims.email == "" then return false end
+    if is_shared_issuer(d) then
+        local confirmed = d.email_verified_claim and claims[d.email_verified_claim]
+        return confirmed == true or confirmed == "1"
+    end
+    return claims.email_verified == true or d.trust_email == true
+end
+
+-- same_email compares two addresses the way accounts are looked up, by lower case.
+local function same_email(a, b)
+    return type(a) == "string" and type(b) == "string" and a:lower() == b:lower()
 end
 
 -- extract_groups reads the configured groups claim from a claim set, returning a
@@ -174,7 +200,7 @@ function M.normalize_identity(d, claims, claim_name)
         provider = d.name,
         subject = claims.sub and tostring(claims.sub) or nil,
         email = claims.email,
-        email_verified = verified_from(claims, d.trust_email),
+        email_verified = email_verified(d, claims),
         name = claims.name,
         avatar = claims.picture,
         groups = extract_groups(claims, claim_name),
@@ -221,8 +247,8 @@ function M.complete(d, p)
         if ui then
             identity.subject = identity.subject or (ui.sub and tostring(ui.sub))
             identity.email = identity.email or ui.email
-            if not identity.email_verified then
-                identity.email_verified = verified_from(ui, d.trust_email)
+            if not identity.email_verified and same_email(ui.email, identity.email) then
+                identity.email_verified = email_verified(d, ui)
             end
             identity.name = identity.name or ui.name
             identity.avatar = identity.avatar or ui.picture
