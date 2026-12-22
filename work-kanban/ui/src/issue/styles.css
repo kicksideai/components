@@ -44,7 +44,7 @@
 @container kanban-issue (max-width: 460px) {
   .issue-link-form { grid-template-columns: minmax(0, 1fr); }
 }
-.kanban-issue-stopped { margin-block-end: var(--kanban-half); }
+.kanban-issue-stopped { margin-block-end: var(--kanban-half); text-wrap: balance; }
 .kanban-issue-blockers {
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr);

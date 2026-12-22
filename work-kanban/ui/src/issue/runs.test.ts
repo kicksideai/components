@@ -35,7 +35,7 @@ describe('stage runs', () => {
   })
 
   it('gives the reason of a stop to the last attempt of its visit', () => {
-    const stop = { visit: 2, code: 'required_field', field: 'priority', message: 'Stopped: Done needs Priority. Fill it and the item moves on.' }
+    const stop = { visit: 2, code: 'required_field', field: 'priority', message: 'Stopped: set Priority to move on to Done.' }
     const rows = [run({ visit: 2, attempt: 2 }), run({ visit: 2, attempt: 1 }), run({ visit: 1, attempt: 1 })]
     expect(rows.map(row => runStop(row, rows, [stop]))).toEqual([stop, undefined, undefined])
     expect(runStop(rows[0], rows)).toBeUndefined()

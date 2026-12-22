@@ -90,7 +90,8 @@ function M.offered(board: types.Model, p: types.Process, item: types.Item): { ty
     return out
 end
 
-local function requires(p: types.Process, route: types.Transition, code: string): boolean
+-- missing lists the fields that the route or its target requires and the item leaves empty, in declared order.
+local function missing(model: types.Model, p: types.Process, item: types.Item, route: types.Transition): { string }
     local lists = { route.require }
     local target = process.state_of(p, route.to)
     if target then
@@ -100,23 +101,38 @@ local function requires(p: types.Process, route: types.Transition, code: string)
             if initial then lists[#lists + 1] = initial.require end
         end
     end
+    local out: { string }, seen: { [string]: boolean } = {}, {}
     for _, list in ipairs(lists) do
-        for _, required in ipairs(list) do if required == code then return true end end
+        for _, code in ipairs(list) do
+            if not seen[code] and not flow.present(model, item.document, code) then out[#out + 1] = code end
+            seen[code] = true
+        end
     end
-    return false
+    return out
 end
 
 -- current reports whether the recorded reason still describes the declared route.
-local function current(model: types.Model, p: types.Process, item: types.Item, route: types.Transition, stop: types.Stop): boolean
+local function current(route: types.Transition, stop: types.Stop, fields: { string }): boolean
     if route.id ~= stop.transition or route.to ~= stop.to then return false end
     if stop.code ~= "required_field" or not stop.field then return true end
-    return requires(p, route, stop.field) and not flow.present(model, item.document, stop.field)
+    for _, code in ipairs(fields) do if code == stop.field then return true end end
+    return false
 end
 
-local function message(model: types.Model, target: string, stop: types.Stop): string
+-- names joins the titles of fields as a sentence lists them.
+local function names(model: types.Model, codes: { string }): string
+    local titles: { string } = {}
+    for i, code in ipairs(codes) do
+        local field = model.fields[code]
+        titles[i] = field and field.title or code
+    end
+    if #titles < 2 then return titles[1] or "" end
+    return table.concat(titles, ", ", 1, #titles - 1) .. " and " .. titles[#titles]
+end
+
+local function message(target: string, stop: types.Stop, fields: string): string
     if stop.code == "required_field" and stop.field then
-        local field = model.fields[stop.field]
-        return "Stopped: " .. target .. " needs " .. (field and field.title or stop.field) .. ". Fill it and the item moves on."
+        return "Stopped: set " .. fields .. " to move on to " .. target .. "."
     elseif stop.code == "wip_limit" then
         return "Stopped: " .. target .. " is full. Move the item when there is room."
     elseif stop.code == "when_failed" then
@@ -136,10 +152,11 @@ function M.views(board: types.Model, model: types.Model, p: types.Process, item:
         if route then
             local target = process.state_of(p, route.to)
             local name = target and target.name or route.to
-            local valid = same and current(model, p, item, route, stop)
+            local fields = missing(model, p, item, route)
+            local valid = same and current(route, stop, fields)
             out[#out + 1] = { visit = held.work.visit or held.visit, state = held.state, outcome = stop.outcome, transition = route.id, to = route.to,
                 code = valid and stop.code or "reason_changed", field = valid and stop.field or nil,
-                message = valid and message(model, name, stop)
+                message = valid and message(name, stop, names(model, fields))
                     or not same and "Stopped: the settings of this stage have changed. Move the item by hand."
                     or "Stopped: the item has not moved to " .. name .. " yet. Edit it to try again, or move it by hand." }
         end

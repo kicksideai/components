@@ -54,10 +54,10 @@ local function setup(opts)
         d.processes[1].transitions[3].when = { field = "points", op = "gte", value = 1 }
     end
     if opts.required_state then
-        d.fields = { { code = "points", title = "Story points", form = "int" }, { code = "note", form = "text" } }
+        d.fields = { { code = "points", title = "Story points", form = "int" }, { code = "note", title = "Note", form = "text" } }
         d.item_types[1].fields = { "points", "note" }
         for _, state in ipairs(d.processes[1].states) do
-            if state.id == opts.required_state and not opts.optional_result then state.require = { "points" } end
+            if state.id == opts.required_state and not opts.optional_result then state.require = opts.required_fields or { "points" } end
         end
     end
     if opts.reserved_route then d.processes[1].transitions[2].people = false end
@@ -591,7 +591,15 @@ local function define()
             test.eq(stop.to, "done")
             test.eq(stop.code, "required_field")
             test.eq(stop.field, "points")
-            test.eq(stop.message, "Stopped: done needs Story points. Fill it and the item moves on.")
+            test.eq(stop.message, "Stopped: set Story points to move on to done.")
+        end)
+        test.it("names every field that is still missing", function()
+            local h, entry = stopped_item({ required_fields = { "points", "note" } })
+            test.eq(steps.get(h, entry.item).item.stopped[1].message, "Stopped: set Story points and Note to move on to done.")
+            test.eq(steps.one(h, { op = "set", item = entry.item, values = { points = 3 } }).status, "applied")
+            local item = steps.get(h, entry.item).item
+            test.eq(item.state, "build")
+            test.eq(item.stopped[1].message, "Stopped: set Note to move on to done.")
         end)
         test.it("keeps an edit that leaves the route refused and the reason with it", function()
             local h, entry = stopped_item()
