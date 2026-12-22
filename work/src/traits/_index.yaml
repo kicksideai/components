@@ -215,7 +215,7 @@ entries:
     public: true
     title: Work count
     llm_alias: WorkCount
-    llm_description: 'Count matching visible items under board READ, returning total and whether the scan is incomplete. For counts per column or field, use WorkFindItems with group_by. Supply board_id in the call or omit it to use trait context; the call argument takes precedence.'
+    llm_description: 'Count matching visible items under board READ, returning total and whether the scan is incomplete; for counts per column or field, use WorkFindItems with group_by. Supply board_id in the call or omit it to use trait context; the call argument takes precedence.'
     mcp:
       required_scopes:
       - state.read
