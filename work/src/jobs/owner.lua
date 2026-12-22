@@ -3,6 +3,7 @@ local clock = require("clock")
 local rows = require("rows")
 local board_repo = require("board_repo")
 local item_repo = require("item_repo")
+local operation_repo = require("operation_repo")
 local cleanup = require("cleanup")
 local maintenance = require("maintenance")
 local policy = require("policy")
@@ -21,36 +22,41 @@ local M = {}
 -- A native slot page can remove 100 runs, its slot and the Work owner row.
 local SLOT_BUDGET = 105
 
+-- An expired operation stays while its job is open; its board looks again after this time.
+local KEPT_OPERATION_MS = 3600000
+
 local function retain(db: storage.Database, client: domain.ThreadClient, board_id: string, limit: integer, after: string,
     expired: { domain.Row }, state: domain.RetentionVisit, at: string): (types.BoardPage?, error?)
     local purged, err = maintenance.purge_items(client, board_id, expired, at)
     if err or not purged then return nil, err end
-    local spent, removed = #expired, purged
+    -- examined is the part of spent that read rows and kept them; it brings no board back by itself.
+    local spent, removed, examined = #expired, purged, 0
     while after == "" or after:sub(1, 11) == "operations:" do
         if limit - spent < SLOT_BUDGET then return { removed = removed, spent = spent, after = after }, nil end
         local cursor = after:sub(12)
-        local retired, rerr, next_after = cleanup.retire_operation(db, board_id, state.cutoffs.audit, cursor)
+        local retired, rerr, next_after, read = cleanup.retire_operation(db, board_id, state.cutoffs.audit, cursor)
         if rerr then return nil, rerr end
         if not next_after then
             after = ""
             break
         end
-        spent = spent + SLOT_BUDGET
-        if retired then removed = removed + 1 end
+        local cost = read and 1 or SLOT_BUDGET
+        spent = spent + cost
+        if retired then removed = removed + 1 else examined = examined + cost end
         after = "operations:" .. next_after
     end
     if limit - spent < SLOT_BUDGET then return { removed = removed, spent = spent, after = after }, nil end
     local pruned, perr = cleanup.prune(db, board_id, limit - spent, after, state.cutoffs, state.boundary)
     if perr or not pruned then return nil, perr end
-    spent = spent + (pruned.spent or pruned.removed)
+    spent, examined = spent + (pruned.spent or pruned.removed), examined + (pruned.examined or 0)
     local continuation: string? = nil
     if pruned.more then continuation = pruned.cursor or ""
-    elseif spent > (pruned.examined or 0) then continuation = "" end
+    elseif spent > examined then continuation = "" end
     return { removed = removed + pruned.removed, spent = spent, after = continuation }, nil
 end
 
 local function visit(db: storage.Database, client: domain.ThreadClient, state: domain.RetentionVisit, limit: integer,
-    eligibility: storage.Eligibility, at: string): (types.BoardPage?, error?)
+    eligibility: storage.Eligibility, at: string, now_ms: integer): (types.BoardPage?, error?)
     local board_id = state.board_id
     if not eligibility.due and not state.after and state.boundary <= state.floor then
         return { removed = 0, spent = 0, deadline_ms = eligibility.deadline_ms }, nil
@@ -64,6 +70,14 @@ local function visit(db: storage.Database, client: domain.ThreadClient, state: d
     local page, retain_err = retain(db, client, board_id, limit, state.after or "", expired or {}, state, at)
     if retain_err or not page then return nil, retain_err end
     page.deadline_ms = eligibility.deadline_ms
+    if not page.after then
+        local kept, kept_err = operation_repo.retirement_candidate(db, db:type(), board_id, state.cutoffs.audit)
+        if kept_err then return nil, kept_err end
+        if kept then
+            local look = now_ms + KEPT_OPERATION_MS
+            page.deadline_ms = page.deadline_ms and math.min(page.deadline_ms, look) or look
+        end
+    end
     return page, nil
 end
 
@@ -172,7 +186,7 @@ function M.sweep(db: storage.Database, base: types.SweepPolicy, now: time.Time):
         local row = selected[id]
         local page: types.BoardPage = { removed = 0, spent = 0 }
         if state then
-            local collected, rerr = visit(db, client, state, left, eligibility[id] :: storage.Eligibility, snapshot.at)
+            local collected, rerr = visit(db, client, state, left, eligibility[id] :: storage.Eligibility, snapshot.at, now_ms)
             if rerr or not collected then visit_err = rerr; break end
             page = collected
         elseif leftover[id] then

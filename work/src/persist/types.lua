@@ -6,7 +6,7 @@ local domain = require("domain")
 type SqlParams = { unknown }
 -- Finding names why an op or a transition is refused: a stable code, the message and the field it concerns.
 type WorkingState = { items: { [string]: domain.Item }, links: { [string]: boolean } }
-type OperationPosition = {at: string, id: string}
+type OperationPosition = {at: string, id: string, through: string?}
 type LinkRow = { from_id: string, type: string, to_board_id: string, to_id: string, at: string, seq: integer }
 type InboundLink = { board_id: string, from_id: string, type: string, at: string, seq: integer }
 type RebalanceState = { offset: integer, total: integer, direction: string }

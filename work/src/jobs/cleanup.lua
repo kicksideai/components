@@ -82,22 +82,30 @@ function M.prune(db: storage.Database, board_id: string, limit: integer, cursor:
     return pruned, nil
 end
 
-function M.retire_operation(db: storage.Database, board_id: string, before: string, after: string): (boolean?, error?, string?)
+-- retire_operation takes the next expired operation behind after: whether it went, the position behind it and whether it was only read.
+-- The position keeps the cutoff of its first operation, so a walk ends while more operations expire.
+function M.retire_operation(db: storage.Database, board_id: string, cutoff: string, after: string): (boolean?, error?, string?, boolean?)
+    local before = cutoff
+    if after ~= "" then
+        local position, position_err = codec.stored(after, {} :: storage.OperationPosition)
+        if position_err or not position then return nil, position_err end
+        before = position.through or cutoff
+    end
     local row, rerr = operation_repo.retirement_candidate(db, db:type(), board_id, before, after)
     if rerr then return nil, rerr end
     if not row then return false, nil end
-    local next_after = codec.encode({ at = row.retention_at, id = row.operation_id }) :: string
+    local next_after = codec.encode({ at = row.retention_at, id = row.operation_id, through = before }) :: string
     local id = row.operation_id :: string
     if row.status == "pending" or row.status == "running" then
         local job_id = row.job_id :: string
         local statuses, read_err = jobs.get_job_statuses(job_id == "" and {} or { job_id })
         if read_err or not statuses then return nil, read_err end
         local status = statuses[job_id] :: string?
-        if status == "pending" or status == "running" then return false, nil, next_after end
+        if status == "pending" or status == "running" then return false, nil, next_after, true end
         local settle_err = operation_repo.settle_missing_outcome(db, board_id, id, job_id, status)
         if settle_err then return nil, settle_err end
     end
-    if codec.int(row.eligible) ~= 1 then return false, nil, next_after end
+    if codec.int(row.eligible) ~= 1 then return false, nil, next_after, true end
     local subject = (row.kind :: string) .. ":" .. id
     local _, perr = jobs.purge_slot({ namespace = "kickside.work", scope = board_id, key = subject })
     if perr then

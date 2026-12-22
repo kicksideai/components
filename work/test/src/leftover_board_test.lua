@@ -3,6 +3,7 @@ local clock = require("clock")
 local fixture = require("fixture")
 local funcs = require("funcs")
 local registry = require("registry")
+local retention_probe = require("retention_probe")
 local sql = require("sql")
 local steps = require("steps")
 local tables = require("tables")
@@ -10,7 +11,6 @@ local test = require("test")
 local time = require("time")
 
 local KIND = "kickside.work.binding:board"
-local PROBE = { "app:retention_probe", "app:retention_probe_owner", "app:retention_probe_library", "app:retention_probe_rows" }
 local BATCH = 110
 
 local kind: registry.Entry? = nil
@@ -51,37 +51,9 @@ local function bring_kind_back()
     kind = nil
 end
 
--- ROWS is Work's own board storage whose due boards are the one board a probe names.
-local ROWS = [[
-local rows = require("rows")
-local M = {}
-for name, value in pairs(rows) do M[name] = value end
-function M.ready(db) return rows.boards(db, { board_after = "%s", inclusive = 1, board_through = "%s" }, 1) end
-return M
-]]
-
--- probe runs Work's own sweep on one board with one library it reads replaced.
-local function probe(id: string, import: string, source: string): (unknown, error?)
-    local entry, owner = assert(registry.get("app:retention_at")), assert(registry.get("kickside.work.jobs:retention"))
-    local changes = assert(registry.snapshot()):changes()
-    changes:create({ id = PROBE[3], kind = "library.lua", meta = {}, data = { source = source } })
-    changes:create({ id = PROBE[4], kind = "library.lua", meta = {}, data = { source = ROWS:format(id, id),
-        imports = { rows = owner.data.imports.rows } } })
-    owner.id, owner.data.imports[import], owner.data.imports.rows = PROBE[2], PROBE[3], PROBE[4]
-    changes:create(owner)
-    entry.id, entry.data.imports.owner = PROBE[1], PROBE[2]
-    changes:create(entry)
-    assert(changes:apply())
-    return funcs.call(PROBE[1], { at = clock.timestamp(time.now()) })
-end
-
-local function drop_probe()
-    local changes = assert(registry.snapshot()):changes()
-    local found = false
-    for _, id in ipairs(PROBE) do
-        if registry.get(id) then changes:delete(id); found = true end
-    end
-    if found then assert(changes:apply()) end
+local function probed(id: string, import: string, source: string): (unknown, error?)
+    retention_probe.open({ id }, import, source)
+    return retention_probe.sweep()
 end
 
 local function failure(kind_name: string): string
@@ -101,7 +73,7 @@ local function define()
     test.describe("boards whose component is gone", function()
         test.after_each(function()
             bring_kind_back()
-            drop_probe()
+            retention_probe.close()
         end)
 
         test.it("finishes a deletion accepted while Work was away and serves every other board", function()
@@ -141,7 +113,7 @@ local function define()
         test.it("keeps a board whose component is being deleted", function()
             local h = fixture.board()
             local item = steps.create(h, "task")
-            assert(probe(h.id, "component", [[return { list_system = function(request)
+            assert(probed(h.id, "component", [[return { list_system = function(request)
                 local entries = {}
                 for i, id in ipairs(request.component_ids) do entries[i] = { component_id = id, deleting_at = "2026-01-01T00:00:00Z" } end
                 return entries, nil
@@ -167,7 +139,7 @@ local function define()
                 test.it("stops and keeps its boards when the " .. read.name .. " read answers " .. answer, function()
                     local h = fixture.board()
                     local item = steps.create(h, "task")
-                    local out, err = probe(h.id, read.import, read.source)
+                    local out, err = probed(h.id, read.import, read.source)
                     test.is_nil(out)
                     test.eq(assert(err):kind(), errors[answer])
                     test.eq(steps.item(h, item).id, item)
@@ -178,7 +150,7 @@ local function define()
         test.it("keeps a board whose component is not listed while its thread exists", function()
             local h = fixture.board()
             local item = steps.create(h, "task")
-            assert(probe(h.id, "component", "return { list_system = function() return {}, nil end }"))
+            assert(probed(h.id, "component", "return { list_system = function() return {}, nil end }"))
             test.eq(steps.item(h, item).id, item)
         end)
     end)

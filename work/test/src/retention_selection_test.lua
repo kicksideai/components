@@ -13,10 +13,43 @@ local operation_steps = require("operation_steps")
 local operations = require("operations")
 local receipts = require("receipts")
 local retention = require("retention")
+local retention_probe = require("retention_probe")
 local steps = require("steps")
+
+-- ONE_OPERATION is a pass that can look at a single operation.
+local ONE_OPERATION = 110
+
+-- expired_operation stores an operation past every audit window or captured at a given time, with an open job or finished.
+local function expired_operation(board: fixture.Handle, order: integer, open: boolean, captured: string?): { id: string, job_id: string }
+    local db = assert(sql.get("app:db"))
+    local tx = assert(db:begin())
+    local id, job_id = uuid.v4(), ""
+    assert(operations.insert(tx, board.id, id, "bulk", "expired-" .. order, "hash", board.actor:id(),
+        assert(json.encode({ captured_at = captured or "2000-01-0" .. order .. "T00:00:00Z" })), {}))
+    if open then
+        local job = assert(jobs.enqueue_tx(tx, db:type(), { namespace = "kickside.work", scope = board.id,
+            key = "bulk:" .. id, owner_locator = { kind = "component", id = board.id },
+            job_type = "app:retention_backlog_worker", slot = true, parked = true,
+            immutable_payload = { board_id = board.id, operation_id = id } }))
+        job_id = job.id :: string
+        assert(operations.set_job(tx, board.id, id, job_id))
+    else
+        assert(operations.cancel(tx, board.id, id))
+    end
+    assert(tx:commit())
+    db:release()
+    return { id = id, job_id = job_id }
+end
+
+-- audited is the time whose audit window ends at a given moment.
+local function audited(moment: time.Time): string
+    return clock.timestamp(moment:add(-(steps.policy_defaults().audit_days :: integer) * 24 * time.HOUR))
+end
 
 local function define()
     test.describe("retention selection", function()
+        test.after_each(retention_probe.close)
+
         test.it("pages terminal operations by committed age and key", function()
             local board = fixture.board()
             local started: { steps.Map } = {}
@@ -166,6 +199,98 @@ local function define()
             local statuses = assert(jobs.get_job_statuses({ owners.cancelled.job_id, owners.parked.job_id }))
             test.is_nil(statuses[owners.cancelled.job_id])
             test.eq(statuses[owners.parked.job_id], "pending")
+        end)
+
+        test.it("looks again within the hour at an operation whose job is open and retires it afterwards", function()
+            local board = fixture.board()
+            local open = expired_operation(board, 1, true)
+            retention_probe.open({ board.id })
+            local at = time.now()
+            assert(retention_probe.sweep(at))
+            test.eq(steps.count_rows("kickside_work_operation", board.id), 1)
+            test.eq(retention_probe.due_ms(board.id), at:unix_nano() // 1000000 + 3600000)
+
+            assert(jobs.cancel(open.job_id))
+            assert(retention_probe.sweep(at:add(time.HOUR + time.SECOND)))
+            test.eq(steps.count_rows("kickside_work_operation", board.id), 0)
+        end)
+
+        test.it("looks again when other data expires before the hour is over", function()
+            local board = fixture.board()
+            expired_operation(board, 1, true)
+            local at = time.now()
+            expired_operation(board, 2, false, audited(at:add(10 * time.MINUTE)))
+            retention_probe.open({ board.id })
+            assert(retention_probe.sweep(at))
+            test.eq(retention_probe.due_ms(board.id), (at:unix() + 600) * 1000 + 1)
+        end)
+
+        test.it("reads many operations with open jobs in one pass", function()
+            local board = fixture.board()
+            for n = 1, 9 do expired_operation(board, n, true) end
+            retention_probe.open({ board.id })
+            local at = time.now()
+            assert(retention_probe.sweep(at))
+            test.eq(retention_probe.due_ms(board.id), at:unix_nano() // 1000000 + 3600000)
+        end)
+
+        test.it("cleans the rest of the board while operations keep expiring", function()
+            local board = fixture.board()
+            -- The row expires on the probe's clock and stays current for the installed sweep.
+            local start = time.now():add((steps.policy_defaults().audit_days :: integer) * 24 * time.HOUR)
+            local db = assert(sql.get("app:db"))
+            assert(db:execute("INSERT INTO kickside_work_change (board_id, seq, n, subject, kind, actor, at) VALUES ($1, 0, 1, 'i:old', 'set', 'someone', $2)",
+                { board.id, clock.timestamp(time.now():add(-time.HOUR)) }))
+            db:release()
+            retention_probe.open({ board.id })
+            for pass = 1, 20 do
+                local at = start:add(pass * time.MINUTE)
+                for n = 1, 2 do expired_operation(board, pass * 2 + n, false, audited(at:add(-(30 - n) * time.SECOND))) end
+                assert(retention_probe.sweep(at, ONE_OPERATION))
+            end
+            test.eq(steps.count_rows("kickside_work_change", board.id, " AND seq = 0"), 0)
+        end)
+
+        test.it("continues a walk from a position stored without a cutoff", function()
+            local board = fixture.board()
+            for n = 1, 2 do expired_operation(board, n, true) end
+            expired_operation(board, 3, false)
+            retention_probe.open({ board.id })
+            retention_probe.place(board.id, "operations:" .. assert(json.encode({ at = "2000-01-01T00:00:00.000000000Z", id = "" })))
+            local at = time.now()
+            for _ = 1, 4 do
+                local out = assert(retention_probe.sweep(at))
+                if not out.needs_continue then break end
+            end
+            test.eq(steps.count_rows("kickside_work_operation", board.id), 2)
+            test.is_nil(retention_probe.after(board.id))
+            test.eq(retention_probe.due_ms(board.id), at:unix_nano() // 1000000 + 3600000)
+        end)
+
+        test.it("retires an operation behind more open ones than a pass can look at", function()
+            local board = fixture.board()
+            for n = 1, 8 do expired_operation(board, n, true) end
+            local last = expired_operation(board, 9, false)
+            retention_probe.open({ board.id })
+            local at, passes = time.now(), 0
+            repeat
+                assert(retention_probe.sweep(at, ONE_OPERATION))
+                passes = passes + 1
+            until assert(retention_probe.due_ms(board.id)) > at:unix_nano() // 1000000 or passes == 20
+            test.is_true(passes < 20, "the board comes to rest")
+            test.eq(steps.count_rows("kickside_work_operation", board.id, " AND operation_id = '" .. last.id .. "'"), 0)
+            test.eq(steps.count_rows("kickside_work_operation", board.id), 8)
+            test.eq(retention_probe.due_ms(board.id), at:unix_nano() // 1000000 + 3600000)
+        end)
+
+        test.it("serves the next board before a board with open operations takes its second turn", function()
+            local held, neighbour = fixture.board(), fixture.board()
+            for n = 1, 8 do expired_operation(held, n, true) end
+            expired_operation(neighbour, 1, false)
+            retention_probe.open({ held.id, neighbour.id })
+            for _ = 1, 2 do assert(retention_probe.sweep(time.now(), ONE_OPERATION)) end
+            test.eq(steps.count_rows("kickside_work_operation", neighbour.id), 0)
+            test.eq(steps.count_rows("kickside_work_operation", held.id), 8)
         end)
 
         test.it("holds an expired operation key until the retention owner releases it", function()

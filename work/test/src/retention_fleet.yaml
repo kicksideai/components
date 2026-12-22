@@ -59,14 +59,23 @@ entries:
     test: wippy.test:test
     clock: kickside.work.domain:clock
     fixture: app:fixture
+    retention_probe: app:retention_probe_calls
     steps: app:steps
     tables: kickside.work.persist:generated
+- name: retention_probe_calls
+  kind: library.lua
+  source: file://retention_probe.lua
+  modules: [funcs, json, registry, sql, time]
+  imports:
+    clock: kickside.work.domain:clock
 - name: retention_selection_test
   kind: function.lua
   meta: {type: test, suite: kickside_work, timeout: 120s}
   source: file://retention_selection_test.lua
   method: run
   modules: [channel, json, sql, time, uuid]
+  security:
+    policies: [app:retention_at_call]
   imports:
     test: wippy.test:test
     clock: kickside.work.domain:clock
@@ -77,6 +86,7 @@ entries:
     operations: kickside.work.persist:operation_repo
     receipts: kickside.work.persist:receipt_repo
     retention: kickside.work.persist:retention_repo
+    retention_probe: app:retention_probe_calls
     steps: app:steps
 - name: retention_backlog_worker
   kind: function.lua

@@ -469,6 +469,7 @@ entries:
     rows: kickside.work.persist:retention_repo
     board_repo: kickside.work.persist:board_repo
     item_repo: kickside.work.persist:item_repo
+    operation_repo: kickside.work.persist:operation_repo
     cleanup: kickside.work.jobs:cleanup
     maintenance: kickside.work.command:maintenance
     policy: kickside.work.domain:policy
