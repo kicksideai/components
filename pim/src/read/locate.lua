@@ -42,16 +42,19 @@ function M.readable(maximum: integer?, offset: integer?, exact: string?, filters
     local out: { types.CatalogSummary } = {}
     for i, id in ipairs(ids) do
         local state = by_id[id]
-        if not state then return nil, failure.catalog_not_initialized() end
-        local row = live[i]
-        local granted, gerr = access.describe(row.access_level)
-        if gerr or not granted then return nil, gerr end
-        local meta = row.meta or {}
-        local title = trim(meta.title)
-        out[i] = { catalog_id = id, access = granted, title = title ~= "" and title or "Catalog", ui_app = meta.pim_ui_app,
-            last_event_seq = exact and (state.applied_seq :: integer) or nil,
-            generation = state.generation :: integer, product_count = state.product_count :: integer,
-            item_count = state.item_count :: integer, status = type(state.rebuild_after) == "string" and "rebuilding" or "ready" }
+        if state then
+            local row = live[i]
+            local granted, gerr = access.describe(row.access_level)
+            if gerr or not granted then return nil, gerr end
+            local meta = row.meta or {}
+            local title = trim(meta.title)
+            out[#out + 1] = { catalog_id = id, access = granted, title = title ~= "" and title or "Catalog", ui_app = meta.pim_ui_app,
+                last_event_seq = exact and (state.applied_seq :: integer) or nil,
+                generation = state.generation :: integer, product_count = state.product_count :: integer,
+                item_count = state.item_count :: integer, status = type(state.rebuild_after) == "string" and "rebuilding" or "ready" }
+        elseif exact then
+            return nil, failure.catalog_not_initialized()
+        end
     end
     local next_offset = rows and #rows > limit and start + limit or nil
     return out, nil, next_offset
