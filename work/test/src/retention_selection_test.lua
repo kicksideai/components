@@ -251,6 +251,56 @@ local function define()
             test.eq(steps.count_rows("kickside_work_change", board.id, " AND seq = 0"), 0)
         end)
 
+        test.it("removes an operation whose job ran more often than one page holds", function()
+            local board = fixture.board()
+            -- The operation expires on the probe's clock and stays current for the installed sweep.
+            local at = time.now():add((steps.policy_defaults().audit_days :: integer) * 24 * time.HOUR)
+            local operation = expired_operation(board, 1, true, clock.timestamp(time.now():add(-time.HOUR)))
+            local db = assert(sql.get("app:db"))
+            assert(operations.cancel(db, board.id, operation.id))
+            local ended = clock.timestamp(time.now())
+            for n = 1, 250 do
+                local _, err = db:execute("INSERT INTO kickside_job_run (id, job_id, job_type, attempt_no, status, started_at, finished_at, execution_seq, owner_kind, owner_id) " ..
+                    "VALUES ($1, $2, 'app:retention_backlog_worker', $3, 'completed', $4, $4, $5, 'component', $6)",
+                    { uuid.v4(), operation.job_id, n, ended, n, board.id })
+                assert(not err, tostring(err))
+            end
+            local function left(statement: string): integer
+                return tonumber(assert(db:query(statement, { operation.job_id }))[1].n) :: integer
+            end
+            retention_probe.open({ board.id })
+            local runs = {}
+            for pass = 1, 3 do
+                test.is_true(assert(retention_probe.sweep(at, ONE_OPERATION)).needs_continue)
+                runs[pass] = left("SELECT COUNT(*) AS n FROM kickside_job_run WHERE job_id = $1")
+            end
+            test.eq(assert(json.encode(runs)), "[150,50,0]")
+            test.eq(left("SELECT COUNT(*) AS n FROM kickside_job WHERE id = $1"), 0)
+            db:release()
+            test.eq(steps.count_rows("kickside_work_operation", board.id), 0)
+        end)
+
+        test.it("settles no more pinned operations in a pass than it could retire", function()
+            local board = fixture.board()
+            local at = time.now():add((steps.policy_defaults().audit_days :: integer) * 24 * time.HOUR)
+            local db = assert(sql.get("app:db"))
+            for n = 1, 9 do
+                local item, id = steps.create(board, "task", { title = "Moving " .. n }), uuid.v4()
+                assert(operations.insert(db, board.id, id, "move", "pinned-" .. n, "hash", board.actor:id(),
+                    assert(json.encode({ captured_at = clock.timestamp(time.now():add(-time.HOUR)) })), {}))
+                local _, err = db:execute("UPDATE kickside_work_item SET move_id = $1 WHERE board_id = $2 AND item_id = $3", { id, board.id, item })
+                assert(not err, tostring(err))
+            end
+            db:release()
+            retention_probe.open({ board.id })
+            local settled = {}
+            for pass = 1, 3 do
+                assert(retention_probe.sweep(at, 500))
+                settled[pass] = steps.count_rows("kickside_work_operation", board.id, " AND status = 'failed'")
+            end
+            test.eq(assert(json.encode(settled)), "[4,8,9]")
+        end)
+
         test.it("continues a walk from a position stored without a cutoff", function()
             local board = fixture.board()
             for n = 1, 2 do expired_operation(board, n, true) end

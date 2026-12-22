@@ -96,7 +96,8 @@ function M.retire_operation(db: storage.Database, board_id: string, cutoff: stri
     if not row then return false, nil end
     local next_after = codec.encode({ at = row.retention_at, id = row.operation_id, through = before }) :: string
     local id = row.operation_id :: string
-    if row.status == "pending" or row.status == "running" then
+    local open = row.status == "pending" or row.status == "running"
+    if open then
         local job_id = row.job_id :: string
         local statuses, read_err = jobs.get_job_statuses(job_id == "" and {} or { job_id })
         if read_err or not statuses then return nil, read_err end
@@ -105,7 +106,7 @@ function M.retire_operation(db: storage.Database, board_id: string, cutoff: stri
         local settle_err = operation_repo.settle_missing_outcome(db, board_id, id, job_id, status)
         if settle_err then return nil, settle_err end
     end
-    if codec.int(row.eligible) ~= 1 then return false, nil, next_after, true end
+    if codec.int(row.eligible) ~= 1 then return false, nil, next_after, not open end
     local subject = (row.kind :: string) .. ":" .. id
     local _, perr = jobs.purge_slot({ namespace = "kickside.work", scope = board_id, key = subject })
     if perr then
