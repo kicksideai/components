@@ -181,7 +181,7 @@ function M.commit_initial_schema(client: types.ThreadsClient, catalog_id: string
         client = client, actor = M.actor_id(), deadline_ms = operating.command_deadline_ms, deadline = deadline,
         thread = { id = catalog_id, kind = consts.PROJECTION_KIND, source = consts.EXTERNAL_SOURCE },
         build = function(head: integer): (command_types.Attempt?, error?)
-            if head ~= 0 then return nil, failure.catalog_not_initialized() end
+            if head ~= 0 then return nil, failure.projection_behind("the catalog is still being prepared") end
             return { result = plan.result :: types.JsonObject, events = plan.events, expect = { head = 0 }, as_of = 0, catalog_seq = 0 }, nil
         end,
     })
