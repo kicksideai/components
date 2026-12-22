@@ -67,6 +67,38 @@ local function visit(db: storage.Database, client: domain.ThreadClient, state: d
     return page, nil
 end
 
+-- Boards that are being deleted get no state: their teardown removes the rows.
+local function prepare(db: storage.Database, client: domain.ThreadClient, base: types.SweepPolicy, ids: { string },
+    selected: { [string]: domain.Row }, snapshot: domain.Deadline, cached: { [integer]: string }): (types.PreparedBoards?, error?)
+    local components, list_err = component.list_system({ component_ids = ids, include = { meta = false }, limit = #ids })
+    if list_err then return nil, list_err end
+    local deleting: { [string]: boolean } = {}
+    for _, entry in ipairs(components or {}) do deleting[entry.component_id] = entry.deleting_at ~= nil end
+    local visits: { domain.RetentionVisit } = {}
+    local states: { [string]: domain.RetentionVisit } = {}
+    for _, id in ipairs(ids) do
+        if not deleting[id] then
+            local boundary, boundary_err = client:prune_boundary({ thread_id = id })
+            if not boundary then return nil, boundary_err end
+            local row = selected[id]
+            local compiled, config_err = codec.compiled(row.compiled)
+            if config_err or not compiled then return nil, config_err end
+            local effective, policy_err = policy.effective(base.policy :: domain.JsonObject, compiled.policy_overrides)
+            if policy_err or not effective then return nil, policy_err end
+            local state, state_err = retention_rules.prepare(id, row.tombstone_floor_seq :: integer,
+                boundary.max_pruned_seq, codec.text(row.retention_after), effective, snapshot, cached)
+            if state_err or not state then return nil, state_err end
+            visits[#visits + 1], states[id] = state, state
+        end
+    end
+    if #visits == 0 then return { states = states, eligibility = {} }, nil end
+    local eligibility, read_err = rows.eligibility(db, db:type(), visits)
+    if read_err or not eligibility then return nil, read_err end
+    return { states = states, eligibility = eligibility }, nil
+end
+
+-- sweep serves the selected boards in order until the batch is spent. It prepares as many boards as the
+-- rest of the batch can serve and doubles that number while the boards have nothing to retire.
 function M.sweep(db: storage.Database, base: types.SweepPolicy, now: time.Time): types.Result
     local snapshot = clock.deadline(0, now)
     local now_ms = snapshot.ns // 1000000
@@ -112,59 +144,39 @@ function M.sweep(db: storage.Database, base: types.SweepPolicy, now: time.Time):
     add(ready, ready_limit)
     add(directory, board_limit)
 
-    local deleting: { [string]: boolean } = {}
-    if #ids > 0 then
-        local components, list_err = component.list_system({ component_ids = ids, include = { meta = false }, limit = #ids })
-        if list_err then return { success = false, error = list_err } end
-        for _, entry in ipairs(components or {}) do deleting[entry.component_id] = entry.deleting_at ~= nil end
-    end
-    local visits: { domain.RetentionVisit } = {}
-    local states: { [string]: domain.RetentionVisit } = {}
-    local cached: { [integer]: string } = {}
-    for _, id in ipairs(ids) do
-        if not deleting[id] then
-            local boundary, boundary_err = client:prune_boundary({ thread_id = id })
-            if not boundary then return { success = false, error = boundary_err } end
-            local row = selected[id] :: domain.Row
-            local compiled, config_err = codec.compiled(row.compiled)
-            if config_err or not compiled then return { success = false, error = config_err } end
-            local effective, policy_err = policy.effective(base.policy :: domain.JsonObject, compiled.policy_overrides)
-            if policy_err or not effective then return { success = false, error = policy_err } end
-            local state, state_err = retention_rules.prepare(id, row.tombstone_floor_seq :: integer,
-                boundary.max_pruned_seq, codec.text(row.retention_after), effective, snapshot, cached)
-            if state_err or not state then return { success = false, error = state_err } end
-            visits[#visits + 1], states[id] = state, state
-        end
-    end
-    local eligibility: { [string]: storage.Eligibility } = {}
-    if #visits > 0 then
-        local found, read_err = rows.eligibility(db, db:type(), visits)
-        if read_err or not found then return { success = false, error = read_err } end
-        eligibility = found
-    end
-
     local checkpoints: { storage.Checkpoint } = {}
     local served: { [string]: boolean } = {}
     local visit_err: error? = nil
-    for _, id in ipairs(ids) do
-        if left < SLOT_BUDGET then break end
-        local state = states[id]
-        local row = selected[id]
-        local page: types.BoardPage = { removed = 0, spent = 0 }
-        if state then
-            local collected, rerr = visit(db, client, state, left, eligibility[id] :: storage.Eligibility, snapshot.at)
-            if rerr or not collected then visit_err = rerr; break end
-            page = collected
+    local cached: { [integer]: string } = {}
+    local at, size = 1, left // SLOT_BUDGET
+    while at <= #ids and left >= SLOT_BUDGET and not visit_err do
+        local page_ids: { string } = {}
+        for i = at, math.min(at + size - 1, #ids) do page_ids[#page_ids + 1] = ids[i] end
+        local prepared, prepare_err = prepare(db, client, base, page_ids, selected, snapshot, cached)
+        if prepare_err or not prepared then visit_err = prepare_err; break end
+        local before = left
+        for _, id in ipairs(page_ids) do
+            if left < SLOT_BUDGET then break end
+            local state = prepared.states[id]
+            local row = selected[id]
+            local page: types.BoardPage = { removed = 0, spent = 0 }
+            if state then
+                local collected, rerr = visit(db, client, state, left, prepared.eligibility[id] :: storage.Eligibility, snapshot.at)
+                if rerr or not collected then visit_err = rerr; break end
+                page = collected
+            end
+            local due = page.deadline_ms
+            if page.after then
+                due = due and math.min(due, now_ms) or now_ms
+            end
+            if codec.text(row.retention_after) ~= page.after or codec.int(row.retention_due_ms) ~= due then
+                checkpoints[#checkpoints + 1] = { board_id = id, applied_seq = row.applied_seq :: integer, after = page.after, due_ms = due }
+            end
+            deleted, left = deleted + page.removed, left - page.spent
+            served[id] = true
         end
-        local due = page.deadline_ms
-        if page.after then
-            due = due and math.min(due, now_ms) or now_ms
-        end
-        if codec.text(row.retention_after) ~= page.after or codec.int(row.retention_due_ms) ~= due then
-            checkpoints[#checkpoints + 1] = { board_id = id, applied_seq = row.applied_seq :: integer, after = page.after, due_ms = due }
-        end
-        deleted, left = deleted + page.removed, left - page.spent
-        served[id] = true
+        at = at + #page_ids
+        size = left == before and size * 2 or left // SLOT_BUDGET
     end
 
     local advanced = 0
