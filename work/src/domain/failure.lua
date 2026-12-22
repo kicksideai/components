@@ -26,8 +26,8 @@ function M.authorization(err: error?): (boolean, error?)
     return false, err
 end
 
-function M.busy(): error
-    return errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = "board is busy", details = { code = "busy" } })
+function M.busy(message: string?): error
+    return errors.new({ kind = errors.UNAVAILABLE, retryable = true, message = message or "board is busy", details = { code = "busy" } })
 end
 
 function M.head_changed(message: string?): error

@@ -69,6 +69,9 @@ end
 
 local function define()
     test.describe("Work item sink with a match field", function()
+        local hold_settings, reset_settings = steps.held_settings({ "command_deadline_ms" })
+        test.after_each(reset_settings)
+
         test.it("creates an item for a new record and updates the same item afterwards", function()
             local h = linked_board()
             local first = deliver(h, { type = "task", values = { [FIELD] = "rec-1", title = "Before" } })
@@ -204,6 +207,46 @@ local function define()
             test.eq(#holders(h, "rec-2"), 0)
         end)
 
+        test.it("refuses a source that is unknown or not granted to the person", function()
+            local owner, member = scoped.admin(), scoped.member()
+            local h = scoped.board(owner, declaration())
+            assert(h.call("grant", { subject_id = member.id, mask = 3 }))
+            for _, source in ipairs({ "app:missing_write_source", "app:work_write_source" }) do
+                local body = request(h, { type = "task", values = { [FIELD] = "rec-1", title = "Foreign" } });
+                (body.config :: Map).source = source
+                local failure = refused(write_as(member, body), "source_denied")
+                test.eq(failure.kind, errors.PERMISSION_DENIED)
+            end
+            local allowed = fixture.board({ declaration = declaration(), policy = "app:sink_fixture_sources" })
+            local unknown = request(allowed, { type = "task", values = { [FIELD] = "rec-1", title = "Unknown" } });
+            (unknown.config :: Map).source = "app:missing_write_source"
+            refused(write(allowed, unknown), "source_unregistered")
+            test.eq(#holders(h, "rec-1") + #holders(allowed, "rec-1"), 0)
+        end)
+
+        test.it("keeps a reader of the board from creating or changing items", function()
+            local owner, reader = scoped.admin(), scoped.member()
+            local h = scoped.board(owner, declaration())
+            assert(h.call("grant", { subject_id = reader.id, mask = 1 }))
+            local id = steps.create(h, "task", { title = "Before", [FIELD] = "rec-1" })
+            for _, record in ipairs({ "rec-1", "rec-2" }) do
+                local result = write_as(reader, request(h, { type = "task", values = { [FIELD] = record, title = "Changed" } }))
+                test.is_false(result.success)
+                test.eq((result.error :: Map).kind, errors.PERMISSION_DENIED)
+            end
+            test.eq(steps.values(h, id).title, "Before")
+            test.eq(#holders(h, "rec-2"), 0)
+        end)
+
+        test.it("says that the next try comes by itself when the board leaves no turn", function()
+            local h = linked_board()
+            hold_settings(h)
+            assert(h.call("set_setting", { namespace = "kickside.work", key = "command_deadline_ms", value = 1 }))
+            local failure = refused(deliver(h, { type = "task", values = { [FIELD] = "rec-1", title = "Late" } }), "busy")
+            test.is_true(failure.retriable)
+            test.contains(failure.message, "The next try comes by itself.")
+        end)
+
         test.it("updates the item an input names when no match field is set", function()
             local h = linked_board()
             local id = steps.create(h, "task", { title = "Before" })
@@ -217,7 +260,7 @@ local function define()
             local setting = assert(registry.get(PORT)).data.config_schema
             test.is_nil(setting.source.required)
             test.eq(setting.match.type, "string")
-            test.contains(setting.match.description, "one direction")
+            test.contains(setting.match.description, "The outside record always wins for the fields mapped here.")
         end)
     end)
 end

@@ -87,8 +87,13 @@ local function settled(applied: domain.ApplyResult, created: boolean?): local_ty
     return data_error.failure(outcomes.error(outcome.status, outcome.findings, outcome.error) :: error)
 end
 
-local function moved(err: error): boolean
-    return errors.is(err, errors.CONFLICT) and (err:details() or {}).code == "head_changed"
+local function contended(err: error): boolean
+    local code = (err:details() or {}).code
+    return code == "head_changed" or code == "busy"
+end
+
+local function waiting(): error
+    return failure.busy("Other changes to this board came first. The next try comes by itself.")
 end
 
 function M.write(req: local_types.ItemWriteRequest): local_types.ItemWriteResult
@@ -122,22 +127,22 @@ function M.write(req: local_types.ItemWriteRequest): local_types.ItemWriteResult
     local deadline, deadline_err = limits.deadline("command_deadline_ms")
     if deadline_err or not deadline then return data_error.failure(deadline_err :: error) end
     while true do
-        local target: Target
+        local target: Target?, refusal: error? = nil, nil
         if match == "" then
             local held, get_err = client:get({ board_id = board_id, item = reference(identity) })
-            if get_err or not held then return data_error.failure(get_err :: error) end
-            target = { op = changes(held.item.id, input) }
+            if held then target = { op = changes(held.item.id, input) } else refusal = get_err end
         else
-            local found, match_err = resolve(client, board_id, match, input)
-            if match_err or not found then return data_error.failure(match_err :: error) end
-            target = found
+            target, refusal = resolve(client, board_id, match, input)
         end
-        -- A fenced write carries no receipt: a repeated delivery finds the item by its value.
-        local applied, apply_err = client:apply({ board_id = board_id, source = source, origin = { type = "automation", id = origin },
-            trace_context = req.trace_context, expected_head = target.head, key = not target.head and receipt or nil, ops = { target.op } })
-        if applied then return settled(applied, target.created) end
-        if not target.head or not moved(apply_err :: error) then return data_error.failure(apply_err :: error) end
-        if clock.passed(deadline, time.now()) then return data_error.failure(failure.busy()) end
+        if target then
+            -- A fenced write carries no receipt: a repeated delivery finds the item by its value.
+            local applied, apply_err = client:apply({ board_id = board_id, source = source, origin = { type = "automation", id = origin },
+                trace_context = req.trace_context, expected_head = target.head, key = not target.head and receipt or nil, ops = { target.op } })
+            if applied then return settled(applied, target.created) end
+            refusal = apply_err
+        end
+        if not contended(refusal :: error) then return data_error.failure(refusal :: error) end
+        if clock.passed(deadline, time.now()) then return data_error.failure(waiting()) end
     end
 end
 return M

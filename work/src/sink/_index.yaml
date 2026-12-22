@@ -45,8 +45,8 @@ entries:
       type: string
       title: Match field
       description: Code of an indexed text field that holds the outside record's id. A record with a new id becomes an
-        item. If a second automation writes the board's changes back, let each field go in one direction, or map its
-        value exactly; a value that changes on the way goes around forever.
+        item. The outside record always wins for the fields mapped here. If another automation sends the board's changes
+        out, let it send other fields.
     source:
       type: string
       default: kickside.work.sink:automations
