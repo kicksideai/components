@@ -1679,6 +1679,7 @@ returns generation 1 from the registered instance's provenance. A registered
 catalog without a committed schema is refused with `CONFLICT / catalog_not_initialized`
 when addressed by id. The catalog list and implicit addressing leave it out. Repeating the
 creation with the same idempotency key finishes it; deleting the component removes it.
+An unfinished catalog stays hidden until its creation is repeated.
 Administration opens the new catalog's schema editor with “Define its schema”.
 
 - Contract `kickside.pim:link_target` ([link targets](PLUGINS.md#kicksidepimlink_target)) bound by plugins.
