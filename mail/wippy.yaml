@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 organization: kickside
 module: mail
+type: plugin
 description: Installation-managed email delivery, templates, and an automation destination.
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components
