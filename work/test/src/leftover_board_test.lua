@@ -10,7 +10,7 @@ local test = require("test")
 local time = require("time")
 
 local KIND = "kickside.work.binding:board"
-local PROBE = { "app:retention_probe", "app:retention_probe_owner", "app:retention_probe_component" }
+local PROBE = { "app:retention_probe", "app:retention_probe_owner", "app:retention_probe_library" }
 local BATCH = 110
 
 local kind: registry.Entry? = nil
@@ -58,25 +58,17 @@ local function bring_kind_back()
     kind = nil
 end
 
--- probe runs Work's own sweep with one part replaced: the component library it reads, or a permission it holds.
-local function probe(at: time.Time, component_source: string?, without: string?): (unknown, error?)
+-- probe runs Work's own sweep with one library it reads replaced.
+local function probe(import: string, source: string): (unknown, error?)
     local entry, owner = assert(registry.get("app:retention_at")), assert(registry.get("kickside.work.jobs:retention"))
     local changes = assert(registry.snapshot()):changes()
-    if component_source then
-        changes:create({ id = PROBE[3], kind = "library.lua", meta = {}, data = { source = component_source } })
-        owner.id, owner.data.imports.component = PROBE[2], PROBE[3]
-        changes:create(owner)
-        entry.data.imports.owner = PROBE[2]
-    end
-    if without then
-        local held: { string } = {}
-        for _, id in ipairs(entry.data.security.policies) do if id ~= without then held[#held + 1] = id end end
-        entry.data.security.policies = held
-    end
-    entry.id = PROBE[1]
+    changes:create({ id = PROBE[3], kind = "library.lua", meta = {}, data = { source = source } })
+    owner.id, owner.data.imports[import] = PROBE[2], PROBE[3]
+    changes:create(owner)
+    entry.id, entry.data.imports.owner = PROBE[1], PROBE[2]
     changes:create(entry)
     assert(changes:apply())
-    return funcs.call(PROBE[1], { at = clock.timestamp(at) })
+    return funcs.call(PROBE[1], { at = clock.timestamp(time.now()) })
 end
 
 local function drop_probe()
@@ -88,9 +80,8 @@ local function drop_probe()
     if found then assert(changes:apply()) end
 end
 
-local function failing(failure: string): string
-    return 'return { list_system = function() return nil, errors.new({ kind = errors.' .. failure
-        .. ', message = "component read fails" }) end }'
+local function failure(kind_name: string): string
+    return 'function() return nil, errors.new({ kind = errors.' .. kind_name .. ', message = "read fails" }) end'
 end
 
 -- sweep_all passes every board once, however many calls that takes.
@@ -161,30 +152,27 @@ local function define()
             test.eq(steps.get(h, item).item.id, item)
         end)
 
-        for _, failure in ipairs({ "UNAVAILABLE", "PERMISSION_DENIED", "NOT_FOUND" }) do
-            test.it("stops and keeps its boards when the component read answers " .. failure, function()
-                local h = fixture.board()
-                local item = steps.create(h, "task")
-                local out, err = probe(time.now(), failing(failure))
-                test.is_nil(out)
-                test.eq(assert(err):kind(), errors[failure])
-                test.eq(steps.get(h, item).item.id, item)
-            end)
+        for _, answer in ipairs({ "UNAVAILABLE", "PERMISSION_DENIED", "NOT_FOUND" }) do
+            for _, read in ipairs({
+                { name = "component", import = "component", source = "return { list_system = " .. failure(answer) .. " }" },
+                { name = "thread", import = "read_threads",
+                    source = "return { open = function() return { prune_boundary = " .. failure(answer) .. " }, nil end }" },
+            }) do
+                test.it("stops and keeps its boards when the " .. read.name .. " read answers " .. answer, function()
+                    local h = fixture.board()
+                    local item = steps.create(h, "task")
+                    local out, err = probe(read.import, read.source)
+                    test.is_nil(out)
+                    test.eq(assert(err):kind(), errors[answer])
+                    test.eq(steps.get(h, item).item.id, item)
+                end)
+            end
         end
 
         test.it("keeps a board whose component is not listed while its thread exists", function()
             local h = fixture.board()
             local item = steps.create(h, "task")
-            assert(probe(time.now(), "return { list_system = function() return {}, nil end }"))
-            test.eq(steps.get(h, item).item.id, item)
-        end)
-
-        test.it("stops at a refused thread read", function()
-            local h = fixture.board()
-            local item = steps.create(h, "task")
-            local out, err = probe(time.now(), nil, "kickside.work.security:prune_boundary_read")
-            test.is_nil(out)
-            test.eq(assert(err):kind(), errors.PERMISSION_DENIED)
+            assert(probe("component", "return { list_system = function() return {}, nil end }"))
             test.eq(steps.get(h, item).item.id, item)
         end)
     end)
