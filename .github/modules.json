@@ -307,6 +307,21 @@
       "pg_database": "kickside_test_work_search",
       "extra_tests": [["make", "typecheck"], ["make", "test-ui"], ["make", "check"]]
     },
+    "work-calendar": {
+      "path": "work-calendar",
+      "organization": "kickside",
+      "module": "work-calendar",
+      "type": "plugin",
+      "visibility": "public",
+      "embed": ["kickside.work.calendar:ui_fs"],
+      "targets": ["setup", "build", "typecheck", "test-ui", "check", "lint", "test", "test-pg", "verify", "structure", "release-check"],
+      "harness": "test",
+      "profiles": [
+        "postgres"
+      ],
+      "pg_database": "kickside_test_work_calendar",
+      "extra_tests": [["make", "typecheck"], ["make", "test-ui"], ["make", "check"]]
+    },
     "work-templates": {
       "path": "work-templates",
       "organization": "kickside",

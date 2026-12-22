@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: '1.0'
+namespace: kickside.work.calendar.binding
+entries:
+- name: plugin_describe
+  kind: function.lua
+  source: file://plugin.lua
+  method: describe
+- name: plugin_validate_config
+  kind: function.lua
+  source: file://plugin.lua
+  method: validate_config
+- name: plugin_attached
+  kind: function.lua
+  meta: {private: true}
+  source: file://plugin.lua
+  method: attached
+- name: plugin_detached
+  kind: function.lua
+  meta: {private: true}
+  source: file://plugin.lua
+  method: detached
+- name: delete_attachment
+  kind: function.lua
+  meta: {private: true}
+  source: file://plugin.lua
+  method: delete

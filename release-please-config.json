@@ -86,6 +86,20 @@
         "work-search/ui/dist"
       ]
     },
+    "work-calendar": {
+      "component": "work-calendar",
+      "changelog-path": "CHANGELOG.md",
+      "initial-version": "0.1.0",
+      "exclude-paths": [
+        "work-calendar/test",
+        "work-calendar/.wippy",
+        "work-calendar/wippy.lock",
+        "work-calendar/ui/build-inputs",
+        "work-calendar/ui/node_modules",
+        "work-calendar/ui/coverage",
+        "work-calendar/ui/dist"
+      ]
+    },
     "pim": {
       "component": "pim",
       "changelog-path": "CHANGELOG.md",

@@ -56,6 +56,8 @@ jobs:
       run: make -C work-planning ui-kit
     - name: Materialize locked Work Search UI Kit for license provenance
       run: make -C work-search ui-kit
+    - name: Materialize locked Work Calendar UI Kit for license provenance
+      run: make -C work-calendar ui-kit
     - name: Materialize locked Mail admin UI Kit for license provenance
       run: make -C mail-admin ui-kit
     - uses: kicksideai/.github/actions/legal-check@e1186b6a3f9aac84125b7d5300077b7b23a70804
@@ -474,6 +476,22 @@ jobs:
             createdb "$database"
             trap 'dropdb "$database"' EXIT
             make -C work-search lint test WIPPY_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
+        - module: work-calendar
+          engine: sqlite
+          commands: |
+            set -euo pipefail
+            make -C work-calendar verify
+            version=$(jq -r '."work-calendar" // "0.1.0"' .release-please-manifest.json)
+            wippy publish --config work-calendar --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.work.calendar:ui_fs
+        - module: work-calendar
+          engine: postgres
+          commands: |
+            set -euo pipefail
+            make -C work-calendar setup build typecheck test-ui check
+            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_work_calendar"
+            createdb "$database"
+            trap 'dropdb "$database"' EXIT
+            make -C work-calendar lint test WIPPY_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
         - module: pim
           wippy_version: 0.3.70a
           engine: sqlite
@@ -762,7 +780,7 @@ jobs:
           bash -eo pipefail -c "$MODULE_COMMANDS"
         fi
     - name: Enforce Work family structure
-      if: ${{ !cancelled() && matrix.engine == 'sqlite' && contains(fromJSON('["work","work-planning","work-time","work-search","work-kanban","work-admin","work-templates","work-agent-queue"]'), matrix.module) }}
+      if: ${{ !cancelled() && matrix.engine == 'sqlite' && contains(fromJSON('["work","work-planning","work-time","work-search","work-calendar","work-kanban","work-admin","work-templates","work-agent-queue"]'), matrix.module) }}
       env:
         MODULE: ${{ matrix.module }}
       run: make -C "$MODULE" structure

@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: '1.0'
+namespace: kickside.work.calendar.security
+entries:
+- name: user_security_scope
+  kind: ns.requirement
+  meta: { value_kind: security.scope }
+  default: kickside.security.groups:members
+  targets:
+  - { entry: 'kickside.work.calendar.security:module_access', path: '.groups +=' }
+  - { entry: 'kickside.work.calendar.security:member_ui', path: '.groups +=' }
+- name: module_access
+  kind: security.policy
+  groups: []
+  meta:
+    title: Work Calendar
+    surface: kickside.work.calendar
+    intent: module_access
+    includes: ['kickside.work.calendar.security:member_ui']
+  policy:
+    resources:
+    - kickside.work.calendar:attachment_manifest
+    - kickside.work.calendar:attachment
+    - kickside.work.calendar:calendar_panel
+    actions: [registry.get, registry.find]
+    effect: allow
+- name: member_ui
+  kind: security.policy
+  meta: { private: true }
+  groups: []
+  policy:
+    resources: [kickside.work.calendar:ui_static, kickside.work.calendar:calendar_panel]
+    actions: [access]
+    effect: allow
+- name: work_plugin
+  kind: security.policy
+  meta: {private: true}
+  groups: [kickside.work.security:plugins]
+  policy:
+    resources: [kickside.work.calendar:plugin]
+    actions: [contract.open]
+    effect: allow

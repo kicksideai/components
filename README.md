@@ -22,6 +22,7 @@ Independently installable modules for the KickSide application:
 | [work-admin](work-admin) | `kickside/work-admin` | Configures Work boards, fields, processes, policy, plugins and packs from System settings. |
 | [work-kanban](work-kanban) | `kickside/work-kanban` | Shows Work boards, backlog and issue details. |
 | [work-planning](work-planning) | `kickside/work-planning` | Plans sprints and milestones for Work boards. |
+| [work-calendar](work-calendar) | `kickside/work-calendar` | Shows Work board items on their due dates by month. |
 | [work-search](work-search) | `kickside/work-search` | Searches Work board items by text or key. |
 | [work-time](work-time) | `kickside/work-time` | Records worklogs and estimates and reports time. |
 | [work-templates](work-templates) | `kickside/work-templates` | Creates Work items from reusable templates. |
