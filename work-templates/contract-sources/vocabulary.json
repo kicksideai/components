@@ -291,7 +291,7 @@
         "$work_ref": "templates_board_id",
         "title": "Board",
         "picker": "wc-component-picker",
-        "class": "work_board",
+        "class": "work.board",
         "role": "primary",
         "required": true
       },
