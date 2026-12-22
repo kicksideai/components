@@ -7,6 +7,8 @@ import { library as libraryApi } from '../api'
 import { calls, dana, get, ok, post, refuse, resource, revision, row, serve } from '../test/fixtures'
 import { dialogButton } from '../test/mail'
 import { hostVisible, notify } from '../test/setup'
+// The compare view loads on first use. Loading it here leaves the cases waiting for the screen alone.
+import '../editor/DiffView.vue'
 
 const logo = resource('asset', 'logo', { title: 'Mail logo', state: 'customized', revision: 3, origin_label: 'Mail',
   asset: { source: 'upload', filename: 'logo.png', content_type: 'image/png', size: 2048 }, used_by: { messages: ['notice'] } })
