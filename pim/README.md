@@ -158,7 +158,7 @@ file, 1,000 product lines (including blank lines), 1 MiB per product line, depth
 entries. Term export streams parent-first; product and publication continuations
 use ordered tuple seeks.
 
-Use Wippy v0.3.60a or newer. `make setup` installs the committed locks from the Hub. `make lockrefresh` refreshes published dependencies. Only `kickside/pim` is replaced by local source in the harness. `make verify` runs setup, lint, strict type checking, module checks, pack and SQLite tests. The module checks require a clean structure scan, which also runs independently with `make structure`. `make test-pg` runs the PostgreSQL suite. `make pack` writes the backend artifact under `.wippy/`. `make release-check VERSION=<version>` validates private publication after verification. Node.js 20+, Python 3 with PyYAML, Lua and PostgreSQL are required for the checks.
+Use Wippy v0.3.60a or newer. `make setup` installs the module and resolves the harness against the newest published dependencies. `make lockrefresh` refreshes both without the rest of the setup. Only `kickside/pim` is replaced by local source in the harness. `make verify` runs setup, lint, strict type checking, module checks, pack and SQLite tests. The module checks require a clean structure scan, which also runs independently with `make structure`. `make test-pg` runs the PostgreSQL suite. `make pack` writes the backend artifact under `.wippy/`. `make release-check VERSION=<version>` validates private publication after verification. Node.js 20+, Python 3 with PyYAML, Lua and PostgreSQL are required for the checks.
 
 Audit history always expires: `audit_days = 0` selects the 365-day default,
 including existing zero policies. Omitted catalog values inherit deployment
