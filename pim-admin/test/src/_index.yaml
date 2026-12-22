@@ -61,9 +61,12 @@ entries:
     resources: [kickside.pim.admin.api:defaults.endpoint]
     actions: [access]
     effect: deny
-- name: settings_cache_unavailable
+- name: settings_cache_denied
   kind: security.scope
   policies: [app:without_settings_cache]
+- name: settings_key_hidden
+  kind: security.scope
+  policies: [app:without_audit_days]
 - name: without_settings_cache
   kind: security.policy
   policy:
