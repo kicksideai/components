@@ -89,6 +89,7 @@ async function writeBlock(path, section, generated) {
 
 const router = `- name: api_router
   kind: ns.requirement
+  default: app:api
   meta: {value_kind: http.router, comment: Bind to the authenticated Work router.}
   targets:
 ` + httpMethods.map(op => `  - {entry: ${quote(routeId(op))}, path: .meta.router}\n`).join('')

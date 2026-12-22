@@ -28,6 +28,7 @@ entries:
   version: '*'
 - name: target_db
   kind: ns.requirement
+  default: app:db
   meta: { value_kind: db.sql }
   targets:
   - { entry: 'kickside.work.search:db_config', path: .meta.db_id }
