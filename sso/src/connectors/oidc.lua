@@ -178,8 +178,8 @@ end
 -- extract_groups reads the configured groups claim from a claim set, returning a
 -- clean array of non-empty group strings, or nil when the claim is absent or not a
 -- list. The mapping from these IdP strings to internal groups happens later, in the
--- provisioner, against the admin-curated allowlist. The mapping names the groups of
--- one tenant, so a shared issuer yields none.
+-- provisioner, against the admin-curated allowlist. The mapping applies when
+-- the issuer belongs to one tenant.
 local function extract_groups(d, source, claim_name)
     if M.is_shared_issuer(d) then return nil end
     if type(source) ~= "table" or type(claim_name) ~= "string" or claim_name == "" then
