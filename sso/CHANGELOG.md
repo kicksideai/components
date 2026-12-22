@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.48](https://github.com/kicksideai/components/compare/sso-v0.1.47...sso-v0.1.48) (2026-12-21)
+
+
+### Bug Fixes
+
+* **sso:** sign-in by email address needs a confirmation for that address ([147a728](https://github.com/kicksideai/components/commit/147a728c30b88ae1944d2ae3e38d8200e2542f6f))
+* **sso:** sign-in by email address needs a confirmation for that address ([959e16d](https://github.com/kicksideai/components/commit/959e16d7f85bf57df83c863408f96ce072f257e7))
+
 ## [0.1.47](https://github.com/kicksideai/components/compare/sso-v0.1.46...sso-v0.1.47) (2026-12-11)
 
 

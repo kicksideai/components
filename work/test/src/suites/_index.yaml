@@ -531,6 +531,7 @@ entries:
     test: wippy.test:test
     scoped: app:scoped
     fixture: app:fixture
+    rows: app:rows
     steps: app:steps
     component: kickside.component:component
     provider: app:plugin_provider

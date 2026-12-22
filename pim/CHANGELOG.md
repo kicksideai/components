@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.7](https://github.com/kicksideai/components/compare/pim-v0.2.6...pim-v0.2.7) (2026-12-21)
+
+
+### Bug Fixes
+
+* **pim:** a catalog whose deletion is accepted answers its readers as a deleted catalog ([#632](https://github.com/kicksideai/components/issues/632)) ([ea62657](https://github.com/kicksideai/components/commit/ea62657c6b9bb981f426955afb6b0a9f0e260550))
+
 ## [0.2.6](https://github.com/kicksideai/components/compare/pim-v0.2.5...pim-v0.2.6) (2026-12-19)
 
 

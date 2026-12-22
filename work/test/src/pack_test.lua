@@ -11,6 +11,7 @@ local component = require("component")
 local probe = require("probe")
 local provider = require("provider")
 local steps = require("steps")
+local rows = require("rows")
 
 type Map = { [string]: unknown }
 
@@ -511,6 +512,24 @@ local function define()
                 local count = assert(admin.call("count", { token = created.token }, created.board_id))
                 test.eq(count.total, starter and 2 or 0)
             end
+        end)
+        test.it("keeps the token of the last write when a cancelled installation is finished by its repeat", function()
+            local admin = scoped.admin()
+            local id = empty(admin)
+            local function stored(): string
+                local found = rows.query("SELECT data FROM kickside_work_operation WHERE board_id = $1 AND kind = 'pack'", { id })
+                return json.decode(found[1].data).token :: string
+            end
+            probe.set_pause(id, "paused")
+            local _, interrupted = install(admin, id, nil, true, "cancelled")
+            test.eq(interrupted:details().code, "pack_test_interrupted")
+            local schema_token = stored()
+            test.eq(type(schema_token), "string")
+            rows.query("UPDATE kickside_work_operation SET status = 'cancelled' WHERE board_id = $1 AND kind = 'pack' RETURNING status", { id })
+            probe.set_pause(id, "ready")
+            assert(install(admin, id, nil, true, "cancelled"))
+            test.neq(stored(), schema_token)
+            test.eq(assert(admin.call("count", { token = stored() }, id)).total, 2)
         end)
         extension_case("activates required plugins and installs a pipeline gate and automated stage", function()
             local admin = scoped.admin()
