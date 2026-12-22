@@ -63,7 +63,7 @@ async function fixture(mode: string, missing = false, width = 1500, input: { has
     view.declaration.fields![0].title = 'Title'
     process.name = 'Delivery process'
     process.states[1].kind = 'automated'
-    process.states[1].run = { stage: 'Verify', on_pass: 'finish', on_cancel: 'reopen' }
+    process.states[1].run = { stage: 'Verify', on_pass: 'finish' }
     process.states[2].require = ['priority']
     process.transitions!.push({ id: 'cancel', name: 'Return to queue', from: 'any', to: 'todo' })
   }
