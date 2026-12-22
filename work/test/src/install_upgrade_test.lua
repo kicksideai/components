@@ -4,6 +4,7 @@ local test = require("test")
 local scoped = require("scoped")
 local steps = require("steps")
 local actors = require("actors")
+local board_tables = require("board_tables")
 local fixture = require("fixture")
 local security = require("security")
 local migrations = require("migrations")
@@ -23,6 +24,14 @@ local function released_tables(db: sql.DB, board_id: string)
     if assert(db:type()) == sql.type.SQLITE then integer, strict = "INTEGER", " STRICT" end
     local held = assert(db:query("SELECT prefix, claimed_seq FROM kickside_work_prefix WHERE board_id = $1", { board_id }))
     test.eq(#held, 1)
+    local claims = {
+        { held[1].prefix, board_id, held[1].claimed_seq },
+        { held[1].prefix .. "B", board_id, held[1].claimed_seq },
+        { GONE_PREFIX, "deleted-board", 3 },
+    }
+    for _, claim in ipairs(assert(db:query("SELECT prefix, board_id, claimed_seq FROM kickside_work_prefix WHERE board_id <> $1", { board_id }))) do
+        claims[#claims + 1] = { claim.prefix, claim.board_id, claim.claimed_seq }
+    end
     for _, statement in ipairs({
         "DROP TABLE kickside_work_prefix",
         "CREATE TABLE kickside_work_prefix (prefix text NOT NULL PRIMARY KEY, board_id text NOT NULL, claimed_seq "
@@ -36,11 +45,7 @@ local function released_tables(db: sql.DB, board_id: string)
     }) do
         assert(db:execute(statement, {}))
     end
-    for _, row in ipairs({
-        { held[1].prefix, board_id, held[1].claimed_seq },
-        { held[1].prefix .. "B", board_id, held[1].claimed_seq },
-        { GONE_PREFIX, "deleted-board", 3 },
-    }) do
+    for _, row in ipairs(claims) do
         assert(db:execute("INSERT INTO kickside_work_prefix (prefix, board_id, claimed_seq, claim_version) VALUES ($1, $2, $3, 1)", row))
     end
     assert(db:execute([[INSERT INTO kickside_work_retention (owner_id, orphan_after, board_after, inclusive, board_scan, discovery_turn)
@@ -49,6 +54,8 @@ end
 
 M.install = test.run_cases(function()
     test.describe("Work installation", function()
+        test.it("prepares boards with the released index table names", board_tables.prepare)
+
         test.it("prepares the released Work schema with a partially installed column", function()
             local owner = scoped.admin()
             local board = scoped.board(owner)
@@ -56,11 +63,11 @@ M.install = test.run_cases(function()
             local first = assert(steps.apply(board, { { op = "create", type = "task", values = { title = "Before upgrade" } } }))
             test.is_true(first.applied)
             local result = migrations.setup("app:db"):rollback({
-                count = 2,
-                allowed_ids = { "kickside.work.migrations:02_command_versions", MIGRATION },
+                count = 3,
+                allowed_ids = { "kickside.work.migrations:02_command_versions", MIGRATION, board_tables.MIGRATION },
             })
             test.eq(result.status, "complete", result.error)
-            test.eq(result.migrations_reverted, 2)
+            test.eq(result.migrations_reverted, 3)
             local db = assert(sql.get("app:db"))
             assert(db:query("SELECT board_id FROM kickside_work_board", {}))
             local _, missing_column = db:query("SELECT command_versions FROM kickside_work_board", {})
@@ -76,6 +83,8 @@ end)
 
 M.upgrade = test.run_cases(function()
     test.describe("Work installation", function()
+        test.it("gives boards created by Work 0.1.56 or older the current index tables", board_tables.verify)
+
         test.it("runs keyed writes on an install created with the released schema", function()
             local db = assert(sql.get("app:db"))
             local _, board_err = db:query("SELECT command_versions FROM kickside_work_board", {})

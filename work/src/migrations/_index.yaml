@@ -60,3 +60,16 @@ entries:
   imports:
     migration: wippy.migration:migration
   method: migrate
+
+- name: 06_board_table_names
+  kind: function.lua
+  meta:
+    type: migration
+    tags: [work, board]
+    comment: Current index table names for boards created by an older Work.
+    timestamp: '2026-12-22T00:00:06Z'
+  source: file://06_board_table_names.lua
+  modules: [hash, json, logger]
+  imports:
+    migration: wippy.migration:migration
+  method: migrate

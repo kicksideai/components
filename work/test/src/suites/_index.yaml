@@ -43,6 +43,7 @@ entries:
   modules: [security, sql]
   imports: &install_upgrade_imports
     actors: app:actors
+    board_tables: app:board_table_upgrade
     fixture: app:fixture
     migrations: wippy.migration:runner
     test: wippy.test:test
