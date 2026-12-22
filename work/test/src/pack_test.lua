@@ -524,6 +524,7 @@ local function define()
             data.token = nil
             rows.query("UPDATE kickside_work_operation SET status = 'cancelled', processed = processed - 1, data = $1 WHERE board_id = $2 AND operation_id = $3 RETURNING status",
                 { json.encode(data), created.board_id, stored[1].operation_id })
+            assert(admin.call("component_update", { { type = "PATCH_CONTEXT", payload = { patch = { work_creation_result = false } } } }, created.board_id))
             local again = assert(admin.call("create", request))
             test.eq(again.board_id, created.board_id)
             test.eq(type(again.token), "string")
