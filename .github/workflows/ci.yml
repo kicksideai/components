@@ -335,6 +335,21 @@ jobs:
             trap 'dropdb "$database"' EXIT
             make -C work-templates setup
             make -C work-templates test TEST_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
+        - module: mailbox
+          engine: sqlite
+          commands: |
+            make -C mailbox verify
+            version=$(jq -r '."mailbox" // "0.1.0"' .release-please-manifest.json)
+            wippy publish --config mailbox --version "$version" --dry-run --create --module-visibility public --module-type plugin
+        - module: mailbox
+          engine: postgres
+          commands: |
+            set -euo pipefail
+            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_mailbox"
+            createdb "$database"
+            trap 'dropdb "$database"' EXIT
+            make -C mailbox setup
+            make -C mailbox test TEST_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
         - module: work-agent-queue
           engine: sqlite
           commands: |
@@ -762,7 +777,7 @@ jobs:
           bash -eo pipefail -c "$MODULE_COMMANDS"
         fi
     - name: Enforce Work family structure
-      if: ${{ !cancelled() && matrix.engine == 'sqlite' && contains(fromJSON('["work","work-planning","work-time","work-search","work-kanban","work-admin","work-templates","work-agent-queue"]'), matrix.module) }}
+      if: ${{ !cancelled() && matrix.engine == 'sqlite' && contains(fromJSON('["work","work-planning","work-time","work-search","work-kanban","work-admin","work-templates","work-agent-queue","mailbox"]'), matrix.module) }}
       env:
         MODULE: ${{ matrix.module }}
       run: make -C "$MODULE" structure

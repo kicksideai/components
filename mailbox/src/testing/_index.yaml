@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.mailbox.testing
+entries:
+  - name: driver_suite
+    kind: library.lua
+    meta:
+      comment: The cases every mailbox driver passes. A driver's tests load the sample mails into a mailbox service and run each case.
+    source: file://driver_suite.lua
+    imports:
+      reply: kickside.mailbox.domain:reply
+      types: kickside.mailbox:types

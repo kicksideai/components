@@ -93,6 +93,8 @@ MODULE_RULES = {
         "overlays": {"kickside.mail.projection": set(), "kickside.mail.draft": {"template.get"}},
     },
     "kickside.work": {"layers": {"plugins": "persist"}},
+    # The cases every mailbox driver passes, imported by the tests of drivers.
+    "kickside.mailbox": {"layers": {"testing": "domain"}, "public_libraries": {"kickside.mailbox.testing:driver_suite"}},
     # Built-in field type declarations; their ids are stored in catalog declarations.
     "kickside.pim": {"layers": {"plugins": "persist"}, "folders": {"types"}},
 }
