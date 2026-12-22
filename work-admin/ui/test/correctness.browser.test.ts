@@ -63,7 +63,8 @@ async function fixture(mode: string, missing = false, width = 1500, input: { has
     view.declaration.fields![0].title = 'Title'
     process.name = 'Delivery process'
     process.states[1].kind = 'automated'
-    process.states[1].run = { stage: 'Verify', on_pass: 'finish' }
+    process.states[1].run = { stage: 'Verify', on_pass: 'finish', on_cancel: 'reopen' }
+    process.states[2].require = ['priority']
     process.transitions!.push({ id: 'cancel', name: 'Return to queue', from: 'any', to: 'todo' })
   }
   const access = { read: true, write: true, admin: true }
@@ -427,6 +428,25 @@ it('keeps a transition used by a stage when removal is requested on the map', as
     await page.keyboard.press('Delete')
     await inspector.getByRole('alert').filter({ hasText: 'Used by success handler in In progress' }).waitFor()
     expect(await map.getByRole('button', { name: 'Edit transition Complete' }).count()).toBe(2)
+  } finally { await page.close() }
+}, 30000)
+
+it.each([[390, 'light'], [390, 'dark'], [1440, 'light'], [1440, 'dark']] as const)('names what each result of a stage leaves empty at %s px in %s', async (width, theme) => {
+  const { page, map, errors } = await processEditing(width, theme)
+  try {
+    await map.getByRole('button', { name: 'Edit state In progress' }).press('Enter')
+    const inspector = page.getByRole('complementary', { name: 'State inspector' })
+    for (const label of ['If it succeeds, go to', 'If declined or canceled, go to', 'If it fails, go to']) {
+      await inspector.getByRole('combobox', { name: label }).waitFor()
+    }
+    const gap = inspector.getByRole('note').filter({ hasText: 'Done needs Priority; this route does not fill it.' })
+    await gap.scrollIntoViewIfNeeded()
+    expect(await inspector.getByRole('note').count()).toBe(1)
+    const bounds = (await gap.boundingBox())!
+    expect(bounds.x).toBeGreaterThanOrEqual(0)
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(width)
+    await shot(page, `stage-routes-${width}-${theme}`)
+    expect(errors).toEqual([])
   } finally { await page.close() }
 }, 30000)
 
