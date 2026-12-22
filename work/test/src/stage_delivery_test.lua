@@ -544,7 +544,7 @@ local function define()
                 test.is_nil(run.outputs)
             end)
         end
-        test.it("says why a completed run could not move its item, and moves it when the missing field is filled", function()
+        test.it("says on the item why its completed run could not move it", function()
             local h, entry, ref = setup({ required_result = true })
             assert(actor(h, { op = "complete", envelope = envelope(entry, ref, "completed") }))
             local item = steps.get(h, entry.item).item
@@ -561,9 +561,13 @@ local function define()
             item = steps.get(h, entry.item).item
             test.eq(item.state, "build")
             test.eq(item.stopped.findings[1].field, "points")
-
+        end)
+        test.it("moves an item whose finished run could not move it as soon as the missing field is filled", function()
+            local h, entry, ref = setup({ required_result = true })
+            assert(actor(h, { op = "complete", envelope = envelope(entry, ref, "completed") }))
+            test.eq(steps.get(h, entry.item).item.state, "build")
             test.eq(steps.one(h, { op = "set", item = entry.item, values = { points = 3 } }).status, "applied")
-            item = steps.get(h, entry.item).item
+            local item = steps.get(h, entry.item).item
             test.eq(item.state, "done")
             test.is_nil(item.stopped)
             test.eq(#steps.call(h, "list_stage_runs", { item = { id = entry.item } }).stage_runs, 1)
