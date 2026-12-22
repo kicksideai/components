@@ -20,8 +20,8 @@ modules:
       version: 0.1.43
       hash: 8f2653eeb19879facb00c6b06d6fa291956a43a108097e682f8bae9a426f4ade
     - name: kickside/component
-      version: 0.3.36
-      hash: 7ba32d6cc4d10a071d019be97dfe7e98eed42aa54b2014f49c9be113600c2241
+      version: 0.3.45
+      hash: eb7d60b9bfc161a204d6ac3de8764bcc4993765dda46153ec0e588f071df275d
     - name: kickside/connection
       version: 0.5.7
       hash: 94bb586171f26a6f7f0853ded6492df28fdc4f988804452bba3d821a2cce1472

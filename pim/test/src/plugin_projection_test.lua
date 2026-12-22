@@ -11,6 +11,7 @@ local component = require("component")
 local types = require("types")
 local identity = require("identity")
 local json = require("json")
+local time = require("time")
 local process = require("process")
 local lifecycle_trace = require("lifecycle_trace")
 
@@ -64,6 +65,21 @@ local function activate(h: fixture.Handle, enabled: boolean, fail: boolean?)
     local request: Map = enabled and { declaration = { plugins = { { use = PLUGIN } } }, plugin_configs = { [PLUGIN] = { fail = fail == true } } }
         or { declaration = { remove = { plugins = { PLUGIN } } } }
     local _, err = h.call("apply_schema", request)
+    assert(not err, tostring(err))
+end
+
+local function stored_plugins(h: fixture.Handle): { [string]: Map }
+    local db = assert(sql.get("app:db"))
+    local out, err = db:query("SELECT plugin_state FROM kickside_pim_catalog WHERE catalog_id = $1", { h.id })
+    db:release()
+    assert(not err, tostring(err))
+    return assert(json.decode(out[1].plugin_state)) :: { [string]: Map }
+end
+
+local function store_plugins(h: fixture.Handle, state: { [string]: Map })
+    local db = assert(sql.get("app:db"))
+    local _, err = db:execute("UPDATE kickside_pim_catalog SET plugin_state = $1 WHERE catalog_id = $2", { assert(json.encode(state)), h.id })
+    db:release()
     assert(not err, tostring(err))
 end
 
@@ -211,6 +227,83 @@ local function define()
             test.eq(lifecycle.state, "failed")
             test.eq(lifecycle.error.kind, errors.CONFLICT)
             test.eq(lifecycle.error.code, "attachment_mismatch")
+        end)
+
+        test.it("refuses a stranger's component at the attachment id when the stranger is a catalog member", function()
+            local h = fixture.catalog()
+            activate(h, true)
+            wait_for(h, false)
+            local original = assert(attachment(h))
+            local context = original.private_context :: Map
+            rows(h)
+            local deleted = assert((h.executor :: funcs.Executor):call("app:pim_call", {
+                op = "delete_component", catalog_id = original.component_id,
+            }))
+            test.is_true(deleted.success, tostring(deleted.error))
+            test.eq(job_wait.settled(assert(deleted.job_id), 30).status, "done")
+
+            local member = scoped.member()
+            test.is_true(assert(h.call("grant", { subject_id = member.id, mask = 15 })).success)
+            local registered = assert(member.call("register_component", {
+                component_id = original.component_id, impl_id = original.impl_id,
+                private_context = {
+                    catalog_id = h.id, pim_plugin = PLUGIN, generation = context.generation, config = context.config,
+                },
+            }))
+            test.is_true(registered.success, tostring(registered.error))
+            test.is_true(assert(member.call("set_component_meta", { owner = h.id }, original.component_id)).success)
+            assert(h.call("configure_plugin", { plugin = PLUGIN, config = { fail = false }, reset = true }))
+            fixture.await_plugin_job(h, 10)
+
+            local lifecycle = assert(h.call("plugin_context", { plugin = PLUGIN })).lifecycle
+            test.eq(lifecycle.state, "failed")
+            test.eq(lifecycle.error.code, "attachment_mismatch")
+        end)
+
+        test.it("refuses an attachment recorded from another catalog of the same principal", function()
+            local h = fixture.catalog()
+            activate(h, true)
+            wait_for(h, false)
+            local made, made_err = (h.executor :: funcs.Executor):call("app:pim_call", { op = "create",
+                request = { idempotency_key = "second", title = "Second catalog", declaration = fixture.DECLARATION } })
+            assert(not made_err, tostring(made_err))
+            local other: fixture.Handle = { id = made.catalog_id, actor = h.actor, executor = h.executor,
+                call = function(op: string, request: unknown): (unknown, error?)
+                    return (h.executor :: funcs.Executor):call("app:pim_call", { op = op, catalog_id = made.catalog_id, request = request })
+                end, async = h.async }
+            activate(other, true)
+            wait_for(other, false)
+            local foreign = assert(attachment(other)).component_id
+            local state = stored_plugins(h)
+            state[PLUGIN].attachment_id = foreign
+            store_plugins(h, state)
+            assert(h.call("configure_plugin", { plugin = PLUGIN, config = { fail = false }, reset = true }))
+            fixture.await_plugin_job(h, 10)
+
+            local lifecycle = assert(h.call("plugin_context", { plugin = PLUGIN })).lifecycle
+            test.eq(lifecycle.state, "failed")
+            test.eq(lifecycle.error.code, "attachment_mismatch")
+            test.eq(assert(attachment(other)).private_context.catalog_id, other.id)
+        end)
+
+        test.it("recovers a plugin that stands refused for its attachment at the next reconcile", function()
+            local h = fixture.catalog()
+            activate(h, true)
+            wait_for(h, false)
+            local state = stored_plugins(h)
+            state[PLUGIN].lifecycle = { state = "failed", error = { kind = errors.CONFLICT, code = "attachment_mismatch",
+                message = "attachment execution identity differs from its catalog" } }
+            store_plugins(h, state)
+            test.eq(assert(h.call("plugin_context", { plugin = PLUGIN })).lifecycle.state, "failed")
+
+            test.eq(assert(funcs.call("kickside.pim.jobs:plugins_boot")).status, "success")
+            local deadline = time.now():add(30 * time.SECOND)
+            local lifecycle = assert(h.call("plugin_context", { plugin = PLUGIN })).lifecycle
+            while lifecycle.state ~= "ready" and time.now():before(deadline) do
+                time.sleep("200ms")
+                lifecycle = assert(h.call("plugin_context", { plugin = PLUGIN })).lifecycle
+            end
+            test.eq(lifecycle.state, "ready", json.encode(lifecycle))
         end)
 
         test.it("keeps the state feed working after saving unchanged configuration",function()
