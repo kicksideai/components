@@ -44,3 +44,16 @@ entries:
     imports:
       migration: wippy.migration:migration
       legacy_workload: kickside.execution:legacy_workload
+
+  - name: 05_released_tables
+    kind: function.lua
+    meta:
+      type: migration
+      tags: [pim, catalog]
+      comment: Brings the tables of PIM 0.1.29 to 0.2.0 to those of a new database.
+      timestamp: "2026-12-22T00:00:05Z"
+    source: file://05_released_tables.lua
+    method: migrate
+    modules: [sql, logger]
+    imports:
+      migration: wippy.migration:migration

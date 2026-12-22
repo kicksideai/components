@@ -2226,6 +2226,16 @@ entries:
       maintenance_repo: kickside.pim.persist:maintenance_repo
       release_job_repo: kickside.pim.persist:release_job_repo
 
+  - name: migration_released_test
+    kind: function.lua
+    meta: { type: test, suite: a_released_schema, timeout: 300s }
+    source: file://migration_released_test.lua
+    method: run
+    modules: [funcs, sql, json, events, channel, time]
+    imports:
+      test: wippy.test:test
+      database: app:database
+
   - name: job_wait
     kind: library.lua
     source: file://job_wait.lua
