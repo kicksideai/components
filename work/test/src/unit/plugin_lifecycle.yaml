@@ -18,6 +18,12 @@ entries:
   method: unavailable
   modules: *plugin_lifecycle_test_modules
   imports: *plugin_lifecycle_test_imports
+- name: refused_plugin_detach
+  kind: function.lua
+  source: file://plugin_lifecycle_test.lua
+  method: refused
+  modules: *plugin_lifecycle_test_modules
+  imports: *plugin_lifecycle_test_imports
 - name: plugin_lifecycle_job_call
   kind: security.policy
   policy: {resources: ['kickside.work.jobs:plugins_batch'], actions: [funcs.call], effect: allow}
