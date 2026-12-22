@@ -764,6 +764,14 @@ jobs:
         else
           bash -eo pipefail -c "$MODULE_COMMANDS"
         fi
+    # A release packs the committed bundle, so it has to be the one this source builds.
+    - name: Compare the committed bundle with the build
+      if: ${{ matrix.engine == 'sqlite' }}
+      env:
+        MODULE: ${{ matrix.module }}
+      run: |
+        changed=$(git status --porcelain -- "$MODULE/static" ':(exclude)*.map')
+        [[ -z "$changed" ]] || { printf 'The build changes the committed bundle of %s:\n%s\n' "$MODULE" "$changed"; exit 1; }
     - name: Enforce Work family structure
       if: ${{ !cancelled() && matrix.engine == 'sqlite' && contains(fromJSON('["work","work-planning","work-time","work-search","work-kanban","work-admin","work-templates","work-agent-queue"]'), matrix.module) }}
       env:
