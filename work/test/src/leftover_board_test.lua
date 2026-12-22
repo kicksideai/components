@@ -10,7 +10,7 @@ local test = require("test")
 local time = require("time")
 
 local KIND = "kickside.work.binding:board"
-local PROBE = { "app:retention_probe", "app:retention_probe_owner", "app:retention_probe_library" }
+local PROBE = { "app:retention_probe", "app:retention_probe_owner", "app:retention_probe_library", "app:retention_probe_rows" }
 local BATCH = 110
 
 local kind: registry.Entry? = nil
@@ -51,17 +51,28 @@ local function bring_kind_back()
     kind = nil
 end
 
--- probe makes a board due and runs Work's own sweep with one library it reads replaced.
+-- ROWS is Work's own board storage whose due boards are the one board a probe names.
+local ROWS = [[
+local rows = require("rows")
+local M = {}
+for name, value in pairs(rows) do M[name] = value end
+function M.ready(db) return rows.boards(db, { board_after = "%s", inclusive = 1, board_through = "%s" }, 1) end
+return M
+]]
+
+-- probe runs Work's own sweep on one board with one library it reads replaced.
 local function probe(id: string, import: string, source: string): (unknown, error?)
     local entry, owner = assert(registry.get("app:retention_at")), assert(registry.get("kickside.work.jobs:retention"))
     local changes = assert(registry.snapshot()):changes()
     changes:create({ id = PROBE[3], kind = "library.lua", meta = {}, data = { source = source } })
-    owner.id, owner.data.imports[import] = PROBE[2], PROBE[3]
+    changes:create({ id = PROBE[4], kind = "library.lua", meta = {}, data = { source = ROWS:format(id, id),
+        imports = { rows = owner.data.imports.rows } } })
+    owner.id, owner.data.imports[import], owner.data.imports.rows = PROBE[2], PROBE[3], PROBE[4]
     changes:create(owner)
     entry.id, entry.data.imports.owner = PROBE[1], PROBE[2]
     changes:create(entry)
     assert(changes:apply())
-    return funcs.call(PROBE[1], { at = clock.timestamp(time.now()), due = id })
+    return funcs.call(PROBE[1], { at = clock.timestamp(time.now()) })
 end
 
 local function drop_probe()
