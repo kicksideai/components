@@ -11,6 +11,18 @@ local schema_guard = require("schema_guard_probe")
 local function define()
     local extension_case = fixture.bare_profile() and test.it_skip or test.it
     test.describe("board", function()
+        test.it("names its component class from creation and restores it with every published change", function()
+            local owner = scoped.admin()
+            local h = scoped.board(owner)
+            local function class(): string?
+                return assert(owner.call("get_meta", {}, h.id)).meta.class
+            end
+            test.eq(class(), "work_board")
+            assert(owner.call("set_runtime_meta", { class = "" }, h.id))
+            steps.create(h, "task")
+            steps.wait_for("the published component class", function() return class() == "work_board" end)
+        end)
+
         extension_case("lets a consumer discover only its readable boards for a configured UI app", function()
             local owner, reader, hidden_owner = scoped.admin(), scoped.member(), scoped.admin()
             local app, alternate = "app:tracker_ui", "app:alternate_ui"
