@@ -215,6 +215,38 @@ local function register(support)
         test.eq("", without_title.origin.label)
     end)
 
+    test.it("records which agent sent mail and for whom, from the call context alone", function()
+        local admin, sender = actors.admin, actors.sender
+        assert(change(admin, "driver", "app.mail_harness:admitted").success)
+        assert(change(admin, "from_address", "mail@example.org").success)
+        local claimed = body()
+        claimed.origin = {kind = "agent", id = "claimed-agent", label = "Claimed agent"}
+
+        local agent = assert(sender:with_context({agent_id = "dispatch-agent"}))
+        local entry = terminal(sender, assert(agent:call(TOOL_NS .. "mail_send", claimed)))
+        test.eq("agent", entry.origin.kind)
+        test.eq("dispatch-agent", entry.origin.id)
+        test.eq("Agent", entry.origin.label)
+        test.eq(actors.sender_id, entry.sender)
+
+        local without_context = terminal(sender, assert(sender:call(TOOL_NS .. "mail_send", claimed)))
+        test.is_nil(without_context.origin)
+    end)
+
+    test.it("names the workflow when an agent sends inside one", function()
+        local admin, sender = actors.admin, actors.sender
+        assert(change(admin, "driver", "app.mail_harness:admitted").success)
+        assert(change(admin, "from_address", "mail@example.org").success)
+        local executor = assert(sender:with_context({agent_id = "dispatch-agent",
+            run_context = {run_id = "agent-in-workflow", flow_ref = {kind = "flow", id = "example-flow", version = 1,
+                title = "Example workflow"}},
+        }))
+        local entry = terminal(sender, assert(executor:call(TOOL_NS .. "mail_send", body())))
+        test.eq("workflow", entry.origin.kind)
+        test.eq("agent-in-workflow", entry.origin.id)
+        test.eq("Example workflow", entry.origin.label)
+    end)
+
     test.it("queues workflow mail with the run ID when no title is supplied", function()
         local admin, sender = actors.admin, actors.sender
         assert(change(admin, "driver", "app.mail_harness:admitted").success)
