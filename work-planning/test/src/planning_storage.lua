@@ -5,8 +5,9 @@ local sql = require("sql")
 local test = require("test")
 
 local PLANNING = "kickside.work.planning"
-local MIGRATION_00 = PLANNING .. ".migrations:00_released_upgrade"
+local MIGRATION_00 = PLANNING .. ".migrations:00_released_stage"
 local MIGRATION = PLANNING .. ".migrations:01_planning"
+local MIGRATION_02 = PLANNING .. ".migrations:02_released_restore"
 local LEGACY = "kickside.work.planning.capacity:initial_storage"
 
 local function exec(db: any, statement: string, params: { any }?)
@@ -32,9 +33,10 @@ return { run = test.run_cases(function()
                 end
             end
             table.sort(ids)
-            test.eq(#ids, 2)
+            test.eq(#ids, 3)
             test.eq(ids[1], MIGRATION_00)
             test.eq(ids[2], MIGRATION)
+            test.eq(ids[3], MIGRATION_02)
         end)
 
         test.it("upgrades 0.1.11 capacity tables in place without cross-module foreign keys", function()
@@ -113,6 +115,7 @@ return { run = test.run_cases(function()
 
             exec(db, "DELETE FROM kickside_work_planning_capacity_sprint WHERE attachment_id = $1", { "att-plan-1" })
             exec(db, "DELETE FROM kickside_work_planning_attachment WHERE attachment_id = $1", { "att-plan-1" })
+            exec(db, "DELETE FROM _migrations WHERE id = $1", { LEGACY })
             assert(db:release())
         end)
 

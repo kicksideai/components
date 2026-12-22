@@ -5,8 +5,9 @@ local sql = require("sql")
 local estimate = require("estimate")
 local test = require("test")
 
-local MIGRATION_00 = "kickside.work.time.migrations:00_released_upgrade"
+local MIGRATION_00 = "kickside.work.time.migrations:00_released_stage"
 local MIGRATION = "kickside.work.time.migrations:01_time"
+local MIGRATION_02 = "kickside.work.time.migrations:02_released_restore"
 local LEGACY = "kickside.work.time.storage:create_tables"
 
 local function exec(db: any, statement: string, params: { any }?)
@@ -141,9 +142,10 @@ return { run = test.run_cases(function()
                 end
             end
             table.sort(migrations)
-            test.eq(#migrations, 2)
+            test.eq(#migrations, 3)
             test.eq(migrations[1], MIGRATION_00)
             test.eq(migrations[2], MIGRATION)
+            test.eq(migrations[3], MIGRATION_02)
             local db_config = assert(registry.get("kickside.work.time:db_config"))
             test.eq(db_config.meta.db_id, "app:db")
             local endpoint = assert(registry.get("kickside.work.time.api:create.endpoint"))
@@ -199,6 +201,7 @@ return { run = test.run_cases(function()
             for _, name in ipairs({ "daily", "total", "mark", "worklog", "item", "attachment" }) do
                 exec(db, "DELETE FROM kickside_work_time_" .. name .. " WHERE attachment_id = $1", { "att-time-1" })
             end
+            exec(db, "DELETE FROM _migrations WHERE id = $1", { LEGACY })
             assert(db:release())
         end)
     end)

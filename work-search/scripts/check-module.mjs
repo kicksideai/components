@@ -96,7 +96,9 @@ try {
   const unbound = JSON.parse(execFileSync(process.env.WIPPY || 'wippy', ['registry', 'list', '--ns', 'kickside.work.search*', '--json'], { cwd: unboundRoot, encoding: 'utf8' }))
   const unboundById = new Map(unbound.map(entry => [entry.id, entry]))
   assert.equal(unboundById.get('kickside.work.search:db_config')?.meta?.db_id, 'app:db', 'unbound target_db resolves to app:db')
+  assert.equal(unboundById.get('kickside.work.search.migrations:00_released_stage')?.meta?.target_db, 'app:db', 'unbound stage migration target_db resolves to app:db')
   assert.equal(unboundById.get('kickside.work.search.migrations:01_search')?.meta?.target_db, 'app:db', 'unbound migration target_db resolves to app:db')
+  assert.equal(unboundById.get('kickside.work.search.migrations:02_released_restore')?.meta?.target_db, 'app:db', 'unbound restore migration target_db resolves to app:db')
   assert.equal(unboundById.get('kickside.work.search:ui_static')?.meta?.server, 'app:gateway', 'unbound ui_server resolves to app:gateway')
 } finally {
   rmSync(unboundRoot, { recursive: true, force: true })

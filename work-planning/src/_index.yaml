@@ -40,7 +40,11 @@ entries:
   targets:
   - entry: kickside.work.planning:db_config
     path: .meta.db_id
+  - entry: kickside.work.planning.migrations:00_released_stage
+    path: .meta.target_db
   - entry: kickside.work.planning.migrations:01_planning
+    path: .meta.target_db
+  - entry: kickside.work.planning.migrations:02_released_restore
     path: .meta.target_db
   - entry: kickside.work.planning.security:db_access
     path: .policy.resources

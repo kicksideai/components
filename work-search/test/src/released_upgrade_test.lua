@@ -62,6 +62,7 @@ end
 local function cleanup_fixture_rows(db: any)
     exec(db, "DELETE FROM kickside_work_search_row WHERE generation_id = $1", { "gen-1" })
     exec(db, "DELETE FROM kickside_work_search_state WHERE attachment_id = $1", { "att-legacy-1" })
+    exec(db, "DELETE FROM _migrations WHERE id LIKE 'kickside.work_search:%'")
 end
 
 return { run = test.run_cases(function()
@@ -113,6 +114,42 @@ return { run = test.run_cases(function()
                 WHERE schemaname = current_schema() AND indexname = 'kickside_work_search_fts']])
             test.eq(#idx, 1)
             test.is_true(tostring(idx[1].indexdef):lower():find("using gist", 1, true) ~= nil, tostring(idx[1].indexdef))
+            cleanup_fixture_rows(db)
+            assert(db:release())
+        end)
+
+        test.it("preserves existing 0.1.8+ tables when 01_search is already applied", function()
+            local db = assert(sql.get(DB))
+            local sqlite = db:type() == sql.type.SQLITE
+            -- Simulate an already-upgraded 0.1.8..0.1.16 database: 01_search is in _migrations, 00/02 are not.
+            exec(db, "DELETE FROM _migrations WHERE id IN ('kickside.work.search.migrations:00_released_stage', 'kickside.work.search.migrations:02_released_restore')")
+            exec(db, "INSERT INTO kickside_work_search_state (attachment_id, board_id, state) VALUES ($1, $2, $3)",
+                { "att-legacy-1", "board-legacy-1", '{"generation":"gen-1"}' })
+            exec(db, [[INSERT INTO kickside_work_search_row (generation_id, item_id, item_key, source_seq, content)
+                VALUES ($1, $2, $3, $4, $5)]],
+                { "gen-1", "item-1", "WRK-1", 9, "Current search document" })
+            if sqlite then
+                local row = query(db, "SELECT row_id FROM kickside_work_search_row WHERE generation_id = 'gen-1'")[1]
+                exec(db, "INSERT INTO kickside_work_search_fts (rowid, content, scope_token) VALUES ($1, $2, $3)",
+                    { row.row_id, "Current search document", "gen-1" })
+            end
+            assert(db:release())
+
+            local result = migration_runner.setup(DB):run()
+            test.eq(result.status, "complete", tostring(result.error))
+            test.eq(result.migrations_failed, 0)
+
+            db = assert(sql.get(DB))
+            local states = query(db, "SELECT board_id FROM kickside_work_search_state WHERE attachment_id = $1", { "att-legacy-1" })
+            test.eq(#states, 1)
+            local rows = query(db, "SELECT item_key, row_id FROM kickside_work_search_row WHERE generation_id = 'gen-1'")
+            test.eq(#rows, 1)
+            test.eq(rows[1].item_key, "WRK-1")
+            if sqlite then
+                local fts = query(db, "SELECT rowid FROM kickside_work_search_fts WHERE rowid = $1", { rows[1].row_id })
+                test.eq(#fts, 1)
+                exec(db, "DELETE FROM kickside_work_search_fts WHERE rowid = $1", { rows[1].row_id })
+            end
             cleanup_fixture_rows(db)
             assert(db:release())
         end)
