@@ -1677,7 +1677,8 @@ validation findings, never `catalog_not_found`. Applying definitions then advanc
 the head normally with `expected_generation = 1`. A matching creation retry
 returns generation 1 from the registered instance's provenance. A registered
 catalog without a committed schema is refused with `CONFLICT / catalog_not_initialized`
-when encountered. The caller can retry creation with a fresh idempotency key.
+when addressed by id. The catalog list and implicit addressing leave it out. Repeating the
+creation with the same idempotency key finishes it; deleting the component removes it.
 Administration opens the new catalog's schema editor with “Define its schema”.
 
 - Contract `kickside.pim:link_target` ([link targets](PLUGINS.md#kicksidepimlink_target)) bound by plugins.
