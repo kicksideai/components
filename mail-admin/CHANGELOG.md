@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.9](https://github.com/kicksideai/components/compare/mail-admin-v0.1.8...mail-admin-v0.1.9) (2026-12-22)
+
+
+### Bug Fixes
+
+* **mail-admin:** name an agent sender in history ([6a5544b](https://github.com/kicksideai/components/commit/6a5544b7b4ef7b8c68c9522ba50cab8d50d10567))
+* **mail-admin:** name the sending agent where history is shown ([8d2488d](https://github.com/kicksideai/components/commit/8d2488dcad65457ec67312b61002734d5530b525))
+* **mail-admin:** show history without waiting for agent names ([4a6d727](https://github.com/kicksideai/components/commit/4a6d7273abea0b74ae11fc44fd639da086aae499))
+* **mail:** record the agent that sends a message ([f9c6452](https://github.com/kicksideai/components/commit/f9c6452cbf6848210a34471d05cc7fec6daa9d6e))
+
 ## [0.1.8](https://github.com/kicksideai/components/compare/mail-admin-v0.1.7...mail-admin-v0.1.8) (2026-12-12)
 
 
