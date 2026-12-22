@@ -60,7 +60,8 @@ local function render(tx: storage_types.Executor, board: domain.Board, item: dom
     if item.life == "live" and stops.any(item) then
         local model, merr = schema_repo.process_model(tx, board, item)
         if merr or not model then return nil, merr end
-        view.stopped = stops.views(board.model, model, model.processes[model.item_types[item.type].process], item)
+        local definition = model.processes[model.item_types[item.type].process]
+        view.stopped = stops.views(board.model, model, definition, item)
     end
     return view, nil
 end
