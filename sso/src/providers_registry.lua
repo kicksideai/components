@@ -44,6 +44,11 @@ local function normalize(entry)
         trust_email = e.trust_email == true,
         trust_email_setting = (type(e.trust_email_setting) == "string" and e.trust_email_setting ~= "")
             and e.trust_email_setting or nil,
+        -- The claim that confirms an email under an issuer shared by many tenants,
+        -- and the issuers that are shared without a tenant placeholder.
+        email_verified_claim = (type(e.email_verified_claim) == "string" and e.email_verified_claim ~= "")
+            and e.email_verified_claim or nil,
+        shared_issuers = (type(e.shared_issuers) == "table") and e.shared_issuers or {},
         default_scopes = (type(e.default_scopes) == "table") and e.default_scopes or {},
         order = tonumber(e.order) or 1000,
     }

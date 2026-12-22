@@ -10,3 +10,9 @@ it('tells a person that a read ran out of time and what helps', () => {
   })
   expect(error.retryable).toBe(true)
 })
+
+it('answers in words while a stopped plugin holds a view back', () => {
+  const error = new WorkError({ kind: 'Unavailable', retryable: true, details: { code: 'projection_pending' } }, 503)
+  expect(workFailure(error).message).toBe('Work could not complete the request. Try again.')
+  expect(error.retryable).toBe(true)
+})

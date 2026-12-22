@@ -177,13 +177,13 @@ local function with_query_snapshot<T: domain.ReadStamp>(request: domain.QueryReq
                 local key = consts.PLUGIN_PROJECTION_KEY_PREFIX .. projection.plugin
                 local address = key .. "/" .. projection.kind
                 if observations[address] then return nil end
-                local token, err = threads.observe(board.board_id, projection.kind, key)
+                -- A replay starts at the event that configured the plugin, ahead of the writes it replays.
+                -- The thread head covers both the caller's write and that event.
+                local token, err = threads.observe(board.board_id, projection.kind, key, request.token and "head")
                 if not token then return err end
                 observations[address] = token
-                if request.token ~= nil then
-                    return threads.cover(board.board_id, request.token, deadline.at, projection.kind, key)
-                end
-                return nil
+                if request.token == nil then return nil end
+                return threads.cover(board.board_id, token, deadline.at, projection.kind, key)
             end
             local remaining = context and context.scope_remaining or scopes.VERIFICATION_LIMIT
             local allowance = context and context.allowance
