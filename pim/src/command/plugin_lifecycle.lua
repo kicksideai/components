@@ -91,7 +91,7 @@ local function converge(catalog_id: string, id: string, intent: types.PluginInte
     local attachment_id, created, aerr = attachments.ensure(catalog_id, id, active.manifest, intent.generation,
         active.attachment, active.title, intent.config, intent.attachment_id)
     if aerr or not attachment_id then return nil, aerr end
-    if created or intent.lifecycle.state == "pending" or intent.digest ~= active.digest then
+    if created or intent.lifecycle.state ~= "ready" or intent.digest ~= active.digest then
         local err = lifecycle_calls.attached(id, catalog_id, attachment_id, intent)
         if err then return nil, err end
     end

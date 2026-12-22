@@ -419,6 +419,7 @@ entries:
       component_types: kickside.component:types
       registration: kickside.component.binding:child_registration
       component: kickside.component:component
+      execution_identity: kickside.execution:execution_identity
       envelope: kickside.component:envelope
       types: kickside.pim:types
 

@@ -364,8 +364,11 @@ function M.config(p: types.Described, app: types.JsonObject?, own: types.JsonObj
     return config, nil
 end
 
+-- A refused attachment is read again: the job decides from the component as it stands.
 function M.stale(intent: types.PluginIntent, plugin: types.Described): boolean
-    return intent.active and intent.lifecycle.state ~= "pending" and intent.digest ~= plugin.digest
+    if not intent.active or intent.lifecycle.state == "pending" then return false end
+    local refused = intent.lifecycle.error
+    return intent.digest ~= plugin.digest or (refused ~= nil and refused.code == "attachment_mismatch")
 end
 
 function M.lifecycle_error(err: error): types.PluginLifecycleError

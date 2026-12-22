@@ -8,7 +8,24 @@ local envelope = require("envelope")
 local contract = require("contract")
 local types = require("types")
 local values = require("values")
+local execution_identity = require("execution_identity")
 local M = {}
+
+type Bound = { component_id: string?, principal: unknown }
+
+-- An attachment registered under its catalog keeps the catalog as its execution
+-- root, or runs as the catalog's principal. A stranger's component does neither.
+local function runs_for(attachment_id: string, catalog_id: string): (boolean?, error?)
+    local receipt, receipt_err = component.get_identity_receipt(attachment_id)
+    if receipt_err then return nil, receipt_err end
+    local bound = receipt and (receipt :: { execution_identity: Bound? }).execution_identity
+    if not bound then return false, nil end
+    if bound.component_id == catalog_id then return true, nil end
+    local owner, owner_err = component.get_identity_receipt(catalog_id)
+    if owner_err then return nil, owner_err end
+    local catalog = owner and (owner :: { execution_identity: Bound? }).execution_identity
+    return catalog ~= nil and execution_identity.same_principal(bound.principal, catalog.principal), nil
+end
 
 function M.ensure(catalog_id: string, plugin_id: string, manifest: string, generation: integer, kind: string, title: string?, config: types.JsonObject, expected_id: string?): (string?, boolean?, error?)
     local id, ierr = identity.attachment_id(catalog_id, plugin_id, generation)
@@ -23,11 +40,9 @@ function M.ensure(catalog_id: string, plugin_id: string, manifest: string, gener
             return nil, nil, errors.new({ kind = errors.CONFLICT, retryable = false,
                 message = "attachment does not match its catalog and activation", details = { code = "attachment_mismatch" } })
         end
-        local receipt, receipt_err = component.get_identity_receipt(id)
-        if receipt_err then return nil, nil, receipt_err end
-        local stored = receipt :: { execution_identity: { component_id: string? }? }?
-        local bound = stored and stored.execution_identity
-        if not bound or bound.component_id ~= catalog_id then
+        local own, own_err = runs_for(id, catalog_id)
+        if own_err then return nil, nil, own_err end
+        if not own then
             return nil, nil, errors.new({ kind = errors.CONFLICT, retryable = false,
                 message = "attachment execution identity differs from its catalog", details = { code = "attachment_mismatch" } })
         end
