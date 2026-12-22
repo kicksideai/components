@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+import { agentTitles } from './agents'
 import { ApiError, errorCode } from './api'
 import type { HistoryItem, MessageStatus, Origin, PreviewWarning, PrincipalLabel, ResourceKind, RevisionAction } from './types'
 
@@ -30,7 +31,7 @@ export const statusSeverity: Record<MessageStatus, 'secondary' | 'success' | 'da
 
 // Every origin Mail records. An origin of a kind not listed here is named by its label alone.
 const originKinds: Record<string, string> = {
-  workflow: 'Workflow', automation: 'Automation', test: 'Test send', resend: 'Sent again',
+  workflow: 'Workflow', agent: 'Agent', automation: 'Automation', test: 'Test send', resend: 'Sent again',
 }
 
 export function originText(origin: Origin | undefined): string {
@@ -38,7 +39,9 @@ export function originText(origin: Origin | undefined): string {
   const kind = originKinds[origin.kind]
   if (!kind) return origin.label
   if (origin.kind === 'test' || origin.kind === 'resend') return kind
-  return origin.label ? `${kind} · ${origin.label}` : kind
+  // A record with no name of its own carries the kind's word as its label.
+  const name = (origin.kind === 'agent' && agentTitles[origin.id]) || origin.label
+  return name && name !== kind ? `${kind} · ${name}` : kind
 }
 
 const day = 24 * 60 * 60 * 1000
