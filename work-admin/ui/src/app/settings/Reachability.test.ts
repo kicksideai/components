@@ -44,7 +44,7 @@ it('names a required field that an automation outcome route does not fill', asyn
   ], transitions: [{ id: 'finish', name: 'Finish', from: ['build'], to: 'done' }, { id: 'stop', name: 'Stop', from: ['build'], to: 'stopped' }] })
   const draft: Declaration = { fields: [{ code: 'title', title: 'Title' }, { code: 'resolution', title: 'Resolution' }], processes: [process] }
   const w = mount(StateSettings, { props: { state: process.states[0], process, draft } })
-  expect(w.findAll('.work-route-gap').map(line => line.text())).toEqual(['Done needs Resolution; this route does not fill it.'])
+  expect(w.findAll('.work-route-gap').map(line => line.text())).toEqual(['Done needs Resolution. Fill it before this route can be used.'])
   process.transitions![0].set = [{ field: 'resolution', value: 'delivered' }]
   await flushPromises()
   expect(w.find('.work-route-gap').exists()).toBe(false)

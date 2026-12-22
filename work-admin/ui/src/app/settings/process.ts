@@ -54,7 +54,7 @@ export function routeGap(process: Process, draft: Declaration, from: State, rout
   const filled = new Set([...(from.require ?? []), ...(route.set ?? []).filter(effect => !effect.clear).map(effect => effect.field)])
   const missing = [...new Set([...(to.require ?? []), ...(route.require ?? [])])].filter(code => !filled.has(code))
     .map(code => draft.fields?.find(field => field.code === code)?.title || humanize(code))
-  return missing.length ? `${stateTitle(to)} needs ${new Intl.ListFormat('en').format(missing)}; this route does not fill ${missing.length > 1 ? 'them' : 'it'}.` : ''
+  return missing.length ? `${stateTitle(to)} needs ${new Intl.ListFormat('en').format(missing)}. Fill ${missing.length > 1 ? 'them' : 'it'} before this route can be used.` : ''
 }
 export { processLayout } from './processLayout'
 export type { GraphNode, GraphEdge } from './processLayout'

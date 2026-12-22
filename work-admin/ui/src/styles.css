@@ -167,8 +167,8 @@ label.work-stack, .work-settings-grid label, .work-chip-picker legend { font-siz
 .work-map-zoom { display: flex; align-items: center; gap: 2px; }
 .work-pack-review-field { width: min(100%, 360px); }
 .work-pack-choice { display: flex; flex-direction: column; gap: 6px; width: 100%; }
-.work-pack-unavailable { font-size: 12px; color: var(--p-warn-600); }
-.work-route-gap { color: var(--p-warn-600); }
+.work-pack-unavailable { font-size: 12px; color: var(--kx-ink-warn); }
+.work-route-gap { color: var(--kx-ink-warn); }
 .work-add-link { display: grid; grid-template-columns: minmax(110px, .7fr) minmax(0, 1fr) auto; align-items: end; gap: 8px; }
 .work-link-search { position: relative; min-width: 0; }
 .work-link-search .p-autocomplete { width: 100%; min-width: 0; }
@@ -316,7 +316,7 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .work-node-meta { font-size: 11px; font-weight: 400; fill: var(--p-text-muted-color); }
 .work-node-connector { fill: transparent; stroke: none; cursor: crosshair; }
 .work-parallel-stop .work-stop-ring, .work-parallel-stop .work-stop-icon, .work-parallel-stop .work-node-connector { display: none; }
-.work-limit-text { fill: var(--p-warn-600); }
+.work-limit-text { fill: var(--kx-ink-warn); }
 .work-connect-ghost { fill: none; stroke: var(--p-primary-color); stroke-width: 2; stroke-dasharray: 4 4; pointer-events: none; }
 .work-process-legend { position: absolute; right: 14px; bottom: 12px; display: flex; gap: 16px; color: var(--p-text-muted-color); font-size: 11px; pointer-events: none; }
 .work-process-legend i { display: inline-block; width: 22px; border-top: 2.25px solid var(--p-primary-color); margin-right: 6px; vertical-align: middle; }
