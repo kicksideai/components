@@ -144,6 +144,30 @@ local function define()
             test.is_true(assert(call("delete_component", {})).success)
         end)
 
+        test.it("keeps the caller's other catalogs listed and addressed beside an unfinished one", function()
+            local h = fixture.catalog({ bare = true })
+            local key = "unfinished"
+            local id = assert(identity.catalog_id(h.actor:id(), key))
+            faults.arm(id, "ensure")
+            local created, err = h.call("create", { idempotency_key = key })
+            test.is_nil(created)
+            test.eq(assert(err):details().code, "thread_ensure_failed")
+
+            local function call(op, catalog_id)
+                return h.executor:call("app:pim_call", { op = op, catalog_id = catalog_id, request = {} })
+            end
+            local listed, list_err = call("list")
+            test.is_nil(list_err, tostring(list_err))
+            test.eq(#listed.catalogs, 1)
+            test.eq(listed.catalogs[1].catalog_id, h.id)
+            local schema, schema_err = call("get_schema")
+            test.is_nil(schema_err, tostring(schema_err))
+            test.eq(schema.schema_generation, 1)
+
+            test.is_true(assert(call("delete_component", id)).success)
+            test.eq(#assert(call("list")).catalogs, 1)
+        end)
+
         test.it("answers a repeated create as still being prepared while the projection is behind", function()
             local h = fixture.catalog({ bare = true })
             local key = "lagging"
