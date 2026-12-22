@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync, existsSync } from 'node:fs'
+import { readFileSync, readdirSync, existsSync, mkdirSync, rmSync, writeFileSync, copyFileSync, symlinkSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
@@ -25,6 +25,10 @@ assert.deepEqual(assets.filter(path => path.endsWith('.map')), [])
 for (const path of assets.filter(path => /\.(?:js|css)$/.test(path))) {
   assert.doesNotMatch(readFileSync(path, 'utf8'), /(?:\/\/[#@]|\/\*[#@])\s*sourceMappingURL\s*=/, path)
 }
+
+const targetDb = owned.get('kickside.work.search:target_db')
+assert.equal(targetDb.meta.value_kind, 'db.sql')
+assert.equal(targetDb.default, 'app:db', 'Existing installs can omit the database parameter')
 
 const uiServer = owned.get('kickside.work.search:ui_server')
 assert.equal(uiServer.meta.value_kind, 'http.service')
@@ -66,4 +70,35 @@ for (const policy of entries.filter(entry => entry.kind === 'security.policy')) 
 
 const installed = JSON.parse(execFileSync(process.env.WIPPY || 'wippy', ['registry', 'list', '--ns', 'kickside.work.search*', '--json'], { cwd: resolve(root, 'test'), encoding: 'utf8' }))
 assert.deepEqual(installed.map(entry => entry.id).sort(), entries.map(entry => entry.id).sort(), 'installed source is current')
+
+// Verify kickside/work-search links cleanly with zero explicit dependency parameters (existing installs updating from 0.1.7).
+const unboundRoot = resolve(root, '.wippy', 'unbound-check')
+rmSync(unboundRoot, { recursive: true, force: true })
+mkdirSync(resolve(unboundRoot, 'src'), { recursive: true })
+mkdirSync(resolve(unboundRoot, '.wippy'), { recursive: true })
+try {
+  const testIndex = read('test/src/_index.yaml')
+  const stripped = testIndex.replace(
+    /(- name: dep\.search\n(?:  .*\n)*?)  parameters:\n  - \{ name: 'kickside\.work\.search:target_db', value: 'app:search_db' \}\n/,
+    '$1',
+  )
+  assert.notEqual(stripped, testIndex, 'stripped explicit target_db parameter from dep.search')
+  writeFileSync(resolve(unboundRoot, 'src', '_index.yaml'), stripped)
+  for (const entry of readdirSync(resolve(root, 'test', 'src'))) {
+    if (entry === '_index.yaml') continue
+    symlinkSync(resolve(root, 'test', 'src', entry), resolve(unboundRoot, 'src', entry))
+  }
+  const testWippy = read('test/.wippy.yaml').replace(/kickside\/work-search: \.\./, 'kickside/work-search: ../..')
+    .replaceAll(': ../../', ': ../../../')
+  writeFileSync(resolve(unboundRoot, '.wippy.yaml'), testWippy)
+  copyFileSync(resolve(root, 'test', 'wippy.lock'), resolve(unboundRoot, 'wippy.lock'))
+  symlinkSync(resolve(root, 'test', '.wippy', 'vendor'), resolve(unboundRoot, '.wippy', 'vendor'))
+  const unbound = JSON.parse(execFileSync(process.env.WIPPY || 'wippy', ['registry', 'list', '--ns', 'kickside.work.search*', '--json'], { cwd: unboundRoot, encoding: 'utf8' }))
+  const unboundById = new Map(unbound.map(entry => [entry.id, entry]))
+  assert.equal(unboundById.get('kickside.work.search:db_config')?.meta?.db_id, 'app:db', 'unbound target_db resolves to app:db')
+  assert.equal(unboundById.get('kickside.work.search.migrations:01_search')?.meta?.target_db, 'app:db', 'unbound migration target_db resolves to app:db')
+  assert.equal(unboundById.get('kickside.work.search:ui_static')?.meta?.server, 'app:gateway', 'unbound ui_server resolves to app:gateway')
+} finally {
+  rmSync(unboundRoot, { recursive: true, force: true })
+}
 console.log(`Module checks passed: ${entries.length} entries, board panel ${panel.meta.tag_name}`)

@@ -33,6 +33,7 @@ entries:
   version: '*'
 - name: target_db
   kind: ns.requirement
+  default: app:db
   meta:
     value_kind: db.sql
     comment: Bind to the same SQL database as kickside.work:target_db.
@@ -178,6 +179,7 @@ entries:
 # BEGIN GENERATED CONTRACTS AND ROUTER
 - name: api_router
   kind: ns.requirement
+  default: app:api
   meta: {value_kind: http.router, comment: Bind to the authenticated Work router.}
   targets:
   - {entry: 'kickside.work.planning.api:plan_close.endpoint', path: .meta.router}
