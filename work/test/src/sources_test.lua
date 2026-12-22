@@ -92,7 +92,7 @@ local function define()
                 test.eq(assert(registry.get(binding.data.contracts[1].methods.pull)).kind, "function.lua", name)
                 test.is_nil(pulls[binding.data.contracts[1].methods.pull], name)
                 pulls[binding.data.contracts[1].methods.pull] = true
-                test.eq(port.data.config_schema.board_id.class, "work_board")
+                test.eq(port.data.config_schema.board_id.class, "work.board")
                 test.eq(port.data.config_schema.board_id.role, "primary")
             end
             for _, entry in ipairs(assert(registry.find({}))) do
