@@ -638,8 +638,8 @@ jobs:
             set -euo pipefail
             export TMPDIR="$PWD/.scratch"
             mkdir -p "$TMPDIR"
-            python3 docscout/test/check-package-bindings.py
-            python3 docscout/test/test_build_inputs.py
+            node docscout/test/check-package-bindings.mjs
+            node --test docscout/test/build-inputs.test.mjs
             make -C docscout lockrefresh ui-install build typecheck test-ui lint test
         - module: docscout
           engine: postgres
@@ -647,8 +647,8 @@ jobs:
             set -euo pipefail
             export TMPDIR="$PWD/.scratch"
             mkdir -p "$TMPDIR"
-            python3 docscout/test/check-package-bindings.py
-            python3 docscout/test/test_build_inputs.py
+            node docscout/test/check-package-bindings.mjs
+            node --test docscout/test/build-inputs.test.mjs
             make -C docscout lockrefresh ui-install build typecheck test-ui lint
             database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_docscout"
             createdb "$database"
@@ -695,11 +695,14 @@ jobs:
       if: ${{ matrix.module == 'mail' && matrix.engine == 'sqlite' }}
       run: |
         python3 -B scripts/test_check_structure.py
-        python3 -B scripts/check_released_migrations.py mail
+        npm ci --ignore-scripts --no-audit --no-fund
+        node scripts/check-released-migrations.mjs mail
         make structure-mail-platform
     - name: Check released PIM migrations
       if: ${{ matrix.module == 'pim' && matrix.engine == 'sqlite' }}
-      run: python3 -B scripts/check_released_migrations.py pim
+      run: |
+        npm ci --ignore-scripts --no-audit --no-fund
+        node scripts/check-released-migrations.mjs pim
     - name: Require PIM structure conformance
       if: ${{ matrix.module == 'pim' && matrix.engine == 'sqlite' }}
       env:

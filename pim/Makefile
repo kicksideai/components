@@ -23,7 +23,6 @@ check-module:
 	node scripts/check-plugin-docs.mjs
 	node scripts/check-connection-secrets.mjs
 	node --test scripts/*.test.mjs
-	python3 -B scripts/test-pim-plans.py
 	WIPPY="$(WIPPY)" node scripts/check-module.mjs
 structure:
 	node scripts/check-module.mjs --structure-only
