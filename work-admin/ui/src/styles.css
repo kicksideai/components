@@ -168,6 +168,7 @@ label.work-stack, .work-settings-grid label, .work-chip-picker legend { font-siz
 .work-pack-review-field { width: min(100%, 360px); }
 .work-pack-choice { display: flex; flex-direction: column; gap: 6px; width: 100%; }
 .work-pack-unavailable { font-size: 12px; color: var(--p-warn-600); }
+.work-route-gap { color: var(--p-warn-600); }
 .work-add-link { display: grid; grid-template-columns: minmax(110px, .7fr) minmax(0, 1fr) auto; align-items: end; gap: 8px; }
 .work-link-search { position: relative; min-width: 0; }
 .work-link-search .p-autocomplete { width: 100%; min-width: 0; }

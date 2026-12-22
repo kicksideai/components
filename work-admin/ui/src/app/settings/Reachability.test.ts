@@ -29,12 +29,28 @@ it('clears a condition validity failure when the condition is disabled', async (
 it('exposes each automation outcome route through a labeled platform select', async () => {
   const process = reactive<Process>({ id: 'flow', initial: 'build', states: [{ id: 'build', category: 'started', kind: 'automated', run: { stage: 'build' } }, { id: 'done', category: 'completed' }], transitions: [{ id: 'finish', name: 'Finish', from: ['build'], to: 'done' }] })
   const w = mount(StateSettings, { props: { state: process.states[0], process, draft: { processes: [process] } } })
-  for (const label of ['On success', 'On cancellation']) {
+  for (const label of ['If it succeeds, go to', 'If declined or canceled, go to', 'If it fails, go to']) {
     const control = w.findAllComponents(Select).find(c => c.props('ariaLabel') === label)
     expect(control, label).toBeDefined()
     await control!.setValue('finish')
   }
-  expect(process.states[0].run).toMatchObject({ on_pass: 'finish', on_cancel: 'finish' })
+  expect(process.states[0].run).toMatchObject({ on_pass: 'finish', on_cancel: 'finish', on_fail: 'finish' })
+  w.unmount()
+})
+it('names a required field that an automation outcome route does not fill', async () => {
+  const process = reactive<Process>({ id: 'flow', initial: 'build', states: [
+    { id: 'build', category: 'started', kind: 'automated', require: ['title'], run: { stage: 'build', on_pass: 'finish', on_fail: 'stop' } },
+    { id: 'done', name: 'Done', category: 'completed', require: ['title', 'resolution'] }, { id: 'stopped', category: 'canceled' },
+  ], transitions: [{ id: 'finish', name: 'Finish', from: ['build'], to: 'done' }, { id: 'stop', name: 'Stop', from: ['build'], to: 'stopped' }] })
+  const draft: Declaration = { fields: [{ code: 'title', title: 'Title' }, { code: 'resolution', title: 'Resolution' }], processes: [process] }
+  const w = mount(StateSettings, { props: { state: process.states[0], process, draft } })
+  expect(w.findAll('.work-route-gap').map(line => line.text())).toEqual(['Done needs Resolution; this route does not fill it.'])
+  process.transitions![0].set = [{ field: 'resolution', value: 'delivered' }]
+  await flushPromises()
+  expect(w.find('.work-route-gap').exists()).toBe(false)
+  process.transitions![0].set = [{ field: 'resolution', clear: true }]
+  await flushPromises()
+  expect(w.findAll('.work-route-gap')).toHaveLength(1)
   w.unmount()
 })
 it('exposes transition people visibility and evaluation order without changing the draft on mount', async () => {
