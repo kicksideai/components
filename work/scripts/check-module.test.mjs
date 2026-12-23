@@ -37,7 +37,7 @@ function conformance() {
 before(() => {
   mkdirSync(cache, { recursive: true })
   root = mkdtempSync(resolve(cache, 'conformance-'))
-  for (const path of ['work/Makefile', 'work/scripts/check-module.mjs', 'scripts/check_structure.py', 'scripts/module-rules.mjs']) {
+  for (const path of ['work/Makefile', 'work/scripts/check-module.mjs', 'scripts/check_structure.mjs', 'scripts/module-rules.mjs']) {
     mkdirSync(dirname(resolve(root, path)), { recursive: true })
     copyFileSync(resolve(source, path), resolve(root, path))
   }
@@ -54,7 +54,7 @@ before(() => {
 after(() => rmSync(root, { recursive: true, force: true }))
 
 test('the structure checker rejects report-only mode', () => {
-  const result = invoke('python3', '-B', 'scripts/check_structure.py', 'work', '--report-only')
+  const result = invoke(process.execPath, 'scripts/check_structure.mjs', 'work', '--report-only')
   assert.equal(result.status, 2, result.output)
   assert.match(result.output, /unrecognized arguments: --report-only/)
 })
