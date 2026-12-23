@@ -150,10 +150,10 @@ local function define()
             test.is_false(access.arbitrary_method)
         end)
 
-        test.it("installs one migration with the engine's search index", function()
+        test.it("installs the Search migrations with the engine's search index", function()
             local db = assert(sql.get("app:search_db"))
             local sqlite = db:type() == sql.type.SQLITE
-            local migrations = assert(db:query("SELECT id FROM _migrations WHERE id LIKE $1", {
+            local migrations = assert(db:query("SELECT id FROM _migrations WHERE id LIKE $1 ORDER BY id", {
                 "kickside.work%search%:%",
             }))
             local indexes
@@ -169,8 +169,10 @@ local function define()
             test.eq(#indexes, 1)
             local method = sqlite and "using fts5" or "using gist"
             test.is_true((indexes[1].definition :: string):lower():find(method, 1, true) ~= nil)
-            test.eq(#migrations, 1)
-            test.eq(migrations[1].id, "kickside.work.search.migrations:01_search")
+            test.eq(#migrations, 3)
+            test.eq(migrations[1].id, "kickside.work.search.migrations:00_released_stage")
+            test.eq(migrations[2].id, "kickside.work.search.migrations:01_search")
+            test.eq(migrations[3].id, "kickside.work.search.migrations:02_released_restore")
         end)
 
         test.it("discovers the admitted title and description resolver", function()

@@ -40,7 +40,7 @@ entries:
   meta: {type: test, suite: work_install}
   source: file://../install_upgrade_test.lua
   method: install
-  modules: [security, sql]
+  modules: [registry, security, sql]
   imports: &install_upgrade_imports
     actors: app:actors
     board_tables: app:board_table_upgrade
@@ -55,7 +55,7 @@ entries:
   meta: {type: test, suite: work_install}
   source: file://../install_upgrade_test.lua
   method: upgrade
-  modules: [security, sql]
+  modules: [registry, security, sql]
   imports: *install_upgrade_imports
 - name: released_schema_test
   kind: function.lua

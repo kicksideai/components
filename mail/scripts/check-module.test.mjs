@@ -20,8 +20,7 @@ test('passes Mail driver peers to the structure checker by declaration', async (
     await mkdir(sharedScripts, { recursive: true })
     await copyFile(join(scripts, 'check-module.mjs'), join(mailScripts, 'check-module.mjs'))
     await copyFile(join(repository, 'scripts/module-rules.mjs'), join(sharedScripts, 'module-rules.mjs'))
-    await writeFile(join(sharedScripts, 'check_structure.py'), `import json, sys
-print(json.dumps([sys.argv[i + 1] for i, arg in enumerate(sys.argv) if arg == "--peer"]))
+    await writeFile(join(sharedScripts, 'check_structure.mjs'), `console.log(JSON.stringify(process.argv.slice(2).flatMap((arg, i, a) => arg === "--peer" ? [a[i + 1]] : [])))
 `)
 
     const packages = {

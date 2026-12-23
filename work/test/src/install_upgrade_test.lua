@@ -1,4 +1,5 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+local registry = require("registry")
 local sql = require("sql")
 local test = require("test")
 local scoped = require("scoped")
@@ -55,6 +56,10 @@ end
 
 M.install = test.run_cases(function()
     test.describe("Work installation", function()
+        test.it("keeps Work retention disabled while reshaping the released schema", function()
+            test.is_nil((registry.get("kickside.work.jobs:owner")))
+        end)
+
         test.it("prepares boards with the released index table names", board_tables.prepare)
         test.it("prepares boards with plugins and deleted comments", released_plugins.prepare)
 
@@ -80,6 +85,12 @@ M.install = test.run_cases(function()
             assert(db:execute("ALTER TABLE kickside_work_board_meta ADD COLUMN command_versions text NOT NULL DEFAULT '{}'", {}))
             released_tables(db, board.id)
             released_plugins.reshape(db)
+            local reshaped = assert(db:query([[SELECT p.active, p.revision, p.applied_revision FROM kickside_work_plugin p
+                JOIN kickside_work_board_meta m ON m.board_id = p.board_id
+                WHERE m.title = 'Plugin detach failed']], {}))
+            test.eq(#reshaped, 1)
+            test.eq(reshaped[1].active, 0)
+            test.eq(reshaped[1].applied_revision, reshaped[1].revision)
             db:release()
         end)
     end)

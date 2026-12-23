@@ -32,7 +32,9 @@ entries:
   meta: { value_kind: db.sql }
   targets:
   - { entry: 'kickside.work.search:db_config', path: .meta.db_id }
+  - { entry: 'kickside.work.search.migrations:00_released_stage', path: .meta.target_db }
   - { entry: 'kickside.work.search.migrations:01_search', path: .meta.target_db }
+  - { entry: 'kickside.work.search.migrations:02_released_restore', path: .meta.target_db }
   - { entry: 'kickside.work.search.security:db_access', path: .policy.resources }
 - name: db_config
   kind: registry.entry

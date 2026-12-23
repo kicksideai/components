@@ -82,6 +82,7 @@ profiles:
   released-work-install:
     disable:
       entries.remove: ['app:work_released_install_test']
+      entries.add: ['kickside.work.jobs:owner']
   upgraded-work-install:
     disable:
       entries.remove: ['app:work_install_upgrade_test']
