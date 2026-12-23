@@ -15,12 +15,12 @@ Track tasks on boards that people and agents share.
 - **Automated steps** start a workflow when a task arrives and move it on when the workflow passes.
 - **Every change is recorded**, with who made it and when.
 
-This module keeps the boards. To see and use them on a screen, install `kickside/work-kanban`.
+This module keeps the boards. To see and use them on a screen, install `kickside/work-kanban`; to configure boards in **System → Work**, install `kickside/work-admin`.
 
 ## Install
 
 1. Open **System → Modules** in KickSide.
-2. Install `kickside/work` and `kickside/work-kanban`.
+2. Install `kickside/work`, `kickside/work-kanban`, and `kickside/work-admin`.
 3. In **System → Security**, give **Work** access to the people who use boards.
 
 ## First steps
