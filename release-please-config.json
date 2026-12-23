@@ -72,6 +72,20 @@
         "work/wippy.lock"
       ]
     },
+    "work-kanban": {
+      "component": "work-kanban",
+      "changelog-path": "CHANGELOG.md",
+      "initial-version": "0.1.0",
+      "exclude-paths": [
+        "work-kanban/test",
+        "work-kanban/.wippy",
+        "work-kanban/wippy.lock",
+        "work-kanban/ui/build-inputs",
+        "work-kanban/ui/node_modules",
+        "work-kanban/ui/coverage",
+        "work-kanban/ui/dist"
+      ]
+    },
     "work-search": {
       "component": "work-search",
       "changelog-path": "CHANGELOG.md",
