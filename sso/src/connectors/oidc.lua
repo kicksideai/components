@@ -116,7 +116,7 @@ function M.validate_id_token(d, id_token, nonce)
         if type(claims.tid) ~= "string" or claims.tid == "" then
             return nil, "id_token missing tid for multi-tenant issuer"
         end
-        expected_iss = (expected_iss:gsub(TENANT_PLACEHOLDER, claims.tid))
+        expected_iss = (expected_iss:gsub(TENANT_PLACEHOLDER, function() return claims.tid end))
     end
     if expected_iss and claims.iss ~= expected_iss then
         return nil, "id_token issuer mismatch"

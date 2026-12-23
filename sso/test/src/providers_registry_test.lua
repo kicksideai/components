@@ -112,6 +112,31 @@ local function define_tests()
             test.is_nil(derr)
             test.eq(desc.trust_email, true)
         end)
+
+        it("substitutes percent sequences in issuer_template tenant literally", function()
+            local DIR_NS = "kickside.sso.providers.directory"
+            set("kickside.sso", "enabled", true)
+            set(DIR_NS, "client_id", "dir-cid")
+            set(DIR_NS, "client_secret", "dir-secret")
+            set(DIR_NS, "enabled", true)
+
+            -- Valid percent-encoded tenant containing %2 (invalid Lua gsub capture)
+            set(DIR_NS, "tenant", "tenant%251")
+            local desc, derr = providers.resolve("directory")
+            test.is_nil(derr)
+            test.not_nil(desc)
+            test.eq(desc.endpoints.issuer, "https://directory.test/tenant%1/v2.0")
+
+            -- Raw percent sequence (%t / %s) must not crash gsub with invalid replacement error
+            set(DIR_NS, "tenant", "100%tenant%s")
+            local raw_desc, raw_err = providers.resolve("directory")
+            test.is_nil(raw_desc)
+            test.not_nil(raw_err)
+            test.is_true(raw_err:find("OIDC discovery failed", 1, true) ~= nil)
+
+            set(DIR_NS, "tenant", "organizations")
+            set(DIR_NS, "enabled", false)
+        end)
     end)
 end
 
