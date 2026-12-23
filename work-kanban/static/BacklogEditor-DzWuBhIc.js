@@ -1,8 +1,8 @@
 import { defineComponent as S, shallowRef as O, ref as h, computed as j, watch as D, openBlock as a, createBlock as p, unref as s, withCtx as R, createElementBlock as d, createCommentVNode as f, createTextVNode as U, toDisplayString as C, createVNode as x, Fragment as B, createElementVNode as N, withModifiers as $, renderList as z, resolveDynamicComponent as F } from "vue";
 import b from "primevue/button";
 import J from "primevue/dialog";
-import { R as I, Q as y } from "./kanban-page-YSCAzT6C.js";
-function L(e, k, c) {
+import { Q as P, P as y } from "./kanban-page-ClUtwprY.js";
+function I(e, k, c) {
   const i = {}, l = [];
   for (const o of c) {
     if (e.field_edit?.[o] !== "editable" || !Object.hasOwn(k, o)) continue;
@@ -18,11 +18,11 @@ function L(e, k, c) {
       ...l.length ? { clear: l } : {}
     };
 }
-const M = {
+const L = {
   key: 0,
   class: "kx-loading",
   role: "status"
-}, P = {
+}, M = {
   key: 1,
   class: "kx-notice error",
   role: "alert"
@@ -51,7 +51,7 @@ const M = {
         v = !1;
       }), u.value = void 0, r.value = !0;
       try {
-        const w = await I(c.work, c.board, c.item.id);
+        const w = await P(c.work, c.board, c.item.id);
         v && (l.value = w);
       } catch (w) {
         v && (u.value = w);
@@ -61,7 +61,7 @@ const M = {
     }, { immediate: !0 });
     function V() {
       if (!l.value || c.locked) return;
-      const m = L(l.value, o.value, g.value.map((n) => n.code));
+      const m = I(l.value, o.value, g.value.map((n) => n.code));
       m ? i("apply", [m]) : i("close");
     }
     return (m, n) => (a(), p(s(J), {
@@ -76,8 +76,8 @@ const M = {
       })
     }, {
       default: R(() => [
-        r.value ? (a(), d("p", M, "Checking editable fields…")) : f("", !0),
-        u.value ? (a(), d("div", P, [
+        r.value ? (a(), d("p", L, "Checking editable fields…")) : f("", !0),
+        u.value ? (a(), d("div", M, [
           U(C(s(y)(u.value).message) + " ", 1),
           x(s(b), {
             label: "Retry",

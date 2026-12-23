@@ -66,17 +66,52 @@ wippy-loading, wippy-error { height: 100%; }
 
 .kanban-page[data-issue-full='true'] .kanban-main { display: none; }
 .kanban-chrome { flex: none; min-inline-size: 0; }
-.kanban-head { padding: var(--kanban-gutter) var(--kanban-gutter) var(--kanban-half); flex-wrap: nowrap; }
-.kanban-head .kx-head-text { flex: 1; display: grid; justify-items: start; }
+.kanban-head {
+  padding: 14px var(--kanban-gutter);
+  border-block-end: 1px solid var(--p-content-border-color);
+  flex-wrap: nowrap;
+  column-gap: 10px;
+}
+.kanban-head .kx-head-text { flex: 1; min-inline-size: 0; display: grid; justify-items: start; }
 .kanban-head .kx-head-sub { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* The actions lay out as header items, so actions that appear per tab do not move the others. */
-.kanban-head { column-gap: 8px; }
-.kanban-head .kx-head-icon { margin-inline-end: 4px; }
+.kanban-head .kx-head-icon { margin-inline-end: 2px; }
 .kanban-head .kx-head-actions { display: contents; }
 .kanban-head-create:empty { display: none; }
-.kanban-tabs { max-inline-size: 100%; --kickside-system-surface-gutter: var(--kanban-gutter); }
-/* The shell's document reset does not cross into the component shadow root. */
-:where(.kanban-tabs [role='tab']) { margin: 0; border: 0 solid; background: transparent; font: inherit; }
+.kanban-tabs {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--kx-radius-8);
+  background: var(--kx-overlay-subtle);
+  max-inline-size: 100%;
+}
+.kanban-tab {
+  display: inline-flex;
+  align-items: center;
+  block-size: calc(var(--kx-control-height) - 8px);
+  padding: 0 11px;
+  margin: 0;
+  border: 0;
+  border-radius: var(--kx-radius-6);
+  background: transparent;
+  color: var(--p-text-muted-color);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--kanban-motion), color var(--kanban-motion);
+}
+.kanban-tab:hover { color: var(--p-text-color); }
+.kanban-tab.active {
+  background: var(--p-content-background);
+  color: var(--p-primary-color);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--p-text-color) 12%, transparent);
+}
+.kanban-tab:focus-visible { outline: none; box-shadow: var(--p-focus-ring-shadow); }
 
 /* The PrimeVue dark preset selects .p-select with three classes. */
 .kanban-page .kanban-head .kanban-board-picker.p-select {
@@ -182,18 +217,21 @@ wippy-loading, wippy-error { height: 100%; }
 .kanban-board-kind > svg { inline-size: 20px; block-size: 20px; color: var(--p-text-muted-color); }
 .kanban-board-kind-text { display: grid; gap: 2px; min-inline-size: 0; }
 
-@container kanban-page (max-width: 679px) {
-  .kanban-body { display: grid; grid-template: 'content' minmax(0, 1fr) / minmax(0, 1fr); }
-  .kanban-main { grid-area: content; }
-  .kanban-page[data-issue-open='true'] .kanban-content { visibility: hidden; }
-  /* The board and Create issue share the first row; the board's tools take the second. */
-  .kanban-head { flex-wrap: wrap; row-gap: var(--kanban-quarter); }
+@container kanban-page (max-width: 780px) {
+  /* The board and Create issue share the first row; the view switch and board tools take the second. */
+  .kanban-head { flex-wrap: wrap; row-gap: 8px; }
   .kanban-head .kx-head-icon { display: none; }
   .kanban-head .kx-head-text { flex: 1 1 0; }
   .kanban-head::after { content: ''; flex-basis: 100%; }
   .kanban-head::after, .kanban-head-create { order: 1; }
-  .kanban-actions > :not(.kanban-head-create), .kanban-filter-anchor { order: 2; }
+  .kanban-tabs, .kanban-actions > :not(.kanban-head-create), .kanban-filter-anchor { order: 2; }
   .kanban-open-key { flex: 1 1 0; }
+}
+
+@container kanban-page (max-width: 679px) {
+  .kanban-body { display: grid; grid-template: 'content' minmax(0, 1fr) / minmax(0, 1fr); }
+  .kanban-main { grid-area: content; }
+  .kanban-page[data-issue-open='true'] .kanban-content { visibility: hidden; }
 }
 
 @media (max-width: 640px) {
