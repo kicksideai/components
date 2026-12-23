@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.40](https://github.com/kicksideai/components/compare/work-admin-v0.1.39...work-admin-v0.1.40) (2026-12-23)
+
+
+### Bug Fixes
+
+* **work-admin:** lock existing state kind and label Next state picker ([#699](https://github.com/kicksideai/components/issues/699)) ([616d365](https://github.com/kicksideai/components/commit/616d365b2e6240e997f61550698d113138e3d439))
+
 ## [0.1.39](https://github.com/kicksideai/components/compare/work-admin-v0.1.38...work-admin-v0.1.39) (2026-12-21)
 
 

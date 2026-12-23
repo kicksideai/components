@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.10](https://github.com/kicksideai/components/compare/work-time-v0.1.9...work-time-v0.1.10) (2026-12-23)
+
+
+### Bug Fixes
+
+* **work-search,work-planning,work-time:** adopt 0.1.55-era tables via additive stage/restore migrations ([#700](https://github.com/kicksideai/components/issues/700)) ([2bc8ed7](https://github.com/kicksideai/components/commit/2bc8ed7cd864c58a672b3eb3ec27414be2dae898))
+
 ## [0.1.9](https://github.com/kicksideai/components/compare/work-time-v0.1.8...work-time-v0.1.9) (2026-12-22)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.26](https://github.com/kicksideai/components/compare/work-planning-v0.1.25...work-planning-v0.1.26) (2026-12-23)
+
+
+### Bug Fixes
+
+* **work-search,work-planning,work-time:** adopt 0.1.55-era tables via additive stage/restore migrations ([#700](https://github.com/kicksideai/components/issues/700)) ([2bc8ed7](https://github.com/kicksideai/components/commit/2bc8ed7cd864c58a672b3eb3ec27414be2dae898))
+
 ## [0.1.25](https://github.com/kicksideai/components/compare/work-planning-v0.1.24...work-planning-v0.1.25) (2026-12-22)
 
 
