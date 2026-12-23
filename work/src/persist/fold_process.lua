@@ -116,10 +116,10 @@ end
 
 function M.apply(tx: sql.Transaction, dialect: string, board: types.Board, event: storage_types.FoldEvent, batch: storage_types.FoldBatch): error?
     local body = event.body
-    local item, err = fold_batch.load(tx, board.board_id, batch, body.item)
-    if err or not item then return err end
-    local root = item
-    item = process.for_visit(root, body.visit) or root
+    local root, err = fold_batch.load(tx, board.board_id, batch, body.item)
+    if err or not root then return err end
+    local state_item: types.StateItem = process.for_visit(root, body.visit) or root
+    local item: types.Item = state_item
     local work = item.work :: types.ProcessData
     local progress: unknown = sql.NULL
     local _
@@ -178,7 +178,7 @@ function M.apply(tx: sql.Transaction, dialect: string, board: types.Board, event
             work.timer_due = work.timer_due or {}
             local key = consts.RETRY_TIMER_PREFIX .. (attempt + 1)
             work.timer_due[key] = deadline
-            if item.life == "live" then err = schedule(tx, dialect, board, item, key, deadline, attempt + 1, batch.trace_context) end
+            if root.life == "live" then err = schedule(tx, dialect, board, item, key, deadline, attempt + 1, batch.trace_context) end
         end
     elseif event.type == consts.EVENTS.APPROVAL_RECORDED then
         work.approvals = work.approvals or {}
@@ -201,7 +201,7 @@ function M.apply(tx: sql.Transaction, dialect: string, board: types.Board, event
         end
     end
     if err then return err end
-    process.sync(item)
+    process.sync(state_item)
     fold_batch.touch(batch, root, event.seq)
     fold_batch.record(batch, board.board_id, event, "i:" .. item.item_id, event.type:match(":(.+)$") :: string, nil, nil,
         { visit = body.visit, attempt = body.attempt, decision = body.decision, outcome = body.outcome, timer = body.timer, force = body.force })

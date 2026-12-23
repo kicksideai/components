@@ -2,13 +2,11 @@
   "include": [
     {
       "module": "mail",
-      "wippy_version": "0.3.70a",
       "engine": "sqlite",
       "commands": "set -euo pipefail\nexport TMPDIR=\"$PWD/mail/test/.wippy/tmp\"\nmkdir -p \"$TMPDIR\"\nmake -C mail verify\nversion=$(jq -er '.[\"mail\"] // \"0.1.0\"' .release-please-manifest.json)\nwippy publish --config mail --version \"$version\" --dry-run --create --module-visibility public --module-type plugin\n"
     },
     {
       "module": "mail",
-      "wippy_version": "0.3.70a",
       "engine": "postgres",
       "commands": "set -euo pipefail\nexport TMPDIR=\"$PWD/mail/test/.wippy/tmp\"\nmkdir -p \"$TMPDIR\"\ndatabase=\"ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_mail\"\ncreatedb \"$database\"\ntrap 'dropdb \"$database\"' EXIT\ndb_args=\"--set vars.pg_host=$PGHOST --set vars.pg_port=$PGPORT --set vars.pg_database=$database\"\nmake -C mail lockrefresh\nmake -C mail lint typecheck WIPPY_ARGS=\"--profile postgres $db_args\"\nmake -C mail check-module test-pg WIPPY_ARGS=\"$db_args\"\n"
     },
@@ -54,21 +52,18 @@
     },
     {
       "module": "work",
-      "wippy_version": "0.3.70a",
       "engine": "sqlite",
       "timeout_minutes": 45,
       "commands": "set -euo pipefail\nsource_root=\"$PWD\"\nexport TMPDIR=\"$source_root/work/.wippy/tmp\"\nmkdir -p \"$TMPDIR\"\nmake -C work setup\nmake -C work check-plugin-docs\ncd work/test\nmkdir -p .wippy\nwippy lint --strict-any --ns kickside.work --ns 'kickside.work.*' --ns example.shelf --ns 'example.shelf.*' --ns example.dispatch --ns 'example.dispatch.*'\nbash ./run-upgrade.sh --override \"app:db:file=./.wippy/work-install-upgrade.sqlite\"\nwippy test 2>&1 | tee .wippy-test.log\nLC_ALL=C sed -E 's/\\x1B\\[[0-?]*[ -/]*[@-~]//g' .wippy-test.log > .wippy-test.clean.log\nawk '/No tests found/ { empty=1 } /^[[:space:]]*FAILED([[:space:]]|$)/ { failed=1 } /^[[:space:]]*PASSED([[:space:]]|$)/ { passed=1 } END { exit(empty || failed || !passed) }' .wippy-test.clean.log\ncd \"$source_root\"\nversion=$(jq -er --arg path work '.[$path]' .release-please-manifest.json)\nwippy publish --config work --version \"$version\" --dry-run --create --module-visibility public --module-type plugin\n"
     },
     {
       "module": "work",
-      "wippy_version": "0.3.70a",
       "engine": "bare",
       "timeout_minutes": 45,
       "commands": "set -euo pipefail\nsource_root=\"$PWD\"\nexport TMPDIR=\"$source_root/work/.wippy/tmp\"\nmkdir -p \"$TMPDIR\"\nmake -C work setup\nmake -C work test-bare\n"
     },
     {
       "module": "work",
-      "wippy_version": "0.3.70a",
       "engine": "postgres",
       "shard": 1,
       "timeout_minutes": 45,
@@ -76,7 +71,6 @@
     },
     {
       "module": "work",
-      "wippy_version": "0.3.70a",
       "engine": "postgres",
       "shard": 2,
       "timeout_minutes": 45,
@@ -174,27 +168,23 @@
     },
     {
       "module": "pim",
-      "wippy_version": "0.3.70a",
       "engine": "sqlite",
       "timeout_minutes": 45,
       "commands": "set -euo pipefail\nsource_root=\"$PWD\"\nexport TMPDIR=\"$source_root/pim/.wippy/tmp\"\nmkdir -p \"$TMPDIR\"\nmake -C pim setup\nmake -C pim lint strict check pack\nmake -C pim test-bare\ncd pim/test\nmkdir -p .wippy\n./run.sh 2>&1 | tee .wippy-test.log\nLC_ALL=C sed -E 's/\\x1B\\[[0-?]*[ -/]*[@-~]//g' .wippy-test.log > .wippy-test.clean.log\nawk '/No tests found/ { empty=1 } /^[[:space:]]*FAILED([[:space:]]|$)/ { failed=1 } /^[[:space:]]*PASSED([[:space:]]|$)/ { passed=1 } END { exit(empty || failed || !passed) }' .wippy-test.clean.log\ncd \"$source_root\"\nversion=$(jq -r '.pim // \"0.1.0\"' .release-please-manifest.json)\nwippy publish --config pim --version \"$version\" --dry-run --create --module-visibility private --module-type plugin\n"
     },
     {
       "module": "pim",
-      "wippy_version": "0.3.70a",
       "engine": "postgres",
       "timeout_minutes": 45,
       "commands": "set -euo pipefail\nsource_root=\"$PWD\"\nexport TMPDIR=\"$source_root/pim/.wippy/tmp\"\nmkdir -p \"$TMPDIR\"\nmake -C pim setup\nmake -C pim lint strict check pack\ncd pim/test\ndatabases=()\ncleanup_databases() { for database in \"${databases[@]}\"; do dropdb \"$database\"; done; }\ntrap cleanup_databases EXIT\ndatabase=\"ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_0\"\ncreatedb \"$database\"\ndatabases+=(\"$database\")\n./run.sh --profile postgres --set \"vars.pg_database=${databases[0]}\" --set vars.pg_host=127.0.0.1 --set \"vars.pg_port=$PGPORT\" 2>&1 | tee .wippy-test.log\nLC_ALL=C sed -E 's/\\x1B\\[[0-?]*[ -/]*[@-~]//g' .wippy-test.log > .wippy-test.clean.log\nawk '/No tests found/ { empty=1 } /^[[:space:]]*FAILED([[:space:]]|$)/ { failed=1 } /^[[:space:]]*PASSED([[:space:]]|$)/ { passed=1 } END { exit(empty || failed || !passed) }' .wippy-test.clean.log\ncd \"$source_root\"\nversion=$(jq -r '.pim // \"0.1.0\"' .release-please-manifest.json)\nwippy publish --config pim --version \"$version\" --dry-run --create --module-visibility private --module-type plugin\n"
     },
     {
       "module": "pim-admin",
-      "wippy_version": "0.3.70a",
       "engine": "sqlite",
       "commands": "set -euo pipefail\nexport TMPDIR=\"$PWD/.scratch\"\nmkdir -p \"$TMPDIR\"\nmake -C pim-admin setup build typecheck test-ui lint strict check\nmake -C pim-admin test\nmake -C pim-admin pack\nversion=$(jq -er '.\"pim-admin\"' .release-please-manifest.json)\nwippy publish --config pim-admin --version \"$version\" --dry-run --create --module-visibility private --module-type plugin --embed kickside.pim.admin:ui_fs\n"
     },
     {
       "module": "pim-admin",
-      "wippy_version": "0.3.70a",
       "engine": "postgres",
       "commands": "set -euo pipefail\nexport TMPDIR=\"$PWD/.scratch\"\nmkdir -p \"$TMPDIR\"\nmake -C pim-admin setup build typecheck test-ui lint strict check\ndatabase=\"ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_pim_admin\"\ncreatedb \"$database\"\ntrap 'dropdb \"$database\"' EXIT\nmake -C pim-admin test WIPPY_ARGS=\"--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT\"\nmake -C pim-admin pack\nversion=$(jq -er '.\"pim-admin\"' .release-please-manifest.json)\nwippy publish --config pim-admin --version \"$version\" --dry-run --create --module-visibility private --module-type plugin --embed kickside.pim.admin:ui_fs\n"
     },
@@ -210,13 +200,11 @@
     },
     {
       "module": "mail-admin",
-      "wippy_version": "0.3.70a",
       "engine": "sqlite",
       "commands": "set -euo pipefail\nexport TMPDIR=\"$PWD/.scratch\"\nmkdir -p \"$TMPDIR\"\nmake -C mail-admin setup build typecheck ui-test lint strict check\nmake -C mail-admin test\nmake -C mail-admin pack\n"
     },
     {
       "module": "mail-admin",
-      "wippy_version": "0.3.70a",
       "engine": "postgres",
       "commands": "set -euo pipefail\nexport TMPDIR=\"$PWD/.scratch\"\nmkdir -p \"$TMPDIR\"\nmake -C mail-admin setup build typecheck ui-test lint strict check\ndatabase=\"ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_mail_admin\"\ncreatedb \"$database\"\ntrap 'dropdb \"$database\"' EXIT\nmake -C mail-admin test-pg MAIL_ADMIN_PG_PORT=\"$PGPORT\" WIPPY_ARGS=\"--set vars.pg_database=$database --set vars.pg_host=127.0.0.1\"\nmake -C mail-admin pack\n"
     },
