@@ -19,7 +19,7 @@ It works on a phone too.
 ## Install
 
 1. Open **System → Modules** in KickSide.
-2. Install `kickside/work` and `kickside/work-kanban`.
+2. Install `kickside/work`, `kickside/work-kanban`, and `kickside/work-admin` (for board configuration in **System → Work**).
 
 ## First steps
 
