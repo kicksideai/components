@@ -197,6 +197,19 @@ entries:
   kind: library.lua
   source: file://plugin_provider.lua
   modules: [sql, json, security]
+- name: model_settings_minimum
+  kind: registry.entry
+  meta:
+    type: kickside.settings:definition
+  namespace: app.model_settings
+  key: minimum
+  value_type: int
+  default: 2
+  schema:
+    type: integer
+  title: Minimum
+  description: App default of the harness guard's minimum.
+  category: Work
 - name: schema_plugin_access
   kind: security.policy
   groups: [kickside.security.groups:members]
@@ -207,6 +220,7 @@ entries:
     - app:schema_provider
     - app:settings_provider
     - app:board_settings_extra
+    - app:model_settings_minimum
     - app:schema_ungranted
     - app:schema_unresolvable
     - app:plugin_schema_binding

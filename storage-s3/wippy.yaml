@@ -1,8 +1,7 @@
 organization: kickside
 module: storage-s3
 type: plugin
-description: Optional S3 storage extension for processed KickSide files; independently
-  installed and configured.
+description: "Keep uploaded files in S3 storage."
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components
 homepage: https://wippy.ai

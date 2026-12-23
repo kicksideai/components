@@ -331,7 +331,7 @@ entries:
   kind: function.lua
   source: file://resolve_principal.lua
   method: resolve_principal
-  modules: [security]
+  modules: [security, funcs]
   imports:
     principals: kickside.work.read:principals
     domain: kickside.work:types
@@ -363,6 +363,7 @@ entries:
   source: file://transitions.lua
   modules: [security, time]
   imports:
+    database: kickside.work.persist:db
     search: kickside.work.plugins:search
     schema_repo: kickside.work.persist:schema_repo
     item_index: kickside.work.persist:item_index

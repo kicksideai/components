@@ -12,10 +12,10 @@ TEST_ARGS ?=
 SHELL := bash
 .SHELLFLAGS := -o pipefail -ec
 
-.PHONY: setup lockrefresh lint typecheck check-plugin-docs check-plugin-ids check-conformance check test test-pg test-bare structure verify postgres-up postgres-down release-check publish sync-handbook check-handbook
+.PHONY: setup lockrefresh lint typecheck check-plugin-docs check-plugin-ids check-module-layout check-conformance check test test-pg test-bare structure verify postgres-up postgres-down release-check publish sync-handbook check-handbook
 setup:
 	$(WIPPY) update
-	cd test && $(WIPPY) install
+	cd test && $(WIPPY) update
 lockrefresh:
 	$(WIPPY) update
 	cd test && $(WIPPY) update
@@ -49,10 +49,12 @@ check-conformance:
 	node scripts/check-module.test.mjs
 	node scripts/check-module.mjs --conformance
 
-check: structure check-plugin-docs check-plugin-ids
+check-module-layout:
+	node --test test/module-layout.test.mjs
+
+check: structure check-plugin-docs check-plugin-ids check-module-layout
 	node scripts/generate-contracts.mjs --check
 	node scripts/check-module.test.mjs
-	node --test test/module-layout.test.mjs
 	node --test test/storage-migrations.test.mjs
 	node test/src/published-harness.test.mjs
 	WIPPY="$(WIPPY)" node scripts/check-module.mjs

@@ -53,6 +53,8 @@ const MODULE_RULES = {
     overlays: { 'kickside.mail.projection': new Set(), 'kickside.mail.draft': new Set(['template.get']) },
   },
   'kickside.work': { layers: { plugins: 'persist' } },
+  // The cases every mailbox driver passes, imported by the tests of drivers.
+  'kickside.mailbox': { layers: { testing: 'domain' }, public_libraries: new Set(['kickside.mailbox.testing:driver_suite']) },
   'kickside.pim': { layers: { plugins: 'persist' }, folders: new Set(['types']) },
 }
 

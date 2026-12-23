@@ -19,7 +19,7 @@ test('Work publishes source and docs without development inputs or a pinned vers
     assert.ok(manifest.exclude.includes(pattern), pattern)
   }
   assert.equal(manifest.version, undefined)
-  assert.equal(manifest.type, undefined)
+  assert.equal(manifest.type, 'plugin')
 })
 
 test('saved-view title commands publish the owner or board ADMIN requirement', async () => {

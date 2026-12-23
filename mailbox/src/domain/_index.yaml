@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.mailbox.domain
+entries:
+  - name: request
+    kind: library.lua
+    source: file://request.lua
+    modules: [time]
+    imports:
+      types: kickside.mailbox:types
+  - name: reply
+    kind: library.lua
+    source: file://reply.lua
+    imports:
+      types: kickside.mailbox:types

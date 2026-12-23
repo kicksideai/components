@@ -32,6 +32,12 @@ entries:
   meta:
     comment: Resolves the board execution identity the migration job runs under.
   component: kickside/execution
+- name: dep.kickside.security
+  version: '>=0.2.36'
+  kind: ns.dependency
+  meta:
+    comment: Resolves declared holder groups, composed and custom ones included.
+  component: kickside/security
 - name: dep.kickside.contract
   version: '>=0.3.13'
   kind: ns.dependency

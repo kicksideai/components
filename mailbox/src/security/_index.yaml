@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.mailbox.security
+entries:
+  - name: module_access
+    kind: security.policy
+    meta:
+      title: Read mailboxes
+      comment: Find and read mail in the mailboxes a person can access.
+      surface: kickside.mailbox
+      intent: module_access
+      includes: [kickside.mailbox.security:module_runtime]
+    groups: []
+    policy:
+      resources:
+        - kickside.mailbox:definition
+        - kickside.mailbox.traits:mailbox_reader
+        - kickside.mailbox.traits:mailbox_read
+        - kickside.mailbox.traits:mailbox_save_attachment
+      actions: [registry.get, registry.find]
+      effect: allow
+  - name: module_runtime
+    kind: security.policy
+    meta: {private: true}
+    groups: []
+    policy:
+      resources:
+        - kickside.mailbox:driver
+        - kickside.mailbox.traits:mailbox_read
+        - kickside.mailbox.traits:mailbox_save_attachment
+      actions: [contract.get, contract.implementations, funcs.call]
+      effect: allow
+  - name: user_security_scope
+    kind: ns.requirement
+    default: kickside.security.groups:members
+    meta: {value_kind: security.scope, description: Security group whose members can read the mailboxes they have access to.}
+    targets:
+      - {entry: 'kickside.mailbox.security:module_access', path: '.groups +='}
+      - {entry: 'kickside.mailbox.security:module_runtime', path: '.groups +='}

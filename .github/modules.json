@@ -321,6 +321,19 @@
       "pg_database": "kickside_test_work_templates",
       "extra_tests": []
     },
+    "mailbox": {
+      "path": "mailbox",
+      "organization": "kickside",
+      "module": "mailbox",
+      "type": "plugin",
+      "visibility": "public",
+      "embed": [],
+      "targets": ["setup", "lint", "test", "test-pg", "verify", "structure"],
+      "harness": "test",
+      "profiles": ["postgres"],
+      "pg_database": "kickside_test_mailbox",
+      "extra_tests": []
+    },
     "work-agent-queue": {
       "path": "work-agent-queue",
       "organization": "kickside",

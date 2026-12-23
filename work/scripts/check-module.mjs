@@ -58,17 +58,15 @@ const declaredFixtures = new Set([
   'work/test/src/bulk_move.yaml: private platform reference: kickside.users.binding:scope_resolver_func',
   // Sync fixture that holds a stage install delegates to the installed sync method.
   'work/test/src/flow_binding.yaml: private platform reference: kickside.sync:sync_prepare_install',
-  // Public host policy inputs keep the bounded delivery integration cases short.
-  'work/test/.wippy.yaml: override of a private or production entry: kickside.workflows:policy:meta.launch.completion_check.initial',
-  'work/test/.wippy.yaml: override of a private or production entry: kickside.automation:policy:meta.delivery.retry_after_ms',
   // Frozen-plan fixture reads the schema command the held install replays.
   'work/test/src/flow_binding.yaml: private Work reference: kickside.work.command:schema_commands',
   // Threads fixture holds rebuild jobs by their job type.
   'work/test/src/reindex_threads.lua: private Work reference: kickside.work.jobs:reindex',
   'work/test/src/reindex_threads.lua: private Work reference: kickside.work.jobs:recompute',
   'work/test/src/_index.yaml: wildcard allow policy: fixture_gate_registry',
-  // Retention runs at a supplied instant, and stays disabled during released-install schema reshape.
+  // Retention runs at a supplied instant, counts prune boundary reads, and stays disabled during released-install schema reshape.
   'work/test/src/retention_fleet.yaml: private Work reference: kickside.work.jobs:retention',
+  'work/test/src/retention_fleet.yaml: private Work reference: kickside.work.read:threads',
   'work/test/.wippy.yaml: private Work reference: kickside.work.jobs:owner',
   'work/test/src/install_upgrade_test.lua: private Work reference: kickside.work.jobs:owner',
   // Realtime capture receives process.send, which the runtime checks against the target process id.

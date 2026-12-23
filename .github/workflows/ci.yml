@@ -237,7 +237,7 @@ jobs:
           exit 1; }
       - name: Enforce Work family structure
         if: ${{ !cancelled() && matrix.engine == 'sqlite' &&
-          contains(fromJSON('["work","work-planning","work-time","work-search","work-kanban","work-admin","work-templates","work-agent-queue"]'),
+          contains(fromJSON('["work","work-planning","work-time","work-search","work-kanban","work-admin","work-templates","work-agent-queue","mailbox"]'),
           matrix.module) }}
         env:
           MODULE: ${{ matrix.module }}
@@ -254,7 +254,7 @@ jobs:
 
           node scripts/check_structure.mjs work/test/plugins/third-plugin --peer work --platform ../kickside || status=1
 
-          make -k -C work check-plugin-ids check-conformance || status=1
+          make -k -C work check-plugin-ids check-module-layout check-conformance || status=1
 
           exit "$status"
       - name: Verify PostgreSQL export snapshot

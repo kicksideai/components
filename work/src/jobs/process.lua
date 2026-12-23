@@ -4,6 +4,7 @@ local board_repo = require("board_repo")
 local item_repo = require("item_repo")
 local component = require("component")
 local execution_identity = require("execution_identity")
+local guards = require("guards")
 local apply_ops = require("apply_ops")
 local database = require("database")
 local jobs = require("jobs")
@@ -79,6 +80,11 @@ local function batch(input: types.ProcessRequest, timer: boolean): (types.Proces
         if request then
             local board, item = request.board, request.item
             board.caller_error = principals.resolve(board)
+            local _, prepare_err = database.with_db(function(db): (boolean?, error?)
+                local perr = guards.prepare(db, board)
+                return perr == nil, perr
+            end)
+            if prepare_err then return nil, prepare_err end
             local findings, guard_err = writer.invariants(board, item, request.ids)
             if guard_err then return nil, guard_err end
             if not values.equal(item.findings or {}, findings) then

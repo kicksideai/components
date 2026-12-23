@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.mailbox
+entries:
+  - name: definition
+    kind: ns.definition
+    readme: file://README.md
+    meta: {title: Mailbox}
+  - name: dep.component
+    kind: ns.dependency
+    version: "*"
+    component: kickside/component
+  - name: dep.contract
+    kind: ns.dependency
+    version: "*"
+    component: kickside/contract
+  - name: dep.uploads
+    kind: ns.dependency
+    version: "*"
+    component: kickside/uploads
+  - name: types
+    kind: library.lua
+    source: file://types.lua
+  - name: driver
+    kind: contract.definition
+    meta:
+      title: Mailbox driver
+      comment: >-
+        Reads the mailbox of one connection. A binding names its connections with meta.provider and declares
+        context_required component_id. Each method opens the connection as the caller with READ access. Errors carry
+        details.code from kickside.mailbox:types CODES; rate_limited adds retry_after_ms.
+    methods:
+      - name: describe
+        description: "Name the account and what this mailbox can do. A capability that the granted permissions do not cover is false, and missing_scopes names the permissions."
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"deadline": {"type": "string"}}, "required": [], "additionalProperties": false}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"account": {"type": "object", "properties": {"address": {"type": "string"}, "name": {"type": "string"}, "aliases": {"type": "array", "items": {"type": "string"}}}, "required": ["address", "aliases"]}, "capabilities": {"type": "object"}, "missing_scopes": {"type": "array", "items": {"type": "string"}}, "limits": {"type": "object", "properties": {"max_message_bytes": {"type": "integer", "minimum": 1}, "max_recipients": {"type": "integer", "minimum": 1}, "page_max": {"type": "integer", "minimum": 1}}, "required": ["max_message_bytes", "page_max"]}}, "required": ["account", "capabilities", "limits"]}'
+      - name: list_folders
+        description: "List the folders and labels."
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"deadline": {"type": "string"}}, "required": [], "additionalProperties": false}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"folders": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "path": {"type": "string"}, "role": {"enum": ["inbox", "sent", "drafts", "trash", "junk", "archive", "all"]}, "kind": {"enum": ["folder", "label"]}, "selectable": {"type": "boolean"}, "total": {"type": "integer", "minimum": 0}, "unread": {"type": "integer", "minimum": 0}}, "required": ["id", "name", "path", "kind", "selectable"]}}}, "required": ["folders"]}'
+      - name: search
+        description: "Find messages, newest first. The fields of query are joined with AND. A field the service cannot search is refused with code unsupported_query and details.field."
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"query": {"type": "object", "properties": {"text": {"type": "string"}, "from": {"type": "string"}, "to": {"type": "string"}, "subject": {"type": "string"}, "body": {"type": "string"}, "since": {"type": "string"}, "before": {"type": "string"}, "label": {"type": "string"}, "rfc_message_id": {"type": "string"}, "unread": {"type": "boolean"}, "flagged": {"type": "boolean"}, "has_attachments": {"type": "boolean"}}, "required": [], "additionalProperties": false}, "folder_id": {"type": "string"}, "limit": {"type": "integer", "minimum": 1}, "cursor": {"type": "string"}, "deadline": {"type": "string"}}, "required": ["query", "limit"], "additionalProperties": false}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"messages": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}, "subject": {"type": "string"}, "received_at": {"type": "string"}, "seen": {"type": "boolean"}, "flagged": {"type": "boolean"}, "draft": {"type": "boolean"}, "folder_ids": {"type": "array", "items": {"type": "string"}}, "labels": {"type": "array", "items": {"type": "string"}}, "kind": {"enum": ["message", "bounce", "auto_reply", "list"]}, "auth": {"enum": ["pass", "fail", "none", "unknown"]}}, "required": ["id", "folder_ids", "to", "cc", "subject", "received_at", "seen", "flagged", "draft", "labels", "kind", "auth"]}}, "next_cursor": {"type": "string"}, "has_more": {"type": "boolean"}, "total": {"type": "integer", "minimum": 0}}, "required": ["messages", "has_more"]}'
+      - name: get_messages
+        description: "Read messages. A message that cannot be read is named in failures; the others are answered. Reading leaves the seen flag as it is. A cut text has truncated = true."
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"ids": {"type": "array", "items": {"type": "string"}}, "detail": {"enum": ["summary", "body"]}, "max_body_bytes": {"type": "integer", "minimum": 0}, "deadline": {"type": "string"}}, "required": ["ids", "detail", "max_body_bytes"], "additionalProperties": false}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"messages": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}, "subject": {"type": "string"}, "received_at": {"type": "string"}, "seen": {"type": "boolean"}, "flagged": {"type": "boolean"}, "draft": {"type": "boolean"}, "folder_ids": {"type": "array", "items": {"type": "string"}}, "labels": {"type": "array", "items": {"type": "string"}}, "kind": {"enum": ["message", "bounce", "auto_reply", "list"]}, "auth": {"enum": ["pass", "fail", "none", "unknown"]}, "text": {"type": "string"}, "html": {"type": "string"}, "truncated": {"type": "boolean"}, "attachments": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}, "filename": {"type": "string"}, "content_type": {"type": "string"}, "size": {"type": "integer", "minimum": 0}, "inline": {"type": "boolean"}, "kind": {"enum": ["file", "item", "link"]}, "url": {"type": "string"}}, "required": ["id", "filename", "content_type", "inline", "kind"]}}, "references": {"type": "array", "items": {"type": "string"}}}, "required": ["id", "folder_ids", "to", "cc", "subject", "received_at", "seen", "flagged", "draft", "labels", "kind", "auth", "text", "truncated", "attachments", "references", "reply_to", "bcc"]}}, "failures": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}, "code": {"type": "string"}}, "required": ["id", "code"]}}}, "required": ["messages", "failures"]}'
+      - name: get_thread
+        description: "List the messages of a conversation, oldest first."
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"thread_id": {"type": "string"}, "limit": {"type": "integer", "minimum": 1}, "cursor": {"type": "string"}, "deadline": {"type": "string"}}, "required": ["thread_id", "limit"], "additionalProperties": false}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"messages": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}, "subject": {"type": "string"}, "received_at": {"type": "string"}, "seen": {"type": "boolean"}, "flagged": {"type": "boolean"}, "draft": {"type": "boolean"}, "folder_ids": {"type": "array", "items": {"type": "string"}}, "labels": {"type": "array", "items": {"type": "string"}}, "kind": {"enum": ["message", "bounce", "auto_reply", "list"]}, "auth": {"enum": ["pass", "fail", "none", "unknown"]}}, "required": ["id", "folder_ids", "to", "cc", "subject", "received_at", "seen", "flagged", "draft", "labels", "kind", "auth"]}}, "next_cursor": {"type": "string"}, "has_more": {"type": "boolean"}, "total": {"type": "integer", "minimum": 0}}, "required": ["messages", "has_more"]}'
+      - name: get_attachment
+        description: "Read the bytes of one attachment. More than max_bytes is refused with code message_too_large, an attachment without a file with code not_downloadable."
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"message_id": {"type": "string"}, "attachment_id": {"type": "string"}, "max_bytes": {"type": "integer", "minimum": 1}, "deadline": {"type": "string"}}, "required": ["message_id", "attachment_id", "max_bytes"], "additionalProperties": false}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"filename": {"type": "string"}, "content_type": {"type": "string"}, "size": {"type": "integer", "minimum": 0}, "content": {"type": "string", "description": "The bytes."}}, "required": ["filename", "content_type", "size", "content"]}'
+      - name: changes
+        description: "List what is new in a folder since a cursor. Without a cursor the position is now, and only mail received from since on is listed. next_cursor passes no message that the answer leaves out, and the same cursor lists the same messages again. gap says that the position is lost and the answer continues from a date. Every added message is listed; updated and removed come where the service offers them."
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"folder_id": {"type": "string"}, "cursor": {"type": "string"}, "since": {"type": "string"}, "limit": {"type": "integer", "minimum": 1}, "deadline": {"type": "string"}}, "required": ["folder_id", "limit"], "additionalProperties": false}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"changes": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string"}, "kind": {"enum": ["added", "updated", "removed"]}, "message": {"type": "object", "properties": {"id": {"type": "string"}, "subject": {"type": "string"}, "received_at": {"type": "string"}, "seen": {"type": "boolean"}, "flagged": {"type": "boolean"}, "draft": {"type": "boolean"}, "folder_ids": {"type": "array", "items": {"type": "string"}}, "labels": {"type": "array", "items": {"type": "string"}}, "kind": {"enum": ["message", "bounce", "auto_reply", "list"]}, "auth": {"enum": ["pass", "fail", "none", "unknown"]}}, "required": ["id", "folder_ids", "to", "cc", "subject", "received_at", "seen", "flagged", "draft", "labels", "kind", "auth"]}}, "required": ["id", "kind"]}}, "next_cursor": {"type": "string"}, "has_more": {"type": "boolean"}, "gap": {"type": "object", "properties": {"reason": {"type": "string"}, "since": {"type": "string"}}, "required": ["reason"]}}, "required": ["changes", "next_cursor", "has_more"]}'

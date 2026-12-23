@@ -93,6 +93,16 @@
       "commands": "set -euo pipefail\ndatabase=\"ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_work_templates\"\ncreatedb \"$database\"\ntrap 'dropdb \"$database\"' EXIT\nmake -C work-templates setup\nmake -C work-templates test TEST_ARGS=\"--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT\"\n"
     },
     {
+      "module": "mailbox",
+      "engine": "sqlite",
+      "commands": "make -C mailbox verify\nversion=$(jq -r '.\"mailbox\" // \"0.1.0\"' .release-please-manifest.json)\nwippy publish --config mailbox --version \"$version\" --dry-run --create --module-visibility public --module-type plugin\n"
+    },
+    {
+      "module": "mailbox",
+      "engine": "postgres",
+      "commands": "set -euo pipefail\ndatabase=\"ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_mailbox\"\ncreatedb \"$database\"\ntrap 'dropdb \"$database\"' EXIT\nmake -C mailbox setup\nmake -C mailbox test TEST_ARGS=\"--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT\"\n"
+    },
+    {
       "module": "work-agent-queue",
       "engine": "sqlite",
       "commands": "make -C work-agent-queue verify\nversion=$(jq -r '.\"work-agent-queue\" // \"0.1.0\"' .release-please-manifest.json)\nwippy publish --config work-agent-queue --version \"$version\" --dry-run --create --module-visibility public --module-type plugin\n"

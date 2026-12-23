@@ -21,6 +21,28 @@ local function define()
             else test.eq(err:details().code,"access_group_missing") end
         end)
 
+        test.it("accepts holder groups that are composed, composed over members, or native", function()
+            local h=fixture.board()
+            local groups={"app.security:composed_work_admin","app.security:work_admin","kickside.security.groups:members"}
+            for _,group in ipairs(groups) do
+                local checked,err=h.call("direct",{target="kickside.work.read:resolve_principal",input={groups={group},validate_only=true}})
+                test.is_nil(err,group)
+                test.eq(true,checked,group)
+            end
+            local checked,err=h.call("direct",{target="kickside.work.read:resolve_principal",input={groups=groups,validate_only=true}})
+            test.is_nil(err)
+            test.eq(true,checked)
+        end)
+
+        test.it("refuses a holder list that names one absent group", function()
+            local h=fixture.board()
+            local checked,err=h.call("direct",{target="kickside.work.read:resolve_principal",
+                input={groups={"kickside.security.groups:members","app:no_such_holder"},validate_only=true}})
+            test.is_nil(checked)
+            test.not_nil(err)
+            test.eq(errors.NOT_FOUND,err:kind())
+        end)
+
         test.it("denies a member's trusted runtime metadata update", function()
             local h = scoped.board(scoped.admin())
             local member = scoped.member()

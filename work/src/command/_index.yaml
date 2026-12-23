@@ -173,6 +173,7 @@ entries:
   kind: library.lua
   source: file://prepare.lua
   imports:
+    guards: kickside.work.plugins:guards
     schema_repo: kickside.work.persist:schema_repo
     item_repo: kickside.work.persist:item_repo
     board_repo: kickside.work.persist:board_repo
@@ -653,6 +654,7 @@ entries:
   source: file://migration.lua
   modules: [time, security]
   imports:
+    guards: kickside.work.plugins:guards
     job_types: kickside.core.jobs:types
     storage: kickside.work.persist:types
     schema_repo: kickside.work.persist:schema_repo
