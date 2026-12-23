@@ -77,6 +77,27 @@ const declaredFixtures = new Set([
   'work-admin/test/.wippy.yaml: private Work reference: kickside.work.command:migration',
   // The Templates upgrade test seeds its isolated database before applying the new migration.
   'work-templates/test/src/install_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_templates_request',
+  // Seed and clean up 0.1.55-era plugin tables before applying the additive upgrade migrations.
+  'work-planning/test/src/planning_storage.lua: SQL write into module or platform state: INSERT INTO kickside_work_item',
+  'work-planning/test/src/planning_storage.lua: SQL write into module or platform state: INSERT INTO kickside_work_planning_sprint',
+  'work-planning/test/src/planning_storage.lua: SQL write into module or platform state: INSERT INTO kickside_work_planning_capacity',
+  'work-planning/test/src/planning_storage.lua: SQL write into module or platform state: DELETE FROM kickside_work_item',
+  'work-planning/test/src/planning_storage.lua: SQL write into module or platform state: DELETE FROM kickside_work_planning_capacity_sprint',
+  'work-planning/test/src/planning_storage.lua: SQL write into module or platform state: DELETE FROM kickside_work_planning_attachment',
+  'work-time/test/src/storage_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_attachment',
+  'work-time/test/src/storage_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_item',
+  'work-time/test/src/storage_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_worklog',
+  'work-time/test/src/storage_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_receipt',
+  'work-time/test/src/storage_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_total',
+  'work-time/test/src/storage_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_daily',
+  'work-time/test/src/storage_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_mark',
+  'work-time/test/src/storage_test.lua: SQL write into module or platform state: DELETE FROM kickside_work_time_',
+  'work-search/test/src/released_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_search_state',
+  'work-search/test/src/released_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_search_row',
+  'work-search/test/src/released_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_search_fts',
+  'work-search/test/src/released_upgrade_test.lua: SQL write into module or platform state: DELETE FROM kickside_work_search_row',
+  'work-search/test/src/released_upgrade_test.lua: SQL write into module or platform state: DELETE FROM kickside_work_search_state',
+  'work-search/test/src/released_upgrade_test.lua: SQL write into module or platform state: DELETE FROM kickside_work_search_fts',
   // Seed pre-upgrade operation rows for the migration's composite-key cutover.
   'work/test/src/operation_authority_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_operation',
   // Seed the prefix and retention rows of a released install before the upgrade.

@@ -2,6 +2,16 @@
 version: '1.0'
 namespace: kickside.work.planning.migrations
 entries:
+- name: 00_released_stage
+  kind: function.lua
+  meta:
+    type: migration
+    tags: [work-planning]
+    timestamp: '2026-11-23T23:00:00Z'
+  source: file://00_released_stage.lua
+  method: migrate
+  imports:
+    migration: wippy.migration:migration
 - name: 01_planning
   kind: function.lua
   meta:
@@ -9,6 +19,16 @@ entries:
     tags: [work-planning]
     timestamp: '2026-11-24T00:00:00Z'
   source: file://01_planning.lua
+  method: migrate
+  imports:
+    migration: wippy.migration:migration
+- name: 02_released_restore
+  kind: function.lua
+  meta:
+    type: migration
+    tags: [work-planning]
+    timestamp: '2026-11-24T01:00:00Z'
+  source: file://02_released_restore.lua
   method: migrate
   imports:
     migration: wippy.migration:migration

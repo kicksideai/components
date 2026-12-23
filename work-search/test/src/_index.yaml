@@ -299,6 +299,15 @@ entries:
     actors: app:actors
     jobs: kickside.core.jobs:jobs
     gateway: app:gateway_url
+- name: search_released_upgrade_test
+  kind: function.lua
+  meta: { type: test, suite: kickside_work_search_upgrade }
+  source: file://released_upgrade_test.lua
+  method: run
+  modules: [sql]
+  imports:
+    test: wippy.test:test
+    migration_runner: wippy.migration:runner
 - name: dep.views
   kind: ns.dependency
   version: '*'

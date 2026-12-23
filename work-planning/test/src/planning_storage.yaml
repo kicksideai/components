@@ -10,3 +10,4 @@ entries:
   modules: [registry, sql]
   imports:
     test: wippy.test:test
+    migration_runner: wippy.migration:runner
