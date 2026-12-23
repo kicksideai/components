@@ -100,6 +100,19 @@ const declaredFixtures = new Set([
   'work-search/test/src/released_upgrade_test.lua: SQL write into module or platform state: DELETE FROM kickside_work_search_row',
   'work-search/test/src/released_upgrade_test.lua: SQL write into module or platform state: DELETE FROM kickside_work_search_state',
   'work-search/test/src/released_upgrade_test.lua: SQL write into module or platform state: DELETE FROM kickside_work_search_fts',
+  // Published-compatibility upgrade recipes seed published-version rows before applying added migrations.
+  'work-planning/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_planning_attachment',
+  'work-planning/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_planning_capacity_sprint',
+  'work-planning/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_planning_capacity',
+  'work-time/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_attachment',
+  'work-time/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_item',
+  'work-time/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_worklog',
+  'work-time/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_mark',
+  'work-time/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_total',
+  'work-time/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_daily',
+  'work-search/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_search_state',
+  'work-search/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_search_row',
+  'work-search/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_search_fts',
   // Seed pre-upgrade operation rows for the migration's composite-key cutover.
   'work/test/src/operation_authority_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_operation',
   // Seed the prefix and retention rows of a released install before the upgrade.
