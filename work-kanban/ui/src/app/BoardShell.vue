@@ -2,10 +2,9 @@
 <script setup lang="ts">
 import { useNoun } from '../presentation/noun'
 import { Icon } from '@iconify/vue'
-import SystemTabs from '@kickside/ui-kit/SystemTabs.vue'
 import Button from 'primevue/button'
 import Select from 'primevue/select'
-import { computed, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import type { KanbanTab } from '../route'
 import type { BoardOption } from '../work/types'
 
@@ -56,6 +55,21 @@ function copy(kind: 'board' | 'issue') {
 function changeTab(value: string) {
   if (props.tabs.some(tab => tab.value === value)) emit('tab', value)
 }
+
+function onTabKeydown(event: KeyboardEvent, index: number) {
+  if (!props.tabs.length) return
+  let next = -1
+  if (event.key === 'ArrowRight') next = (index + 1) % props.tabs.length
+  else if (event.key === 'ArrowLeft') next = (index - 1 + props.tabs.length) % props.tabs.length
+  else if (event.key === 'Home') next = 0
+  else if (event.key === 'End') next = props.tabs.length - 1
+  if (next < 0) return
+  event.preventDefault()
+  changeTab(props.tabs[next].value)
+  const list = (event.currentTarget as HTMLElement | null)?.parentElement
+  const buttons = list?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+  buttons?.[next]?.focus()
+}
 </script>
 
 <template>
@@ -94,6 +108,26 @@ function changeTab(value: string) {
         </Select>
         <p v-if="summary" class="kx-head-sub" :title="summary">{{ summary }}</p>
       </div>
+      <div
+        v-if="active || refreshing"
+        class="kanban-tabs"
+        role="tablist"
+        aria-label="Work views"
+      >
+        <button
+          v-for="(item, index) in props.tabs"
+          :key="item.value"
+          type="button"
+          role="tab"
+          class="kanban-tab"
+          :class="{ active: tab === item.value }"
+          :aria-selected="tab === item.value"
+          :aria-controls="panel"
+          :tabindex="tab === item.value ? 0 : -1"
+          @click="changeTab(item.value)"
+          @keydown="onTabKeydown($event, index)"
+        >{{ item.label }}</button>
+      </div>
       <div class="kx-head-actions kanban-actions">
         <Button v-if="active && tab === 'board'" class="kanban-icon-action" type="button" text severity="secondary"
           aria-label="Compact card density" :aria-pressed="compact" :title="compact ? 'Show standard cards' : 'Show compact cards'"
@@ -111,10 +145,5 @@ function changeTab(value: string) {
         <div class="kanban-head-create"><slot name="create-issue" /></div>
       </div>
     </header>
-    <SystemTabs v-if="active || refreshing"
-      class="kanban-tabs" :value="tab ?? ''" label="Work views"
-      :items="props.tabs.map(tab => ({ ...tab, controls: panel }))"
-      @update:value="changeTab"
-    />
   </div>
 </template>

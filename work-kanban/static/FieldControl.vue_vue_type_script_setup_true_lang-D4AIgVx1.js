@@ -1,4 +1,4 @@
-import { defineComponent as ee, ref as N, shallowRef as ce, onScopeDispose as ae, watch as J, computed as q, openBlock as m, createElementBlock as w, createElementVNode as A, toDisplayString as W, createBlock as M, unref as a, withModifiers as Y, createCommentVNode as I, useModel as ie, useId as me, createVNode as E, withDirectives as ne, Fragment as fe, renderList as ve, withCtx as G, vShow as oe, renderSlot as we, mergeModels as re, nextTick as ge, normalizeClass as xe, createTextVNode as Ve } from "vue";
+import { defineComponent as ee, ref as N, shallowRef as ce, onScopeDispose as ae, watch as J, computed as q, openBlock as m, createElementBlock as w, createElementVNode as A, toDisplayString as W, createBlock as M, unref as a, withModifiers as Y, createCommentVNode as L, useModel as ie, useId as me, createVNode as E, withDirectives as oe, Fragment as fe, renderList as ve, withCtx as G, vShow as ne, renderSlot as we, mergeModels as re, nextTick as ge, normalizeClass as xe, createTextVNode as Ve } from "vue";
 import { loadByTagName as te } from "@wippy-fe/proxy";
 import T from "primevue/button";
 import Ce from "primevue/checkbox";
@@ -7,7 +7,7 @@ import qe from "primevue/inputnumber";
 import se from "primevue/inputtext";
 import $e from "primevue/multiselect";
 import de from "primevue/select";
-import { M as Ne, s as Me, v as Be, m as Ee, r as Ie, a as Le, t as Te, j as _, q as ze } from "./kanban-page-YSCAzT6C.js";
+import { L as Ne, o as Me, s as Be, m as Ee, r as Le, a as Ie, t as Te, j as _, q as ze } from "./kanban-page-ClUtwprY.js";
 import { Icon as ue } from "@iconify/vue";
 import De from "primevue/popover";
 import Pe from "primevue/textarea";
@@ -18,9 +18,9 @@ function Oe(e) {
 function be(e) {
   return new RegExp("(^|[^\\w/#-])(" + Oe(e) + "-\\d+)(?![\\w-])", "g");
 }
-function Re(e, o, v) {
-  if (!o) return e;
-  const l = be(o);
+function Re(e, n, v) {
+  if (!n) return e;
+  const l = be(n);
   let s = !1;
   return e.split(`
 `).map((d) => Ue.test(d.trimStart()) ? (s = !s, d) : s ? d : d.split(/(`[^`]*`|\[[^\]]*\]\([^)]*\)|<[^>]+>)/).map((y, V) => V % 2 ? y : y.replace(l, (g, $, u) => {
@@ -29,43 +29,43 @@ function Re(e, o, v) {
   })).join("")).join(`
 `);
 }
-function Fe(e, o) {
-  return o ? [...new Set(Array.from(e.matchAll(be(o)), (v) => v[2]))] : [];
+function Fe(e, n) {
+  return n ? [...new Set(Array.from(e.matchAll(be(n)), (v) => v[2]))] : [];
 }
-function pe(e, o, v) {
+function pe(e, n, v) {
   const l = e.lastIndexOf(`
-`, o - 1) + 1, s = e.indexOf(`
+`, n - 1) + 1, s = e.indexOf(`
 `, v);
   return [l, s < 0 ? e.length : s];
 }
-function Ke(e, o, v, l) {
-  const s = e.slice(o, v), d = (f, p, k) => {
-    const L = s || k;
-    return { text: e.slice(0, o) + f + L + p + e.slice(v), start: o + f.length, end: o + f.length + L.length };
+function Ke(e, n, v, l) {
+  const s = e.slice(n, v), d = (f, p, k) => {
+    const I = s || k;
+    return { text: e.slice(0, n) + f + I + p + e.slice(v), start: n + f.length, end: n + f.length + I.length };
   };
   if (l === "bold") return d("**", "**", "bold text");
   if (l === "italic") return d("_", "_", "italic text");
   if (l === "code") return s.includes(`
 `) ? d("```\n", "\n```", "code") : d("`", "`", "code");
   if (l === "link") {
-    const f = s || "link text", p = e.slice(0, o) + "[" + f + "](https://)" + e.slice(v), k = o + f.length + 3;
+    const f = s || "link text", p = e.slice(0, n) + "[" + f + "](https://)" + e.slice(v), k = n + f.length + 3;
     return { text: p, start: k, end: k + 8 };
   }
-  const [y, V] = pe(e, o, v), g = e.slice(y, V).split(`
+  const [y, V] = pe(e, n, v), g = e.slice(y, V).split(`
 `), $ = (f) => l === "bullet" ? "- " : l === "number" ? f + 1 + ". " : l === "check" ? "- [ ] " : "> ", b = g.map((f, p) => $(p) + f).join(`
 `);
   return { text: e.slice(0, y) + b + e.slice(V), start: y + $(0).length, end: y + b.length };
 }
 const je = /^(\s*)(- \[[ xX]\] |[-*+] |(\d+)\. |> )(.*)$/;
-function Ae(e, o) {
-  const [v] = pe(e, o, o), l = e.slice(v, o), s = je.exec(l);
+function Ae(e, n) {
+  const [v] = pe(e, n, n), l = e.slice(v, n), s = je.exec(l);
   if (!s) return;
   const [, d, y, V, g] = s;
   if (!g.trim())
-    return { text: e.slice(0, v) + e.slice(o), start: v, end: v };
+    return { text: e.slice(0, v) + e.slice(n), start: v, end: v };
   const $ = V !== void 0 ? Number(V) + 1 + ". " : y.startsWith("- [") ? "- [ ] " : y, u = `
 ` + d + $;
-  return { text: e.slice(0, o) + u + e.slice(o), start: o + u.length, end: o + u.length };
+  return { text: e.slice(0, n) + u + e.slice(n), start: n + u.length, end: n + u.length };
 }
 const Je = [
   ["year", 31536e3],
@@ -75,17 +75,17 @@ const Je = [
   ["hour", 3600],
   ["minute", 60]
 ];
-function Nt(e, o = Date.now()) {
+function Nt(e, n = Date.now()) {
   const v = new Date(e).valueOf();
   if (Number.isNaN(v)) return "";
-  const l = Math.round((v - o) / 1e3), s = new Intl.RelativeTimeFormat(void 0, { numeric: "auto" });
+  const l = Math.round((v - n) / 1e3), s = new Intl.RelativeTimeFormat(void 0, { numeric: "auto" });
   for (const [d, y] of Je)
     if (Math.abs(l) >= y) return s.format(Math.round(l / y), d);
   return "just now";
 }
 function Mt(e) {
-  const o = new Date(e);
-  return Number.isNaN(o.valueOf()) ? e : o.toLocaleString(void 0, { dateStyle: "medium", timeStyle: "short" });
+  const n = new Date(e);
+  return Number.isNaN(n.valueOf()) ? e : n.toLocaleString(void 0, { dateStyle: "medium", timeStyle: "short" });
 }
 const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowing"], Qe = ["source"], Xe = {
   key: 1,
@@ -98,31 +98,31 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
     collapsible: { type: Boolean }
   },
   setup(e) {
-    const o = e, v = Ne(), l = N(!1), s = N(), d = N(!1), y = N(!1), V = ce(/* @__PURE__ */ new Map());
+    const n = e, v = Ne(), l = N(!1), s = N(), d = N(!1), y = N(!1), V = ce(/* @__PURE__ */ new Map());
     let g = !0;
     ae(() => {
       g = !1;
     }), te("wc-render-markdown", { timeoutMs: 8e3 }).then(() => {
       g && (l.value = !0);
     }, () => {
-    }), J([() => o.source, () => v.board.value, () => v.schema.value?.key_prefix], async ([b, f, p]) => {
+    }), J([() => n.source, () => v.board.value, () => v.schema.value?.key_prefix], async ([b, f, p]) => {
       const k = Fe(b, p).slice(0, Ge);
       if (!f || !k.length) return;
-      const L = await Promise.all(k.map((C) => v.resolve(C).then((D) => [C, D], () => {
+      const I = await Promise.all(k.map((C) => v.resolve(C).then((D) => [C, D], () => {
       })));
-      !g || f !== v.board.value || (V.value = new Map(L.filter((C) => !!C)));
+      !g || f !== v.board.value || (V.value = new Map(I.filter((C) => !!C)));
     }, { immediate: !0 });
     const $ = q(() => {
       const b = v.board.value, f = V.value;
-      return !b || !f.size ? o.source : Re(
-        o.source,
+      return !b || !f.size ? n.source : Re(
+        n.source,
         v.schema.value?.key_prefix,
         (p) => f.has(p) ? new URL(Me + "/" + Be(b, f.get(p)), document.baseURI).href : void 0
       );
     });
     let u;
     return J(s, (b) => {
-      if (u?.disconnect(), !b || !o.collapsible) return;
+      if (u?.disconnect(), !b || !n.collapsible) return;
       u = new ResizeObserver(() => {
         y.value = b.scrollHeight > b.clientHeight + 1;
       }), u.observe(b);
@@ -151,7 +151,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
         label: d.value ? "Show less" : "Show more",
         "aria-expanded": d.value,
         onClick: f[0] || (f[0] = Y((p) => d.value = !d.value, ["stop"]))
-      }, null, 8, ["label", "aria-expanded"])) : I("", !0)
+      }, null, 8, ["label", "aria-expanded"])) : L("", !0)
     ]));
   }
 }), Ze = ["data-open", "data-disabled"], _e = ["aria-label"], et = {
@@ -161,10 +161,10 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
 }, tt = { class: "kanban-editor-tools" }, lt = ["aria-label"], at = {
   key: 2,
   class: "kanban-editor-foot"
-}, it = { class: "kanban-editor-hint" }, nt = {
+}, it = { class: "kanban-editor-hint" }, ot = {
   key: 1,
   role: "status"
-}, ot = /* @__PURE__ */ ee({
+}, nt = /* @__PURE__ */ ee({
   __name: "MarkdownEditor",
   props: /* @__PURE__ */ re({
     label: {},
@@ -180,8 +180,8 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
     mentionsModifiers: {}
   }),
   emits: /* @__PURE__ */ re(["submit", "cancel"], ["update:modelValue", "update:mentions"]),
-  setup(e, { expose: o, emit: v }) {
-    const l = e, s = ie(e, "modelValue"), d = ie(e, "mentions"), y = v, V = me(), g = N(), $ = N(), u = N("write"), b = N(!1), f = N(!1), p = ce(), k = q(() => !l.compact || b.value || !!s.value || u.value === "preview"), L = Ee(() => p.value ? [p.value] : []), C = [
+  setup(e, { expose: n, emit: v }) {
+    const l = e, s = ie(e, "modelValue"), d = ie(e, "mentions"), y = v, V = me(), g = N(), $ = N(), u = N("write"), b = N(!1), f = N(!1), p = ce(), k = q(() => !l.compact || b.value || !!s.value || u.value === "preview"), I = Ee(() => p.value ? [p.value] : []), C = [
       { format: "bold", icon: "tabler:bold", label: "Bold", keys: "B" },
       { format: "italic", icon: "tabler:italic", label: "Italic", keys: "I" },
       { format: "code", icon: "tabler:code", label: "Code", keys: "E" },
@@ -199,16 +199,16 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
     }
     async function O(i) {
       s.value = i.text, await ge();
-      const n = B();
-      n?.focus(), n?.setSelectionRange(i.start, i.end);
+      const o = B();
+      o?.focus(), o?.setSelectionRange(i.start, i.end);
     }
     function H(i) {
-      const n = B();
-      !n || l.disabled || O(Ke(s.value, n.selectionStart, n.selectionEnd, i));
+      const o = B();
+      !o || l.disabled || O(Ke(s.value, o.selectionStart, o.selectionEnd, i));
     }
     function P(i) {
-      const n = B();
-      if (!n || i.isComposing) return;
+      const o = B();
+      if (!o || i.isComposing) return;
       const r = i.metaKey || i.ctrlKey;
       if (r && i.key === "Enter") {
         i.preventDefault(), s.value.trim() && y("submit");
@@ -225,14 +225,14 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
           return;
         }
       }
-      if (i.key === "Enter" && !i.shiftKey && n.selectionStart === n.selectionEnd) {
-        const h = Ae(s.value, n.selectionStart);
+      if (i.key === "Enter" && !i.shiftKey && o.selectionStart === o.selectionEnd) {
+        const h = Ae(s.value, o.selectionStart);
         h && (i.preventDefault(), O(h));
       }
     }
     function Z(i) {
-      const n = i.target, r = n.selectionStart;
-      i.data === "@" && (r === 1 || /\s/.test(s.value[r - 2] ?? "")) && Q(n);
+      const o = i.target, r = o.selectionStart;
+      i.data === "@" && (r === 1 || /\s/.test(s.value[r - 2] ?? "")) && Q(o);
     }
     async function Q(i) {
       try {
@@ -243,22 +243,22 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
       $.value?.show(new Event("click"), i ?? B());
     }
     function U(i) {
-      const n = i.detail, r = n?.type, h = n?.id ?? n?.principal_id;
+      const o = i.detail, r = o?.type, h = o?.id ?? o?.principal_id;
       r !== "user" && r !== "group" || !h || (p.value = { kind: r, id: h });
     }
-    return J(() => p.value && L(p.value), async (i) => {
-      const n = p.value;
-      if (!n || !i) return;
-      p.value = void 0, $.value?.hide(), d.value.some((X) => X.id === n.id && X.kind === n.kind) || (d.value = [...d.value, n]);
+    return J(() => p.value && I(p.value), async (i) => {
+      const o = p.value;
+      if (!o || !i) return;
+      p.value = void 0, $.value?.hide(), d.value.some((X) => X.id === o.id && X.kind === o.kind) || (d.value = [...d.value, o]);
       const h = B()?.selectionStart ?? s.value.length, R = s.value[h - 1] === "@", F = "@" + i.replace(/\s+/g, " ") + " ", K = R ? h - 1 : h;
       await O({ text: s.value.slice(0, K) + F + s.value.slice(h), start: K + F.length, end: K + F.length });
-    }), o({ focus: () => B()?.focus() }), (i, n) => (m(), w("div", {
+    }), n({ focus: () => B()?.focus() }), (i, o) => (m(), w("div", {
       ref_key: "root",
       ref: g,
       class: "kanban-editor",
       "data-open": k.value || void 0,
       "data-disabled": e.disabled || void 0,
-      onFocusin: n[6] || (n[6] = (r) => b.value = !0),
+      onFocusin: o[6] || (o[6] = (r) => b.value = !0),
       onFocusout: z
     }, [
       k.value ? (m(), w("div", {
@@ -275,7 +275,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
             size: "small",
             label: "Write",
             "aria-pressed": u.value === "write",
-            onClick: n[0] || (n[0] = (r) => u.value = "write")
+            onClick: o[0] || (o[0] = (r) => u.value = "write")
           }, null, 8, ["text", "aria-pressed"]),
           E(a(T), {
             type: "button",
@@ -285,10 +285,10 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
             label: "Preview",
             "aria-pressed": u.value === "preview",
             disabled: !s.value.trim(),
-            onClick: n[1] || (n[1] = (r) => u.value = "preview")
+            onClick: o[1] || (o[1] = (r) => u.value = "preview")
           }, null, 8, ["text", "aria-pressed", "disabled"])
         ]),
-        ne(A("div", tt, [
+        oe(A("div", tt, [
           (m(), w(fe, null, ve(C, (r) => E(a(T), {
             key: r.format,
             type: "button",
@@ -299,7 +299,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
             "aria-label": r.label,
             title: r.label + (r.keys ? " (" + a(D) + r.keys + ")" : ""),
             disabled: e.disabled,
-            onMousedown: n[2] || (n[2] = Y(() => {
+            onMousedown: o[2] || (o[2] = Y(() => {
             }, ["prevent"])),
             onClick: (h) => H(r.format)
           }, {
@@ -320,9 +320,9 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
             "aria-label": "Mention someone",
             title: "Mention someone (@)",
             disabled: e.disabled,
-            onMousedown: n[3] || (n[3] = Y(() => {
+            onMousedown: o[3] || (o[3] = Y(() => {
             }, ["prevent"])),
-            onClick: n[4] || (n[4] = (r) => Q(r.currentTarget))
+            onClick: o[4] || (o[4] = (r) => Q(r.currentTarget))
           }, {
             icon: G(() => [
               E(a(ue), {
@@ -333,13 +333,13 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
             _: 1
           }, 8, ["disabled"])
         ], 512), [
-          [oe, u.value === "write"]
+          [ne, u.value === "write"]
         ])
-      ], 8, _e)) : I("", !0),
-      ne(E(a(Pe), {
+      ], 8, _e)) : L("", !0),
+      oe(E(a(Pe), {
         id: a(V),
         modelValue: s.value,
-        "onUpdate:modelValue": n[5] || (n[5] = (r) => s.value = r),
+        "onUpdate:modelValue": o[5] || (o[5] = (r) => s.value = r),
         class: "kanban-editor-input",
         "aria-label": e.label,
         placeholder: e.placeholder,
@@ -352,7 +352,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
         onKeydown: P,
         onInput: Z
       }, null, 8, ["id", "modelValue", "aria-label", "placeholder", "disabled", "rows", "autofocus"]), [
-        [oe, u.value === "write"]
+        [ne, u.value === "write"]
       ]),
       u.value === "preview" ? (m(), w("div", {
         key: 1,
@@ -361,11 +361,11 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
         "aria-label": e.label + " preview"
       }, [
         E(Ye, { source: s.value }, null, 8, ["source"])
-      ], 8, lt)) : I("", !0),
+      ], 8, lt)) : L("", !0),
       k.value ? (m(), w("div", at, [
         A("small", it, "Markdown supported · " + W(a(D)) + "Enter to " + W((e.submitLabel ?? "save").toLowerCase()), 1),
         we(i.$slots, "actions")
-      ])) : I("", !0),
+      ])) : L("", !0),
       E(a(De), {
         ref_key: "mentionPopover",
         ref: $,
@@ -381,7 +381,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
             kinds: "user,group",
             placeholder: "Search people…",
             onConfigChanged: U
-          }, null, 32)) : (m(), w("span", nt, "The people picker is unavailable."))
+          }, null, 32)) : (m(), w("span", ot, "The people picker is unavailable."))
         ]),
         _: 1
       }, 512)
@@ -409,15 +409,15 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
     work: {}
   },
   emits: ["update:modelValue", "chosen"],
-  setup(e, { expose: o, emit: v }) {
-    const l = e, s = v, d = me(), y = N(), V = N(!1), g = N(!1), $ = q(() => Ie.includes(l.field.code)), u = q(() => ["set", "list"].includes(l.field.cardinality ?? "")), b = q(() => l.field.type === "principal" || l.field.form === "principal"), f = q(() => l.field.type === "item"), p = q(() => [...l.field.options ?? []].sort((t, c) => (t.order ?? 0) - (c.order ?? 0)).map((t) => ({ id: t.id, label: t.label ?? t.id }))), k = q(() => typeof l.modelValue == "string" ? l.modelValue : void 0), L = q(() => typeof l.modelValue == "number" ? l.modelValue : void 0), C = q(() => Array.isArray(l.modelValue) ? l.modelValue : []), D = q(() => {
+  setup(e, { expose: n, emit: v }) {
+    const l = e, s = v, d = me(), y = N(), V = N(!1), g = N(!1), $ = q(() => Le.includes(l.field.code)), u = q(() => ["set", "list"].includes(l.field.cardinality ?? "")), b = q(() => l.field.type === "principal" || l.field.form === "principal"), f = q(() => l.field.type === "item"), p = q(() => [...l.field.options ?? []].sort((t, c) => (t.order ?? 0) - (c.order ?? 0)).map((t) => ({ id: t.id, label: t.label ?? t.id }))), k = q(() => typeof l.modelValue == "string" ? l.modelValue : void 0), I = q(() => typeof l.modelValue == "number" ? l.modelValue : void 0), C = q(() => Array.isArray(l.modelValue) ? l.modelValue : []), D = q(() => {
       if (!k.value) return;
       const t = new Date(/^\d{4}-\d{2}-\d{2}$/.test(k.value) ? k.value + "T00:00:00" : k.value);
       return Number.isNaN(t.valueOf()) ? void 0 : t;
     }), B = q(() => {
       const t = l.modelValue;
       return t && typeof t == "object" && "item" in t ? t : void 0;
-    }), z = Le((t) => {
+    }), z = Ie((t) => {
       const c = l.field.config?.item_type, x = l.field.config?.item_states, S = [
         ...c ? [{ field: "type", op: "eq", value: c }] : [],
         ...x?.length ? [{ field: "state", op: "in", value: x }] : []
@@ -430,7 +430,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
     J(() => l.modelValue, (t) => {
       if (u.value && !b.value && !p.value.length && !f.value) {
         const c = Array.isArray(t) ? t.map(String) : [];
-        JSON.stringify(n(i.value)) !== JSON.stringify(c) && (i.value = c.join(", "));
+        JSON.stringify(o(i.value)) !== JSON.stringify(c) && (i.value = c.join(", "));
       }
     }, { immediate: !0 }), J(b, async (t, c, x) => {
       if (!t) return;
@@ -444,7 +444,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
         S && (g.value = !0);
       }
     }, { immediate: !0 });
-    function n(t) {
+    function o(t) {
       return t.split(",").map((c) => c.trim()).filter(Boolean);
     }
     function r(t) {
@@ -455,7 +455,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
     }
     function R(t) {
       i.value = t ?? "";
-      const c = n(i.value);
+      const c = o(i.value);
       ["int", "dec"].includes(l.field.form ?? "") ? r(c.map(Number).filter(Number.isFinite)) : r(c);
     }
     function F(t) {
@@ -479,7 +479,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
     function he() {
       ((b.value ? void 0 : y.value?.querySelector('input, textarea, [role="combobox"], button')) ?? y.value)?.focus({ preventScroll: !0 });
     }
-    return o({ focus: he }), (t, c) => (m(), w("div", {
+    return n({ focus: he }), (t, c) => (m(), w("div", {
       ref_key: "root",
       ref: y,
       class: "issue-field-control",
@@ -490,7 +490,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
         class: xe({ "kanban-visually-hidden": e.inline })
       }, [
         Ve(W(e.field.title) + " ", 1),
-        e.required ? (m(), w("span", dt, "*")) : I("", !0)
+        e.required ? (m(), w("span", dt, "*")) : L("", !0)
       ], 10, st),
       b.value ? (m(), w("div", {
         key: 0,
@@ -516,7 +516,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
           text: "",
           label: "Clear " + e.field.title,
           onClick: c[0] || (c[0] = (x) => h(void 0))
-        }, null, 8, ["label"])) : I("", !0),
+        }, null, 8, ["label"])) : L("", !0),
         u.value && C.value.length ? (m(), w("ul", ft, [
           (m(!0), w(fe, null, ve(C.value, (x, S) => (m(), w("li", { key: S }, [
             E(a(T), {
@@ -527,7 +527,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
               onClick: (j) => K(S)
             }, null, 8, ["label", "onClick"])
           ]))), 128))
-        ])) : I("", !0)
+        ])) : L("", !0)
       ], 8, ut)) : u.value && p.value.length ? (m(), M(a($e), {
         key: 1,
         class: "issue-field-select",
@@ -575,7 +575,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
         "onUpdate:modelValue": X
       }, {
         footer: G(() => [
-          a(P) ? (m(), w("span", vt, "Could not load references.")) : I("", !0),
+          a(P) ? (m(), w("span", vt, "Could not load references.")) : L("", !0),
           a(H) || a(P) ? (m(), M(a(T), {
             key: 1,
             type: "button",
@@ -583,7 +583,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
             size: "small",
             label: a(P) ? "Retry" : "Load more",
             onClick: c[1] || (c[1] = Y((x) => a(P) ? a(z).retry() : a(z).load(!0), ["stop"]))
-          }, null, 8, ["label"])) : I("", !0)
+          }, null, 8, ["label"])) : L("", !0)
         ]),
         _: 1
       }, 8, ["input-id", "aria-label", "aria-required", "model-value", "options", "show-clear", "disabled", "append-to"])) : u.value ? (m(), M(a(se), {
@@ -599,7 +599,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
         key: 5,
         "input-id": a(d),
         "aria-label": e.field.title,
-        "model-value": L.value,
+        "model-value": I.value,
         "max-fraction-digits": e.field.form === "int" ? 0 : 16,
         "use-grouping": !1,
         required: e.required,
@@ -626,7 +626,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
         binary: "",
         disabled: e.disabled,
         "onUpdate:modelValue": r
-      }, null, 8, ["input-id", "model-value", "disabled"])) : $.value ? (m(), M(ot, {
+      }, null, 8, ["input-id", "model-value", "disabled"])) : $.value ? (m(), M(nt, {
         key: 8,
         "model-value": k.value ?? "",
         label: e.field.title,
@@ -650,7 +650,7 @@ const We = { class: "kanban-markdown" }, He = ["data-collapsed", "data-overflowi
 export {
   Bt as _,
   Ye as a,
-  ot as b,
+  nt as b,
   Mt as e,
   Nt as r
 };

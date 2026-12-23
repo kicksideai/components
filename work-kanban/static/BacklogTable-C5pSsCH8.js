@@ -1,8 +1,8 @@
-import { defineComponent as D, computed as w, ref as E, shallowRef as L, onDeactivated as P, openBlock as r, createElementBlock as k, createVNode as y, unref as s, withCtx as f, Fragment as q, renderList as F, createBlock as x, createElementVNode as v, normalizeStyle as R, toDisplayString as p, mergeProps as j, createCommentVNode as z, renderSlot as J, createTextVNode as K } from "vue";
-import { u as G, E as H, z as S, S as Q, k as U, A, _ as W } from "./kanban-page-YSCAzT6C.js";
+import { defineComponent as V, computed as w, ref as z, shallowRef as L, onDeactivated as P, openBlock as r, createElementBlock as k, createVNode as y, unref as s, withCtx as f, Fragment as R, renderList as q, createBlock as x, createElementVNode as v, normalizeStyle as F, toDisplayString as p, mergeProps as j, createCommentVNode as E, renderSlot as J, createTextVNode as K } from "vue";
+import { u as G, D as H, y as S, R as Q, k as U, z as T, _ as W } from "./kanban-page-ClUtwprY.js";
 import { Icon as X } from "@iconify/vue";
 import B from "primevue/button";
-import T from "primevue/column";
+import A from "primevue/column";
 import Y from "primevue/datatable";
 import Z from "primevue/menu";
 import { d as _, _ as ee } from "./date-CsTbeVRO.js";
@@ -22,11 +22,11 @@ function ne(t, a, u = "Issue") {
   }
   return d;
 }
-function M(t, a) {
-  return a === null ? "" : typeof a == "string" && t?.form === "time" ? _(a) : typeof a == "string" ? t?.options?.find((u) => u.id === a)?.label ?? a : typeof a == "number" || typeof a == "boolean" ? String(a) : Array.isArray(a) ? a.map((u) => M(t, u)).filter(Boolean).join(", ") : JSON.stringify(a);
+function D(t, a) {
+  return a === null ? "" : typeof a == "string" && t?.form === "time" ? _(a) : typeof a == "string" ? t?.options?.find((u) => u.id === a)?.label ?? a : typeof a == "number" || typeof a == "boolean" ? String(a) : Array.isArray(a) ? a.map((u) => D(t, u)).filter(Boolean).join(", ") : JSON.stringify(a);
 }
 function I(t, a) {
-  return a === void 0 ? "" : M(t.field, a);
+  return a === void 0 ? "" : D(t.field, a);
 }
 const ae = ["aria-label", "aria-busy"], se = ["data-backlog-id"], ie = ["aria-label", "title", "onClick"], oe = {
   class: "kanban-backlog-summary",
@@ -40,7 +40,7 @@ const ae = ["aria-label", "aria-busy"], se = ["data-backlog-id"], ie = ["aria-la
 }, de = {
   key: 0,
   class: "kanban-backlog-pager"
-}, be = { "aria-current": "page" }, ve = /* @__PURE__ */ D({
+}, be = { "aria-current": "page" }, ve = /* @__PURE__ */ V({
   __name: "BacklogTable",
   props: {
     page: {},
@@ -56,16 +56,16 @@ const ae = ["aria-label", "aria-busy"], se = ["data-backlog-id"], ie = ["aria-la
   },
   emits: ["open", "page", "edit"],
   setup(t, { expose: a, emit: u }) {
-    const g = G(), m = t, d = w(() => ne(m.columns, m.context.fields, g.value.One)), i = w(() => Math.max(0, ...m.page.items.map((l) => l.key.length))), o = (l) => ({ marginInlineEnd: i.value - l.key.length + "ch" }), b = u, h = E(), N = L([]), C = E();
+    const g = G(), m = t, d = w(() => ne(m.columns, m.context.fields, g.value.One)), i = w(() => Math.max(0, ...m.page.items.map((l) => l.key.length))), o = (l) => ({ marginInlineEnd: i.value - l.key.length + "ch" }), b = u, h = z(), N = L([]), C = z();
     P(() => h.value?.hide());
-    function O(l, c) {
+    function M(l, c) {
       N.value = [{ label: "Edit fields", command: () => b("edit", c) }], h.value?.toggle(l);
     }
-    function V(l) {
+    function O(l) {
       const c = C.value?.querySelector('[data-backlog-id="' + CSS.escape(l) + '"] button');
       c ? c.focus() : C.value?.focus();
     }
-    a({ restore: V });
+    a({ restore: O });
     function $(l) {
       return l === "issue" ? "kanban-backlog-issue-cell" : l === "status" ? "kanban-backlog-status" : "kanban-backlog-secondary";
     }
@@ -90,7 +90,7 @@ const ae = ["aria-label", "aria-busy"], se = ["data-backlog-id"], ie = ["aria-la
           ])
         ]),
         default: f(() => [
-          (r(!0), k(q, null, F(d.value, (e) => (r(), x(s(T), {
+          (r(!0), k(R, null, q(d.value, (e) => (r(), x(s(A), {
             key: e.code,
             header: e.header,
             "header-class": $(e.kind),
@@ -115,7 +115,7 @@ const ae = ["aria-label", "aria-busy"], se = ["data-backlog-id"], ie = ["aria-la
                 }, [
                   v("span", {
                     class: "kanban-backlog-key",
-                    style: R(o(n))
+                    style: F(o(n))
                   }, p(n.key), 5),
                   v("span", oe, p(s(S)(n)), 1)
                 ], 8, ie)
@@ -127,9 +127,9 @@ const ae = ["aria-label", "aria-busy"], se = ["data-backlog-id"], ie = ["aria-la
                 priority: n.values[e.code],
                 label: t.context.priorityLabels[n.values[e.code]],
                 text: ""
-              }, null, 8, ["priority", "label"])) : e.kind === "principal" && s(A)(n.values[e.code]) ? (r(), x(W, {
+              }, null, 8, ["priority", "label"])) : e.kind === "principal" && s(T)(n.values[e.code]) ? (r(), x(W, {
                 key: 3,
-                id: s(A)(n.values[e.code]).id,
+                id: s(T)(n.values[e.code]).id,
                 name: t.person(n, e.code),
                 text: ""
               }, null, 8, ["id", "name"])) : e.kind === "number" && typeof n.values[e.code] == "number" ? (r(), k("span", le, p(n.values[e.code]), 1)) : s(I)(e, n.values[e.code]) ? (r(), k("span", {
@@ -140,7 +140,7 @@ const ae = ["aria-label", "aria-busy"], se = ["data-backlog-id"], ie = ["aria-la
             ]),
             _: 2
           }, 1032, ["header", "header-class", "body-class"]))), 128)),
-          t.writable && t.canEdit ? (r(), x(s(T), {
+          t.writable && t.canEdit ? (r(), x(s(A), {
             key: 0,
             "header-class": "kanban-backlog-actions",
             "body-class": "kanban-backlog-actions"
@@ -155,7 +155,7 @@ const ae = ["aria-label", "aria-busy"], se = ["data-backlog-id"], ie = ["aria-la
                 size: "small",
                 severity: "secondary",
                 disabled: t.pendingIds.has(e.id),
-                onClick: (n) => O(n, e)
+                onClick: (n) => M(n, e)
               }, {
                 icon: f(() => [
                   y(s(X), { icon: "tabler:dots" })
@@ -164,7 +164,7 @@ const ae = ["aria-label", "aria-busy"], se = ["data-backlog-id"], ie = ["aria-la
               }, 8, ["aria-label", "disabled", "onClick"])
             ]),
             _: 1
-          })) : z("", !0)
+          })) : E("", !0)
         ]),
         _: 3
       }, 8, ["value", "pt"]),
@@ -186,7 +186,7 @@ const ae = ["aria-label", "aria-busy"], se = ["data-backlog-id"], ie = ["aria-la
           disabled: !t.page.after || t.fetching,
           onClick: c[1] || (c[1] = (e) => b("page", 1))
         }, null, 8, ["disabled"])
-      ])) : z("", !0),
+      ])) : E("", !0),
       y(s(Z), {
         ref_key: "menu",
         ref: h,
