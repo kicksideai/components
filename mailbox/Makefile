@@ -21,7 +21,7 @@ test-pg:
 	$(MAKE) test TEST_ARGS="--profile postgres --set vars.pg_port=$(MAILBOX_PG_PORT) $(TEST_ARGS)"
 
 structure:
-	python3 -B ../scripts/check_structure.py ../$(MODULE) --greenfield $(MODULE) $(STRUCTURE_PLATFORM_ARGS)
+	node ../scripts/check_structure.mjs ../$(MODULE) --greenfield $(MODULE) $(STRUCTURE_PLATFORM_ARGS)
 
 verify: setup
 	$(MAKE) lint typecheck check test structure
