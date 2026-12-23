@@ -1,13 +1,13 @@
 name: CI
-'on':
+on:
   push:
     branches:
-    - main
-    - ci-bootstrap
+      - main
+      - ci-bootstrap
   pull_request:
     branches:
-    - main
-    - feat/pim-core
+      - main
+      - feat/pim-core
   workflow_call:
     secrets:
       SOURCE_READ_TOKEN:
@@ -20,801 +20,252 @@ concurrency:
   cancel-in-progress: true
 env:
   WIPPY_REGISTRY: https://hub.wippy.ai
-  PYTHONDONTWRITEBYTECODE: '1'
-  ENCRYPTION_KEY: '0000000000000000000000000000000000000000000000000000000000000000'
-  RELEASE_PR: ${{ startsWith(github.head_ref, 'release-please--') || startsWith(github.ref_name, 'release-please--')
-    }}
+  PYTHONDONTWRITEBYTECODE: "1"
+  ENCRYPTION_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+  RELEASE_PR: ${{ startsWith(github.head_ref, 'release-please--') || startsWith(github.ref_name, 'release-please--') }}
 jobs:
   secret-scan:
-    uses: kicksideai/.github/.github/workflows/secret-scan.yml@5401fa65bed7d8648125957520e94206ed1ffd0b
+    uses: kicksideai/.github/.github/workflows/secret-scan.yml@deec407c41e1f07241c4c8ae162b94e77e9594f2
   legal-check:
     name: Third-party notices and SPDX headers
     runs-on: ubuntu-24.04
     steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      with:
-        fetch-depth: 0
-        persist-credentials: false
-    - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
-      with:
-        node-version: '22'
-    - name: Check repository contracts
-      run: |
-        npm ci --ignore-scripts --no-audit --no-fund
-        node --test scripts/repo-contracts.test.mjs
-    - uses: kicksideai/.github/actions/repo-rules@0f1002eb9f99ecb1e44a9b937cafa7c7a3798c97
-    - uses: kicksideai/.github/actions/setup-wippy@5401fa65bed7d8648125957520e94206ed1ffd0b
-      with:
-        version: 0.3.66a
-        hub-url: https://hub.wippy.ai
-    - name: Materialize locked Docscout UI Kit for license provenance
-      run: make -C docscout ui-kit
-    - name: Materialize locked Research UI Kit for license provenance
-      run: make -C research ui-kit
-    - name: Materialize locked PIM admin UI Kit for license provenance
-      run: make -C pim-admin ui-kit
-    - name: Materialize locked Work admin UI Kit for license provenance
-      run: make -C work-admin ui-kit
-    - name: Materialize locked Work Kanban UI Kit for license provenance
-      run: make -C work-kanban ui-kit
-    - name: Materialize locked Work Planning UI Kit for license provenance
-      run: make -C work-planning ui-kit
-    - name: Materialize locked Work Search UI Kit for license provenance
-      run: make -C work-search ui-kit
-    - name: Materialize locked Mail admin UI Kit for license provenance
-      run: make -C mail-admin ui-kit
-    - uses: kicksideai/.github/actions/legal-check@e1186b6a3f9aac84125b7d5300077b7b23a70804
-      with:
-        base: ${{ github.event.pull_request.base.sha }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "22"
+      - name: Check repository contracts
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test scripts/repo-contracts.test.mjs
+      - uses: kicksideai/.github/actions/repo-rules@0f1002eb9f99ecb1e44a9b937cafa7c7a3798c97
+      - uses: kicksideai/.github/actions/setup-wippy@5401fa65bed7d8648125957520e94206ed1ffd0b
+        with:
+          version: 0.3.66a
+          hub-url: https://hub.wippy.ai
+      - name: Materialize locked Docscout UI Kit for license provenance
+        run: make -C docscout ui-kit
+      - name: Materialize locked Research UI Kit for license provenance
+        run: make -C research ui-kit
+      - name: Materialize locked PIM admin UI Kit for license provenance
+        run: make -C pim-admin ui-kit
+      - name: Materialize locked Work admin UI Kit for license provenance
+        run: make -C work-admin ui-kit
+      - name: Materialize locked Work Kanban UI Kit for license provenance
+        run: make -C work-kanban ui-kit
+      - name: Materialize locked Work Planning UI Kit for license provenance
+        run: make -C work-planning ui-kit
+      - name: Materialize locked Work Search UI Kit for license provenance
+        run: make -C work-search ui-kit
+      - name: Materialize locked Mail admin UI Kit for license provenance
+        run: make -C mail-admin ui-kit
+      - uses: kicksideai/.github/actions/legal-check@e1186b6a3f9aac84125b7d5300077b7b23a70804
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
+  select-modules:
+    name: Affected modules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+      modules: ${{ steps.select.outputs.modules }}
+      has_modules: ${{ steps.select.outputs.has_modules }}
+      full: ${{ steps.select.outputs.full }}
+      reason: ${{ steps.select.outputs.reason }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "22"
+      - name: Install selector dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Test module selection
+        run: node --test scripts/select-modules.test.mjs
+      - name: Select affected modules
+        id: select
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: node scripts/select-modules.mjs
   modules:
+    needs: select-modules
+    if: ${{ needs.select-modules.outputs.has_modules == 'true' }}
     name: ${{ matrix.module }} / ${{ matrix.engine }}${{ matrix.shard && format(' / shard {0}', matrix.shard) || '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ matrix.timeout_minutes || 30 }}
     strategy:
       fail-fast: false
-      matrix:
-        include:
-        - module: mail
-          wippy_version: 0.3.70a
-          engine: sqlite
-          commands: |
-            set -euo pipefail
-            export TMPDIR="$PWD/mail/test/.wippy/tmp"
-            mkdir -p "$TMPDIR"
-            make -C mail verify
-            version=$(jq -er '.["mail"] // "0.1.0"' .release-please-manifest.json)
-            wippy publish --config mail --version "$version" --dry-run --create --module-visibility public --module-type plugin
-        - module: mail
-          wippy_version: 0.3.70a
-          engine: postgres
-          commands: |
-            set -euo pipefail
-            export TMPDIR="$PWD/mail/test/.wippy/tmp"
-            mkdir -p "$TMPDIR"
-            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_mail"
-            createdb "$database"
-            trap 'dropdb "$database"' EXIT
-            db_args="--set vars.pg_host=$PGHOST --set vars.pg_port=$PGPORT --set vars.pg_database=$database"
-            make -C mail lockrefresh
-            make -C mail lint typecheck WIPPY_ARGS="--profile postgres $db_args"
-            make -C mail check-module test-pg WIPPY_ARGS="$db_args"
-        - module: dashboard
-          engine: sqlite
-          commands: |
-            set -euo pipefail
-            source_root="$PWD"
-            export TMPDIR="$source_root/.scratch"
-            mkdir -p "$TMPDIR"
-            npm --prefix dashboard/ui ci
-            npm --prefix dashboard/ui run build
-            make -C dashboard lockrefresh
-            cd dashboard/test
-            mkdir -p .wippy
-            wippy lint  --set "vars.sqlite_path=$PWD/.wippy/ci.sqlite"
-            wippy test --set "vars.sqlite_path=$PWD/.wippy/ci.sqlite" 2>&1 | tee .wippy-test.log
-            LC_ALL=C sed -E 's/\x1B\[[0-?]*[ -/]*[@-~]//g' .wippy-test.log > .wippy-test.clean.log
-            awk '/No tests found/ { empty=1 } /^[[:space:]]*FAILED([[:space:]]|$)/ { failed=1 } /^[[:space:]]*PASSED([[:space:]]|$)/ { passed=1 } END { exit(empty || failed || !passed) }' .wippy-test.clean.log
-            cd "$source_root"
-            version=$(jq -er --arg path dashboard '.[$path]' .release-please-manifest.json)
-            wippy publish --config dashboard --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.dashboard:ui_fs
-        - module: dashboard
-          engine: postgres
-          commands: |
-            set -euo pipefail
-            source_root="$PWD"
-            export TMPDIR="$source_root/.scratch"
-            mkdir -p "$TMPDIR"
-            npm --prefix dashboard/ui ci
-            npm --prefix dashboard/ui run build
-            make -C dashboard lockrefresh
-            cd dashboard/test
-            databases=()
-            cleanup_databases() { for database in "${databases[@]}"; do dropdb "$database"; done; }
-            trap cleanup_databases EXIT
-            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_0"
-            createdb "$database"
-            databases+=("$database")
-            wippy lint  --profile postgres --set "vars.pg_database=${databases[0]}" --set vars.pg_host=127.0.0.1 --set vars.pg_port=5433
-            wippy test --profile postgres --set "vars.pg_database=${databases[0]}" --set vars.pg_host=127.0.0.1 --set vars.pg_port=5433 2>&1 | tee .wippy-test.log
-            LC_ALL=C sed -E 's/\x1B\[[0-?]*[ -/]*[@-~]//g' .wippy-test.log > .wippy-test.clean.log
-            awk '/No tests found/ { empty=1 } /^[[:space:]]*FAILED([[:space:]]|$)/ { failed=1 } /^[[:space:]]*PASSED([[:space:]]|$)/ { passed=1 } END { exit(empty || failed || !passed) }' .wippy-test.clean.log
-            cd "$source_root"
-            version=$(jq -er --arg path dashboard '.[$path]' .release-please-manifest.json)
-            wippy publish --config dashboard --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.dashboard:ui_fs
-        - module: research
-          engine: sqlite
-          commands: |
-            set -euo pipefail
-            source_root="$PWD"
-            export TMPDIR="$source_root/.scratch"
-            mkdir -p "$TMPDIR"
-            make -C research build
-            make -C research lockrefresh
-            cd research/test
-            wippy lint --ns kickside.research --ns 'kickside.research.*'
-            wippy test  2>&1 | tee .wippy-test.log
-            LC_ALL=C sed -E 's/\x1B\[[0-?]*[ -/]*[@-~]//g' .wippy-test.log > .wippy-test.clean.log
-            awk '/No tests found/ { empty=1 } /^[[:space:]]*FAILED([[:space:]]|$)/ { failed=1 } /^[[:space:]]*PASSED([[:space:]]|$)/ { passed=1 } END { exit(empty || failed || !passed) }' .wippy-test.clean.log
-            cd "$source_root"
-            version=$(jq -er --arg path research '.[$path]' .release-please-manifest.json)
-            wippy publish --config research --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.research:ui_fs
-        - module: research
-          engine: postgres
-          commands: |
-            set -euo pipefail
-            source_root="$PWD"
-            export TMPDIR="$source_root/.scratch"
-            mkdir -p "$TMPDIR"
-            make -C research build
-            make -C research lockrefresh
-            cd research/test
-            databases=()
-            cleanup_databases() { for database in "${databases[@]}"; do dropdb "$database"; done; }
-            trap cleanup_databases EXIT
-            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_0"
-            createdb "$database"
-            databases+=("$database")
-            wippy lint --ns kickside.research --ns 'kickside.research.*' --profile postgres --set "vars.pg_database=${databases[0]}" --set vars.pg_host=127.0.0.1 --set vars.pg_port=5433
-            wippy test --profile postgres --set "vars.pg_database=${databases[0]}" --set vars.pg_host=127.0.0.1 --set vars.pg_port=5433 2>&1 | tee .wippy-test.log
-            LC_ALL=C sed -E 's/\x1B\[[0-?]*[ -/]*[@-~]//g' .wippy-test.log > .wippy-test.clean.log
-            awk '/No tests found/ { empty=1 } /^[[:space:]]*FAILED([[:space:]]|$)/ { failed=1 } /^[[:space:]]*PASSED([[:space:]]|$)/ { passed=1 } END { exit(empty || failed || !passed) }' .wippy-test.clean.log
-            cd "$source_root"
-            version=$(jq -er --arg path research '.[$path]' .release-please-manifest.json)
-            wippy publish --config research --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.research:ui_fs
-        - module: agent-onboarding
-          engine: sqlite
-          commands: |
-            set -euo pipefail
-            source_root="$PWD"
-            export TMPDIR="$source_root/.scratch"
-            mkdir -p "$TMPDIR"
-            npm --prefix agent-onboarding/ui ci
-            npm --prefix agent-onboarding/ui run build
-            make -C agent-onboarding lockrefresh
-            cd agent-onboarding/test
-            wippy lint --ns kickside.agent_onboarding --ns 'kickside.agent_onboarding.*'
-            wippy test  2>&1 | tee .wippy-test.log
-            LC_ALL=C sed -E 's/\x1B\[[0-?]*[ -/]*[@-~]//g' .wippy-test.log > .wippy-test.clean.log
-            awk '/No tests found/ { empty=1 } /^[[:space:]]*FAILED([[:space:]]|$)/ { failed=1 } /^[[:space:]]*PASSED([[:space:]]|$)/ { passed=1 } END { exit(empty || failed || !passed) }' .wippy-test.clean.log
-            cd "$source_root"
-            version=$(jq -er --arg path agent-onboarding '.[$path]' .release-please-manifest.json)
-            wippy publish --config agent-onboarding --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.agent_onboarding:ui_fs
-        - module: agent-onboarding
-          engine: postgres
-          commands: |
-            set -euo pipefail
-            source_root="$PWD"
-            export TMPDIR="$source_root/.scratch"
-            mkdir -p "$TMPDIR"
-            npm --prefix agent-onboarding/ui ci
-            npm --prefix agent-onboarding/ui run build
-            make -C agent-onboarding lockrefresh
-            cd agent-onboarding/test
-            databases=()
-            cleanup_databases() { for database in "${databases[@]}"; do dropdb "$database"; done; }
-            trap cleanup_databases EXIT
-            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_0"
-            createdb "$database"
-            databases+=("$database")
-            wippy lint --ns kickside.agent_onboarding --ns 'kickside.agent_onboarding.*' --profile postgres --set "vars.pg_database=${databases[0]}" --set vars.pg_host=127.0.0.1 --set vars.pg_port=5433
-            wippy test --profile postgres --set "vars.pg_database=${databases[0]}" --set vars.pg_host=127.0.0.1 --set vars.pg_port=5433 2>&1 | tee .wippy-test.log
-            LC_ALL=C sed -E 's/\x1B\[[0-?]*[ -/]*[@-~]//g' .wippy-test.log > .wippy-test.clean.log
-            awk '/No tests found/ { empty=1 } /^[[:space:]]*FAILED([[:space:]]|$)/ { failed=1 } /^[[:space:]]*PASSED([[:space:]]|$)/ { passed=1 } END { exit(empty || failed || !passed) }' .wippy-test.clean.log
-            cd "$source_root"
-            version=$(jq -er --arg path agent-onboarding '.[$path]' .release-please-manifest.json)
-            wippy publish --config agent-onboarding --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.agent_onboarding:ui_fs
-        - module: sso
-          engine: sqlite
-          commands: |
-            set -euo pipefail
-            source_root="$PWD"
-            export TMPDIR="$source_root/.scratch"
-            mkdir -p "$TMPDIR"
-            npm --prefix sso/ui ci
-            npm --prefix sso/ui run build
-            make -C sso lockrefresh
-            cd sso/test
-            mkdir -p .wippy
-            wippy lint --ns kickside.sso --ns 'kickside.sso.*' --set "vars.sqlite_path=$PWD/.wippy/ci.sqlite"
-            wippy test --set "vars.sqlite_path=$PWD/.wippy/ci.sqlite" 2>&1 | tee .wippy-test.log
-            LC_ALL=C sed -E 's/\x1B\[[0-?]*[ -/]*[@-~]//g' .wippy-test.log > .wippy-test.clean.log
-            awk '/No tests found/ { empty=1 } /^[[:space:]]*FAILED([[:space:]]|$)/ { failed=1 } /^[[:space:]]*PASSED([[:space:]]|$)/ { passed=1 } END { exit(empty || failed || !passed) }' .wippy-test.clean.log
-            cd "$source_root"
-            version=$(jq -er --arg path sso '.[$path]' .release-please-manifest.json)
-            wippy publish --config sso --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.sso:ui_fs
-        - module: sso
-          engine: postgres
-          commands: |
-            set -euo pipefail
-            source_root="$PWD"
-            export TMPDIR="$source_root/.scratch"
-            mkdir -p "$TMPDIR"
-            npm --prefix sso/ui ci
-            npm --prefix sso/ui run build
-            make -C sso lockrefresh
-            cd sso/test
-            databases=()
-            cleanup_databases() { for database in "${databases[@]}"; do dropdb "$database"; done; }
-            trap cleanup_databases EXIT
-            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_0"
-            createdb "$database"
-            databases+=("$database")
-            wippy lint --ns kickside.sso --ns 'kickside.sso.*' --profile postgres --set "vars.pg_database=${databases[0]}" --set vars.pg_host=127.0.0.1 --set vars.pg_port=5433
-            wippy test --profile postgres --set "vars.pg_database=${databases[0]}" --set vars.pg_host=127.0.0.1 --set vars.pg_port=5433 2>&1 | tee .wippy-test.log
-            LC_ALL=C sed -E 's/\x1B\[[0-?]*[ -/]*[@-~]//g' .wippy-test.log > .wippy-test.clean.log
-            awk '/No tests found/ { empty=1 } /^[[:space:]]*FAILED([[:space:]]|$)/ { failed=1 } /^[[:space:]]*PASSED([[:space:]]|$)/ { passed=1 } END { exit(empty || failed || !passed) }' .wippy-test.clean.log
-            cd "$source_root"
-            version=$(jq -er --arg path sso '.[$path]' .release-please-manifest.json)
-            wippy publish --config sso --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.sso:ui_fs
-        - module: work
-          wippy_version: 0.3.70a
-          engine: sqlite
-          timeout_minutes: 45
-          commands: |
-            set -euo pipefail
-            source_root="$PWD"
-            export TMPDIR="$source_root/work/.wippy/tmp"
-            mkdir -p "$TMPDIR"
-            make -C work setup
-            make -C work check-plugin-docs
-            cd work/test
-            mkdir -p .wippy
-            wippy lint --strict-any --ns kickside.work --ns 'kickside.work.*' --ns example.shelf --ns 'example.shelf.*' --ns example.dispatch --ns 'example.dispatch.*'
-            bash ./run-upgrade.sh --override "app:db:file=./.wippy/work-install-upgrade.sqlite"
-            wippy test 2>&1 | tee .wippy-test.log
-            LC_ALL=C sed -E 's/\x1B\[[0-?]*[ -/]*[@-~]//g' .wippy-test.log > .wippy-test.clean.log
-            awk '/No tests found/ { empty=1 } /^[[:space:]]*FAILED([[:space:]]|$)/ { failed=1 } /^[[:space:]]*PASSED([[:space:]]|$)/ { passed=1 } END { exit(empty || failed || !passed) }' .wippy-test.clean.log
-            cd "$source_root"
-            version=$(jq -er --arg path work '.[$path]' .release-please-manifest.json)
-            wippy publish --config work --version "$version" --dry-run --create --module-visibility public --module-type plugin
-        - module: work
-          wippy_version: 0.3.70a
-          engine: bare
-          timeout_minutes: 45
-          commands: |
-            set -euo pipefail
-            source_root="$PWD"
-            export TMPDIR="$source_root/work/.wippy/tmp"
-            mkdir -p "$TMPDIR"
-            make -C work setup
-            make -C work test-bare
-        - module: work
-          wippy_version: 0.3.70a
-          engine: postgres
-          shard: 1
-          timeout_minutes: 45
-          commands: &work_postgres |
-            set -euo pipefail
-            export TMPDIR="$PWD/work/.wippy/tmp"
-            mkdir -p "$TMPDIR"
-            cd work/test
-            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_${WORK_SHARD}"
-            createdb "$database"
-            trap 'dropdb "$database"' EXIT
-            if [[ "$WORK_SHARD" == 1 ]]; then
-              createdb "${database}_upgrade"
-              trap 'dropdb "${database}_upgrade"; dropdb "$database"' EXIT
-              bash ./run-upgrade.sh --profile postgres --set "vars.pg_database=${database}_upgrade" --set "vars.pg_host=$PGHOST" --set "vars.pg_port=$PGPORT"
-            fi
-            mapfile -t entries < ".wippy/postgres-tests-$WORK_SHARD"
-            ./run.sh --profile postgres --set "vars.pg_database=$database" --set "vars.pg_host=$PGHOST" --set "vars.pg_port=$PGPORT" -- "${entries[@]}"
-        - module: work
-          wippy_version: 0.3.70a
-          engine: postgres
-          shard: 2
-          timeout_minutes: 45
-          commands: *work_postgres
-        - module: work-templates
-          engine: sqlite
-          commands: |
-            node work-templates/scripts/generate-contracts.mjs --check
-            make -C work-templates setup verify
-            version=$(jq -r '."work-templates" // "0.1.0"' .release-please-manifest.json)
-            wippy publish --config work-templates --version "$version" --dry-run --create --module-visibility public --module-type plugin
-        - module: work-templates
-          engine: postgres
-          commands: |
-            set -euo pipefail
-            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_work_templates"
-            createdb "$database"
-            trap 'dropdb "$database"' EXIT
-            make -C work-templates setup
-            make -C work-templates test TEST_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
-        - module: mailbox
-          engine: sqlite
-          commands: |
-            make -C mailbox verify
-            version=$(jq -r '."mailbox" // "0.1.0"' .release-please-manifest.json)
-            wippy publish --config mailbox --version "$version" --dry-run --create --module-visibility public --module-type plugin
-        - module: mailbox
-          engine: postgres
-          commands: |
-            set -euo pipefail
-            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_mailbox"
-            createdb "$database"
-            trap 'dropdb "$database"' EXIT
-            make -C mailbox setup
-            make -C mailbox test TEST_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
-        - module: work-agent-queue
-          engine: sqlite
-          commands: |
-            make -C work-agent-queue verify
-            version=$(jq -r '."work-agent-queue" // "0.1.0"' .release-please-manifest.json)
-            wippy publish --config work-agent-queue --version "$version" --dry-run --create --module-visibility public --module-type plugin
-        - module: work-agent-queue
-          engine: postgres
-          commands: |
-            set -euo pipefail
-            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_work_agent_queue"
-            createdb "$database"
-            trap 'dropdb "$database"' EXIT
-            make -C work-agent-queue setup
-            make -C work-agent-queue test TEST_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
-        - module: work-pack-case
-          engine: sqlite
-          commands: |
-            make -C work-pack-case verify
-            version=$(jq -r '."work-pack-case" // "0.1.0"' .release-please-manifest.json)
-            wippy publish --config work-pack-case --version "$version" --dry-run --create --module-visibility public --module-type plugin
-        - module: work-pack-case
-          engine: postgres
-          commands: |
-            set -euo pipefail
-            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_work_pack_case"
-            createdb "$database"
-            trap 'dropdb "$database"' EXIT
-            make -C work-pack-case setup
-            make -C work-pack-case test TEST_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
-        - module: work-pack-cicd
-          engine: sqlite
-          commands: |
-            make -C work-pack-cicd verify
-            version=$(jq -r '."work-pack-cicd" // "0.1.0"' .release-please-manifest.json)
-            wippy publish --config work-pack-cicd --version "$version" --dry-run --create --module-visibility public --module-type plugin
-        - module: work-pack-cicd
-          engine: postgres
-          commands: |
-            set -euo pipefail
-            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_work_pack_cicd"
-            createdb "$database"
-            trap 'dropdb "$database"' EXIT
-            make -C work-pack-cicd setup
-            make -C work-pack-cicd test TEST_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
-        - module: work-planning
-          engine: sqlite
-          commands: |
-            set -euo pipefail
-            export TMPDIR="$PWD/work-planning/.wippy/tmp"
-            mkdir -p "$TMPDIR"
-            make -C work-planning verify
-            node work-planning/scripts/generate-contracts.mjs --check
-            version=$(jq -r '."work-planning" // "0.1.0"' .release-please-manifest.json)
-            wippy publish --config work-planning --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.work.planning:ui_fs
-        - module: work-planning
-          engine: postgres
-          commands: |
-            set -euo pipefail
-            export TMPDIR="$PWD/work-planning/.wippy/tmp"
-            mkdir -p "$TMPDIR"
-            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_work_planning"
-            createdb "$database"
-            trap 'dropdb "$database"' EXIT
-            make -C work-planning setup build typecheck test-ui check
-            make -C work-planning test-pg WORK_PLANNING_PG_PORT="$PGPORT" TEST_ARGS="--set vars.pg_database=$database --set vars.pg_host=127.0.0.1"
-        - module: work-kanban
-          engine: sqlite
-          commands: |
-            make -C work-kanban setup build typecheck ui-test check lint test pack
-        - module: work-kanban
-          engine: postgres
-          commands: |
-            set -euo pipefail
-            make -C work-kanban setup build
-            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_0"
-            createdb "$database"
-            trap 'dropdb "$database"' EXIT
-            make -C work-kanban test WIPPY_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
-        - module: work-time
-          engine: sqlite
-          commands: |
-            set -euo pipefail
-            export TMPDIR="$PWD/work-time/.wippy/tmp"
-            mkdir -p "$TMPDIR"
-            make -C work-time setup lint test
-            make -C work-time test TEST_ARGS="--profile combined work_time_combined"
-            make -C work-time test TEST_ARGS="--profile without-planning work_time_reports"
-            make -C work-time test TEST_ARGS="--profile without-provider-policies work_time_without_provider_policies"
-            make -C work-time test TEST_ARGS="--profile combined --profile failing-estimates work_time_estimate_failure"
-            make -C work-time test TEST_ARGS="--profile combined --profile malformed-estimates work_time_estimate_malformed"
-            make -C work-time test TEST_ARGS="--profile malformed-estimates --profile array-estimates work_time_estimate_malformed"
-            version=$(jq -r '."work-time" // "0.1.0"' .release-please-manifest.json)
-            wippy publish --config work-time --version "$version" --dry-run --create --module-visibility public --module-type plugin
-        - module: work-time
-          engine: postgres
-          commands: |
-            set -euo pipefail
-            export TMPDIR="$PWD/work-time/.wippy/tmp"
-            mkdir -p "$TMPDIR"
-            make -C work-time setup
-            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_work_time"
-            combined="${database}_combined"
-            failing="${database}_failing"
-            malformed="${database}_malformed"
-            no_planning="${database}_no_planning"
-            no_policy="${database}_no_policy"
-            array_estimates="${database}_array_estimates"
-            createdb "$database"
-            trap 'for name in "$array_estimates" "$no_policy" "$no_planning" "$malformed" "$failing" "$combined" "$database"; do dropdb --if-exists "$name"; done' EXIT
-            createdb "$combined"
-            createdb "$failing"
-            createdb "$malformed"
-            createdb "$no_planning"
-            createdb "$no_policy"
-            createdb "$array_estimates"
-            make -C work-time test TEST_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
-            make -C work-time test TEST_ARGS="--profile combined --profile postgres --set vars.pg_database=$combined --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT work_time_combined"
-            make -C work-time test TEST_ARGS="--profile without-planning --profile postgres --set vars.pg_database=$no_planning --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT work_time_reports"
-            make -C work-time test TEST_ARGS="--profile without-provider-policies --profile postgres --set vars.pg_database=$no_policy --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT work_time_without_provider_policies"
-            make -C work-time test TEST_ARGS="--profile combined --profile failing-estimates --profile postgres --set vars.pg_database=$failing --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT work_time_estimate_failure"
-            make -C work-time test TEST_ARGS="--profile combined --profile malformed-estimates --profile postgres --set vars.pg_database=$malformed --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT work_time_estimate_malformed"
-            make -C work-time test TEST_ARGS="--profile malformed-estimates --profile array-estimates --profile postgres --set vars.pg_database=$array_estimates --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT work_time_estimate_malformed"
-        - module: work-search
-          engine: sqlite
-          commands: |
-            set -euo pipefail
-            make -C work-search verify
-            version=$(jq -r '."work-search" // "0.1.0"' .release-please-manifest.json)
-            wippy publish --config work-search --version "$version" --dry-run --create --module-visibility public --module-type plugin --embed kickside.work.search:ui_fs
-        - module: work-search
-          engine: postgres
-          commands: |
-            set -euo pipefail
-            make -C work-search setup build typecheck test-ui check
-            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_work_search"
-            createdb "$database"
-            trap 'dropdb "$database"' EXIT
-            make -C work-search lint test WIPPY_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
-        - module: pim
-          wippy_version: 0.3.70a
-          engine: sqlite
-          timeout_minutes: 45
-          commands: |
-            set -euo pipefail
-            source_root="$PWD"
-            export TMPDIR="$source_root/pim/.wippy/tmp"
-            mkdir -p "$TMPDIR"
-            make -C pim setup
-            make -C pim lint strict check pack
-            make -C pim test-bare
-            cd pim/test
-            mkdir -p .wippy
-            ./run.sh 2>&1 | tee .wippy-test.log
-            LC_ALL=C sed -E 's/\x1B\[[0-?]*[ -/]*[@-~]//g' .wippy-test.log > .wippy-test.clean.log
-            awk '/No tests found/ { empty=1 } /^[[:space:]]*FAILED([[:space:]]|$)/ { failed=1 } /^[[:space:]]*PASSED([[:space:]]|$)/ { passed=1 } END { exit(empty || failed || !passed) }' .wippy-test.clean.log
-            cd "$source_root"
-            version=$(jq -r '.pim // "0.1.0"' .release-please-manifest.json)
-            wippy publish --config pim --version "$version" --dry-run --create --module-visibility private --module-type plugin
-        - module: pim
-          wippy_version: 0.3.70a
-          engine: postgres
-          timeout_minutes: 45
-          commands: |
-            set -euo pipefail
-            source_root="$PWD"
-            export TMPDIR="$source_root/pim/.wippy/tmp"
-            mkdir -p "$TMPDIR"
-            make -C pim setup
-            make -C pim lint strict check pack
-            cd pim/test
-            databases=()
-            cleanup_databases() { for database in "${databases[@]}"; do dropdb "$database"; done; }
-            trap cleanup_databases EXIT
-            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_0"
-            createdb "$database"
-            databases+=("$database")
-            ./run.sh --profile postgres --set "vars.pg_database=${databases[0]}" --set vars.pg_host=127.0.0.1 --set "vars.pg_port=$PGPORT" 2>&1 | tee .wippy-test.log
-            LC_ALL=C sed -E 's/\x1B\[[0-?]*[ -/]*[@-~]//g' .wippy-test.log > .wippy-test.clean.log
-            awk '/No tests found/ { empty=1 } /^[[:space:]]*FAILED([[:space:]]|$)/ { failed=1 } /^[[:space:]]*PASSED([[:space:]]|$)/ { passed=1 } END { exit(empty || failed || !passed) }' .wippy-test.clean.log
-            cd "$source_root"
-            version=$(jq -r '.pim // "0.1.0"' .release-please-manifest.json)
-            wippy publish --config pim --version "$version" --dry-run --create --module-visibility private --module-type plugin
-        - module: pim-admin
-          wippy_version: 0.3.70a
-          engine: sqlite
-          commands: |
-            set -euo pipefail
-            export TMPDIR="$PWD/.scratch"
-            mkdir -p "$TMPDIR"
-            make -C pim-admin setup build typecheck test-ui lint strict check
-            make -C pim-admin test
-            make -C pim-admin pack
-            version=$(jq -er '."pim-admin"' .release-please-manifest.json)
-            wippy publish --config pim-admin --version "$version" --dry-run --create --module-visibility private --module-type plugin --embed kickside.pim.admin:ui_fs
-        - module: pim-admin
-          wippy_version: 0.3.70a
-          engine: postgres
-          commands: |
-            set -euo pipefail
-            export TMPDIR="$PWD/.scratch"
-            mkdir -p "$TMPDIR"
-            make -C pim-admin setup build typecheck test-ui lint strict check
-            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_pim_admin"
-            createdb "$database"
-            trap 'dropdb "$database"' EXIT
-            make -C pim-admin test WIPPY_ARGS="--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
-            make -C pim-admin pack
-            version=$(jq -er '."pim-admin"' .release-please-manifest.json)
-            wippy publish --config pim-admin --version "$version" --dry-run --create --module-visibility private --module-type plugin --embed kickside.pim.admin:ui_fs
-        - module: work-admin
-          engine: sqlite
-          commands: |
-            set -euo pipefail
-            export TMPDIR="$PWD/.scratch"
-            mkdir -p "$TMPDIR"
-            make -C work-admin setup build typecheck ui-test lint strict check
-            make -C work-admin test test-published test-scope
-            make -C work-admin pack
-        - module: work-admin
-          engine: postgres
-          commands: |
-            set -euo pipefail
-            export TMPDIR="$PWD/.scratch"
-            mkdir -p "$TMPDIR"
-            make -C work-admin setup build typecheck ui-test lint strict check
-            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_work_admin"
-            published="${database}_published"
-            custom_scope="${database}_scope"
-            trap 'dropdb --if-exists "$database"; dropdb --if-exists "$published"; dropdb --if-exists "$custom_scope"' EXIT
-            createdb "$database"
-            createdb "$published"
-            createdb "$custom_scope"
-            make -C work-admin test-pg WORK_ADMIN_PG_PORT="$PGPORT" WIPPY_ARGS="--set vars.pg_database=$database --set vars.pg_host=127.0.0.1"
-            make -C work-admin test-published WIPPY_ARGS="--profile postgres --set vars.pg_database=$published --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
-            make -C work-admin test-scope WIPPY_ARGS="--profile postgres --set vars.pg_database=$custom_scope --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT"
-            make -C work-admin pack
-        - module: mail-admin
-          wippy_version: 0.3.70a
-          engine: sqlite
-          commands: |
-            set -euo pipefail
-            export TMPDIR="$PWD/.scratch"
-            mkdir -p "$TMPDIR"
-            make -C mail-admin setup build typecheck ui-test lint strict check
-            make -C mail-admin test
-            make -C mail-admin pack
-        - module: mail-admin
-          wippy_version: 0.3.70a
-          engine: postgres
-          commands: |
-            set -euo pipefail
-            export TMPDIR="$PWD/.scratch"
-            mkdir -p "$TMPDIR"
-            make -C mail-admin setup build typecheck ui-test lint strict check
-            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_mail_admin"
-            createdb "$database"
-            trap 'dropdb "$database"' EXIT
-            make -C mail-admin test-pg MAIL_ADMIN_PG_PORT="$PGPORT" WIPPY_ARGS="--set vars.pg_database=$database --set vars.pg_host=127.0.0.1"
-            make -C mail-admin pack
-        - module: storage-s3
-          engine: sqlite
-          commands: |
-            set -euo pipefail
-            source_root="$PWD"
-            export TMPDIR="$source_root/.scratch"
-            mkdir -p "$TMPDIR"
-            make -C storage-s3 setup build typecheck
-            make -C storage-s3 lint test
-            version=$(jq -r '."storage-s3" // "0.1.0"' .release-please-manifest.json)
-            wippy publish --config storage-s3 --version "$version" --dry-run --create --module-visibility public --module-type plugin
-        - module: storage-s3
-          engine: postgres
-          commands: |
-            set -euo pipefail
-            source_root="$PWD"
-            export TMPDIR="$source_root/.scratch"
-            mkdir -p "$TMPDIR"
-            make -C storage-s3 setup build typecheck
-            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_storage_s3"
-            createdb "$database"
-            trap 'dropdb "$database"' EXIT
-            make -C storage-s3 lint WIPPY_ARGS="--profile postgres --set vars.pg_database=$database"
-            make -C storage-s3 test-pg WIPPY_ARGS="--set vars.pg_database=$database"
-            version=$(jq -r '."storage-s3" // "0.1.0"' .release-please-manifest.json)
-            wippy publish --config storage-s3 --version "$version" --dry-run --create --module-visibility public --module-type plugin
-        - module: storage-s3
-          engine: s3
-          commands: |
-            set -euo pipefail
-            source_root="$PWD"
-            export TMPDIR="$source_root/.scratch"
-            mkdir -p "$TMPDIR"
-            make -C storage-s3 setup build typecheck
-            make -C storage-s3 test-s3
-            version=$(jq -r '."storage-s3" // "0.1.0"' .release-please-manifest.json)
-            wippy publish --config storage-s3 --version "$version" --dry-run --create --module-visibility public --module-type plugin
-        - module: docscout
-          engine: sqlite
-          commands: |
-            set -euo pipefail
-            export TMPDIR="$PWD/.scratch"
-            mkdir -p "$TMPDIR"
-            node docscout/test/check-package-bindings.mjs
-            node --test docscout/test/build-inputs.test.mjs
-            make -C docscout lockrefresh ui-install build typecheck test-ui lint test
-        - module: docscout
-          engine: postgres
-          commands: |
-            set -euo pipefail
-            export TMPDIR="$PWD/.scratch"
-            mkdir -p "$TMPDIR"
-            node docscout/test/check-package-bindings.mjs
-            node --test docscout/test/build-inputs.test.mjs
-            make -C docscout lockrefresh ui-install build typecheck test-ui lint
-            database="ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_docscout"
-            createdb "$database"
-            trap 'dropdb "$database"' EXIT
-            make -C docscout test-pg WIPPY_ARGS="--set vars.pg_database=$database"
+      matrix: ${{ fromJSON(needs.select-modules.outputs.matrix) }}
     steps:
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      with:
-        persist-credentials: false
-        fetch-depth: 0
-        path: source
-    - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
-      with:
-        node-version: '22'
-    - uses: kicksideai/.github/actions/setup-wippy@5401fa65bed7d8648125957520e94206ed1ffd0b
-      with:
-        version: ${{ matrix.wippy_version || '0.3.66a' }}
-        hub-url: https://hub.wippy.ai
-    - name: Check out converters module sources
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      with:
-        repository: kicksideai/converters
-        ref: main
-        path: converters
-        token: ${{ secrets.SOURCE_READ_TOKEN || github.token }}
-        persist-credentials: false
-    - name: Check out kickside module sources
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      with:
-        repository: kicksideai/kickside
-        ref: main
-        path: kickside
-        token: ${{ secrets.SOURCE_READ_TOKEN || github.token }}
-        persist-credentials: false
-    - name: Check out providers module sources
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      with:
-        repository: kicksideai/providers
-        ref: main
-        path: providers
-        token: ${{ secrets.SOURCE_READ_TOKEN || github.token }}
-        persist-credentials: false
-    - name: Test the Mail structure gate
-      if: ${{ matrix.module == 'mail' && matrix.engine == 'sqlite' }}
-      run: |
-        node --test scripts/test_check_structure.mjs
-        npm ci --ignore-scripts --no-audit --no-fund
-        node scripts/check-released-migrations.mjs mail
-        make structure-mail-platform
-    - name: Check released PIM migrations
-      if: ${{ matrix.module == 'pim' && matrix.engine == 'sqlite' }}
-      run: |
-        npm ci --ignore-scripts --no-audit --no-fund
-        node scripts/check-released-migrations.mjs pim
-    - name: Require PIM structure conformance
-      if: ${{ matrix.module == 'pim' && matrix.engine == 'sqlite' }}
-      env:
-        STRUCTURE_PLATFORM: ${{ github.workspace }}/kickside
-      run: |
-        node --test scripts/test_check_structure.mjs
-        make -C pim structure plugin-structure
-        node scripts/check_structure.mjs pim --peer pim-admin --platform "$STRUCTURE_PLATFORM"
-        node scripts/check_structure.mjs pim/test/plugins/example-shelf --peer pim --greenfield example-shelf --platform "$STRUCTURE_PLATFORM"
-        node scripts/check_structure.mjs pim/test/plugins/third-plugin --peer pim --greenfield third-plugin --platform "$STRUCTURE_PLATFORM"
-        node scripts/check_structure.mjs pim/test/plugins/cap-consumer --peer pim --peer pim/test/plugins/cap-provider --platform "$STRUCTURE_PLATFORM"
-        node scripts/check_structure.mjs pim/test/plugins/cap-provider --peer pim --peer pim/test/plugins/cap-consumer --platform "$STRUCTURE_PLATFORM"
-        node scripts/check_structure.mjs pim-admin --greenfield pim-admin --peer pim --platform "$STRUCTURE_PLATFORM"
-    - name: Check Work PostgreSQL shard coverage
-      if: ${{ matrix.module == 'work' && matrix.engine == 'postgres' }}
-      working-directory: source/work/test
-      run: |
-        set -euo pipefail
-        export LC_ALL=C
-        export TMPDIR="$PWD/../.wippy/tmp"
-        mkdir -p "$TMPDIR"
-        make -C .. setup
-        wippy registry list --profile postgres --meta type=test --json |
-          jq -er '.[].id' | sort > .wippy/postgres-tests-all
-        # Most entries share one Wippy suite group. Balance the heavier entries by ID.
-        sort > .wippy/postgres-tests-1 <<'TESTS'
-        app:blocks_test
-        app:board_test
-        app:bulk_move_contract_test
-        app:bulk_move_test
-        app:cross_board_test
-        app:hardening_test
-        app:migration_test
-        app:model_budgets_test
-        app:pack_test
-        app:plugin_projection_test
-        app:query_benchmark_test
-        app:rollup_test
-        app:stage_delivery_test
-        TESTS
-        comm -23 .wippy/postgres-tests-all .wippy/postgres-tests-1 > .wippy/postgres-tests-2
-        diff -u .wippy/postgres-tests-all <(sort .wippy/postgres-tests-{1,2})
-        # Wippy filters by literal substring. Check that each filter matches only its own entries.
-        for shard in .wippy/postgres-tests-{1,2}; do
-          test -s "$shard"
-          diff -u "$shard" <(grep -Ff "$shard" .wippy/postgres-tests-all)
-        done
-        wc -l .wippy/postgres-tests-{1,2}
-    - name: Build, lint and Lua module tests
-      env:
-        PGPORT: '5433'
-        MODULE_ENGINE: ${{ matrix.engine }}
-        MODULE_COMMANDS: ${{ matrix.commands }}
-        WORK_SHARD: ${{ matrix.shard }}
-        TEST_POSTGRES_LOG: ${{ runner.temp }}/components-postgres.log
-      run: |
-        if [[ "$MODULE_ENGINE" == postgres ]]; then
-          bash test-support/postgres.sh postgres bash -eo pipefail -c "$MODULE_COMMANDS"
-        else
-          bash -eo pipefail -c "$MODULE_COMMANDS"
-        fi
-    # A release packs the committed bundle, so it has to be the one this source builds.
-    - name: Compare the committed bundle with the build
-      if: ${{ matrix.engine == 'sqlite' }}
-      env:
-        MODULE: ${{ matrix.module }}
-      run: |
-        changed=$(git status --porcelain -- "$MODULE/static" ':(exclude)*.map')
-        [[ -z "$changed" ]] || { printf 'The build changes the committed bundle of %s:\n%s\n' "$MODULE" "$changed"; exit 1; }
-    - name: Enforce Work family structure
-      if: ${{ !cancelled() && matrix.engine == 'sqlite' && contains(fromJSON('["work","work-planning","work-time","work-search","work-kanban","work-admin","work-templates","work-agent-queue","mailbox"]'), matrix.module) }}
-      env:
-        MODULE: ${{ matrix.module }}
-      run: make -C "$MODULE" structure
-    - name: Enforce Work plugin and harness conformance
-      if: ${{ !cancelled() && matrix.module == 'work' && matrix.engine == 'sqlite' }}
-      run: |
-        status=0
-        node --test scripts/test_check_structure.mjs || status=1
-        node scripts/check_structure.mjs work/test/plugins/example-shelf --greenfield example-shelf --peer work --platform ../kickside || status=1
-        node scripts/check_structure.mjs work/test/plugins/third-plugin --peer work --platform ../kickside || status=1
-        make -k -C work check-plugin-ids check-module-layout check-conformance || status=1
-        exit "$status"
-    - name: Verify PostgreSQL export snapshot
-      if: ${{ matrix.module == 'pim' && matrix.engine == 'postgres' }}
-      run: make -C pim test-pg-snapshot
-    - name: Upload PostgreSQL server log
-      if: ${{ failure() && matrix.engine == 'postgres' }}
-      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-      with:
-        name: postgres-${{ matrix.module }}${{ matrix.shard && format('-shard-{0}', matrix.shard) || '' }}
-        path: ${{ runner.temp }}/components-postgres.log
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          path: source
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "22"
+      - uses: kicksideai/.github/actions/setup-wippy@5401fa65bed7d8648125957520e94206ed1ffd0b
+        with:
+          version: ${{ matrix.wippy_version || '0.3.66a' }}
+          hub-url: https://hub.wippy.ai
+      - name: Check out converters module sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: kicksideai/converters
+          ref: main
+          path: converters
+          token: ${{ secrets.SOURCE_READ_TOKEN || github.token }}
+          persist-credentials: false
+      - name: Check out kickside module sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: kicksideai/kickside
+          ref: main
+          path: kickside
+          token: ${{ secrets.SOURCE_READ_TOKEN || github.token }}
+          persist-credentials: false
+      - name: Check out providers module sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: kicksideai/providers
+          ref: main
+          path: providers
+          token: ${{ secrets.SOURCE_READ_TOKEN || github.token }}
+          persist-credentials: false
+      - name: Test the Mail structure gate
+        if: ${{ matrix.module == 'mail' && matrix.engine == 'sqlite' }}
+        run: |
+          node --test scripts/test_check_structure.mjs
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/check-released-migrations.mjs mail
+          make structure-mail-platform
+      - name: Check released PIM migrations
+        if: ${{ matrix.module == 'pim' && matrix.engine == 'sqlite' }}
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/check-released-migrations.mjs pim
+      - name: Require PIM structure conformance
+        if: ${{ matrix.module == 'pim' && matrix.engine == 'sqlite' }}
+        env:
+          STRUCTURE_PLATFORM: ${{ github.workspace }}/kickside
+        run: >
+          node --test scripts/test_check_structure.mjs
+
+          make -C pim structure plugin-structure
+
+          node scripts/check_structure.mjs pim --peer pim-admin --platform "$STRUCTURE_PLATFORM"
+
+          node scripts/check_structure.mjs pim/test/plugins/example-shelf --peer pim --greenfield example-shelf
+          --platform "$STRUCTURE_PLATFORM"
+
+          node scripts/check_structure.mjs pim/test/plugins/third-plugin --peer pim --greenfield third-plugin --platform
+          "$STRUCTURE_PLATFORM"
+
+          node scripts/check_structure.mjs pim/test/plugins/cap-consumer --peer pim --peer pim/test/plugins/cap-provider
+          --platform "$STRUCTURE_PLATFORM"
+
+          node scripts/check_structure.mjs pim/test/plugins/cap-provider --peer pim --peer pim/test/plugins/cap-consumer
+          --platform "$STRUCTURE_PLATFORM"
+
+          node scripts/check_structure.mjs pim-admin --greenfield pim-admin --peer pim --platform "$STRUCTURE_PLATFORM"
+      - name: Check Work PostgreSQL shard coverage
+        if: ${{ matrix.module == 'work' && matrix.engine == 'postgres' }}
+        working-directory: source/work/test
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          export TMPDIR="$PWD/../.wippy/tmp"
+          mkdir -p "$TMPDIR"
+          make -C .. setup
+          wippy registry list --profile postgres --meta type=test --json |
+            jq -er '.[].id' | sort > .wippy/postgres-tests-all
+          # Most entries share one Wippy suite group. Balance the heavier entries by ID.
+          sort > .wippy/postgres-tests-1 <<'TESTS'
+          app:blocks_test
+          app:board_test
+          app:bulk_move_contract_test
+          app:bulk_move_test
+          app:cross_board_test
+          app:hardening_test
+          app:migration_test
+          app:model_budgets_test
+          app:pack_test
+          app:plugin_projection_test
+          app:query_benchmark_test
+          app:rollup_test
+          app:stage_delivery_test
+          TESTS
+          comm -23 .wippy/postgres-tests-all .wippy/postgres-tests-1 > .wippy/postgres-tests-2
+          diff -u .wippy/postgres-tests-all <(sort .wippy/postgres-tests-{1,2})
+          # Wippy filters by literal substring. Check that each filter matches only its own entries.
+          for shard in .wippy/postgres-tests-{1,2}; do
+            test -s "$shard"
+            diff -u "$shard" <(grep -Ff "$shard" .wippy/postgres-tests-all)
+          done
+          wc -l .wippy/postgres-tests-{1,2}
+      - name: Build, lint and Lua module tests
+        env:
+          PGPORT: "5433"
+          MODULE_NAME: ${{ matrix.module }}
+          MODULE_ENGINE: ${{ matrix.engine }}
+          WORK_SHARD: ${{ matrix.shard }}
+          TEST_POSTGRES_LOG: ${{ runner.temp }}/components-postgres.log
+        run: |-
+          MODULE_COMMANDS=$(jq -er --arg m "$MODULE_NAME" --arg e "$MODULE_ENGINE" --arg s "${WORK_SHARD:-}" \
+            '.include[] | select(.module == $m and .engine == $e and ((.shard // "") | tostring) == $s) | .commands' \
+            .github/module-matrix.json)
+          if [[ "$MODULE_ENGINE" == postgres ]]; then
+            bash test-support/postgres.sh postgres bash -eo pipefail -c "$MODULE_COMMANDS"
+          else
+            bash -eo pipefail -c "$MODULE_COMMANDS"
+          fi
+      - name: Compare the committed bundle with the build
+        if: ${{ matrix.engine == 'sqlite' }}
+        env:
+          MODULE: ${{ matrix.module }}
+        run: >
+          changed=$(git status --porcelain -- "$MODULE/static" ':(exclude)*.map')
+
+          [[ -z "$changed" ]] || { printf 'The build changes the committed bundle of %s:\n%s\n' "$MODULE" "$changed";
+          exit 1; }
+      - name: Enforce Work family structure
+        if: ${{ !cancelled() && matrix.engine == 'sqlite' &&
+          contains(fromJSON('["work","work-planning","work-time","work-search","work-kanban","work-admin","work-templates","work-agent-queue","mailbox"]'),
+          matrix.module) }}
+        env:
+          MODULE: ${{ matrix.module }}
+        run: make -C "$MODULE" structure
+      - name: Enforce Work plugin and harness conformance
+        if: ${{ !cancelled() && matrix.module == 'work' && matrix.engine == 'sqlite' }}
+        run: >
+          status=0
+
+          node --test scripts/test_check_structure.mjs || status=1
+
+          node scripts/check_structure.mjs work/test/plugins/example-shelf --greenfield example-shelf --peer work
+          --platform ../kickside || status=1
+
+          node scripts/check_structure.mjs work/test/plugins/third-plugin --peer work --platform ../kickside || status=1
+
+          make -k -C work check-plugin-ids check-module-layout check-conformance || status=1
+
+          exit "$status"
+      - name: Verify PostgreSQL export snapshot
+        if: ${{ matrix.module == 'pim' && matrix.engine == 'postgres' }}
+        run: make -C pim test-pg-snapshot
+      - name: Upload PostgreSQL server log
+        if: ${{ failure() && matrix.engine == 'postgres' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: postgres-${{ matrix.module }}${{ matrix.shard && format('-shard-{0}', matrix.shard) || '' }}
+          path: ${{ runner.temp }}/components-postgres.log
     defaults:
       run:
         working-directory: source
