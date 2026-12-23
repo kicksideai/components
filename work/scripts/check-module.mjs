@@ -67,8 +67,10 @@ const declaredFixtures = new Set([
   'work/test/src/reindex_threads.lua: private Work reference: kickside.work.jobs:reindex',
   'work/test/src/reindex_threads.lua: private Work reference: kickside.work.jobs:recompute',
   'work/test/src/_index.yaml: wildcard allow policy: fixture_gate_registry',
-  // Retention runs at a supplied instant.
+  // Retention runs at a supplied instant, and stays disabled during released-install schema reshape.
   'work/test/src/retention_fleet.yaml: private Work reference: kickside.work.jobs:retention',
+  'work/test/.wippy.yaml: private Work reference: kickside.work.jobs:owner',
+  'work/test/src/install_upgrade_test.lua: private Work reference: kickside.work.jobs:owner',
   // Realtime capture receives process.send, which the runtime checks against the target process id.
   'work/test/src/_index.yaml: wildcard allow policy: realtime_capture_events',
   'work-planning/test/src/_index.yaml: wildcard allow policy: realtime_notices',
