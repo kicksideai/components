@@ -123,6 +123,8 @@ function M.evaluate(board: types.Board, item: types.Item, transition: types.Tran
         if source and source.error then return false, nil, source.error end
         local guard = source and source.guards[id]
         if not source or not guard then return false, nil, unavailable(id) end
+        local config = source.settings[guard.plugin]
+        if not config then return false, nil, unavailable(id) end
         local client, err = M.open(id)
         if err or not client then return false, nil, err end
         local held: types.JsonObject = table.create(0, 1)
@@ -137,7 +139,7 @@ function M.evaluate(board: types.Board, item: types.Item, transition: types.Tran
                 held[field.code] = surface
             end
         end
-        local request: types.GuardRequest = { config = source.settings[guard.plugin], item = { id = item.item_id, type = item.type, state = item.state,
+        local request: types.GuardRequest = { config = config, item = { id = item.item_id, type = item.type, state = item.state,
             category = item.category, parent = item.parent_id, rank = item.rank, values = held }, transition = transition, actor = call.actor(board) }
         local future, start_err = client:evaluate_async(request)
         local answer, aerr = call.await(id, future, start_err)
