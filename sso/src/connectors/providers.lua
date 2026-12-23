@@ -101,7 +101,7 @@ function M.resolve(name)
     local issuer
     if desc.issuer_template then
         local tenant = (type(cfg.tenant) == "string" and cfg.tenant ~= "") and cfg.tenant or "organizations"
-        issuer = (desc.issuer_template:gsub("{tenant}", tenant))
+        issuer = (desc.issuer_template:gsub("{tenant}", function() return tenant end))
     elseif desc.issuer_setting then
         issuer = cfg.issuer
     end
