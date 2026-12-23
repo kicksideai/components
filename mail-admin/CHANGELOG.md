@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.10](https://github.com/kicksideai/components/compare/mail-admin-v0.1.9...mail-admin-v0.1.10) (2026-12-23)
+
+
+### Bug Fixes
+
+* **mail-admin:** the published screens name the agent that sent a message ([#684](https://github.com/kicksideai/components/issues/684)) ([8dd439b](https://github.com/kicksideai/components/commit/8dd439b965ae9bca4b7d956a53807fd8052bd68f))
+
 ## [0.1.9](https://github.com/kicksideai/components/compare/mail-admin-v0.1.8...mail-admin-v0.1.9) (2026-12-22)
 
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.77](https://github.com/kicksideai/components/compare/work-v0.1.76...work-v0.1.77) (2026-12-23)
+
+
+### Bug Fixes
+
+* **work-search,work-planning,work-time:** adopt 0.1.55-era tables via additive stage/restore migrations ([#700](https://github.com/kicksideai/components/issues/700)) ([2bc8ed7](https://github.com/kicksideai/components/commit/2bc8ed7cd864c58a672b3eb3ec27414be2dae898))
+* **work:** disable Work retention owner during released-install schema reshape ([#698](https://github.com/kicksideai/components/issues/698)) ([b4b7207](https://github.com/kicksideai/components/commit/b4b7207614e24176faac579bafb77000d13aedf1))
+
 ## [0.1.76](https://github.com/kicksideai/components/compare/work-v0.1.75...work-v0.1.76) (2026-12-22)
 
 
