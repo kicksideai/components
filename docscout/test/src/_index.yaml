@@ -859,7 +859,7 @@ entries:
     comment: Native contract method resources used by the host's dependency ports.
   groups: [app:runtime_members]
   policy:
-    resources: [register, query, get, get_access_context, grant_subtree, delete, get_info, get_content, run, resolve, authorize, emit, notify, created, updated, deleted, get_status, structured_output, embed, status]
+    resources: [register, query, get, update, get_access_context, grant_subtree, delete, get_info, get_content, run, resolve, authorize, emit, notify, created, updated, deleted, get_status, structured_output, embed, status]
     actions: [contract.call]
     effect: allow
 

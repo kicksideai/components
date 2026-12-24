@@ -367,5 +367,141 @@ return { run = test.run_cases(function()
             db:release(); test.eq(#runs, 4)
             for _, run in ipairs(runs) do test.eq(run.status, "completed") end
         end)
+
+        test.it("declares the configurator agent trait and enforces evaluate_tool ownership", function()
+            local trait_entry, trait_err = registry.get("kickside.docscout.traits:configurator")
+            test.is_nil(trait_err, tostring(trait_err))
+            test.not_nil(trait_entry)
+            test.eq((trait_entry :: any).kind, "registry.entry")
+            test.eq((trait_entry :: any).meta.type, "agent.trait")
+            test.eq((trait_entry :: any).meta.public, true)
+            local data_section = (trait_entry :: any).data or trait_entry
+            test.is_true(type(data_section.prompt) == "string" and #data_section.prompt > 20)
+            local expected_tools = {
+                ["kickside.docscout.traits:list_tool"] = "DocscoutList",
+                ["kickside.docscout.traits:get_tool"] = "DocscoutGet",
+                ["kickside.docscout.traits:configure_tool"] = "DocscoutConfigure",
+                ["kickside.docscout.traits:run_tool"] = "DocscoutExtract",
+                ["kickside.docscout.traits:evaluate_tool"] = "DocscoutEvaluate",
+                ["kickside.docscout.traits:evaluation_tool"] = "DocscoutEvaluation",
+            }
+            test.eq(#(data_section.tools or {}), 6)
+            for _, tool_id in ipairs(data_section.tools or {}) do
+                local alias = expected_tools[tostring(tool_id)]
+                test.not_nil(alias, "unexpected configurator tool " .. tostring(tool_id))
+                local entry, err = registry.get(tostring(tool_id))
+                test.is_nil(err, tostring(tool_id))
+                test.not_nil(entry, tostring(tool_id))
+                test.eq((entry :: any).meta.type, "tool")
+                test.eq((entry :: any).meta.llm_alias, alias)
+                local schema, schema_err = json.decode(tostring((entry :: any).meta.input_schema or ""))
+                test.is_nil(schema_err, tostring(tool_id))
+                test.is_table(schema)
+            end
+
+            local owner, owner_calls, owner_token = member(true)
+            local _, stranger_calls = member(true)
+            local created = request("POST", "/api/docscout", owner_token, { title = "Eval tool reader", config = configuration() })
+            test.eq(created.status_code, 201, created.body)
+            local id = assert(json.decode(created.body)).component_id
+            local upload_id = data.upload_record(owner, "application/pdf", "eval-tool.pdf", 20)
+            assert(artifacts.create_artifact({ upload_id = upload_id, kind = "markdown", role = "primary", mime_type = "text/markdown",
+                content = "<!-- page 1 -->\n# Invoice\nThe total amount is 1250.", storage_id = "app:uploads" }))
+            local added_case = request("POST", "/api/docscout/" .. id .. "/cases", owner_token, { upload_id = upload_id, expected = { total = 1250 } })
+            test.eq(added_case.status_code, 201, added_case.body)
+
+            local missing_res, missing_err = owner_calls:call("kickside.docscout.traits:evaluate_tool", {})
+            test.is_nil(missing_res)
+            test.not_nil(missing_err)
+
+            local denied_res, denied_err = stranger_calls:call("kickside.docscout.traits:evaluate_tool", { extractor_id = id })
+            test.is_nil(denied_res)
+            test.not_nil(denied_err)
+            test.is_true(errors.is(denied_err, errors.PERMISSION_DENIED), tostring(denied_err))
+
+            local started, start_err = owner_calls:call("kickside.docscout.traits:evaluate_tool", { extractor_id = id })
+            test.is_nil(start_err, tostring(start_err))
+            test.not_nil(started)
+            test.is_true((started :: any).success)
+            local eval_id = tostring((started :: any).eval_id or "")
+            test.is_true(eval_id ~= "")
+
+            local read_eval, read_err = owner_calls:call("kickside.docscout.traits:evaluation_tool", { extractor_id = id, eval_id = eval_id })
+            test.is_nil(read_err, tostring(read_err))
+            test.not_nil(read_eval)
+            test.is_true((read_eval :: any).success)
+        end)
+
+        test.it("enforces HTTP auth and multi-user isolation across extractor, case, and evaluation endpoints", function()
+            local owner, _, owner_token = member(true)
+            local _, _, stranger_token = member(true)
+            local _, _, outside_token = member(false)
+            local address = tostring(assert(registry.get("app:gateway")).data.addr)
+
+            for _, endpoint_id in ipairs({
+                "kickside.docscout.api:create.endpoint",
+                "kickside.docscout.api:list.endpoint",
+                "kickside.docscout.api:get.endpoint",
+                "kickside.docscout.api:update.endpoint",
+                "kickside.docscout.api:delete.endpoint",
+                "kickside.docscout.api:add_case.endpoint",
+                "kickside.docscout.api:delete_case.endpoint",
+                "kickside.docscout.api:run.endpoint",
+                "kickside.docscout.api:start_eval.endpoint",
+                "kickside.docscout.api:list_evals.endpoint",
+                "kickside.docscout.api:get_eval.endpoint",
+            }) do
+                local ep, ep_err = registry.get(endpoint_id)
+                test.is_nil(ep_err, endpoint_id)
+                test.not_nil(ep, endpoint_id)
+                test.eq((ep :: any).kind, "http.endpoint", endpoint_id)
+            end
+
+            local unauth_list, unauth_err = http_client.request("GET", "http://" .. address .. "/api/docscout", {})
+            test.is_nil(unauth_err, tostring(unauth_err))
+            test.is_true(unauth_list.status_code == 401 or unauth_list.status_code == 403, tostring(unauth_list.status_code))
+
+            local outside_create = request("POST", "/api/docscout", outside_token, { title = "Outside", config = configuration() })
+            test.eq(outside_create.status_code, 403, outside_create.body)
+
+            local cfg = configuration()
+            local created = request("POST", "/api/docscout", owner_token, { title = "HTTP Auth Reader", config = cfg })
+            test.eq(created.status_code, 201, created.body)
+            local id = assert(json.decode(created.body)).component_id
+
+            local got = request("GET", "/api/docscout/" .. id, owner_token)
+            test.eq(got.status_code, 200, got.body)
+
+            local updated = request("PUT", "/api/docscout/" .. id, owner_token, { title = "HTTP Auth Reader v2", description = "updated", config = cfg, expected_revision = 0 })
+            test.eq(updated.status_code, 200, updated.body)
+
+            local upload_id = data.upload_record(owner, "application/pdf", "http-auth.pdf", 20)
+            local added_case = request("POST", "/api/docscout/" .. id .. "/cases", owner_token, { upload_id = upload_id, expected = { total = 1250 } })
+            test.eq(added_case.status_code, 201, added_case.body)
+            local case_id = assert(json.decode(added_case.body)).id
+
+            local listed_evals = request("GET", "/api/docscout/" .. id .. "/evaluations", owner_token)
+            test.eq(listed_evals.status_code, 200, listed_evals.body)
+
+            test.eq(request("GET", "/api/docscout/" .. id, stranger_token).status_code, 403)
+            test.eq(request("PUT", "/api/docscout/" .. id, stranger_token, { title = "Hijacked", config = cfg, expected_revision = 1 }).status_code, 403)
+            test.eq(request("POST", "/api/docscout/" .. id .. "/cases", stranger_token, { upload_id = upload_id, expected = { total = 1 } }).status_code, 403)
+            test.eq(request("DELETE", "/api/docscout/" .. id .. "/cases/" .. case_id, stranger_token).status_code, 403)
+            test.eq(request("POST", "/api/docscout/" .. id .. "/evaluations", stranger_token).status_code, 403)
+            test.eq(request("GET", "/api/docscout/" .. id .. "/evaluations", stranger_token).status_code, 403)
+            test.eq(request("GET", "/api/docscout/" .. id .. "/evaluations/" .. uuid.v4(), stranger_token).status_code, 403)
+            test.eq(request("POST", "/api/docscout/" .. id .. "/run", stranger_token, { upload_id = upload_id }).status_code, 403)
+            test.eq(request("DELETE", "/api/docscout/" .. id, stranger_token).status_code, 403)
+
+            local missing = request("GET", "/api/docscout/" .. uuid.v4(), owner_token)
+            test.is_true(missing.status_code == 404 or missing.status_code == 403, tostring(missing.status_code))
+
+            local del_case = request("DELETE", "/api/docscout/" .. id .. "/cases/" .. case_id, owner_token)
+            test.eq(del_case.status_code, 200, del_case.body)
+
+            local del_ext = request("DELETE", "/api/docscout/" .. id, owner_token)
+            test.eq(del_ext.status_code, 200, del_ext.body)
+            data.await_delete(id)
+        end)
     end)
 end) }

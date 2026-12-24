@@ -231,7 +231,7 @@ entries:
   meta: {type: test, suite: mailbox}
   source: file://read_test.lua
   method: run
-  modules: [sql]
+  modules: [sql, registry, json, security]
   imports:
     test: wippy.test:test
     people: app:people
