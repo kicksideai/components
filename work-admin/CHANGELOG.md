@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.41](https://github.com/kicksideai/components/compare/work-admin-v0.1.40...work-admin-v0.1.41) (2026-12-24)
+
+
+### Bug Fixes
+
+* **ui:** severity text reads in both themes ([#652](https://github.com/kicksideai/components/issues/652)) ([2e9d362](https://github.com/kicksideai/components/commit/2e9d362cc3eb2ca957c2bd2fb246be42b97bd281))
+
 ## [0.1.40](https://github.com/kicksideai/components/compare/work-admin-v0.1.39...work-admin-v0.1.40) (2026-12-23)
 
 

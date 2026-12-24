@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.27](https://github.com/kicksideai/components/compare/work-planning-v0.1.26...work-planning-v0.1.27) (2026-12-24)
+
+
+### Bug Fixes
+
+* **ui:** severity text reads in both themes ([#652](https://github.com/kicksideai/components/issues/652)) ([2e9d362](https://github.com/kicksideai/components/commit/2e9d362cc3eb2ca957c2bd2fb246be42b97bd281))
+
 ## [0.1.26](https://github.com/kicksideai/components/compare/work-planning-v0.1.25...work-planning-v0.1.26) (2026-12-23)
 
 

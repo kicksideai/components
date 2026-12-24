@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.50](https://github.com/kicksideai/components/compare/sso-v0.1.49...sso-v0.1.50) (2026-12-24)
+
+
+### Bug Fixes
+
+* **modules:** ship user-facing Hub READMEs and add contract guard ([#711](https://github.com/kicksideai/components/issues/711)) ([9269455](https://github.com/kicksideai/components/commit/9269455ac77c6bd174c535b1d6c0b3f72e223b9d))
+* **sso:** clearer sign-in settings, group mapping needs your own tenant ([#672](https://github.com/kicksideai/components/issues/672)) ([0bed35d](https://github.com/kicksideai/components/commit/0bed35d7d522adb84560a7b6c755c77a95e33f26))
+* **sso:** grant unlink least-privilege user_provisioning access ([#712](https://github.com/kicksideai/components/issues/712)) ([c7c6b85](https://github.com/kicksideai/components/commit/c7c6b856e795ca56b88e6b872303867db227fb9f))
+* **ui:** severity text reads in both themes ([#652](https://github.com/kicksideai/components/issues/652)) ([2e9d362](https://github.com/kicksideai/components/commit/2e9d362cc3eb2ca957c2bd2fb246be42b97bd281))
+
 ## [0.1.49](https://github.com/kicksideai/components/compare/sso-v0.1.48...sso-v0.1.49) (2026-12-23)
 
 

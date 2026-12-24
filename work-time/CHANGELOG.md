@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.11](https://github.com/kicksideai/components/compare/work-time-v0.1.10...work-time-v0.1.11) (2026-12-24)
+
+
+### Features
+
+* **work-time:** ask before worklog delete tools run ([#644](https://github.com/kicksideai/components/issues/644)) ([fe89025](https://github.com/kicksideai/components/commit/fe89025c6555d58780f50998534729750aae2e60))
+
 ## [0.1.10](https://github.com/kicksideai/components/compare/work-time-v0.1.9...work-time-v0.1.10) (2026-12-23)
 
 

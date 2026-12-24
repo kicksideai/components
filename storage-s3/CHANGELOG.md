@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.5](https://github.com/kicksideai/components/compare/storage-s3-v0.2.4...storage-s3-v0.2.5) (2026-12-24)
+
+
+### Bug Fixes
+
+* **modules:** ship user-facing Hub READMEs and add contract guard ([#711](https://github.com/kicksideai/components/issues/711)) ([9269455](https://github.com/kicksideai/components/commit/9269455ac77c6bd174c535b1d6c0b3f72e223b9d))
+
 ## [0.2.4](https://github.com/kicksideai/components/compare/storage-s3-v0.2.3...storage-s3-v0.2.4) (2026-11-19)
 
 

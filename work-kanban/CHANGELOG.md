@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.1.12](https://github.com/kicksideai/components/compare/work-kanban-v0.1.11...work-kanban-v0.1.12) (2026-12-24)
+
+
+### Features
+
+* **work-kanban,work-pack-case,work-pack-cicd:** Kanban screens, stage runs, and the Support queue and Release pipeline packs ([#624](https://github.com/kicksideai/components/issues/624)) ([ea6ae9a](https://github.com/kicksideai/components/commit/ea6ae9ae1bc3d065ee3ce051258bb71160cf68e8))
+
+
+### Bug Fixes
+
+* **ui:** severity text reads in both themes ([#652](https://github.com/kicksideai/components/issues/652)) ([2e9d362](https://github.com/kicksideai/components/commit/2e9d362cc3eb2ca957c2bd2fb246be42b97bd281))
+* **work-kanban:** an open board page leaves its board when the board is deleted ([#633](https://github.com/kicksideai/components/issues/633)) ([43bd11c](https://github.com/kicksideai/components/commit/43bd11c3fb116a464a7719158bd69c8a2776c347))
+* **work-kanban:** give no column to a status that lies only inside a parallel stage ([#662](https://github.com/kicksideai/components/issues/662)) ([dbb1914](https://github.com/kicksideai/components/commit/dbb191499ba6c5604abed28cbb3981380b3f56cc))
+* **work-kanban:** move Board and Backlog tabs inline into the board header ([#708](https://github.com/kicksideai/components/issues/708)) ([b6ab077](https://github.com/kicksideai/components/commit/b6ab077f46bc32dbe7427c5c08eaee44488366f0))
+* **work-kanban:** status, assignee and priority start on one line in the issue panel ([22ff648](https://github.com/kicksideai/components/commit/22ff648371683a817f6dffd18fde5d95c7ce1c23))
+* **work-kanban:** status, assignee and priority start on one line in the issue panel ([898e314](https://github.com/kicksideai/components/commit/898e314dbb0ff135ee4857e8a51a4c1a2b4bd0cf))
+* **work:** a view over a plugin waits for the replay after a new configuration ([88a099b](https://github.com/kicksideai/components/commit/88a099b677109385d21d24abac54e9079f432703))
+
 ## [0.1.11](https://github.com/kicksideai/components/compare/work-kanban-v0.1.10...work-kanban-v0.1.11) (2026-12-12)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.78](https://github.com/kicksideai/components/compare/work-v0.1.77...work-v0.1.78) (2026-12-24)
+
+
+### Features
+
+* **work:** ask before schema, view and pack tools run ([#642](https://github.com/kicksideai/components/issues/642)) ([612d056](https://github.com/kicksideai/components/commit/612d056abb23b45527c05bbf47da225d619a5f9f))
+
 ## [0.1.77](https://github.com/kicksideai/components/compare/work-v0.1.76...work-v0.1.77) (2026-12-23)
 
 
