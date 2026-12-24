@@ -88,11 +88,40 @@ local function define_tests()
             test.neq(scope:evaluate(actor, "funcs.call", "kickside.dashboards.data:http_fetch"), "allow")
         end)
 
-        test.it("grants header, page, and polish endpoints to members", function()
+        test.it("denies members direct calls to privileged teardown, broadcast, and internal store functions", function()
+            local actor = security.new_actor("member-1", {})
+            local scope, scope_err = security.named_scope("app:dashboards_member")
+            test.is_nil(scope_err)
+            for _, id in ipairs({
+                "kickside.dashboards:component_delete",
+                "kickside.dashboards:nav_changed",
+                "kickside.dashboards:read_pages",
+                "kickside.dashboards:read_limit",
+                "kickside.dashboards:kept_store",
+                "kickside.dashboards:read_uncached",
+                "kickside.dashboards:publish_page",
+                "kickside.dashboards:unpublish",
+                "kickside.dashboards.agent:polish_notice",
+            }) do
+                test.neq(scope:evaluate(actor, "funcs.call", id), "allow", "funcs.call must be denied for " .. id)
+                test.neq(scope:evaluate(actor, "funcs.security", id), "allow", "funcs.security must be denied for " .. id)
+            end
+            for _, id in ipairs({
+                "kickside.dashboards.agent:list_dashboards",
+                "kickside.dashboards.agent:share_dashboard",
+                "kickside.dashboards.agent:delete_dashboard",
+                "kickside.dashboards:catalogue_get",
+            }) do
+                test.eq(scope:evaluate(actor, "funcs.call", id), "allow", "funcs.call must be allowed for " .. id)
+            end
+        end)
+
+        test.it("grants header, catalogue, page, and polish endpoints to members", function()
             local policy = registry.get("kickside.dashboards.security:endpoint_access")
             local granted = {}
             for _, id in ipairs(policy.data.policy.resources) do granted[id] = true end
             for _, id in ipairs({
+                "kickside.dashboards:catalogue.endpoint",
                 "kickside.dashboards:page_actions.endpoint", "kickside.dashboards:page_share.endpoint",
                 "kickside.dashboards:page_delete.endpoint", "kickside.dashboards:page_props.endpoint",
                 "kickside.dashboards:run_action.endpoint", "kickside.dashboards:read_point.endpoint",

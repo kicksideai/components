@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: app.tests.layout
+
+entries:
+  - name: check_widths_test
+    kind: function.lua
+    meta:
+      type: test
+      comment: Responsive slot summary at requested board widths
+      group: kickside/dashboards
+      suite: layout-check-widths
+    source: file://check_widths_test.lua
+    modules: [registry, json]
+    imports:
+      test: wippy.test:test
+      check_layout: kickside.dashboards:check_layout
+      layout: kickside.dashboards:layout
+      claims: kickside.dashboards:claims
+      board: kickside.dashboards:board
+    method: run

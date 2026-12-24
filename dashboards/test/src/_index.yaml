@@ -252,6 +252,7 @@ entries:
     modules: [funcs, security, json]
     imports:
       test: wippy.test:test
+      database: kickside.dashboards:database
       publish: kickside.dashboards:publish
       read: kickside.dashboards:read
       remove: kickside.dashboards:remove
@@ -263,6 +264,7 @@ entries:
     modules: [funcs, security, json]
     imports:
       test: wippy.test:test
+      database: kickside.dashboards:database
       publish: kickside.dashboards:publish
       read: kickside.dashboards:read
       remove: kickside.dashboards:remove
@@ -392,6 +394,238 @@ entries:
       guard: kickside.dashboards.data:http_guard
     method: run
 
+  - name: http_fetch_ssrf_test
+    kind: function.lua
+    meta:
+      type: test
+      group: kickside/dashboards
+      suite: http_ssrf
+    source: file://http/fetch_ssrf_test.lua
+    modules: [compress, registry]
+    imports:
+      test: wippy.test:test
+      fetch: kickside.dashboards.data:http_fetch_lib
+      records: kickside.dashboards.data:http_records
+    method: run
+
+  - name: core_sec_action_fn
+    kind: function.lua
+    source: file://core_engine_security_test.lua
+    method: fixture_action_fn
+    modules: [funcs, security, json]
+    imports:
+      test: wippy.test:test
+      database: kickside.dashboards:database
+      publish: kickside.dashboards:publish
+      staging: kickside.dashboards:staging
+      page_view: kickside.dashboards:page_view
+      read: kickside.dashboards:read
+      remove: kickside.dashboards:remove
+      actions: kickside.dashboards:actions
+      live_api: kickside.dashboards:live_api
+      read_memory: kickside.dashboards:read_memory
+      kickside_access: kickside.dashboards:kickside_access
+      component_binding: kickside.dashboards:component_binding
+      component: kickside.component:component
+      read_page: kickside.dashboards.agent:read_page
+      change: kickside.dashboards.agent:change
+      build: kickside.dashboards.agent:build
+
+  - name: core_sec_action
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.action
+      title: Core security test action
+      description: Fixture action with permission gate and server-bound arg
+      func: app:core_sec_action_fn
+      permission: { action: core_sec.approve, resource: app:core_sec_action }
+      tile_args: [note]
+      args_schema:
+        type: object
+        additionalProperties: false
+        required: [server_flag]
+        properties:
+          server_flag: { type: string }
+          note: { type: string }
+      result_schema:
+        type: object
+        required: [echo_server_flag, echo_note, call_no]
+        properties:
+          echo_server_flag: { type: string }
+          echo_note: { type: string }
+          call_no: { type: integer }
+
+  - name: core_sec_publish
+    kind: function.lua
+    source: file://core_engine_security_test.lua
+    method: helper_publish
+    modules: [funcs, security, json]
+    imports:
+      test: wippy.test:test
+      database: kickside.dashboards:database
+      publish: kickside.dashboards:publish
+      staging: kickside.dashboards:staging
+      page_view: kickside.dashboards:page_view
+      read: kickside.dashboards:read
+      remove: kickside.dashboards:remove
+      actions: kickside.dashboards:actions
+      live_api: kickside.dashboards:live_api
+      read_memory: kickside.dashboards:read_memory
+      kickside_access: kickside.dashboards:kickside_access
+      component_binding: kickside.dashboards:component_binding
+      component: kickside.component:component
+      read_page: kickside.dashboards.agent:read_page
+      change: kickside.dashboards.agent:change
+      build: kickside.dashboards.agent:build
+    security:
+      policies:
+        - kickside.dashboards:page_drop_policy
+        - kickside.dashboards:module_call_policy
+        - kickside.dashboards:module_scope_policy
+        - kickside.dashboards:module_policy_lookup
+        - kickside.dashboards:module_contract_lookup
+
+  - name: core_sec_props
+    kind: function.lua
+    source: file://core_engine_security_test.lua
+    method: helper_props
+    modules: [funcs, security, json]
+    imports: &core_sec_imports
+      test: wippy.test:test
+      database: kickside.dashboards:database
+      publish: kickside.dashboards:publish
+      staging: kickside.dashboards:staging
+      page_view: kickside.dashboards:page_view
+      read: kickside.dashboards:read
+      remove: kickside.dashboards:remove
+      actions: kickside.dashboards:actions
+      live_api: kickside.dashboards:live_api
+      read_memory: kickside.dashboards:read_memory
+      kickside_access: kickside.dashboards:kickside_access
+      component_binding: kickside.dashboards:component_binding
+      component: kickside.component:component
+      read_page: kickside.dashboards.agent:read_page
+      change: kickside.dashboards.agent:change
+      build: kickside.dashboards.agent:build
+    security:
+      policies: [kickside.dashboards.security:nav_pages_read]
+
+  - name: core_sec_read
+    kind: function.lua
+    source: file://core_engine_security_test.lua
+    method: helper_read
+    modules: [funcs, security, json]
+    imports: *core_sec_imports
+    security:
+      policies:
+        - kickside.dashboards:kept_client_policy
+        - kickside.dashboards:module_call_policy
+        - kickside.dashboards:module_scope_policy
+        - kickside.dashboards:module_policy_lookup
+        - kickside.dashboards:module_contract_lookup
+        - kickside.dashboards:module_fallback_policy
+        - kickside.dashboards.security:nav_pages_read
+
+  - name: core_sec_remove
+    kind: function.lua
+    source: file://core_engine_security_test.lua
+    method: helper_remove
+    modules: [funcs, security, json]
+    imports: *core_sec_imports
+    security:
+      policies:
+        - kickside.dashboards:page_drop_policy
+        - kickside.dashboards:module_call_policy
+        - kickside.dashboards:module_scope_policy
+        - kickside.dashboards:module_policy_lookup
+        - kickside.dashboards:module_contract_lookup
+
+  - name: core_sec_action_call
+    kind: function.lua
+    source: file://core_engine_security_test.lua
+    method: helper_action
+    modules: [funcs, security, json]
+    imports: *core_sec_imports
+    security:
+      policies: [kickside.dashboards.security:nav_pages_read]
+
+  - name: core_sec_live_sub
+    kind: function.lua
+    source: file://core_engine_security_test.lua
+    method: helper_live_sub
+    modules: [funcs, security, json]
+    imports: *core_sec_imports
+    security:
+      policies:
+        - kickside.dashboards:kept_client_policy
+        - kickside.dashboards:module_call_policy
+        - kickside.dashboards:module_scope_policy
+        - kickside.dashboards:module_policy_lookup
+        - kickside.dashboards:module_contract_lookup
+        - kickside.dashboards:module_fallback_policy
+        - kickside.dashboards.security:nav_pages_read
+
+  - name: core_sec_read_page
+    kind: function.lua
+    source: file://core_engine_security_test.lua
+    method: helper_read_page
+    modules: [funcs, security, json]
+    imports: *core_sec_imports
+
+  - name: core_sec_change
+    kind: function.lua
+    source: file://core_engine_security_test.lua
+    method: helper_change
+    modules: [funcs, security, json]
+    imports: *core_sec_imports
+    security:
+      policies:
+        - kickside.dashboards:page_drop_policy
+        - kickside.dashboards:module_call_policy
+        - kickside.dashboards:module_scope_policy
+        - kickside.dashboards:module_policy_lookup
+        - kickside.dashboards:module_contract_lookup
+        - kickside.dashboards.agent:polish_consent_policy
+
+  - name: core_sec_build
+    kind: function.lua
+    source: file://core_engine_security_test.lua
+    method: helper_build
+    modules: [funcs, security, json]
+    imports: *core_sec_imports
+    security:
+      policies:
+        - kickside.dashboards:page_drop_policy
+        - kickside.dashboards:module_call_policy
+        - kickside.dashboards:module_scope_policy
+        - kickside.dashboards:module_policy_lookup
+        - kickside.dashboards:module_contract_lookup
+
+  - name: core_sec_grant
+    kind: function.lua
+    source: file://core_engine_security_test.lua
+    method: helper_grant
+    modules: [funcs, security, json]
+    imports: *core_sec_imports
+
+  - name: core_sec_revoke
+    kind: function.lua
+    source: file://core_engine_security_test.lua
+    method: helper_revoke
+    modules: [funcs, security, json]
+    imports: *core_sec_imports
+
+  - name: core_engine_security_test
+    kind: function.lua
+    meta:
+      type: test
+      group: kickside/dashboards
+      suite: core_engine_security
+    source: file://core_engine_security_test.lua
+    modules: [funcs, security, json]
+    imports: *core_sec_imports
+    method: run
+
   - name: store_rows_test
     kind: function.lua
     meta:
@@ -415,6 +649,7 @@ entries:
     modules: [funcs, security, json]
     imports:
       test: wippy.test:test
+      database: kickside.dashboards:database
       publish: kickside.dashboards:publish
       read: kickside.dashboards:read
       remove: kickside.dashboards:remove
