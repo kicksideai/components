@@ -43,11 +43,17 @@ entries:
     imports: *content_imports
     security:
       actor: {id: system:kickside.mail.retention}
-      groups: [kickside.mail.security:asset_service]
+      groups:
+        - kickside.contract.security:consumer
+        - kickside.component.security:consumer
+        - kickside.uploads.security:consumer
       policies:
         - kickside.mail.security:packaged_assets
         - kickside.mail.security:asset_provider_calls
         - kickside.mail.security:mail_db
+        - kickside.contract.security:module_access
+        - kickside.component.security:module_access
+        - kickside.uploads.security:module_access
   - name: thread_events
     kind: library.lua
     meta: {private: true}

@@ -45,6 +45,10 @@ async function checkStructure() {
     const peer = resolve(root, path)
     if (await exists(resolve(peer, 'wippy.yaml'))) args.push('--peer', peer)
   }
+  const platform = process.env.STRUCTURE_PLATFORM || resolve(root, '../../kickside')
+  for (const part of ['core', 'platform']) {
+    if (await exists(resolve(platform, part))) args.push('--platform', resolve(platform, part))
+  }
   const { error, status, signal } = spawnSync(process.execPath, args, { stdio: 'inherit' })
   if (error) throw error
   if (signal) throw new Error(`Mail structure checker terminated by ${signal}`)

@@ -62,13 +62,15 @@ local function register(support)
 
     end)
 
-    test.it("excludes Mail service scopes from both human role catalogs", function()
+    test.it("excludes the Mail service scope and the platform consumer groups from both human role catalogs", function()
         local admin = {token = support.users_admin_token()}
         local service_ids = {
-            ["kickside.mail.security:asset_service"] = true,
-            ["kickside.mail.security:jobs_consumer"] = true,
-            ["kickside.mail.security:core_consumer"] = true,
-            ["kickside.mail.security:local_publisher"] = true,
+            ["kickside.contract.security:consumer"] = "internal",
+            ["kickside.component.security:consumer"] = "internal",
+            ["kickside.uploads.security:consumer"] = "internal",
+            ["kickside.core.jobs.security:consumer"] = "internal",
+            ["kickside.core.security:consumer"] = "internal",
+            ["kickside.mail.security:local_publisher"] = "service_only",
         }
         for _, path in ipairs({"/users/assignable-scopes", "/security/scopes?view=permissions"}) do
             local status, result, raw = request(admin, "GET", path, nil, nil, "/api")
@@ -79,8 +81,8 @@ local function register(support)
                 test.is_nil(service_ids[scope.id], path .. " offers " .. scope.id)
             end
         end
-        for id in pairs(service_ids) do
-            test.is_true(assert(registry.get(id)).meta.service_only, id)
+        for id, flag in pairs(service_ids) do
+            test.is_true(assert(registry.get(id)).meta[flag], id)
         end
     end)
 

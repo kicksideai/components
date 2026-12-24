@@ -384,3 +384,11 @@ entries:
       fixtures: app.mail_library_harness:fixtures
       jet: kickside.mail.domain:jet
       client: kickside.mail:client
+  - name: service_policies_test
+    kind: function.lua
+    meta: {type: test, suite: mail_service_policies}
+    source: file://service_policies_test.lua
+    method: run
+    modules: [registry]
+    imports:
+      test: wippy.test:test

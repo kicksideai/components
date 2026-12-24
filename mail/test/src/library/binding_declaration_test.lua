@@ -116,15 +116,17 @@ local function cases()
         test.eq(reader.id, retention.data.imports.thread_events)
     end)
 
-    test.it("uses Jobs' published consumer policy for Mail job producers and workers", function()
+    test.it("uses Jobs' published consumer group and module policy for Mail job producers and workers", function()
         local public = "kickside.core.jobs.security:module_access"
         local writer = method("kickside.mail:library_binding", "create")
-        local consumer = assert(registry.get("kickside.mail.security:jobs_consumer_composition"))
-        test.eq(consumer.data.group_id, writer.data.security.groups[1])
-        test.eq(public, consumer.data.policies[1])
+        test.eq(1, #writer.data.security.groups)
+        test.eq("kickside.core.jobs.security:consumer", writer.data.security.groups[1])
+        local held = {}
         for _, policy in ipairs(writer.data.security.policies) do
-            test.is_nil(policy:match("^kickside%.core%.jobs[.:]"), policy)
+            if policy:match("^kickside%.core%.jobs[.:]") then held[#held + 1] = policy end
         end
+        test.eq(1, #held)
+        test.eq(public, held[1])
         for _, surface in ipairs({method("kickside.mail:mailer_binding", "send"), job("outbox")}) do
             local found = false
             for _, policy in ipairs(surface.data.security.policies) do
@@ -137,13 +139,8 @@ local function cases()
         end
     end)
 
-    test.it("limits the public Core composition to one private head observer", function()
-        local id = "kickside.mail.security:core_consumer"
-        local composition = assert(registry.get(id .. "_composition"))
-        test.eq(id, composition.data.group_id)
-        test.eq(1, #composition.data.policies)
-        test.eq("kickside.core.security:module_access", composition.data.policies[1])
-        test.is_nil(composition.data.groups)
+    test.it("limits the Core consumer group to one private head observer", function()
+        local id = "kickside.core.security:consumer"
 
         local member = entry("kickside.mail.security:library_projection_wait")
         local waiter = granted(member.id)
@@ -152,7 +149,7 @@ local function cases()
         local seen = 0
         for _, entry in ipairs(assert(registry.find({[".kind"] = "function.lua"}))) do
             local frame = entry.data.security
-            if frame then
+            if frame and tostring(entry.id):match("^kickside%.mail[.:]") then
                 for _, group in ipairs(frame.groups or {}) do
                     if group == id then
                         test.eq(wait, entry.id)
@@ -176,7 +173,10 @@ local function cases()
         end
         local reaper = granted("kickside.mail.security:asset_reaper")
         test.is_true(reaper.meta.private)
-        test.eq("kickside.mail.security:asset_service", reaper.data.security.groups[1])
+        test.eq(3, #reaper.data.security.groups)
+        test.eq("kickside.contract.security:consumer", reaper.data.security.groups[1])
+        test.eq("kickside.component.security:consumer", reaper.data.security.groups[2])
+        test.eq("kickside.uploads.security:consumer", reaper.data.security.groups[3])
     end)
 
     test.it("declares closed schemas for every library output event and a component-owned fold", function()
