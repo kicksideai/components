@@ -4,12 +4,11 @@ import {computed, onMounted, ref} from 'vue'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Checkbox from 'primevue/checkbox'
-import {Icon} from '@iconify/vue'
 import {api, loadByTagName} from '@wippy-fe/proxy'
 import {useEvents} from '@wippy-fe/webcomponent-vue'
 interface CapabilityValue {traits:string[]; trait_contexts:Record<string, unknown>}
-type View='loading'|'failed'|'model-setup'|'configuring'|'create'
-const emit=useEvents<{done:{status:'skipped'}; navigate:{path:string;startToken:string}}>()
+type View='loading'|'failed'|'create'
+const emit=useEvents<{done:{status:'skipped'}; navigate:{path:string;startToken:string}; unavailable:{reason:'model_required'}}>()
 const DEFAULT_TITLE='My Assistant'
 const AGENT_ONBOARDING_PATH='/api/v1/agent-onboarding/agents'
 const title=ref(DEFAULT_TITLE)
@@ -24,16 +23,11 @@ const createdId=ref('')
 const modelNames=ref<string[]>([])
 const modelClasses=ref<string[]>([])
 const defaultConfigured=computed(()=>modelClasses.value.includes('class:fast'))
-const modelConfigured=computed(()=>modelNames.value.length>0)
-const canManageModels=ref(false)
-const configuring=ref(false)
 const hasModel=computed(()=>model.value?modelNames.value.includes(model.value)||modelClasses.value.includes(model.value):defaultConfigured.value)
 const canCreate=computed(()=>ready.value&&!loading.value&&!busy.value&&!!title.value.trim()&&hasModel.value)
 const view=computed<View>(()=>{
   if(loading.value) return 'loading'
-  if(!ready.value) return 'failed'
-  if(configuring.value) return 'configuring'
-  return modelConfigured.value?'create':'model-setup'
+  return ready.value?'create':'failed'
 })
 function message(cause:unknown):string {
   const e=cause as {response?:{data?:{error?:string}};message?:string}
@@ -60,26 +54,18 @@ async function load() {
     modelClasses.value=classesResponse.data.classes
       .filter((c:{name:string;models:{name:string}[]})=>c.models.length>0&&modelNames.value.includes(c.models[0].name))
       .map((c:{name:string})=>`class:${c.name}`)
-    canManageModels.value=modelsResponse.data.can_manage_models===true
-    if(modelConfigured.value) {
-      const {data}=await api.get(AGENT_ONBOARDING_PATH)
-      if(data?.success!==true) throw new Error(data?.error||'Could not load agent capabilities.')
-      capabilities.value={traits:data.traits,trait_contexts:data.trait_contexts}
+    if(!modelNames.value.length) {
+      // The model went away after the shell offered the dialog: it closes unseen.
+      emit('unavailable',{reason:'model_required'})
+      dismiss()
+      return
     }
+    const {data}=await api.get(AGENT_ONBOARDING_PATH)
+    if(data?.success!==true) throw new Error(data?.error||'Could not load agent capabilities.')
+    capabilities.value={traits:data.traits,trait_contexts:data.trait_contexts}
     ready.value=true
-  } catch(cause) {error.value=message(cause)} finally {loading.value=false}
-}
-async function configureModel() {
-  if(!canManageModels.value) return
-  error.value=''
-  try {
-    await loadByTagName('kickside-model-setup',{timeoutMs:8000})
-    configuring.value=true
-  } catch(cause) {error.value=message(cause)}
-}
-async function modelSetupDone() {
-  configuring.value=false
-  await load()
+    loading.value=false
+  } catch(cause) {error.value=message(cause);loading.value=false}
 }
 async function create() {
   if(!canCreate.value) return
@@ -117,28 +103,6 @@ onMounted(load)
         <Button type="button" label="Retry" @click="load" />
       </div>
     </div>
-
-    <section v-else-if="view === 'model-setup'" class="model-setup" aria-labelledby="model-setup-title">
-      <header class="head">
-        <span class="head-icon" aria-hidden="true"><Icon icon="tabler:cpu" /></span>
-        <h2 id="model-setup-title" class="title">{{canManageModels?'Set up a model':'A model is required'}}</h2>
-      </header>
-      <p v-if="canManageModels" class="text">Agents need a language model to respond. Connect a model provider to continue.</p>
-      <p v-else class="text">Agents need a language model to respond. A workspace administrator can set one up under System → Models. Once a model is ready, you can create an agent from the Agents page.</p>
-      <p v-if="error" class="error" role="alert">{{error}}</p>
-      <div class="actions">
-        <Button type="button" data-dismiss :label="canManageModels?'Cancel':'Close'" severity="secondary" @click="dismiss" />
-        <Button v-if="canManageModels" type="button" label="Set up a model" @click="configureModel" />
-      </div>
-    </section>
-
-    <section v-else-if="view === 'configuring'" class="stack" aria-labelledby="model-config-title">
-      <header class="head">
-        <span class="head-icon" aria-hidden="true"><Icon icon="tabler:cpu" /></span>
-        <h2 id="model-config-title" class="title">Set up a model</h2>
-      </header>
-      <component :is="'kickside-model-setup'" class="model-config" @done.stop="modelSetupDone" @back.stop="configuring=false" />
-    </section>
 
     <form v-else class="stack" aria-labelledby="create-agent-title" @submit.prevent="create">
       <h2 id="create-agent-title" class="title">Create your first agent</h2>

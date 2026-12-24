@@ -10,7 +10,7 @@ entries:
 - name: dep.agents
   kind: ns.dependency
   component: kickside/agents
-  version: '>=0.2.3'
+  version: '>=0.2.38'
 - name: dep.component
   kind: ns.dependency
   component: kickside/component
@@ -107,6 +107,7 @@ entries:
     component: kickside.component:component
     agent_types: kickside.agents:types
     component_types: kickside.component:types
+    creation_readiness: kickside.agents:creation_readiness
   method: check
 - name: ui_server
   kind: ns.requirement

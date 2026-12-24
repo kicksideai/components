@@ -1,6 +1,7 @@
 # kickside/agent-onboarding
 
-First-agent creation for every authenticated user who owns no agent.
+First-agent creation for every authenticated user who owns no agent, offered
+once they can create one: they may create agents and a model works.
 
 Install the module in a KickSide host with `wippy add kickside/agent-onboarding`
 and `wippy install`. Bind the host resources declared in
