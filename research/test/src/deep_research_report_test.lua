@@ -89,6 +89,47 @@ local function define_tests()
             test.eq(#body.findings, 30)
             test.eq(body.findings[30], findings[30])
         end)
+
+        test.it("declares the deep_researcher agent trait and enforces caller auth on research runs", function()
+            local trait_entry, trait_err = registry.get("kickside.research.traits:deep_researcher")
+            test.is_nil(trait_err, tostring(trait_err))
+            test.not_nil(trait_entry)
+            test.eq((trait_entry :: any).kind, "registry.entry")
+            local meta = (trait_entry :: any).meta or {}
+            test.eq(meta.type, "agent.trait")
+            test.eq(meta.public, true)
+            local data = (trait_entry :: any).data or trait_entry
+            test.is_true(type(data.prompt) == "string" and #data.prompt > 20)
+            local tools = data.tools or {}
+            test.eq(#tools, 1)
+            test.eq(tools[1], "kickside.research.traits:deep_research")
+
+            local tool_entry, tool_err = registry.get("kickside.research.traits:deep_research")
+            test.is_nil(tool_err, tostring(tool_err))
+            test.not_nil(tool_entry)
+            test.eq((tool_entry :: any).meta.type, "tool")
+            test.eq((tool_entry :: any).meta.llm_alias, "DeepResearch")
+            test.eq((tool_entry :: any).meta.approval.required, true)
+
+            local empty_scope, scope_err = security.new_scope({})
+            test.is_nil(scope_err, tostring(scope_err))
+            local unauth_exec = funcs.new()
+                :with_actor(security.new_actor("unauth-" .. crypto.random.uuid(), {}))
+                :with_scope(empty_scope)
+            local unauth_res, unauth_err = unauth_exec:call("kickside.research.traits:deep_research", { prompt = "Unauthorized prompt" })
+            test.is_nil(unauth_res)
+            test.not_nil(unauth_err)
+
+            local _, thread_id = stored_run("Confidential report")
+            local stranger = executor("research-stranger-" .. crypto.random.uuid())
+            local stranger_events, stranger_err = stranger:call("kickside.core.threads:list_events_method", { thread_id = thread_id, ascending = true, limit = 10 })
+            test.is_true(stranger_err ~= nil or stranger_events == nil, "stranger must not read another user's research thread")
+
+            local stranger_prog, stranger_prog_err = stranger:with_context({ research_thread_id = thread_id })
+                :call("kickside.research:report_progress", { step = "hijacked", status = "working" })
+            test.is_true(stranger_prog_err ~= nil or (type(stranger_prog) == "table" and stranger_prog.success ~= true),
+                "stranger must not append progress to another user's research thread")
+        end)
     end)
 end
 

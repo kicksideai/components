@@ -1,6 +1,9 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local test = require("test")
 local sql = require("sql")
+local registry = require("registry")
+local json = require("json")
+local security = require("security")
 local people = require("people")
 
 local function read(person: any, args: any, selected: string?): any
@@ -179,6 +182,58 @@ return {run = test.run_cases(function()
                 {account = account, message_id = "m8", attachment_id = "m8/file"})
             test.is_nil(denied)
             test.is_true(errors.is(denied_err, errors.PERMISSION_DENIED), tostring(denied_err))
+        end)
+    end)
+
+    test.describe("MailboxReader trait", function()
+        test.it("declares the mailbox_reader agent trait with its tools and module_access policy", function()
+            local trait_entry, trait_err = registry.get("kickside.mailbox.traits:mailbox_reader")
+            test.is_nil(trait_err, tostring(trait_err))
+            test.not_nil(trait_entry)
+            test.eq((trait_entry :: any).kind, "registry.entry")
+            local meta = (trait_entry :: any).meta or {}
+            test.eq(meta.type, "agent.trait")
+            test.eq(meta.public, true)
+            test.eq(meta.provider_contract, "kickside.mailbox:driver")
+            test.not_nil(meta.context_schema)
+            test.not_nil(meta.context_schema.properties.connection_id)
+            local data = (trait_entry :: any).data or trait_entry
+            test.is_true(type(data.prompt) == "string" and #data.prompt > 20)
+            local tools = data.tools or {}
+            test.eq(#tools, 2)
+            test.eq(tools[1], "kickside.mailbox.traits:mailbox_read")
+            test.eq(tools[2], "kickside.mailbox.traits:mailbox_save_attachment")
+
+            for _, pair in ipairs({
+                {"kickside.mailbox.traits:mailbox_read", "MailboxRead"},
+                {"kickside.mailbox.traits:mailbox_save_attachment", "MailboxSaveAttachment"},
+            }) do
+                local tool_entry, err = registry.get(pair[1])
+                test.is_nil(err, pair[1])
+                test.not_nil(tool_entry, pair[1])
+                test.eq((tool_entry :: any).meta.type, "tool")
+                test.eq((tool_entry :: any).meta.llm_alias, pair[2])
+                local schema, schema_err = json.decode(tostring((tool_entry :: any).meta.input_schema or ""))
+                test.is_nil(schema_err, pair[1])
+                test.is_table(schema)
+            end
+
+            local policy, policy_err = security.policy("kickside.mailbox.security:module_access")
+            test.is_nil(policy_err, tostring(policy_err))
+            test.not_nil(policy)
+            local runtime_policy, runtime_err = security.policy("kickside.mailbox.security:module_runtime")
+            test.is_nil(runtime_err, tostring(runtime_err))
+            test.not_nil(runtime_policy)
+            local member_actor = security.new_actor("mailbox-member", {})
+            local empty_scope, scope_err = security.new_scope({})
+            test.is_nil(scope_err, tostring(scope_err))
+            test.eq(policy:evaluate(member_actor, "registry.get", "kickside.mailbox.traits:mailbox_reader"), "allow")
+            test.eq(policy:evaluate(member_actor, "funcs.call", "kickside.mailbox.traits:mailbox_reader"), "undefined")
+            test.eq(runtime_policy:evaluate(member_actor, "funcs.call", "kickside.mailbox.traits:mailbox_read"), "allow")
+            test.eq(runtime_policy:evaluate(member_actor, "funcs.call", "kickside.mailbox.traits:mailbox_save_attachment"), "allow")
+            test.eq(empty_scope:evaluate(member_actor, "registry.get", "kickside.mailbox.traits:mailbox_reader"), "undefined")
+            test.eq(empty_scope:evaluate(member_actor, "funcs.call", "kickside.mailbox.traits:mailbox_read"), "undefined")
+            test.eq(policy:evaluate(member_actor, "registry.get", "unrelated.module:secret"), "undefined")
         end)
     end)
 end)}
