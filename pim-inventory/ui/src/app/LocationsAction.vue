@@ -70,7 +70,7 @@ async function toggle(l: Location) {
 
 <template>
   <Button type="button" @click="show" severity="secondary" outlined><Icon icon="tabler:map-pin" aria-hidden="true" /> Locations</Button>
-  <Dialog :visible="open" modal :draggable="false" :closable="!busy" :close-on-escape="!busy" header="Locations" class="pim-dialog" append-to="self" @update:visible="visible => { if (!visible) close() }">
+  <Dialog :visible="open" modal :draggable="false" :closable="!busy" :close-on-escape="!busy" header="Locations" class="pim-dialog" @update:visible="visible => { if (!visible) close() }">
     <div class="pim-stack">
         <p class="muted small">{{ locations.length }} {{ locations.length === 1 ? 'location' : 'locations' }} in this catalog</p>
         <div v-if="error" class="kx-err" role="alert">{{ error }}</div>
@@ -86,11 +86,13 @@ async function toggle(l: Location) {
           </tbody>
         </table>
         <form id="location-create" class="pim-location-form" @submit.prevent="add">
-          <InputText v-model="code" type="text" placeholder="code" aria-label="Location code" pattern="[a-z0-9][a-z0-9_-]*" required class="mono" />
+          <InputText v-model="code" type="text" autofocus placeholder="Code" aria-label="Location code" pattern="[a-z0-9][a-z0-9_\-]*" required class="mono" />
           <InputText v-model="title" type="text" placeholder="Title" aria-label="Location title" required />
-          <Button type="submit" :disabled="busy">Add</Button>
+          <div class="pim-dialog-actions">
+            <Button type="button" :disabled="busy" @click="close" severity="secondary" outlined>Done</Button>
+            <Button type="submit" :disabled="busy">Add</Button>
+          </div>
         </form>
-        <div class="pim-dialog-actions"><Button type="button" :disabled="busy" @click="close" severity="secondary" outlined>Done</Button></div>
     </div>
   </Dialog>
 </template>

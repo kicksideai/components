@@ -1,95 +1,98 @@
-import { u as N, b as S, a as V, i as C, v as E, s as O } from "./api-MD0Cu2p-.js";
-import { defineComponent as U, ref as g, computed as c, watch as B, onUnmounted as D, openBlock as l, createElementBlock as u, toDisplayString as b, Fragment as J, renderList as R, createVNode as T, unref as h, createTextVNode as j, createBlock as A } from "vue";
+import { u as S, b as V, a as C, i as E, v as O, s as U } from "./api-DailPlnc.js";
+import { defineComponent as B, ref as g, computed as n, watch as D, onUnmounted as J, openBlock as r, createElementBlock as u, toDisplayString as h, Fragment as L, renderList as R, createVNode as T, unref as k, createTextVNode as j, createBlock as A } from "vue";
 import I from "primevue/select";
-import L from "primevue/checkbox";
-import { on as P } from "@wippy-fe/proxy";
-import { l as q } from "./latestRequest-CNHIcZBr.js";
-const F = {
+import P from "primevue/checkbox";
+import { on as q } from "@wippy-fe/proxy";
+import { l as F } from "./latestRequest-CNHIcZBr.js";
+const H = {
   key: 0,
   class: "kx-err"
-}, H = {
-  key: 1,
-  class: "row",
-  style: { "flex-wrap": "wrap", gap: "6px" }
-}, $ = /* @__PURE__ */ U({
+}, $ = ["aria-label"], z = /* @__PURE__ */ B({
   __name: "LocationPicker",
-  setup(G) {
-    const n = N(), f = S(), r = g([]), i = g(""), m = q(), k = c(() => {
-      const e = n.value.value;
+  setup(K) {
+    const o = S(), f = V(), i = g([]), s = g(""), m = F(), _ = n(() => {
+      const e = o.value.value;
       if (typeof e != "string" || e === "") return null;
       try {
         return JSON.parse(e);
       } catch {
         return null;
       }
-    }), _ = c(() => n.value.cardinality === "list" || n.value.cardinality === "set"), d = c(() => n.value.readonly === !0), s = c(() => {
-      const e = k.value, o = (a) => a && typeof a == "object" && "ref" in a ? a.ref[1] : null;
-      if (Array.isArray(e)) return e.map(o).filter((a) => !!a);
-      const t = o(e);
+    }), w = n(() => o.value.cardinality === "list" || o.value.cardinality === "set"), y = n(() => o.value.label || "Location"), d = n(() => o.value.readonly === !0), c = n(() => {
+      const e = _.value, a = (l) => l && typeof l == "object" && "ref" in l ? l.ref[1] : null;
+      if (Array.isArray(e)) return e.map(a).filter((l) => !!l);
+      const t = a(e);
       return t ? [t] : [];
     });
-    function y(e) {
-      return { ref: [n.value.kind ?? "inventory.location", e] };
+    function b(e) {
+      return { ref: [o.value.kind ?? "inventory.location", e] };
     }
-    function w(e) {
-      n.value.readonly || f("change", { value: e ? y(e) : void 0 });
+    function x(e) {
+      o.value.readonly || f("change", { value: e ? b(e) : void 0 });
     }
-    function x(e, o) {
-      if (n.value.readonly) return;
-      const t = s.value.filter((a) => a !== e);
-      o && t.push(e), f("change", { value: t.map(y) });
+    function N(e, a) {
+      if (o.value.readonly) return;
+      const t = c.value.filter((l) => l !== e);
+      a && t.push(e), f("change", { value: t.map(b) });
     }
     async function p() {
-      const e = m(), o = n.value.catalogId;
-      if (!o) {
-        r.value = [];
+      const e = m(), a = o.value.catalogId;
+      if (!a) {
+        i.value = [];
         return;
       }
-      i.value = "";
+      s.value = "";
       try {
-        const t = await C.locations(o);
-        e() && (r.value = t);
+        const t = await E.locations(a);
+        e() && (i.value = t);
       } catch (t) {
-        e() && (i.value = t instanceof Error ? t.message : "Could not load locations.");
+        e() && (s.value = t instanceof Error ? t.message : "Could not load locations.");
       }
     }
     let v = () => {
     };
-    return B(() => n.value.catalogId, (e, o) => {
-      v(), v = e ? P(`component.${e}`, () => {
+    return D(() => o.value.catalogId, (e, a) => {
+      v(), v = e ? q(`component.${e}`, () => {
         p();
       }) : () => {
-      }, o !== void 0 && p();
-    }, { immediate: !0 }), V(p), D(() => {
+      }, a !== void 0 && p();
+    }, { immediate: !0 }), C(p), J(() => {
       v(), m();
-    }), (e, o) => i.value ? (l(), u("div", F, b(i.value), 1)) : _.value ? (l(), u("div", H, [
-      (l(!0), u(J, null, R(r.value, (t) => (l(), u("label", {
+    }), (e, a) => s.value ? (r(), u("div", H, h(s.value), 1)) : w.value ? (r(), u("div", {
+      key: 1,
+      role: "group",
+      "aria-label": y.value,
+      class: "row",
+      style: { "flex-wrap": "wrap", gap: "6px" }
+    }, [
+      (r(!0), u(L, null, R(i.value, (t) => (r(), u("label", {
         key: t.location_id,
         class: "row"
       }, [
-        T(h(L), {
-          "model-value": s.value.includes(t.location_id),
+        T(k(P), {
+          "model-value": c.value.includes(t.location_id),
           disabled: d.value,
-          "onUpdate:modelValue": (a) => x(t.location_id, a),
+          "onUpdate:modelValue": (l) => N(t.location_id, l),
           binary: ""
         }, null, 8, ["model-value", "disabled", "onUpdate:modelValue"]),
-        j(" " + b(t.title), 1)
+        j(" " + h(t.title), 1)
       ]))), 128))
-    ])) : (l(), A(h(I), {
+    ], 8, $)) : (r(), A(k(I), {
       key: 2,
       class: "pim-picker",
-      "model-value": s.value[0] ?? null,
+      "aria-label": y.value,
+      "model-value": c.value[0] ?? null,
       placeholder: "No location",
-      "show-clear": !d.value && s.value.length > 0,
+      "show-clear": !d.value && c.value.length > 0,
       disabled: d.value,
-      "onUpdate:modelValue": o[0] || (o[0] = (t) => w(t)),
-      options: r.value.map((t) => ({ value: t.location_id, label: String(t.title) + (t.active ? "" : " (inactive)") })),
+      "onUpdate:modelValue": a[0] || (a[0] = (t) => x(t)),
+      options: i.value.map((t) => ({ value: t.location_id, label: String(t.title) + (t.active ? "" : " (inactive)") })),
       "option-label": "label",
       "option-value": "value",
       appendTo: "self"
-    }, null, 8, ["model-value", "show-clear", "disabled", "options"]));
+    }, null, 8, ["aria-label", "model-value", "show-clear", "disabled", "options"]));
   }
-}), z = E(import.meta.url, $, {
+}), G = O(import.meta.url, z, {
   type: "object",
   properties: {
     "catalog-id": {
@@ -121,12 +124,17 @@ const F = {
       type: "string",
       default: "{}",
       description: "JSON value context of the edited attribute."
+    },
+    label: {
+      type: "string",
+      default: "",
+      description: "Name of the edited field, for the control's accessible name."
     }
   }
-}, O);
-async function Z() {
-  return z;
+}, U);
+async function ee() {
+  return G;
 }
 export {
-  Z as webComponent
+  ee as webComponent
 };

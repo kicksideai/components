@@ -6,6 +6,7 @@ local component = require("component")
 local identity = require("identity")
 local store = require("store")
 local consts = require("consts")
+local persist_types = require("persist_types")
 local types = require("types")
 local M = {}
 type Result = { success: boolean, error: error? }
@@ -21,12 +22,12 @@ function M.delete(): (Result?, error?)
         local _,err=component.validate_access(id,component.ACCESS.DELETE)
         if err then return nil,err end
     end
-    local catalog_id, cerr = store.read(function(db: types.Executor): (string?, error?)
+    local catalog_id, cerr = store.read(function(db: persist_types.Executor): (string?, error?)
         return store.attachment_catalog(db, id)
     end)
     if cerr then return nil, cerr end
     if not catalog_id then return { success = true }, nil end
-    local complete, err = store.transaction("inventory delete", function(tx: types.Executor): (boolean?, error?)
+    local complete, err = store.transaction("inventory delete", function(tx: persist_types.Executor): (boolean?, error?)
         return store.delete_catalog_rows(tx, catalog_id, consts.LIMITS.page)
     end)
     if err then return nil, err end

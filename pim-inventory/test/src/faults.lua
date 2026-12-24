@@ -4,7 +4,7 @@ local registry = require("registry")
 local M = {}
 function M.install(catalog_id: string, stamp: boolean): () -> ()
     local version = assert(registry.current_version())
-    local publish = assert(registry.get("kickside.pim.inventory.service:publish"))
+    local publish = assert(registry.get("kickside.pim.inventory.command:publish"))
     local fault = assert(registry.get("app:publication_fault"))
     fault.data.catalog_id = catalog_id
     fault.data.boundary = stamp and "stamp" or "append"

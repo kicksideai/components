@@ -2,6 +2,27 @@
 version: "1.0"
 namespace: kickside.pim.inventory.jobs
 entries:
+  - name: owner
+    kind: function.lua
+    meta:
+      type: kickside.retention.owner
+      comment: Expires overdue holds, publishes movements and reclaims history in bounded catalog pages.
+    source: file://owner.lua
+    method: run
+    modules: [funcs, time]
+    security:
+      actor: { id: system:kickside.pim.inventory.retention }
+      policies:
+        - kickside.pim.inventory.security:storage
+        - kickside.pim.inventory.security:storage_config
+        - kickside.pim.inventory.security:expiry_dispatch
+    imports:
+      clock: kickside.pim.inventory.domain:clock
+      store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
+      types: kickside.pim.inventory:types
+      retention_rows: kickside.pim.inventory.persist:retention_rows
+
   - name: expiry
     kind: function.lua
     source: file://expiry.lua
@@ -12,12 +33,13 @@ entries:
     imports: &expiry_imports
       component: kickside.component:component
       execution_identity: kickside.execution:execution_identity
-      clock: kickside.pim.inventory:clock
-      maintenance: kickside.pim.inventory.service:maintenance
-      publish: kickside.pim.inventory.service:publish
+      clock: kickside.pim.inventory.domain:clock
+      maintenance: kickside.pim.inventory.command:maintenance
+      publish: kickside.pim.inventory.command:publish
       store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
-      config: kickside.pim.inventory.service:config
+      config: kickside.pim.inventory.read:config
       retention_rows: kickside.pim.inventory.persist:retention_rows
   - name: expiry_batch
     kind: function.lua

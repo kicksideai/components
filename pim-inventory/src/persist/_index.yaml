@@ -3,12 +3,20 @@ version: "1.0"
 namespace: kickside.pim.inventory.persist
 
 entries:
+  - name: types
+    kind: library.lua
+    meta:
+      comment: Database handle and transaction types.
+    source: file://types.lua
+    modules: [sql]
+
   - name: retention_rows
     kind: library.lua
     source: file://retention_rows.lua
     modules: [sql, time]
     imports:
-      clock: kickside.pim.inventory:clock
+      clock: kickside.pim.inventory.domain:clock
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
       rows: kickside.pim.inventory.persist:rows
 
@@ -24,7 +32,8 @@ entries:
     source: file://store.lua
     modules: [sql, registry]
     imports:
-      consts: kickside.pim.inventory:consts
+      consts: kickside.pim.inventory.domain:consts
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
       rows: kickside.pim.inventory.persist:rows
 

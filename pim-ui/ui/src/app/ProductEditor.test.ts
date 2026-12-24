@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import ProductEditor from './ProductEditor.vue'
 import { pim } from '../api'
-import { product, schema, deferred, withPlacements } from '../test/fixtures'
+import { createSchema, product, schema, deferred, withPlacements } from '../test/fixtures'
 import { visibility } from '../test/setup'
 import { bind } from './route'
 
@@ -62,6 +62,7 @@ it('mounts product actions, panels and type editors from the active plugin place
   expect(w.get('kickside-product-action').attributes('target')).toBe('product')
   expect(w.get('kickside-panel').attributes('product-id')).toBe('p1')
   expect(w.get('kickside-custom-editor').attributes('context')).toBe('{}')
+  expect(w.get('kickside-custom-editor').attributes('label')).toBe('Name')
   w.unmount()
 })
 
@@ -95,5 +96,55 @@ it('edits the attributes the read names this product as owner of, set or not', a
   } })
   const w = await editor()
   expect(w.findAll('.pim-f label').map(label => label.text())).toEqual(['Color', 'Size'])
+  w.unmount()
+})
+
+it('puts the reason of a refused value at its field until the value changes', async () => {
+  const w = await editor(); await w.get('input[type=text]').setValue('abc')
+  vi.mocked(pim.apply).mockResolvedValue({ applied: false, outcomes: [{ outcome: 'invalid', findings: [{ attribute: 'core.name', message: 'core.name: invalid decimal: abc' }] }] })
+  await w.findAll('button').find(b => b.text() === 'Save')!.trigger('click'); await flushPromises()
+  expect(w.get('.pim-f [role=alert]').text()).toBe('Invalid decimal: abc')
+  expect(w.get('.pim-f').classes()).toContain('refused')
+  expect(w.get('.pim-f input').attributes('aria-invalid')).toBe('true')
+  expect(w.get('.pim-f input').attributes('aria-describedby')).toBe(w.get('.pim-f [role=alert]').attributes('id'))
+  expect(w.findAll('.kx-err').some(e => e.text().includes('core.name'))).toBe(false)
+  await w.get('input[type=text]').setValue('ab')
+  expect(w.find('.pim-f [role=alert]').exists()).toBe(false)
+  w.unmount()
+})
+
+it('names the field of a refusal about a value the person did not change', async () => {
+  const base = createSchema()
+  vi.mocked(pim.schema).mockResolvedValue({ ...base, attributes: { ...base.attributes, 'core.net_weight': { ...base.attributes['core.name'], id: 2 } } })
+  const w = await editor(); await w.get('input[type=text]').setValue('Mine')
+  vi.mocked(pim.apply).mockResolvedValue({ applied: false, outcomes: [{ outcome: 'invalid', findings: [{ attribute: 'core.net_weight', message: 'core.net_weight: too light for this family' }] }] })
+  await w.findAll('button').find(b => b.text() === 'Save')!.trigger('click'); await flushPromises()
+  expect(w.get('.kx-err[role=alert]').text()).toBe('Net weight: Too light for this family')
+  w.unmount()
+})
+
+it.each([[true, undefined], [false, '']])('tells a plugin panel whether the person may write (%s)', async (write, readonly) => {
+  const view = withPlacements([{ slot: 'panel', tag: 'kickside-panel', title: 'Panel', access: 'read', target: 'product' }])
+  vi.mocked(pim.schema).mockResolvedValue({ ...view, access: { read: true, write, admin: false } })
+  const w = await editor()
+  expect(w.get('kickside-panel').attributes('readonly')).toBe(readonly)
+  w.unmount()
+})
+
+it('asks for a number when letters stand in a number field', async () => {
+  const base = createSchema()
+  vi.mocked(pim.schema).mockResolvedValue({ ...base, attributes: { 'core.name': { ...base.attributes['core.name'], type: 'kickside.pim.types:number', form: 'dec' } } })
+  vi.mocked(pim.product).mockResolvedValue({ ...product, values: { 'core.name': { state: 'provided', value: { m: 5, e: 0 }, owner: 'p1' } } })
+  const refuse = (message: string) => vi.mocked(pim.apply).mockResolvedValue({ applied: false, outcomes: [{ outcome: 'invalid', findings: [{ attribute: 'core.name', message }] }] })
+  const save = async (w: Awaited<ReturnType<typeof editor>>, value: string) => {
+    await w.get('.pim-f input').setValue(value)
+    await w.findAll('button').find(b => b.text() === 'Save')!.trigger('click'); await flushPromises()
+    return w.get('.pim-f [role=alert]').text()
+  }
+  const w = await editor()
+  refuse('core.name: invalid decimal: eighty')
+  expect(await save(w, 'eighty')).toBe('Enter a number.')
+  refuse('core.name: value is outside the field range')
+  expect(await save(w, '-80')).toBe('Value is outside the field range')
   w.unmount()
 })

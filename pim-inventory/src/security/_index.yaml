@@ -35,12 +35,12 @@ entries:
         - kickside.pim.inventory.events:reservation.committed
         - kickside.pim.inventory.events:reservation.released
         - kickside.pim.inventory.events:reservation.expired
-        - kickside.pim.inventory.ports:stock_changed
-        - kickside.pim.inventory.ports:stock_low
-        - kickside.pim.inventory.ports:reservation_held
-        - kickside.pim.inventory.ports:reservation_committed
-        - kickside.pim.inventory.ports:reservation_released
-        - kickside.pim.inventory.ports:reservation_expired
+        - kickside.pim.inventory.events:stock_changed_port
+        - kickside.pim.inventory.events:stock_low_port
+        - kickside.pim.inventory.events:reservation_held_port
+        - kickside.pim.inventory.events:reservation_committed_port
+        - kickside.pim.inventory.events:reservation_released_port
+        - kickside.pim.inventory.events:reservation_expired_port
       actions: [registry.get, registry.find]
       effect: allow
 
@@ -74,17 +74,17 @@ entries:
         - kickside.pim.inventory.api:get_reservation.endpoint
         - kickside.pim.inventory.api:list_reservations.endpoint
         - kickside.pim.inventory.api:sweep.endpoint
-        - kickside.pim.inventory.service:list_locations
-        - kickside.pim.inventory.service:upsert_location
-        - kickside.pim.inventory.service:get_stock
-        - kickside.pim.inventory.service:receive
-        - kickside.pim.inventory.service:adjust
-        - kickside.pim.inventory.service:reserve
-        - kickside.pim.inventory.service:commit
-        - kickside.pim.inventory.service:release
-        - kickside.pim.inventory.service:get_reservation
-        - kickside.pim.inventory.service:list_reservations
-        - kickside.pim.inventory.service:sweep
+        - kickside.pim.inventory.read:list_locations
+        - kickside.pim.inventory.command:upsert_location
+        - kickside.pim.inventory.read:get_stock
+        - kickside.pim.inventory.command:receive
+        - kickside.pim.inventory.command:adjust
+        - kickside.pim.inventory.command:reserve
+        - kickside.pim.inventory.command:commit
+        - kickside.pim.inventory.command:release
+        - kickside.pim.inventory.read:get_reservation
+        - kickside.pim.inventory.read:list_reservations
+        - kickside.pim.inventory.command:sweep
       actions: [registry.get, funcs.call]
       effect: allow
 
@@ -176,7 +176,7 @@ entries:
 
   - name: pim_plugin
     kind: security.policy
-    meta: { private: true, comment: PIM opens the inventory plugin, scope and link target bindings. }
+    meta: { private: true, comment: "PIM opens the inventory plugin, scope and link target bindings." }
     groups: [kickside.pim.security:plugins]
     policy:
       resources:
@@ -280,7 +280,7 @@ entries:
         - kickside.pim.inventory.binding:stock_worker
         - kickside.pim.inventory.jobs:expiry
         - kickside.pim.inventory.jobs:expiry_batch
-        - kickside.pim.inventory.retention:owner
+        - kickside.pim.inventory.jobs:owner
         - kickside.pim.inventory.migrations:01_inventory
         - kickside.pim.inventory.binding:attachment_delete
       actions: [registry.get, funcs.call]

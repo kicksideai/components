@@ -16,10 +16,9 @@ import { ApiError, inventory, key } from '../api'
 import { when } from '../when'
 import type { Location, Reservation, Stock } from '../types'
 
-// Stock of one product per location, the holds in flight, and receive or
-// adjust for writers. The server decides access: a refused command shows its
-// message, the panel never infers capability.
-const props = useProps<{ catalogId?: string; productId?: string; family?: string }>()
+// Stock of one product per location and the holds in flight. Writers also receive, count and release;
+// the server decides access again for every command.
+const props = useProps<{ catalogId?: string; productId?: string; family?: string; readonly?: boolean }>()
 
 const locations = ref<Location[]>([])
 const stock = ref<Stock[]>([])
@@ -38,6 +37,7 @@ const rows = computed(() => locations.value.filter((l) => l.active || stock.valu
   return { location: l, on_hand: s?.on_hand ?? 0, reserved: s?.reserved ?? 0, available: s?.available ?? 0 }
 }))
 const total = computed(() => rows.value.reduce((n, r) => n + r.available, 0))
+const readonly = computed(() => props.value.readonly === true)
 const activeLocations = computed(() => locations.value.filter((l) => l.active))
 function titleOf(id: string): string { return locations.value.find((l) => l.location_id === id)?.title || 'Unknown location' }
 
@@ -117,7 +117,7 @@ onUnmounted(() => { unsubscribe(); begin() })
     <div class="pim-panel-body pim-stack">
       <div v-if="error" class="kx-err" role="alert">{{ error }}</div>
       <EmptyState v-if="locations.length === 0" icon="tabler:map-pin" title="No locations yet" hint="A catalog administrator adds them from Locations on the catalog page." />
-      <table v-else class="pim-grid">
+      <table v-else class="pim-grid pim-stock-grid">
         <thead><tr><th>Location</th><th class="num">On hand</th><th class="num">Held</th><th class="num">Available</th></tr></thead>
         <tbody>
           <tr v-for="r in rows" :key="r.location.location_id">
@@ -129,7 +129,7 @@ onUnmounted(() => { unsubscribe(); begin() })
         </tbody>
         <tfoot v-if="rows.length > 1"><tr><td class="muted small">Total available</td><td></td><td></td><td class="num">{{ total }}</td></tr></tfoot>
       </table>
-      <form v-if="activeLocations.length" id="stock-change" class="pim-stock-command" @submit.prevent="submit">
+      <form v-if="!readonly && activeLocations.length" id="stock-change" class="pim-stock-command" @submit.prevent="submit">
         <SelectButton :disabled="busy || !!pending" v-model="mode" :options="[{ label: 'Receive', value: 'receive' }, { label: 'Count', value: 'adjust' }]" option-label="label" option-value="value" :allow-empty="false" aria-label="Change" />
         <InputNumber :disabled="busy || !!pending" v-model="amount" :min="mode === 'receive' ? 1 : 0" :placeholder="mode === 'receive' ? 'Units' : 'On hand'" aria-label="Quantity" required class="pim-stock-quantity" :step="1" :use-grouping="false" />
         <Select :disabled="busy || !!pending" v-model="locationId" aria-label="Location" :options="[...(activeLocations).map((l) => ({ value: l.location_id, label: String(l.title) }))]" option-label="label" option-value="value" appendTo="self" />
@@ -143,7 +143,7 @@ onUnmounted(() => { unsubscribe(); begin() })
           <span class="pim-one-line" :title="titleOf(h.location_id)">{{ titleOf(h.location_id) }}</span>
           <span class="muted pim-one-line">until {{ when(h.expires_at) }}</span>
           <span class="pim-grow"></span>
-          <Button type="button" :disabled="busy" @click="release(h)" text severity="secondary" size="small">Release</Button>
+          <Button v-if="!readonly" type="button" :disabled="busy" @click="release(h)" text severity="secondary" size="small">Release</Button>
         </div>
       </div>
     </div>

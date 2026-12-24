@@ -19,7 +19,7 @@ entries:
   - name: dep.kickside.pim
     version: ">=0.2.2"
     kind: ns.dependency
-    meta: { comment: The catalog service, link target contract and UI mount points this plugin extends. }
+    meta: { comment: "The catalog service, link target contract and UI mount points this plugin extends." }
     component: kickside/pim
 
   - name: dep.kickside.component
@@ -31,7 +31,7 @@ entries:
   - name: dep.kickside.contract
     version: "*"
     kind: ns.dependency
-    meta: { comment: Component and deletable contracts, HTTP error classification. }
+    meta: { comment: "Component and deletable contracts, HTTP error classification." }
     component: kickside/contract
 
   - name: dep.kickside.core
@@ -121,31 +121,10 @@ entries:
         path: .meta.server
 
   # ─── Libraries ────────────────────────────────────────────────────────
-  - name: consts
-    kind: library.lua
-    meta: { comment: Fixed names and limits. }
-    source: file://consts.lua
-
-  - name: clock
-    kind: library.lua
-    meta: { comment: Canonical RFC3339 UTC timestamps. }
-    source: file://clock.lua
-    modules: [time]
-
   - name: types
     kind: library.lua
-    meta: { comment: Rows, requests and results. }
+    meta: { comment: "Rows, requests and results." }
     source: file://types.lua
-    modules: [sql]
-
-  - name: requests
-    kind: library.lua
-    meta: { comment: Parses inventory requests against their contract method's input schema. }
-    source: file://requests.lua
-    modules: [contract, json, registry]
-    imports:
-      consts: kickside.pim.inventory:consts
-      types: kickside.pim.inventory:types
 
   # ─── Contract ─────────────────────────────────────────────────────────
   - name: inventory
@@ -249,7 +228,6 @@ entries:
     kind: library.lua
     source: file://client.lua
     modules: [contract, security]
-    imports: { consts: 'kickside.pim.inventory:consts' }
 
   - name: ui_fs
     kind: fs.directory
@@ -281,6 +259,7 @@ entries:
         catalog-id: {type: string, default: '', description: Catalog whose inventory is read or changed.}
         product-id: {type: string, default: '', description: Product displayed by this view.}
         family: {type: string, default: '', description: Product family supplied by the PIM editor.}
+        readonly: {type: boolean, default: false, description: Shows stock without the commands that change it.}
 
   - name: column_view
     kind: registry.entry
@@ -342,6 +321,7 @@ entries:
         readonly: {type: boolean, default: false, description: Disables changes to the selected locations.}
         cardinality: {type: string, default: one, description: 'Declared one, list or set cardinality.'}
         context: {type: string, default: '{}', description: JSON value context of the edited attribute.}
+        label: {type: string, default: '', description: "Name of the edited field, for the control's accessible name."}
     events:
       type: object
       properties:

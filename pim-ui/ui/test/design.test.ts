@@ -20,7 +20,7 @@ it('compiles every template with platform controls and no local control styling'
   }
 })
 
-it('keeps stylesheets free of literal colours and tab-part overrides', () => {
+it('keeps stylesheets free of literal colors and tab-part overrides', () => {
   for (const file of sources(resolve('src'))) {
     const source = readFileSync(file, 'utf8')
     const css = file.endsWith('.css') ? source : parse(source).descriptor.styles.map(style => style.content).join('\n')

@@ -4,6 +4,7 @@ local funcs = require("funcs")
 local time = require("time")
 local clock = require("clock")
 local store = require("store")
+local persist_types = require("persist_types")
 local types = require("types")
 local retention_rows = require("retention_rows")
 local M = {}
@@ -13,11 +14,11 @@ type Result = { success: boolean, deleted: integer?, catalogs: integer?, needs_c
 local CATALOGS = 20
 
 function M.run(_input: unknown): Result
-    local position, poserr = store.read(function(db: types.Executor): (retention_rows.Position?, error?)
+    local position, poserr = store.read(function(db: persist_types.Executor): (retention_rows.Position?, error?)
         return retention_rows.position(db)
     end)
     if poserr or not position then return { success = false, error = poserr } end
-    local catalogs, err = store.read(function(db: types.Executor): ({ string }?, error?)
+    local catalogs, err = store.read(function(db: persist_types.Executor): ({ string }?, error?)
         return retention_rows.catalogs(db, position.catalog_after, CATALOGS + 1)
     end)
     if err or not catalogs then return { success = false, error = err } end
@@ -45,7 +46,7 @@ function M.run(_input: unknown): Result
         end
         after = id
     end
-    local deadline, derr = store.read(function(db: types.Executor): (string?, error?)
+    local deadline, derr = store.read(function(db: persist_types.Executor): (string?, error?)
         return store.retention_deadline(db, clock.utc_now())
     end)
     if derr then return { success = false, deleted = expired + reclaimed, error = derr } end
@@ -55,7 +56,7 @@ function M.run(_input: unknown): Result
         local held_ms = math.floor(instant:unix_nano() / 1000000)
         deadline_ms = deadline_ms and math.min(deadline_ms,held_ms) or held_ms
     end
-    local saved, serr = store.transaction("inventory retention position", function(tx: types.Executor, _dialect: string): (boolean?, error?)
+    local saved, serr = store.transaction("inventory retention position", function(tx: persist_types.Executor, _dialect: string): (boolean?, error?)
         local aerr = retention_rows.advance(tx, { catalog_after = complete and "" or after, deadline_ms = not complete and deadline_ms or nil })
         if aerr then return nil, aerr end
         return true, nil

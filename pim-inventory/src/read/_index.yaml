@@ -1,0 +1,97 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.pim.inventory.read
+
+entries:
+  - name: requests
+    kind: library.lua
+    meta: { comment: Parses inventory requests against their contract method's input schema. }
+    source: file://requests.lua
+    modules: [contract, json, registry]
+    imports:
+      consts: kickside.pim.inventory.domain:consts
+      types: kickside.pim.inventory:types
+
+  - name: config
+    kind: library.lua
+    meta:
+      comment: The plugin's effective configuration for one catalog, supplied by plugin_context as the caller.
+    source: file://config.lua
+    imports:
+      catalog_client: kickside.pim:client
+      consts: kickside.pim.inventory.domain:consts
+      types: kickside.pim.inventory:types
+
+  - name: catalog
+    kind: library.lua
+    meta:
+      comment: Resolves request product references through the catalog contract as the caller.
+    source: file://catalog.lua
+    imports:
+      catalog_client: kickside.pim:client
+      consts: kickside.pim.inventory.domain:consts
+      types: kickside.pim.inventory:types
+
+  - name: access
+    kind: library.lua
+    meta:
+      comment: Shared admission, catalog access and reference lookups for inventory reads and commands.
+    source: file://access.lua
+    modules: [security]
+    imports:
+      component: kickside.component:component
+      requests: kickside.pim.inventory.read:requests
+      config: kickside.pim.inventory.read:config
+      catalog: kickside.pim.inventory.read:catalog
+      store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
+      types: kickside.pim.inventory:types
+
+  - name: inventory
+    kind: library.lua
+    meta:
+      comment: Inventory read methods over locations, stock and reservations.
+    source: file://inventory.lua
+    imports: &read_imports
+      component: kickside.component:component
+      access: kickside.pim.inventory.read:access
+      consts: kickside.pim.inventory.domain:consts
+      store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
+      types: kickside.pim.inventory:types
+
+  - name: list_locations
+    kind: function.lua
+    meta: { comment: Lists the catalog's locations. }
+    source: file://inventory.lua
+    method: list_locations
+    security:
+      policies: [kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports: *read_imports
+
+  - name: get_stock
+    kind: function.lua
+    meta: { comment: Stock rows and held reservations of products. }
+    source: file://inventory.lua
+    method: get_stock
+    security:
+      policies: [kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports: *read_imports
+
+  - name: get_reservation
+    kind: function.lua
+    meta: { comment: One reservation by key or id. }
+    source: file://inventory.lua
+    method: get_reservation
+    security:
+      policies: [kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports: *read_imports
+
+  - name: list_reservations
+    kind: function.lua
+    meta: { comment: Pages the catalog's reservations. }
+    source: file://inventory.lua
+    method: list_reservations
+    security:
+      policies: [kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports: *read_imports

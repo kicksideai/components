@@ -5,21 +5,23 @@ import TabList from 'primevue/tablist'
 import Tab from 'primevue/tab'
 import SelectButton from 'primevue/selectbutton'
 
+import Select from 'primevue/select'
 import Tag from 'primevue/tag'
 import Button from 'primevue/button'
 import EmptyState from '@kickside/ui-kit/EmptyState.vue'
 import { latestRequest } from '@kickside/ui-kit/latestRequest'
 import { computed, onUnmounted, ref } from 'vue'
-import { on } from '@wippy-fe/proxy'
+import { host, on } from '@wippy-fe/proxy'
 import { useHostVisibilityRefresh } from '@wippy-fe/webcomponent-vue'
 import { Icon } from '@iconify/vue'
 import { pim } from '../api'
 import type { ApplyItem, ValueCoordinate, ValueEntry, AttributeView, Finding, TermRow, GetResult, HistoryEntry, SchemaView, Slots } from '../types'
-import { channelsNeeding, attributeChange, humanize, readable, requiredIn, statusLabel, statusTone, target, when } from '../forms'
+import { channelsNeeding, attributeChange, declaredOrder, humanize, readable, refusal, requiredIn, statusLabel, statusTone, target, when } from '../forms'
 import { emptySlots, slotsOf, slotTags } from '../placements'
 import { follow, go } from './route'
 import { ensureTag } from './mount'
 import FieldControl from './FieldControl.vue'
+import { useSections } from './sections'
 import { coordinateKey } from '../state'
 
 const props = defineProps<{ catalogId: string; productId: string }>()
@@ -31,11 +33,11 @@ const mounted = ref<string[]>([])
 const termRevision = ref(0)
 const context = ref<Record<string, string>>({})
 const dirty = ref(new Map<string, { value?: unknown; clear?: boolean }>())
+const refused = ref(new Map<string, string>())
 const error = ref('')
 const busy = ref(false)
 const loading = ref(false)
 const saved = ref('')
-const aspect = ref('')
 const catalogTitle = ref('')
 const baseVersion = ref<number | null>(null)
 const begin = latestRequest()
@@ -66,15 +68,7 @@ const groups = computed(() => {
     if (!by.has(ns)) by.set(ns, [])
     by.get(ns)!.push([code, a])
   }
-  // Aspects and attributes keep the order the catalog's declaration gives them;
-  // plugin contributions the declaration does not list follow by name.
-  const order = new Map<string, number>()
-  for (const aspectDecl of schema.value.declaration.aspects ?? []) {
-    order.set(aspectDecl.namespace, order.size)
-    for (const attr of aspectDecl.attributes ?? []) order.set(aspectDecl.namespace + '.' + attr.code, order.size)
-  }
-  const rank = (code: string) => order.get(code) ?? Number.MAX_SAFE_INTEGER
-  const byRank = (x: string, y: string) => rank(x) - rank(y) || x.localeCompare(y)
+  const byRank = declaredOrder(schema.value)
   return [...by.entries()].sort(([x], [y]) => byRank(x, y)).map(([ns, list]) => ({ aspect: ns, attributes: list.sort(([x], [y]) => byRank(x, y)) }))
 })
 
@@ -106,6 +100,7 @@ function readonly(code: string): boolean {
 }
 
 function edit(code: string, value: unknown) {
+  refused.value.delete(key(code))
   if (!dirty.value.size) baseVersion.value = product.value?.version ?? null
   if (value === undefined || value === '') dirty.value.set(key(code), { clear: true })
   else dirty.value.set(key(code), { value })
@@ -114,6 +109,7 @@ function edit(code: string, value: unknown) {
 
 function revert(code: string) {
   dirty.value.delete(key(code))
+  refused.value.delete(key(code))
   dirty.value = new Map(dirty.value)
   invalid.value.delete(key(code))
   if (!dirty.value.size) baseVersion.value = null
@@ -121,6 +117,7 @@ function revert(code: string) {
 
 function discard() {
   dirty.value = new Map()
+  refused.value.clear()
   invalid.value.clear()
   baseVersion.value = null
   void load()
@@ -145,11 +142,54 @@ function note(code: string, a: AttributeView): string {
   return parts.join(' · ')
 }
 
+const statusOptions = ['active', 'draft', 'archived'].map(value => ({ value, label: statusLabel(value) }))
+const refusals: Record<string, string> = {
+  product_has_variants: 'This product has variants. Delete them first.',
+  product_referenced: 'Other products refer to this one. Remove those references first.',
+}
+// command writes one change of the product itself against the version on the screen.
+async function command(change: Pick<ApplyItem, 'status' | 'delete'>): Promise<boolean> {
+  if (!product.value || busy.value || dirty.value.size) return false
+  busy.value = true
+  error.value = ''
+  try {
+    const out = await pim.apply(props.catalogId, [{ product: { id: product.value.product_id }, expect_version: product.value.version, ...change }])
+    const first = out.outcomes[0]
+    if (first?.outcome === 'updated' || first?.outcome === 'unchanged') return true
+    if (first?.outcome === 'conflict') {
+      await load()
+      error.value = 'Someone else changed this product. It is reloaded; try again.'
+      return false
+    }
+    const finding = first?.findings?.[0]
+    error.value = (finding?.code && refusals[finding.code]) || finding?.message || 'The catalog did not accept the change.'
+    return false
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Could not change the product.'
+    return false
+  } finally {
+    busy.value = false
+  }
+}
+async function setStatus(status: string) {
+  if (status !== product.value?.status && await command({ status })) await load()
+}
+async function remove() {
+  if (!product.value) return
+  const accepted = await host.confirm({
+    header: 'Delete product',
+    message: `${product.value.sku} “${productTitle.value}” goes to the trash with its values and history, and leaves every channel it is published to. An agent can restore it until the catalog empties its trash.`,
+    icon: 'tabler:alert-triangle', acceptLabel: 'Delete', rejectLabel: 'Cancel', acceptClass: 'p-button-danger',
+  })
+  if (accepted && await command({ delete: true })) go({ name: 'catalog', id: props.catalogId })
+}
+
 async function save() {
   if (!product.value || !schema.value || invalid.value.size) return
   busy.value = true
   error.value = ''
   saved.value = ''
+  refused.value.clear()
   try {
     const set: ValueEntry[] = []
     const clearList: ValueCoordinate[] = []
@@ -173,7 +213,14 @@ async function save() {
       throw new Error('Someone else changed this product. Your edits keep their original version; discard them to reload or reconcile them before saving.')
     }
     if (!first || (first.outcome !== 'updated' && first.outcome !== 'unchanged')) {
-      throw new Error(first?.findings?.map((f) => f.message ?? f.code).join('; ') || first?.outcome || 'not saved')
+      // A reason about an edited field stands at that field; the others name theirs above the form.
+      const others = (first?.findings ?? []).filter(f => {
+        if (!f.attribute || !dirty.value.has(key(f.attribute))) return true
+        refused.value.set(key(f.attribute), refusal(f, schema.value?.attributes[f.attribute], current(f.attribute)))
+        return false
+      })
+      if (refused.value.size && !others.length) return
+      throw new Error(others.map(f => (f.attribute ? humanize(f.attribute) + ': ' : '') + refusal(f)).join('; ') || 'The catalog did not accept the changes.')
     }
     dirty.value = new Map()
     baseVersion.value = null
@@ -208,7 +255,6 @@ async function load() {
     void loadLineage()
     void loadHistory()
     if (!catalogTitle.value) catalogTitle.value = (await pim.catalogSummary(props.catalogId)).title
-    if (!aspect.value && groups.value.length) aspect.value = groups.value[0].aspect
     const ok = await Promise.all(slotTags(slots.value).map(async (t) => ((await ensureTag(t)) ? t : null)))
     if (!current()) return
     mounted.value = ok.filter((t): t is string => t !== null)
@@ -238,13 +284,9 @@ function setContext(dim: string, member: string) {
   void load()
 }
 
-// The editor lives in a shadow root, so the aspect sections are found from
-// the editor's own element, never from document.
 const editorEl = ref<HTMLElement | null>(null)
-function jump(ns: string) {
-  aspect.value = ns
-  editorEl.value?.querySelector(`[data-aspect="${ns}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-}
+const barEl = ref<HTMLElement | null>(null)
+const { current: section, scrolls, jump } = useSections(editorEl, barEl)
 
 const readiness = computed(() => Object.entries(result.value?.readiness ?? {}))
 
@@ -323,22 +365,29 @@ onUnmounted(() => { unsubscribe(); begin() })
     <div class="kx-head-text">
       <div class="pim-title-line">
         <h1 class="kx-title pim-one-line" :title="productTitle">{{ productTitle }}</h1>
-        <template v-if="product"><code class="mono">{{ product.sku }}</code><Tag class="kx-tag-sm" severity="secondary" :value="humanize(product.family)" /><Tag class="kx-tag-sm" :severity="statusTone(product.status)" :value="statusLabel(product.status)" /></template>
+        <template v-if="product"><code class="mono">{{ product.sku }}</code><Tag class="kx-tag-sm" severity="secondary" :value="humanize(product.family)" /><Tag v-if="!schema?.access.write" class="kx-tag-sm" :severity="statusTone(product.status)" :value="statusLabel(product.status)" /></template>
       </div>
       <p class="kx-head-sub">{{ [catalogTitle || 'Catalog', product ? 'Version ' + product.version : ''].filter(Boolean).join(' · ') }}</p>
     </div>
     <div class="kx-head-actions">
-    <Tag v-if="dirty.size" class="kx-tag-sm" severity="warn" value="Unsaved changes" />
+    <Tag v-if="dirty.size" class="kx-tag-sm pim-unsaved" severity="warn" value="Unsaved changes" />
     <span v-else-if="saved" class="muted small" role="status">{{ saved }}</span>
     <template v-for="a in slots.actions.filter(a => a.target === 'product')" :key="a.tag">
       <component :is="a.tag" v-if="product && mounted.includes(a.tag)" :catalog-id="catalogId" :product-ids="JSON.stringify([product.product_id])" target="product" @navigate="follow" />
+    </template>
+    <template v-if="product && schema?.access.write">
+      <Select class="pim-status" aria-label="Status" :model-value="product.status" :options="statusOptions" option-label="label" option-value="value" append-to="self"
+        :disabled="busy || loading || dirty.size > 0" :title="dirty.size ? 'Save or discard your changes first' : 'Status'" @update:model-value="setStatus">
+        <template #value="{ value }"><span class="pim-status-value"><span class="pim-dot" :data-status="value" aria-hidden="true"></span>{{ statusLabel(value) }}</span></template>
+      </Select>
+      <Button type="button" severity="secondary" text aria-label="Delete product" :title="dirty.size ? 'Save or discard your changes first' : 'Delete product'" :disabled="busy || loading || dirty.size > 0" @click="remove"><Icon icon="tabler:trash" aria-hidden="true" /></Button>
     </template>
     <Button v-if="schema?.access.write" type="button" :disabled="!dirty.size || busy" class="pim-discard" @click="discard" severity="secondary" outlined><Icon icon="tabler:restore" aria-hidden="true" /> Discard</Button>
     <Button v-if="schema?.access.write" type="button" :disabled="!dirty.size || busy || loading || invalid.size > 0" class="pim-primary" @click="save">Save</Button>
     </div>
   </header>
-  <div v-if="product && schema" class="pim-toolbar" aria-label="Product sections">
-    <Tabs :value="aspect" @update:value="jump(String($event))"><TabList><Tab v-for="g in groups" :key="g.aspect" :value="g.aspect">{{ humanize(g.aspect) }}</Tab></TabList></Tabs>
+  <div v-if="product && schema && (scrolls && groups.length > 1 || dimensions.length)" ref="barEl" class="pim-toolbar" :class="{ 'pim-sections': scrolls }">
+    <Tabs v-if="scrolls && groups.length > 1" :value="section" @update:value="jump(String($event))"><TabList :pt="{ tabList: { 'aria-label': 'Product sections' } }"><Tab v-for="g in groups" :key="g.aspect" :value="g.aspect">{{ humanize(g.aspect) }}</Tab></TabList></Tabs>
     <label v-for="d in dimensions" :key="d.name" class="row"><span class="small muted">{{ humanize(d.name) }}</span><SelectButton :model-value="context[d.name]" :options="d.members" :allow-empty="false" :aria-label="d.name" @update:model-value="setContext(d.name, $event)" /></label>
   </div>
   <div v-if="error" class="kx-err" role="alert">{{ error }}</div>
@@ -354,20 +403,20 @@ onUnmounted(() => { unsubscribe(); begin() })
         <section v-for="g in groups" :key="g.aspect" class="pim-aspect" :data-aspect="g.aspect">
           <header class="pim-aspect-head"><h3>{{ humanize(g.aspect) }}</h3></header>
           <div class="pim-fields">
-            <div v-for="[code, a] in g.attributes" :key="code" class="pim-f" :class="['pim-w-' + a.width, { dirty: dirty.has(key(code)), locked: readonly(code) }]">
+            <div v-for="[code, a] in g.attributes" :key="code" class="pim-f" :class="['pim-w-' + a.width, { dirty: dirty.has(key(code)), locked: readonly(code), refused: refused.has(key(code)) }]">
               <div class="pim-f-label">
                 <label :for="'f-' + a.id">{{ humanize(code) }}<span v-if="needed(code).length && schema.access.write" class="pim-req" :title="'Required for ' + needed(code).join(', ')" :aria-label="'required for ' + needed(code).join(', ')">*</span></label>
                 <span v-if="dirty.has(key(code))" class="pim-f-note on">edited</span>
                 <span v-else-if="note(code, a)" class="pim-f-note">{{ note(code, a) }}</span>
                 <Button v-if="dirty.has(key(code))" type="button" :aria-label="'Revert ' + humanize(code)" title="Revert" :disabled="busy" @click="revert(code)" class="revert" text severity="secondary" size="small"><Icon icon="tabler:arrow-back-up" /></Button>
               </div>
-              <FieldControl :catalog-id="catalogId" :revision="termRevision" :attribute="a" :model-value="current(code)" :editor-tag="editorFor(a)" :link-tag="linkFor(a)" :disabled="busy || loading" :readonly="readonly(code)" :context="context" :detail-tag="detailFor(a)" @validity="validity(code, $event)" @update:model-value="edit(code, $event)" />
+              <FieldControl :catalog-id="catalogId" :revision="termRevision" :attribute="a" :model-value="current(code)" :editor-tag="editorFor(a)" :link-tag="linkFor(a)" :disabled="busy || loading" :readonly="readonly(code)" :context="context" :detail-tag="detailFor(a)" :label="humanize(code)" :problem="refused.get(key(code))" @validity="validity(code, $event)" @update:model-value="edit(code, $event)" />
             </div>
           </div>
         </section>
         <template v-for="p in slots.panels" :key="p.tag">
           <section v-if="mounted.includes(p.tag)" class="pim-extension-panel">
-            <component :is="p.tag" :catalog-id="catalogId" :product-id="product.product_id" :family="product.family" @navigate="follow" />
+            <component :is="p.tag" :catalog-id="catalogId" :product-id="product.product_id" :family="product.family" :readonly="!schema.access.write || undefined" @navigate="follow" />
           </section>
         </template>
       </section>

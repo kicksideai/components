@@ -5,6 +5,7 @@ local store = require("store")
 local ledger = require("ledger")
 local clock = require("clock")
 local funcs = require("funcs")
+local persist_types = require("persist_types")
 local types = require("types")
 type Map = { [string]: unknown }
 local SKU = "RDG-moss-40"
@@ -26,7 +27,7 @@ local function total(values: Map): integer
 end
 local function seed_holds(h)
     local product_id = inv.product(h, SKU)
-    assert(store.transaction("seed holds", function(tx: types.Executor, dialect: string): (boolean?, error?)
+    assert(store.transaction("seed holds", function(tx: persist_types.Executor, dialect: string): (boolean?, error?)
         local location = assert(store.location_by_code(tx, h.id, "wh1"))
         for i = 1, 201 do
             local _, err = ledger.reserve({ tx = tx, dialect = dialect, catalog_id = h.id, actor = h.actor:id(), now = clock.utc_now() }, "hold-" .. i,
@@ -144,7 +145,7 @@ local function define()
             local h = inv.catalog({ "wh1" })
             inv.must(h, "receive", { key = inv.key(), product = { sku = SKU }, location = { code = "wh1" }, qty = 300 })
             local product_id = seed_holds(h)
-            local expired = assert(store.transaction("bounded expiry", function(tx: types.Executor, dialect: string): (integer?, error?)
+            local expired = assert(store.transaction("bounded expiry", function(tx: persist_types.Executor, dialect: string): (integer?, error?)
                 local rows = assert(store.expired_rows(tx, h.id, clock.utc_now(), 200))
                 return ledger.expire_rows({ tx = tx, dialect = dialect, catalog_id = h.id, actor = h.actor:id(), now = clock.utc_now() }, rows)
             end))
@@ -197,7 +198,7 @@ local function define()
             local previous = total(before)
             local saw_more = false
             for _ = 1, 10 do
-                local done = assert(store.transaction("cleanup page", function(tx: types.Executor, _dialect: string): (Map?, error?)
+                local done = assert(store.transaction("cleanup page", function(tx: persist_types.Executor, _dialect: string): (Map?, error?)
                     local complete, err = store.delete_catalog_rows(tx, h.id, 200)
                     if err then return nil, err end
                     return { complete = complete }, nil

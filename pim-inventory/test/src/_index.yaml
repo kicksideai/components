@@ -279,6 +279,7 @@ entries:
       actors: app:actors
       execution_identity: kickside.execution:execution_identity
       store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
       component: kickside.component:component
 
@@ -317,7 +318,7 @@ entries:
       test: wippy.test:test
       fixture: app:fixture
       inv: app:inv
-      clock: kickside.pim.inventory:clock
+      clock: kickside.pim.inventory.domain:clock
 
   - name: events_test
     kind: function.lua
@@ -330,6 +331,7 @@ entries:
       fixture: app:fixture
       inv: app:inv
       store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
       claim: kickside.core.jobs.persist:claim
 
@@ -363,10 +365,10 @@ entries:
       faults: app:faults
       store: kickside.pim.inventory.persist:store
       types: kickside.pim.inventory:types
-      ledger: kickside.pim.inventory.domain:ledger
+      ledger: kickside.pim.inventory.command:ledger
       jobs: kickside.core.jobs:jobs
       job_clock: kickside.core.jobs:clock
-      clock: kickside.pim.inventory:clock
+      clock: kickside.pim.inventory.domain:clock
       component: kickside.component:component
 
   - name: batches_test
@@ -379,8 +381,9 @@ entries:
       test: wippy.test:test
       inv: app:inv
       store: kickside.pim.inventory.persist:store
-      ledger: kickside.pim.inventory.domain:ledger
-      clock: kickside.pim.inventory:clock
+      ledger: kickside.pim.inventory.command:ledger
+      clock: kickside.pim.inventory.domain:clock
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
 
   - name: native_errors_test
@@ -392,6 +395,7 @@ entries:
     imports: &association_imports
       test: wippy.test:test
       store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
 
   - name: bind_attachment_probe
@@ -435,7 +439,7 @@ entries:
       test: wippy.test:test
       fixture: app:fixture
       conformance: app:agent_conformance
-      consts: kickside.pim.inventory:consts
+      consts: kickside.pim.inventory.domain:consts
       plugin_cases: app:agent_plugin_cases
       inv: app:inv
 

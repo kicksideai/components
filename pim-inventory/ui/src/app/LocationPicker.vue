@@ -11,7 +11,7 @@ import type { Location, Ref } from '../types'
 
 // Picks a location for a ships_from link; the value is a ref (or a set of
 // refs) as JSON text, the change carries the same shape back.
-const props = useProps<{ catalogId?: string; kind?: string; value?: string; readonly?: boolean; cardinality?: string; context?: string }>()
+const props = useProps<{ catalogId?: string; kind?: string; value?: string; readonly?: boolean; cardinality?: string; context?: string; label?: string }>()
 const emit = useEvents<{ change: { value: unknown } }>()
 
 const locations = ref<Location[]>([])
@@ -24,6 +24,7 @@ const parsed = computed<unknown>(() => {
   try { return JSON.parse(raw) as unknown } catch { return null }
 })
 const many = computed(() => props.value.cardinality === 'list' || props.value.cardinality === 'set')
+const label = computed(() => props.value.label || 'Location')
 const readonly = computed(() => props.value.readonly === true)
 const selected = computed<string[]>(() => {
   const v = parsed.value
@@ -68,10 +69,10 @@ onUnmounted(() => { stop(); begin() })
 
 <template>
   <div v-if="error" class="kx-err">{{ error }}</div>
-  <div v-else-if="many" class="row" style="flex-wrap: wrap; gap: 6px">
+  <div v-else-if="many" role="group" :aria-label="label" class="row" style="flex-wrap: wrap; gap: 6px">
     <label v-for="l in locations" :key="l.location_id" class="row">
       <Checkbox :model-value="selected.includes(l.location_id)" :disabled="readonly" @update:model-value="toggle(l.location_id, $event)" binary /> {{ l.title }}
     </label>
   </div>
-  <Select v-else class="pim-picker" :model-value="selected[0] ?? null" placeholder="No location" :show-clear="!readonly && selected.length > 0" :disabled="readonly" @update:model-value="pick($event)" :options="locations.map((l) => ({ value: l.location_id, label: String(l.title) + (!l.active ? ' (inactive)' : '') }))" option-label="label" option-value="value" appendTo="self" />
+  <Select v-else class="pim-picker" :aria-label="label" :model-value="selected[0] ?? null" placeholder="No location" :show-clear="!readonly && selected.length > 0" :disabled="readonly" @update:model-value="pick($event)" :options="locations.map((l) => ({ value: l.location_id, label: String(l.title) + (!l.active ? ' (inactive)' : '') }))" option-label="label" option-value="value" appendTo="self" />
 </template>

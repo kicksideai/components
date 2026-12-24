@@ -1,5 +1,5 @@
 import { W as o, l as a } from "./wc-runtime-BpDdIfjm.js";
-import { s } from "./styles-ekP1nz9u.js";
+import { s } from "./styles-jVPgJm49.js";
 import { define as n } from "@wippy-fe/proxy";
 const i = { type: "object", properties: { "catalog-id": { type: "string", default: "" }, embedded: { type: "boolean", default: !1 }, route: { type: "string" }, "focus-back": { type: "boolean", default: !1 } } };
 class e extends o {

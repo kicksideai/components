@@ -140,6 +140,7 @@ kickside-pim-catalog-settings { display: block; height: 100%; min-height: 0; }
 
 .pim-layout-help { margin: 0; padding: 16px 20px; }
 .pim-lcard .p-selectbutton { display: flex; flex-wrap: wrap; }
+.p-togglebutton:not(:disabled) { color: var(--p-text-color); }
 .pim-lcard .p-togglebutton { flex: 1; min-width: 0; padding-inline: 8px; }
 .pim-history-caption { margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--p-content-border-color); }
 @media (max-width: 600px) {

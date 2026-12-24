@@ -31,7 +31,7 @@ entries:
         reservation_id: { type: string }
         note: { type: string }
         actor: { type: string }
-        at: { type: string, description: Movement time, RFC3339 UTC. }
+        at: { type: string, description: "Movement time, RFC3339 UTC." }
       required: [movement_id, product_id, location_id, kind, delta_on_hand, delta_reserved, on_hand, reserved, available, actor, at]
 
   - name: stock.low
@@ -50,7 +50,7 @@ entries:
         reorder_point: { type: integer }
         available: { type: integer, description: Available units over every location after the movement. }
         actor: { type: string }
-        at: { type: string, description: Movement time, RFC3339 UTC. }
+        at: { type: string, description: "Movement time, RFC3339 UTC." }
       required: [movement_id, product_id, location_id, reorder_point, available, actor, at]
 
   - name: reservation.held
@@ -72,7 +72,7 @@ entries:
         state: { type: string, enum: [held, committed, released, expired] }
         expires_at: { type: string }
         actor: { type: string }
-        at: { type: string, description: Movement time, RFC3339 UTC. }
+        at: { type: string, description: "Movement time, RFC3339 UTC." }
       required: [movement_id, reservation_id, key, product_id, location_id, qty, state, expires_at, actor, at]
 
   - name: reservation.committed
@@ -98,3 +98,52 @@ entries:
       output_kind: kickside.pim.inventory.binding:attachment
       comment: "A hold passed its expiry; its units are available again."
     schema: *reservation
+
+  - name: stock_changed_port
+    kind: registry.entry
+    meta: { type: kickside.automation.port, title: Inventory stock changed, icon: "tabler:building-warehouse", comment: "A movement changed a stock row." }
+    binding: kickside.pim.inventory.binding:attachment
+    event: kickside.pim.inventory.events:stock.changed
+    config_schema: &inventory
+      thread_id:
+        type: string
+        picker: wc-component-picker
+        class: pim_inventory_attachment
+        required: true
+        role: primary
+        title: Inventory
+
+  - name: stock_low_port
+    kind: registry.entry
+    meta: { type: kickside.automation.port, title: Inventory low stock, icon: "tabler:alert-triangle", comment: "A product's available units fell under its reorder point." }
+    binding: kickside.pim.inventory.binding:attachment
+    event: kickside.pim.inventory.events:stock.low
+    config_schema: *inventory
+
+  - name: reservation_held_port
+    kind: registry.entry
+    meta: { type: kickside.automation.port, title: Inventory reservation held, icon: "tabler:lock", comment: "A checkout hold took units." }
+    binding: kickside.pim.inventory.binding:attachment
+    event: kickside.pim.inventory.events:reservation.held
+    config_schema: *inventory
+
+  - name: reservation_committed_port
+    kind: registry.entry
+    meta: { type: kickside.automation.port, title: Inventory reservation committed, icon: "tabler:check", comment: "A hold became a sale." }
+    binding: kickside.pim.inventory.binding:attachment
+    event: kickside.pim.inventory.events:reservation.committed
+    config_schema: *inventory
+
+  - name: reservation_released_port
+    kind: registry.entry
+    meta: { type: kickside.automation.port, title: Inventory reservation released, icon: "tabler:lock-open", comment: "A hold was released." }
+    binding: kickside.pim.inventory.binding:attachment
+    event: kickside.pim.inventory.events:reservation.released
+    config_schema: *inventory
+
+  - name: reservation_expired_port
+    kind: registry.entry
+    meta: { type: kickside.automation.port, title: Inventory reservation expired, icon: "tabler:clock-off", comment: "A hold passed its expiry." }
+    binding: kickside.pim.inventory.binding:attachment
+    event: kickside.pim.inventory.events:reservation.expired
+    config_schema: *inventory

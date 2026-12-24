@@ -15,8 +15,9 @@ entries:
     imports:
       component: kickside.component:component
       identity: kickside.execution:execution_identity
-      consts: kickside.pim.inventory:consts
+      consts: kickside.pim.inventory.domain:consts
       store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
 
   - name: manifest
@@ -94,8 +95,8 @@ entries:
     contracts:
       - contract: kickside.pim:link_target
         methods:
-          resolve: kickside.pim.inventory.link:resolve
-          describe: kickside.pim.inventory.link:describe
+          resolve: kickside.pim.inventory.binding:location_resolve
+          describe: kickside.pim.inventory.binding:location_describe
 
   # kickside.pim.inventory.binding:service - the default inventory implementation.
   - name: service
@@ -107,17 +108,17 @@ entries:
       - contract: kickside.pim.inventory:inventory
         default: true
         methods:
-          upsert_location: kickside.pim.inventory.service:upsert_location
-          list_locations: kickside.pim.inventory.service:list_locations
-          get_stock: kickside.pim.inventory.service:get_stock
-          receive: kickside.pim.inventory.service:receive
-          adjust: kickside.pim.inventory.service:adjust
-          reserve: kickside.pim.inventory.service:reserve
-          commit: kickside.pim.inventory.service:commit
-          release: kickside.pim.inventory.service:release
-          get_reservation: kickside.pim.inventory.service:get_reservation
-          list_reservations: kickside.pim.inventory.service:list_reservations
-          sweep: kickside.pim.inventory.service:sweep
+          upsert_location: kickside.pim.inventory.command:upsert_location
+          list_locations: kickside.pim.inventory.read:list_locations
+          get_stock: kickside.pim.inventory.read:get_stock
+          receive: kickside.pim.inventory.command:receive
+          adjust: kickside.pim.inventory.command:adjust
+          reserve: kickside.pim.inventory.command:reserve
+          commit: kickside.pim.inventory.command:commit
+          release: kickside.pim.inventory.command:release
+          get_reservation: kickside.pim.inventory.read:get_reservation
+          list_reservations: kickside.pim.inventory.read:list_reservations
+          sweep: kickside.pim.inventory.command:sweep
 
   - name: describe
     kind: function.lua
@@ -125,7 +126,7 @@ entries:
     source: file://plugin.lua
     method: describe
     imports: &plugin_imports
-      consts: kickside.pim.inventory:consts
+      consts: kickside.pim.inventory.domain:consts
 
   - name: validate_config
     kind: function.lua
@@ -141,8 +142,9 @@ entries:
     method: attached
     modules: [contract]
     imports: &lifecycle_imports
-      consts: kickside.pim.inventory:consts
+      consts: kickside.pim.inventory.domain:consts
       store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
     security:
       policies: [kickside.pim.inventory.security:thread_init, kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
@@ -164,6 +166,7 @@ entries:
       policies: [kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
     imports:
       store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
 
   - name: stock_worker
@@ -176,17 +179,44 @@ entries:
       policies: [kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
     imports:
       state_map: kickside.pim.inventory.binding:state_map
-      consts: kickside.pim.inventory:consts
+      consts: kickside.pim.inventory.domain:consts
       types: kickside.pim.inventory:types
       catalog_client: kickside.pim:client
+
+  - name: location_resolve
+    kind: function.lua
+    meta:
+      comment: Link target resolve - the active locations of the catalog among the ids asked, to a catalog reader.
+    source: file://link_target.lua
+    method: resolve
+    modules: [security]
+    security:
+      policies: [kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports: &link_target_imports
+      component: kickside.component:component
+      store: kickside.pim.inventory.persist:store
+      persist_types: kickside.pim.inventory.persist:types
+      types: kickside.pim.inventory:types
+
+  - name: location_describe
+    kind: function.lua
+    meta:
+      comment: Link target describe - the label and code of each location, embedded into release snapshots.
+    source: file://link_target.lua
+    method: describe
+    modules: [security]
+    security:
+      policies: [kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports: *link_target_imports
 
   - name: state_map
     kind: library.lua
     source: file://state_map.lua
     imports:
       store: kickside.pim.inventory.persist:store
-      ledger: kickside.pim.inventory.domain:ledger
-      clock: kickside.pim.inventory:clock
-      consts: kickside.pim.inventory:consts
+      ledger: kickside.pim.inventory.command:ledger
+      clock: kickside.pim.inventory.domain:clock
+      consts: kickside.pim.inventory.domain:consts
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
     modules: [security]

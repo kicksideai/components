@@ -6,7 +6,7 @@ local security = require("security")
 local member_scope = require("member_scope")
 local function define()
     test.describe("inventory invocation authority", function()
-        for _, id in ipairs({ "kickside.pim.inventory.jobs:expiry", "kickside.pim.inventory.retention:owner", "kickside.pim.inventory.binding:attachment_delete", "kickside.pim.migrations:01_catalog", "kickside.pim.inventory.migrations:01_inventory", "kickside.pim.inventory.jobs:expiry_batch" }) do
+        for _, id in ipairs({ "kickside.pim.inventory.jobs:expiry", "kickside.pim.inventory.jobs:owner", "kickside.pim.inventory.binding:attachment_delete", "kickside.pim.migrations:01_catalog", "kickside.pim.inventory.migrations:01_inventory", "kickside.pim.inventory.jobs:expiry_batch" }) do
             test.it("reserves " .. id .. " for platform dispatch", function()
                 local member = inv.session(true)
                 test.is_false(member.allows("funcs.call", id))

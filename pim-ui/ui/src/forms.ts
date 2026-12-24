@@ -2,7 +2,7 @@
 // Value formatting and parsing per attribute form, and the words the pages
 // use for schema codes. Canonical values are what the engine stores; edit
 // values are what a person types or picks.
-import type { AttributeView, Family, SchemaView } from './types'
+import type { AttributeView, Family, Finding, SchemaView } from './types'
 
 export type Dec = { m: number; e: number }
 export type Quantity = { v: Dec; u: string }
@@ -77,6 +77,16 @@ export function humanize(code: string): string {
   return words ? words[0].toUpperCase() + words.slice(1) : code
 }
 
+const NUMBER = /^\s*[-+]?(\d+(\.\d*)?|\.\d+)\s*$/
+// refusal is the catalog's reason as a sentence, without the attribute code it starts with. Letters in a
+// number field are asked for as a number.
+export function refusal(f: Finding, a?: AttributeView, value?: unknown): string {
+  if ((a?.form === 'int' || a?.form === 'dec') && typeof value === 'string' && !NUMBER.test(value)) return 'Enter a number.'
+  const message = f.message ?? f.code ?? 'The catalog did not accept this value.'
+  const text = f.attribute && message.startsWith(f.attribute + ': ') ? message.slice(f.attribute.length + 2) : message
+  return text[0].toUpperCase() + text.slice(1)
+}
+
 export function termCode(r: Ref): string {
   const [kind, id] = r.ref
   return kind === 'term' ? id.slice(id.indexOf(':') + 1) : id
@@ -98,6 +108,18 @@ export function unitsOf(a: AttributeView): string[] {
 // requiredIn lists the requirement sets of a family that require the attribute.
 export function requiredIn(family: Family | undefined, code: string): string[] {
   return (family?.requirements ?? []).filter((r) => r.require.includes(code) || r.authored.includes(code)).map((r) => r.id)
+}
+
+// declaredOrder compares aspects and attribute codes in the order the catalog declares them; what the declaration
+// does not list, such as a plugin's fields, follows by name.
+export function declaredOrder(schema: SchemaView): (x: string, y: string) => number {
+  const order = new Map<string, number>()
+  for (const aspect of schema.declaration.aspects ?? []) {
+    order.set(aspect.namespace, order.size)
+    for (const attribute of aspect.attributes ?? []) order.set(aspect.namespace + '.' + attribute.code, order.size)
+  }
+  const rank = (code: string) => order.get(code) ?? Number.MAX_SAFE_INTEGER
+  return (x, y) => rank(x) - rank(y) || x.localeCompare(y)
 }
 
 // channelsNeeding lists the channels whose requirement sets include one of sets.
@@ -134,6 +156,7 @@ export function display(v: unknown, terms?: Record<string, { code: string; label
     if (typeof x === 'object' && 'm' in (x as Dec)) return decimalValue(x as Dec, attribute)
     if (typeof x === 'boolean') return x ? 'Yes' : 'No'
     if (typeof x === 'object') return JSON.stringify(x)
+    if (attribute?.form === 'time') return dateText(String(x), isDate(attribute))
     return readable(String(x), 'Linked record')
   }
   if (Array.isArray(v)) return v.map(one).join(', ')

@@ -3,6 +3,7 @@
 local sql = require("sql")
 local time = require("time")
 local clock = require("clock")
+local persist_types = require("persist_types")
 local types = require("types")
 local rows = require("rows")
 local M = {}
@@ -16,7 +17,7 @@ local HISTORY = {
 }
 local UNREFERENCED = " AND NOT EXISTS (SELECT 1 FROM " .. MOVEMENT .. " m WHERE m.catalog_id=r.catalog_id AND m.reservation_id=r.reservation_id)"
 
-function M.position(db: types.Executor): (Position?, error?)
+function M.position(db: persist_types.Executor): (Position?, error?)
     local found, err = db:query("SELECT catalog_after,deadline_ms FROM kickside_pim_inventory_retention WHERE owner_id='inventory'", {})
     if err then return nil, err end
     if not found[1] then return nil, errors.new({kind=errors.INTERNAL, retryable=false, message="inventory sweep position is missing", details={code="row_corrupt"}}) end
@@ -25,13 +26,13 @@ function M.position(db: types.Executor): (Position?, error?)
     return { catalog_after = found[1].catalog_after :: string, deadline_ms = tonumber(found[1].deadline_ms) :: integer? }, nil
 end
 
-function M.advance(db: types.Executor, position: Position): error?
+function M.advance(db: persist_types.Executor, position: Position): error?
     local _, err = db:execute("UPDATE kickside_pim_inventory_retention SET catalog_after=$1,deadline_ms=$2 WHERE owner_id='inventory'",
         {position.catalog_after,position.deadline_ms or sql.NULL})
     return err
 end
 
-function M.catalogs(db: types.Executor, after: string, limit: integer): ({ string }?, error?)
+function M.catalogs(db: persist_types.Executor, after: string, limit: integer): ({ string }?, error?)
     local found, err = db:query("SELECT catalog_id FROM kickside_pim_inventory_attachment WHERE catalog_id>$1 ORDER BY catalog_id LIMIT $2", {after,limit})
     if err then return nil, err end
     local out: { string } = {}
@@ -44,7 +45,7 @@ function M.catalogs(db: types.Executor, after: string, limit: integer): ({ strin
 end
 
 -- Publication keeps a reservation until every movement that refers to it is gone.
-function M.prune(tx: types.Executor, catalog_id: string, days: integer, limit: integer): ({ deleted: integer, more: boolean }?, error?)
+function M.prune(tx: persist_types.Executor, catalog_id: string, days: integer, limit: integer): ({ deleted: integer, more: boolean }?, error?)
     local cutoff = clock.ago(days)
     local deleted, more = 0, false
     for _, class in ipairs(HISTORY) do
@@ -65,7 +66,7 @@ function M.prune(tx: types.Executor, catalog_id: string, days: integer, limit: i
 end
 
 -- Each row class seeks its first timestamp that is not eligible yet.
-function M.deadline(db: types.Executor, catalog_id: string, days: integer): (integer?, error?)
+function M.deadline(db: persist_types.Executor, catalog_id: string, days: integer): (integer?, error?)
     local deadline: integer? = nil
     for _, class in ipairs(HISTORY) do
         local found, err = db:query("SELECT " .. class.at .. " AS at FROM " .. class.name ..

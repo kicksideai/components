@@ -6,6 +6,7 @@
 local sql = require("sql")
 local registry = require("registry")
 local consts = require("consts")
+local persist_types = require("persist_types")
 local types = require("types")
 local rows = require("rows")
 
@@ -37,7 +38,7 @@ end
 
 -- transaction runs fn in one transaction: it commits when fn succeeds and rolls
 -- back when fn answers with an error.
-function M.transaction<T>(what: string, fn: (types.Executor, string) -> (T?, error?)): (T?, error?)
+function M.transaction<T>(what: string, fn: (persist_types.Executor, string) -> (T?, error?)): (T?, error?)
     local db, err = M.open()
     if not db then return nil, err end
     local tx, berr = db:begin()
@@ -58,7 +59,7 @@ function M.transaction<T>(what: string, fn: (types.Executor, string) -> (T?, err
 end
 
 -- read runs fn over one connection without a transaction.
-function M.read<T>(fn: (types.Executor) -> (T?, error?)): (T?, error?)
+function M.read<T>(fn: (persist_types.Executor) -> (T?, error?)): (T?, error?)
     local db, err = M.open()
     if not db then return nil, err end
     local out, ferr = fn(db)
@@ -70,7 +71,7 @@ local text, int, maybe = rows.text, rows.int, rows.maybe
 
 -- locations
 
-function M.locations(db: types.Executor, catalog_id: string, active_only: boolean, after: string?, limit: integer): ({ types.Location }?, error?)
+function M.locations(db: persist_types.Executor, catalog_id: string, active_only: boolean, after: string?, limit: integer): ({ types.Location }?, error?)
     local statement = "SELECT * FROM " .. T.location .. " WHERE catalog_id = $1" .. (active_only and " AND active = 1" or "") .. " AND code>$2 ORDER BY code LIMIT " .. limit
     local result_rows, err = db:query(statement, { catalog_id, after or "" })
     if err then return nil, errors.wrap(err, "location list failed") end
@@ -83,7 +84,7 @@ function M.locations(db: types.Executor, catalog_id: string, active_only: boolea
     return out, nil
 end
 
-function M.location(db: types.Executor, catalog_id: string, location_id: string): (types.Location?, error?)
+function M.location(db: persist_types.Executor, catalog_id: string, location_id: string): (types.Location?, error?)
     local result_rows, err = db:query("SELECT * FROM " .. T.location .. " WHERE catalog_id = $1 AND location_id = $2", { catalog_id, location_id })
     if err then return nil, errors.wrap(err, "location read failed") end
     local row = result_rows and result_rows[1]
@@ -91,7 +92,7 @@ function M.location(db: types.Executor, catalog_id: string, location_id: string)
     return rows.location(row)
 end
 
-function M.location_by_code(db: types.Executor, catalog_id: string, code: string): (types.Location?, error?)
+function M.location_by_code(db: persist_types.Executor, catalog_id: string, code: string): (types.Location?, error?)
     local result_rows, err = db:query("SELECT * FROM " .. T.location .. " WHERE catalog_id = $1 AND code = $2", { catalog_id, code })
     if err then return nil, errors.wrap(err, "location read failed") end
     local row = result_rows and result_rows[1]
@@ -99,14 +100,14 @@ function M.location_by_code(db: types.Executor, catalog_id: string, code: string
     return rows.location(row)
 end
 
-function M.insert_location(db: types.Executor, catalog_id: string, l: types.Location): error?
+function M.insert_location(db: persist_types.Executor, catalog_id: string, l: types.Location): error?
     local _, err = db:execute("INSERT INTO " .. T.location .. " (catalog_id, location_id, code, title, active, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7)",
         { catalog_id, l.location_id, l.code, l.title, l.active and 1 or 0, l.created_at, l.updated_at })
     if err then return errors.wrap(err, "location insert failed") end
     return nil
 end
 
-function M.update_location(db: types.Executor, catalog_id: string, l: types.Location): error?
+function M.update_location(db: persist_types.Executor, catalog_id: string, l: types.Location): error?
     local _, err = db:execute("UPDATE " .. T.location .. " SET code = $1, title = $2, active = $3, updated_at = $4 WHERE catalog_id = $5 AND location_id = $6",
         { l.code, l.title, l.active and 1 or 0, l.updated_at, catalog_id, l.location_id })
     if err then return errors.wrap(err, "location update failed") end
@@ -116,7 +117,7 @@ end
 -- stock
 
 -- Product locks serialize decisions across every location of a product.
-function M.lock_product(tx: types.Executor, dialect: string, catalog_id: string, product_id: string): error?
+function M.lock_product(tx: persist_types.Executor, dialect: string, catalog_id: string, product_id: string): error?
     if dialect == sql.type.POSTGRES then
         local _, err = tx:query("SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))", { catalog_id, product_id })
         if err then return errors.wrap(err, "product stock lock failed") end
@@ -129,7 +130,7 @@ end
 
 -- lock_stock reads one stock row under the writer lock, creating a zero row
 -- first when asked, so every decision on the row serializes behind it.
-function M.lock_stock(tx: types.Executor, dialect: string, catalog_id: string, product_id: string, location_id: string, create: boolean, now: string): (types.Stock?, error?)
+function M.lock_stock(tx: persist_types.Executor, dialect: string, catalog_id: string, product_id: string, location_id: string, create: boolean, now: string): (types.Stock?, error?)
     local lerr = M.lock_product(tx, dialect, catalog_id, product_id)
     if lerr then return nil, lerr end
     if create then
@@ -146,14 +147,14 @@ function M.lock_stock(tx: types.Executor, dialect: string, catalog_id: string, p
     return rows.stock(row)
 end
 
-function M.write_stock(tx: types.Executor, catalog_id: string, s: types.Stock): error?
+function M.write_stock(tx: persist_types.Executor, catalog_id: string, s: types.Stock): error?
     local _, err = tx:execute("UPDATE " .. T.stock .. " SET on_hand = $1, reserved = $2, available = $3, updated_at = $4 WHERE catalog_id = $5 AND product_id = $6 AND location_id = $7",
         { s.on_hand, s.reserved, s.on_hand - s.reserved, s.updated_at, catalog_id, s.product_id, s.location_id })
     if err then return errors.wrap(err, "stock write failed") end
     return nil
 end
 
-function M.stock_rows(db: types.Executor, catalog_id: string, product_ids: { string }, location_id: string?, limit: integer, after: types.StockCursor?): ({ types.Stock }?, error?)
+function M.stock_rows(db: persist_types.Executor, catalog_id: string, product_ids: { string }, location_id: string?, limit: integer, after: types.StockCursor?): ({ types.Stock }?, error?)
     if #product_ids == 0 then return {}, nil end
     local params: { unknown } = { catalog_id }
     local marks: { string } = {}
@@ -187,7 +188,7 @@ end
 
 -- reservations
 
-function M.reservation(db: types.Executor, catalog_id: string, reservation_id: string): (types.Reservation?, error?)
+function M.reservation(db: persist_types.Executor, catalog_id: string, reservation_id: string): (types.Reservation?, error?)
     local result_rows, err = db:query("SELECT * FROM " .. T.reservation .. " WHERE catalog_id = $1 AND reservation_id = $2", { catalog_id, reservation_id })
     if err then return nil, errors.wrap(err, "reservation read failed") end
     local row = result_rows and result_rows[1]
@@ -195,7 +196,7 @@ function M.reservation(db: types.Executor, catalog_id: string, reservation_id: s
     return rows.reservation(row)
 end
 
-function M.reservation_by_key(db: types.Executor, catalog_id: string, key: string): (types.Reservation?, error?)
+function M.reservation_by_key(db: persist_types.Executor, catalog_id: string, key: string): (types.Reservation?, error?)
     local result_rows, err = db:query("SELECT * FROM " .. T.reservation .. " WHERE catalog_id = $1 AND key = $2", { catalog_id, key })
     if err then return nil, errors.wrap(err, "reservation read failed") end
     local row = result_rows and result_rows[1]
@@ -203,14 +204,14 @@ function M.reservation_by_key(db: types.Executor, catalog_id: string, key: strin
     return rows.reservation(row)
 end
 
-function M.insert_reservation(tx: types.Executor, catalog_id: string, r: types.Reservation): error?
+function M.insert_reservation(tx: persist_types.Executor, catalog_id: string, r: types.Reservation): error?
     local _, err = tx:execute("INSERT INTO " .. T.reservation .. " (catalog_id, reservation_id, key, product_id, location_id, qty, state, expires_at, ttl_seconds, actor, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
         { catalog_id, r.reservation_id, r.key, r.product_id, r.location_id, r.qty, r.state, r.expires_at, r.ttl_seconds, r.actor, r.created_at, r.updated_at })
     if err then return errors.wrap(err, "reservation insert failed") end
     return nil
 end
 
-function M.settle_reservation(tx: types.Executor, catalog_id: string, reservation_id: string, state: string, now: string): error?
+function M.settle_reservation(tx: persist_types.Executor, catalog_id: string, reservation_id: string, state: string, now: string): error?
     local _, err = tx:execute("UPDATE " .. T.reservation .. " SET state = $1, updated_at = $2 WHERE catalog_id = $3 AND reservation_id = $4", { state, now, catalog_id, reservation_id })
     if err then return errors.wrap(err, "reservation update failed") end
     return nil
@@ -218,7 +219,7 @@ end
 
 -- held_on_row lists the held reservations of one stock row; with before, only
 -- those expiring at or before that instant.
-function M.held_on_row(tx: types.Executor, catalog_id: string, product_id: string, location_id: string, before: string?, limit: integer): ({ types.Reservation }?, error?)
+function M.held_on_row(tx: persist_types.Executor, catalog_id: string, product_id: string, location_id: string, before: string?, limit: integer): ({ types.Reservation }?, error?)
     local statement = "SELECT * FROM " .. T.reservation .. " WHERE catalog_id = $1 AND product_id = $2 AND location_id = $3 AND state = 'held'"
     local params: { unknown } = { catalog_id, product_id, location_id }
     if before then
@@ -237,7 +238,7 @@ function M.held_on_row(tx: types.Executor, catalog_id: string, product_id: strin
 end
 
 -- Returns a bounded page of expired reservation candidates; stock rows may repeat.
-function M.expired_rows(db: types.Executor, catalog_id: string, now: string, limit: integer): ({ { product_id: string, location_id: string } }?, error?)
+function M.expired_rows(db: persist_types.Executor, catalog_id: string, now: string, limit: integer): ({ { product_id: string, location_id: string } }?, error?)
     local result_rows, err = db:query("SELECT product_id, location_id FROM " .. T.reservation .. " WHERE catalog_id = $1 AND state = 'held' AND expires_at <= $2 ORDER BY product_id, location_id LIMIT " .. limit,
         { catalog_id, now })
     if err then return nil, errors.wrap(err, "expiry scan failed") end
@@ -250,7 +251,7 @@ function M.expired_rows(db: types.Executor, catalog_id: string, now: string, lim
     return out, nil
 end
 
-function M.held_of_products(db: types.Executor, catalog_id: string, product_ids: { string }, limit: integer, after: types.StockCursor?, location_id: string?): ({ types.Reservation }?, error?)
+function M.held_of_products(db: persist_types.Executor, catalog_id: string, product_ids: { string }, limit: integer, after: types.StockCursor?, location_id: string?): ({ types.Reservation }?, error?)
     if #product_ids == 0 then return {}, nil end
     local params: { unknown } = { catalog_id }
     local marks: { string } = {}
@@ -284,7 +285,7 @@ end
 
 -- reservations pages a catalog's reservations newest first by id; after is the
 -- last id of the previous page.
-function M.reservations(db: types.Executor, catalog_id: string, product_id: string?, state: string?, after: string?, limit: integer): ({ types.Reservation }?, error?)
+function M.reservations(db: persist_types.Executor, catalog_id: string, product_id: string?, state: string?, after: string?, limit: integer): ({ types.Reservation }?, error?)
     local params: { unknown } = { catalog_id }
     local clauses: { string } = { "catalog_id = $1" }
     if product_id then
@@ -312,7 +313,7 @@ end
 
 -- movements
 
-function M.movement_by_key(db: types.Executor, catalog_id: string, key: string): (types.Movement?, error?)
+function M.movement_by_key(db: persist_types.Executor, catalog_id: string, key: string): (types.Movement?, error?)
     local result_rows, err = db:query("SELECT * FROM " .. T.movement .. " WHERE catalog_id = $1 AND key = $2", { catalog_id, key })
     if err then return nil, errors.wrap(err, "movement read failed") end
     local row = result_rows and result_rows[1]
@@ -320,7 +321,7 @@ function M.movement_by_key(db: types.Executor, catalog_id: string, key: string):
     return rows.movement(row)
 end
 
-function M.insert_movement(tx: types.Executor, catalog_id: string, m: types.Movement): error?
+function M.insert_movement(tx: persist_types.Executor, catalog_id: string, m: types.Movement): error?
     local _, err = tx:execute("INSERT INTO " .. T.movement .. " (catalog_id, movement_id, key, product_id, location_id, kind, delta_on_hand, delta_reserved, on_hand, reserved, product_available, low_point, reservation_id, note, actor, at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)",
         { catalog_id, m.movement_id, m.key or sql.NULL, m.product_id, m.location_id, m.kind, m.delta_on_hand, m.delta_reserved,
           m.on_hand, m.reserved, m.product_available, m.low_point or sql.NULL, m.reservation_id or sql.NULL, m.note or sql.NULL, m.actor, m.at })
@@ -329,7 +330,7 @@ function M.insert_movement(tx: types.Executor, catalog_id: string, m: types.Move
 end
 
 -- product_available answers the product's available units over every location.
-function M.product_available(db: types.Executor, catalog_id: string, product_id: string): (integer?, error?)
+function M.product_available(db: persist_types.Executor, catalog_id: string, product_id: string): (integer?, error?)
     local result_rows, err = db:query("SELECT COALESCE(SUM(available), 0) AS available FROM " .. T.stock .. " WHERE catalog_id = $1 AND product_id = $2", { catalog_id, product_id })
     if err then return nil, errors.wrap(err, "product available sum failed") end
     local row = result_rows and result_rows[1]
@@ -341,7 +342,7 @@ end
 
 -- publication: movements the catalog thread does not hold yet
 
-function M.unpublished_movements(db: types.Executor, catalog_id: string, limit: integer): ({ types.Movement }?, error?)
+function M.unpublished_movements(db: persist_types.Executor, catalog_id: string, limit: integer): ({ types.Movement }?, error?)
     local result_rows, err = db:query("SELECT * FROM " .. T.movement .. " WHERE catalog_id = $1 AND published_at IS NULL ORDER BY at, movement_id LIMIT $2", { catalog_id, limit })
     if err then return nil, errors.wrap(err, "unpublished movement read failed") end
     local out: { types.Movement } = {}
@@ -353,7 +354,7 @@ function M.unpublished_movements(db: types.Executor, catalog_id: string, limit: 
     return out, nil
 end
 
-function M.mark_published(tx: types.Executor, catalog_id: string, movement_ids: { string }, now: string): error?
+function M.mark_published(tx: persist_types.Executor, catalog_id: string, movement_ids: { string }, now: string): error?
     if #movement_ids == 0 then return nil end
     local marks: { string } = {}
     local args: { unknown } = { now, catalog_id }
@@ -366,8 +367,15 @@ function M.mark_published(tx: types.Executor, catalog_id: string, movement_ids: 
     return nil
 end
 
+function M.movement_unpublished(db: persist_types.Executor, catalog_id: string, movement_id: string?, reservation_id: string?, kind: string?): (boolean?, error?)
+    local result_rows, err = db:query("SELECT movement_id FROM " .. T.movement .. " WHERE catalog_id=$1 AND published_at IS NULL AND (movement_id=$2 OR (reservation_id=$3 AND kind=$4)) LIMIT 1",
+        { catalog_id, movement_id or "", reservation_id or "", kind or "" })
+    if err then return nil, errors.wrap(err, "command publication target read failed") end
+    return #result_rows > 0, nil
+end
+
 -- The host-supplied attachment association authorizes teardown of plugin rows.
-function M.bind_attachment(tx: types.Executor, catalog_id: string, attachment_id: string): error?
+function M.bind_attachment(tx: persist_types.Executor, catalog_id: string, attachment_id: string): error?
     local _, err = tx:execute("INSERT INTO " .. T.attachment .. " (catalog_id,attachment_id) VALUES ($1,$2) ON CONFLICT DO NOTHING", { catalog_id, attachment_id })
     if err then return err end
     local rows, rerr = tx:query("SELECT attachment_id FROM " .. T.attachment .. " WHERE catalog_id=$1", { catalog_id })
@@ -376,7 +384,7 @@ function M.bind_attachment(tx: types.Executor, catalog_id: string, attachment_id
     return nil
 end
 
-function M.attachment_catalog(db: types.Executor, attachment_id: string): (string?, error?)
+function M.attachment_catalog(db: persist_types.Executor, attachment_id: string): (string?, error?)
     local result, err = db:query("SELECT catalog_id FROM " .. T.attachment .. " WHERE attachment_id=$1", { attachment_id })
     if err then return nil, err end
     if not result[1] then return nil, nil end
@@ -385,7 +393,7 @@ function M.attachment_catalog(db: types.Executor, attachment_id: string): (strin
     return text(result[1], "catalog_id"), nil
 end
 
-function M.catalog_attachment(db: types.Executor, catalog_id: string): (string?, error?)
+function M.catalog_attachment(db: persist_types.Executor, catalog_id: string): (string?, error?)
     local result, err = db:query("SELECT attachment_id FROM " .. T.attachment .. " WHERE catalog_id=$1", { catalog_id })
     if err then return nil, err end
     if not result[1] then return nil, nil end
@@ -400,7 +408,7 @@ local SCOPE_OPS = { eq = "=", lt = "<", lte = "<=", gt = ">", gte = ">=" }
 -- match pages the distinct products holding a stock row that meets every
 -- filter, in product id order. PIM validated the filter names, operators and
 -- operand types against the scope's description.
-function M.match(db: types.Executor, request: types.ScopeMatchRequest): (types.ScopeMatchResult?, error?)
+function M.match(db: persist_types.Executor, request: types.ScopeMatchRequest): (types.ScopeMatchResult?, error?)
     local where = { "catalog_id=$1", "product_id>$2" }
     local args: { unknown } = { request.catalog_id, request.after or "" }
     local names: { string } = {}
@@ -443,7 +451,7 @@ end
 
 -- delete_catalog_rows commits one row-bounded page, keeping the association and locations
 -- until the ledger, reservations and stock are gone.
-function M.delete_catalog_rows(tx: types.Executor, catalog_id: string, limit: integer): (boolean?, error?)
+function M.delete_catalog_rows(tx: persist_types.Executor, catalog_id: string, limit: integer): (boolean?, error?)
     local remaining = limit
     for _, table in ipairs({ { T.movement, "movement_id" }, { T.reservation, "reservation_id" }, { T.stock, "product_id,location_id" }, { T.location, "location_id" }, { T.attachment, "catalog_id" } }) do
         local name, key = table[1], table[2]
@@ -459,13 +467,13 @@ function M.delete_catalog_rows(tx: types.Executor, catalog_id: string, limit: in
     return true, nil
 end
 
-function M.earliest_hold(db: types.Executor, catalog_id: string): (string?, error?)
+function M.earliest_hold(db: persist_types.Executor, catalog_id: string): (string?, error?)
     local result_rows, err = db:query("SELECT MIN(expires_at) AS deadline FROM " .. T.reservation .. " WHERE catalog_id=$1 AND state='held'", { catalog_id })
     if err then return nil, errors.wrap(err, "inventory deadline read failed") end
     return maybe(result_rows[1], "deadline"), nil
 end
 
-function M.retention_deadline(db: types.Executor, now: string): (string?, error?)
+function M.retention_deadline(db: persist_types.Executor, now: string): (string?, error?)
     local result_rows, err = db:query("SELECT expires_at AS deadline FROM " .. T.reservation .. " WHERE state='held' AND expires_at>$1 ORDER BY expires_at LIMIT 1", { now })
     if err then return nil, errors.wrap(err, "inventory retention deadline read") end
     return result_rows[1] and maybe(result_rows[1], "deadline") or nil, nil

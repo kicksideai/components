@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import StockPanel from './StockPanel.vue'
 import LocationsAction from './LocationsAction.vue'
 import LocationPicker from './LocationPicker.vue'
@@ -38,18 +38,20 @@ it('stock panel names its available total in one panel header', async () => {
   expect(inventory.receive).toHaveBeenCalledWith('cat', 'product', 'location', 4, 'stock-key', undefined)
   expect((wrapper.get('input[role=spinbutton]').element as HTMLInputElement).value).toBe('')
 })
+// A dialog renders on the page, outside the element that opens it.
+const onPage = () => new DOMWrapper(document.body)
 it('locations dialog lists the catalog locations and adds one from its form', async () => {
   const wrapper = mount(LocationsAction); wrappers.push(wrapper)
   await wrapper.get('button').trigger('click'); await flushPromises()
-  expect(wrapper.get('.p-dialog-title').text()).toBe('Locations')
-  expect(wrapper.get('#location-create button[type=submit]').text()).toBe('Add')
-  expect(wrapper.text()).toContain('1 location in this catalog')
-  await wrapper.get('input[placeholder=code]').setValue('extra')
-  await wrapper.get('input[placeholder=Title]').setValue('Extra')
-  await wrapper.get('#location-create').trigger('submit'); await flushPromises()
+  expect(onPage().get('.p-dialog-title').text()).toBe('Locations')
+  expect(onPage().get('#location-create button[type=submit]').text()).toBe('Add')
+  expect(onPage().text()).toContain('1 location in this catalog')
+  await onPage().get('input[placeholder=Code]').setValue('extra')
+  await onPage().get('input[placeholder=Title]').setValue('Extra')
+  await onPage().get('#location-create').trigger('submit'); await flushPromises()
   expect(inventory.upsertLocation).toHaveBeenCalledWith('cat', { code: 'extra', title: 'Extra' })
-  await wrapper.findAll('.pim-dialog-actions button').find(button => button.text() === 'Done')!.trigger('click'); await flushPromises()
-  expect(wrapper.find('.p-dialog').exists()).toBe(false)
+  await onPage().findAll('.pim-dialog-actions button').find(button => button.text() === 'Done')!.trigger('click'); await flushPromises()
+  expect(onPage().find('.p-dialog').exists()).toBe(false)
 })
 
 it('keeps stock commands in one wrapping form with explicit operation labels', async () => {
@@ -61,6 +63,17 @@ it('keeps stock commands in one wrapping form with explicit operation labels', a
   await form.findAll('button').find(button => button.text() === 'Count')!.trigger('click')
   expect(form.get('button[type=submit]').text()).toBe('Record count')
 })
+it('shows stock and holds without commands to a person who may not write', async () => {
+  vi.mocked(inventory.stock).mockResolvedValue({
+    stock: [{ product_id: 'product', location_id: 'location', on_hand: 12, reserved: 3, available: 9 }],
+    held: [{ reservation_id: 'hold', product_id: 'product', location_id: 'location', qty: 3, status: 'held', expires_at: '2026-12-21T10:00:00Z' }] as never })
+  hostProps.value = { catalogId: 'cat', productId: 'product', readonly: true }
+  const wrapper = mount(StockPanel); wrappers.push(wrapper); await flushPromises()
+  expect(wrapper.text()).toContain('9 available')
+  expect(wrapper.text()).toContain('Holds in flight')
+  expect(wrapper.findAll('button')).toHaveLength(0)
+  expect(wrapper.find('#stock-change').exists()).toBe(false)
+})
 it('keeps catalog, product and location identifiers out of every inventory surface', async () => {
   const id = '95fc46c1-4d10-4786-aad3-b05bfb37e89c'
   hostProps.value = { catalogId: id, productId: id, productIds: [id], target: id, value: JSON.stringify({ ref: ['inventory.location', id] }) }
@@ -69,7 +82,14 @@ it('keeps catalog, product and location identifiers out of every inventory surfa
   for (const component of [StockPanel, LocationsAction, LocationPicker, LocationDetail, AvailableCell]) {
     const wrapper = mount(component); wrappers.push(wrapper); await flushPromises()
     if (component === LocationsAction) { await wrapper.get('button').trigger('click'); await flushPromises() }
-    expect(wrapper.text(), component.__name).not.toMatch(/[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}|\bkickside\.[\w.]+:[\w.-]+/i)
-    if (component !== AvailableCell) expect(wrapper.text()).toContain('Main warehouse')
+    const text = component === LocationsAction ? onPage().text() : wrapper.text()
+    expect(text, component.__name).not.toMatch(/[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}|\bkickside\.[\w.]+:[\w.-]+/i)
+    if (component !== AvailableCell) expect(text).toContain('Main warehouse')
   }
+})
+
+it('starts in the code of a new location when the Locations dialog opens', async () => {
+  const wrapper = mount(LocationsAction, { attachTo: document.body }); wrappers.push(wrapper)
+  await wrapper.get('button').trigger('click'); await flushPromises()
+  expect(document.activeElement?.getAttribute('aria-label')).toBe('Location code')
 })

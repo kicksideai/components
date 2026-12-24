@@ -11,6 +11,7 @@ local json = require("json")
 local fixture = require("fixture")
 local inv = require("inv")
 local store = require("store")
+local persist_types = require("persist_types")
 local types = require("types")
 local claim = require("claim")
 local funcs = require("funcs")
@@ -84,7 +85,7 @@ local function define()
             local ports = assert(registry.find({ [".kind"] = "registry.entry", ["meta.type"] = "kickside.automation.port" })) :: List
             local seen: { [string]: boolean } = {}
             for _, p in ipairs(ports) do
-                if tostring(p.id):find("^kickside%.pim%.inventory%.ports:") then
+                if tostring(p.id):find("^kickside%.pim%.inventory%.events:") then
                     local data = p.data :: Map
                     test.eq(data.binding, OUTPUTS, tostring(p.id))
                     test.is_true(outputs[data.event :: string] == true, tostring(p.id) .. " names a declared output")
@@ -193,7 +194,7 @@ local function define()
             test.eq(#jobs, 1)
             inv.backdate(h, reservation_id)
             -- The worker attempts its claim between fixture preparation and sweep.
-            local leased = assert(store.transaction("deadline claim", function(tx: types.Executor, dialect: string): (Map?, error?)
+            local leased = assert(store.transaction("deadline claim", function(tx: persist_types.Executor, dialect: string): (Map?, error?)
                 local row, err = claim.lease_row(tx :: sql.Transaction, dialect, jobs[1].id :: string, inv.key(), "2100-01-01T00:00:00Z", "2000-01-01T00:00:00Z")
                 if err then return nil, err end
                 return { claimed = row ~= nil }, nil
@@ -268,7 +269,7 @@ local function define()
             test.is_true(resources[OUTPUTS] == true, OUTPUTS)
             for _, name in ipairs(EVENT_TYPES) do
                 test.is_true(resources[NS .. name] == true, NS .. name)
-                test.is_true(resources["kickside.pim.inventory.ports:" .. name:gsub("%.", "_")] == true, "port of " .. name)
+                test.is_true(resources["kickside.pim.inventory.events:" .. name:gsub("%.", "_") .. "_port"] == true, "port of " .. name)
             end
             for _, name in ipairs({ "get_stock", "receive", "adjust", "reserve", "commit", "release" }) do
                 test.is_nil(resources["kickside.pim.inventory.blocks:" .. name], "no duplicate block grant")

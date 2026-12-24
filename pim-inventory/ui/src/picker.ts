@@ -35,6 +35,11 @@ const Element = view(import.meta.url, LocationPicker, {
       "type": "string",
       "default": "{}",
       "description": "JSON value context of the edited attribute."
+    },
+    "label": {
+      "type": "string",
+      "default": "",
+      "description": "Name of the edited field, for the control's accessible name."
     }
   }
 }, stylesText)

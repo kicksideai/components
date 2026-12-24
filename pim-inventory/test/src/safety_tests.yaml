@@ -17,7 +17,7 @@ entries:
       test: wippy.test:test
       inv: app:inv
       store: kickside.pim.inventory.persist:store
-      clock: kickside.pim.inventory:clock
+      clock: kickside.pim.inventory.domain:clock
       retention_service: app:retention_service
 
   - name: retention_test
@@ -31,7 +31,7 @@ entries:
       inv: app:inv
       store: kickside.pim.inventory.persist:store
       faults: app:faults
-      clock: kickside.pim.inventory:clock
+      clock: kickside.pim.inventory.domain:clock
 
   - name: publication_fault
     kind: registry.entry
@@ -57,6 +57,7 @@ entries:
     imports:
       store: kickside.pim.inventory.persist:store
       fault: app:publication_faults
+      persist_types: kickside.pim.inventory.persist:types
       types: kickside.pim.inventory:types
 
   - name: member_scope
@@ -75,7 +76,7 @@ entries:
     source: file://client_error_probe.lua
     modules: [security]
     imports:
-      consts: kickside.pim.inventory:consts
+      consts: kickside.pim.inventory.domain:consts
       contract: app:contract_failure_fixture
 
   - name: contract_errors_test
@@ -97,7 +98,7 @@ entries:
       registry: app:schema_registry_probe
       contract: app:contract_failure_fixture
       types: kickside.pim.inventory:types
-      consts: kickside.pim.inventory:consts
+      consts: kickside.pim.inventory.domain:consts
 
 
   - name: authority_test

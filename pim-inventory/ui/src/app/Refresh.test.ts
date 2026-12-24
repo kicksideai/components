@@ -17,3 +17,9 @@ it.each([LocationPicker, LocationDetail])('refreshes location widgets on catalog
   expect(inventory.locations).toHaveBeenCalledTimes(before + 1)
   w.unmount(); expect(events.has('component.cat')).toBe(false)
 })
+it('names the location control after the field it edits', async () => {
+  hostProps.value = { catalogId: 'cat', label: 'Ships from' }
+  const w = mount(LocationPicker); await flushPromises()
+  expect(w.get('[role=combobox]').attributes('aria-label')).toBe('Ships from')
+  w.unmount()
+})

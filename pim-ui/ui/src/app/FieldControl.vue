@@ -14,7 +14,7 @@ import { ensureTag } from './mount'
 import { parseRecord } from '../state'
 import { pim } from '../api'
 import type { AttributeView, ProductRow } from '../types'
-import { currencyOf, dateText, decimalText, display, isDate, members, target, termCode, unitsOf, type Dec, type Quantity, type Ref } from '../forms'
+import { currencyOf, decimalText, display, isDate, members, target, termCode, unitsOf, type Dec, type Quantity, type Ref } from '../forms'
 
 // One control per attribute form. modelValue is the canonical value the
 // product holds (or the edited one); the control emits the value apply takes.
@@ -28,9 +28,12 @@ const props = defineProps<{
   detailTag?: string
   context?: Record<string, string>
   inputId?: string
+  // Names the controls a label element cannot reach.
+  label?: string
   disabled?: boolean
   // The reader may not change this value here: it shows as text.
   readonly?: boolean
+  problem?: string
 }>()
 const emit = defineEmits<{ 'update:modelValue': [value: unknown]; validity: [valid: boolean] }>()
 
@@ -52,7 +55,6 @@ const multi = computed(() => a.value.cardinality !== 'one')
 const plain = computed(() => props.readonly && !props.editorTag && a.value.form !== 'ref')
 const readText = computed(() => {
   const v = props.modelValue
-  if (a.value.form === 'time') return members(a.value, v).map(value => dateText(String(value), isDate(a.value))).join(', ')
   return display(v, undefined, a.value)
 })
 const mediaText = computed(() => {
@@ -87,8 +89,11 @@ function removeValue(index: number) {
   pendingRows = rowIds.value.filter((_, i) => i !== index)
   set(repeated.value.filter((_, i) => i !== index))
 }
-const recordText = ref('')
+// The reason the catalog or the record check gives for refusing the value, tied to the control for screen readers.
 const recordError = ref('')
+const problemText = computed(() => recordError.value || props.problem || '')
+const flaw = computed(() => problemText.value ? { 'aria-invalid': true, 'aria-describedby': id.value + '-problem' } : {})
+const recordText = ref('')
 let acceptedRecord = ''
 watch(() => props.modelValue, value => {
   const canonical = JSON.stringify(value ?? {}, null, 1)
@@ -163,6 +168,7 @@ function dropProduct(id: string) {
   set(multi.value ? rest : undefined)
 }
 async function resolveSkus() {
+  if (kind.value !== 'product') return
   for (const r of productRefs.value) {
     if (skus.value[r.ref[1]]) continue
     try { skus.value[r.ref[1]] = (await pim.product(props.catalogId, { id: r.ref[1] })).product.sku } catch { skus.value[r.ref[1]] = r.ref[1] }
@@ -204,7 +210,7 @@ function onChange(e: Event) {
     </div>
     <Button type="button" :disabled="disabled" @click="addValue" severity="secondary" outlined><Icon icon="tabler:plus" aria-hidden="true" /> Add value</Button>
   </div>
-  <component :is="editorTag" v-else-if="editorTag" :catalog-id="catalogId" :value="json" :config="configJson" :context="JSON.stringify(context ?? {})" :cardinality="attribute.cardinality" :readonly="disabled || undefined" @change="onChange" />
+  <component :is="editorTag" v-else-if="editorTag" :catalog-id="catalogId" :value="json" :config="configJson" :context="JSON.stringify(context ?? {})" :cardinality="attribute.cardinality" :label="label" :readonly="disabled || undefined" @change="onChange" />
 
   <label v-else-if="attribute.form === 'bool'" class="row">
     <ToggleSwitch :input-id="id" :model-value="modelValue === true" :disabled="disabled" @update:model-value="set($event)" />
@@ -212,19 +218,19 @@ function onChange(e: Event) {
   </label>
 
   <div v-else-if="currencyOf(attribute)" class="pim-money">
-    <InputText :id="id" type="text" inputmode="decimal" :value="numberText" :disabled="disabled" @input="set(($event.target as HTMLInputElement).value === '' ? undefined : ($event.target as HTMLInputElement).value)" />
+    <InputText v-bind="flaw" :id="id" type="text" inputmode="decimal" :value="numberText" :disabled="disabled" @input="set(($event.target as HTMLInputElement).value === '' ? undefined : ($event.target as HTMLInputElement).value)" />
     <span class="pim-currency" aria-hidden="true">{{ currencyOf(attribute) }}</span>
   </div>
-  <InputText v-else-if="attribute.form === 'int' || attribute.form === 'dec'" :id="id" type="text" inputmode="decimal" :value="numberText" :disabled="disabled" @input="set(($event.target as HTMLInputElement).value === '' ? undefined : ($event.target as HTMLInputElement).value)" />
+  <InputText v-else-if="attribute.form === 'int' || attribute.form === 'dec'" v-bind="flaw" :id="id" type="text" inputmode="decimal" :value="numberText" :disabled="disabled" @input="set(($event.target as HTMLInputElement).value === '' ? undefined : ($event.target as HTMLInputElement).value)" />
 
   <div v-else-if="attribute.form === 'quantity'" class="pim-quantity">
-    <InputText :id="id" type="text" inputmode="decimal" :value="qty.amount" :disabled="disabled" @input="setQty(($event.target as HTMLInputElement).value, qty.unit)" />
-    <Select :model-value="qty.unit" :disabled="disabled" @update:model-value="setQty(qty.amount, $event)" class="unit" :options="[...(units).map((u) => ({ value: u, label: String(u) }))]" option-label="label" option-value="value" appendTo="self" />
+    <InputText v-bind="flaw" :id="id" type="text" inputmode="decimal" :value="qty.amount" :disabled="disabled" @input="setQty(($event.target as HTMLInputElement).value, qty.unit)" />
+    <Select :model-value="qty.unit" :disabled="disabled" @update:model-value="setQty(qty.amount, $event)" class="unit" :aria-label="label && label + ' unit'" :options="[...(units).map((u) => ({ value: u, label: String(u) }))]" option-label="label" option-value="value" appendTo="self" />
   </div>
 
-  <InputText v-else-if="attribute.form === 'time'" :id="id" :type="isDate(attribute) ? 'date' : 'datetime-local'" :value="dateValue" :disabled="disabled" @input="setDate(($event.target as HTMLInputElement).value)" />
+  <InputText v-else-if="attribute.form === 'time'" v-bind="flaw" :id="id" :type="isDate(attribute) ? 'date' : 'datetime-local'" :value="dateValue" :disabled="disabled" @input="setDate(($event.target as HTMLInputElement).value)" />
 
-  <TermPicker v-else-if="attribute.form === 'ref' && kind === 'term'" :readonly="readonly" :catalog-id="catalogId" :attribute="attribute" :model-value="modelValue" :disabled="disabled" :revision="revision" :input-id="id" @update:model-value="set" />
+  <TermPicker v-else-if="attribute.form === 'ref' && kind === 'term'" :readonly="readonly" :catalog-id="catalogId" :attribute="attribute" :model-value="modelValue" :disabled="disabled" :revision="revision" :input-id="id" :label="label" @update:model-value="set" />
 
   <p v-else-if="attribute.form === 'ref' && kind === 'asset'" class="pim-media muted">
     <Icon icon="tabler:photo" aria-hidden="true" />
@@ -237,7 +243,8 @@ function onChange(e: Event) {
       <Tag v-for="r in productRefs" :key="r.ref[1]" class="kx-tag-sm mono" severity="secondary">{{ skus[r.ref[1]] ?? '…' }}<Button v-if="!disabled && !readonly" type="button" :aria-label="'Remove ' + (skus[r.ref[1]] ?? r.ref[1])" @click="dropProduct(r.ref[1])" size="small" text severity="secondary"><Icon icon="tabler:x" /></Button></Tag>
     </div>
     <p v-if="readonly && !productRefs.length" class="pim-read muted">Not set</p>
-    <AutoComplete v-if="!disabled && !readonly && (multi || !productRefs.length)" :input-id="id" v-model="search" :suggestions="hits" option-label="sku" appendTo="self" placeholder="Search products by SKU or text" :delay="200" @complete="lookup" @item-select="pickProduct($event.value)" />
+    <!-- Hidden rather than removed: the field still handles the click that picked its product. -->
+    <AutoComplete v-if="!disabled && !readonly" v-show="multi || !productRefs.length" :input-id="id" v-model="search" :suggestions="hits" option-label="sku" appendTo="self" placeholder="Search products by SKU or text" :delay="200" @complete="lookup" @item-select="pickProduct($event.value)" />
   </div>
 
   <p v-else-if="readonly && attribute.form === 'ref' && (kind === 'component' || linkTag)" class="pim-read" :class="{ muted: !productRefs.length }">
@@ -250,13 +257,13 @@ function onChange(e: Event) {
     <wc-component-picker v-if="componentPickerReady" :value="JSON.stringify({ thread_id: multi ? '' : productRefs[0]?.ref[1] ?? '' })" @change="pickComponent" />
     <span v-else class="muted small">Component picker is loading.</span>
   </div>
-  <component :is="linkTag" v-else-if="attribute.form === 'ref' && linkTag" :catalog-id="catalogId" :kind="kind" :value="json" :context="JSON.stringify(context ?? {})" :cardinality="attribute.cardinality" :readonly="disabled || undefined" @change="onChange" />
-  <InputText v-else-if="attribute.form === 'ref'" :id="id" :value="selectedCodes.join(', ')" :disabled="disabled" :placeholder="kind + ' id'" @input="setRefText(($event.target as HTMLInputElement).value)" class="mono" />
+  <component :is="linkTag" v-else-if="attribute.form === 'ref' && linkTag" :catalog-id="catalogId" :kind="kind" :value="json" :context="JSON.stringify(context ?? {})" :cardinality="attribute.cardinality" :label="label" :readonly="disabled || undefined" @change="onChange" />
+  <InputText v-else-if="attribute.form === 'ref'" v-bind="flaw" :id="id" :value="selectedCodes.join(', ')" :disabled="disabled" :placeholder="kind + ' id'" @input="setRefText(($event.target as HTMLInputElement).value)" class="mono" />
 
-  <Textarea v-else-if="attribute.form === 'record'" :id="id" rows="3" :value="recordText" :aria-invalid="!!recordError" :disabled="disabled" @input="setRecord(($event.target as HTMLTextAreaElement).value)" class="mono" />
-  <Textarea v-else-if="attribute.type.endsWith(':rich_text') || attribute.type.endsWith(':text') && text.length > 80" :id="id" rows="3" :value="text" :disabled="disabled" @input="set(($event.target as HTMLTextAreaElement).value)"></Textarea>
-  <InputText v-else :id="id" :class="{ mono: attribute.type.endsWith(':identifier') }" type="text" :value="text" :disabled="disabled" @input="set(($event.target as HTMLInputElement).value)" />
-  <span v-if="recordError" class="kx-err inline" role="alert">{{ recordError }}</span>
+  <Textarea v-else-if="attribute.form === 'record'" v-bind="flaw" :id="id" rows="3" :value="recordText" :disabled="disabled" @input="setRecord(($event.target as HTMLTextAreaElement).value)" class="mono" />
+  <Textarea v-else-if="attribute.type.endsWith(':rich_text') || attribute.type.endsWith(':text') && text.length > 80" v-bind="flaw" :id="id" rows="3" :value="text" :disabled="disabled" @input="set(($event.target as HTMLTextAreaElement).value)"></Textarea>
+  <InputText v-else v-bind="flaw" :id="id" :class="{ mono: attribute.type.endsWith(':identifier') }" type="text" :value="text" :disabled="disabled" @input="set(($event.target as HTMLInputElement).value)" />
+  <span v-if="problemText" :id="id + '-problem'" class="kx-err inline" role="alert">{{ problemText }}</span>
   <template v-if="attribute.form === 'ref' && detailTag && !linkTag && !readonly">
     <component :is="detailTag" v-for="r in members(attribute, modelValue) as Ref[]" :key="r.ref[1]" :catalog-id="catalogId" :kind="kind" :target="r.ref[1]" />
   </template>

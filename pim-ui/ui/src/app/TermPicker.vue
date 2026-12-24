@@ -9,7 +9,7 @@ import type { AttributeView, TermRow } from '../types'
 import { members, termCode, termLabel, type Ref } from '../forms'
 import { latestRequest } from '@kickside/ui-kit/latestRequest'
 
-const props = defineProps<{ catalogId: string; attribute: AttributeView; modelValue: unknown; disabled?: boolean; revision?: number; inputId?: string; readonly?: boolean }>()
+const props = defineProps<{ catalogId: string; attribute: AttributeView; modelValue: unknown; disabled?: boolean; revision?: number; inputId?: string; label?: string; readonly?: boolean }>()
 const emit = defineEmits<{ 'update:modelValue': [value: unknown] }>()
 const terms = ref<TermRow[]>([])
 const next = ref<string>()
@@ -43,7 +43,7 @@ onUnmounted(() => { begin() })
 <template>
   <div class="pim-stack tight">
     <p v-if="readonly" class="pim-read" :class="{ muted: !selected.length }">{{ options.filter(option => selected.includes(option.value)).map(option => option.label).join(', ') || 'Not set' }}</p>
-    <component v-else :is="multi ? MultiSelect : Select" :input-id="inputId" :model-value="multi ? selected : selected[0]" :options="options"
+    <component v-else :is="multi ? MultiSelect : Select" :input-id="inputId" :aria-label="label" :model-value="multi ? selected : selected[0]" :options="options"
       option-label="label" option-value="value" filter reset-filter-on-hide show-clear append-to="self" :display="multi ? 'chip' : undefined"
       :placeholder="multi ? 'Choose' : 'Not set'" :disabled="disabled" :loading="loading" empty-message="No choices yet"
       empty-filter-message="No match in the loaded choices"

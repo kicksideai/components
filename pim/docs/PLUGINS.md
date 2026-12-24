@@ -157,13 +157,13 @@ For an optional capability between plugins, the capability owner declares a cont
 The shell reads active, admitted placements from `get_schema.plugins[].placements`. It selects the appropriate slot and target, applies the access and aspect filters, orders by `order`, and mounts the registered `view.component` by `tag`. Specify `type_ref` for an editor and `kind` for a link widget. These are renderer requirements. Shipping the placement through PIM does not deploy the consumer shell.
 
 - Product panel (`target: product`)
-  - **Inputs** — `catalog-id`, `product-id`, `family`
+  - **Inputs** — `catalog-id`, `product-id`, `family`, `readonly` for a person without write access
   - **Events** — None required
 - Editor
-  - **Inputs** — `catalog-id`, JSON `value`, JSON `config`, JSON `context`, `cardinality`, `readonly`
+  - **Inputs** — `catalog-id`, JSON `value`, JSON `config`, JSON `context`, `cardinality`, `label` (the field's name), `readonly`
   - **Events** — `change` with `detail.value`
 - Link picker
-  - **Inputs** — `catalog-id`, `kind`, JSON `value`, JSON `context`, `cardinality`, `readonly`
+  - **Inputs** — `catalog-id`, `kind`, JSON `value`, JSON `context`, `cardinality`, `label` (the field's name), `readonly`
   - **Events** — `change` with `detail.value` in ref form
 - Link detail
   - **Inputs** — `catalog-id`, `kind`, `target` (entity ID)

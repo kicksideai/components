@@ -10,6 +10,7 @@ local error_envelope = require("error_envelope")
 local clock = require("clock")
 local consts = require("consts")
 local store = require("store")
+local persist_types = require("persist_types")
 local types = require("types")
 
 local M = {}
@@ -37,7 +38,7 @@ end
 
 -- events_of derives a movement's events: the stock change, the reorder point
 -- crossing it recorded, and the reservation state it settled.
-local function events_of(db: types.Executor, catalog_id: string, m: types.Movement): ({ Event }?, error?)
+local function events_of(db: persist_types.Executor, catalog_id: string, m: types.Movement): ({ Event }?, error?)
     local out: { Event } = {}
     out[#out + 1] = event(EV.stock_changed, m.movement_id, {
         movement_id = m.movement_id, key = m.key, product_id = m.product_id, location_id = m.location_id, kind = m.kind,
@@ -66,7 +67,7 @@ end
 
 -- page reads the oldest unpublished movements and their events.
 local function page(catalog_id: string): (Page?, error?)
-    return store.read(function(db: types.Executor): (Page?, error?)
+    return store.read(function(db: persist_types.Executor): (Page?, error?)
         local rows, err = store.unpublished_movements(db, catalog_id, L.publish_page)
         if err or not rows then return nil, err end
         if #rows == 0 then return { thread_id = "", events = {}, ids = {} }, nil end
@@ -110,7 +111,7 @@ function M.drain(catalog_id: string, pages: integer?): (integer?, boolean?, erro
         end
         local _, aerr = (client :: Client):append_events({ thread_id = p.thread_id, events = p.events })
         if aerr then return nil, nil, pending(aerr) end
-        local _, serr = store.transaction("inventory publication", function(tx: types.Executor, _dialect: string): (boolean?, error?)
+        local _, serr = store.transaction("inventory publication", function(tx: persist_types.Executor, _dialect: string): (boolean?, error?)
             local merr = store.mark_published(tx, catalog_id, p.ids, clock.utc_now())
             if merr then return nil, merr end
             return true, nil
@@ -119,7 +120,7 @@ function M.drain(catalog_id: string, pages: integer?): (integer?, boolean?, erro
         total = total + #p.ids
         completed = completed + 1
     end
-    local remaining, err = store.read(function(db: types.Executor): ({ types.Movement }?, error?)
+    local remaining, err = store.read(function(db: persist_types.Executor): ({ types.Movement }?, error?)
         return store.unpublished_movements(db, catalog_id, 1)
     end)
     if err then return nil, nil, pending(err) end
@@ -135,11 +136,8 @@ function M.run(catalog_id: string, target: Target?, drain_all: boolean?): (integ
     local total, more, err = M.drain(catalog_id, pages)
     if err then return nil, err end
     if more and target then
-        local waiting, perr = store.read(function(db: types.Executor): (boolean?, error?)
-            local rows, err = db:query("SELECT movement_id FROM " .. consts.TABLES.movement .. " WHERE catalog_id=$1 AND published_at IS NULL AND (movement_id=$2 OR (reservation_id=$3 AND kind=$4)) LIMIT 1",
-                { catalog_id, target.movement_id or "", target.reservation_id or "", target.kind or "" })
-            if err then return nil, errors.wrap(err, "command publication target read failed") end
-            return #rows > 0, nil
+        local waiting, perr = store.read(function(db: persist_types.Executor): (boolean?, error?)
+            return store.movement_unpublished(db, catalog_id, target.movement_id, target.reservation_id, target.kind)
         end)
         if perr then return nil, pending(perr) end
         more = waiting
