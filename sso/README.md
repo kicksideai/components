@@ -91,6 +91,10 @@ with a `{tenantid}` placeholder, or listed in the descriptor's `shared_issuers`)
 only the claim named by the descriptor's `email_verified_claim` verifies it. People
 who are already linked sign in without a verified email.
 
+The group mapping applies when the issuer belongs to one tenant. Under a shared issuer
+it assigns nothing and leaves the groups people already have; the Group sync settings
+name the providers it does not apply to.
+
 ES256 verification supports EC P-256 JWKs and requires Runtime **v0.3.56a or
 later**. RSA keys continue to use RS256. In a mixed JWKS, key selection matches
 the token's algorithm and its `kid` when supplied; an incompatible key remains

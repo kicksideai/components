@@ -23,6 +23,7 @@ local SHARED = "organizations"
 local HOME = "home-tenant"
 local OTHER = "other-tenant"
 local DOMAIN = "directory-allowed.com"
+local MEMBERS = "kickside.security.groups:members"
 
 local settings
 local saved_settings = {}
@@ -92,6 +93,13 @@ local function signed_in_as(user_id, outcome, value)
     test.eq(actor:id(), user_id)
 end
 
+local function is_admin(user_id)
+    for _, group in ipairs(assert(groups.get_user_groups(user_id)).groups) do
+        if group == "app.security:admin" then return true end
+    end
+    return false
+end
+
 local function subject()
     return assert(crypto.random.uuid())
 end
@@ -105,6 +113,8 @@ local run = test.run_cases(function()
             for _, item in ipairs({
                 { "kickside.sso", consts.KEY.AUTO_PROVISION, true },
                 { "kickside.sso", consts.KEY.ALLOWED_EMAIL_DOMAINS, { DOMAIN } },
+                { "kickside.sso", consts.KEY.GROUP_CLAIM_NAME, "groups" },
+                { "kickside.sso", consts.KEY.GROUP_MAPPING, {} },
                 { NS, "client_id", "fixture-client" },
                 { NS, "client_secret", "fixture-secret" },
                 { NS, "enabled", true },
@@ -203,6 +213,113 @@ local run = test.run_cases(function()
             local outcome, value = callback(assert(json.decode(reply.body)).url, OTHER, { sub = sub, email = email })
             test.eq(outcome, "sso_linked", tostring(value))
             signed_in_as(id, sign_in(OTHER, { sub = sub, email = email }))
+        end)
+
+        test.it("lets a member connect, see and remove a provider of their own", function()
+            local id, email = account(false)
+            test.not_nil((groups.assign_user_to_group(id, MEMBERS)))
+            test.not_nil((groups.remove_user_from_group(id, "app.security:user")))
+            local tokens = assert(security.token_store("kickside.users.security:tokens"))
+            local token = assert(tokens:create(security.new_actor(id, { user_id = id }),
+                assert(security.named_scope(MEMBERS)), { expiration = "5m" }))
+            tokens:close()
+            local function member(method, path)
+                local reply = assert(http_client.request(method, host() .. "/api/v1/sso" .. path, {
+                    headers = { Authorization = "Bearer " .. token }, body = method ~= "GET" and "{}" or nil,
+                }))
+                test.eq(reply.status_code, 200, method .. " " .. path .. ": " .. tostring(reply.body))
+                return assert(json.decode(reply.body))
+            end
+            local started = member("POST", "/" .. PROVIDER .. "/link?redirect=/api/public/fixture/landing")
+            local outcome, value = callback(started.url, OTHER, { sub = subject(), email = email })
+            test.eq(outcome, "sso_linked", tostring(value))
+            test.eq(identities.count_by_user(id), 1)
+            test.contains(json.encode(member("GET", "/connections")), PROVIDER)
+            member("DELETE", "/" .. PROVIDER .. "/link")
+            test.eq(identities.count_by_user(id), 0)
+        end)
+
+        for _, claim in ipairs({ "groups", "roles" }) do
+            test.it("maps the " .. claim .. " claim of the fixed tenant", function()
+                set(NS, "tenant", HOME)
+                set("kickside.sso", consts.KEY.GROUP_CLAIM_NAME, claim)
+                set("kickside.sso", consts.KEY.GROUP_MAPPING, { Admin = "app.security:admin" })
+                local id, email = account(false)
+                signed_in_as(id, sign_in(HOME, { sub = subject(), email = email, [claim] = { "Admin" } }))
+                test.is_true(is_admin(id))
+            end)
+
+            test.it("applies no " .. claim .. " mapping to a linked person when tenants share an issuer", function()
+                set("kickside.sso", consts.KEY.GROUP_CLAIM_NAME, claim)
+                set("kickside.sso", consts.KEY.GROUP_MAPPING, { Admin = "app.security:admin" })
+                local id, email = account(false)
+                local sub = subject()
+                test.not_nil((identities.create({ provider = PROVIDER, subject = sub, user_id = id, email = email, email_verified = true })))
+                signed_in_as(id, sign_in(OTHER, { sub = sub, email = email, [claim] = { "Admin" } }))
+                test.is_false(is_admin(id))
+            end)
+
+            test.it("applies no " .. claim .. " mapping to a new person when tenants share an issuer", function()
+                set("kickside.sso", consts.KEY.GROUP_CLAIM_NAME, claim)
+                set("kickside.sso", consts.KEY.GROUP_MAPPING, { Admin = "app.security:admin" })
+                local email = subject() .. "@" .. DOMAIN
+                sign_in(OTHER, { sub = subject(), email = email, directory_email_confirmed = true, [claim] = { "Admin" } })
+                local created = assert(users.get(email))
+                accounts[#accounts + 1] = created.user_id
+                test.is_false(is_admin(created.user_id))
+            end)
+        end
+
+        test.it("leaves the groups a person has while tenants share an issuer", function()
+            set("kickside.sso", consts.KEY.GROUP_CLAIM_NAME, "groups")
+            set("kickside.sso", consts.KEY.GROUP_MAPPING, { Admin = "app.security:admin" })
+            set(NS, "tenant", HOME)
+            local id, email = account(false)
+            local sub = subject()
+            signed_in_as(id, sign_in(HOME, { sub = sub, email = email, groups = { "Admin" } }))
+            test.is_true(is_admin(id))
+            set(NS, "tenant", SHARED)
+            signed_in_as(id, sign_in(HOME, { sub = sub, email = email }))
+            test.is_true(is_admin(id))
+            set(NS, "tenant", HOME)
+            signed_in_as(id, sign_in(HOME, { sub = sub, email = email }))
+            test.is_false(is_admin(id))
+        end)
+
+        test.it("reports to an administrator whether the group mapping applies to a provider", function()
+            local id = account(true)
+            local minted = assert(session.mint({ user_id = id }, { sso_provider = PROVIDER }))
+            local function applies()
+                local reply = assert(http_client.get(host() .. "/api/v1/sso/providers", {
+                    headers = { Authorization = "Bearer " .. minted.token },
+                }))
+                test.eq(reply.status_code, 200, tostring(reply.body))
+                for _, provider in ipairs(assert(json.decode(reply.body)).providers) do
+                    if provider.id == PROVIDER then return provider.group_mapping_applies end
+                end
+                error("provider is not listed")
+            end
+            set("kickside.sso", consts.KEY.GROUP_MAPPING, {})
+            test.is_nil(applies())
+            set("kickside.sso", consts.KEY.GROUP_MAPPING, { Admin = "app.security:admin" })
+            test.is_false(applies())
+            set(NS, "tenant", HOME)
+            test.is_true(applies())
+        end)
+
+        test.it("gives an administrator a title and a description for every shared setting", function()
+            local minted = assert(session.mint({ user_id = account(true) }, { sso_provider = PROVIDER }))
+            local reply = assert(http_client.get(host() .. "/api/v1/sso/providers", {
+                headers = { Authorization = "Bearer " .. minted.token },
+            }))
+            test.eq(reply.status_code, 200, tostring(reply.body))
+            local settings_by_id = assert(json.decode(reply.body)).settings
+            for _, key in pairs(consts.KEY) do
+                local setting = settings_by_id["kickside.sso|" .. key]
+                test.not_nil(setting, key)
+                test.is_true(type(setting.title) == "string" and setting.title ~= "", key .. " has no title")
+                test.is_true(type(setting.description) == "string" and setting.description ~= "", key .. " has no description")
+            end
         end)
 
         test.it("trusts the addresses of one fixed tenant", function()

@@ -23,13 +23,13 @@ class KicksideSsoAdminElement extends WippyVueElement<AdminProps, AdminEvents> {
   static get wippyConfig(): WippyElementConfig<AdminProps> {
     return {
       propsSchema: PROPS_SCHEMA,
-      hostCssKeys: ['themeConfigUrl'] as const,
+      hostCssKeys: ['themeConfigUrl', 'primeVueCssUrl'] as const,
       inlineCss: stylesText,
     }
   }
 
   static get vueConfig() {
-    return lazyVueConfig(() => (() => import('./app/admin.vue'))().then(module => ({ rootComponent: module.default })), { surface: 'compact', loading: 'Loading single sign-on settings…', failed: 'Could not load the single sign-on settings. Reload the page to try again.', delay: 200, timeout: 30000 })
+    return lazyVueConfig(() => Promise.all([import('./app/admin.vue'), import('@wippy-fe/theme/primevue-plugin')]).then(([module, { PrimeVuePlugin }]) => ({ rootComponent: module.default, plugins: [PrimeVuePlugin] })), { surface: 'compact', loading: 'Loading single sign-on settings…', failed: 'Could not load the single sign-on settings. Reload the page to try again.', delay: 200, timeout: 30000 })
   }
 }
 

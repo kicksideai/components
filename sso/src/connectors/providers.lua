@@ -116,6 +116,14 @@ function M.resolve(name)
     return base
 end
 
+-- maps_groups reports whether the group mapping applies to a provider's sign-ins, or
+-- (nil, error) when the provider is unavailable.
+function M.maps_groups(name)
+    local descriptor, err = M.resolve(name)
+    if not descriptor then return nil, err end
+    return not oidc.is_shared_issuer(descriptor)
+end
+
 function M.build_authorize_url(descriptor, params): string?
     local operations = descriptor.operations or oidc
     local url = operations.build_authorize_url(descriptor, params)

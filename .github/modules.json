@@ -126,6 +126,7 @@
         "dev",
         "lint",
         "test",
+        "test-ui",
         "publish"
       ],
       "harness": "test",

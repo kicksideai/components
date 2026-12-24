@@ -148,7 +148,7 @@ end
 
 -- is_shared_issuer reports whether the issuer signs for organizations or people
 -- beyond one tenant: a templated issuer, or one the descriptor declares shared.
-local function is_shared_issuer(d)
+function M.is_shared_issuer(d)
     local issuer = d.endpoints and d.endpoints.issuer
     if type(issuer) ~= "string" then return false end
     if issuer:find(TENANT_PLACEHOLDER, 1, true) then return true end
@@ -163,7 +163,7 @@ end
 -- it as true or "1".
 local function email_verified(d, claims)
     if type(claims.email) ~= "string" or claims.email == "" then return false end
-    if is_shared_issuer(d) then
+    if M.is_shared_issuer(d) then
         local confirmed = d.email_verified_claim and claims[d.email_verified_claim]
         return confirmed == true or confirmed == "1"
     end
@@ -178,8 +178,10 @@ end
 -- extract_groups reads the configured groups claim from a claim set, returning a
 -- clean array of non-empty group strings, or nil when the claim is absent or not a
 -- list. The mapping from these IdP strings to internal groups happens later, in the
--- provisioner, against the admin-curated allowlist.
-local function extract_groups(source, claim_name)
+-- provisioner, against the admin-curated allowlist. The mapping applies when
+-- the issuer belongs to one tenant.
+local function extract_groups(d, source, claim_name)
+    if M.is_shared_issuer(d) then return nil end
     if type(source) ~= "table" or type(claim_name) ~= "string" or claim_name == "" then
         return nil
     end
@@ -203,12 +205,13 @@ function M.normalize_identity(d, claims, claim_name)
         email_verified = email_verified(d, claims),
         name = claims.name,
         avatar = claims.picture,
-        groups = extract_groups(claims, claim_name),
+        groups = extract_groups(d, claims, claim_name),
+        keep_groups = M.is_shared_issuer(d),
     }
 end
 
 -- complete exchanges the code, validates the id_token, and returns a normalized
--- identity { provider, subject, email, email_verified, name, avatar }.
+-- identity { provider, subject, email, email_verified, name, avatar, groups, keep_groups }.
 function M.complete(d, p)
     local resp, err = http_client.post(tostring(d.endpoints.token), {
         headers = {
@@ -252,7 +255,7 @@ function M.complete(d, p)
             end
             identity.name = identity.name or ui.name
             identity.avatar = identity.avatar or ui.picture
-            identity.groups = identity.groups or extract_groups(ui, claim_name)
+            identity.groups = identity.groups or extract_groups(d, ui, claim_name)
         end
     end
 
