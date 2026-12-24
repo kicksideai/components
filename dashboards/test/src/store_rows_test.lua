@@ -14,16 +14,25 @@ local function memory_store()
             return {
                 success = true,
                 types = {
-                    { name = "string", coerce = "string" },
-                    { name = "number", coerce = "number" },
-                    { name = "integer", coerce = "integer" },
-                    { name = "boolean", coerce = "boolean" },
-                    { name = "date", coerce = "date" },
-                    { name = "datetime", coerce = "datetime" },
+                    { name = "string", coerces_to = "string", bulk_writable = true },
+                    { name = "number", coerces_to = "number", bulk_writable = true },
+                    { name = "integer", coerces_to = "integer", bulk_writable = true },
+                    { name = "boolean", coerces_to = "boolean", bulk_writable = true },
+                    { name = "date", coerces_to = "date", bulk_writable = true },
+                    { name = "datetime", coerces_to = "datetime", bulk_writable = true },
                 },
             }
         end,
         define = function(_, req)
+            if req.target then
+                local tbl = tables[req.target]
+                if not tbl then return { success = false, error = { code = "not_found", message = "missing" } } end
+                for _, c in ipairs(req.columns or {}) do
+                    tbl.columns[#tbl.columns + 1] = { name = c.name, type = c.type, nullable = c.nullable ~= false, label = c.label }
+                end
+                tbl.columns_version = tbl.columns_version .. "+"
+                return { success = true, target = tbl.id, columns_version = tbl.columns_version }
+            end
             for id, tbl in pairs(tables) do
                 if tbl.title == req.title then
                     return { success = false, error = { code = "conflict", message = "already exists", details = { target = id } } }

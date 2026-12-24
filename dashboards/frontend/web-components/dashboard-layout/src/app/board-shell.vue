@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
 import { computed, h, ref, watch } from 'vue'
 import type { FunctionalComponent } from 'vue'

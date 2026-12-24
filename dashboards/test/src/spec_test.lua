@@ -27,7 +27,7 @@ local function valid_spec(overrides)
             },
         },
         layout = {
-            breakpoints = { md = 640, lg = 1024, xl = 1440 },
+            breakpoints = {},
             layouts = {
                 default = {
                     direction = "vertical",

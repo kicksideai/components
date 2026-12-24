@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
 import { seriesColor } from '../lib/chart-palette'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'

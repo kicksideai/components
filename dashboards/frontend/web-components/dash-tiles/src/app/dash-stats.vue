@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
 import { computed } from 'vue'
 import { TileRoot } from '@kickside/dashboards-tile-helper'

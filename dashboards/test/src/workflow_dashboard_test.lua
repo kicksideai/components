@@ -123,7 +123,7 @@ local function define_tests()
                     trend_chart = { type = "chart.echarts", data = { main = "trend" }, fields = { x = "period", y = "total", series = "kind" }, options = { kind = "bar", grain = "month", open_period = false, label = "Monthly pass projection" } },
                 },
                 layout = {
-                    breakpoints = { md = 640, lg = 1024, xl = 1440 },
+                    breakpoints = {},
                     layouts = {
                         default = {
                             direction = "vertical",

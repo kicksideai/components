@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
 import { densePlotMinimum } from '../lib/chart'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'

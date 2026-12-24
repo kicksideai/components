@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { resolvePage, pageLookup, surfacePath, componentTag, navProvider } from '../src/page-route.mjs'
