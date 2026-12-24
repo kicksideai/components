@@ -189,6 +189,26 @@
       "commands": "set -euo pipefail\nexport TMPDIR=\"$PWD/.scratch\"\nmkdir -p \"$TMPDIR\"\nmake -C pim-admin setup build typecheck test-ui lint strict check\ndatabase=\"ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_pim_admin\"\ncreatedb \"$database\"\ntrap 'dropdb \"$database\"' EXIT\nmake -C pim-admin test WIPPY_ARGS=\"--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT\"\nmake -C pim-admin pack\nversion=$(jq -er '.\"pim-admin\"' .release-please-manifest.json)\nwippy publish --config pim-admin --version \"$version\" --dry-run --create --module-visibility private --module-type plugin --embed kickside.pim.admin:ui_fs\n"
     },
     {
+      "module": "pim-ui",
+      "engine": "sqlite",
+      "commands": "set -euo pipefail\nexport TMPDIR=\"$PWD/.scratch\"\nmkdir -p \"$TMPDIR\"\nmake -C pim-ui setup build typecheck test-ui lint strict check\nmake -C pim-ui test\nmake -C pim-ui pack\nversion=$(jq -er '.\"pim-ui\" // \"0.1.0\"' .release-please-manifest.json)\nwippy publish --config pim-ui --version \"$version\" --dry-run --create --module-visibility public --module-type plugin --embed kickside.pim.ui:ui_fs\n"
+    },
+    {
+      "module": "pim-ui",
+      "engine": "postgres",
+      "commands": "set -euo pipefail\nexport TMPDIR=\"$PWD/.scratch\"\nmkdir -p \"$TMPDIR\"\nmake -C pim-ui setup build typecheck test-ui lint strict check\ndatabase=\"ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_pim_ui\"\ncreatedb \"$database\"\ntrap 'dropdb \"$database\"' EXIT\nmake -C pim-ui test WIPPY_ARGS=\"--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT\"\nmake -C pim-ui pack\nversion=$(jq -er '.\"pim-ui\" // \"0.1.0\"' .release-please-manifest.json)\nwippy publish --config pim-ui --version \"$version\" --dry-run --create --module-visibility public --module-type plugin --embed kickside.pim.ui:ui_fs\n"
+    },
+    {
+      "module": "pim-inventory",
+      "engine": "sqlite",
+      "commands": "set -euo pipefail\nexport TMPDIR=\"$PWD/.scratch\"\nmkdir -p \"$TMPDIR\"\nmake -C pim-inventory setup build typecheck test-ui lint strict check\nmake -C pim-inventory test\nmake -C pim-inventory pack\nversion=$(jq -er '.\"pim-inventory\" // \"0.1.0\"' .release-please-manifest.json)\nwippy publish --config pim-inventory --version \"$version\" --dry-run --create --module-visibility public --module-type plugin --embed kickside.pim.inventory:ui_fs\n"
+    },
+    {
+      "module": "pim-inventory",
+      "engine": "postgres",
+      "commands": "set -euo pipefail\nexport TMPDIR=\"$PWD/.scratch\"\nmkdir -p \"$TMPDIR\"\nmake -C pim-inventory setup build typecheck test-ui lint strict check\ndatabase=\"ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_pim_inventory\"\ncreatedb \"$database\"\ntrap 'dropdb \"$database\"' EXIT\nmake -C pim-inventory test WIPPY_ARGS=\"--profile postgres --set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT\"\nmake -C pim-inventory pack\nversion=$(jq -er '.\"pim-inventory\" // \"0.1.0\"' .release-please-manifest.json)\nwippy publish --config pim-inventory --version \"$version\" --dry-run --create --module-visibility public --module-type plugin --embed kickside.pim.inventory:ui_fs\n"
+    },
+    {
       "module": "work-admin",
       "engine": "sqlite",
       "commands": "set -euo pipefail\nexport TMPDIR=\"$PWD/.scratch\"\nmkdir -p \"$TMPDIR\"\nmake -C work-admin setup build typecheck ui-test lint strict check\nmake -C work-admin test test-published test-scope\nmake -C work-admin pack\n"
