@@ -99,7 +99,7 @@ What Kickside supplies and PIM does not rebuild:
 - Configuration — `kickside.settings:definition` (admin-editable deployment defaults)
 - UI — `view.component` tags loaded by `loadByTagName`, `ui.nav_item`; Inbox review Block for optional proposal routing
 
-The initial migration creates the catalog, asset ledger, merge, retention, release-job and schema-work tables in both SQL dialects. It includes release-job lineage pins and indexes stale jobs for cleanup. The first retention sweep writes the position.
+The initial migration creates the catalog, asset ledger, merge, retention, release-job and schema-work tables in both SQL dialects. It includes release-job lineage pins and indexes stale jobs for cleanup. The first retention sweep writes the position. Migration 05 gives databases that 0.1.29 to 0.2.0 created the same tables and counts the release versions from change history. Other table sets stay unchanged with a warning.
 
 Native error codes identify conditions across entrypoints. Local infrastructure errors use `contract_unavailable`, `database_unavailable`, `row_corrupt` or `internal`; malformed stored JSON and required SQL columns share `row_corrupt`. Domain request conditions such as `unknown_source`, `proposal_not_found`, and `removal_target_not_found` retain distinct codes. Context wrapping preserves the received kind, retryability and details.
 
@@ -1677,7 +1677,9 @@ validation findings, never `catalog_not_found`. Applying definitions then advanc
 the head normally with `expected_generation = 1`. A matching creation retry
 returns generation 1 from the registered instance's provenance. A registered
 catalog without a committed schema is refused with `CONFLICT / catalog_not_initialized`
-when encountered. The caller can retry creation with a fresh idempotency key.
+when addressed by id. The catalog list and implicit addressing leave it out. Repeating the
+creation with the same idempotency key finishes it; deleting the component removes it.
+An unfinished catalog stays hidden until its creation is repeated.
 Administration opens the new catalog's schema editor with “Define its schema”.
 
 - Contract `kickside.pim:link_target` ([link targets](PLUGINS.md#kicksidepimlink_target)) bound by plugins.

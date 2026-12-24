@@ -1,29 +1,40 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
+import { useNoun } from '../presentation/noun'
 import { Icon } from '@iconify/vue'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
 import Menu from 'primevue/menu'
 import type { MenuItem } from 'primevue/menuitem'
-import { onDeactivated, ref, shallowRef } from 'vue'
-import { principalRef, statusSeverity, type PresentationContext } from '../presentation/context'
+import { computed, onDeactivated, ref, shallowRef } from 'vue'
+import { principalRef, statusOf, type PresentationContext } from '../presentation/context'
 import IssueAssignee from '../presentation/IssueAssignee.vue'
 import IssuePriority from '../presentation/IssuePriority.vue'
 import IssueStatus from '../presentation/IssueStatus.vue'
 import IssueType from '../presentation/IssueType.vue'
 import { titleOf, type ItemSummary, type QueryPage } from '../presentation/query'
+import { cellText, tableColumns } from './columns'
+
+const noun = useNoun()
 
 const props = defineProps<{
   page: QueryPage
   pageIndex: number
+  label: string
+  columns?: readonly string[]
   context: PresentationContext
   writable: boolean
   canEdit: boolean
   fetching: boolean
   pendingIds: ReadonlySet<string>
-  person: (item: ItemSummary) => string | undefined
+  person: (item: ItemSummary, field: string) => string | undefined
 }>()
+const columns = computed(() => tableColumns(props.columns, props.context.fields, noun.value.One))
+// Titles start on one line: the keys of a board share their prefix and every digit is 1ch wide,
+// so a shorter key takes the width of the digits it lacks.
+const longestKey = computed(() => Math.max(0, ...props.page.items.map(item => item.key.length)))
+const keySpace = (item: ItemSummary) => ({ marginInlineEnd: (longestKey.value - item.key.length) + 'ch' })
 const emit = defineEmits<{
   open: [item: ItemSummary], page: [direction: -1 | 1], edit: [item: ItemSummary],
 }>()
@@ -32,9 +43,6 @@ const actions = shallowRef<MenuItem[]>([])
 const viewport = ref<HTMLElement>()
 onDeactivated(() => menu.value?.hide())
 
-function status(item: ItemSummary) {
-  return typeof item.state === 'string' ? item.state : Object.values(item.state).join(', ')
-}
 function actionMenu(event: MouseEvent, item: ItemSummary) {
   actions.value = [{ label: 'Edit fields', command: () => emit('edit', item) }]
   menu.value?.toggle(event)
@@ -45,47 +53,36 @@ function restore(item: string) {
   else viewport.value?.focus()
 }
 defineExpose({ restore })
+function cellClass(kind: string) {
+  return kind === 'issue' ? 'kanban-backlog-issue-cell' : kind === 'status' ? 'kanban-backlog-status' : 'kanban-backlog-secondary'
+}
 </script>
 
 <template>
-  <section ref="viewport" class="kanban-backlog kx-focus-outline" aria-label="Backlog" tabindex="-1" :aria-busy="fetching">
+  <section ref="viewport" class="kanban-backlog kx-focus-outline" :aria-label="label" tabindex="-1" :aria-busy="fetching">
     <DataTable :value="page.items" data-key="id" size="small" class="kanban-backlog-table"
-      :pt="{ table: { 'aria-label': 'Backlog issues' } }">
-      <template #empty><slot name="empty">No issues in the backlog.</slot></template>
-      <Column header="Issue">
+      :pt="{ table: { 'aria-label': label + ' ' + noun.many } }">
+      <template #empty><slot name="empty">No {{ noun.many }} in the backlog.</slot></template>
+      <Column v-for="column in columns" :key="column.code" :header="column.header"
+        :header-class="cellClass(column.kind)" :body-class="cellClass(column.kind)">
         <template #body="{ data }">
-          <div class="kanban-backlog-issue" :data-backlog-id="data.id">
+          <div v-if="column.kind === 'issue'" class="kanban-backlog-issue" :data-backlog-id="data.id">
             <IssueType :type="data.type" :label="context.typeLabels[data.type]" />
             <button type="button" class="kanban-backlog-title kx-focus-outline"
               :aria-label="data.key + ' ' + titleOf(data)" :title="titleOf(data)" @click="emit('open', data)">
-              <span class="kanban-backlog-key">{{ data.key }}</span>
+              <span class="kanban-backlog-key" :style="keySpace(data)">{{ data.key }}</span>
               <span class="kanban-backlog-summary" dir="auto">{{ titleOf(data) }}</span>
             </button>
           </div>
-        </template>
-      </Column>
-      <Column header="Status" header-class="kanban-backlog-status" body-class="kanban-backlog-status">
-        <template #body="{ data }">
-          <IssueStatus :label="context.statusLabels[status(data)] ?? status(data)"
-            :tone="statusSeverity(context.statuses.find(state => state.id === status(data)))" />
-        </template>
-      </Column>
-      <Column header="Priority" header-class="kanban-backlog-secondary" body-class="kanban-backlog-secondary">
-        <template #body="{ data }">
-          <IssuePriority v-if="typeof data.values.priority === 'string'" :priority="data.values.priority"
-            :label="context.priorityLabels[data.values.priority]" text />
-          <span v-else class="kanban-empty-value">—</span>
-        </template>
-      </Column>
-      <Column header="Assignee" header-class="kanban-backlog-secondary" body-class="kanban-backlog-secondary">
-        <template #body="{ data }">
-          <IssueAssignee v-if="principalRef(data.values.assignee)" :id="principalRef(data.values.assignee)!.id" :name="person(data)" text />
-          <span v-else class="kanban-empty-value">—</span>
-        </template>
-      </Column>
-      <Column header="Points" header-class="kanban-backlog-secondary" body-class="kanban-backlog-secondary">
-        <template #body="{ data }">
-          <span v-if="typeof data.values.story_points === 'number'" class="kanban-points">{{ data.values.story_points }}</span>
+          <IssueStatus v-else-if="column.kind === 'status'" v-bind="statusOf(context, data.state)" />
+          <IssuePriority v-else-if="column.kind === 'priority' && typeof data.values[column.code] === 'string'"
+            :priority="data.values[column.code]" :label="context.priorityLabels[data.values[column.code]]" text />
+          <IssueAssignee v-else-if="column.kind === 'principal' && principalRef(data.values[column.code])"
+            :id="principalRef(data.values[column.code])!.id" :name="person(data, column.code)" text />
+          <span v-else-if="column.kind === 'number' && typeof data.values[column.code] === 'number'"
+            class="kanban-points">{{ data.values[column.code] }}</span>
+          <span v-else-if="cellText(column, data.values[column.code])" class="kanban-backlog-text"
+            :title="cellText(column, data.values[column.code])">{{ cellText(column, data.values[column.code]) }}</span>
           <span v-else class="kanban-empty-value">—</span>
         </template>
       </Column>

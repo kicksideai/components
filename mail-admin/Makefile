@@ -57,4 +57,4 @@ publish:
 	@exit 1
 
 structure:
-	python3 -B ../scripts/check_structure.py ../mail-admin --greenfield mail-admin --peer ../mail
+	node ../scripts/check_structure.mjs ../mail-admin --greenfield mail-admin --peer ../mail

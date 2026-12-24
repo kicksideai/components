@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 organization: kickside
 module: pim
+type: plugin
 description: Keep product information in one place, ready for every sales channel.
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components

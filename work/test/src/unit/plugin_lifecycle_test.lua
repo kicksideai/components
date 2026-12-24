@@ -72,4 +72,8 @@ local function unavailable(): (boolean?, error?)
         details = { code = "fixture_attach_unavailable" } })
 end
 
-return { run = test.run_cases(define), unavailable = unavailable }
+local function refused(): (boolean?, error?)
+    return nil, errors.new({ kind = errors.CONFLICT, message = "Plugin keeps its attachment", details = { code = "fixture_detach_refused" } })
+end
+
+return { run = test.run_cases(define), unavailable = unavailable, refused = refused }

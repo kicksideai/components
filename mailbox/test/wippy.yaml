@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+organization: kickside
+module: mailbox-harness
+description: Mailbox tests against an example mailbox service.

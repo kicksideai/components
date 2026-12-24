@@ -2,7 +2,7 @@
 import { nextTick, onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue'
 import type { ItemSummary } from '../presentation/query'
 import type { BoardColumn } from '../presentation/usePages'
-import { moveIntent, type MoveIntent } from './window'
+import { moveIntent, rowAt, type MoveIntent, type RowLayout } from './window'
 
 interface Slot { column: string; row: number }
 interface Pick {
@@ -15,7 +15,6 @@ interface Pick {
 interface Point { x: number; y: number }
 interface Pointer {
   id: number
-  source: Slot
   item: ItemSummary
   rect: DOMRect
   start: Point
@@ -33,8 +32,9 @@ interface Options {
   columns: () => readonly BoardColumn[]
   columnElement: (index: number) => HTMLElement | null | undefined
   columnStride: () => number
-  rowStride: () => number
   rowGap: () => number
+  // The rows of a column as they stand now, the open place of the picked card included.
+  rows: (column: string) => RowLayout
   canMove: (id: string) => boolean
   hold: (columns: string[]) => void
   move: (intent: MoveIntent) => Promise<MoveResult>
@@ -71,6 +71,12 @@ export function useBoardMove(options: Options) {
   const column = (id: string) => options.columns().find(column => column.id === id)
   const indexOf = (id: string) => options.columns().findIndex(column => column.id === id)
   const body = (id: string) => options.columnElement(indexOf(id))?.querySelector<HTMLElement>('.kanban-column-body')
+  function slotOf(item: string): Slot | undefined {
+    for (const { id, items } of options.columns()) {
+      const row = items.findIndex(entry => entry.id === item)
+      if (row >= 0) return { column: id, row }
+    }
+  }
   function pointLift(point: Point) {
     lastPoint = point
     if (lift.value) lift.value.style.transform = transform(point)
@@ -96,25 +102,33 @@ export function useBoardMove(options: Options) {
     if (keyboard) options.viewport.value?.focus({ preventScroll: true })
   }
 
-  function begin(event: PointerEvent, source: Slot, item: ItemSummary) {
-    if (event.button !== 0 || !event.isPrimary || pointer || pick.value || moving.value || !options.canMove(item.id)) return
+  // A card grabbed while the drop before it is written waits in the pointer and lifts once that drop is settled.
+  function begin(event: PointerEvent, item: ItemSummary) {
+    if (event.button !== 0 || !event.isPrimary || pointer || pick.value && !moving.value || !options.canMove(item.id)) return
     const card = (event.currentTarget as HTMLElement).closest('[data-card-id]')
     if (!card) return
     const start = position(event)
-    pointer = { id: event.pointerId, source, item, rect: card.getBoundingClientRect(), start, point: start,
+    pointer = { id: event.pointerId, item, rect: card.getBoundingClientRect(), start, point: start,
       overBoard: true, rtl: getComputedStyle(card).direction === 'rtl' }
   }
   function pointerMove(event: PointerEvent) {
     const down = pointer
     if (!down || event.pointerId !== down.id) return
     down.point = position(event)
+    follow(down)
+  }
+  function follow(down: Pointer) {
+    if (moving.value) return
     if (!pick.value) {
       if (Math.hypot(down.point.x - down.start.x, down.point.y - down.start.y) < 5) return
+      const source = slotOf(down.item.id)
+      if (!source) return
       options.viewport.value?.setPointerCapture(down.id)
-      start(down.item, down.source, down.rect, false)
+      start(down.item, source, down.rect, false)
     }
     if (!frame) frame = requestAnimationFrame(tick)
   }
+  watch(moving, busy => { if (!busy && pointer) follow(pointer) })
   function pointerTarget(down: Pointer, current: Pick) {
     const viewport = options.viewport.value
     if (!viewport) return
@@ -130,14 +144,12 @@ export function useBoardMove(options: Options) {
     if (!target || !scroll) return
     const scrollRect = scroll.getBoundingClientRect()
     const oldY = scroll.scrollTop
-    const stride = options.rowStride()
-    const maximum = target.items.length - Number(target.id === current.source.column)
-    let offset = y - scrollRect.top - options.rowGap() + oldY
-    const prior = current.target.column === target.id ? current.target.row : undefined
-    if (prior !== undefined && offset >= prior * stride) {
-      offset = Math.max(prior * stride, offset - stride)
-    }
-    setTarget({ column: target.id, row: clamp(Math.floor(offset / stride + .5), 0, maximum) })
+    const offset = y - scrollRect.top - options.rowGap() + oldY
+    // The open place stands among the other cards, so rows after it count one less.
+    const layout = options.rows(target.id)
+    const open = current.target.column === target.id ? current.target.row : layout.tops.length
+    const row = rowAt(offset, layout)
+    setTarget({ column: target.id, row: row > open ? row - 1 : row })
     const dx = edgeSpeed(x, rect.left, rect.right)
     const dy = edgeSpeed(y, scrollRect.top, rect.bottom)
     const maxX = dx ? viewport.scrollWidth - viewport.clientWidth : 0
@@ -174,7 +186,7 @@ export function useBoardMove(options: Options) {
   function pointerEnd(event: PointerEvent) {
     const down = pointer
     if (!down || event.pointerId !== down.id) return
-    const current = pick.value
+    const current = moving.value ? undefined : pick.value
     if (current && event.type === 'pointerup') {
       down.point = position(event)
       pointerTarget(down, current)
@@ -191,10 +203,11 @@ export function useBoardMove(options: Options) {
     if (!node) return
     const track = node.querySelector('.kanban-row-track')?.getBoundingClientRect()
     if (!track) return
-    const top = track.top + slot.row * options.rowStride()
+    const layout = options.rows(slot.column)
+    const top = track.top + (layout.tops[slot.row] ?? layout.size)
     const clip = node.getBoundingClientRect()
     const viewport = options.viewport.value?.getBoundingClientRect()
-    if (!viewport || top + options.rowStride() < clip.top || top > clip.bottom || track.right < viewport.left || track.left > viewport.right) return
+    if (!viewport || top + (layout.heights[slot.row] ?? 0) < clip.top || top > clip.bottom || track.right < viewport.left || track.left > viewport.right) return
     return { x: track.left, y: top }
   }
   async function glide(target?: Point) {
@@ -230,7 +243,7 @@ export function useBoardMove(options: Options) {
     await nextTick()
     await glide(destinationRect(current.source))
     clearLift()
-    announcement.value = 'Move cancelled.'
+    announcement.value = 'Move canceled.'
     moving.value = false
     const source = column(current.source.column)
     if (restoreFocus && current.keyboard && source) await options.focus(current.item.id, source.state)

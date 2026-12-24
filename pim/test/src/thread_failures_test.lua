@@ -119,7 +119,7 @@ local function define()
             test.eq(tonumber(assert(h.call("component_meta", {})).product_count), 1)
         end)
 
-        test.it("keeps a registered catalog unusable when initial Threads setup fails", function()
+        test.it("keeps a registered catalog unusable until the same create finishes its initial Threads setup", function()
             local h = fixture.catalog({ bare = true })
             local key = "interrupted"
             local id = assert(identity.catalog_id(h.actor:id(), key))
@@ -137,13 +137,67 @@ local function define()
                 test.is_nil(result, op)
                 test.eq(assert(unavailable):details().code, "catalog_not_initialized", op)
             end
-            local same_key, conflict = h.call("create", { idempotency_key = key })
-            test.is_nil(same_key)
-            test.eq(assert(conflict):details().code, "catalog_not_initialized")
-            local retried = assert(h.call("create", { idempotency_key = "new-key" }))
-            test.eq(retried.generation, 1)
-            test.is_true(retried.catalog_id ~= id)
+            local repeated = assert(h.call("create", { idempotency_key = key }))
+            test.eq(repeated.catalog_id, id)
+            test.eq(repeated.generation, 1)
+            test.not_nil(assert(call("get_schema", {})))
             test.is_true(assert(call("delete_component", {})).success)
+        end)
+
+        test.it("keeps the caller's other catalogs usable beside unfinished ones", function()
+            local h = fixture.catalog({ bare = true })
+            local function call(op, catalog_id)
+                return h.executor:call("app:pim_call", { op = op, catalog_id = catalog_id, request = {} })
+            end
+            local ids = {}
+            for i = 1, 3 do
+                local key = "unfinished-" .. i
+                local id = assert(identity.catalog_id(h.actor:id(), key))
+                faults.arm(id, "ensure")
+                local created, err = h.call("create", { idempotency_key = key, title = "Shoes" })
+                test.is_nil(created)
+                test.eq(assert(err):details().code, "thread_ensure_failed")
+                ids[i] = id
+            end
+
+            local listed, list_err = call("list")
+            test.is_nil(list_err, tostring(list_err))
+            test.eq(#listed.catalogs, 1)
+            test.eq(listed.catalogs[1].catalog_id, h.id)
+            local schema, schema_err = call("get_schema")
+            test.is_nil(schema_err, tostring(schema_err))
+            test.eq(schema.schema_generation, 1)
+
+            local fresh = assert(h.call("create", { idempotency_key = "again", title = "Shoes" }))
+            test.is_false(fresh.replayed)
+            local finished = assert(h.call("create", { idempotency_key = "unfinished-1", title = "Shoes" }))
+            test.eq(finished.catalog_id, ids[1])
+            test.eq(#assert(call("list")).catalogs, 3)
+
+            test.is_true(assert(call("delete_component", ids[2])).success)
+            test.eq(#assert(call("list")).catalogs, 3)
+        end)
+
+        test.it("answers a repeated create as still being prepared while the projection is behind", function()
+            local h = fixture.catalog({ bare = true })
+            local key = "lagging"
+            local id = assert(identity.catalog_id(h.actor:id(), key))
+            faults.arm(id, "receipt_append_reply")
+            local created, err = h.call("create", { idempotency_key = key })
+            test.is_nil(created)
+            test.is_true(assert(err):retryable(), tostring(err))
+            local repeated, repeated_err = h.call("create", { idempotency_key = key })
+            test.is_nil(repeated)
+            test.is_true(assert(repeated_err):details().code ~= "catalog_not_initialized", tostring(repeated_err))
+            test.is_true(repeated_err:retryable(), tostring(repeated_err))
+
+            assert(h.executor:call("app:pim_call", { op = "resume_plugin_projection", catalog_id = id,
+                request = { kind = "kickside.pim:catalog_model" } }))
+            local finished = assert(fixture.settled(function(): (unknown, error?)
+                return h.call("create", { idempotency_key = key })
+            end))
+            test.eq(finished.catalog_id, id)
+            test.is_true(finished.replayed)
         end)
     end)
 end

@@ -226,6 +226,8 @@ type Transition = {
     order: integer, default: boolean, when: unknown, guards: { string }?, preparer: string?,
 }
 type HookActor = { id: string?, groups: { string } }
+-- The guards that the active plugins of one namespace declare, with the settings of each plugin.
+type GuardSource = { guards: { [string]: AuthoringChoice }, settings: { [string]: JsonObject }, error: error? }
 type GuardRequest = { config: JsonObject, actor: HookActor, transition: Transition?,
     item: { id: string, type: string, state: string, category: string, parent: string?, rank: string?, values: JsonObject } }
 type GuardResult = { allow: boolean, findings: { Finding } }
@@ -267,7 +269,7 @@ type UsageTargets = { item_types: { string }, links: { string }, states: { State
 
 -- Rows.
 type Board = { memberships: Memberships?, pack: string?, pack_version: string?, pack_digest: string?, pack_base: JsonObject?, caller_error: error?,
-    schema_version: integer, guard_declarations: { [string]: { [string]: AuthoringChoice } }?,
+    schema_version: integer, guard_sources: { [string]: GuardSource }?,
     dialect: string?, caller: AccessCaller?, board_id: string, key_prefix: string, generation: integer, compiled: Compiled, model: Model, digest: string,
     applied_seq: integer, counter: integer,
     tombstone_floor_seq: integer, layout: Layout?,
@@ -455,7 +457,7 @@ type PackAutomation = { id: string, type: string, input: JsonObject, revision: i
 type PackData = { additive: boolean?, ui_app: string?, schema: Declaration, processes: { ProcessDecl }?, views: { PackView }, automations: { PackAutomation },
     traits: { string }, requires: { string }, starter: { items: { Op }, default: boolean } }
 type PackDefinition = { id: string, title: string, version: string, icon: string, description: string, data: PackData }
-type PackSummary = { id: string, title: string?, version: string?, icon: string?, description: string?, digest: string?, requires: { string }?, plugins: { PluginView }?, problem: { code: string, message: string }? }
+type PackSummary = { id: string, title: string?, version: string?, icon: string?, description: string?, ui_app: string?, digest: string?, requires: { string }?, plugins: { PluginView }?, problem: { code: string, message: string }? }
 type Pack = { id: string, title: string, version: string, icon: string, description: string, digest: string, requires: { string }, plugins: { PluginView }, data: PackData }
 type PackDiscovery = { packs: { PackSummary } }
 type PackRevision = { version: string, digest: string }
@@ -621,6 +623,7 @@ return {
     ConfigureRequest = ConfigureRequest, ConfigureResult = ConfigureResult, BulkRequest = BulkRequest,
     OperationLocator = OperationLocator, OperationStatus = OperationStatus, MoveMap = MoveMap,
     MoveRequest = MoveRequest, MoveItem = MoveItem, MoveLink = MoveLink, MovePlan = MovePlan,
+    GuardSource = GuardSource,
     PluginOptions = PluginOptions, AuthoringChoice = AuthoringChoice, UIAppOption = UIAppOption, PluginContextRequest = PluginContextRequest, SchemaGetRequest = SchemaGetRequest,
     ItemRef = ItemRef, GetRequest = GetRequest, StageRunsRequest = StageRunsRequest, StageRunsResult = StageRunsResult,
     ChangesCursor = ChangesCursor, ChangesRequest = ChangesRequest, FeedGap = FeedGap, ChangesResult = ChangesResult,

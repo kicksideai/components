@@ -11,7 +11,7 @@ const board: BoardOption = { board_id: 'one', title: 'One', access: { read: true
 const item = { id: 'one', key: 'K-1', type: 'story', state: 'todo', version: 1, values: {} }
 const view: SavedView = { view_id: 'view', board_id: 'one', title: 'Backlog', view: { type: 'kanban_backlog' } }
 
-function fixture(firstView?: FirstViewRead) {
+function fixture(firstView?: FirstViewRead, sharedView?: () => SavedView | undefined) {
   const scope = effectScope()
   const active = ref(board)
   const tab = ref<KanbanTab>('backlog')
@@ -22,7 +22,7 @@ function fixture(firstView?: FirstViewRead) {
   const pages = scope.run(() => usePages({
     board: () => active.value,
     schema: () => ({ as_of: 1, generation: 1, key_prefix: 'K', declaration: {}, compiled: {} }),
-    tab: () => tab.value, work, accessLost, firstView,
+    tab: () => tab.value, work, accessLost, firstView, sharedView,
   }))!
   read.mockResolvedValue({ views: [view] })
   return { tab, active, accessLost, pages, read, run, stop: () => scope.stop() }
@@ -209,5 +209,22 @@ it('refreshes an entering column when a scoped update left its snapshot behind',
     await env.pages.refresh({ revalidate: false, minSeq: 10 })
     expect(env.pages.visibleNeedsRefresh(['todo'])).toBe(false)
     expect(env.pages.visibleNeedsRefresh(['doing'])).toBe(true)
+  } finally { env.stop() }
+})
+
+it('pages a shared list view as a table once the view is known and never reads the Backlog view for it', async () => {
+  const shared = ref<SavedView>()
+  const env = fixture(undefined, () => shared.value)
+  try {
+    env.tab.value = 'view-open'
+    env.pages.activate()
+    expect(env.run).not.toHaveBeenCalled()
+    shared.value = { view_id: 'open', board_id: 'one', title: 'Open requests', view: { type: 'kanban_list', columns: ['title'] } }
+    env.run.mockResolvedValueOnce({ as_of: 3, items: [item] })
+    env.pages.activate()
+    await vi.waitFor(() => expect(env.pages.backlog.value?.items).toEqual([item]))
+    expect(env.run).toHaveBeenCalledWith('open', { limit: 25, after: undefined, min_seq: undefined })
+    expect(env.read).not.toHaveBeenCalled()
+    expect(env.pages.saved.value?.view_id).toBe('open')
   } finally { env.stop() }
 })

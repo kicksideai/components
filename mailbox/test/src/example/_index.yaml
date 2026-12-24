@@ -1,0 +1,119 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: '1.0'
+namespace: app.example
+entries:
+- name: mails
+  kind: store.memory
+- name: connection
+  kind: contract.binding
+  meta: {title: Example Mail, provider: example, class: [connection]}
+  contracts:
+  - contract: kickside.contract:component
+    methods: {get_status: 'kickside.core.threads:thread_status'}
+- name: driver
+  kind: contract.binding
+  meta: {title: Example Mail mailbox, provider: example}
+  contracts:
+  - contract: kickside.mailbox:driver
+    context_required: [component_id]
+    methods:
+      describe: app.example:describe
+      list_folders: app.example:list_folders
+      search: app.example:search
+      get_messages: app.example:get_messages
+      get_thread: app.example:get_thread
+      get_attachment: app.example:get_attachment
+      changes: app.example:changes
+- name: describe
+  kind: function.lua
+  source: file://driver.lua
+  method: describe
+  modules: &modules [ctx, store]
+  imports: &imports
+    component: kickside.component:component
+    types: kickside.mailbox:types
+- name: list_folders
+  kind: function.lua
+  source: file://driver.lua
+  method: list_folders
+  modules: *modules
+  imports: *imports
+- name: search
+  kind: function.lua
+  source: file://driver.lua
+  method: search
+  modules: *modules
+  imports: *imports
+- name: get_messages
+  kind: function.lua
+  source: file://driver.lua
+  method: get_messages
+  modules: *modules
+  imports: *imports
+- name: get_thread
+  kind: function.lua
+  source: file://driver.lua
+  method: get_thread
+  modules: *modules
+  imports: *imports
+- name: get_attachment
+  kind: function.lua
+  source: file://driver.lua
+  method: get_attachment
+  modules: *modules
+  imports: *imports
+- name: changes
+  kind: function.lua
+  source: file://driver.lua
+  method: changes
+  modules: *modules
+  imports: *imports
+- name: other_driver
+  kind: contract.binding
+  meta: {title: Second example mailbox, provider: third}
+  contracts:
+  - contract: kickside.mailbox:driver
+    context_required: [component_id]
+    methods:
+      describe: app.example:describe
+      list_folders: app.example:list_folders
+      search: app.example:search
+      get_messages: app.example:get_messages
+      get_thread: app.example:get_thread
+      get_attachment: app.example:get_attachment
+      changes: app.example:changes
+- name: twin_driver_a
+  kind: contract.binding
+  meta: {title: Second example mailbox, provider: twin}
+  contracts:
+  - contract: kickside.mailbox:driver
+    context_required: [component_id]
+    methods:
+      describe: app.example:describe
+      list_folders: app.example:list_folders
+      search: app.example:search
+      get_messages: app.example:get_messages
+      get_thread: app.example:get_thread
+      get_attachment: app.example:get_attachment
+      changes: app.example:changes
+- name: twin_driver_b
+  kind: contract.binding
+  meta: {title: Second example mailbox, provider: twin}
+  contracts:
+  - contract: kickside.mailbox:driver
+    context_required: [component_id]
+    methods:
+      describe: app.example:describe
+      list_folders: app.example:list_folders
+      search: app.example:search
+      get_messages: app.example:get_messages
+      get_thread: app.example:get_thread
+      get_attachment: app.example:get_attachment
+      changes: app.example:changes
+- name: runtime
+  kind: security.policy
+  groups: [kickside.security.groups:members]
+  policy:
+    resources: [app.example:connection, app.example:driver, app.example:other_driver, app.example:twin_driver_a, app.example:twin_driver_b, app.example:mails, 'app.example:*']
+    actions: [registry.get, contract.open, funcs.call, store.get, store.key.get]
+    effect: allow

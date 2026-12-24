@@ -11,6 +11,7 @@ local component = require("component")
 local types = require("types")
 local identity = require("identity")
 local json = require("json")
+local time = require("time")
 local process = require("process")
 local lifecycle_trace = require("lifecycle_trace")
 
@@ -64,6 +65,21 @@ local function activate(h: fixture.Handle, enabled: boolean, fail: boolean?)
     local request: Map = enabled and { declaration = { plugins = { { use = PLUGIN } } }, plugin_configs = { [PLUGIN] = { fail = fail == true } } }
         or { declaration = { remove = { plugins = { PLUGIN } } } }
     local _, err = h.call("apply_schema", request)
+    assert(not err, tostring(err))
+end
+
+local function stored_plugins(h: fixture.Handle): { [string]: Map }
+    local db = assert(sql.get("app:db"))
+    local out, err = db:query("SELECT plugin_state FROM kickside_pim_catalog WHERE catalog_id = $1", { h.id })
+    db:release()
+    assert(not err, tostring(err))
+    return assert(json.decode(out[1].plugin_state)) :: { [string]: Map }
+end
+
+local function store_plugins(h: fixture.Handle, state: { [string]: Map })
+    local db = assert(sql.get("app:db"))
+    local _, err = db:execute("UPDATE kickside_pim_catalog SET plugin_state = $1 WHERE catalog_id = $2", { assert(json.encode(state)), h.id })
+    db:release()
     assert(not err, tostring(err))
 end
 
@@ -213,6 +229,86 @@ local function define()
             test.eq(lifecycle.error.code, "attachment_mismatch")
         end)
 
+        test.it("refuses a stranger's component at the attachment id when the stranger is a catalog member", function()
+            local h = fixture.catalog()
+            activate(h, true)
+            wait_for(h, false)
+            local original = assert(attachment(h))
+            local context = original.private_context :: Map
+            rows(h)
+            local deleted = assert((h.executor :: funcs.Executor):call("app:pim_call", {
+                op = "delete_component", catalog_id = original.component_id,
+            }))
+            test.is_true(deleted.success, tostring(deleted.error))
+            test.eq(job_wait.settled(assert(deleted.job_id), 30).status, "done")
+
+            local member = scoped.member()
+            test.is_true(assert(h.call("grant", { subject_id = member.id, mask = 15 })).success)
+            local registered = assert(member.call("register_component", {
+                component_id = original.component_id, impl_id = original.impl_id,
+                private_context = {
+                    catalog_id = h.id, pim_plugin = PLUGIN, generation = context.generation, config = context.config,
+                },
+            }))
+            test.is_true(registered.success, tostring(registered.error))
+            test.is_true(assert(member.call("set_component_meta", { owner = h.id }, original.component_id)).success)
+            assert(h.call("configure_plugin", { plugin = PLUGIN, config = { fail = false }, reset = true }))
+            fixture.await_plugin_job(h, 10)
+
+            local lifecycle = assert(h.call("plugin_context", { plugin = PLUGIN })).lifecycle
+            test.eq(lifecycle.state, "failed")
+            test.eq(lifecycle.error.code, "attachment_mismatch")
+        end)
+
+        test.it("refuses an attachment of another catalog that runs as the same principal", function()
+            local h = fixture.catalog()
+            activate(h, true)
+            wait_for(h, false)
+            local original = assert(attachment(h))
+            local context = original.private_context :: Map
+            rows(h)
+            local deleted = assert((h.executor :: funcs.Executor):call("app:pim_call", {
+                op = "delete_component", catalog_id = original.component_id,
+            }))
+            test.is_true(deleted.success, tostring(deleted.error))
+            test.eq(job_wait.settled(assert(deleted.job_id), 30).status, "done")
+
+            local foreign = assert(h.call("register_component", {
+                component_id = original.component_id, impl_id = original.impl_id,
+                private_context = { catalog_id = fixture.catalog({ bare = true }).id, pim_plugin = PLUGIN,
+                    generation = context.generation, config = context.config },
+            }))
+            test.is_true(foreign.success, tostring(foreign.error))
+            assert(h.call("configure_plugin", { plugin = PLUGIN, config = { fail = false }, reset = true }))
+            fixture.await_plugin_job(h, 10)
+
+            local lifecycle = assert(h.call("plugin_context", { plugin = PLUGIN })).lifecycle
+            test.eq(lifecycle.state, "failed")
+            test.eq(lifecycle.error.code, "attachment_mismatch")
+        end)
+
+        test.it("recovers a plugin that stands refused for its attachment at the next reconcile", function()
+            local h = fixture.catalog()
+            activate(h, true)
+            wait_for(h, false)
+            local state = stored_plugins(h)
+            state[PLUGIN].lifecycle = { state = "failed", error = { kind = errors.CONFLICT, code = "attachment_mismatch",
+                message = "attachment execution identity differs from its catalog" } }
+            store_plugins(h, state)
+            test.eq(assert(h.call("plugin_context", { plugin = PLUGIN })).lifecycle.state, "failed")
+            lifecycle_trace.start(h.id)
+
+            test.eq(assert(funcs.call("kickside.pim.jobs:plugins_boot")).status, "success")
+            local deadline = time.now():add(30 * time.SECOND)
+            local lifecycle = assert(h.call("plugin_context", { plugin = PLUGIN })).lifecycle
+            while lifecycle.state ~= "ready" and time.now():before(deadline) do
+                time.sleep("200ms")
+                lifecycle = assert(h.call("plugin_context", { plugin = PLUGIN })).lifecycle
+            end
+            test.eq(lifecycle.state, "ready", json.encode(lifecycle))
+            test.eq(lifecycle_trace.read(h.id).calls[1], "attached")
+        end)
+
         test.it("keeps the state feed working after saving unchanged configuration",function()
             local h=fixture.catalog()
             assert(h.call("apply_schema",{declaration={plugins={{use="app:state_plugin"}}},plugin_configs={["app:state_plugin"]={marker="stable"}}}))
@@ -331,6 +427,9 @@ local function define()
             test.eq(#second.changes,1)
             test.is_true(second.bootstrap)
             test.is_true(second.done)
+            -- The prepared head goes to the next reader of the feed, so the plugin's own worker reads its last page first.
+            local settled=assert(h.call("settle",{kind="app:state_fold",projection_key="kickside.pim.plugin:app:state_plugin",deadline_ms=10000}))
+            test.is_true(settled.done)
             local host_position=assert(h.call("get_schema",{})).as_of
             faults.arm(h.id, "feed_head", nil, { event_count = host_position + 1 })
             local behind=assert(h.call("plugin_feed",{plugin="app:state_plugin",kind="app:state_fold",token=first.token}))

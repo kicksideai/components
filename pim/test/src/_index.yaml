@@ -354,6 +354,9 @@ entries:
     meta: { comment: Harness realtime broadcast; catalogs only notify their readers. }
     source: file://realtime_fake.lua
     method: broadcast
+    modules: [process]
+    imports:
+      faults: app:thread_faults_lib
 
   - name: realtime_binding
     kind: contract.binding
@@ -757,6 +760,19 @@ entries:
       fixture: app:fixture
       steps: app:steps
       types: kickside.pim:types
+
+  - name: query_plan_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim, timeout: 300s, comment: "The database plan of the text query." }
+    source: file://query_plan_test.lua
+    method: run
+    imports:
+      database: app:database
+      test: wippy.test:test
+      fixture: app:fixture
+      types: kickside.pim:types
+      index_query: kickside.pim.persist:index_query
+      layout: kickside.pim.persist:layout
 
   - name: query_test
     kind: function.lua
@@ -1428,13 +1444,14 @@ entries:
     meta: { type: test, suite: kickside_pim, timeout: 300s, comment: "Automation ports resolve to their bindings and events, and every emitted event matches its declared schema." }
     source: file://ports_test.lua
     method: run
-    modules: [registry, json, time]
+    modules: [registry, json, time, contract]
     imports:
       retention: app:retention_fixture
       steps: app:steps
       test: wippy.test:test
       fixture: app:fixture
       types: kickside.pim:types
+      member_scope: app:member_scope
 
   - name: access_test
     kind: function.lua
@@ -2209,6 +2226,16 @@ entries:
       maintenance_repo: kickside.pim.persist:maintenance_repo
       release_job_repo: kickside.pim.persist:release_job_repo
 
+  - name: migration_released_test
+    kind: function.lua
+    meta: { type: test, suite: a_released_schema, timeout: 300s }
+    source: file://migration_released_test.lua
+    method: run
+    modules: [funcs, sql, json, events, channel, time]
+    imports:
+      test: wippy.test:test
+      database: app:database
+
   - name: job_wait
     kind: library.lua
     source: file://job_wait.lua
@@ -2490,7 +2517,7 @@ entries:
     meta: { type: test, suite: kickside_pim, timeout: 120s }
     source: file://plugin_projection_test.lua
     method: run
-    modules: [funcs, sql, json, security, process]
+    modules: [funcs, sql, json, security, process, time]
     imports:
       lifecycle_trace: app:plugin_lifecycle_trace_lib
       job_wait: app:job_wait

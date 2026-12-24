@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 organization: kickside
 module: pim-admin
+type: plugin
 description: 'Set up product catalogs: fields, allowed values, rules and add-ons.'
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components

@@ -4,12 +4,13 @@ import { WorkError } from './client'
 const messages: Record<string, string> = {
   board_creation_denied: 'Creating a board requires Work administration.',
   key_prefix_taken: 'That key prefix is in use. Choose another prefix.',
-  gate_release_required: 'This issue stays in review until the required approvals and conditions are met.',
-  conflict: 'This issue changed while you were working. Review the latest version and try again.',
-  version_conflict: 'This issue changed while you were working. Review the latest version and try again.',
-  when_failed: 'This issue does not meet the conditions for that move.',
+  gate_release_required: 'This stays in review until the required approvals and conditions are met.',
+  conflict: 'This changed while you were working. Review the latest version and try again.',
+  version_conflict: 'This changed while you were working. Review the latest version and try again.',
+  when_failed: 'The conditions for that move are not met.',
   permission_denied: 'You do not have permission to make this change.',
   not_found: 'That work item is no longer available.',
+  read_deadline: 'This board took too long to answer. Try again, or narrow the filter.',
   plugin_projection_gap: 'Work is updating this view. Try refreshing in a moment.',
 }
 

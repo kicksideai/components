@@ -37,7 +37,7 @@ function conformance() {
 before(() => {
   mkdirSync(cache, { recursive: true })
   root = mkdtempSync(resolve(cache, 'conformance-'))
-  for (const path of ['work/Makefile', 'work/scripts/check-module.mjs', 'scripts/check_structure.py', 'scripts/module-rules.mjs']) {
+  for (const path of ['work/Makefile', 'work/scripts/check-module.mjs', 'scripts/check_structure.mjs', 'scripts/module-rules.mjs']) {
     mkdirSync(dirname(resolve(root, path)), { recursive: true })
     copyFileSync(resolve(source, path), resolve(root, path))
   }
@@ -54,7 +54,7 @@ before(() => {
 after(() => rmSync(root, { recursive: true, force: true }))
 
 test('the structure checker rejects report-only mode', () => {
-  const result = invoke('python3', '-B', 'scripts/check_structure.py', 'work', '--report-only')
+  const result = invoke(process.execPath, 'scripts/check_structure.mjs', 'work', '--report-only')
   assert.equal(result.status, 2, result.output)
   assert.match(result.output, /unrecognized arguments: --report-only/)
 })
@@ -118,21 +118,23 @@ test('a host-scoped module names its access policy and declares no intent', () =
 
 test('a declared hold fixture passes only in its own file and is reported once it is gone', () => {
   const declared = 'work/test/src/retention_fleet.yaml'
-  write(declared, "entries:\n- name: retention_at\n  owner: kickside.work.jobs:retention\n")
+  write(declared, "entries:\n- name: retention_at\n  owner: kickside.work.jobs:retention\n  read_threads: kickside.work.read:threads\n")
   try {
     const clean = conformance()
     assert.equal(clean.status, 0, clean.output)
 
-    write('work/test/src/other.yaml', "owner: kickside.work.jobs:retention\n")
+    write('work/test/src/other.yaml', "owner: kickside.work.jobs:retention\nread_threads: kickside.work.read:threads\n")
     const copied = conformance()
     assert.equal(copied.status, 1, copied.output)
     assert.ok(copied.output.includes('work/test/src/other.yaml:1: private Work reference'), copied.output)
+    assert.ok(copied.output.includes('work/test/src/other.yaml:2: private Work reference'), copied.output)
     rmSync(resolve(root, 'work/test/src/other.yaml'))
 
     write(declared, 'entries: []\n')
     const stale = conformance()
     assert.equal(stale.status, 1, stale.output)
     assert.match(stale.output, /retention_fleet\.yaml: private Work reference: kickside\.work\.jobs:retention: declared fixture is no longer present/)
+    assert.match(stale.output, /retention_fleet\.yaml: private Work reference: kickside\.work\.read:threads: declared fixture is no longer present/)
   } finally {
     rmSync(resolve(root, declared))
   }
@@ -183,8 +185,10 @@ end
 `)
   write('work/test/.wippy.yaml', `override:
   app:db:kind: db.sql.postgres
-  kickside.workflows:policy:meta.launch.completion_check.initial: 1s
-  kickside.automation:policy:meta.delivery.retry_after_ms: 1000
+profiles:
+  released-work-install:
+    disable:
+      entries.add: ['kickside.work.jobs:owner']
 `)
   write('work/test/src/public.yaml', `namespace: app
 entries:

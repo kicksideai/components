@@ -82,6 +82,19 @@ describe('Mail delivery settings block', () => {
     wrapper.unmount()
   })
 
+  it('reads delivery status again when a settings card reports a save', async () => {
+    const backend = server({ driver: dispatch })
+    serve(backend.routes)
+    const wrapper = await open()
+    expect(wrapper.text()).toContain('Add a Dispatch API key.')
+    backend.state.driver = courier
+    wrapper.get('kickside-settings-provider').element.dispatchEvent(new CustomEvent('saved', { detail: { provider: 'example.dispatch' } }))
+    await flushPromises()
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('Add a Dispatch API key.')
+    wrapper.unmount()
+  })
+
   it('renders settings for a driver whose namespace Settings has not claimed', async () => {
     serve(server({ driver: courier }).routes)
     const wrapper = await open([])

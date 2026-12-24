@@ -21,11 +21,12 @@ import ChipPicker from './ChipPicker.vue'
 import { uniqueId, stateTitle, kindTitle, transitionTitle } from './process'
 import PrincipalSourceEditor from './PrincipalSourceEditor.vue'
 import ApproversEditor from './ApproversEditor.vue'
-const props = defineProps<{ state: State & { stage?: string }; process: Process; draft: Declaration; boardId?: string }>()
+const props = defineProps<{ state: State & { stage?: string }; process: Process; draft: Declaration; boardId?: string; kindLocked?: boolean }>()
 const emit = defineEmits<{ validity: [key: string, valid: boolean]; kind: [kind: string] }>()
 const outcomeTransitions = computed(() => (props.process.transitions ?? []).filter(t => t.from === 'any' || t.from.includes(props.state.id)))
 const kinds = [{ value: 'human', icon: 'user' }, { value: 'gate', icon: 'shield-check' }, { value: 'automated', icon: 'bolt' }, { value: 'parallel', icon: 'arrows-split' }]
 function changeKind(value: string) {
+  if (props.kindLocked) return
   const s = props.state
   s.kind = value; delete s.run; delete s.release_when; delete s.regions; delete s.join; delete s.due; if (value === 'automated' || value === 'gate') delete s.awaiting
   if (value === 'automated') s.run = { stage: s.id, retry: { max: 1, backoff: 'PT1M' } }
@@ -52,6 +53,7 @@ function failure(value: string | null) { if (!props.state.run) return; if (value
       optionValue="value"
       optionDisabled="disabled"
       :allow-empty="false"
+      :disabled="kindLocked"
       aria-label="Who moves the item on"
       @update:model-value="changeKind"
     >
@@ -61,6 +63,7 @@ function failure(value: string | null) { if (!props.state.run) return; if (value
         ></template
       >
     </SelectButton>
+    <small v-if="kindLocked" class="work-muted">Existing states cannot change kind. Add a new state instead.</small>
 
     <template v-if="state.kind === 'gate' && state.release_when">
       <h4 class="work-process-group">Approval</h4>

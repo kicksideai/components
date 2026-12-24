@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { reactive, ref, computed, onMounted } from 'vue'
+import { reactive, ref, computed, onMounted, useId } from 'vue'
 import { Icon } from '@iconify/vue'
+import InputText from 'primevue/inputtext'
+import Select from 'primevue/select'
 import { api } from '@wippy-fe/proxy'
 import { useProps } from '@wippy-fe/webcomponent-vue'
+import { hintOf, titleOf } from '../setting-text'
 import WcMount from './WcMount.vue'
 
 // SSO admin shell. It owns only the module-wide Global settings; every provider
@@ -23,16 +26,21 @@ interface Setting {
   value: unknown
   value_type: 'string' | 'int' | 'bool' | 'duration' | 'json' | 'secret'
   has_value?: boolean
+  title?: string
   description?: string
   schema?: FieldSchema | null
 }
-interface SettingMeta { namespace: string, key: string, value_type: Setting['value_type'], schema?: FieldSchema | null, description?: string, has_value?: boolean, value?: unknown }
+interface SettingMeta { namespace: string, key: string, value_type: Setting['value_type'], schema?: FieldSchema | null, title?: string, description?: string, has_value?: boolean, value?: unknown }
 interface ProviderUi { accent?: string, intro?: string, docs_url?: string, docs_label?: string }
-interface Provider { id: string, label: string, icon?: string, engine: string, namespace: string, ui_component?: string, ui?: ProviderUi, fields: string[] }
+interface Provider { id: string, label: string, icon?: string, engine: string, namespace: string, ui_component?: string, ui?: ProviderUi, fields: string[], group_mapping_applies?: boolean }
 interface ScopeOption { id: string, label: string }
 
 type Kind = 'bool' | 'secret' | 'list' | 'group' | 'mapping' | 'text'
 interface Pair { k: string, v: string }
+
+const formId = useId()
+const fieldId = (s: Setting, part: string) => `${formId}-${s.key}-${part}`
+const describedBy = (s: Setting) => hintOf(s) ? fieldId(s, 'hint') : undefined
 
 const DEFAULT_GLOBAL_NS = 'kickside.sso'
 const DEFAULT_CARD_TAG = 'kickside-sso-provider'
@@ -83,15 +91,17 @@ const visibleProviders = computed(() => providers.value.filter(p => p.id === pin
 // The Global card: a master enable switch in the header, the rest grouped like a
 // provider card. Keys absent from the registry are simply skipped.
 const MASTER_KEY = 'enabled'
+const GROUP_SYNC = 'Group sync'
 const GLOBAL_GROUPS: { title: string, icon: string, keys: string[] }[] = [
   { title: 'Provisioning', icon: 'tabler:user-plus', keys: ['auto_provision', 'allowed_email_domains', 'default_group'] },
-  { title: 'Group sync', icon: 'tabler:users-group', keys: ['group_claim_name', 'group_mapping'] },
+  { title: GROUP_SYNC, icon: 'tabler:users-group', keys: ['group_claim_name', 'group_mapping'] },
   { title: 'Redirects', icon: 'tabler:route', keys: ['post_login_redirect_allowlist'] },
 ]
 const masterId = computed(() => cid(globalNs.value, MASTER_KEY))
 const globalGroups = computed(() =>
   GLOBAL_GROUPS.map(g => ({ ...g, ids: g.keys.map(k => cid(globalNs.value, k)).filter(id => !!get(id)) }))
     .filter(g => g.ids.length))
+const unmappedProviders = computed(() => providers.value.filter(p => p.group_mapping_applies === false))
 const globalDirty = computed(() => globalIds.value.some(id => { const s = get(id); return s && changed(s) }))
 const globalSaved = computed(() => globalIds.value.some(id => savedKeys[id]))
 
@@ -170,6 +180,7 @@ function cardConfig(p: Provider) {
       value_type: s?.value_type ?? 'string',
       value: s?.value,
       has_value: s?.has_value,
+      title: s?.title,
       description: s?.description,
       schema: s?.schema ?? null,
     }
@@ -188,6 +199,7 @@ async function refetchSettings(): Promise<Provider[]> {
     key: m.key,
     value_type: m.value_type,
     schema: m.schema ?? null,
+    title: m.title,
     description: m.description,
     has_value: m.has_value,
     value: m.value,
@@ -236,7 +248,7 @@ async function persist(ids: readonly string[], scopeId: string) {
       }
     }
     if (saved.length) {
-      await refetchSettings()
+      providers.value = await refetchSettings()
       for (const id of saved) { const s = get(id); if (s) seed(s) }
       setTimeout(() => { for (const id of saved) delete savedKeys[id] }, 2500)
     }
@@ -287,10 +299,11 @@ onMounted(load)
 
           <div v-if="get(masterId)" class="ap-toggle-row">
             <div class="ap-toggle-text">
-              <span class="ap-toggle-name">Enabled</span>
-              <span v-if="get(masterId)!.description" class="ap-toggle-desc">{{ get(masterId)!.description }}</span>
+              <span :id="fieldId(get(masterId)!, 'title')" class="ap-toggle-name">{{ titleOf(get(masterId)!) }}</span>
+              <span v-if="hintOf(get(masterId)!)" :id="fieldId(get(masterId)!, 'hint')" class="ap-toggle-desc">{{ hintOf(get(masterId)!) }}</span>
             </div>
             <button type="button" class="ks-switch" :class="{ on: drafts[masterId] }" role="switch"
+              :aria-labelledby="fieldId(get(masterId)!, 'title')" :aria-describedby="describedBy(get(masterId)!)"
               :aria-checked="!!drafts[masterId]" @click="drafts[masterId] = !drafts[masterId]">
               <span class="ks-switch-knob" />
             </button>
@@ -298,45 +311,52 @@ onMounted(load)
 
           <div v-for="g in globalGroups" :key="g.title" class="pv-group">
             <h3 class="pv-group-title"><Icon :icon="g.icon" aria-hidden="true" /> {{ g.title }}</h3>
+            <template v-if="g.title === GROUP_SYNC">
+              <p v-for="p in unmappedProviders" :key="p.id" class="ap-note">
+                {{ p.label }} groups sync only with your own tenant. Set it in the {{ p.label }} settings.
+              </p>
+            </template>
 
             <div v-for="id in g.ids" :key="id" class="pv-field">
               <template v-if="kindOf(get(id)!) === 'bool'">
                 <div class="ap-toggle-row">
                   <div class="ap-toggle-text">
-                    <span class="ap-toggle-name">{{ get(id)!.description || get(id)!.key }}</span>
+                    <span :id="fieldId(get(id)!, 'title')" class="ap-toggle-name">{{ titleOf(get(id)!) }}</span>
+                    <span v-if="hintOf(get(id)!)" :id="fieldId(get(id)!, 'hint')" class="ap-toggle-desc">{{ hintOf(get(id)!) }}</span>
                   </div>
                   <button type="button" class="ks-switch" :class="{ on: drafts[id] }" role="switch"
+                    :aria-labelledby="fieldId(get(id)!, 'title')" :aria-describedby="describedBy(get(id)!)"
                     :aria-checked="!!drafts[id]" @click="drafts[id] = !drafts[id]"><span class="ks-switch-knob" /></button>
                 </div>
               </template>
 
               <template v-else>
-                <label class="ap-blabel">{{ get(id)!.description || get(id)!.key }}</label>
+                <span :id="fieldId(get(id)!, 'title')" class="ap-blabel">{{ titleOf(get(id)!) }}</span>
 
-                <select v-if="kindOf(get(id)!) === 'group'" class="ap-binput"
-                  :value="drafts[id]" @change="drafts[id] = ($event.target as HTMLSelectElement).value">
-                  <option value="">— none —</option>
-                  <option v-for="o in scopes" :key="o.id" :value="o.id">{{ o.label }}</option>
-                </select>
+                <Select v-if="kindOf(get(id)!) === 'group'" class="ap-select" placeholder="None" show-clear
+                  :aria-labelledby="fieldId(get(id)!, 'title')"
+                  :model-value="drafts[id] || null" :options="scopes" option-label="label" option-value="id"
+                  @update:model-value="drafts[id] = $event ?? ''" />
 
-                <div v-else-if="kindOf(get(id)!) === 'mapping'" class="ks-map">
+                <div v-else-if="kindOf(get(id)!) === 'mapping'" class="ks-map" role="group"
+                  :aria-labelledby="fieldId(get(id)!, 'title')" :aria-describedby="describedBy(get(id)!)">
                   <div v-for="(row, i) in (drafts[id] as Pair[])" :key="i" class="ks-map-row">
-                    <input class="ap-binput" placeholder="IdP group" :value="row.k"
-                      @input="row.k = ($event.target as HTMLInputElement).value" />
+                    <InputText v-model="row.k" fluid placeholder="Provider group" aria-label="Provider group" />
                     <Icon icon="tabler:arrow-right" class="ks-map-arrow" aria-hidden="true" />
-                    <select class="ap-binput" :value="row.v" @change="row.v = ($event.target as HTMLSelectElement).value">
-                      <option value="">— select group —</option>
-                      <option v-for="o in scopes" :key="o.id" :value="o.id">{{ o.label }}</option>
-                    </select>
+                    <Select class="ap-select" placeholder="Group" aria-label="Group"
+                      :model-value="row.v || null" :options="scopes" option-label="label" option-value="id"
+                      @update:model-value="row.v = $event" />
                     <button type="button" class="ap-icon-btn" title="Remove" aria-label="Remove mapping" @click="removeRow(id, i)"><Icon icon="tabler:trash" aria-hidden="true" /></button>
                   </div>
-                  <button type="button" class="ap-icon-btn ks-map-add" title="Add mapping" aria-label="Add mapping" @click="addRow(id)"><Icon icon="tabler:plus" aria-hidden="true" /></button>
+                  <button type="button" class="ap-btn ap-btn-ghost ks-map-add" @click="addRow(id)"><Icon icon="tabler:plus" aria-hidden="true" /> Add mapping</button>
                 </div>
 
-                <input v-else type="text" class="ap-binput" :class="{ 'ap-binput-invalid': fieldErrors[id] }"
+                <InputText v-else fluid :invalid="!!fieldErrors[id]"
+                  :aria-labelledby="fieldId(get(id)!, 'title')" :aria-describedby="describedBy(get(id)!)"
                   :placeholder="kindOf(get(id)!) === 'list' ? 'space or comma separated' : ''"
-                  :value="drafts[id]" @input="drafts[id] = ($event.target as HTMLInputElement).value" />
+                  :model-value="String(drafts[id] ?? '')" @update:model-value="drafts[id] = $event" />
 
+                <p v-if="hintOf(get(id)!)" :id="fieldId(get(id)!, 'hint')" class="ap-hint">{{ hintOf(get(id)!) }}</p>
                 <p v-if="fieldErrors[id]" class="ap-hint ap-hint-err">{{ fieldErrors[id] }}</p>
               </template>
             </div>

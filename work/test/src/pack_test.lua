@@ -369,6 +369,29 @@ local function define()
             local historical = assert(admin.call("get_schema", { generation = 2 }, id))
             test.eq(historical.pack.id, "app.pack_catalog:kanban_pack")
         end)
+        test.it("lists a pack's shared views in declared order on every board, then views people add", function()
+            local admin = scoped.admin()
+            originals[#originals + 1] = assert(registry.get(PACK))
+            local incoming = assert(registry.get(PACK))
+            local view = (incoming.data.views :: { Map })[1].view
+            incoming.data.views = {}
+            for _, name in ipairs({ "delta", "alpha", "charlie", "bravo" }) do
+                table.insert(incoming.data.views :: { Map }, { id = name, title = name, view = view })
+            end
+            put(incoming)
+            local function titles(id: string): string
+                local listed = {}
+                for _, row in ipairs(admin.http("POST", "/" .. id .. "/list_views", {}).body.data.views) do listed[#listed + 1] = row.title end
+                return table.concat(listed, ",")
+            end
+            for _ = 1, 2 do
+                local id = empty(admin)
+                assert(install(admin, id, PACK, false))
+                test.eq(titles(id), "delta,alpha,charlie,bravo")
+                assert(admin.call("create_view", { board_id = id, title = "added", view = view }))
+                test.eq(titles(id), "delta,alpha,charlie,bravo,added")
+            end
+        end)
         test.it("requires a resolution when a shared view changes locally and in the next pack", function()
             local admin = scoped.admin()
             local id = empty(admin)

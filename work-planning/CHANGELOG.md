@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.1.26](https://github.com/kicksideai/components/compare/work-planning-v0.1.25...work-planning-v0.1.26) (2026-12-23)
+
+
+### Bug Fixes
+
+* **work-search,work-planning,work-time:** adopt 0.1.55-era tables via additive stage/restore migrations ([#700](https://github.com/kicksideai/components/issues/700)) ([2bc8ed7](https://github.com/kicksideai/components/commit/2bc8ed7cd864c58a672b3eb3ec27414be2dae898))
+
+## [0.1.25](https://github.com/kicksideai/components/compare/work-planning-v0.1.24...work-planning-v0.1.25) (2026-12-22)
+
+
+### Bug Fixes
+
+* **work-planning,work-search,work-time:** add requirement defaults for Work 0.1.55 updates ([#694](https://github.com/kicksideai/components/issues/694)) ([eb3ac4c](https://github.com/kicksideai/components/commit/eb3ac4cea8beb28a5de64a6a7ae7bed57732cbd1))
+
+## [0.1.24](https://github.com/kicksideai/components/compare/work-planning-v0.1.23...work-planning-v0.1.24) (2026-12-21)
+
+
+### Features
+
+* **work-kanban,work-pack-case,work-pack-cicd:** Kanban screens, stage runs, and the Support queue and Release pipeline packs ([#624](https://github.com/kicksideai/components/issues/624)) ([ea6ae9a](https://github.com/kicksideai/components/commit/ea6ae9ae1bc3d065ee3ce051258bb71160cf68e8))
+
 ## [0.1.23](https://github.com/kicksideai/components/compare/work-planning-v0.1.22...work-planning-v0.1.23) (2026-12-06)
 
 

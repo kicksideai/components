@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.1.77](https://github.com/kicksideai/components/compare/work-v0.1.76...work-v0.1.77) (2026-12-23)
+
+
+### Bug Fixes
+
+* **work-search,work-planning,work-time:** adopt 0.1.55-era tables via additive stage/restore migrations ([#700](https://github.com/kicksideai/components/issues/700)) ([2bc8ed7](https://github.com/kicksideai/components/commit/2bc8ed7cd864c58a672b3eb3ec27414be2dae898))
+* **work:** disable Work retention owner during released-install schema reshape ([#698](https://github.com/kicksideai/components/issues/698)) ([b4b7207](https://github.com/kicksideai/components/commit/b4b7207614e24176faac579bafb77000d13aedf1))
+
+## [0.1.76](https://github.com/kicksideai/components/compare/work-v0.1.75...work-v0.1.76) (2026-12-22)
+
+
+### Bug Fixes
+
+* **work:** boards created with Work 0.1.56 or older open again ([23eb862](https://github.com/kicksideai/components/commit/23eb8624162e4d4f7011169b85a7e0517ebc9579))
+* **work:** give databases of Work 0.1.55 or older the current columns, types and indexes ([3b14c4c](https://github.com/kicksideai/components/commit/3b14c4ca7745ed7816594c7ebdae6a31f306ebca))
+
+## [0.1.75](https://github.com/kicksideai/components/compare/work-v0.1.74...work-v0.1.75) (2026-12-22)
+
+
+### Bug Fixes
+
+* **work:** existing databases get the current prefix and retention tables ([7825bc9](https://github.com/kicksideai/components/commit/7825bc97316634327e8127aa969d4192359dee9c))
+* **work:** existing installations can create boards again ([79fa2f0](https://github.com/kicksideai/components/commit/79fa2f07c24c3aaab6ede742014e71046abd96e2))
+
+## [0.1.74](https://github.com/kicksideai/components/compare/work-v0.1.73...work-v0.1.74) (2026-12-21)
+
+
+### Features
+
+* **work-kanban,work-pack-case,work-pack-cicd:** Kanban screens, stage runs, and the Support queue and Release pipeline packs ([#624](https://github.com/kicksideai/components/issues/624)) ([ea6ae9a](https://github.com/kicksideai/components/commit/ea6ae9ae1bc3d065ee3ce051258bb71160cf68e8))
+
+
+### Bug Fixes
+
+* **work:** a board read the database stops at its time limit answers that the read took too long ([#650](https://github.com/kicksideai/components/issues/650)) ([e923294](https://github.com/kicksideai/components/commit/e923294f10eada260ecce7e17eadf90223fb5e89))
+* **work:** a board whose deletion is accepted answers its readers as a deleted board and leaves the board list ([#634](https://github.com/kicksideai/components/issues/634)) ([d142438](https://github.com/kicksideai/components/commit/d1424386d92fcd3c9b5705886bff0525696023b3))
+* **work:** a board's rows are deleted a page at a time in one pass ([#657](https://github.com/kicksideai/components/issues/657)) ([12e649a](https://github.com/kicksideai/components/commit/12e649af9e728148ab27a563ad6c62b146ef9a88))
+* **work:** a view over a plugin projection waits for the replay after a new configuration ([fe98787](https://github.com/kicksideai/components/commit/fe9878703ea856da8ea6fae67f7020390104ab2a))
+* **work:** a view over a plugin waits for the replay after a new configuration ([88a099b](https://github.com/kicksideai/components/commit/88a099b677109385d21d24abac54e9079f432703))
+* **work:** the board owns its stage launcher and one delete removes both ([#631](https://github.com/kicksideai/components/issues/631)) ([0fca63c](https://github.com/kicksideai/components/commit/0fca63cfcc007e80554b442c21f960c0793d8ff2))
+* **work:** the stage launcher's execution root is the launcher ([#630](https://github.com/kicksideai/components/issues/630)) ([d0830f4](https://github.com/kicksideai/components/commit/d0830f4da4d01df8684010d4dfc995a6b3d8d34e))
+
 ## [0.1.73](https://github.com/kicksideai/components/compare/work-v0.1.72...work-v0.1.73) (2026-12-19)
 
 

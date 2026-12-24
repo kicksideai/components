@@ -1730,7 +1730,7 @@
           "catalog_id": {"$pim_ref": "catalog_id"},
           "vocabulary": {"type": "string", "description": "Vocabulary code declared by PIMSchemaGet; list its term codes with PIMTerms."},
           "parent": {"type": "string", "description": "Parent term code in this vocabulary from PIMTerms; omit to preserve it, or use an empty string for no parent."},
-          "retired": {"type": "boolean", "description": "True for retired terms or false for live terms; omit to include both."},
+          "retired": {"type": "boolean", "description": "True to list retired terms together with the live ones; omit or set false for live terms only."},
           "limit": {"$pim_ref": "terms_page"},
           "after": {"$pim_ref": "terms_cursor"}
         },

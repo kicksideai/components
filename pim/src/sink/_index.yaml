@@ -47,7 +47,7 @@ entries:
       catalog_id:
         type: string
         picker: wc-component-picker
-        class: pim_catalog
+        class: pim.catalog
         required: true
         role: primary
         title: Catalog
@@ -130,7 +130,7 @@ entries:
       catalog_id:
         type: string
         picker: wc-component-picker
-        class: pim_catalog
+        class: pim.catalog
         required: true
         role: primary
         title: Catalog
@@ -186,7 +186,7 @@ entries:
       catalog_id:
         type: string
         picker: wc-component-picker
-        class: pim_catalog
+        class: pim.catalog
         required: true
         role: primary
         title: Catalog
@@ -221,7 +221,7 @@ entries:
       catalog_id:
         type: string
         picker: wc-component-picker
-        class: pim_catalog
+        class: pim.catalog
         required: true
         role: primary
         title: Catalog

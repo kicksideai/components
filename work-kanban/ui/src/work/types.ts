@@ -28,6 +28,10 @@ export interface PackSummary {
   id: string
   title: string
   version: string
+  icon?: string
+  description?: string
+  // The interface that opens boards made from the pack.
+  ui_app?: string
   problem?: WorkFinding
   plugins?: { plugin: string, installed: boolean, problem?: WorkFinding }[]
 }

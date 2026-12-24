@@ -7,6 +7,8 @@ import type {
   ShareRequest, ShareSubjectType,
 } from './types'
 
+import { nameAgents } from './agents'
+
 export { ApiError, failure }
 
 const BASE = '/api/v1/mail'
@@ -98,7 +100,11 @@ export type HistoryPage = Items<HistoryItem> & { next_cursor?: string }
 
 export const library = {
   page: libraryPage,
-  get: (key: ResourceKey) => request<Resource>(() => api.get(resourcePath(key)), 'Mail resource'),
+  get: async (key: ResourceKey) => {
+    const resource = await request<Resource>(() => api.get(resourcePath(key)), 'Mail resource')
+    void nameAgents(resource.used_by?.recent_senders ?? [])
+    return resource
+  },
   history: (key: ResourceKey, cursor?: string) => request<HistoryPage>(
     () => api.get(`${resourcePath(key)}/history`, { params: params({ cursor }) }), 'Resource history'),
   revision: (key: ResourceKey, seq: number) => request<Revision>(
@@ -199,9 +205,16 @@ export const principals = {
 }
 
 export const activity = {
-  list: (filter: ActivityFilter) =>
-    request<MessagePage>(() => api.get(`${BASE}/activity`, { params: params({ limit: 50, ...filter }) }), 'Mail activity'),
-  get: (id: string) => request<LogMessage>(() => api.get(`${BASE}/activity/${encodeURIComponent(id)}`), 'Mail message'),
+  list: async (filter: ActivityFilter) => {
+    const page = await request<MessagePage>(() => api.get(`${BASE}/activity`, { params: params({ limit: 50, ...filter }) }), 'Mail activity')
+    void nameAgents(page.items)
+    return page
+  },
+  get: async (id: string) => {
+    const message = await request<LogMessage>(() => api.get(`${BASE}/activity/${encodeURIComponent(id)}`), 'Mail message')
+    void nameAgents([message])
+    return message
+  },
   resend: (id: string) => request<SendReceipt>(() => api.post(`${BASE}/activity/${encodeURIComponent(id)}/resend`, {}), 'Send again'),
 }
 

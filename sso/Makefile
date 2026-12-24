@@ -5,11 +5,13 @@ TYPE   := plugin
 VIS    := public
 EMBED  := --embed ui_fs
 
-.PHONY: build dev publish lint test
+.PHONY: build dev publish lint test test-ui
 build:
 	cd ui && { [ -d node_modules ] || npm install --no-audit --no-fund; } && npm run build
 dev:
 	cd ui && npm run dev
+test-ui:
+	cd ui && { [ -d node_modules ] || npm ci --no-audit --no-fund; } && npm test
 lint:
 	cd test && wippy lint $(WIPPY_LINT_ARGS) --ns 'kickside.$(subst -,_,$(MODULE))' --ns 'kickside.$(subst -,_,$(MODULE)).*'
 test:

@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+organization: kickside
+module: mailbox
+type: plugin
+description: Let agents read the mail of the mailboxes a person connects, whatever service holds them.
+license: LicenseRef-KickSide-Community-1.0
+repository: https://github.com/kicksideai/components
+homepage: https://wippy.ai
+keywords: [kickside, mailbox, email]
+exclude_meta:
+  type: [test, test_helper, test_support]
+exclude:
+- wippy.lock
+- app:**
+- "app.**:**"
+- test/**
+- test:**
+- .wippy/**
+- .wippy:**
+- app.env:**
+- scripts/**
+- src/**/*.spec.ts
+- src/**/*.spec.tsx

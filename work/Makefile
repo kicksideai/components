@@ -12,10 +12,10 @@ TEST_ARGS ?=
 SHELL := bash
 .SHELLFLAGS := -o pipefail -ec
 
-.PHONY: setup lockrefresh lint typecheck check-plugin-docs check-plugin-ids check-conformance check test test-pg test-bare structure verify postgres-up postgres-down release-check publish sync-handbook check-handbook
+.PHONY: setup lockrefresh lint typecheck check-plugin-docs check-plugin-ids check-module-layout check-conformance check test test-pg test-bare structure verify postgres-up postgres-down release-check publish sync-handbook check-handbook
 setup:
 	$(WIPPY) update
-	cd test && $(WIPPY) install
+	cd test && $(WIPPY) update
 lockrefresh:
 	$(WIPPY) update
 	cd test && $(WIPPY) update
@@ -34,7 +34,7 @@ test-bare:
 	cd test && WIPPY="$(WIPPY)" ./run.sh --profile bare $(TEST_ARGS)
 
 structure:
-	python3 -B ../scripts/check_structure.py "../$(STRUCTURE_MODULE)" $(if $(filter-out work work-templates,$(STRUCTURE_MODULE)),--greenfield "$(STRUCTURE_MODULE)") \
+	node ../scripts/check_structure.mjs "../$(STRUCTURE_MODULE)" $(if $(filter-out work work-templates work-search work-planning work-time,$(STRUCTURE_MODULE)),--greenfield "$(STRUCTURE_MODULE)") \
 		$(foreach peer,$(STRUCTURE_PEERS),--peer "../$(peer)") $(STRUCTURE_PLATFORM_ARGS)
 
 check-plugin-docs:
@@ -49,10 +49,12 @@ check-conformance:
 	node scripts/check-module.test.mjs
 	node scripts/check-module.mjs --conformance
 
-check: structure check-plugin-docs check-plugin-ids
+check-module-layout:
+	node --test test/module-layout.test.mjs
+
+check: structure check-plugin-docs check-plugin-ids check-module-layout
 	node scripts/generate-contracts.mjs --check
 	node scripts/check-module.test.mjs
-	node --test test/module-layout.test.mjs
 	node --test test/storage-migrations.test.mjs
 	node test/src/published-harness.test.mjs
 	WIPPY="$(WIPPY)" node scripts/check-module.mjs

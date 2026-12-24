@@ -37,7 +37,7 @@ structure:
 	node scripts/check-module.mjs --structure-only
 
 test-docs:
-	python3 -B scripts/check-error-codes.py
+	node scripts/check-error-codes.mjs
 
 verify: setup
 	$(MAKE) lint typecheck check test test-faults

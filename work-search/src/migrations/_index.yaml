@@ -2,6 +2,16 @@
 version: '1.0'
 namespace: kickside.work.search.migrations
 entries:
+- name: 00_released_stage
+  kind: function.lua
+  meta:
+    type: migration
+    tags: [work-search]
+    timestamp: '2026-11-19T02:00:00Z'
+  source: file://00_released_stage.lua
+  method: migrate
+  imports:
+    migration: wippy.migration:migration
 - name: 01_search
   kind: function.lua
   meta:
@@ -9,6 +19,16 @@ entries:
     tags: [work-search]
     timestamp: '2026-11-19T03:00:00Z'
   source: file://01_search.lua
+  method: migrate
+  imports:
+    migration: wippy.migration:migration
+- name: 02_released_restore
+  kind: function.lua
+  meta:
+    type: migration
+    tags: [work-search]
+    timestamp: '2026-11-19T04:00:00Z'
+  source: file://02_released_restore.lua
   method: migrate
   imports:
     migration: wippy.migration:migration

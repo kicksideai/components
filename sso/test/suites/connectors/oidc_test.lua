@@ -124,6 +124,24 @@ local function define_tests()
             test.is_nil(claims)
             test.is_true(err:find("tid", 1, true) ~= nil)
         end)
+
+        it("treats percent sequences in tid literally without crashing gsub", function()
+            local claims, err = oidc.validate_id_token(MT, token({
+                iss = "https://login.microsoftonline.com/tenant%s%1%%/v2.0",
+                tid = "tenant%s%1%%", aud = "client-x", exp = 4102444800, sub = "u-pct",
+            }), nil)
+            test.is_nil(err)
+            test.not_nil(claims)
+            test.eq(claims.sub, "u-pct")
+
+            local bad_claims, bad_err = oidc.validate_id_token(MT, token({
+                iss = "https://login.microsoftonline.com/other-tenant/v2.0",
+                tid = "tenant%s%1%%", aud = "client-x", exp = 4102444800, sub = "u-pct",
+            }), nil)
+            test.is_nil(bad_claims)
+            test.not_nil(bad_err)
+            test.is_true(bad_err:find("issuer", 1, true) ~= nil)
+        end)
     end)
 end
 

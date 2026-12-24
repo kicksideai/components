@@ -112,8 +112,10 @@ end
 
 -- reconcile_sso_groups reconciles the provider-sourced memberships of a user to the
 -- mapped set on every login, leaving manual and other-provider memberships intact.
--- An absent groups claim reconciles to empty, dropping the provider's prior grants.
+-- An absent groups claim reconciles to empty, dropping the provider's prior grants;
+-- an identity marked keep_groups leaves the memberships as they are.
 local function reconcile_sso_groups(user_id, identity)
+    if identity.keep_groups then return nil end
     local inst, oerr = provisioning()
     if not inst then return oerr end
     local g = config.global()
@@ -139,7 +141,7 @@ end
 
 -- resolve turns a verified identity into an active local user, provisioning or
 -- linking as policy allows. identity = { provider, subject, email, email_verified,
--- name, groups }. Returns (user, err).
+-- name, groups, keep_groups }. Returns (user, err).
 function M.resolve(identity)
     if type(identity) ~= "table" or not identity.provider or not identity.subject then
         return nil, "provider and subject are required"

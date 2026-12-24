@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.1.49](https://github.com/kicksideai/components/compare/sso-v0.1.48...sso-v0.1.49) (2026-12-23)
+
+
+### Bug Fixes
+
+* **sso:** use literal gsub replacement functions for tenant/tid substitution ([#705](https://github.com/kicksideai/components/issues/705)) ([4dc836b](https://github.com/kicksideai/components/commit/4dc836b3b74a5c4106472da4e3046f200352b07d))
+
+## [0.1.48](https://github.com/kicksideai/components/compare/sso-v0.1.47...sso-v0.1.48) (2026-12-21)
+
+
+### Bug Fixes
+
+* **sso:** sign-in by email address needs a confirmation for that address ([147a728](https://github.com/kicksideai/components/commit/147a728c30b88ae1944d2ae3e38d8200e2542f6f))
+* **sso:** sign-in by email address needs a confirmation for that address ([959e16d](https://github.com/kicksideai/components/commit/959e16d7f85bf57df83c863408f96ce072f257e7))
+
 ## [0.1.47](https://github.com/kicksideai/components/compare/sso-v0.1.46...sso-v0.1.47) (2026-12-11)
 
 

@@ -4,6 +4,7 @@ namespace: kickside.work.planning
 entries:
 - name: definition
   kind: ns.definition
+  readme: file://README.md
   meta:
     title: Work Planning
 - name: dep.work
@@ -32,13 +33,18 @@ entries:
   version: '*'
 - name: target_db
   kind: ns.requirement
+  default: app:db
   meta:
     value_kind: db.sql
     comment: Bind to the same SQL database as kickside.work:target_db.
   targets:
   - entry: kickside.work.planning:db_config
     path: .meta.db_id
+  - entry: kickside.work.planning.migrations:00_released_stage
+    path: .meta.target_db
   - entry: kickside.work.planning.migrations:01_planning
+    path: .meta.target_db
+  - entry: kickside.work.planning.migrations:02_released_restore
     path: .meta.target_db
   - entry: kickside.work.planning.security:db_access
     path: .policy.resources
@@ -177,6 +183,7 @@ entries:
 # BEGIN GENERATED CONTRACTS AND ROUTER
 - name: api_router
   kind: ns.requirement
+  default: app:api
   meta: {value_kind: http.router, comment: Bind to the authenticated Work router.}
   targets:
   - {entry: 'kickside.work.planning.api:plan_close.endpoint', path: .meta.router}

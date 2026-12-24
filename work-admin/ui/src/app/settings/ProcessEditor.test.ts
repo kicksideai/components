@@ -165,3 +165,36 @@ it('keeps generated process identifiers valid and unique for long human names', 
   expect(new Set(created.map(p => p.id)).size).toBe(2)
   for (const process of created) { expect(process.id).toMatch(/^[a-z][a-z0-9_]{0,39}$/); expect(process.name).toBe('A deliberately long process name that keeps its full human title') }
 })
+
+it('locks state kind on existing states from original schema while allowing kind choice on new states', async () => {
+  const original = schema().declaration
+  const draft = reactive(structuredClone(original))
+  const w = mount(ProcessEditor, { props: { draft, original } }); wrappers.push(w)
+  await w.get('.work-graph-node').trigger('click')
+  const existingState = w.getComponent(StateSettings)
+  const existingKinds = existingState.getComponent(SelectButton)
+  expect(existingKinds.props('disabled')).toBe(true)
+  expect(existingState.text()).toContain('Existing states cannot change kind. Add a new state instead.')
+  await existingKinds.vm.$emit('update:modelValue', 'automated')
+  await flushPromises()
+  expect(draft.processes![0].states[0].kind).toBeUndefined()
+  expect(draft.processes![0].states[0].run).toBeUndefined()
+
+  await w.get('button[aria-label="Add state"]').trigger('click')
+  await flushPromises()
+  const addedState = w.getComponent(StateSettings)
+  const addedKinds = addedState.getComponent(SelectButton)
+  expect(addedKinds.props('disabled')).toBe(false)
+  expect(addedState.text()).not.toContain('Existing states cannot change kind')
+  await addedKinds.setValue('gate')
+  expect(draft.processes![0].states[1].kind).toBe('gate')
+})
+
+it('excludes the current state by id in the Next state picker and labels it cleanly', async () => {
+  const { draft, w } = editor()
+  await w.get('.work-graph-node').trigger('click')
+  await w.get('[aria-label="State inspector"] button[aria-label="Add transition"]').trigger('click')
+  const picker = w.findAllComponents(Select).find(c => c.props('ariaLabel') === 'Next state')!
+  expect(picker.element.closest('label')?.textContent).toContain('Next state')
+  expect(picker.props('options')?.map((o: { value: string }) => o.value)).toEqual(['doing', 'done'])
+})

@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.1.40](https://github.com/kicksideai/components/compare/work-admin-v0.1.39...work-admin-v0.1.40) (2026-12-23)
+
+
+### Bug Fixes
+
+* **work-admin:** lock existing state kind and label Next state picker ([#699](https://github.com/kicksideai/components/issues/699)) ([616d365](https://github.com/kicksideai/components/commit/616d365b2e6240e997f61550698d113138e3d439))
+
+## [0.1.39](https://github.com/kicksideai/components/compare/work-admin-v0.1.38...work-admin-v0.1.39) (2026-12-21)
+
+
+### Features
+
+* **work-kanban,work-pack-case,work-pack-cicd:** Kanban screens, stage runs, and the Support queue and Release pipeline packs ([#624](https://github.com/kicksideai/components/issues/624)) ([ea6ae9a](https://github.com/kicksideai/components/commit/ea6ae9ae1bc3d065ee3ce051258bb71160cf68e8))
+
+
+### Bug Fixes
+
+* **work:** a view over a plugin waits for the replay after a new configuration ([88a099b](https://github.com/kicksideai/components/commit/88a099b677109385d21d24abac54e9079f432703))
+
 ## [0.1.38](https://github.com/kicksideai/components/compare/work-admin-v0.1.37...work-admin-v0.1.38) (2026-12-12)
 
 

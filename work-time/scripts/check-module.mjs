@@ -15,7 +15,8 @@ assert.match(manifest, /^\s*- test:\*\*$/m)
 
 const root = read('../src/_index.yaml')
 assert.ok(root.includes(`namespace: ${identity.namespace}\n`))
-assert.doesNotMatch(root, /^\s*default:\s*app[:.]/m)
+assert.match(root, /- name: target_db\n  kind: ns\.requirement\n  default: app:db\n/)
+assert.match(root, /- name: api_router\n  kind: ns\.requirement\n  default: app:api\n/)
 
 const security = read('../src/security/_index.yaml')
 assert.match(security, /\bintent: module_access\b/)

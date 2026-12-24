@@ -26,6 +26,24 @@ const viewReads = () => ({
 })
 
 describe('the Kanban page controller', () => {
+  it('adds a tab for each shared list and table view after Board and Backlog', async () => {
+    const route = ref<KanbanRoute>({ tab: 'view-l1', board: 'linked' })
+    const list = { view_id: 'l1', board_id: 'linked', title: 'Open requests', view: { type: 'kanban_list' } }
+    const boards = vi.fn().mockResolvedValue({ boards: [option('linked')] })
+    const schema = vi.fn().mockResolvedValue(snapshot)
+    const reads = { ...viewReads(), boardRead: vi.fn().mockResolvedValue({ views: [saved, list] }) }
+    const scope = effectScope()
+    try {
+      const page = scope.run(() => usePage(route, { boards, schema, ...reads }, vi.fn(), vi.fn()))!
+      expect(page.sharedLoaded.value).toBe(false)
+      await flush()
+      await flush()
+      expect(page.sharedLoaded.value).toBe(true)
+      expect(page.allowedTabs.value).toEqual(['board', 'backlog', 'view-l1', 'reports'])
+      expect(page.sharedViews.value[0].title).toBe('Open requests')
+    } finally { scope.stop() }
+  })
+
   it('starts a linked board schema and saved view while the board directory is loading', async () => {
     const route = ref<KanbanRoute>({ tab: 'board', board: 'linked' })
     let finishDirectory!: (page: { boards: BoardOption[] }) => void
@@ -97,7 +115,7 @@ describe('the Kanban page controller', () => {
     } finally { scope.stop() }
   })
 
-  it('skips saved view reads on a board panel deep link', async () => {
+  it('runs no saved view on a board panel deep link and reads the view list only for its tabs', async () => {
     const route = ref<KanbanRoute>({ tab: 'reports', board: 'linked' })
     const boards = vi.fn().mockResolvedValue({ boards: [option('linked')] })
     const schema = vi.fn().mockResolvedValue(snapshot)
@@ -107,7 +125,7 @@ describe('the Kanban page controller', () => {
       scope.run(() => usePage(route, { boards, schema, ...reads }, vi.fn(), vi.fn()))
       await flush()
       expect(schema).toHaveBeenCalledOnce()
-      expect(reads.boardRead).not.toHaveBeenCalled()
+      expect(reads.boardRead).toHaveBeenCalledExactlyOnceWith('linked', 'list_views', { limit: 50, after: undefined })
       expect(reads.runView).not.toHaveBeenCalled()
     } finally { scope.stop() }
   })

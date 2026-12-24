@@ -17,6 +17,14 @@ export interface StatusDescriptor {
   name: string
   category?: string
   require?: string[]
+  regions?: { initial: string }[]
+}
+interface Move { id: string, preparer?: string, from: string[], any?: boolean, to: string }
+interface ProcessDescriptor {
+  id: string
+  initial: string
+  states: StatusDescriptor[]
+  transitions?: Move[]
 }
 interface ItemType {
   id: string
@@ -43,7 +51,7 @@ export function presentationContext(schema: BoardSchema, saved?: SavedView) {
   const itemTypes = rows<ItemType>(schema.compiled.item_types)
     .filter(type => admitted ? admitted.has(type.id) : !type.plugin)
   const processes = new Set(itemTypes.map(type => type.process))
-  const definitions = rows<{ id: string, states: StatusDescriptor[], transitions?: { id: string, preparer?: string }[] }>(schema.compiled.processes)
+  const definitions = rows<ProcessDescriptor>(schema.compiled.processes)
   const used = new Set<string>()
   const statuses = definitions
     .filter(process => processes.has(process.id))
@@ -60,6 +68,26 @@ export function presentationContext(schema: BoardSchema, saved?: SavedView) {
 }
 export type PresentationContext = ReturnType<typeof presentationContext>
 
+// The states an item reaches from these ones, themselves included.
+function reached(process: ProcessDescriptor, starts: string[]) {
+  const found = new Set(starts)
+  for (const id of found) for (const move of rows<Move>(process.transitions)) if (!move.any && rows(move.from).includes(id)) found.add(move.to)
+  return found
+}
+
+// The states with a column on the board. An item in a parallel stage stands in the stage's own column, so a state that
+// lies only inside such a stage has none.
+export function boardStates(context: PresentationContext) {
+  const used = new Set(context.itemTypes.map(type => type.process))
+  const own = new Set<string>(), inside = new Set<string>()
+  for (const process of context.definitions.filter(process => used.has(process.id))) {
+    const branches = reached(process, process.states.flatMap(state => rows<{ initial: string }>(state.regions).map(region => region.initial)))
+    const open = reached(process, [process.initial, ...rows<Move>(process.transitions).filter(move => move.any).map(move => move.to)])
+    for (const { id } of process.states) (branches.has(id) && !open.has(id) ? inside : own).add(id)
+  }
+  return context.statuses.map(state => state.id).filter(id => own.has(id) || !inside.has(id))
+}
+
 export function indexedField(field: FieldDescriptor) {
   return ['key', 'number'].includes(field.index) && field.access?.read === undefined
 }
@@ -69,6 +97,15 @@ export function statusSeverity(status: StatusDescriptor | undefined) {
   if (status?.category === 'completed' || status?.category === 'done' || status?.id === 'done') return 'success'
   if (status?.category === 'started') return 'info'
   return 'secondary'
+}
+
+// An item in a parallel stage stands in one state of each branch.
+export function statusOf(context: PresentationContext, state: string | Record<string, string>) {
+  const ids = typeof state === 'string' ? [state] : Object.values(state)
+  return {
+    label: ids.map(id => context.statusLabels[id] ?? id).join(', '),
+    tone: statusSeverity(context.statuses.find(status => status.id === ids[0])),
+  }
 }
 
 export function principalRef(value: Json | undefined): { kind: 'user' | 'group', id: string } | undefined {

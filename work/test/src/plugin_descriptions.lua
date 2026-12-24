@@ -397,6 +397,12 @@ function M.model_plugin(): { [string]: unknown }
         interface_version = 1,
         attachment = "app:work_attachment",
         manifest = "app:model_plugin_custody",
+        settings_namespace = "app.model_settings",
+        config_schema = {
+            ["type"] = "object",
+            properties = { minimum = { ["type"] = "integer" } },
+            additionalProperties = false,
+        },
         capabilities = {
             search_resolvers = {
                 { id = "app:model_search" },

@@ -14,7 +14,8 @@
   "dependencies": {
     "@wippy-fe/theme": "0.0.70",
     "@wippy-fe/webcomponent-core": "0.0.70",
-    "@wippy-fe/webcomponent-vue": "0.0.70"
+    "@wippy-fe/webcomponent-vue": "0.0.70",
+    "primevue": "4.5.5"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.0.0",

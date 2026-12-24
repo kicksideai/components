@@ -48,3 +48,41 @@ entries:
   imports:
     migration: wippy.migration:migration
     legacy_workload: kickside.execution:legacy_workload
+
+- name: 05_prefix_and_retention_columns
+  kind: function.lua
+  meta:
+    type: migration
+    tags: [work, board]
+    comment: Current prefix claim and retention position tables on installs created by an older Work.
+    timestamp: '2026-12-22T00:00:05Z'
+  source: file://05_prefix_and_retention_columns.lua
+  imports:
+    migration: wippy.migration:migration
+  method: migrate
+
+- name: 06_board_table_names
+  kind: function.lua
+  meta:
+    type: migration
+    tags: [work, board]
+    comment: Current index table names for boards created by an older Work.
+    timestamp: '2026-12-22T00:00:06Z'
+  source: file://06_board_table_names.lua
+  modules: [hash, json, logger]
+  imports:
+    migration: wippy.migration:migration
+  method: migrate
+
+- name: 07_released_shapes
+  kind: function.lua
+  meta:
+    type: migration
+    tags: [work, board]
+    comment: Current columns, types and indexes on installs created by Work 0.1.55 or older.
+    timestamp: '2026-12-22T00:00:07Z'
+  source: file://07_released_shapes.lua
+  modules: [logger]
+  imports:
+    migration: wippy.migration:migration
+  method: migrate

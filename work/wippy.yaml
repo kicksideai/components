@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 organization: kickside
 module: work
-description: Work tracking for KickSide - boards of typed items with a per-board log, per-item concurrency, change history and a projected read model.
+type: plugin
+description: Track tasks on boards that people and agents share.
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components
 homepage: https://wippy.ai

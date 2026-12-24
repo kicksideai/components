@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.1.31](https://github.com/kicksideai/components/compare/research-v0.1.30...research-v0.1.31) (2026-12-22)
+
+
+### Bug Fixes
+
+* **research:** the projection worker answers with the original error ([#673](https://github.com/kicksideai/components/issues/673)) ([60a023a](https://github.com/kicksideai/components/commit/60a023a241fa21b279f43ae576635b19a632091a))
+
+## [0.1.30](https://github.com/kicksideai/components/compare/research-v0.1.29...research-v0.1.30) (2026-12-21)
+
+
+### Bug Fixes
+
+* **research:** the dark primary button takes the theme's primary ink ([#648](https://github.com/kicksideai/components/issues/648)) ([d7d54c6](https://github.com/kicksideai/components/commit/d7d54c6b265fe01e114dce939ce6563b2121af52))
+* **research:** the page header and the empty state come from the ui-kit ([#656](https://github.com/kicksideai/components/issues/656)) ([3d4d0d2](https://github.com/kicksideai/components/commit/3d4d0d22f0e8e27c70bb6b3ff859a24b80d186fd))
+
 ## [0.1.29](https://github.com/kicksideai/components/compare/research-v0.1.28...research-v0.1.29) (2026-12-08)
 
 

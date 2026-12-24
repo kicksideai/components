@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
+import { useNoun } from '../presentation/noun'
 import { Icon } from '@iconify/vue'
+import { host } from '@wippy-fe/proxy'
 import Disclosure from '@kickside/ui-kit/Disclosure.vue'
 import { latestRequest } from '@kickside/ui-kit/latestRequest'
 import Button from 'primevue/button'
@@ -18,12 +20,16 @@ import type { BoardOption, BoardSchema } from '../work/types'
 import FieldControl from './FieldControl.vue'
 import IssueField from './IssueField.vue'
 import IssueStreams from './IssueStreams.vue'
-import { workRows } from './cursor'
+import { useCursorPage, workRows } from './cursor'
+import { linkRows, openBlockers, withPeers, type LinkRow } from './links'
 import { compiledSchema, fieldChanges, isCommon, issueProblem, KeyedWrite, provided, stateLabel, statusChoices, title, transitionInputs, visibleFields } from './model'
+import { removalMessage } from './removal'
 import { principal, usePrincipalNames } from './principals'
-import type { Detail, Field, FieldValue, Issue, Operation, Transition, Values } from './types'
+import type { Detail, Field, FieldValue, Issue, Link, Operation, Transition, Values } from './types'
 import { applyIssue, readIssue, type IssueWork } from './work'
 import { usePanelSize } from './usePanelSize'
+
+const noun = useNoun()
 
 const props = defineProps<{
   board: BoardOption; schema: BoardSchema; work: IssueWork; issue?: string; sequence?: number;
@@ -75,7 +81,21 @@ const fields = computed(() => item.value ? visibleFields(schema.value, item.valu
 const editable = computed(() => fields.value.filter(field => selected.value?.field_edit?.[field.code] === 'editable'))
 const frequent = computed(() => fields.value.filter(field => isCommon(field) || state.value?.require?.includes(field.code)))
 const optional = computed(() => fields.value.filter(field => !frequent.value.includes(field)))
-const choices = computed(() => selected.value ? statusChoices(schema.value, selected.value) : [])
+// What this issue is linked to, with the issues that block it named at the top of the panel.
+const links = useCursorPage(async (after?: string): Promise<{ rows: LinkRow[]; after?: string }> => {
+  const issue = props.issue
+  if (!issue) return { rows: [] }
+  const board = props.board.board_id
+  const page = await props.work.boardRead<{ links: Link[]; after?: string }>(board, 'list_links', { item: { id: issue }, limit: 50, after })
+  return { rows: await withPeers(props.work, board, linkRows(schema.value, board, issue, page.links)), after: page.after }
+}, row => JSON.stringify([row.type, row.outward, row.board, row.item]))
+const blockers = computed(() => openBlockers(schema.value, links.rows.value))
+const streams = ref<InstanceType<typeof IssueStreams>>()
+function linkBlocker() {
+  statusPopover.value?.hide()
+  streams.value?.openLinkForm('blocks:inward')
+}
+const choices = computed(() => selected.value ? statusChoices(schema.value, selected.value, blockers.value.map(row => row.peer!.key)) : [])
 const summary = computed(() => fields.value.find(field => field.code === 'title') ?? fields.value.find(field => field.code === 'name'))
 const description = computed(() => fields.value.find(field => field.code === 'description'))
 const properties = computed(() => frequent.value.filter(field => !['title', 'name', 'description'].includes(field.code)))
@@ -105,6 +125,8 @@ interface IssueWrite {
   command: KeyedWrite<{ ops: Operation[] }, Awaited<ReturnType<typeof applyIssue>>>
   saving: boolean
   success?: () => void
+  // The write takes the issue away, so nothing is left to read.
+  removes?: boolean
   problem?: unknown
 }
 
@@ -138,7 +160,21 @@ async function loadParent(parentId?: string) {
   }
 }
 
-async function load(minSeq?: number, first = false, token?: string) {
+// A later read of the issue replaces an earlier one, such as the read of a live update the read of a write.
+let newestRead: Promise<void> = Promise.resolve()
+function load(minSeq?: number, first = false, token?: string) {
+  return newestRead = read(minSeq, first, token)
+}
+
+// A write ends with the newest read, so the next edit starts from the version the panel shows.
+async function loadWritten(seq?: number, token?: string) {
+  void load(seq, false, token)
+  let last: Promise<void>
+  do await (last = newestRead)
+  while (last !== newestRead)
+}
+
+async function read(minSeq?: number, first = false, token?: string) {
   const issue = props.issue
   if (!issue) return
   const current = begin()
@@ -151,6 +187,7 @@ async function load(minSeq?: number, first = false, token?: string) {
     const detail = await (initial ?? readIssue(props.work, board, issue, writable, minSeq, token))
     if (!current()) return
     selected.value = detail
+    void links.load()
     if (!detail.access.write && !uncertain.value) {
       form.value = undefined
       inline.value = undefined
@@ -160,7 +197,7 @@ async function load(minSeq?: number, first = false, token?: string) {
     if (planned && planned.item === issue && !form.value) {
       const edge = workRows(detail.transitions).find(row => row.id === planned.transition && row.region === planned.region)
       if (edge) openTransition(edge, props.plannedMove?.operations.map(op => ({ ...op })))
-      else writeError.value = new Error('This issue cannot move to that status. Review its workflow and try again.')
+      else writeError.value = new Error('It cannot move to that status. Review the workflow and try again.')
     }
   } catch (error) {
     if (current()) {
@@ -184,6 +221,7 @@ function trackIssue(issue?: string) {
   beginParent()
   statusPopover.value?.hide()
   clear()
+  links.reset()
   loading.value = false
   parentError.value = undefined
   readError.value = undefined
@@ -209,10 +247,13 @@ function openRelated(id: string, board?: string) {
   if (!busy.value) emit('open', id, board)
 }
 
-function openParent(event: MouseEvent) {
+function follow(event: MouseEvent, id?: string) {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
   event.preventDefault()
-  if (parent.value) openRelated(parent.value.id)
+  if (id) openRelated(id)
+}
+function openParent(event: MouseEvent) {
+  follow(event, parent.value?.id)
 }
 
 function close() {
@@ -224,9 +265,32 @@ function retryIssue() {
   void load()
 }
 
+async function remove() {
+  const target = item.value
+  if (!target || busy.value) return
+  writeError.value = undefined
+  let message: string
+  try {
+    message = await removalMessage(props.work, props.board.board_id, target, noun.value)
+  } catch (error) {
+    if (props.issue === target.id) writeError.value = error
+    return
+  }
+  const accepted = await host.confirm({
+    header: 'Delete ' + noun.value.one, message, icon: 'tabler:alert-triangle',
+    acceptLabel: 'Delete', rejectLabel: 'Cancel', acceptClass: 'p-button-danger',
+  })
+  if (accepted) await submit([{ op: 'delete', item: target.id }], () => emit('close'))
+}
+
+// The status menu closes itself on Escape before the key reaches the panel, so the panel notes that it was open.
+let statusWasOpen = false
+function noteStatus() {
+  statusWasOpen = statusOpen.value
+}
 function escape(event: KeyboardEvent) {
   if (event.defaultPrevented || busy.value) return
-  if (statusOpen.value) statusPopover.value?.hide()
+  if (statusWasOpen) statusPopover.value?.hide()
   else if (form.value) cancelMove()
   else close()
 }
@@ -306,6 +370,7 @@ async function submit(ops: Operation[], onSuccess?: () => void, retry = false): 
     command: new KeyedWrite<{ ops: Operation[] }, Awaited<ReturnType<typeof applyIssue>>>(body => applyIssue(props.work, board, body)),
     saving: false,
     success: onSuccess,
+    removes: ops.some(op => op.op === 'delete'),
   }
   pendingWrites.set(target, { ...action, saving: true })
   writeError.value = undefined
@@ -315,7 +380,7 @@ async function submit(ops: Operation[], onSuccess?: () => void, retry = false): 
     const seq = result.seq ?? result.as_of
     if (props.issue === target) {
       action.success?.()
-      await load(seq, false, result.token)
+      if (!action.removes) await loadWritten(seq, result.token)
     }
     emit('changed', seq, false, result.token)
     return true
@@ -360,17 +425,17 @@ function saveMove() {
 <template>
   <aside v-if="issue" class="kx-drawer kanban-issue-drawer" :data-full-page="fullPage || undefined"
     :style="{ '--kanban-issue-width': pane.width.value + 'px' }" :role="fullPage ? 'region' : 'dialog'"
-    :aria-labelledby="id + '-identity'" @keydown.esc="escape">
+    :aria-labelledby="id + '-identity'" @keydown.esc.capture="noteStatus" @keydown.esc="escape">
     <div v-if="!fullPage" class="kanban-issue-resizer" role="separator" tabindex="0"
-      aria-label="Issue panel width" aria-orientation="vertical" :aria-controls="id + '-panel'"
+      :aria-label="noun.One + ' panel width'" aria-orientation="vertical" :aria-controls="id + '-panel'"
       :aria-valuemin="pane.minimum" :aria-valuemax="pane.available.value" :aria-valuenow="pane.width.value"
       @pointerdown="pane.start" @pointermove="pane.move" @pointerup="pane.stop"
       @pointercancel="pane.stop" @lostpointercapture="pane.stop" @keydown="pane.key" />
     <div :id="id + '-panel'" class="kanban-issue-scroll" :data-scrolled="scrolled || undefined" @scroll.passive="onScroll">
       <header class="kx-drawer-h kanban-issue-header">
         <IssueType v-if="item" :type="item.type" :label="kind?.title" />
-        <div :id="id + '-identity'" ref="header" class="kx-drawer-title kx-focus-outline kanban-issue-identity" tabindex="-1">
-          <span>{{ item?.key ?? 'Issue details' }}</span>
+        <div :id="id + '-identity'" ref="header" class="kx-drawer-title kanban-issue-identity" tabindex="-1">
+          <span>{{ item?.key ?? noun.One + ' details' }}</span>
         </div>
         <span v-if="kind" class="kanban-issue-kind kx-head-sub" :title="kind.title">{{ kind.title }}</span>
         <div class="kanban-issue-header-actions">
@@ -382,10 +447,14 @@ function saveMove() {
           </Button>
           <Button v-if="item" type="button" severity="secondary" text class="kanban-icon-action"
             aria-label="Copy link" :title="copyStatus || 'Copy link'" @click="emit('copy')">
-            <template #icon><Icon :icon="copyStatus === 'Issue link copied.' ? 'tabler:check' : 'tabler:link'" aria-hidden="true" /></template>
+            <template #icon><Icon :icon="copyStatus?.endsWith(' link copied.') ? 'tabler:check' : 'tabler:link'" aria-hidden="true" /></template>
+          </Button>
+          <Button v-if="selected?.access.delete" type="button" severity="secondary" text class="kanban-icon-action"
+            :aria-label="'Delete ' + noun.one" :title="'Delete ' + noun.one" :disabled="busy" @click="remove">
+            <template #icon><Icon icon="tabler:trash" aria-hidden="true" /></template>
           </Button>
           <Button type="button" severity="secondary" text class="kanban-icon-action"
-            aria-label="Close issue details" title="Close issue details" :disabled="busy" @click="close">
+            :aria-label="'Close ' + noun.one + ' details'" :title="'Close ' + noun.one + ' details'" :disabled="busy" @click="close">
             <template #icon><Icon icon="tabler:x" aria-hidden="true" /></template>
           </Button>
         </div>
@@ -393,7 +462,7 @@ function saveMove() {
       <div class="kx-drawer-b kanban-issue-body">
         <div v-if="readError" class="kx-notice error kanban-issue-problem" role="alert">
           {{ issueProblem(readError, schema).message }}
-          <Button type="button" text size="small" label="Retry issue" @click="retryIssue" />
+          <Button type="button" text size="small" label="Retry" @click="retryIssue" />
         </div>
         <KanbanSkeleton v-if="loading && !item" variant="issue" label="Loading issue…" />
         <template v-if="item">
@@ -402,7 +471,7 @@ function saveMove() {
             <a v-if="parent" class="kanban-issue-link" :href="kanbanRoot + '/' + issuePath(board.board_id, parent.id)"
               :aria-disabled="busy || undefined" @click="openParent">{{ parent.key }} · {{ title(parent) }}</a>
             <template v-else-if="parentError">
-              <span>Parent issue could not be loaded.</span>
+              <span>The parent could not be loaded.</span>
               <Button type="button" text size="small" label="Retry parent" @click="loadParent(item.parent)" />
             </template>
             <span v-else class="kanban-issue-pending" role="status">Loading parent issue…</span>
@@ -413,6 +482,17 @@ function saveMove() {
             {{ issueProblem(writeError, schema).message }}
             <small v-if="issueProblem(writeError, schema).code">{{ issueProblem(writeError, schema).code }}</small>
             <Button v-if="uncertain" type="button" text size="small" label="Retry change" :loading="saving" @click="retryWrite" />
+          </div>
+          <div v-if="blockers.length" class="kanban-issue-blockers" role="group" aria-label="Blocked by">
+            <Icon icon="tabler:ban" aria-hidden="true" />
+            <span>Blocked by</span>
+            <ul>
+              <li v-for="row in blockers" :key="row.item">
+                <a class="kanban-issue-link" :href="kanbanRoot + '/' + issuePath(row.board!, row.item!)" :title="title(row.peer!)"
+                  @click="follow($event, row.item!)">{{ row.peer!.key }} · {{ title(row.peer!) }}</a>
+                <small>{{ stateLabel(schema, row.peer!) }}</small>
+              </li>
+            </ul>
           </div>
           <dl class="kanban-issue-fields">
             <div>
@@ -430,11 +510,12 @@ function saveMove() {
                   <Popover ref="statusPopover" append-to="self" aria-label="Change status"
                     :pt="{ root: { class: 'kanban-status-popover' } }" @show="statusOpen = true" @hide="statusOpen = false">
                     <ul class="kanban-status-options">
-                      <li v-for="({ edge, reason }, index) in choices" :key="edge.id + ':' + (edge.region ?? '')">
+                      <li v-for="({ edge, reason, needsBlocker }, index) in choices" :key="edge.id + ':' + (edge.region ?? '')">
                         <Button type="button" text severity="secondary" size="small" :label="edge.name" :autofocus="index === 0"
                           :aria-disabled="reason ? true : undefined" :aria-describedby="reason ? statusReasonId(edge) : undefined"
                           @click="!reason && pickTransition(edge)" />
                         <small v-if="reason" :id="statusReasonId(edge)">{{ reason }}</small>
+                        <Button v-if="needsBlocker" type="button" text size="small" label="Link what blocks it" @click="linkBlocker" />
                       </li>
                     </ul>
                     <Button v-if="item.gate?.can_approve" type="button" text severity="secondary" size="small"
@@ -453,7 +534,7 @@ function saveMove() {
               <dd><IssueField v-bind="fieldBindings(field)" /></dd>
             </div>
           </dl>
-          <KanbanSkeleton v-if="loading && !selected" variant="issue" label="Loading issue details…" />
+          <KanbanSkeleton v-if="loading && !selected" variant="issue" :label="'Loading ' + noun.one + ' details…'" />
           <form v-if="form" class="kanban-issue-edit" @submit.prevent="saveMove">
             <h3>Confirm status change</h3>
             <FieldControl v-for="field in formFields" :key="field.code" v-model="form.values[field.code]"
@@ -475,7 +556,7 @@ function saveMove() {
             <h3 class="kx-head-sub">{{ description.title }}</h3>
             <IssueField v-bind="fieldBindings(description)" />
           </section>
-          <IssueStreams v-if="selected" :item="selected.item" :schema="schema" :board="board.board_id" :work="work" :writable="writable"
+          <IssueStreams v-if="selected" ref="streams" :links="links" :item="selected.item" :schema="schema" :board="board.board_id" :work="work" :writable="writable"
             :locked="busy || !!form" :sequence="sequence" :submit="submit" @open="openRelated" @denied="deny" />
           <slot v-if="selected" name="extensions" :issue="selected.item" />
         </template>

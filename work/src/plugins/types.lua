@@ -6,7 +6,6 @@ type Choices = { guards: { work.AuthoringChoice }, scopes: { work.AuthoringChoic
 type Label = { id: string, title: string }
 type GuardClient = { evaluate_async: (GuardClient, work.GuardRequest) -> (funcs.Future?, error?) }
 type OperandClient = { evaluate_async: (OperandClient, work.OperandRequest) -> (funcs.Future?, error?) }
-type GuardDeclarations = { [string]: { [string]: work.AuthoringChoice } }
 
 type PreparerClient = { prepare: (PreparerClient, work.PrepareRequest) -> (unknown, error?) }
 type SearchClient = { resolve_ids: (SearchClient, work.SearchRequest) -> (work.SearchMatch?, error?) }
@@ -16,5 +15,5 @@ type PackSource = { meta: work.JsonObject?, data: unknown, problem: string? }
 return {
     PackSource = PackSource,
     SearchClient = SearchClient, ScopeClient = ScopeClient, ScopePages = ScopePages, PreparerClient = PreparerClient,
-    Choices = Choices, Label = Label, OperandClient = OperandClient, GuardClient = GuardClient, GuardDeclarations = GuardDeclarations,
+    Choices = Choices, Label = Label, OperandClient = OperandClient, GuardClient = GuardClient,
 }

@@ -15,13 +15,16 @@ import { createCoordinator } from '../live/coordinator'
 import { subscribeBoard } from '../live/subscribe'
 import BoardPanel from '../extensions/BoardPanel.vue'
 import { checkPlacements, DrawerExtensions, KanbanViews, type ItemDetail, type MovePlan } from '../presentation'
-import type { ItemSummary } from '../presentation/query'
+import { isSharedTab, sharedTab, type ItemSummary } from '../presentation/query'
 import { routeInSurface, type KanbanRoute, type Navigate } from '../route'
 import { createWorkClient, isAccessLoss } from '../work/client'
 import { workFailure } from '../work/errors'
 import GlyphSprite from '../presentation/GlyphSprite.vue'
 import BoardShell from './BoardShell.vue'
 import KanbanSkeleton from './KanbanSkeleton.vue'
+import OpenByKey from './OpenByKey.vue'
+import { presentationContext } from '../presentation/context'
+import { nounOf, provideNoun } from '../presentation/noun'
 import { boardPanels, panelRole, usePage } from './usePage'
 
 const CreateIssue = defineAsyncComponent(() => import('../create/CreateIssue.vue'))
@@ -93,9 +96,13 @@ const page = usePage(route, work, navigate, (id, revalidate, gone) => {
     }
   }
 })
-const { boards, board, schema, firstView, readView, allowedTabs, loading, error, missing, hasMore, paging, pagingError } = page
+const { boards, board, schema, firstView, readView, sharedViews, sharedLoaded, sharedError, allowedTabs, loading, error, missing, hasMore, paging, pagingError } = page
 const ready = computed(() => !!route.value && board.value?.board_id === route.value.board && !!schema.value)
-const unavailableTab = computed(() => route.value && !allowedTabs.value.includes(route.value.tab) ? route.value.tab : undefined)
+const sharedView = computed(() => sharedViews.value.find(view => sharedTab(view) === route.value?.tab))
+// A shared view tab is known once the board's shared views are read.
+const unavailableTab = computed(() => route.value && !allowedTabs.value.includes(route.value.tab)
+  && !(isSharedTab(route.value.tab) && !sharedLoaded.value) ? route.value.tab : undefined)
+const viewTab = computed(() => route.value?.tab === 'board' || route.value?.tab === 'backlog' || !!sharedView.value)
 const primedDrawer = ref<string>()
 const drawerBoardId = computed(() => ready.value && (route.value?.issue || primedDrawer.value === board.value?.board_id)
   ? board.value?.board_id : undefined)
@@ -169,26 +176,27 @@ watch(() => ready.value && board.value?.board_id, (target, _, cleanup) => {
 })
 const issueKeys = new Map<string, Promise<string>>()
 watch(() => board.value?.board_id, () => issueKeys.clear())
-provideMarkdown({
-  board: computed(() => board.value?.board_id), schema,
-  resolve(key) {
-    const target = board.value?.board_id
-    if (!target) return Promise.reject(new Error('No board is open.'))
-    let request = issueKeys.get(key)
-    if (!request) {
-      request = work.boardRead<{ item: { id: string } }>(target, 'get', { item: { key } }).then(detail => detail.item.id)
-      request.catch(() => issueKeys.delete(key))
-      issueKeys.set(key, request)
-    }
-    return request
-  },
-})
+function resolveKey(key: string) {
+  const target = board.value?.board_id
+  if (!target) return Promise.reject(new Error('No board is open.'))
+  let request = issueKeys.get(key)
+  if (!request) {
+    request = work.boardRead<{ item: { id: string } }>(target, 'get', { item: { key } }).then(detail => detail.item.id)
+    request.catch(() => issueKeys.delete(key))
+    issueKeys.set(key, request)
+  }
+  return request
+}
+const noun = computed(() => nounOf(schema.value ? presentationContext(schema.value).itemTypes : []))
+provideNoun(() => noun.value)
+provideMarkdown({ board: computed(() => board.value?.board_id), schema, resolve: resolveKey })
 const placements = computed(() => board.value ? checkPlacements(schema.value?.extensions, board.value.access) : [])
 const panels = computed(() => boardPanels(schema.value, board.value?.access))
 const panel = computed(() => panels.value.find(entry => panelRole(entry) === route.value?.tab))
 const ownTabLabels: Record<string, string> = { board: 'Board', backlog: 'Backlog' }
 const tabs = computed(() => allowedTabs.value.map(value => ({
-  value, label: ownTabLabels[value] ?? panels.value.find(entry => panelRole(entry) === value)?.title ?? value,
+  value, label: ownTabLabels[value] ?? sharedViews.value.find(view => sharedTab(view) === value)?.title
+    ?? panels.value.find(entry => panelRole(entry) === value)?.title ?? value,
 })))
 watch(route, () => {
   fullIssue.value = false
@@ -262,7 +270,7 @@ async function copy(kind: 'board' | 'issue') {
   if (!path) return
   try {
     await navigator.clipboard.writeText(new URL(path, document.baseURI).href)
-    copyStatus.value = kind === 'board' ? 'Board link copied.' : 'Issue link copied.'
+    copyStatus.value = kind === 'board' ? 'Board link copied.' : noun.value.One + ' link copied.'
   } catch {
     copyStatus.value = 'Could not copy the link.'
   }
@@ -278,11 +286,14 @@ async function copy(kind: 'board' | 'issue') {
       @select="page.select" @load-more="page.loadMore" @create="openNewBoard" @copy="copy" @tab="page.openTab"
       @density="compact = !compact" @refresh="refresh"
     >
-      <template v-if="ready && (route?.tab === 'board' || route?.tab === 'backlog')" #filters>
+      <template v-if="ready && board" #open-key>
+        <OpenByKey :key="board.board_id" :prefix="schema?.key_prefix ?? board.key_prefix" :resolve="resolveKey" @open="openIssue" />
+      </template>
+      <template v-if="ready && viewTab" #filters>
         <div ref="filterHost" class="kanban-filter-host" />
       </template>
       <template v-if="ready && board && schema && board.access.write" #create-issue>
-        <Button type="button" label="Create issue" @click="openCreate">
+        <Button type="button" :label="'Create ' + noun.one" @click="openCreate">
           <template #icon="{ class: iconClass }"><Icon icon="tabler:plus" :class="iconClass" aria-hidden="true" /></template>
         </Button>
         <CreateIssue v-if="createBoardId === board.board_id" v-model:visible="creatingIssue" :key="board.board_id"
@@ -299,7 +310,8 @@ async function copy(kind: 'board' | 'issue') {
             <Button label="Retry" text size="small" @click="live ? refresh() : page.refresh(true)" />
           </div>
           <div v-if="!route" class="kanban-notice" role="status">This Kanban link is not valid.</div>
-          <div v-else-if="missing" class="kanban-notice" role="status">This board is no longer available in Kanban.</div>
+          <EmptyState v-else-if="missing" role="status" icon="tabler:layout-kanban" title="This board is no longer available in Kanban."
+            hint="It was deleted, or it is not shared with you. Choose another board above." />
           <div v-else-if="!ready && loading" class="kanban-views">
             <KanbanSkeleton :variant="route.tab === 'board' ? 'board' : 'rows'" label="Loading boards…" :compact="compact" />
           </div>
@@ -312,13 +324,17 @@ async function copy(kind: 'board' | 'issue') {
           <template v-else-if="ready && route && board && schema">
             <KeepAlive :max="3">
               <KanbanViews ref="views" :key="board.board_id" :board="board" :schema="schema" :route="route" :work="work"
-                :first-view="firstView" :read-view="readView" :sequence="sequence"
+                :first-view="firstView" :read-view="readView" :shared-view="sharedView" :sequence="sequence"
                 :field-control="FieldControl" :use-principal-names="usePrincipalNames" :invalidate="invalidate"
                 :compact="compact" :filter-host="filterHost" :open-issue-state="openIssueState"
-                @open-issue="openSummary" @move-form="openMove"
+                @open-issue="openSummary" @move-form="openMove" @create-issue="openCreate"
                 @prefetch-issue="prefetchIssue" @cancel-prefetch="cancelPrefetch" />
             </KeepAlive>
-            <div v-if="unavailableTab" class="kanban-notice" role="status">
+            <div v-if="route && isSharedTab(route.tab) && sharedError" class="kanban-notice kx-notice error" role="alert">
+              <span>{{ workFailure(sharedError).message }}</span>
+              <Button label="Retry" text size="small" @click="page.refresh(true)" />
+            </div>
+            <div v-else-if="unavailableTab" class="kanban-notice" role="status">
               This view is not enabled for this board.
             </div>
             <KeepAlive v-else :key="board.board_id" :max="2">

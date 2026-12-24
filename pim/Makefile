@@ -8,7 +8,7 @@ WIPPY_ARGS ?=
 .PHONY: postgres-up postgres-down publish setup lockrefresh lint typecheck strict check check-module structure plugin-structure test test-bare test-pg test-pg-snapshot pack verify release-check
 setup:
 	$(WIPPY) install
-	cd test && $(WIPPY) install
+	cd test && $(WIPPY) update
 lockrefresh:
 	$(WIPPY) update
 	cd test && $(WIPPY) update
@@ -23,7 +23,6 @@ check-module:
 	node scripts/check-plugin-docs.mjs
 	node scripts/check-connection-secrets.mjs
 	node --test scripts/*.test.mjs
-	python3 -B scripts/test-pim-plans.py
 	WIPPY="$(WIPPY)" node scripts/check-module.mjs
 structure:
 	node scripts/check-module.mjs --structure-only

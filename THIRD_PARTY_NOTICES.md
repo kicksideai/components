@@ -157,25 +157,19 @@ Lockfiles: `docscout/ui/package-lock.json`
 
 License: LicenseRef-KickSide-Community-1.0
 
-Lockfiles: `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `work-admin/ui/package-lock.json`
-
-### npm: @kickside/ui-kit@1.7.11
-
-License: LicenseRef-KickSide-Community-1.0
-
-Lockfiles: `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
-
-### npm: @kickside/ui-kit@1.7.8
-
-License: LicenseRef-KickSide-Community-1.0
-
-Lockfiles: `work-kanban/ui/package-lock.json`
+Lockfiles: `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`
 
 ### npm: @kickside/ui-kit@1.8.1
 
 License: LicenseRef-KickSide-Community-1.0
 
 Lockfiles: `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`
+
+### npm: @kickside/ui-kit@1.8.2
+
+License: LicenseRef-KickSide-Community-1.0
+
+Lockfiles: `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 ### npm: @lezer/common@1.5.6
 
@@ -261,7 +255,7 @@ LICENSE: [License text](#license-text-9363d160bf41d46d83901a5d24fc3fe2094c2afc17
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-c6e70ce414f6d95d44001ecb8b6d5b66bb4990db85829ea6be8b51549195ad31)
 
@@ -269,7 +263,7 @@ LICENSE: [License text](#license-text-c6e70ce414f6d95d44001ecb8b6d5b66bb4990db85
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-c6e70ce414f6d95d44001ecb8b6d5b66bb4990db85829ea6be8b51549195ad31)
 
@@ -277,7 +271,7 @@ LICENSE: [License text](#license-text-c6e70ce414f6d95d44001ecb8b6d5b66bb4990db85
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-c6e70ce414f6d95d44001ecb8b6d5b66bb4990db85829ea6be8b51549195ad31)
 
@@ -285,7 +279,7 @@ LICENSE: [License text](#license-text-c6e70ce414f6d95d44001ecb8b6d5b66bb4990db85
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE.md: [License text](#license-text-39a2ce8d759cfcb59eccc49b0a417ad5c943f960c1bcdfba4720ca7547029af7)
 
@@ -293,7 +287,7 @@ LICENSE.md: [License text](#license-text-39a2ce8d759cfcb59eccc49b0a417ad5c943f96
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE.md: [License text](#license-text-39a2ce8d759cfcb59eccc49b0a417ad5c943f960c1bcdfba4720ca7547029af7)
 
@@ -781,7 +775,7 @@ LICENSE: [License text](#license-text-3687447039151857a6ba378db062172c7f33d4aa70
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE.md: [License text](#license-text-39a2ce8d759cfcb59eccc49b0a417ad5c943f960c1bcdfba4720ca7547029af7)
 

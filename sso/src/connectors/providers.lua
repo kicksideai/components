@@ -86,6 +86,8 @@ function M.resolve(name)
         client_secret = cfg.client_secret,
         scopes = merge_scopes(desc.default_scopes, cfg.scopes),
         trust_email = cfg.trust_email,
+        email_verified_claim = desc.email_verified_claim,
+        shared_issuers = desc.shared_issuers,
         group_claim_name = config.global().group_claim_name,
     }
 
@@ -99,7 +101,7 @@ function M.resolve(name)
     local issuer
     if desc.issuer_template then
         local tenant = (type(cfg.tenant) == "string" and cfg.tenant ~= "") and cfg.tenant or "organizations"
-        issuer = (desc.issuer_template:gsub("{tenant}", tenant))
+        issuer = (desc.issuer_template:gsub("{tenant}", function() return tenant end))
     elseif desc.issuer_setting then
         issuer = cfg.issuer
     end
@@ -112,6 +114,14 @@ function M.resolve(name)
     if derr then return nil, "OIDC discovery failed: " .. derr end
     base.endpoints = disc
     return base
+end
+
+-- maps_groups reports whether the group mapping applies to a provider's sign-ins, or
+-- (nil, error) when the provider is unavailable.
+function M.maps_groups(name)
+    local descriptor, err = M.resolve(name)
+    if not descriptor then return nil, err end
+    return not oidc.is_shared_issuer(descriptor)
 end
 
 function M.build_authorize_url(descriptor, params): string?

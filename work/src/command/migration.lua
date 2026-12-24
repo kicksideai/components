@@ -13,6 +13,7 @@ local component = require("component")
 local consts = require("consts")
 local database = require("database")
 local deadline = require("deadline")
+local guards = require("guards")
 local read_threads = require("read_threads")
 local threads = require("threads")
 local types = require("types")
@@ -145,6 +146,8 @@ function M.batch(request: types.BatchRequest): (types.BatchResult?, error?)
         end
         local principal_err = principals.resolve(board)
         if principal_err then return nil, principal_err end
+        local guard_err = guards.prepare(db, board)
+        if guard_err then return nil, guard_err end
         local generations: { [integer]: { compiled: domain.Compiled, maps: domain.StateMaps } } = {}
         local actor = (security.actor() :: security.Actor):id()
         local at = time.now():utc():format(STAMP)

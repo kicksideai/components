@@ -134,7 +134,7 @@ const blockText = blockSource.split('\n').map(line => {
   if (side === 'config') {
     const fields = contracts[block.method].input.properties
     const properties = {
-      catalog_id: { type: fields.catalog_id.type, minLength: 1, title: 'Catalog', picker: 'wc-component-picker', class: 'pim_catalog', value_field: 'id' },
+      catalog_id: { type: fields.catalog_id.type, minLength: 1, title: 'Catalog', picker: 'wc-component-picker', class: 'pim.catalog', value_field: 'id' },
       ...Object.fromEntries(Object.entries(configTitles).map(([key, title]) => [key, { ...fields[key], title }])),
     }
     return `        config: ${JSON.stringify({ type: 'object', properties, required: ['catalog_id'], additionalProperties: false })}`

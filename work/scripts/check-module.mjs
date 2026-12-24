@@ -58,17 +58,17 @@ const declaredFixtures = new Set([
   'work/test/src/bulk_move.yaml: private platform reference: kickside.users.binding:scope_resolver_func',
   // Sync fixture that holds a stage install delegates to the installed sync method.
   'work/test/src/flow_binding.yaml: private platform reference: kickside.sync:sync_prepare_install',
-  // Public host policy inputs keep the bounded delivery integration cases short.
-  'work/test/.wippy.yaml: override of a private or production entry: kickside.workflows:policy:meta.launch.completion_check.initial',
-  'work/test/.wippy.yaml: override of a private or production entry: kickside.automation:policy:meta.delivery.retry_after_ms',
   // Frozen-plan fixture reads the schema command the held install replays.
   'work/test/src/flow_binding.yaml: private Work reference: kickside.work.command:schema_commands',
   // Threads fixture holds rebuild jobs by their job type.
   'work/test/src/reindex_threads.lua: private Work reference: kickside.work.jobs:reindex',
   'work/test/src/reindex_threads.lua: private Work reference: kickside.work.jobs:recompute',
   'work/test/src/_index.yaml: wildcard allow policy: fixture_gate_registry',
-  // Retention runs at a supplied instant.
+  // Retention runs at a supplied instant, counts prune boundary reads, and stays disabled during released-install schema reshape.
   'work/test/src/retention_fleet.yaml: private Work reference: kickside.work.jobs:retention',
+  'work/test/src/retention_fleet.yaml: private Work reference: kickside.work.read:threads',
+  'work/test/.wippy.yaml: private Work reference: kickside.work.jobs:owner',
+  'work/test/src/install_upgrade_test.lua: private Work reference: kickside.work.jobs:owner',
   // Realtime capture receives process.send, which the runtime checks against the target process id.
   'work/test/src/_index.yaml: wildcard allow policy: realtime_capture_events',
   'work-planning/test/src/_index.yaml: wildcard allow policy: realtime_notices',
@@ -77,8 +77,51 @@ const declaredFixtures = new Set([
   'work-admin/test/.wippy.yaml: private Work reference: kickside.work.command:migration',
   // The Templates upgrade test seeds its isolated database before applying the new migration.
   'work-templates/test/src/install_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_templates_request',
+  // Seed and clean up 0.1.55-era plugin tables before applying the additive upgrade migrations.
+  'work-planning/test/src/planning_storage.lua: SQL write into module or platform state: INSERT INTO kickside_work_item',
+  'work-planning/test/src/planning_storage.lua: SQL write into module or platform state: INSERT INTO kickside_work_planning_sprint',
+  'work-planning/test/src/planning_storage.lua: SQL write into module or platform state: INSERT INTO kickside_work_planning_capacity',
+  'work-planning/test/src/planning_storage.lua: SQL write into module or platform state: DELETE FROM kickside_work_item',
+  'work-planning/test/src/planning_storage.lua: SQL write into module or platform state: DELETE FROM kickside_work_planning_capacity_sprint',
+  'work-planning/test/src/planning_storage.lua: SQL write into module or platform state: DELETE FROM kickside_work_planning_attachment',
+  'work-time/test/src/storage_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_attachment',
+  'work-time/test/src/storage_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_item',
+  'work-time/test/src/storage_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_worklog',
+  'work-time/test/src/storage_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_receipt',
+  'work-time/test/src/storage_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_total',
+  'work-time/test/src/storage_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_daily',
+  'work-time/test/src/storage_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_mark',
+  'work-time/test/src/storage_test.lua: SQL write into module or platform state: DELETE FROM kickside_work_time_',
+  'work-search/test/src/released_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_search_state',
+  'work-search/test/src/released_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_search_row',
+  'work-search/test/src/released_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_search_fts',
+  'work-search/test/src/released_upgrade_test.lua: SQL write into module or platform state: DELETE FROM kickside_work_search_row',
+  'work-search/test/src/released_upgrade_test.lua: SQL write into module or platform state: DELETE FROM kickside_work_search_state',
+  'work-search/test/src/released_upgrade_test.lua: SQL write into module or platform state: DELETE FROM kickside_work_search_fts',
+  // Published-compatibility upgrade recipes seed published-version rows before applying added migrations.
+  'work-planning/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_planning_attachment',
+  'work-planning/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_planning_capacity_sprint',
+  'work-planning/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_planning_capacity',
+  'work-time/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_attachment',
+  'work-time/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_item',
+  'work-time/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_worklog',
+  'work-time/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_mark',
+  'work-time/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_total',
+  'work-time/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_time_daily',
+  'work-search/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_search_state',
+  'work-search/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_search_row',
+  'work-search/test/migrations/01_released_upgrade.lua: SQL write into module or platform state: INSERT INTO kickside_work_search_fts',
   // Seed pre-upgrade operation rows for the migration's composite-key cutover.
   'work/test/src/operation_authority_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_operation',
+  // Seed the prefix and retention rows of a released install before the upgrade.
+  'work/test/src/install_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_prefix',
+  'work/test/src/install_upgrade_test.lua: SQL write into module or platform state: INSERT INTO kickside_work_retention',
+  // Give stored plugins and comments the state a released install left before the upgrade.
+  'work/test/src/released_plugins.lua: SQL write into module or platform state: UPDATE kickside_work_comment',
+  'work/test/src/released_plugins.lua: SQL write into module or platform state: UPDATE kickside_work_plugin',
+  // The migrations of released versions stay as they were published.
+  'work/test/src/released/v0_1_55_01_work.lua: SQL write into module or platform state: INSERT INTO kickside_work_retention',
+  'work/test/src/released/v0_1_55_05_snapshot_seq.lua: SQL write into module or platform state: UPDATE kickside_work_board',
 ])
 const usedFixtures = new Set()
 function fixture(path, message, token) {
