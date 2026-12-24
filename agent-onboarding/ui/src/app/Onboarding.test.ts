@@ -7,8 +7,8 @@ import PrimeVue from 'primevue/config'
 import Onboarding from './Onboarding.vue'
 
 vi.mock('@wippy-fe/proxy', () => ({api:{get:vi.fn(),post:vi.fn()},loadByTagName:vi.fn()}))
-vi.mock('@wippy-fe/webcomponent-vue', () => ({useEvents:()=>vi.fn()}))
-vi.mock('@iconify/vue', () => ({Icon:{template:'<span />'}}))
+const emitted = vi.hoisted(() => vi.fn())
+vi.mock('@wippy-fe/webcomponent-vue', () => ({useEvents:()=>emitted}))
 vi.mock('primevue/button', () => ({
   default:{props:['label'],template:'<button>{{ label }}</button>'},
 }))
@@ -41,47 +41,27 @@ function mountOnboarding() {
   return mount(Onboarding,{global:{plugins:[PrimeVue]}})
 }
 
-describe('model setup in first-agent onboarding', () => {
+describe('model discovery in first-agent onboarding', () => {
   beforeEach(() => {
     vi.resetAllMocks()
   })
 
-  it('hands off to an administrator when the signed-in user is denied model setup', async () => {
-    modelDiscovery(false)
+  it.each([
+    ['a member', false],
+    ['a person who can set up a model', true],
+    ['a host with older Models discovery', undefined],
+  ])('withdraws unseen for %s when no model works', async (_who, canManage) => {
+    modelDiscovery(canManage)
     const wrapper = mountOnboarding()
     await flushPromises()
 
-    expect(wrapper.get('h2').text()).toBe('A model is required')
-    expect(wrapper.text()).toContain('A workspace administrator can set one up under System → Models.')
-    expect(wrapper.findAll('button').map(button => button.text())).toEqual(['Close'])
-    expect(modelSetupWasRequested()).toBe(false)
-    expect(loadByTagName).not.toHaveBeenCalledWith('kickside-model-setup', expect.anything())
-    wrapper.unmount()
-  })
-
-  it('offers the model setup wizard to a caller with Models access', async () => {
-    modelDiscovery(true)
-    const wrapper = mountOnboarding()
-    await flushPromises()
-
-    expect(wrapper.get('h2').text()).toBe('Set up a model')
-    const setupButton = wrapper.findAll('button').find(button => button.text() === 'Set up a model')
-    expect(setupButton).toBeDefined()
-    await setupButton?.trigger('click')
-    await flushPromises()
-    expect(loadByTagName).toHaveBeenCalledWith('kickside-model-setup', expect.anything())
-    expect(wrapper.find('kickside-model-setup').exists()).toBe(true)
-    wrapper.unmount()
-  })
-
-  it('keeps a System settings path on a host with older Models discovery', async () => {
-    modelDiscovery()
-    const wrapper = mountOnboarding()
-    await flushPromises()
-
-    expect(wrapper.get('h2').text()).toBe('A model is required')
-    expect(wrapper.text()).toContain('System → Models')
-    expect(wrapper.findAll('button').map(button => button.text())).toEqual(['Close'])
+    expect(emitted.mock.calls).toEqual([
+      ['unavailable',{reason:'model_required'}],
+      ['done',{status:'skipped'}],
+    ])
+    expect(wrapper.find('h2').exists()).toBe(false)
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('model')
     expect(modelSetupWasRequested()).toBe(false)
     wrapper.unmount()
   })
@@ -92,12 +72,13 @@ describe('model setup in first-agent onboarding', () => {
     await flushPromises()
 
     expect(wrapper.get('[role="alert"]').text()).toBe('Could not load the model catalog')
-    modelDiscovery(true)
+    expect(emitted).not.toHaveBeenCalled()
+    configuredWorkspace()
     const retry = wrapper.findAll('button').find(button => button.text() === 'Retry')
     expect(retry).toBeDefined()
     await retry?.trigger('click')
     await flushPromises()
-    expect(wrapper.get('h2').text()).toBe('Set up a model')
+    expect(wrapper.get('h2').text()).toBe('Create your first agent')
     wrapper.unmount()
   })
 

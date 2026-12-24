@@ -50,7 +50,6 @@
   },
   "peerDependencies": {
     "vue": "*",
-    "@wippy-fe/proxy": "0.0.70",
-    "@iconify/vue": "*"
+    "@wippy-fe/proxy": "0.0.70"
   }
 }
