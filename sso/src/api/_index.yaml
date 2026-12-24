@@ -192,6 +192,25 @@ entries:
     func: link_start
     path: /sso/{provider}/link
 
+  - name: unlink_provisioning_policy
+    kind: security.policy
+    meta:
+      private: true
+      service_only: true
+      comment: Allows unlink to check whether the signed-in caller still holds another credential via user_provisioning.get_user.
+    policy:
+      resources:
+        - kickside.users:user_provisioning
+        - kickside.users:provisioning_binding
+        - kickside.users.provisioning:provisioning_get_user
+      actions:
+        - contract.get
+        - contract.open
+        - contract.call
+        - registry.get
+        - registry.find
+      effect: allow
+
   # Shares link.lua with link_start, so it must declare the same module-level
   # require set (link.lua resolves all its requires at load, before either method
   # runs) — not only what unlink itself uses.
@@ -215,6 +234,14 @@ entries:
       sso_cookies: kickside.sso.flow:cookies
       sso_reqinfo: kickside.sso.flow:reqinfo
     method: unlink
+    # Runs as the signed-in person, adding least-privilege access to check the
+    # caller's remaining credentials through user_provisioning:get_user.
+    security:
+      policies:
+        - kickside.sso.api:unlink_provisioning_policy
+        - kickside.users.security:login_db_access
+        - kickside.users.security:login_env_read
+        - kickside.sso.api:credential_eligibility_policy
 
   - name: unlink.endpoint
     kind: http.endpoint
