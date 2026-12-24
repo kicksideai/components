@@ -122,11 +122,11 @@ describe('core page element', () => {
     expect(wrapper.find('iframe').exists()).toBe(false)
   })
 
-  it('reads the Kickside tokens from the app root instead of declaring its own copy', () => {
+  it('imports the KickSide token sheet instead of declaring hand-written copies', () => {
     // Vitest does not load this sheet as CSS (see vitest.config.ts), so the test reads the source file.
     const pluginCss = readFileSync(resolve(__dirname, '../src/styles.css'), 'utf8')
+    expect(pluginCss).toContain('@import "@kickside/ui-kit/kx-tokens.css"')
     expect(pluginCss).toContain('@import "@kickside/ui-kit/kx-head.css"')
-    expect(pluginCss).not.toContain('kx-tokens.css')
     expect(pluginCss).not.toMatch(/--kx-[a-z0-9-]+\s*:/)
   })
 })

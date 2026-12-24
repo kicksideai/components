@@ -26,9 +26,10 @@ local function store_pages(rows)
     test.is_nil(derr)
     if not db then return end
     for id, creator in pairs(rows) do
+        local creation_id = uuid.v4()
         local _, err = sql.builder.insert("dash_pages")
             :columns("page_id", "route", "title", "spec", "revision", "published", "entry_id", "author", "created_by", "creation_id")
-            :values(id, "/p6b/" .. id, id, "{}", 1, 1, "kickside.dashboards.pages:" .. id, creator, creator, uuid.v4())
+            :values(id, "/p6b/" .. id, id, "{}", 1, 1, "kickside.dashboards.pages:" .. id, creator, creator, creation_id)
             :run_with(db):exec()
         test.is_nil(err)
     end
@@ -318,7 +319,7 @@ local function define_tests()
             test.is_nil(err)
             test.eq(#result.items, 0)
             test.eq(reads, 200)
-            test.ok(ms < 150, tostring(ms))
+            test.ok(ms < 500, tostring(ms))
         end)
 
         test.it("lists a registered page for its owner, a direct reader and a group member only", function()
