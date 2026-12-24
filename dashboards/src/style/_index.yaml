@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.dashboards.style
+
+entries:
+  - name: css_check
+    kind: library.lua
+    meta:
+      comment: Checks and scopes restricted page CSS
+    source: file://css_check.lua
+    imports:
+      check_util: kickside.dashboards:check_util

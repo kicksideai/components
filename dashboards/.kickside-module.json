@@ -1,0 +1,13 @@
+{
+  "templateVersion": 1,
+  "initialized": true,
+  "identity": {
+    "organization": "kickside",
+    "module": "dashboards",
+    "namespace": "kickside.dashboards",
+    "title": "Dashboards",
+    "githubOwner": "kicksideai",
+    "tag": "kickside-dashboard-page",
+    "route": "dashboards"
+  }
+}

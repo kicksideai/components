@@ -1,0 +1,180 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.dashboards.docs
+
+# The documentation of the module, as registry entries of type wippy.documentation.page. The Markdown
+# files next to this file are the sources: the overview, the guides and the contracts. The same files are the
+# wiki of the module on the Hub (the wiki map of kickside.dashboards:definition in src/_index.yaml).
+# Each entry reads its file with file:// (a path is resolved from the folder of this _index.yaml and may not
+# leave the module's src folder), so data.content holds the text of the page. Find them with:
+#   registry.find({ [".kind"] = "registry.entry", ["meta.type"] = "wippy.documentation.page" })
+# The catalogue lists these entries (discovery contract section 2), so an agent can read a contract by id.
+
+entries:
+  - name: overview
+    kind: registry.entry
+    meta:
+      type: wippy.documentation.page
+      title: Overview
+    data:
+      path: overview.md
+      title: Overview
+      document_kind: guide
+      status: accepted
+      content: file://overview.md
+
+  - name: contracts
+    kind: registry.entry
+    meta:
+      type: wippy.documentation.page
+      title: Dashboards contracts
+    data:
+      path: contracts/README.md
+      title: Dashboards contracts
+      document_kind: guide
+      status: accepted
+      content: file://contracts/README.md
+
+  - name: guide_quick_start
+    kind: registry.entry
+    meta:
+      type: wippy.documentation.page
+      title: Quick start for a host app
+    data:
+      path: guides/quick-start.md
+      title: Quick start for a host app
+      document_kind: guide
+      status: accepted
+      content: file://guides/quick-start.md
+
+  - name: guide_build_a_page
+    kind: registry.entry
+    meta:
+      type: wippy.documentation.page
+      title: Build a page by hand
+    data:
+      path: guides/build-a-page.md
+      title: Build a page by hand
+      document_kind: guide
+      status: accepted
+      content: file://guides/build-a-page.md
+
+  - name: guide_agent
+    kind: registry.entry
+    meta:
+      type: wippy.documentation.page
+      title: Build a page with an agent
+    data:
+      path: guides/agent.md
+      title: Build a page with an agent
+      document_kind: guide
+      status: accepted
+      content: file://guides/agent.md
+
+  - name: guide_data
+    kind: registry.entry
+    meta:
+      type: wippy.documentation.page
+      title: Data points, sources and mappers
+    data:
+      path: guides/data.md
+      title: Data points, sources and mappers
+      document_kind: guide
+      status: accepted
+      content: file://guides/data.md
+
+  - name: guide_tiles
+    kind: registry.entry
+    meta:
+      type: wippy.documentation.page
+      title: Tiles
+    data:
+      path: guides/tiles.md
+      title: Tiles
+      document_kind: guide
+      status: accepted
+      content: file://guides/tiles.md
+
+  - name: guide_polish
+    kind: registry.entry
+    meta:
+      type: wippy.documentation.page
+      title: Polish
+    data:
+      path: guides/polish.md
+      title: Polish
+      document_kind: guide
+      status: accepted
+      content: file://guides/polish.md
+
+  - name: tile
+    kind: registry.entry
+    meta:
+      type: wippy.documentation.page
+      title: Tile contract
+    data:
+      path: contracts/tile.md
+      title: Tile contract
+      document_kind: contract
+      status: accepted
+      content: file://contracts/tile.md
+
+  - name: data_point
+    kind: registry.entry
+    meta:
+      type: wippy.documentation.page
+      title: Data point contract
+    data:
+      path: contracts/data-point.md
+      title: Data point contract
+      document_kind: contract
+      status: accepted
+      content: file://contracts/data-point.md
+
+  - name: live
+    kind: registry.entry
+    meta:
+      type: wippy.documentation.page
+      title: Real-time contract
+    data:
+      path: contracts/live.md
+      title: Real-time contract
+      document_kind: contract
+      status: accepted
+      content: file://contracts/live.md
+
+  - name: mapper
+    kind: registry.entry
+    meta:
+      type: wippy.documentation.page
+      title: Mapper contract
+    data:
+      path: contracts/mapper.md
+      title: Mapper contract
+      document_kind: contract
+      status: accepted
+      content: file://contracts/mapper.md
+
+  - name: source
+    kind: registry.entry
+    meta:
+      type: wippy.documentation.page
+      title: Source contract
+    data:
+      path: contracts/source.md
+      title: Source contract
+      document_kind: contract
+      status: accepted
+      content: file://contracts/source.md
+
+  - name: discovery
+    kind: registry.entry
+    meta:
+      type: wippy.documentation.page
+      title: Discovery contract
+    data:
+      path: contracts/discovery.md
+      title: Discovery contract
+      document_kind: contract
+      status: accepted
+      content: file://contracts/discovery.md

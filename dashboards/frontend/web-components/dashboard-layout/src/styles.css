@@ -1,0 +1,611 @@
+/* SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 */
+@import "@wippy-fe/theme/theme-config.css";
+@import 'tailwind.css';
+
+/* Sizing block: unknown elements default to display:inline and collapse. */
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  /* Page CSS (contracts/page-css.md) can still move the board or a tile with a transform, a negative margin or
+     position: absolute. Paint containment clips everything at the box of the host, so no page rule paints over
+     the app around the board. A top-layer pop-up (the refresh details, the overlay of a select tile) stays whole. */
+  contain: paint;
+}
+
+:host > div {
+  width: 100%;
+  height: 100%;
+}
+
+/* Board: a scrolling wrapper around a canvas as tall as the page. Theme tokens only. */
+.board {
+  container: board / inline-size;
+  width: 100%;
+  height: 100%;
+  /* Below the narrowest canvas (--dash-board-min: a tile of 320 px plus its frame) the board scrolls sideways. */
+  overflow-x: auto;
+  overflow-y: auto;
+  /* The layout package measures the canvas inside this scroller. Reserving the scrollbar space
+     keeps that width the same whether or not a scrollbar shows, so the breakpoint cannot flip
+     when the page gets taller or shorter than the container. */
+  scrollbar-gutter: stable;
+  box-sizing: border-box;
+  color: var(--p-text-color);
+  /* A column, so that the canvas takes the space that the toolbar and the selections leave. */
+  display: flex;
+  flex-direction: column;
+}
+
+.board > * {
+  flex: 0 0 auto;
+}
+
+/* Inspect mode. The wrapper keeps the width and the height of the host and scrolls sideways. The board inside it
+   has the fixed width (an inline style) and keeps its own up and down scrolling, so the sticky selections keep
+   their scroll container and the canvas stays a direct child of the board. */
+.board-inspect {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.board-inspect > .board {
+  /* Keep the board and its descendants below the inspect controls, even with page CSS. */
+  display: flex !important;
+  position: relative !important;
+  z-index: 0 !important;
+  isolation: isolate !important;
+  /* The width comes from the inline style. The board never shrinks to the wrapper. */
+  max-width: none;
+  /* The size comes from the host. A host with a height gives the board the room below the bar, and the board scrolls.
+     A host with no height (the capture tool's container) gives the board its whole content height: a basis of 0
+     would shrink the board to nothing there, and the capture would show the inspect bar only. */
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.board-layer {
+  display: contents;
+}
+
+.board__inspect-bar {
+  display: flex !important;
+  position: relative !important;
+  z-index: 1 !important;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.25rem 0.75rem;
+  box-sizing: border-box;
+  background: var(--p-highlight-background);
+  color: var(--p-highlight-color);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Keep the inspect controls visible when the page supplies CSS. */
+.board__inspect-bar,
+.board__inspect-leave {
+  visibility: visible !important;
+  opacity: 1 !important;
+  inset: auto !important;
+  transform: none !important;
+  width: auto !important;
+  height: auto !important;
+  clip-path: none !important;
+}
+
+.board__inspect-cut {
+  color: var(--kx-ink-danger);
+  font-weight: 600;
+}
+
+.board__inspect-leave {
+  display: inline-flex !important;
+  position: relative !important;
+  margin-inline-start: auto;
+}
+
+.board__report-footer {
+  padding: 0.75rem calc(var(--dash-frame-margin, 12px) + var(--dash-frame-padding, 10px));
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color);
+}
+
+/* The canvas is as tall as the page (its own height), and grows to fill what is left below the toolbar and the
+   selections, so a short page does not overflow. A taller page keeps its height and the board scrolls. */
+.board > .board__canvas {
+  flex: 1 0 auto;
+}
+
+.board__canvas {
+  position: relative;
+  width: 100%;
+  min-width: var(--dash-board-min, 364px);
+}
+
+.board__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  padding: 1.5rem calc(var(--dash-frame-margin, 12px) + var(--dash-frame-padding, 10px) + 0.75rem) 0.75rem;
+}
+
+/* Preserve the original toolbar and sticky selections flow when no header is requested. */
+.board__top:not(.board__header) {
+  display: contents;
+}
+
+.board__heading {
+  flex: 1 1 20rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.board__eyebrow,
+.board__title,
+.board__subtitle {
+  margin: 0;
+}
+
+.board__eyebrow {
+  margin-block-end: 0.5rem;
+  color: var(--p-text-muted-color);
+  font-size: 0.875rem;
+}
+
+.board__title {
+  font-size: var(--dash-header-title-size, 1.75rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.board__subtitle {
+  font-size: var(--dash-header-subtitle-size, inherit);
+  margin-block-start: 0.5rem;
+  color: var(--p-text-muted-color);
+}
+
+.board__disclosure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  max-width: 24rem;
+  overflow-wrap: anywhere;
+}
+
+.board__badge {
+  color: var(--p-text-muted-color);
+  cursor: default;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.board__badge-note {
+  color: var(--p-text-muted-color);
+  font-size: 0.875rem;
+}
+
+.board__controls {
+  position: relative;
+  display: flex;
+  flex: 1 1 16rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.board__selection-summary {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 4rem 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: var(--p-text-muted-color);
+}
+.board__selection-summary > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.board__selection-summary [data-selection] + [data-selection]::before { content: ', '; }
+.board__selection-summary button { flex: 0 0 auto; padding: 0; min-height: 0; font: inherit; }
+
+.board__header .board__toolbar {
+  align-self: end;
+  padding: 0;
+}
+
+@container board (max-width: 639px) {
+  .board__header { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  .board__header .board__toolbar { justify-content: flex-start; }
+}
+
+/* Active selections: one chip per parameter that differs from its default. Sticks to the top of the
+   scrolling board so a viewer can clear a selection from anywhere on the page. */
+.selections {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 0.75rem;
+  box-sizing: border-box;
+  background: var(--p-content-background);
+  color: var(--p-text-color);
+  border-bottom: 1px solid var(--p-content-border-color);
+  font-size: 0.875rem;
+}
+
+.selections__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.selections__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.125rem 0.25rem 0.125rem 0.625rem;
+  background: var(--p-highlight-background);
+  color: var(--p-highlight-color);
+  border-radius: var(--p-content-border-radius);
+}
+
+.selections__value {
+  font-weight: 600;
+}
+
+/* The page refresh control: one line above the canvas, at the end. */
+.board__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.25rem 0.5rem 0;
+}
+
+.refresh-icon {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.board__notice {
+  padding: 1rem;
+  color: var(--p-text-muted-color);
+  font-size: 0.875rem;
+}
+
+.board__notice--error {
+  color: var(--kx-ink-danger);
+}
+
+/* Each frame fills its slot and leaves the space set by the page spec. */
+.frame {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin: var(--dash-frame-margin, 12px);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.frame__card {
+  border-radius: var(--dash-frame-radius, 0.75rem);
+  border: var(--dash-frame-border, none);
+}
+
+.board[data-board-theme="dark"] .frame__card {
+  border: var(--dash-frame-border, 1px solid var(--p-content-border-color));
+}
+
+/* A frame of the base `plain` has no paint of its own: no background, no border colour, no shadow and no blur,
+   also on its ::before and ::after (the grain of an emphasis). The box, the margin, the padding and the footer
+   stay those of a card.
+   The Ultraviolet theme paints `.frame:not(.frame--inline)` and the emphasis variants with `!important`
+   (ultraviolet.css:93-115), and a rule without `!important` never wins over that, whatever its selector weight.
+   So the declarations of the frame itself carry `!important`, and the selector (three classes) outweighs the
+   theme rules (two classes), so the rule wins in the same way. A theme styles a surface type with a rule on
+   `[data-surface="<name>"]` that has more than three classes of weight and `!important` on the properties
+   that it paints. The pseudo-elements are not painted by the theme with `!important`, so no `!important` there. */
+.frame[data-surface-base="plain"]:not(.frame--inline) {
+  background: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.frame[data-surface-base="plain"]:not(.frame--inline)::before,
+.frame[data-surface-base="plain"]:not(.frame--inline)::after {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* The body reserves the engine's inner padding; content fills the rest above the fixed footer. */
+.frame .frame__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
+  padding: var(--dash-frame-padding, 10px);
+}
+
+/* Inline controls use the same frame lifecycle, without grid margins or extra card padding. */
+.board__controls .frame--inline {
+  flex: 0 1 20rem;
+  margin: 0;
+  min-height: 68px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  --dash-control-padding: 0;
+}
+
+.frame--inline .frame__state { position: static; padding: 0.25rem 0; align-items: flex-start; text-align: start; }
+.frame--inline .frame__tile--covered { position: absolute; visibility: hidden; }
+.frame--inline .frame__mark { white-space: normal; }
+
+.frame .frame__content {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+}
+
+.frame .frame__footer {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+}
+
+.frame__bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.frame__bar::after {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--p-primary-color);
+  animation: frame-bar 1.2s ease-in-out infinite;
+}
+
+@keyframes frame-bar {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame__bar::after {
+    width: 100%;
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
+/* A hero frame offers the theme accent to its lead chart series. The charts read it as
+   var(--dash-chart-accent, var(--dash-hero-accent, <slot 1>)), so an accent that the page sets on .board wins. */
+.frame[data-emphasis="hero"] {
+  --dash-hero-accent: var(--p-primary-color);
+}
+
+/* The tile element fills its place and has no padding or border of its own: its content box is the one
+   box that the board measures for size-class, and that the tile's container queries see (tile contract
+   section 5.4). Content that is taller than the place scrolls inside the tile, never in the frame. */
+.frame__tile {
+  --dash-kpi-hero-limit: 112px;
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The content of a tile takes the room of an empty footer (tile-frame.vue). The footer stays in the flow. */
+.frame--to-edge .frame__tile { margin-block-end: calc(-1 * var(--dash-frame-footer, 24px)); }
+
+@container board (max-width: 1023px) {
+  .frame__tile { --dash-kpi-hero-limit: 92px; }
+}
+@container board (max-width: 639px) {
+  .frame__tile { --dash-kpi-hero-limit: 90px; }
+}
+
+.frame__tile > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.frame__tile--covered > * {
+  visibility: hidden;
+}
+
+.frame__state {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  text-align: center;
+  background: var(--p-card-background, var(--p-content-background));
+}
+
+.frame__state-title {
+  font-weight: 600;
+}
+
+.frame__state-detail {
+  color: var(--p-text-muted-color);
+  font-size: 0.8125rem;
+}
+
+.frame--error .frame__state-title,
+.frame--load-failed .frame__state-title,
+.frame--denied .frame__state-title {
+  color: var(--kx-ink-danger);
+}
+
+.frame--timeout .frame__state-title {
+  color: var(--kx-ink-warn);
+}
+
+/* The footer is one line of fixed height, with or without text, so that the frame adds the same height
+   to every tile (frame.y of the props: the margins, plus this height). Text that does not fit is cut off at
+   the end. The cards of the app have no ruled line above a footer, and neither has this one. */
+.frame__meta {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.25rem;
+  height: var(--dash-frame-footer, 24px);
+  box-sizing: border-box;
+  padding: 0 0.75rem;
+  overflow: visible;
+  line-height: var(--dash-frame-footer, 24px);
+  color: var(--p-text-muted-color);
+  font-size: 0.75rem;
+}
+
+.frame__meta-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Native popover keeps the tooltip in the board's shadow root and above clipped frames.
+   Padding and radius follow the host's tooltip prestyle. */
+.frame__refresh-details {
+  position: fixed !important;
+  inset: auto !important;
+  width: fit-content !important;
+  height: fit-content !important;
+  max-width: min(24rem, calc(100vw - 16px)) !important;
+  max-height: none !important;
+  transform: none !important;
+  margin: 0 !important;
+  padding: 0.5rem 0.75rem !important;
+  overflow: auto !important;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 0.375rem;
+  background: var(--p-content-background);
+  color: var(--p-text-color);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* The refresh control sits at the end of the footer line, inside its fixed height. */
+.frame .frame__meta .frame__refresh {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  max-width: 24px;
+  max-height: 24px;
+  padding: 0;
+  box-sizing: border-box;
+  outline-offset: calc(-1 * var(--p-focus-ring-width));
+}
+
+.frame__meta-part + .frame__meta-part::before {
+  content: "\00b7";
+  margin: 0 0.4rem;
+}
+
+/* Retain the footer and keyboard target while report controls are idle. */
+.frame--report .frame__refresh { opacity: 0; }
+.frame--report.frame--titled { --dash-tile-action-space: 28px; }
+.frame--report .frame__meta .frame__refresh {
+  position: absolute;
+  inset-block-start: calc(var(--dash-frame-padding, 10px) + 0.75rem);
+  inset-inline-end: var(--dash-frame-padding, 10px);
+  z-index: 4;
+}
+.frame--report:is([data-tile-type="stats"], [data-tile-type="text"]) .frame__meta .frame__refresh {
+  inset-block-start: 0;
+}
+.frame--report:hover .frame__refresh,
+.frame--report:focus-within .frame__refresh { opacity: 1; }
+@media (hover: none) {
+  .frame--report .frame__refresh { opacity: 1; }
+}
+
+/* The mark that says what is happening to the data that stays on screen. */
+.frame__mark {
+  position: absolute;
+  top: 0.375rem;
+  right: 0.5rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: calc(100% - 1rem);
+  padding: 0.125rem 0.5rem;
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--p-text-muted-color);
+  background: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius);
+  font-size: 0.75rem;
+}
+
+.frame__mark--error {
+  color: var(--kx-ink-danger);
+}
+
+/* Update feedback never enters the content or footer flow. */
+.frame__tile--updating { opacity: 0.65; }
+.frame__mark--refreshing,
+.frame__mark--computing { right: calc(0.5rem + var(--dash-tile-action-space, 0px)); }

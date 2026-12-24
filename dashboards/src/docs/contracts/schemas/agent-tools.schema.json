@@ -1,0 +1,2964 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wippy.ai/schemas/dashboards/agent-tools.json",
+  "title": "Agent tools ReadDashboardPage and ChangeDashboardPage (RC2)",
+  "description": "The root is the input of ChangeDashboardPage (discovery contract section 10.2). $defs.readInput is the input of ReadDashboardPage, $defs.page the page that ReadDashboardPage returns (and that a conflict or success answer carries as page or current_page only when the user may view the page), and $defs.readAnswer and $defs.changeAnswer the answers. The input schemas are the same as the input_schema of the registered tools (a test compares them). The engine checks more than this schema can say, for example that a tile id exists.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "page_id",
+    "base_revision",
+    "changes"
+  ],
+  "properties": {
+    "page_id": {
+      "type": "string",
+      "description": "The page id from ReadDashboardPage."
+    },
+    "design_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Results from the DesignGuide pre-publish checklist. Each string is at most 200 bytes.",
+      "required": ["page_type", "structure", "failed", "limits"],
+      "properties": {
+        "page_type": {"type": "string", "enum": ["story_report", "operations", "lookup", "kpi_wall", "comparison", "other"], "description": "Purpose of the page."},
+        "structure": {"type": "string", "minLength": 1, "maxLength": 200},
+        "failed": {"type": "array", "maxItems": 24, "items": {"anyOf": [{"type": "integer", "minimum": 1, "maximum": 24}, {"type": "string", "minLength": 1, "maxLength": 200}]}},
+        "limits": {"type": "array", "maxItems": 24, "items": {"type": "string", "minLength": 1, "maxLength": 200}},
+        "user_words": {"type": "array", "maxItems": 24, "description": "Words of the user that a title or label repeats although they name the inside of the system, such as API. text quotes the user. tile names the tile that the user wrote it for; without tile it is for the page title.", "items": {"type": "object", "additionalProperties": false, "required": ["text"], "properties": {"tile": {"type": "string", "minLength": 1, "maxLength": 200}, "text": {"type": "string", "minLength": 1, "maxLength": 200}}}}
+      }
+    },
+    "base_revision": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The revision that ReadDashboardPage returned."
+    },
+    "confirmed": {
+      "type": "boolean",
+      "description": "true only after the user agreed in the chat. Needed when the change affects actions, artifact tiles or their bindings."
+    },
+    "accept_small_slots": {
+      "type": "boolean",
+      "description": "true: publish although a place is too small (existing=false). Use it when two repair tries left only small places, or when the user agreed. Name the places in the answer."
+    },
+    "check_only": {
+      "type": "boolean",
+      "description": "true: compile, validate and measure the change, and save nothing. The answer has a `check` block with the slot sizes at each width."
+    },
+    "widths": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "integer",
+        "minimum": 364,
+        "maximum": 3840
+      },
+      "description": "Board widths in px for the check, from 364 to 3840. Default 1440, 1366, 1280, 1160, 768 and 390. An app with a side menu has a board of about 1160 px in a 1440 px window."
+    },
+    "changes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "description": "The changes, applied in order as one new revision.",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "new_tile"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "add_tile"
+                ]
+              },
+              "new_tile": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "A tile as in the BuildDashboard request (id, type, point, args, fields, label, options, data, ...)."
+              },
+              "row": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "The row, counted from 1. The number after the last row adds a new row at the end: row 3 on a page with two rows. A higher number is refused. Only for a page with rows."
+              },
+              "insert_row": {
+                "type": "boolean",
+                "description": "Put the tile in a new row inserted at `row`. Only for a page with rows."
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "The place in the row, counted from 1. Default: the end. Only for a page with rows."
+              },
+              "main": {
+                "type": "boolean",
+                "description": "Mark the new tile as the main tile of its row. A row has at most one. Only for a page with rows."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "tile"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "remove_tile"
+                ]
+              },
+              "tile": {
+                "type": "string",
+                "description": "The id of the tile."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "tile",
+              "row"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "move_tile"
+                ]
+              },
+              "tile": {
+                "type": "string",
+                "description": "The id of the tile."
+              },
+              "row": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "The row, counted from 1. The number after the last row adds a new row at the end: row 3 on a page with two rows. A higher number is refused."
+              },
+              "insert_row": {
+                "type": "boolean",
+                "description": "Put the tile in a new row inserted at `row`."
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "The place in the row, counted from 1. Default: the end."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "tile"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "set_main"
+                ]
+              },
+              "tile": {
+                "type": "string",
+                "description": "The id of the tile."
+              },
+              "main": {
+                "type": "boolean",
+                "description": "true (default) marks the tile as the main tile of its row, false clears the mark."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "tile"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "set_tile"
+                ]
+              },
+              "tile": {
+                "type": "string",
+                "description": "The id of the tile."
+              },
+              "surface": {
+                "type": "string",
+                "description": "The name of a declared surface type (catalogue kind surface)."
+              },
+              "name": {
+                "type": "string",
+                "description": "The readable name of the tile for CSS. It starts with a letter, then lower case letters, digits and hyphens, at most 41 characters. Unique in the page. CSS that uses the old name must change."
+              },
+              "emphasis": {
+                "type": "string",
+                "enum": [
+                  "hero",
+                  "default",
+                  "quiet"
+                ]
+              },
+              "options": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "tones": { "type": "object", "minProperties": 1, "additionalProperties": { "enum": ["good", "warning", "bad", "neutral", "info"] } },
+                  "column_formats": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "propertyNames": { "minLength": 1 },
+                    "additionalProperties": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "required": ["format", "tones"],
+                          "additionalProperties": false,
+                          "properties": {
+                            "format": { "const": "status" },
+                            "tones": {
+                              "type": "object",
+                              "minProperties": 1,
+                              "additionalProperties": {
+                                "enum": ["good", "warning", "bad", "neutral", "info"]
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "required": ["format", "style"],
+                          "additionalProperties": false,
+                          "properties": {
+                            "format": { "enum": ["date", "datetime"] },
+                            "style": { "const": "compact" }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                "description": "Tile options to set. They are merged into the stored options key by key and checked against the tile type. Remove an option with remove_options. For a table, column_formats maps field names to status chips with tones or date and datetime formats with compact style. For charts, tones maps keys to the same status tones. Use an x value for pie, doughnut and polar area charts, and a series field value for Cartesian charts. For a ring, use its x value or its value_label if it has no category. A stats tile reads one data point."
+              },
+              "remove_options": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "string"
+                },
+                "description": "Names of options to remove from the tile."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The tile heading (the option label)."
+              },
+              "state_display": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Replaces the state display of the tile. An empty object removes it.",
+                "properties": {
+                  "refreshing": {
+                    "type": "string",
+                    "enum": [
+                      "keep",
+                      "replace"
+                    ]
+                  },
+                  "computing": {
+                    "type": "string",
+                    "enum": [
+                      "keep",
+                      "replace"
+                    ]
+                  },
+                  "error": {
+                    "type": "string",
+                    "enum": [
+                      "keep",
+                      "replace"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "tile"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "set_tile_data"
+                ]
+              },
+              "tile": {
+                "type": "string",
+                "description": "The id of the tile. Its id, type, place and design settings stay. Not for a header control: the options of a control change with set_param (options_point, options_args)."
+              },
+              "point": {
+                "type": "string",
+                "description": "id of the point the tile shows (input main), from the catalogue. Give point, or data, to replace the data of the tile; fields alone is refused."
+              },
+              "args": {
+                "type": "object",
+                "description": "point arguments: a fixed value, or {\"filter\": \"<filter name>\"} to follow a filter. Inside query, write the same object in place of a value; \"when_empty\": \"no_rows\" is optional",
+                "additionalProperties": true
+              },
+              "mapper": {
+                "type": "object",
+                "description": "open points only: { ref, params } of a mapper from the catalogue; give it together with output",
+                "properties": {
+                  "ref": {
+                    "type": "string",
+                    "description": "id of a mapper in the catalogue"
+                  },
+                  "params": {
+                    "type": "object",
+                    "description": "the mapper parameters, valid against its params_schema",
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "ref"
+                ],
+                "additionalProperties": false
+              },
+              "output": {
+                "type": "object",
+                "description": "open points only: the data the mapping gives, { shape, fields: [{ name, type, role, additive, nullable }] }",
+                "properties": {
+                  "shape": {
+                    "type": "string",
+                    "enum": [
+                      "scalar",
+                      "series",
+                      "category",
+                      "table",
+                      "options",
+                      "record",
+                      "schema"
+                    ]
+                  },
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "description": "field name"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "number",
+                            "decimal",
+                            "string",
+                            "date",
+                            "time",
+                            "boolean"
+                          ]
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "dimension",
+                            "measure"
+                          ]
+                        },
+                        "unit": {
+                          "type": "string",
+                          "description": "unit of a measure, for example tokens"
+                        },
+                        "additive": {
+                          "type": "boolean",
+                          "description": "true when values of this field can be summed"
+                        },
+                        "nullable": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "schema": {
+                    "type": "object",
+                    "description": "shape schema only: the JSON Schema of the data",
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "shape"
+                ],
+                "additionalProperties": false
+              },
+              "data": {
+                "type": "object",
+                "description": "inputs other than main, or main with its own mapper: a map from input name to { point, args, mapper, output }",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "point": {
+                      "type": "string",
+                      "description": "a point id from the catalogue"
+                    },
+                    "args": {
+                      "type": "object",
+                      "description": "point arguments",
+                      "additionalProperties": true
+                    },
+                    "mapper": {
+                      "type": "object",
+                      "description": "open points only: { ref, params } of a mapper from the catalogue; give it together with output",
+                      "properties": {
+                        "ref": {
+                          "type": "string",
+                          "description": "id of a mapper in the catalogue"
+                        },
+                        "params": {
+                          "type": "object",
+                          "description": "the mapper parameters, valid against its params_schema",
+                          "additionalProperties": true
+                        }
+                      },
+                      "required": [
+                        "ref"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "output": {
+                      "type": "object",
+                      "description": "open points only: the data the mapping gives, { shape, fields: [{ name, type, role, additive, nullable }] }",
+                      "properties": {
+                        "shape": {
+                          "type": "string",
+                          "enum": [
+                            "scalar",
+                            "series",
+                            "category",
+                            "table",
+                            "options",
+                            "record",
+                            "schema"
+                          ]
+                        },
+                        "fields": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "description": "field name"
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "number",
+                                  "decimal",
+                                  "string",
+                                  "date",
+                                  "time",
+                                  "boolean"
+                                ]
+                              },
+                              "role": {
+                                "type": "string",
+                                "enum": [
+                                  "dimension",
+                                  "measure"
+                                ]
+                              },
+                              "unit": {
+                                "type": "string",
+                                "description": "unit of a measure, for example tokens"
+                              },
+                              "additive": {
+                                "type": "boolean",
+                                "description": "true when values of this field can be summed"
+                              },
+                              "nullable": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "type"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "schema": {
+                          "type": "object",
+                          "description": "shape schema only: the JSON Schema of the data",
+                          "additionalProperties": true
+                        }
+                      },
+                      "required": [
+                        "shape"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "point"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "fields": {
+                "type": "object",
+                "description": "tile slot -> data field, for example {\"value\": \"tokens\"} for kpi or {\"x\": \"day\", \"y\": [\"tokens\"], \"series\": \"model\"} for chart; leave out to use the data first fields",
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op"
+            ],
+            "minProperties": 2,
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "set_page"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The new page title, 1 to 80 characters after the outer spaces, with no control character. The page id and the route stay. A title that another page of the same owner uses is refused with page_exists. Titles are compared without outer spaces and without the case of the letters A to Z only."
+              },
+              "name": {
+                "type": "string",
+                "description": "The readable name of the page for CSS. It starts with a letter, then lower case letters, digits and hyphens, at most 41 characters."
+              },
+              "header": {
+                "type": "object",
+                "additionalProperties": false,
+                "minProperties": 1,
+                "description": "Header fields to set. Fields that are not named stay. An empty text is stored as an empty text. Remove a field with remove_header. The header controls stay.",
+                "properties": {
+                  "eyebrow": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "subtitle": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "badge": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "badge_note": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              },
+              "remove_header": {
+                "type": "array",
+                "maxItems": 4,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "eyebrow",
+                    "subtitle",
+                    "badge",
+                    "badge_note"
+                  ]
+                },
+                "description": "Header fields to remove. A field cannot be in header and in remove_header."
+              },
+              "css": { "type": "string", "description": "Set or replace the page CSS." },
+              "remove_css": { "type": "boolean", "description": "Set true to remove the page CSS." },
+              "footer": {
+                "type": "string",
+                "enum": [
+                  "full",
+                  "quiet",
+                  "report"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "fit_panels"
+                ]
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 364, "maximum": 1920,
+                "description": "Fit at one captured width. Omit to use all kept captures of the base revision."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "composition"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "compose_layout"
+                ]
+              },
+              "composition": {
+                "type": "object",
+                "description": "Roles for compose_layout. Place each content tile once and omit header controls. story_rail needs story; its support takes 2 to 3, or 0 to 3 with a strip. bands support takes 2 to 4, or 0 to 4 with side, strip, a stats tile in story, or a stats tile beside a table or a chart in one analysis row. In bands, name the stats tile of the key figures in story: it becomes a row right after the lead number. strip is the row near the end, for reference data; two stats tiles of at most three items, or one and a KPI, stand side by side at 1000 px and wider. In bands, a stats tile of at most three items can also stand beside a small table in an analysis row: [table_id, stats_id]. With options.layout list, a stats tile of any length stands beside a table or a chart there. side takes up to 4 tiles with minimum widths up to 292 px. An analysis item may be [kpi_id, chart_id]: the number above its chart, or beside it when the pair has a row of its own at 1000 px and wider. Put two or three items in a row: the main desktop board is about 1160 px wide.",
+                "additionalProperties": false,
+                "required": [
+                  "pattern",
+                  "analysis",
+                  "support"
+                ],
+                "properties": {
+                  "pattern": {
+                    "enum": [
+                      "story_rail",
+                      "bands"
+                    ]
+                  },
+                  "story": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 1
+                  },
+                  "analysis": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "array",
+                      "items": { "anyOf": [
+                        { "type": "string", "minLength": 1 },
+                        { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string", "minLength": 1 } }
+                      ] },
+                      "minItems": 1,
+                      "maxItems": 3
+                    }
+                  },
+                  "side": {
+                    "type": "array",
+                    "description": "Bands only. A 292 px column beside the first analysis row at 1000 px and wider, a band before analysis on tablet, and the tiles after the story on a phone. With a chart or a table in it, the column stands at the right, and after the first analysis row on tablet and phone.",
+                    "items": { "type": "string", "minLength": 1 },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "support": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "maxItems": 4
+                  },
+                  "strip": {
+                    "oneOf": [
+                      { "type": "string", "minLength": 1 },
+                      { "type": "array", "minItems": 1, "maxItems": 30, "items": { "type": "string", "minLength": 1 } }
+                    ]
+                  },
+                  "notes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "if": {
+                  "properties": {
+                    "pattern": {
+                      "const": "story_rail"
+                    }
+                  }
+                },
+                "then": { "required": ["story"], "not": { "required": ["side"] },
+                  "if": { "not": { "required": ["strip"] } },
+                  "then": { "properties": { "support": { "minItems": 2 } } } },
+                "else": {
+                  "if": { "anyOf": [{ "required": ["side"] }, { "required": ["strip"] }, { "required": ["story"] }] },
+                  "else": { "properties": { "support": { "minItems": 2 } } }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "layout"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "set_layout"
+                ]
+              },
+              "layout": {
+                "type": "object",
+                "description": "The whole layout of the page, in the format of BuildDashboard. It replaces the rows of a page with rows (the page then has this layout and no rows) or the stored layout tree. layouts holds the tree `default` (the phone, in use at 390 px) and one tree for each name in breakpoints (name to board width in px, above 390). A group has direction (horizontal or vertical), children and optionally size. A panel has panel (tile id) and optionally size (required with row_height fixed), minSize, maxSize (pixels), fixed, borderBefore, dividerBefore. No other keys. size is Nfr, Npx or N%. Every tree places every tile of the page once, as the page is after all operations of the call (a tile that this call adds needs a panel, a tile that it removes must have none); header controls are left out. Send the whole layout, not a part. At most 8 breakpoints, 8 levels, 200 nodes.",
+                "properties": {
+                  "row_height": { "type": "string", "enum": ["content", "fixed"], "description": "content (default): each row takes the height of its content in the browser. fixed: each row keeps its size, for a wall display. Alone in layout, it sets the mode of rows or composition." },
+                  "breakpoints": {
+                    "type": "object",
+                    "description": "Breakpoint name to board width in px, above 390.",
+                    "additionalProperties": true
+                  },
+                  "layouts": {
+                    "description": "The tree for default and for each breakpoint name.",
+                    "additionalProperties": true
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "name"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "set_param"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "description": "The parameter name."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "select",
+                  "string",
+                  "number",
+                  "boolean",
+                  "date"
+                ],
+                "description": "The parameter type. Needed for a new parameter."
+              },
+              "label": {
+                "type": "string",
+                "description": "The label."
+              },
+              "default": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ],
+                "description": "The default value."
+              },
+              "from_path": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The path segment (counted from 0) that the parameter reads its value from."
+              },
+              "options_point": {
+                "type": "string",
+                "description": "Type select: an options point of the catalogue."
+              },
+              "options_args": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Type select: the arguments of the options point."
+              }
+            },
+            "minProperties": 3
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "tile",
+              "arg",
+              "param"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "set_arg"
+                ]
+              },
+              "tile": {
+                "type": "string",
+                "description": "The id of the tile."
+              },
+              "input": {
+                "type": "string",
+                "description": "The tile input. Default main."
+              },
+              "arg": {
+                "type": "string",
+                "description": "The argument name of the tile point."
+              },
+              "param": {
+                "type": "string",
+                "description": "Bind the argument to this page parameter."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "tile",
+              "arg",
+              "value"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  "set_arg"
+                ]
+              },
+              "tile": {
+                "type": "string",
+                "description": "The id of the tile."
+              },
+              "input": {
+                "type": "string",
+                "description": "The tile input. Default main."
+              },
+              "arg": {
+                "type": "string",
+                "description": "The argument name of the tile point."
+              },
+              "value": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "object"
+                ],
+                "description": "Give the argument this fixed value instead of a parameter. Only the argument query takes an object; inside it, {\"filter\": \"<name>\"} follows a filter."
+              }
+            },
+            "if": {
+              "required": ["value"],
+              "properties": { "value": { "type": "object" } }
+            },
+            "then": {
+              "properties": { "arg": { "const": "query" } }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "designCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Results from the DesignGuide pre-publish checklist. Each string is at most 200 bytes.",
+      "required": ["page_type", "structure", "failed", "limits"],
+      "properties": {
+        "page_type": {"type": "string", "enum": ["story_report", "operations", "lookup", "kpi_wall", "comparison", "other"], "description": "Purpose of the page."},
+        "structure": {"type": "string", "minLength": 1, "maxLength": 200},
+        "failed": {"type": "array", "maxItems": 24, "items": {"anyOf": [{"type": "integer", "minimum": 1, "maximum": 24}, {"type": "string", "minLength": 1, "maxLength": 200}]}},
+        "limits": {"type": "array", "maxItems": 24, "items": {"type": "string", "minLength": 1, "maxLength": 200}},
+        "user_words": {"type": "array", "maxItems": 24, "description": "Words of the user that a title or label repeats although they name the inside of the system, such as API. text quotes the user. tile names the tile that the user wrote it for; without tile it is for the page title.", "items": {"type": "object", "additionalProperties": false, "required": ["text"], "properties": {"tile": {"type": "string", "minLength": 1, "maxLength": 200}, "text": {"type": "string", "minLength": 1, "maxLength": 200}}}}
+      }
+    },
+    "buildPageType": {
+      "type": "string", "enum": ["story_report", "operations", "lookup", "kpi_wall", "comparison", "other"], "description": "Purpose of the page, required with five or more placed tiles."
+    },
+    "composition": {
+      "type": "object",
+      "description": "Roles for compose_layout. Place each content tile once and omit header controls. story_rail needs story; its support takes 2 to 3, or 0 to 3 with a strip. bands support takes 2 to 4, or 0 to 4 with side, strip, a stats tile in story, or a stats tile beside a table or a chart in one analysis row. In bands, name the stats tile of the key figures in story: it becomes a row right after the lead number. strip is the row near the end, for reference data; two stats tiles of at most three items, or one and a KPI, stand side by side at 1000 px and wider. In bands, a stats tile of at most three items can also stand beside a small table in an analysis row: [table_id, stats_id]. With options.layout list, a stats tile of any length stands beside a table or a chart there. side takes up to 4 tiles with minimum widths up to 292 px. An analysis item may be [kpi_id, chart_id]: the number above its chart, or beside it when the pair has a row of its own at 1000 px and wider. Put two or three items in a row: the main desktop board is about 1160 px wide.",
+      "additionalProperties": false,
+      "required": [
+        "pattern",
+        "analysis",
+        "support"
+      ],
+      "properties": {
+        "pattern": {
+          "enum": [
+            "story_rail",
+            "bands"
+          ]
+        },
+        "story": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "analysis": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "items": { "anyOf": [
+              { "type": "string", "minLength": 1 },
+              { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string", "minLength": 1 } }
+            ] },
+            "minItems": 1,
+            "maxItems": 3
+          }
+        },
+        "side": {
+          "type": "array",
+          "description": "Bands only. A 292 px column beside the first analysis row at 1000 px and wider, a band before analysis on tablet, and the tiles after the story on a phone. With a chart or a table in it, the column stands at the right, and after the first analysis row on tablet and phone.",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "support": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxItems": 4
+        },
+        "strip": {
+          "oneOf": [
+            { "type": "string", "minLength": 1 },
+            { "type": "array", "minItems": 1, "maxItems": 30, "items": { "type": "string", "minLength": 1 } }
+          ]
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "pattern": {
+            "const": "story_rail"
+          }
+        }
+      },
+      "then": { "required": ["story"], "not": { "required": ["side"] },
+        "if": { "not": { "required": ["strip"] } },
+        "then": { "properties": { "support": { "minItems": 2 } } } },
+      "else": {
+        "if": { "anyOf": [{ "required": ["side"] }, { "required": ["strip"] }, { "required": ["story"] }] },
+        "else": { "properties": { "support": { "minItems": 2 } } }
+      }
+    },
+    "startPolishInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "page_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,40}$"
+        },
+        "goal": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rounds": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minutes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "tokens": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "theme": {
+          "type": "string",
+          "enum": [
+            "light",
+            "dark"
+          ]
+        },
+        "continue_run_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "confirmed": {
+          "type": "boolean"
+        },
+        "user_asked": {
+          "type": "boolean",
+          "description": "True only when the user asked for polish in their own words. Polish then uses the open page of the user even when the user turned automatic polish off, and it replaces an automatic run."
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "page_id",
+            "goal"
+          ],
+          "not": {
+            "anyOf": [
+              { "required": ["continue_run_id"] },
+              { "required": ["confirmed"] }
+            ]
+          }
+        },
+        {
+          "required": [
+            "continue_run_id"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "page_id"
+                ]
+              },
+              {
+                "required": [
+                  "goal"
+                ]
+              },
+              {
+                "required": [
+                  "theme"
+                ]
+              },
+              {
+                "required": [
+                  "user_asked"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "stopPolishInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "run_id"
+      ]
+    },
+    "polishStatusInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "page_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "wait_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 45
+        }
+      },
+      "oneOf": [
+        { "required": ["run_id"] },
+        { "required": ["page_id"] }
+      ]
+    },
+    "polishLimits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rounds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tokens": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "rounds",
+        "minutes",
+        "tokens"
+      ]
+    },
+    "polishUsed": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rounds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "active_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens_unknown_calls": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "rounds",
+        "active_seconds",
+        "tokens",
+        "tokens_unknown_calls"
+      ]
+    },
+    "polishRefusal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "errors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "message": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        }
+      },
+      "required": [
+        "ok",
+        "errors"
+      ]
+    },
+    "startPolishAnswer": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "message": {
+              "type": "string",
+              "minLength": 1
+            },
+            "run_id": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "start_revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "limits": {
+              "$ref": "#/$defs/polishLimits"
+            }
+          },
+          "required": [
+            "message",
+            "run_id",
+            "start_revision",
+            "limits"
+          ]
+        },
+        {
+          "$ref": "#/$defs/polishRefusal"
+        }
+      ]
+    },
+    "polishBelowGoalScores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["beauty", "task_fit", "impact"],
+      "properties": {
+        "beauty": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "task_fit": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "impact": { "type": "integer", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "polishRestoredFrom": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "type": "string"
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "run_id",
+        "revision"
+      ]
+    },
+    "stopPolishAnswer": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": { "enum": ["stopped", "superseded"] },
+            "message": { "type": "string", "minLength": 1 },
+            "final_revision": { "type": "integer", "minimum": 0 },
+            "restored_from": { "$ref": "#/$defs/polishRestoredFrom" },
+            "last_published_revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "last_published_revision"
+          ]
+        },
+        {
+          "$ref": "#/$defs/polishRefusal"
+        }
+      ]
+    },
+    "polishMinScores": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "beauty": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "impact": { "type": "number", "minimum": 0, "maximum": 100 },
+        "task_fit": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "beauty",
+        "task_fit"
+      ]
+    },
+    "polishRoundEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "page_wait_seconds": { "type": "integer", "minimum": 0 },
+        "round": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "capture_retries": { "type": "integer", "minimum": 0 },
+        "capture_lost": { "type": "integer", "minimum": 0 },
+        "capture_dropped": { "type": "integer", "minimum": 0 },
+        "base_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "published_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "needs_owner",
+            "no_open_browser",
+            "capture_dropped",
+            "revision_conflict",
+            "invalid"
+          ]
+        },
+        "seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "notes": {
+          "type": "string"
+        },
+        "beauty": {
+          "type": "number"
+        },
+        "impact": { "$ref": "#/$defs/impactScore" },
+        "task_fit": {
+          "type": "number"
+        },
+        "hard": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "review_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "review_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens": { "type": "integer", "minimum": 0 },
+        "review_unknown": {
+          "type": "boolean"
+        },
+        "repeated_question": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "round"
+      ]
+    },
+    "restorePolishInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "base_revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "run_id"
+      ]
+    },
+    "restorePolishAnswer": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "id": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "replaced_revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "restored_from": { "$ref": "#/$defs/polishRestoredFrom" }
+          },
+          "required": [
+            "ok",
+            "id",
+            "revision",
+            "replaced_revision",
+            "restored_from"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ok": { "const": false },
+            "errors": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "code": { "const": "revision_conflict" },
+                  "message": { "type": "string", "minLength": 1 },
+                  "current_revision": { "type": "integer", "minimum": 0 },
+                  "current_publisher": { "type": "string", "minLength": 1 }
+                },
+                "required": ["code", "message", "current_revision"]
+              }
+            }
+          },
+          "required": ["ok", "errors"]
+        },
+        {
+          "$ref": "#/$defs/polishRefusal",
+          "properties": {
+            "errors": {
+              "items": {
+                "properties": { "code": { "not": { "const": "revision_conflict" } } }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "polishStatusAnswer": {
+      "anyOf": [
+        {
+          "description": "A run without a workflow: it is starting, or it could not start.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": { "enum": ["starting", "not_started", "failed"] },
+            "message": { "type": "string", "minLength": 1 },
+            "start_revision": { "type": "integer", "minimum": 0 }
+          },
+          "required": ["state", "message"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "run_id": { "type": "string", "minLength": 1 },
+            "browser": {
+              "description": "The browser that takes the pictures now.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "name"],
+              "properties": {
+                "kind": { "enum": ["user", "server"] },
+                "name": { "type": "string", "minLength": 1 }
+              }
+            },
+            "server_browser": {
+              "description": "Why the page opener gave no browser on the server (page-opener).",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["unavailable"],
+              "properties": {
+                "unavailable": {
+                  "enum": ["off", "not_installed", "not_ready", "not_configured", "busy", "daily_limit", "only_on_request", "failed"]
+                },
+                "message": { "type": "string", "minLength": 1 }
+              }
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            },
+            "continued_run_id": { "type": "string", "minLength": 1 },
+            "state": {
+              "enum": [
+                "running",
+                "paused",
+                "stopped",
+                "done",
+                "failed",
+                "expired",
+                "superseded"
+              ]
+            },
+            "round": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "step": {
+              "enum": [
+                "change",
+                "check",
+                "capture",
+                "review",
+                "fix",
+                "polish",
+                "waiting_for_page",
+                "first_pictures"
+              ]
+            },
+            "used": {
+              "$ref": "#/$defs/polishUsed"
+            },
+            "limits": {
+              "$ref": "#/$defs/polishLimits"
+            },
+            "capture_retries": { "type": "integer", "minimum": 0 },
+            "capture_lost": { "type": "integer", "minimum": 0 },
+            "capture_dropped": { "type": "integer", "minimum": 0 },
+            "start_revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pause_reason": {
+              "enum": [
+                "rounds",
+                "minutes",
+                "tokens",
+                "no_open_browser",
+                "capture_dropped",
+                "revision_conflict",
+                "restart",
+                "needs_owner",
+                "round_failed",
+                "not_converging",
+                "needs_engine"
+              ]
+            },
+            "pause_note": {
+              "type": "string"
+            },
+            "below_goal": {
+              "description": "Only on a done run that ended on its best version because more rounds could not raise a score. That version has no hard finding, and beauty and task fit reach the goal.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["reason", "below", "scores", "goal"],
+              "properties": {
+                "reason": { "enum": ["not_converging", "needs_engine"] },
+                "below": {
+                  "type": "array",
+                  "items": { "enum": ["beauty", "task_fit", "impact"] }
+                },
+                "scores": { "$ref": "#/$defs/polishBelowGoalScores" },
+                "goal": {
+                  "allOf": [{ "$ref": "#/$defs/polishMinScores" }],
+                  "required": ["beauty", "task_fit", "impact"]
+                }
+              }
+            },
+            "question": {
+              "type": "string"
+            },
+            "final_revision": { "type": "integer", "minimum": 0 },
+            "restored_from": { "$ref": "#/$defs/polishRestoredFrom" },
+            "last_published_revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rounds": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/polishRoundEntry"
+              }
+            },
+            "widths": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "themes": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "light",
+                  "dark"
+                ]
+              }
+            },
+            "min_scores": {
+              "$ref": "#/$defs/polishMinScores"
+            },
+            "last_review": {
+              "type": "object",
+              "properties": {
+                "revision": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "beauty": {
+                  "type": "number"
+                },
+                "impact": { "$ref": "#/$defs/impactScore" },
+                "task_fit": {
+                  "type": "number"
+                },
+                "findings": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          },
+          "required": [
+            "state",
+            "round",
+            "used",
+            "limits",
+            "start_revision"
+          ]
+        },
+        {
+          "$ref": "#/$defs/polishRefusal"
+        }
+      ]
+    },
+    "reviewInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "page_id"
+      ],
+      "properties": {
+        "page_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "widths": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 364, "maximum": 1920
+          },
+          "description": "Widths to review. Defaults to 1160 and 390."
+        },
+        "themes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark"
+            ]
+          },
+          "description": "Themes to review. Defaults to the themes that were captured."
+        },
+        "request": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "The owner's request, when it names a look or a goal."
+        }
+      }
+    },
+    "reviewFinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "severity",
+        "evidence",
+        "rule",
+        "fix"
+      ],
+      "properties": {
+        "tile": {
+          "type": "string",
+          "description": "The tile id. Absent for the page or an area."
+        },
+        "severity": {
+          "enum": [
+            "hard",
+            "soft"
+          ],
+          "description": "hard only from a measurement (cut text, hidden content, empty space). The reviewer model adds soft findings only."
+        },
+        "evidence": {
+          "type": "string"
+        },
+        "rule": {
+          "type": "string"
+        },
+        "fix": {
+          "type": "string"
+        }
+      }
+    },
+    "impactScore": {
+      "type": "integer", "minimum": 0, "maximum": 100
+    },
+    "impactPart": {
+      "type": "object", "additionalProperties": false,
+      "required": ["score", "evidence"],
+      "properties": {
+        "score": { "type": "integer", "enum": [0, 10, 20] },
+        "evidence": { "type": "string", "pattern": "\\S" }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "page_id",
+        "revision",
+        "widths",
+        "themes",
+        "beauty",
+        "task_fit",
+        "impact",
+        "impact_parts",
+        "boring_signals",
+        "page_type",
+        "upside",
+        "faults",
+        "first_facts",
+        "findings",
+        "reviewer"
+      ],
+      "properties": {
+        "page_id": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "widths": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 364, "maximum": 1920
+          }
+        },
+        "themes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark"
+            ]
+          }
+        },
+        "beauty": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "task_fit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "impact": { "$ref": "#/$defs/impactScore", "description": "Sum of W1 to W5, and at most 60 when faults is not empty." },
+        "faults": {
+          "type": "array", "description": "The faults that a reader sees at once (wow-rubric F1 to F9).",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["id", "evidence"],
+            "properties": {
+              "id": { "enum": ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9"] },
+              "tile": { "type": "string" },
+              "evidence": { "type": "string", "pattern": "\\S" }
+            }
+          }
+        },
+        "first_facts": {
+          "type": "object", "additionalProperties": false,
+          "description": "The facts that a reader reads first, and whether they are the right ones for the request.",
+          "required": ["facts", "right", "reason"],
+          "properties": {
+            "facts": { "type": "array", "minItems": 1, "maxItems": 3, "items": { "type": "string", "pattern": "\\S" } },
+            "right": { "type": "boolean" },
+            "reason": { "type": "string", "pattern": "\\S" }
+          }
+        },
+        "impact_parts": {
+          "type": "object", "additionalProperties": false,
+          "required": ["W1", "W2", "W3", "W4", "W5"],
+          "properties": {
+            "W1": { "$ref": "#/$defs/impactPart" },
+            "W2": { "$ref": "#/$defs/impactPart" },
+            "W3": { "$ref": "#/$defs/impactPart" },
+            "W4": { "$ref": "#/$defs/impactPart" },
+            "W5": { "$ref": "#/$defs/impactPart" }
+          }
+        },
+        "boring_signals": {
+          "type": "array", "maxItems": 10,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["id", "evidence"],
+            "properties": {
+              "id": { "enum": ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9", "B10"] },
+              "evidence": { "type": "string", "pattern": "\\S" }
+            }
+          }
+        },
+        "page_type": { "$ref": "#/$defs/buildPageType" },
+        "upside": {
+          "type": "array", "minItems": 1, "maxItems": 3,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["operation", "reason"],
+            "properties": {
+              "operation": { "type": "string", "pattern": "\\S", "description": "One tool operation, with its target and change." },
+              "reason": { "type": "string", "pattern": "\\S" }
+            }
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reviewFinding"
+          }
+        },
+        "reviewer": {
+          "type": "string"
+        },
+        "heights": {
+          "type": "object",
+          "description": "The board height in pixels at each desktop width (1000 px and wider) that the kept captures measured, by width as text. The polish run compares it with the start revision (height_growth).",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "board_width": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The width in pixels of the board in the open window of the user. Absent when the window hides the board."
+        }
+      }
+    },
+    "reviewAnswer": {
+      "description": "The ReviewDashboardPage answer: a review with the total tokens of the model call (tokens_unknown true when the provider gave none), or missing_captures with the views to capture first, or an error.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "ok",
+            "review"
+          ],
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "review": {
+              "$ref": "#/$defs/review"
+            },
+            "tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "tokens_unknown": {
+              "const": true
+            }
+          },
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "required": [
+                "tokens"
+              ]
+            },
+            {
+              "required": [
+                "tokens_unknown"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "ok",
+            "errors",
+            "page_id",
+            "revision",
+            "missing_captures"
+          ],
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "errors": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/error"
+              }
+            },
+            "page_id": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "missing_captures": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "width"
+                ],
+                "properties": {
+                  "width": {
+                    "type": "integer",
+                    "minimum": 364, "maximum": 1920
+                  },
+                  "theme": {
+                    "type": "string",
+                    "enum": [
+                      "light",
+                      "dark"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "ok",
+            "errors"
+          ],
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "errors": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/error"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "not": {
+            "required": [
+              "missing_captures"
+            ]
+          }
+        }
+      ]
+    },
+    "designGuideInput": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "enum": [
+            "list",
+            "anti-patterns",
+            "charts-tables",
+            "colour-surfaces",
+            "hierarchy-focal",
+            "pre-publish-checklist",
+            "read-the-request",
+            "responsive",
+            "review-method",
+            "spacing-sizing",
+            "type-comparison",
+            "type-kpi-wall",
+            "type-lookup-monitoring",
+            "type-operations",
+            "type-story-report",
+            "typography",
+            "wow-rubric"
+          ],
+          "description": "Use list for the guide names and purposes, or choose one guide by name."
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "captureInput": {
+      "description": "The input of CaptureDashboardPage (discovery contract section 10.3). Exactly one of page_id and title; allow_unattended must be true.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "allow_unattended"],
+      "oneOf": [{"required": ["page_id"]}, {"required": ["title"]}],
+      "properties": {
+        "page_id": {"type": "string"},
+        "title": {"type": "string"},
+        "width": {"type": "integer", "minimum": 364, "maximum": 1920},
+        "theme": {"type": "string", "enum": ["light", "dark"], "description": "Theme of the image. Defaults to the user's current theme."},
+        "outline": {"type": "boolean", "default": false, "description": "Also return the page outline (`$defs.pageOutline`). Without it the answer is as before."},
+        "allow_unattended": {"type": "boolean", "const": true}
+      }
+    },
+    "pageOutline": {
+      "description": "The outline of one capture of one page revision: one line per tile and per CSS part, with the exact page-CSS selectors. The text has at most 12 KiB.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "width", "theme", "revision", "truncated", "text"],
+      "properties": {
+        "version": {"const": 1},
+        "width": {"type": "integer", "minimum": 364, "maximum": 1920},
+        "theme": {"type": "string", "enum": ["light", "dark"]},
+        "revision": {"type": "integer"},
+        "truncated": {"type": "boolean", "description": "True when the browser dropped whole tiles from the end to stay within 12 KiB."},
+        "text": {"type": "string", "minLength": 1, "maxLength": 12288}
+      }
+    },
+    "captureAnswer": {
+      "description": "The CaptureDashboardPage answer. Older browser tabs can return an image without a theme.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["ok", "page_id", "revision", "width", "image_bytes", "_images"],
+          "properties": {
+            "ok": {"const": true},
+            "capture_retries": { "type": "integer", "minimum": 0 },
+            "capture_lost": { "type": "integer", "minimum": 0 },
+            "capture_dropped": { "type": "integer", "minimum": 0 },
+            "page_id": {"type": "string"},
+            "revision": {"type": "integer"},
+            "focal_px": { "type": "number", "minimum": 0 },
+            "focal_tile": { "type": "string" },
+            "single_rows": { "type": "integer", "minimum": 0 },
+            "board_px": { "type": "integer", "minimum": 0 },
+            "board_width": { "type": "integer", "minimum": 0, "description": "The board width of the open window that made the image. 0 when the window hides the board." },
+            "outline": {"$ref": "#/$defs/pageOutline"},
+            "outline_unavailable": {"const": true, "description": "The call asked for the outline and the tab sent none or a bad one. The image and the measurements stand."},
+            "repeated_figures": {
+              "type": "array", "maxItems": 20,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["figure", "tile", "other_tile"],
+                "properties": { "figure": {"type": "string"}, "tile": {"type": "string"}, "other_tile": {"type": "string"} }
+              }
+            },
+            "contrast_findings": {
+              "type": "array", "maxItems": 30,
+              "description": "The texts whose contrast is below the limit, in the theme of the image. A text of the page header has no tile.",
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["text", "ratio", "limit", "color", "background"],
+                "properties": {
+                  "tile": {"type": "string"}, "part": {"type": "string"}, "text": {"type": "string"},
+                  "ratio": {"type": "number", "minimum": 1}, "limit": {"enum": [3, 4.5]},
+                  "color": {"type": "string"}, "background": {"type": "string"}
+                }
+              }
+            },
+            "width": {"type": "integer", "minimum": 364, "maximum": 1920},
+            "theme": {"type": "string", "enum": ["light", "dark"]},
+            "image_bytes": {"type": "integer"},
+            "_images": {"type": "array", "minItems": 1, "maxItems": 1}
+          }
+        },
+        {
+          "type": "object",
+          "required": ["ok", "errors"],
+          "properties": {
+            "ok": {"const": false},
+            "capture_retries": { "type": "integer", "minimum": 0 },
+            "capture_lost": { "type": "integer", "minimum": 0 },
+            "capture_dropped": { "type": "integer", "minimum": 0 },
+            "errors": {"type": "array", "minItems": 1}
+          }
+        }
+      ]
+    },
+    "readInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "page_id": {
+          "type": "string",
+          "description": "The page id, as the build answer gave it."
+        },
+        "title": {
+          "type": "string",
+          "description": "The page title, when the id is not known. Case does not matter."
+        }
+      }
+    },
+    "slot": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tile",
+            "emphasis"
+          ],
+          "properties": {
+            "tile": {
+              "type": "string"
+            },
+            "emphasis": {
+              "const": "high"
+            }
+          }
+        }
+      ]
+    },
+    "page": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "route",
+        "revision",
+        "editable",
+        "params",
+        "tiles"
+      ],
+      "properties": {
+        "design_check": { "$ref": "#/$defs/designCheck" },
+        "composition": { "type": "object", "required": ["pattern"], "properties": { "pattern": { "enum": ["story_rail", "bands"] }, "analysis": { "$ref": "#/$defs/composition/properties/analysis" }, "side": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 4 } } },
+        "id": {
+          "type": "string"
+        },
+        "page_id": {
+          "type": "string",
+          "description": "The id of the page, the same as id."
+        },
+        "name": {
+          "type": "string",
+          "description": "The readable name of the page for CSS: the stored name, or the page id with each _ written as -."
+        },
+        "title": {
+          "type": "string"
+        },
+        "route": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "link": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "editable": {
+          "type": "boolean"
+        },
+        "reason": {
+          "const": "layout_not_editable"
+        },
+        "design_editable": {
+          "type": "boolean",
+          "description": "True when the caller has the publish right, so the design operations of the change tool are meant for this caller. It does not say that every operation works on this page: a page with no rows refuses the row operations and, until the layout operations exist, every change. editable keeps its meaning (the page has rows)."
+        },
+        "style": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "css": { "type": "string" } }
+        },
+        "footer": {
+          "enum": ["full", "quiet", "report"],
+          "description": "The footer mode: the stored mode, or full (the default of the board) when the page stores none."
+        },
+        "layout": {
+          "type": "object",
+          "required": ["layouts"],
+          "properties": {
+            "row_height": { "enum": ["content", "fixed"] },
+            "breakpoints": { "type": "object", "additionalProperties": { "type": "number" } },
+            "layouts": { "type": "object", "required": ["default"] }
+          },
+          "additionalProperties": false,
+          "description": "The stored layout object. Only a page without rows has it (editable is false)."
+        },
+        "row_height": {
+          "enum": ["content", "fixed"],
+          "description": "content: each row takes the height of its content in the browser. fixed: each row keeps its stored height."
+        },
+        "header": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "eyebrow": { "type": "string" },
+            "subtitle": { "type": "string" },
+            "badge": { "type": "string" },
+            "badge_note": { "type": "string" },
+            "controls": { "type": "array", "items": { "type": "string" } }
+          },
+          "description": "Stored header content and control tile ids. Header controls are absent from rows."
+        },
+        "params": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "type"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "select",
+                  "string",
+                  "number",
+                  "boolean",
+                  "date"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "default": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              },
+              "from_path": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "options_point": {
+                "type": "string"
+              },
+              "options_args": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "tiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "type"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string",
+                "description": "The readable name of the tile for CSS: the stored name, or the tile id with each _ written as -."
+              },
+              "surface": {
+                "type": "string",
+                "description": "The surface type of the tile: the stored name, or card when the tile stores none."
+              },
+              "label": {
+                "type": "string"
+              },
+              "emphasis": {
+                "enum": ["hero", "quiet"],
+                "description": "The stored emphasis. Absent when the tile stores none or stores default."
+              },
+              "options": {
+                "type": "object",
+                "description": "The stored options of the tile, without label and details (they have their own keys)."
+              },
+              "fields": {
+                "type": "object",
+                "description": "The stored mapping of field slots to field names."
+              },
+              "state_display": {
+                "type": "object",
+                "description": "The stored state display preferences: refreshing, computing or error, each keep or replace."
+              },
+              "details": {
+                "type": "array",
+                "description": "The stored KPI details: a list of { field, label, unit?, prefix? }."
+              },
+              "filter": {
+                "type": "string",
+                "description": "A control tile: the name of the page parameter that it sets (the stored param)."
+              },
+              "click_sets": {
+                "type": "string",
+                "description": "A chart: the name of the page parameter that a click on a bar sets, from the x of the event. This is the binding that the build tool writes for click_sets."
+              },
+              "on": {
+                "type": "object",
+                "description": "Any other stored event binding, as stored. A binding of the form that click_sets names is returned as click_sets."
+              },
+              "actions": {
+                "type": "object",
+                "description": "The stored action bindings of the tile: the name of a claim action to the name of a page action. The page action declarations are not returned."
+              },
+              "point": {
+                "type": "string"
+              },
+              "args": {
+                "type": "object"
+              },
+              "mapper": { "$ref": "#/$defs/readMapper" },
+              "output": { "$ref": "#/$defs/readOutput" },
+              "data": {
+                "type": "object",
+                "description": "The data inputs of a tile that has more than one input, or an input other than main.",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": ["point"],
+                  "properties": {
+                    "point": { "type": "string" },
+                    "args": { "type": "object" },
+                    "mapper": { "$ref": "#/$defs/readMapper" },
+                    "output": { "$ref": "#/$defs/readOutput" }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/slot"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "editable": {
+                "const": true
+              }
+            },
+            "required": [
+              "editable"
+            ]
+          },
+          "then": {
+            "required": [
+              "rows"
+            ],
+            "not": {
+              "required": [
+                "layout"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "editable": {
+                "const": false
+              }
+            },
+            "required": [
+              "editable"
+            ]
+          },
+          "then": {
+            "required": [
+              "reason"
+            ],
+            "not": {
+              "required": [
+                "rows"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "readMapper": {
+      "type": "object",
+      "required": ["ref", "params"],
+      "properties": {
+        "ref": { "type": "string" },
+        "params": { "type": "object" }
+      },
+      "description": "The declared mapper of an open point and its stored parameters."
+    },
+    "readOutput": {
+      "type": "object",
+      "required": ["shape"],
+      "properties": {
+        "shape": { "type": "string" },
+        "fields": { "type": "array" },
+        "schema": { "type": "object" }
+      },
+      "description": "The stored output declaration of an open point, every stored member: shape, fields and schema when stored."
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "page": {
+          "type": "string"
+        },
+        "tile": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "page_id": {
+          "type": "string",
+          "description": "Only with the code page_exists, when the page that holds the title belongs to the caller: change that page."
+        },
+        "url": {
+          "type": "string",
+          "description": "The address of that page. Complete when the setting public_origin_env gives an address, else a path."
+        },
+        "link": {
+          "type": "string",
+          "description": "The same address as Markdown: [title](url)."
+        },
+        "consent_summary": { "type": "string", "minLength": 1 },
+        "consent_key": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "findings": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": ["code", "line", "column", "construct"],
+            "properties": {
+              "code": { "enum": ["css_import", "css_external", "css_selector_outside", "css_position_fixed", "css_important", "css_syntax"] },
+              "line": { "type": "integer", "minimum": 1 },
+              "column": { "type": "integer", "minimum": 1 },
+              "construct": { "type": "string", "maxLength": 80 }
+            },
+            "additionalProperties": false
+          }
+        },
+        "more_findings": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "current_revision": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "if": {
+        "properties": {
+          "code": {
+            "const": "revision_conflict"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "then": {
+        "required": [
+          "current_revision"
+        ]
+      }
+    },
+    "readAnswer": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "ok",
+            "page"
+          ],
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "page": {
+              "$ref": "#/$defs/page"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "ok",
+            "errors"
+          ],
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/error"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "check": {
+      "description": "The check block of a page (saved is false for a check and true for a publish): for each requested width the tree in use, the slot of every tile and the slots that are smaller than the tile needs. A caller who may not view the page gets only board_width in each width.",
+      "type": "object",
+      "required": [
+        "saved",
+        "visual",
+        "widths",
+        "warnings",
+        "unavailable"
+      ],
+      "properties": {
+        "saved": {
+          "type": "boolean"
+        },
+        "visual": {
+          "const": "not_verified"
+        },
+        "widths": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "board_width"
+            ],
+            "properties": {
+              "board_width": {
+                "type": "integer"
+              },
+              "layout": {
+                "type": "string"
+              },
+              "slots": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "tile",
+                    "width_px"
+                  ],
+                  "properties": {
+                    "tile": {
+                      "type": "string"
+                    },
+                    "width_px": {
+                      "type": "integer"
+                    },
+                    "height_px": {
+                      "type": "integer",
+                      "description": "Only on a page with row_height fixed. With content rows the board gives each tile its height in the browser."
+                    }
+                  }
+                }
+              },
+              "too_small": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "tile",
+                    "axis",
+                    "slot_px",
+                    "min_px"
+                  ],
+                  "properties": {
+                    "tile": {
+                      "type": "string"
+                    },
+                    "axis": {
+                      "enum": [
+                        "width",
+                        "height"
+                      ]
+                    },
+                    "slot_px": {
+                      "type": "integer"
+                    },
+                    "min_px": {
+                      "type": "number"
+                    },
+                    "existing": {
+                      "type": "boolean",
+                      "description": "True if the stored revision had this warning at the same board width and slot size."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "warnings": {
+          "type": "array"
+        },
+        "unavailable": {
+          "type": "array"
+        },
+        "error": {
+          "description": "Only in the check of a replayed build: why the stored page could not be measured (for example it is gone).",
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "cssWarnings": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["code", "attribute", "name", "line", "column", "hint"],
+            "properties": {
+              "code": { "const": "css_unknown_name" },
+              "attribute": { "enum": ["data-page-name", "data-tile-name"] },
+              "name": { "type": "string" },
+              "line": { "type": "integer", "minimum": 1 },
+              "column": { "type": "integer", "minimum": 1 },
+              "hint": { "type": "string" }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "A part name that the tile tag does not declare. The hint lists the declared names.",
+            "type": "object",
+            "required": ["code", "tag", "name", "line", "column", "hint"],
+            "properties": {
+              "code": { "const": "css_unknown_part" },
+              "tag": { "type": "string" },
+              "name": { "type": "string" },
+              "line": { "type": "integer", "minimum": 1 },
+              "column": { "type": "integer", "minimum": 1 },
+              "hint": { "type": "string" }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "A descendant, a combinator or a selector after ::part() that the browser drops. The tag is absent when the selector names no tile tag.",
+            "type": "object",
+            "required": ["code", "name", "line", "column", "hint"],
+            "properties": {
+              "code": { "const": "css_part_ignored" },
+              "tag": { "type": "string" },
+              "name": { "type": "string" },
+              "line": { "type": "integer", "minimum": 1 },
+              "column": { "type": "integer", "minimum": 1 },
+              "hint": { "type": "string" }
+            },
+            "additionalProperties": false
+          },
+          {
+            "description": "A text colour property whose value uses a numbered theme shade such as --p-success-800. The shade keeps one value in the light and the dark theme, so the text fails contrast in one of them.",
+            "type": "object",
+            "required": ["code", "name", "property", "line", "column", "hint"],
+            "properties": {
+              "code": { "const": "css_text_fixed_shade" },
+              "name": { "type": "string" },
+              "property": { "type": "string" },
+              "line": { "type": "integer", "minimum": 1 },
+              "column": { "type": "integer", "minimum": 1 },
+              "hint": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "publishPolish": {
+      "description": "What happens with polish after a publication. Missing when polish does not start by itself.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "run_id", "message"],
+          "properties": {
+            "state": { "const": "started" },
+            "run_id": { "type": "string", "minLength": 1 },
+            "message": { "type": "string", "minLength": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "message"],
+          "properties": {
+            "state": { "const": "not_started" },
+            "message": { "type": "string", "minLength": 1 }
+          }
+        }
+      ]
+    },
+    "changeAnswer": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "ok",
+            "id",
+            "route",
+            "url",
+            "revision",
+            "changes"
+          ],
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "id": {
+              "type": "string"
+            },
+            "page_id": {
+              "type": "string"
+            },
+            "route": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "changes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "page": {
+              "$ref": "#/$defs/page"
+            },
+            "link": {
+              "type": "string"
+            },
+            "rename_notices": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["old_name", "places"],
+                "properties": {
+                  "old_name": { "type": "string" },
+                  "places": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["line", "column"],
+                      "properties": {
+                        "line": { "type": "integer", "minimum": 1 },
+                        "column": { "type": "integer", "minimum": 1 }
+                      },
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "warnings": {
+              "type": "array"
+            },
+            "moved": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "css_warnings": {
+              "$ref": "#/$defs/cssWarnings"
+            },
+            "check": {
+              "$ref": "#/$defs/check"
+            },
+            "polish": {
+              "$ref": "#/$defs/publishPolish"
+            },
+            "check_only": {
+              "const": false
+            },
+            "reply": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "description": "The answer of a check (check_only: true). Nothing was saved: it has no route, no url and no link, and the revision is the one that the page has.",
+          "type": "object",
+          "required": [
+            "ok",
+            "check_only",
+            "id",
+            "revision",
+            "changes",
+            "check"
+          ],
+          "properties": {
+            "ok": {
+              "const": true
+            },
+            "check_only": {
+              "const": true
+            },
+            "id": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "changes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "moved": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "css_warnings": {
+              "$ref": "#/$defs/cssWarnings"
+            },
+            "check": {
+              "$ref": "#/$defs/check"
+            },
+            "reply": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "ok",
+            "errors"
+          ],
+          "properties": {
+            "ok": {
+              "const": false
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/error"
+              }
+            },
+            "hint": {
+              "type": "string"
+            },
+            "current_page": {
+              "$ref": "#/$defs/page"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

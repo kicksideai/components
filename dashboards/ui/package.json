@@ -1,0 +1,68 @@
+{
+  "name": "@kickside/dashboards-ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "specification": "wippy-component-1.0",
+  "title": "KickSide dashboard page",
+  "description": "Dashboard page surface for KickSide navigation.",
+  "browser": "dist/index.js",
+  "workspaces": [
+    "./.wippy/npm/@*/*"
+  ],
+  "dependencies": {
+    "@kickside/ui-kit": "*",
+    "@wippy-fe/theme": "0.0.67",
+    "@wippy-fe/webcomponent-vue": "0.0.67"
+  },
+  "devDependencies": {
+    "@iconify/vue": "^5.0.0",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "@vue/test-utils": "^2.4.11",
+    "@wippy-fe/proxy": "0.0.67",
+    "@wippy-fe/vite-plugin": "0.0.67",
+    "happy-dom": "^20.10.6",
+    "typescript": "^5.8.3",
+    "vite": "^6.4.1",
+    "vitest": "^4.1.9",
+    "vue": "^3.5.0",
+    "vue-tsc": "^3.1.0"
+  },
+  "peerDependencies": {
+    "@wippy-fe/proxy": "^0.0.67",
+    "vue": "^3.5.0",
+    "pinia": "^3.0.0",
+    "@iconify/vue": "^5.0.0"
+  },
+  "scripts": {
+    "build": "vite build --outDir ../static --emptyOutDir",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "node --test test/*.test.mjs && vitest run"
+  },
+  "wippy": {
+    "type": "component",
+    "tagName": "kickside-dashboard-page",
+    "description": "Mount inside a KickSide surface with the base-path and route string attributes supplied by SurfaceHost, or with a full path. The component reads the calling viewer's effective navigation through the authenticated host proxy, resolves a dashboard entry ID, and shows that page with the dashboards core component dashboard-page-view under a KickSide page header with a Refresh button. The page draws in the host document, without an iframe. Navigation events and later visits refresh the lookup. Missing, removed, denied or unavailable pages show Page not found or not available. No template content or custom events are required.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "default": "",
+          "description": "Current application path supplied by the surface host."
+        },
+        "base-path": {
+          "type": "string",
+          "default": "",
+          "description": "Navigation item's full path supplied by the surface host, used when path is absent."
+        },
+        "route": {
+          "type": "string",
+          "default": "",
+          "description": "Visited path below base-path, without a leading slash, supplied by the KickSide surface host."
+        }
+      }
+    },
+    "scripts": { "build": "build" }
+  }
+}

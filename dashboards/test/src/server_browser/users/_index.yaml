@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.users.provisioning
+
+entries:
+  - name: provisioning_mint_session
+    kind: function.lua
+    source: file://users.lua
+    method: provisioning_mint_session
+    modules: [security, store, time, json, uuid, hash]
+    security:
+      policies: [app.tests.server_browser:record]
+

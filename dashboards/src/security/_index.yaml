@@ -1,0 +1,227 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.dashboards.security
+
+# Member grants of the dashboards plugin. Kickside modules ship their member policies like this: the policies
+# keep an empty group list, and the requirement user_security_scope adds the group that receives them. The default
+# is the Kickside member group. The policies give a member the way to the dashboard pages. They do not choose
+# which page a member may use. The access binding (kickside.dashboards:page_access_kickside) decides that for each
+# page, and the tile sources check the data rights of the viewer.
+# Members get the adapter policies reader and http_fetch. The http_fetch policy lets members use the http source.
+#
+# The policies that attach to one function only are not here. They are kind_admission, cleanup_policy and
+# nav_pages_read in the plugin namespace. They never go to a member group. The member grant for funcs.call lists
+# the plugin functions one by one. It leaves out component_delete (the teardown with the cleanup right) and
+# nav_changed (the navigation broadcast).
+entries:
+  # Registry reads. Members need the plugin binding and the navigation provider (the Kickside navigation fails
+  # for the whole member when one provider entry cannot be read), the page access configuration, and the point
+  # and tile declarations. The page entries (kickside.dashboards.pages:*) are not here: an entry shows the title
+  # and route of a page, also of a private page. Functions that must read page entries carry the function
+  # policy nav_pages_read (the navigation provider), or get it through the requirement
+  # page_entries_reader (the core functions of page, point and action requests).
+  - name: module_access
+    kind: security.policy
+    meta:
+      title: Dashboards
+      surface: kickside.dashboards
+      intent: module_access
+    groups: []
+    policy:
+      resources:
+        - kickside.dashboards:*
+        - kickside.dashboards.agent:*
+        - kickside.dashboards.line:summary_writer
+        - kickside.dashboards.line:write_summary_line
+        - kickside.dashboards.security:*
+        - kickside.dashboards:*
+        - kickside.dashboards.agent:*
+        - kickside.dashboards.agent.design:*
+        - kickside.db_explorer.traits:*
+        - kickside.dashboards.components:*
+        - kickside.dashboards.docs:*
+        - kickside.dashboards.style:*
+        - kickside.dashboards.tiles:*
+      actions:
+        - registry.get
+        - registry.find
+      effect: allow
+
+  # Contract access to the plugin and the core, and calls into the core (point sources, mappers, the access
+  # helper and the agent tools) and into the Kickside component existence check. The existence check tells
+  # "no record" from "no access". It answers only true or false.
+  - name: module_runtime
+    kind: security.policy
+    meta:
+      private: true
+    groups: []
+    policy:
+      resources:
+        - kickside.dashboards:*
+        - kickside.dashboards.agent:*
+        - kickside.dashboards:*
+        - kickside.dashboards.agent:*
+        - kickside.dashboards.components:*
+        - kickside.component.system:exists
+        # The source readable finds the readers of the viewer with find_implementations.
+        - kickside.data:readable
+        - kickside.data:definable
+        - kickside.data:loadable
+      actions:
+        - contract.get
+        - contract.open
+        - contract.implementations
+        - contract.security
+      effect: allow
+
+  - name: module_core_functions
+    kind: security.policy
+    meta:
+      private: true
+    groups: []
+    policy:
+      resources:
+        - kickside.dashboards:*
+        - kickside.dashboards.agent:*
+        - kickside.dashboards.components:*
+        - kickside.dashboards.agent:*
+        - kickside.component.system:exists
+      actions:
+        - funcs.call
+        - funcs.security
+      effect: allow
+
+  # The plugin functions that a member needs, one by one. component_delete and nav_changed are not in the list.
+  # Wildcards on the plugin namespace are not allowed here: they would cover the teardown.
+  - name: module_functions
+    kind: security.policy
+    meta:
+      private: true
+    groups: []
+    policy:
+      resources:
+        - kickside.dashboards.line:write_summary_line
+        - kickside.dashboards:nav_list
+        - kickside.dashboards:page_access_can
+        - kickside.dashboards:page_access_published
+        - kickside.dashboards:component_status
+        - kickside.dashboards:page_actions
+        - kickside.dashboards:page_share
+        - kickside.dashboards:page_delete
+        # The source entries readable and saved_query. The core and the adapter call them as the viewer. Each
+        # function makes its own access checks, and none of them runs with more than the viewer's rights.
+        - kickside.dashboards.data:readable_list
+        - kickside.dashboards.data:readable_describe
+        - kickside.dashboards.data:readable_read
+        - kickside.dashboards.data:readable_version
+        - kickside.dashboards.data:saved_query_list
+        - kickside.dashboards.data:saved_query_describe
+        - kickside.dashboards.data:saved_query_read
+        - kickside.dashboards.data:store_rows
+      actions:
+        - funcs.call
+        - funcs.security
+      effect: allow
+
+  # The core opens the binding in the caller's request and calls its two methods.
+  - name: contract_methods
+    kind: security.policy
+    meta:
+      private: true
+    groups: []
+    policy:
+      resources:
+        - can
+        - published
+      actions: contract.call
+      effect: allow
+
+  # The page endpoints of the core: props, points, actions, subscriptions, the capture listener and the capture
+  # answer. And the plugin endpoints of the page header: actions, Share and Delete.
+  - name: endpoint_access
+    kind: security.policy
+    meta:
+      private: true
+    groups: []
+    policy:
+      resources:
+        - kickside.dashboards:page_props.endpoint
+        - kickside.dashboards:read_point.endpoint
+        - kickside.dashboards:run_action.endpoint
+        - kickside.dashboards:live_subscribe.endpoint
+        - kickside.dashboards:live_renew.endpoint
+        - kickside.dashboards:live_finish.endpoint
+        - kickside.dashboards:capture_listener.endpoint
+        - kickside.dashboards:capture.endpoint
+        # Core 0.1.0: the polish overlay on the page of the member who started the polish. Older cores do not have them.
+        - kickside.dashboards:polish_page_read.endpoint
+        - kickside.dashboards:polish_page_show.endpoint
+        - kickside.dashboards:polish_page_stop.endpoint
+        - kickside.dashboards:polish_page_automatic.endpoint
+        - kickside.dashboards:page_actions.endpoint
+        - kickside.dashboards:page_share.endpoint
+        - kickside.dashboards:page_delete.endpoint
+      actions: access
+      effect: allow
+
+  # The create permission that the access binding asks. The core denies dashboards.publish to the member group,
+  # and a deny wins over any grant, so the binding never asks for dashboards.publish when a member creates.
+  - name: create_permission
+    kind: security.policy
+    meta:
+      private: true
+    groups: []
+    policy:
+      resources: kickside.dashboards:dashboards
+      actions: dashboards.create
+      effect: allow
+
+  # The names that a member request looks up: the page service (publish), the capture service, the live
+  # subscription service and the relay hub (a signal of an action). The hubs of users (user.<id>) are looked
+  # up by the capture and live services, which run as their own actors.
+  - name: process_lookup
+    kind: security.policy
+    meta:
+      private: true
+    groups: []
+    policy:
+      resources:
+        - kickside.dashboards.reconciler
+        - kickside.dashboards.capture
+        - kickside.dashboards.live
+        - wippy.central
+      actions: process.registry.lookup
+      effect: allow
+
+  # The function policy of the navigation provider. It reads the page entries, then keeps only the pages that
+  # the caller can read. A member has no registry grant on the page entries.
+  - name: nav_pages_read
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources: kickside.dashboards.pages:*
+      actions: [registry.get, registry.find]
+      effect: allow
+
+  # The same read for the core functions that load the entry of a page while they answer a request of the
+  # member: page props, point reads, action runs and the live subscription. The core checks access.can before
+  # it uses what it reads. The requirement adds the policy to each of these core functions. A host that does not
+  # want the plugin to change these entries must give the core functions this policy itself and set the value
+  # to a policy that grants nothing.
+  - name: page_entries_reader
+    kind: ns.requirement
+    default: kickside.dashboards.security:nav_pages_read
+    meta:
+      value_kind: security.policy
+      description: Function policy that lets the core page functions read page registry entries.
+    targets:
+      - entry: kickside.dashboards:page_props
+        path: .security.policies +=
+      - entry: kickside.dashboards:read_point
+        path: .security.policies +=
+      - entry: kickside.dashboards:run_action
+        path: .security.policies +=
+      - entry: kickside.dashboards:live_endpoints_subscribe
+        path: .security.policies +=
+      - entry: kickside.dashboards:live_endpoints_renew
+        path: .security.policies +=

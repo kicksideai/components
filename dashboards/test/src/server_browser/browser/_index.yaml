@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: wippy.browser.api
+
+entries:
+  - name: describe
+    kind: function.lua
+    source: file://browser.lua
+    method: describe
+    modules: [security, store, time, json, uuid, hash]
+    security:
+      policies: [app.tests.server_browser:record]
+
+  - name: open
+    kind: function.lua
+    source: file://browser.lua
+    method: open
+    modules: [security, store, time, json, uuid, hash]
+    security:
+      policies: [app.tests.server_browser:record]
+
+  - name: help
+    kind: function.lua
+    source: file://browser.lua
+    method: help
+    modules: [security, store, time, json, uuid, hash]
+    security:
+      policies: [app.tests.server_browser:record]
+
+  - name: state
+    kind: function.lua
+    source: file://browser.lua
+    method: state
+    modules: [security, store, time, json, uuid, hash]
+    security:
+      policies: [app.tests.server_browser:record]
+
+  - name: close
+    kind: function.lua
+    source: file://browser.lua
+    method: close
+    modules: [security, store, time, json, uuid, hash]
+    security:
+      policies: [app.tests.server_browser:record]
+

@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.dashboards.data
+
+entries:
+  - name: rows
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.point
+      title: Rows from a data source
+      description: Choose a source and a target it accepts. Set a row limit for a list of the first rows (the tile shows "Partial"), and none for a total. Add a query if the source supports it. Choose a mapper and its output for the page.
+      source: kickside.dashboards.data:rows_read
+      source_arg: source
+      mapping: open
+      args_schema:
+        type: object
+        additionalProperties: false
+        required: [source, target]
+        properties:
+          source: { type: string, minLength: 1 }
+          target: {}
+          limit: { type: integer, minimum: 1 }
+          query: { type: object }
+      rows_schema:
+        type: array
+        items:
+          type: object
+          properties: {}
+          additionalProperties: { type: [string, number, boolean, "null"] }
+      example:
+        args:
+          source: kickside.dashboards.data:http
+          target: { url: "https://example.org/items.json" }
+        rows: [{ name: a, value: 1 }]
+      live:
+        version: kickside.dashboards.data:rows_version
+        refresh_ms: 60000
+
+  - name: source_lookup
+    kind: function.lua
+    meta:
+      private: true
+      comment: Internal lookup of source declarations.
+    source: file://lookup.lua
+    method: lookup
+    modules: [registry]
+    security:
+      policies:
+        - kickside.dashboards.data:source_registry_get
+        - kickside.dashboards.data:source_registry_find
+
+  - name: rows_read
+    kind: function.lua
+    source: file://entry.lua
+    method: read
+    modules: [funcs]
+    imports: { shape: 'kickside.dashboards:shape' }
+    security: { policies: ['kickside.dashboards.data:rows_call_lookup'] }
+
+  - name: rows_version
+    kind: function.lua
+    source: file://entry.lua
+    method: version
+    modules: [funcs]
+    imports: { shape: 'kickside.dashboards:shape' }
+    security: { policies: ['kickside.dashboards.data:rows_call_lookup'] }
+
+  - name: source_registry_get
+    kind: security.policy
+    policy: { resources: '*', actions: registry.get, effect: allow }
+
+  - name: source_registry_find
+    kind: security.policy
+    policy: { resources: '*', actions: registry.find, effect: allow }
+
+  - name: rows_call_lookup
+    kind: security.policy
+    policy: { resources: 'kickside.dashboards.data:source_lookup', actions: funcs.call, effect: allow }

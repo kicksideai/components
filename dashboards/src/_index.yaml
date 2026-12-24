@@ -1,0 +1,2812 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.dashboards
+
+# kickside/dashboards: dashboard pages declared as data. A page spec names data
+# points (functions any module declares) and tiles (web components any module
+# declares); the engine stores the spec, generates a view.page entry for it and
+# serves its data. An agent that includes kickside.dashboards.agent:trait builds a
+# page from one chat request.
+#
+# The host app binds the database, the API router, the web server, the process
+# host and the group of regular users through the ns.requirement entries below.
+
+entries:
+  # The README and the wiki of the module on the Hub. A file:// path is read from this folder (src) and may
+  # not leave it, so the README of the Hub is src/README.md. The root README.md is for people who work on
+  # the module. The same wiki files are wippy.documentation.page entries in src/docs/_index.yaml.
+  - name: definition
+    kind: ns.definition
+    readme: file://README.md
+    wiki:
+      overview.md: file://docs/overview.md
+      guides/quick-start.md: file://docs/guides/quick-start.md
+      guides/build-a-page.md: file://docs/guides/build-a-page.md
+      guides/agent.md: file://docs/guides/agent.md
+      guides/data.md: file://docs/guides/data.md
+      guides/tiles.md: file://docs/guides/tiles.md
+      guides/polish.md: file://docs/guides/polish.md
+      contracts/README.md: file://docs/contracts/README.md
+      contracts/tile.md: file://docs/contracts/tile.md
+      contracts/data-point.md: file://docs/contracts/data-point.md
+      contracts/live.md: file://docs/contracts/live.md
+      contracts/source.md: file://docs/contracts/source.md
+      contracts/mapper.md: file://docs/contracts/mapper.md
+      contracts/discovery.md: file://docs/contracts/discovery.md
+      contracts/access-host.md: file://docs/contracts/access-host.md
+      contracts/page-opener.md: file://docs/contracts/page-opener.md
+      contracts/page-routes.md: file://docs/contracts/page-routes.md
+      contracts/page-component.md: file://docs/contracts/page-component.md
+      contracts/page-css.md: file://docs/contracts/page-css.md
+    meta:
+      title: Dashboards
+      comment: Dashboard pages declared as data, built by people or by an agent from a catalogue of data points and tiles.
+
+  # ── dependencies ─────────────────────────────────────────────────────
+  - name: dep.wippy.migration
+    kind: ns.dependency
+    meta:
+      description: Migrations of the dash_pages, dash_action_log and dash_operations tables
+    component: wippy/migration
+    version: ">=0.3.18"
+
+  - name: dep.wippy.views
+    kind: ns.dependency
+    meta:
+      description: view.page and view.component entries of the generated pages, the board and the tiles
+    component: wippy/views
+    version: ">=0.5.9"
+
+  # The chart tile draws with Chart.js, which wippy-swiss/chartjs ships as a module (RC1-09).
+  - name: dep.wippy.chartjs
+    kind: ns.dependency
+    meta:
+      description: Chart.js for the chart tile
+    component: wippy-swiss/chartjs
+    version: ">=0.2.0"
+
+  # The text tile renders Markdown with <wippy-markdown> from wippy-swiss/markdown. Without
+  # the module the text still shows as plain text, but every text tile logs a failed lookup.
+  - name: dep.wippy.markdown
+    kind: ns.dependency
+    meta:
+      description: Markdown rendering for the text tile
+    component: wippy-swiss/markdown
+    version: ">=0.3.0"
+
+  # The chart.echarts tile renders through <wippy-echarts> from wippy-swiss/echarts.
+  - name: dep.wippy.echarts
+    kind: ns.dependency
+    meta:
+      description: ECharts rendering for the chart.echarts tile
+    component: wippy-swiss/echarts
+    version: ">=0.3.0"
+
+  # The design review (ReviewDashboardPage) makes one structured model call with image parts through wippy/llm.
+  - name: dep.wippy.llm
+    kind: ns.dependency
+    meta:
+      description: Structured model call of the design reviewer
+    component: wippy/llm
+    version: ">=0.5.15"
+
+  # The polish workflow (StartPolish) runs its rounds as a wippy/dataflow cycle.
+  - name: dep.wippy.dataflow
+    kind: ns.dependency
+    component: wippy/dataflow
+    version: ">=0.7.35"
+
+  - name: dep.kickside.contract
+    kind: ns.dependency
+    meta:
+      description: KickSide core contracts (readable, definable, loadable, component, deletable).
+    component: kickside/contract
+    version: ">=0.3.17"
+
+  - name: dep.kickside.component
+    kind: ns.dependency
+    meta:
+      description: KickSide component ownership, access grants, and deletion teardown for dashboard pages.
+    component: kickside/component
+    version: ">=0.3.40"
+
+  - name: dep.kickside.ui
+    kind: ns.dependency
+    meta:
+      description: KickSide navigation provider contract.
+    component: kickside/ui
+    version: "*"
+
+  # wippy/agent is optional: the agent trait (src/agent) works in an app that
+  # has wippy/agent, and stays an unused entry in an app without it.
+
+  # ── requirements (bound by the host app) ─────────────────────────────
+  - name: target_db
+    kind: ns.requirement
+    meta:
+      value_kind: db.sql
+      comment: SQL database of the stored page specs (dash_pages), the action log (dash_action_log) and the slow results (dash_operations), and of their migrations.
+    targets:
+      - entry: kickside.dashboards:01_create_dash_pages
+        path: .meta.target_db
+      - entry: kickside.dashboards:02_create_dash_action_log
+        path: .meta.target_db
+      - entry: kickside.dashboards:03_dash_pages_provenance
+        path: .meta.target_db
+      - entry: kickside.dashboards:04_create_dash_operations
+        path: .meta.target_db
+      # Package entries: a package adds the targets of its own migrations below its marker.
+      # WP2
+      - entry: kickside.dashboards:05_wp2_read_limits_and_action_tokens
+        path: .meta.target_db
+      - entry: kickside.dashboards:06_wp2_read_bucket_and_last_good
+        path: .meta.target_db
+      - entry: kickside.dashboards:07_wp2_action_func
+        path: .meta.target_db
+      - entry: kickside.dashboards:08_drop_dash_read_rate
+        path: .meta.target_db
+      - entry: kickside.dashboards:cleanup_service
+        path: .lifecycle.depends_on +=
+      # WP4
+      - entry: kickside.dashboards:05_dash_pages_pending
+        path: .meta.target_db
+      - entry: kickside.dashboards:06_create_dash_page_intents
+        path: .meta.target_db
+      # WP7
+      # WP8
+      # RC2 WP-PUB
+      - entry: kickside.dashboards:09_rc2_publish_keys
+        path: .meta.target_db
+      - entry: kickside.dashboards:10_rc2_staged_builds
+        path: .meta.target_db
+      - entry: kickside.dashboards:11_dash_pages_created_by
+        path: .meta.target_db
+      - entry: kickside.dashboards:12_dash_pages_creation_id
+        path: .meta.target_db
+      - entry: kickside.dashboards:13_dash_polish
+        path: .meta.target_db
+      - entry: kickside.dashboards:14_dash_polish_leases
+        path: .meta.target_db
+      - entry: kickside.dashboards:live_service
+        path: .lifecycle.depends_on +=
+      - entry: kickside.dashboards:db_config
+        path: .meta.db_id
+      - entry: kickside.dashboards:restore_service
+        path: .lifecycle.depends_on +=
+      - entry: kickside.dashboards.server_browser:runs
+        path: .meta.target_db
+      - entry: kickside.dashboards.server_browser:database_access
+        path: .policy.resources +=
+
+  - name: api_router
+    kind: ns.requirement
+    meta:
+      value_kind: http.router
+      comment: Authenticated API router mounted at /api/v1 (the page app and the compiled page props call /api/v1/dashboards/...). It must authenticate the caller; the handlers check permissions themselves.
+    targets:
+      - entry: kickside.dashboards:publish_page.endpoint
+        path: .meta.router
+      - entry: kickside.dashboards:page_props.endpoint
+        path: .meta.router
+      - entry: kickside.dashboards:read_point.endpoint
+        path: .meta.router
+      - entry: kickside.dashboards:run_action.endpoint
+        path: .meta.router
+      - entry: kickside.dashboards:unpublish.endpoint
+        path: .meta.router
+      # Package entries: a package adds the router targets of its own endpoints below its marker.
+      # WP2
+      # WP3
+      - entry: kickside.dashboards:catalogue.endpoint
+        path: .meta.router
+      # WP4
+      # WP7
+      # WP8
+      - entry: kickside.dashboards:live_subscribe.endpoint
+        path: .meta.router
+      - entry: kickside.dashboards:live_renew.endpoint
+        path: .meta.router
+      - entry: kickside.dashboards:live_finish.endpoint
+        path: .meta.router
+      - entry: kickside.dashboards:capture.endpoint
+        path: .meta.router
+      - entry: kickside.dashboards:capture_listener.endpoint
+        path: .meta.router
+      - entry: kickside.dashboards:polish_page_read.endpoint
+        path: .meta.router
+      - entry: kickside.dashboards:polish_page_show.endpoint
+        path: .meta.router
+      - entry: kickside.dashboards:polish_page_stop.endpoint
+        path: .meta.router
+      - entry: kickside.dashboards:polish_page_automatic.endpoint
+        path: .meta.router
+      - entry: kickside.dashboards:page_actions.endpoint
+        path: .meta.router
+      - entry: kickside.dashboards:page_share.endpoint
+        path: .meta.router
+      - entry: kickside.dashboards:page_delete.endpoint
+        path: .meta.router
+
+  - name: ui_server
+    kind: ns.requirement
+    meta:
+      value_kind: http.service
+      comment: HTTP server that serves the built page app and web components at /kickside-dashboards.
+    targets:
+      - entry: kickside.dashboards:ui_static
+        path: .meta.server
+
+  - name: process_host
+    kind: ns.requirement
+    meta:
+      value_kind: process.host
+      comment: Process host of the page service (restore_service), which writes the generated page entries into the registry.
+    targets:
+      - entry: kickside.dashboards:restore_service
+        path: .host
+      - entry: kickside.dashboards:restore_service
+        path: .lifecycle.depends_on +=
+      # WP2: the cleanup service
+      - entry: kickside.dashboards:cleanup_service
+        path: .host
+      - entry: kickside.dashboards:cleanup_service
+        path: .lifecycle.depends_on +=
+      # WP8: the subscription service runs on the same host.
+      - entry: kickside.dashboards:live_service
+        path: .host
+      - entry: kickside.dashboards:live_service
+        path: .lifecycle.depends_on +=
+      - entry: kickside.dashboards:capture_service
+        path: .host
+      - entry: kickside.dashboards:capture_service
+        path: .lifecycle.depends_on +=
+      - entry: kickside.dashboards.server_browser:config
+        path: .meta.host
+      - entry: kickside.dashboards:nav_watch.service
+        path: .host
+
+  - name: live_version_poll_ms
+    kind: ns.requirement
+    default: 3000
+    meta:
+      comment: How often a tile of a point with a version function asks for its version, in milliseconds (live contract section 12). At least 1000. A page asks once for each point and set of arguments, however many tiles show it.
+    targets:
+      - entry: kickside.dashboards:live_settings
+        path: .meta.version_poll_ms
+
+  - name: change_notices
+    kind: ns.requirement
+    default: true
+    targets:
+      - entry: kickside.dashboards:live_settings
+        path: .meta.change_notices
+
+  - name: page_link_base
+    kind: ns.requirement
+    default: /dashboards
+    meta:
+      comment: Optional path prefix for agent page links. Invalid values are ignored.
+    targets:
+      - entry: kickside.dashboards:page_link_config
+        path: .meta.page_link_base
+      - entry: kickside.dashboards:nav_config
+        path: .meta.base
+
+  - name: public_origin_env
+    kind: ns.requirement
+    default: PUBLIC_API_URL
+    meta:
+      comment: The name of an environment variable that holds the public address of the app, for example https://example.com. When its value starts with http:// or https://, the page links of the agent tools are complete. Every other value is ignored.
+    targets:
+      - entry: kickside.dashboards:page_link_config
+        path: .meta.public_origin_env
+
+  - name: page_access_binding
+    kind: ns.requirement
+    default: kickside.dashboards:page_access_kickside
+    meta:
+      comment: The contract binding of kickside.dashboards:page_access that decides who may create, view, edit and remove each page, and hears about published pages. The default keeps the static permissions (view on page:<entry id>, dashboards.publish on kickside.dashboards:pages).
+    targets:
+      - entry: kickside.dashboards:page_access_config
+        path: .meta.page_access_binding
+
+  - name: page_opener_binding
+    kind: ns.requirement
+    default: kickside.dashboards.server_browser:binding
+    meta:
+      comment: The contract binding of kickside.dashboards:page_opener, with which polish opens a page in a browser on the server. Empty means that there is no server browser, and polish uses the open page of the person.
+    targets:
+      - entry: kickside.dashboards:page_opener_config
+        path: .meta.page_opener_binding
+
+  - name: page_routes
+    kind: ns.requirement
+    default: false
+    meta:
+      comment: Set false to remove Web Host route claims and navigation items for generated dashboard pages.
+    targets:
+      - entry: kickside.dashboards:page_link_config
+        path: .meta.page_routes
+
+  - name: agent_fix_rounds
+    kind: ns.requirement
+    default: 5
+    meta:
+      comment: How many fix rounds the dashboards agent may use before it stops and asks the user. A whole number from 1 to 20; any other value counts as 5.
+    targets:
+      - entry: kickside.dashboards:agent_settings
+        path: .meta.agent_fix_rounds
+
+  - name: polish_mode
+    kind: ns.requirement
+    default: auto
+    meta:
+      comment: Whether the dashboards agent starts polish runs. off, on_request (only when the user asks to polish a page) or auto (the module starts polish after each build and change that an agent published). Any other value turns polish off and logs a warning. Each run uses model tokens and sends pictures of the page to the model provider. In measured runs, one round used about 170,000 to 250,000 tokens, most of them read again from the cache of the provider. A run has up to polish_max_rounds rounds.
+    targets:
+      - entry: kickside.dashboards:agent_settings
+        path: .meta.polish_mode
+
+  - name: polish_max_rounds
+    kind: ns.requirement
+    default: 5
+    targets:
+      - entry: kickside.dashboards:agent_settings
+        path: .meta.polish_max_rounds
+
+  - name: polish_max_minutes
+    kind: ns.requirement
+    default: 30
+    targets:
+      - entry: kickside.dashboards:agent_settings
+        path: .meta.polish_max_minutes
+
+  - name: polish_max_tokens
+    kind: ns.requirement
+    default: 2000000
+    targets:
+      - entry: kickside.dashboards:agent_settings
+        path: .meta.polish_max_tokens
+
+  - name: polish_widths
+    kind: ns.requirement
+    default: [1160, 390]
+    meta:
+      comment: The widths a polish run captures, reviews and must pass (FR-050). 1160 is the board of an app with a side menu in a 1440 px window. Any of 1440, 1366, 1280, 1160, 768 and 390; another value counts as the default.
+    targets:
+      - entry: kickside.dashboards:agent_settings
+        path: .meta.polish_widths
+
+  - name: polish_themes
+    kind: ns.requirement
+    default: [light, dark]
+    meta:
+      comment: The themes a polish run captures, reviews and must pass (FR-050). light, dark, or both.
+    targets:
+      - entry: kickside.dashboards:agent_settings
+        path: .meta.polish_themes
+
+  - name: polish_min_scores
+    kind: ns.requirement
+    default:
+      beauty: 80
+      task_fit: 80
+      impact: 80
+    meta:
+      comment: The lowest design review scores (0 to 100) at which a polish run is done. The comparison with the Ultraviolet page comes later (T224).
+    targets:
+      - entry: kickside.dashboards:agent_settings
+        path: .meta.polish_min_scores
+
+  - name: polisher_model
+    kind: ns.requirement
+    default: class:smart
+    meta:
+      comment: The model, or `class:<name>`, of the polisher agent that makes each round of a polish run. It needs tools and, for ReviewDashboardPage, no vision of its own. A class name picks the first model of that class.
+    targets:
+      - entry: kickside.dashboards.agent:polisher
+        path: .model
+
+  - name: reviewer_model
+    kind: ns.requirement
+    default: smart
+    meta:
+      comment: The model, or the model class, that makes the design review of ReviewDashboardPage. It must read images and give structured output. A class name picks the first model of that class.
+    targets:
+      - entry: kickside.dashboards:agent_settings
+        path: .meta.reviewer_model
+
+  - name: echarts_tiles
+    kind: ns.requirement
+    default: true
+    meta:
+      comment: Expose chart.echarts in discovery and agent tools only when the host supplies wippy-swiss/echarts.
+    targets:
+      - entry: kickside.dashboards.components:dash-echarts
+        path: .meta.catalog
+
+  - name: user_security_scope
+    kind: ns.requirement
+    default: kickside.security.groups:members
+    meta:
+      value_kind: security.scope
+      comment: Group of regular users. Its members may open the pages they are allowed to see, but may not publish pages.
+    targets:
+      - entry: kickside.dashboards:deny_publish_user
+        path: .groups +=
+      - entry: kickside.dashboards.security:module_access
+        path: .groups +=
+      - entry: kickside.dashboards.security:module_runtime
+        path: .groups +=
+      - entry: kickside.dashboards.security:module_functions
+        path: .groups +=
+      - entry: kickside.dashboards.security:module_core_functions
+        path: .groups +=
+      - entry: kickside.dashboards.security:contract_methods
+        path: .groups +=
+      - entry: kickside.dashboards.security:endpoint_access
+        path: .groups +=
+      - entry: kickside.dashboards.security:create_permission
+        path: .groups +=
+      - entry: kickside.dashboards.security:process_lookup
+        path: .groups +=
+      - entry: kickside.dashboards.server_browser:caller
+        path: .groups +=
+      - entry: kickside.dashboards.data:reader
+        path: .groups +=
+      - entry: kickside.dashboards.data:http_fetch
+        path: .groups +=
+
+  # ── storage ──────────────────────────────────────────────────────────
+  - name: page_link_config
+    kind: registry.entry
+    meta:
+      comment: Holds the page link base and the page routes switch.
+
+  - name: page_access_config
+    kind: registry.entry
+    meta:
+      comment: Holds the id of the page access binding supplied by the page_access_binding requirement.
+
+  - name: page_opener_config
+    kind: registry.entry
+    meta:
+      comment: Holds the id of the page opener binding supplied by the page_opener_binding requirement. Empty means no server browser.
+
+  - name: page_opener
+    kind: contract.definition
+    meta:
+      description: Opens a dashboard page in a browser on the server, so that polish works without the open page of the person (page-opener). Each method runs as the person who owns the run.
+    methods:
+      - name: open
+        description: Opens the path with the query lease and answers when the page is loaded, or tells why there is no browser.
+        input_schemas:
+          - format: application/schema+json
+            definition:
+              type: object
+              required: [lease_id, first_run_id, round, user_id, page_id, path, width, height, theme, trigger, first_version]
+              properties:
+                lease_id: { type: string }
+                first_run_id: { type: string }
+                round: { type: integer, minimum: 1 }
+                user_id: { type: string }
+                page_id: { type: string }
+                path: { type: string }
+                width: { type: integer }
+                height: { type: integer }
+                theme: { type: string, enum: [light] }
+                trigger: { type: string, enum: [user_request, automatic] }
+                first_version: { type: boolean }
+        output_schemas:
+          - format: application/schema+json
+            definition:
+              type: object
+              properties:
+                browser: { type: string }
+                expires_at: { type: string }
+                unavailable: { type: string }
+                message: { type: string }
+      - name: state
+        description: Tells if the page of a lease is open, failed or closed. An error of the kind UNAVAILABLE means that the state is not known now.
+        input_schemas:
+          - format: application/schema+json
+            definition:
+              type: object
+              required: [lease_id]
+              properties:
+                lease_id: { type: string }
+        output_schemas:
+          - format: application/schema+json
+            definition:
+              type: object
+              required: [state]
+              properties:
+                state: { type: string }
+                reason: { type: string }
+                message: { type: string }
+      - name: close
+        description: Closes the page of a lease. An unknown lease and a closed one are closed. closed is false while the page or its sign-in is still there; the opener then ends them by itself.
+        input_schemas:
+          - format: application/schema+json
+            definition:
+              type: object
+              required: [lease_id]
+              properties:
+                lease_id: { type: string }
+        output_schemas:
+          - format: application/schema+json
+            definition:
+              type: object
+              required: [closed]
+              properties:
+                closed: { type: boolean }
+
+  - name: page_access
+    kind: contract.definition
+    meta:
+      description: Who may create, view, edit and remove a dashboard page, and what happens after pages are published (access-host).
+    methods:
+      - name: can
+        description: Answers whether the caller may do the action on the page. It runs as the caller.
+        input_schemas:
+          - format: application/schema+json
+            definition:
+              type: object
+              required: [action]
+              properties:
+                action:
+                  type: string
+                  enum: [create, view, edit, remove]
+                page:
+                  type: object
+                  required: [page_id]
+                  properties:
+                    page_id: { type: string }
+                    entry_id: { type: string }
+                    created_by: { type: string }
+                    creation_id: { type: string }
+                    created_at: { type: number }
+                    revision: { type: number }
+        output_schemas:
+          - format: application/schema+json
+            definition:
+              type: object
+              required: [allowed]
+              properties:
+                allowed: { type: boolean }
+      - name: published
+        description: Called in the publisher's request after pages are committed. It may return warnings.
+        input_schemas:
+          - format: application/schema+json
+            definition:
+              type: object
+              required: [pages]
+              properties:
+                pages:
+                  type: array
+                  items:
+                    type: object
+                    required: [page_id]
+                    properties:
+                      page_id: { type: string }
+                      entry_id: { type: string }
+                      created_by: { type: string }
+                      creation_id: { type: string }
+                      created_at: { type: number }
+                      revision: { type: number }
+        output_schemas:
+          - format: application/schema+json
+            definition:
+              type: object
+              properties:
+                warnings:
+                  type: array
+                  items: { type: string }
+
+  - name: page_access_default_can
+    kind: function.lua
+    meta:
+      comment: Default page access. view is the view right on page:<entry id>; create, edit and remove are the right dashboards.publish.
+    source: file://access_default.lua
+    method: can
+    modules:
+      - security
+
+  - name: page_access_default_published
+    kind: function.lua
+    meta:
+      comment: Default hook after pages are published. It does nothing.
+    source: file://access_default.lua
+    method: published
+    modules:
+      - security
+
+  - name: page_access_default
+    kind: contract.binding
+    meta:
+      comment: The default binding of kickside.dashboards:page_access. It keeps the static permissions of a plain Wippy app.
+    contracts:
+      - contract: kickside.dashboards:page_access
+        default: true
+        methods:
+          can: kickside.dashboards:page_access_default_can
+          published: kickside.dashboards:page_access_default_published
+
+  - name: access_default
+    kind: library.lua
+    meta:
+      comment: The code of the default page access binding, called in place by the access library
+    source: file://access_default.lua
+    modules:
+      - security
+
+  - name: access
+    kind: library.lua
+    meta:
+      comment: The one place that asks the page access binding (access-host). Fails closed.
+    source: file://access.lua
+    modules:
+      - registry
+      - contract
+      - logger
+    imports:
+      module_call: kickside.dashboards:module_call
+      database: kickside.dashboards:database
+      access_default: kickside.dashboards:access_default
+      page_identity: kickside.dashboards:page_identity
+
+  - name: agent_settings
+    kind: registry.entry
+    meta:
+      comment: Holds the number of fix rounds supplied by the agent_fix_rounds requirement, the reviewer model supplied by the reviewer_model requirement, and the polish limits and quality bar. A test can name another model function in meta.model_call.
+
+  - name: db_config
+    kind: registry.entry
+    meta:
+      comment: Holds the database resource id; the target_db requirement writes meta.db_id.
+
+  - name: database
+    kind: library.lua
+    meta:
+      comment: Opens the database bound to the target_db requirement
+    source: file://database.lua
+    modules:
+      - registry
+      - sql
+
+  # ── static files ─────────────────────────────────────────────────────
+  # static/ holds the built frontend: page/ (the page app every generated page
+  # loads) and wc/ (the board and the tiles). The Makefile builds it from
+  # frontend/, and it is committed, so a published package carries it
+  # (wippy.yaml embed).
+  - name: ui_fs
+    kind: fs.directory
+    meta:
+      comment: Built page app and web components of the dashboards module
+    directory: ./static
+
+  - name: ui_static
+    kind: http.static
+    meta:
+      comment: Serves static/ at /kickside-dashboards; the server comes from the ui_server requirement
+    path: /kickside-dashboards
+    fs: kickside.dashboards:ui_fs
+    middleware:
+      - cors
+    options:
+      allow_origins: '*'
+      allow_methods: '*'
+      allow_headers: Authorization,Content-Type
+      mime_types:
+        .js: application/javascript
+        .css: text/css
+        .html: text/html
+        .json: application/json
+
+  # The tile helper as a build-time npm package. Tiles in other modules
+  # materialize it from a kickside/dashboards .wapp:
+  #   wippy artifacts materialize <dashboards.wapp> kickside.dashboards:tile_helper_fs --root <tile package>/.wippy
+  # which writes .wippy/npm/@kickside/dashboards-tile-helper; the tile package
+  # lists ./.wippy/npm/@*/* as an npm workspace. Its package.json version must
+  # equal the module version being published. Nothing serves it at runtime.
+  - name: tile_helper_fs
+    kind: fs.directory
+    meta:
+      comment: The @kickside/dashboards-tile-helper npm package, materialized by tile packages at build time
+      artifact:
+        format: node-package
+    directory: ./frontend/packages/dash-tile-helper/package
+
+  # ── storage ──────────────────────────────────────────────────────────
+  - name: 01_create_dash_pages
+    kind: function.lua
+    meta:
+      description: Create the dash_pages table (stored page specs)
+      type: migration
+      tags:
+        - dashboards
+      timestamp: "2026-11-09T12:00:00Z"
+    source: file://migrations/01_create_dash_pages.lua
+    imports:
+      migration: wippy.migration:migration
+    method: migrate
+
+  - name: 03_dash_pages_provenance
+    kind: function.lua
+    meta:
+      description: Add author, published_at and tile_versions to dash_pages
+      type: migration
+      tags:
+        - dashboards
+      timestamp: "2026-11-19T16:00:00Z"
+    source: file://migrations/03_dash_pages_provenance.lua
+    imports:
+      migration: wippy.migration:migration
+    method: migrate
+
+  - name: 04_create_dash_operations
+    kind: function.lua
+    meta:
+      description: Create the dash_operations table (slow results)
+      type: migration
+      tags:
+        - dashboards
+      timestamp: "2026-11-19T16:01:00Z"
+    source: file://migrations/04_create_dash_operations.lua
+    imports:
+      migration: wippy.migration:migration
+    method: migrate
+
+  # ── security ─────────────────────────────────────────────────────────
+  # The registry.apply check cannot be scoped to a namespace (contracts
+  # section 13), so publication is gated by this action, and the generator
+  # refuses in code any change outside kickside.dashboards.pages.
+  - name: deny_publish_user
+    kind: security.policy
+    meta:
+      comment: Regular users (requirement user_security_scope) may not publish dashboard pages
+    groups: []
+    policy:
+      resources: kickside.dashboards:pages
+      actions: dashboards.publish
+      effect: deny
+
+  # ── libraries ────────────────────────────────────────────────────────
+  # spec walks a page spec and calls the check libraries below, one owner each.
+  - name: spec
+    kind: library.lua
+    meta:
+      comment: Page spec validation (contracts sections 3, 4, 5); the checks live in the libraries routes and check_*
+    source: file://spec.lua
+    modules: [json]
+    imports:
+      page_identity: kickside.dashboards:page_identity
+      css_check: kickside.dashboards.style:css_check
+      board: kickside.dashboards:board
+      routes: kickside.dashboards:routes
+      check_points: kickside.dashboards:check_points
+      check_tiles: kickside.dashboards:check_tiles
+      check_mappers: kickside.dashboards:check_mappers
+      check_live: kickside.dashboards:check_live
+      check_util: kickside.dashboards:check_util
+
+  - name: check_util
+    kind: library.lua
+    meta:
+      comment: Small helpers shared by the spec checks
+    source: file://check/util.lua
+
+  - name: page_identity
+    kind: library.lua
+    source: file://page_identity.lua
+
+  - name: routes
+    kind: library.lua
+    meta:
+      comment: Route rules of a page, its mount route and the collision check (WP4)
+    source: file://routes.lua
+    modules:
+      - registry
+    imports:
+      page_identity: kickside.dashboards:page_identity
+      access: kickside.dashboards:access
+
+  - name: check_points
+    kind: library.lua
+    meta:
+      comment: Point and action declarations and the checks of a page's data points and actions (WP2)
+    source: file://check/points.lua
+    modules:
+      - registry
+      - funcs
+    imports:
+      check_util: kickside.dashboards:check_util
+      shape: kickside.dashboards:shape
+      live_topic: kickside.dashboards:live_topic
+      mapper_call: kickside.dashboards:mapper_call
+      args: kickside.dashboards:args
+
+  - name: check_tiles
+    kind: library.lua
+    meta:
+      comment: Tile descriptor lookup, tile defaults, the checks of a tile, tile versions and the per-tile check after a read (WP3)
+    source: file://check/tiles.lua
+    modules:
+      - registry
+      - json
+    imports:
+      board: kickside.dashboards:board
+      check_util: kickside.dashboards:check_util
+      check_points: kickside.dashboards:check_points
+      claims: kickside.dashboards:claims
+      layout: kickside.dashboards:layout
+      shape: kickside.dashboards:shape
+      database: kickside.dashboards:database
+      # RC2 (WP-READ): the rules of the artifact tile's options
+      check_artifact: kickside.dashboards:check_artifact
+      # Phase 3: the declared surface types that Tile.surface names
+      surfaces: kickside.dashboards:surfaces
+
+  - name: check_mappers
+    kind: library.lua
+    meta:
+      comment: Mapper checks of a page's data entries, of mapper declarations with their examples and of the mapper parts of point declarations (WP7)
+    source: file://check/mappers.lua
+    imports:
+      check_util: kickside.dashboards:check_util
+      mapper_call: kickside.dashboards:mapper_call
+      shape: kickside.dashboards:shape
+
+  - name: check_live
+    kind: library.lua
+    meta:
+      comment: Real-time checks of a tile's inputs (WP8)
+    source: file://check/live.lua
+    imports:
+      check_util: kickside.dashboards:check_util
+      live_topic: kickside.dashboards:live_topic
+      entries: kickside.dashboards:entries
+
+  - name: compile
+    kind: library.lua
+    meta:
+      comment: Compiles a stored page spec into the props of dashboard-layout (contracts section 6)
+    source: file://compile.lua
+    modules:
+      - security
+    imports:
+      css_check: kickside.dashboards.style:css_check
+      check_points: kickside.dashboards:check_points
+      check_tiles: kickside.dashboards:check_tiles
+      claims: kickside.dashboards:claims
+      board: kickside.dashboards:board
+      live_compile: kickside.dashboards:live_compile
+      # RC2 (WP-READ): the parameters of an artifact tile's options
+      check_artifact: kickside.dashboards:check_artifact
+      # Phase 3: the effective names and the base of a surface type
+      check_util: kickside.dashboards:check_util
+      surfaces: kickside.dashboards:surfaces
+
+  - name: clock
+    kind: library.lua
+    meta:
+      comment: The engine clock; a test can set the time for every process
+    source: file://clock.lua
+    modules:
+      - registry
+
+  - name: frame
+    kind: library.lua
+    meta:
+      comment: The table frame on the wire - the empty-cell marker and the frame writer (WP2)
+    source: file://frame.lua
+    modules:
+      - json
+      - uuid
+
+  - name: board
+    kind: library.lua
+    meta:
+      comment: Fixed numbers of the board and the tile frame
+    source: file://board.lua
+
+  - name: source_sentence
+    kind: library.lua
+    meta:
+      comment: The one rule for the sentence that a source gives an agent when it refuses a wrong query (kind INVALID, code invalid_query).
+    source: file://source_sentence.lua
+
+  - name: mapper_call
+    kind: library.lua
+    meta:
+      comment: Finds a declared mapper, calls its function and checks what goes in and out; resolves points that declare a source (WP7). Holds no mapping code.
+    source: file://mapper_call.lua
+    modules:
+      - json
+      - registry
+    imports:
+      module_call: kickside.dashboards:module_call
+      shape: kickside.dashboards:shape
+      point_meta: kickside.dashboards:point_meta
+      source_sentence: kickside.dashboards:source_sentence
+
+  - name: notice_keys
+    kind: library.lua
+    source: file://notice_keys.lua
+
+  - name: read_memory
+    kind: library.lua
+    meta: { private: true }
+    source: file://read_memory.lua
+    modules: [funcs, logger]
+    imports:
+      access: kickside.dashboards:access
+      database: kickside.dashboards:database
+
+  - name: page_cache
+    kind: store.memory
+    max_size: 1000
+    cleanup_interval: 1m
+    lifecycle:
+      auto_start: true
+
+  - name: page_cache_policy
+    kind: security.policy
+    meta: { private: true }
+    policy:
+      resources: kickside.dashboards:page_cache
+      actions: [store.get, store.key.get, store.key.set, store.key.delete]
+      effect: allow
+
+  - name: read_pages
+    kind: function.lua
+    meta: { private: true }
+    source: file://read_store.lua
+    method: pages
+    modules: [store, security, uuid, time]
+    imports:
+      read_memory: kickside.dashboards:read_memory
+    pool: { type: static, size: 1 }
+    security:
+      policies: [kickside.dashboards:page_cache_policy]
+
+  - name: read_buckets
+    kind: store.memory
+    max_size: 50000
+    cleanup_interval: 1m
+    lifecycle:
+      auto_start: true
+
+  - name: read_buckets_policy
+    kind: security.policy
+    meta: { private: true }
+    policy:
+      resources: kickside.dashboards:read_buckets
+      actions: [store.get, store.key.get, store.key.set]
+      effect: allow
+
+  - name: read_limit
+    kind: function.lua
+    meta: { private: true }
+    source: file://read_store.lua
+    method: limit
+    modules: [store, security, uuid, time]
+    imports:
+      read_memory: kickside.dashboards:read_memory
+    pool: { type: static, size: 1 }
+    security:
+      policies: [kickside.dashboards:read_buckets_policy]
+
+  - name: kept_results
+    kind: store.memory
+    max_size: 2000
+    cleanup_interval: 1m
+    lifecycle:
+      auto_start: true
+
+  - name: kept_store_policy
+    kind: security.policy
+    meta: { private: true }
+    policy:
+      resources: kickside.dashboards:kept_results
+      actions: [store.get, store.key.get, store.key.set, store.key.delete]
+      effect: allow
+
+  - name: page_drop_policy
+    kind: security.policy
+    meta: { private: true }
+    policy:
+      resources: kickside.dashboards:read_pages
+      actions: [funcs.call, dashboards.page_drop]
+      effect: allow
+
+  - name: kept_client_policy
+    kind: security.policy
+    meta: { private: true }
+    policy:
+      resources: [kickside.dashboards:kept_store, kickside.dashboards:read_pages, kickside.dashboards:read_limit]
+      actions: [funcs.call, dashboards.kept]
+      effect: allow
+
+  - name: module_call_policy
+    kind: security.policy
+    meta: { private: true }
+    policy:
+      resources: security
+      actions: [funcs.security, contract.security]
+      effect: allow
+
+  - name: module_scope_policy
+    kind: security.policy
+    meta: { private: true }
+    policy:
+      resources: [without, with]
+      actions: security.scope.create
+      effect: allow
+
+  - name: module_policy_lookup
+    kind: security.policy
+    meta: { private: true }
+    policy:
+      resources: kickside.dashboards:module_no_kept
+      actions: security.policy.get
+      effect: allow
+
+  - name: module_contract_lookup
+    kind: security.policy
+    meta: { private: true }
+    policy:
+      resources: [kickside.dashboards:page_access, kickside.dashboards:page_opener]
+      actions: contract.get
+      effect: allow
+
+  - name: module_fallback_policy
+    kind: security.policy
+    meta: { private: true }
+    policy:
+      resources: kickside.dashboards:read_uncached
+      actions: funcs.call
+      effect: allow
+
+  - name: module_no_kept
+    kind: security.policy
+    meta: { private: true }
+    policy:
+      resources:
+        - kickside.dashboards:kept_store
+        - kickside.dashboards:kept_results
+        - kickside.dashboards:read_pages
+        - kickside.dashboards:read_limit
+        - kickside.dashboards:page_cache
+        - kickside.dashboards:read_buckets
+        - kickside.dashboards.agent:polish_consent_cache
+        - kickside.dashboards.agent:polish_notice_cache
+      actions: '*'
+      effect: deny
+
+  # Only on the entry of read_uncached, the fallback that runs while the core's own policies are still in the
+  # scope. The narrowed scope of module_call does not add it: a deny there would also override a host
+  # function's own entry grant to call with a scope of its own.
+  - name: module_no_scope_override
+    kind: security.policy
+    meta: { private: true }
+    policy:
+      resources: security
+      actions: [funcs.security, contract.security, process.security]
+      effect: deny
+
+  - name: module_call
+    kind: library.lua
+    source: file://module_call.lua
+    modules: [funcs, security]
+
+  - name: read_uncached
+    kind: function.lua
+    meta: { private: true }
+    source: file://read_uncached.lua
+    method: run
+    security:
+      policies: [kickside.dashboards:module_no_kept, kickside.dashboards:module_no_scope_override]
+    imports:
+      read: kickside.dashboards:read
+
+  - name: kept_store_ops
+    kind: library.lua
+    meta: { private: true }
+    source: file://kept_store.lua
+    modules: [store, hash, json, security, uuid]
+
+  - name: kept_store
+    kind: function.lua
+    meta: { private: true }
+    source: file://kept_store.lua
+    method: run
+    modules: [store, hash, json, security, uuid]
+    # One worker: the store has a conditional put but no conditional delete, so the
+    # claim check and its delete must not interleave.
+    pool:
+      size: 1
+    security:
+      policies: [kickside.dashboards:kept_store_policy]
+
+  - name: kept_client
+    kind: library.lua
+    source: file://kept_results.lua
+    modules: [funcs, hash, json, registry, time]
+    imports:
+      publish_keys: kickside.dashboards:publish_keys
+      live_topic: kickside.dashboards:live_topic
+
+  - name: data_lookup
+    kind: function.lua
+    source: file://data_lookup.lua
+    method: lookup
+    modules:
+      - registry
+      - time
+    imports:
+      notice_keys: kickside.dashboards:notice_keys
+      args: kickside.dashboards:args
+    security:
+      actor:
+        id: kickside.dashboards.data_lookup
+      policies:
+        - kickside.dashboards:data_lookup_policy
+
+  - name: data_lookup_policy
+    kind: security.policy
+    policy:
+      resources: '*'
+      actions:
+        - registry.find
+        - registry.get
+      effect: allow
+
+  - name: point_meta
+    kind: library.lua
+    meta:
+      comment: Reads and checks the $meta envelope a point's source or function may return
+    source: file://point_meta.lua
+    modules:
+      - time
+    imports:
+      notice_keys: kickside.dashboards:notice_keys
+      clock: kickside.dashboards:clock
+      live_topic: kickside.dashboards:live_topic
+
+  - name: live_compile
+    kind: library.lua
+    meta:
+      comment: Builds the live object of a tile input and of a result envelope (WP8)
+    source: file://live/compile.lua
+    modules:
+      - registry
+    imports:
+      live_topic: kickside.dashboards:live_topic
+
+  - name: live
+    kind: library.lua
+    meta:
+      comment: Backend helper to signal or push live updates for a point (WP8)
+    source: file://live/live.lua
+    imports:
+      check_points: kickside.dashboards:check_points
+      shape: kickside.dashboards:shape
+      live_topic: kickside.dashboards:live_topic
+      live_client: kickside.dashboards:live_client
+
+  - name: shape
+    kind: library.lua
+    meta:
+      comment: Checks a point's output against its declared shape (contracts section 7)
+    source: file://shape.lua
+    modules:
+      - json
+    imports:
+      frame: kickside.dashboards:frame
+
+  - name: generator
+    kind: library.lua
+    meta:
+      comment: Builds the view.page entry of a page and writes it, only entries the module owns (WP4)
+    source: file://generator.lua
+    modules:
+      - registry
+    imports:
+      page_identity: kickside.dashboards:page_identity
+      hooks: kickside.dashboards:hooks
+      routes: kickside.dashboards:routes
+
+  # ── endpoints ────────────────────────────────────────────────────────
+  - name: publish
+    kind: library.lua
+    meta:
+      comment: Validates, stores and publishes one page spec; used by the publish endpoint and by Lua callers
+    source: file://publish.lua
+    modules:
+      - json
+      - security
+      - sql
+      - uuid
+      - logger
+    imports:
+      access: kickside.dashboards:access
+      database: kickside.dashboards:database
+      clock: kickside.dashboards:clock
+      spec: kickside.dashboards:spec
+      check_tiles: kickside.dashboards:check_tiles
+      broker: kickside.dashboards:broker
+      # RC2 (WP-PUB): the key table, staged builds, the stored pages and the slot warning
+      publish_keys: kickside.dashboards:publish_keys
+      staging: kickside.dashboards:staging
+      page_store: kickside.dashboards:page_store
+      check_layout: kickside.dashboards:check_layout
+
+  - name: publish_page
+    kind: function.lua
+    security:
+      policies:
+        # A write entry: it may drop a cached page, and it holds the rights to call host and module code with
+        # the narrowed scope of module_call, which removes all of these again.
+        - kickside.dashboards:page_drop_policy
+        - kickside.dashboards:module_call_policy
+        - kickside.dashboards:module_scope_policy
+        - kickside.dashboards:module_policy_lookup
+        - kickside.dashboards:module_contract_lookup
+    source: file://publish_page.lua
+    method: handler
+    modules:
+      - http
+    imports:
+      publish: kickside.dashboards:publish
+    pool:
+      size: 2
+
+  - name: publish_page.endpoint
+    kind: http.endpoint
+    meta: {}
+    method: POST
+    func: publish_page
+    path: /dashboards/pages
+
+  - name: page_props
+    kind: function.lua
+    source: file://page_props.lua
+    method: handler
+    modules:
+      - http
+    imports:
+      page_view: kickside.dashboards:page_view
+    pool:
+      size: 4
+
+  - name: page_props.endpoint
+    kind: http.endpoint
+    meta: {}
+    method: GET
+    func: page_props
+    path: /dashboards/pages/{id}/props
+
+  # The read logic of a point. read_point is its HTTP handler; other code in the
+  # engine calls read.read in process, under the caller's security context.
+  - name: read
+    kind: library.lua
+    meta:
+      comment: Reads one point of a published page and returns the status and the result envelope (WP2)
+    source: file://read.lua
+    modules:
+      - json
+      - security
+      - registry
+      - funcs
+      - logger
+      - time
+    imports:
+      read_memory: kickside.dashboards:read_memory
+      module_call: kickside.dashboards:module_call
+      kept_results: kickside.dashboards:kept_client
+      access: kickside.dashboards:access
+      database: kickside.dashboards:database
+      clock: kickside.dashboards:clock
+      spec: kickside.dashboards:spec
+      check_points: kickside.dashboards:check_points
+      check_tiles: kickside.dashboards:check_tiles
+      mapper_call: kickside.dashboards:mapper_call
+      live_compile: kickside.dashboards:live_compile
+      live_topic: kickside.dashboards:live_topic
+      shape: kickside.dashboards:shape
+      point_args: kickside.dashboards:point_args
+      params: kickside.dashboards:params
+      frame: kickside.dashboards:frame
+      operations: kickside.dashboards:operations
+      point_meta: kickside.dashboards:point_meta
+      entries: kickside.dashboards:entries
+      # RC2 (WP-READ): the record of the artifact tile's data input
+      check_artifact: kickside.dashboards:check_artifact
+
+  - name: read_point
+    kind: function.lua
+    source: file://read_point.lua
+    method: handler
+    security:
+      policies:
+        - kickside.dashboards:kept_client_policy
+        - kickside.dashboards:module_call_policy
+        - kickside.dashboards:module_scope_policy
+        - kickside.dashboards:module_policy_lookup
+        - kickside.dashboards:module_contract_lookup
+        - kickside.dashboards:module_fallback_policy
+    modules:
+      - http
+      - json
+      - logger
+    imports:
+      read: kickside.dashboards:read
+      frame: kickside.dashboards:frame
+    pool:
+      type: lazy
+      max_size: 16
+
+  - name: read_point.endpoint
+    kind: http.endpoint
+    meta: {}
+    method: GET
+    func: read_point
+    path: /dashboards/pages/{id}/points/{point}
+
+  # ── stage E3: actions ────────────────────────────────────────────────
+  - name: 02_create_dash_action_log
+    kind: function.lua
+    meta:
+      description: Create the dash_action_log table (idempotency and audit record of actions)
+      type: migration
+      tags:
+        - dashboards
+      timestamp: "2026-11-09T18:00:00Z"
+    source: file://migrations/02_create_dash_action_log.lua
+    imports:
+      migration: wippy.migration:migration
+    method: migrate
+
+  - name: args
+    kind: library.lua
+    meta:
+      comment: Splits a page's declared args into constants and $param-bound keys, and puts the values of a request into them, also inside a stored query (contracts section 4)
+    source: file://args.lua
+    modules:
+      - json
+
+  - name: params
+    kind: library.lua
+    meta:
+      comment: Parses the params of a request, the values that a viewer chose for the parameters of a page (contracts section 4.1)
+    source: file://params.lua
+    modules:
+      - json
+    imports:
+      publish_keys: kickside.dashboards:publish_keys
+      shape: kickside.dashboards:shape
+
+  - name: point_args
+    kind: library.lua
+    meta:
+      comment: The arguments of one data point for one request, shared by the read of a point and the context of an action (contracts sections 4.1 and 6)
+    source: file://point_args.lua
+    modules:
+      - funcs
+      - logger
+    imports:
+      shape: kickside.dashboards:shape
+      args: kickside.dashboards:args
+      operations: kickside.dashboards:operations
+
+  - name: action_log
+    kind: library.lua
+    meta:
+      comment: dash_action_log rows (contracts section 10); begin() stores the record before an action runs
+    source: file://action_log.lua
+    modules:
+      - json
+      - hash
+    imports:
+      database: kickside.dashboards:database
+
+  - name: run_action
+    kind: function.lua
+    source: file://run_action.lua
+    method: handler
+    modules:
+      - http
+      - json
+      - logger
+    imports:
+      actions: kickside.dashboards:actions
+    # A lazy pool runs calls side by side. The default pool is inline, so one slow action would make every
+    # other request wait, and two calls with one key could never overlap.
+    pool:
+      type: lazy
+      max_size: 8
+
+  - name: run_action.endpoint
+    kind: http.endpoint
+    meta: {}
+    method: POST
+    func: run_action
+    path: /dashboards/pages/{id}/actions/{action}
+
+  # Removes a published page: its row, its view.page entry, its route and nav item.
+  - name: unpublish
+    kind: function.lua
+    security:
+      policies:
+        # A write entry: it may drop a cached page, and it holds the rights to call host and module code with
+        # the narrowed scope of module_call, which removes all of these again.
+        - kickside.dashboards:page_drop_policy
+        - kickside.dashboards:module_call_policy
+        - kickside.dashboards:module_scope_policy
+        - kickside.dashboards:module_policy_lookup
+        - kickside.dashboards:module_contract_lookup
+    meta:
+      comment: DELETE a dashboard page (same permission as publishing)
+    source: file://unpublish.lua
+    method: handler
+    modules:
+      - http
+    imports:
+      remove: kickside.dashboards:remove
+
+  - name: unpublish.endpoint
+    kind: http.endpoint
+    meta: {}
+    method: DELETE
+    func: unpublish
+    path: /dashboards/pages/{id}
+
+  # ── the page service (RC1-12, decision E) ───────────────────────────
+  # One process, started with the app, runs under the module's own identity and is the only
+  # writer of view.page entries. The database is its only input: the engine stores a checked
+  # publication as an intent row (single-use token) as the user who may publish, and the service
+  # applies that row. It also reconciles the registry with the stored pages at start (after the
+  # migrations), on a timer and after each delete. A user who may publish needs the right to send to
+  # the service (process.send), not registry.apply; that right is not a right to publish, because a
+  # message carries only a page id and a token.
+  - name: restore
+    kind: process.lua
+    security:
+      policies:
+        # A write entry: it may drop a cached page, and it holds the rights to call host and module code with
+        # the narrowed scope of module_call, which removes all of these again.
+        - kickside.dashboards:page_drop_policy
+        - kickside.dashboards:module_call_policy
+        - kickside.dashboards:module_scope_policy
+        - kickside.dashboards:module_policy_lookup
+        - kickside.dashboards:module_contract_lookup
+    meta:
+      comment: The page service. Registers as kickside.dashboards.reconciler, waits for the migrations, reconciles, then applies stored publications on request
+    source: file://restore.lua
+    method: main
+    modules:
+      - time
+      - logger
+      - security
+    imports:
+      read_memory: kickside.dashboards:read_memory
+      broker: kickside.dashboards:broker
+      hooks: kickside.dashboards:hooks
+      reconcile: kickside.dashboards:reconcile
+
+  - name: restore_service
+    kind: process.service
+    meta:
+      comment: Starts the page service once the database and process host run
+    process: kickside.dashboards:restore
+    host: ""
+    lifecycle:
+      auto_start: true
+      depends_on: []
+      security:
+        actor:
+          id: kickside.dashboards.restore
+        groups:
+          - kickside.dashboards:restorer
+
+  # The page service holds registry.apply, which cannot be narrowed to one namespace (Wippy 0.3.32a;
+  # the owner parked how to narrow it). The generator limits every change to the entries the module
+  # owns, in code, and test/src/reconcile proves that a publish and a repair change no other entry.
+  # The policy allows every action: the service also needs the actions of its own start (naming
+  # itself, reading the registry and the database, answering requests), and the runtime's action
+  # names for those are not a stable list to depend on.
+  - name: restorer_registry
+    kind: security.policy
+    meta:
+      comment: The page service may change the registry
+    groups:
+      - kickside.dashboards:restorer
+    policy:
+      resources: '*'
+      actions: '*'
+      effect: allow
+
+  # ── package entries ──────────────────────────────────────────────────
+  # A package appends its own entries below its marker and edits no other entry.
+  # WP2
+
+  - name: 05_wp2_read_limits_and_action_tokens
+    kind: function.lua
+    meta:
+      description: Add the call tokens and indexes to dash_action_log, and create dash_read_rate (the read limit)
+      type: migration
+      tags:
+        - dashboards
+      timestamp: "2026-11-19T17:00:00Z"
+    source: file://migrations/05_wp2_read_limits_and_action_tokens.lua
+    imports:
+      migration: wippy.migration:migration
+    method: migrate
+
+  - name: operations
+    kind: library.lua
+    meta:
+      comment: Operation tokens and rows of slow results (data point contract section 4.4)
+    source: file://operations.lua
+    modules:
+      - json
+      - hash
+      - uuid
+    imports:
+      action_log: kickside.dashboards:action_log
+
+  - name: actions
+    kind: library.lua
+    meta:
+      comment: Runs one action of a published page as the viewer; run_action is its HTTP handler (WP2)
+    source: file://actions.lua
+    modules:
+      - json
+      - security
+      - registry
+      - funcs
+      - logger
+    imports:
+      access: kickside.dashboards:access
+      database: kickside.dashboards:database
+      spec: kickside.dashboards:spec
+      check_points: kickside.dashboards:check_points
+      clock: kickside.dashboards:clock
+      shape: kickside.dashboards:shape
+      args: kickside.dashboards:args
+      params: kickside.dashboards:params
+      point_args: kickside.dashboards:point_args
+      check_tiles: kickside.dashboards:check_tiles
+      claims: kickside.dashboards:claims
+      action_log: kickside.dashboards:action_log
+      operations: kickside.dashboards:operations
+      entries: kickside.dashboards:entries
+      publish_keys: kickside.dashboards:publish_keys
+
+  - name: page_view
+    kind: library.lua
+    meta:
+      comment: The props of a published page; page_props is its HTTP handler (WP2)
+    source: file://page_view.lua
+    modules:
+      - json
+      - security
+    imports:
+      access: kickside.dashboards:access
+      database: kickside.dashboards:database
+      spec: kickside.dashboards:spec
+      compile: kickside.dashboards:compile
+      entries: kickside.dashboards:entries
+
+  - name: entries
+    kind: library.lua
+    meta:
+      comment: Registry lookup that tells a missing entry from a refused one (WP2)
+    source: file://entries.lua
+    modules:
+      - registry
+
+  - name: 06_wp2_read_bucket_and_last_good
+    kind: function.lua
+    meta:
+      description: Add the read bucket, the last good results and the declaration id of an action call
+      type: migration
+      tags:
+        - dashboards
+      timestamp: "2026-11-19T17:01:00Z"
+    source: file://migrations/06_wp2_read_bucket_and_last_good.lua
+    imports:
+      migration: wippy.migration:migration
+    method: migrate
+
+  - name: 08_drop_dash_read_rate
+    kind: function.lua
+    meta:
+      description: Drop dash_read_rate, which nothing reads (the read limit is the token bucket dash_read_bucket)
+      type: migration
+      tags:
+        - dashboards
+      timestamp: "2026-11-19T17:03:00Z"
+    source: file://migrations/08_drop_dash_read_rate.lua
+    imports:
+      migration: wippy.migration:migration
+    method: migrate
+
+  - name: 07_wp2_action_func
+    kind: function.lua
+    meta:
+      description: Add the declared function of an action call to the action log
+      type: migration
+      tags:
+        - dashboards
+      timestamp: "2026-11-19T17:02:00Z"
+    source: file://migrations/07_wp2_action_func.lua
+    imports:
+      migration: wippy.migration:migration
+    method: migrate
+
+  - name: retention
+    kind: library.lua
+    meta:
+      comment: Removes expired action log rows, slow results, last good results and read buckets (WP2)
+    source: file://retention.lua
+    imports:
+      action_log: kickside.dashboards:action_log
+      operations: kickside.dashboards:operations
+
+  # The cleanup service runs retention on a timer. A message with the topic "run" runs it at once.
+  - name: cleanup
+    kind: process.lua
+    security:
+      policies:
+        # A write entry: it may drop a cached page, and it holds the rights to call host and module code with
+        # the narrowed scope of module_call, which removes all of these again.
+        - kickside.dashboards:page_drop_policy
+        - kickside.dashboards:module_call_policy
+        - kickside.dashboards:module_scope_policy
+        - kickside.dashboards:module_policy_lookup
+        - kickside.dashboards:module_contract_lookup
+    meta:
+      comment: Removes expired rows on a timer, so an idle installation drops log rows older than 90 days
+    source: file://cleanup.lua
+    method: main
+    modules:
+      - process
+      - time
+      - channel
+      - logger
+    imports:
+      database: kickside.dashboards:database
+      clock: kickside.dashboards:clock
+      retention: kickside.dashboards:retention
+
+  - name: cleanup_service
+    kind: process.service
+    meta:
+      comment: Starts the cleanup once the database and process host run
+    process: kickside.dashboards:cleanup
+    host: ""
+    lifecycle:
+      auto_start: true
+      depends_on: []
+      security:
+        actor:
+          id: kickside.dashboards.cleanup
+        groups:
+          - kickside.dashboards:cleaner
+
+  # The cleanup identity may open the database, read the registry (the engine clock does) and register its name.
+  - name: cleaner_policy
+    kind: security.policy
+    meta:
+      comment: The cleanup service may open the database, read the registry and register its process name
+    groups:
+      - kickside.dashboards:cleaner
+    policy:
+      resources: '*'
+      actions:
+        - db.get
+        - registry.get
+        - process.registry.register
+      effect: allow
+
+  # Runs a point's source and mapper as a function of its own, so the read can put a deadline on it.
+  - name: resolve_point
+    kind: function.lua
+    meta:
+      comment: Runs mapper_call.resolve under the read's deadline (WP2)
+    source: file://resolve_point.lua
+    method: resolve
+    imports:
+      mapper_call: kickside.dashboards:mapper_call
+    pool:
+      type: lazy
+      max_size: 16
+
+  # WP3
+  # Tile claims, the layout engine and the catalogue (tile contract, discovery contract).
+  - name: claims
+    kind: library.lua
+    meta:
+      comment: Reads, checks and merges the tile claims of the view.component entries; the slot rules of the publish and read checks (WP3)
+    source: file://claims.lua
+    modules:
+      - json
+      - registry
+    imports:
+      shape: kickside.dashboards:shape
+      check_util: kickside.dashboards:check_util
+
+  - name: layout
+    kind: library.lua
+    meta:
+      comment: Builds the layout of a page from rows of tile ids and the tiles' size claims (tile contract section 5.7) (WP3)
+    source: file://layout.lua
+    imports:
+      board: kickside.dashboards:board
+
+  - name: catalogue
+    kind: library.lua
+    meta:
+      comment: Builds the catalogue document of tiles, points, mappers and actions (discovery contract section 2) (WP3)
+    source: file://catalogue.lua
+    modules:
+      - registry
+      - json
+      - logger
+    imports:
+      clock: kickside.dashboards:clock
+      board: kickside.dashboards:board
+      shape: kickside.dashboards:shape
+      claims: kickside.dashboards:claims
+      check_mappers: kickside.dashboards:check_mappers
+      check_points: kickside.dashboards:check_points
+      surfaces: kickside.dashboards:surfaces
+
+  # Phase 3: surface types, the open set of names that a tile can carry in `surface`.
+  - name: surfaces
+    kind: library.lua
+    meta:
+      comment: Reads and checks the surface type records (meta.type kickside.dashboards.surface); the declared names that Tile.surface accepts
+    source: file://surfaces.lua
+    modules:
+      - registry
+
+  # The core surface types. A host app declares more records of the same type (discovery contract,
+  # "Surface types"). The names card and plain belong to these two records.
+  - name: surface.card
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.surface
+      name: card
+      title: Card
+      description: The default surface. A framed card with a background, a border and a shadow from the theme. Use it for a tile that stands on its own.
+      base: card
+
+  - name: surface.plain
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.surface
+      name: plain
+      title: Plain
+      description: No card. The tile keeps its box, padding and footer, but draws no background, border or shadow. Use it for text and for a tile that sits on the page.
+      base: plain
+
+  - name: catalogue_get
+    kind: function.lua
+    meta:
+      comment: GET /api/v1/dashboards/catalogue, the catalogue document with the kind and q filters
+    source: file://catalogue_get.lua
+    method: handler
+    modules:
+      - http
+      - logger
+    imports:
+      catalogue: kickside.dashboards:catalogue
+      frame: kickside.dashboards:frame
+    pool:
+      size: 2
+
+  - name: catalogue.endpoint
+    kind: http.endpoint
+    meta: {}
+    method: GET
+    func: catalogue_get
+    path: /dashboards/catalogue
+
+  # WP4
+  - name: 05_dash_pages_pending
+    kind: function.lua
+    meta:
+      description: Add pending_reason to dash_pages (a page whose route is taken)
+      type: migration
+      tags:
+        - dashboards
+      timestamp: "2026-11-19T17:00:00Z"
+    source: file://migrations/05_dash_pages_pending.lua
+    imports:
+      migration: wippy.migration:migration
+    method: migrate
+
+  - name: 06_create_dash_page_intents
+    kind: function.lua
+    meta:
+      description: Create the dash_page_intents table (publications the engine stored and the page service applies)
+      type: migration
+      tags:
+        - dashboards
+      timestamp: "2026-11-19T17:01:00Z"
+    source: file://migrations/06_create_dash_page_intents.lua
+    imports:
+      migration: wippy.migration:migration
+    method: migrate
+
+  - name: hooks
+    kind: library.lua
+    meta:
+      comment: Test hooks that make a registry write fail or shorten the reconcile interval. Reads the entry app:dashboards_test_hooks, which only the harness declares
+    source: file://hooks.lua
+    modules:
+      - registry
+
+  - name: broker
+    kind: library.lua
+    meta:
+      comment: The engine's side of the page service - sends a request and waits for the answer
+    source: file://broker.lua
+    modules:
+      - time
+
+  - name: reconcile
+    kind: library.lua
+    meta:
+      comment: Makes the registry match the stored pages and applies a stored publication; the plan is a pure function. Runs in the page service
+    source: file://reconcile.lua
+    modules:
+      - registry
+      - json
+      - logger
+      - sql
+      - time
+      - uuid
+    imports:
+      read_memory: kickside.dashboards:read_memory
+      hooks: kickside.dashboards:hooks
+      database: kickside.dashboards:database
+      clock: kickside.dashboards:clock
+      routes: kickside.dashboards:routes
+      generator: kickside.dashboards:generator
+      spec: kickside.dashboards:spec
+      dataflow_repo: userspace.dataflow.persist:dataflow_repo
+      # RC2 (WP-PUB): idempotency keys and staged builds, which the service writes
+      publish_keys: kickside.dashboards:publish_keys
+      staging: kickside.dashboards:staging
+
+  - name: remove
+    kind: library.lua
+    meta:
+      comment: Removes a published page - the row first, then the entry through the page service; used by the unpublish endpoint and by Lua callers
+    source: file://remove.lua
+    modules:
+      - security
+      - logger
+    imports:
+      read_memory: kickside.dashboards:read_memory
+      access: kickside.dashboards:access
+      database: kickside.dashboards:database
+      spec: kickside.dashboards:spec
+      broker: kickside.dashboards:broker
+
+  # WP5
+
+  # WP7
+
+  # WP8
+  # Real-time (src/docs/contracts/live.md): topic rules, the subscription service, its
+  # endpoints and the client that the endpoints and the live library use to reach it.
+  - name: live_topic
+    kind: library.lua
+    meta:
+      comment: Topic placeholders, the check of a live declaration and the stable text form of arguments (WP8)
+    source: file://live/topic.lua
+    modules:
+      - json
+
+  - name: live_message
+    kind: library.lua
+    meta:
+      comment: The signal, stream and stream_error messages sent to a subscription (WP8)
+    source: file://live/message.lua
+    imports:
+      frame: kickside.dashboards:frame
+
+  - name: live_client
+    kind: library.lua
+    meta:
+      comment: Request and reply with the subscription service (WP8)
+    source: file://live/client.lua
+    modules:
+      - time
+      - uuid
+
+  # The proof of the sender of a request to the subscription service: the viewer's bearer token,
+  # validated against the token store of the host router (live contract section 5.1.1).
+  - name: live_token
+    kind: library.lua
+    meta:
+      comment: Reads the token of an HTTP request and finds the token store, both from the options of the router of the subscription endpoints
+    source: file://live/token.lua
+    modules:
+      - registry
+
+  - name: live_proof
+    kind: library.lua
+    meta:
+      comment: The subscription service's gate for a request. It runs the proof check as a function with a deadline
+    source: file://live/proof.lua
+    modules:
+      - funcs
+      - time
+      - logger
+
+  - name: live_proof_check
+    kind: function.lua
+    meta:
+      comment: Validates a viewer's token, compares the claimed user and the owner of a subscription with the token's actor, and runs the view check as that actor. The service calls it with a deadline
+    source: file://live/proof_check.lua
+    method: check
+    modules:
+      - security
+      - funcs
+      - logger
+    imports:
+      live_token: kickside.dashboards:live_token
+
+  - name: live_view_check
+    kind: function.lua
+    meta:
+      comment: access.can view for one page; the subscription service calls it as the actor and scope of a viewer's token
+    source: file://live/view_check.lua
+    method: check
+    modules:
+      - security
+    imports:
+      access: kickside.dashboards:access
+
+  - name: live_notice_rate
+    kind: library.lua
+    source: file://live/notice_rate.lua
+
+  - name: live_service_process
+    kind: process.lua
+    meta:
+      comment: Holds the subscriptions, the sequence numbers and the held messages of the live streams (WP8)
+    source: file://live/service.lua
+    method: main
+    modules:
+      - events
+      - json
+      - logger
+      - time
+      - uuid
+    imports:
+      notice_keys: kickside.dashboards:notice_keys
+      live_notice_rate: kickside.dashboards:live_notice_rate
+      live_compile: kickside.dashboards:live_compile
+      clock: kickside.dashboards:clock
+      database: kickside.dashboards:database
+      check_points: kickside.dashboards:check_points
+      check_tiles: kickside.dashboards:check_tiles
+      shape: kickside.dashboards:shape
+      live_message: kickside.dashboards:live_message
+      args: kickside.dashboards:args
+      params: kickside.dashboards:params
+      live_topic: kickside.dashboards:live_topic
+      live_client: kickside.dashboards:live_client
+      live_proof: kickside.dashboards:live_proof
+
+  - name: live_service
+    kind: process.service
+    meta:
+      comment: Starts the subscription service once the database and process host run; it registers as kickside.dashboards.live
+    process: kickside.dashboards:live_service_process
+    host: ""
+    lifecycle:
+      auto_start: true
+      depends_on: []
+      restart:
+        max_attempts: 0
+        initial_delay: 1s
+        max_delay: 30s
+        backoff_factor: 2.0
+      security:
+        actor:
+          id: kickside.dashboards.live
+        groups:
+          - kickside.dashboards:live_actor
+
+  # The service reads the page store and the declarations, looks up and sends to the relay
+  # hubs, and registers its name. It never calls user code and writes nothing.
+  - name: live_notice_policy
+    kind: security.policy
+    groups:
+      - kickside.dashboards:live_actor
+    policy:
+      resources: kickside.dashboards.data
+      actions: events.subscribe
+      effect: allow
+
+  - name: live_actor_policy
+    kind: security.policy
+    meta:
+      comment: The subscription service may look up and send to processes, read the registry and open the database
+    groups:
+      - kickside.dashboards:live_actor
+    policy:
+      resources: '*'
+      actions:
+        - process.registry.register
+        - process.registry.lookup
+        - process.send
+        - process.listen
+        - registry.get
+        - registry.find
+        - db.get
+      effect: allow
+
+  # The proof of a sender (src/live/proof.lua): the service opens the token store of the host router,
+  # validates the bearer token of a request, and runs the view check as the actor and scope of that token.
+  - name: live_proof_policy
+    kind: security.policy
+    meta:
+      comment: The subscription service may validate a viewer's token and call the view check as that viewer
+    groups:
+      - kickside.dashboards:live_actor
+    policy:
+      resources: '*'
+      actions:
+        - security.token_store.get
+        - security.token.validate
+      effect: allow
+
+  - name: live_view_check_policy
+    kind: security.policy
+    meta:
+      comment: The subscription service may call the proof check and the view check, and only these two functions
+    groups:
+      - kickside.dashboards:live_actor
+    policy:
+      resources:
+        - kickside.dashboards:live_proof_check
+        - kickside.dashboards:live_view_check
+      actions: funcs.call
+      effect: allow
+
+  # The runtime checks funcs.security against the fixed resource "security", not against the function.
+  # The service uses it only in src/live/proof.lua, with the actor and scope of a validated token.
+  - name: live_view_security_policy
+    kind: security.policy
+    meta:
+      comment: The subscription service may run a function with the security context of a validated token
+    groups:
+      - kickside.dashboards:live_actor
+    policy:
+      resources: security
+      actions: funcs.security
+      effect: allow
+
+  - name: live_settings
+    kind: registry.entry
+    meta:
+      comment: Settings of the live part. The live requirements write them.
+      version_poll_ms: 3000
+      change_notices: true
+
+  - name: live_api
+    kind: library.lua
+    meta:
+      comment: Subscribe, renew and end a subscription as the viewer; the logic behind the endpoints (WP8)
+    source: file://live/api.lua
+    modules:
+      - time
+      - security
+      - logger
+      - registry
+    imports:
+      module_call: kickside.dashboards:module_call
+      access: kickside.dashboards:access
+      read: kickside.dashboards:read
+      spec: kickside.dashboards:spec
+      live_client: kickside.dashboards:live_client
+
+  - name: live_endpoints_subscribe
+    kind: function.lua
+    meta:
+      comment: POST .../points/{point}/subscriptions; subscribe as the viewer after a real read
+    source: file://live/endpoints.lua
+    method: subscribe
+    security:
+      policies:
+        - kickside.dashboards:kept_client_policy
+        - kickside.dashboards:module_call_policy
+        - kickside.dashboards:module_scope_policy
+        - kickside.dashboards:module_policy_lookup
+        - kickside.dashboards:module_contract_lookup
+        - kickside.dashboards:module_fallback_policy
+    modules:
+      - http
+      - json
+      - logger
+    imports:
+      live_api: kickside.dashboards:live_api
+      live_token: kickside.dashboards:live_token
+      frame: kickside.dashboards:frame
+    pool:
+      type: lazy
+      max_size: 8
+
+  - name: live_endpoints_renew
+    kind: function.lua
+    meta:
+      comment: PUT .../points/{point}/subscriptions/{sub}; renew as the viewer after a real read
+    source: file://live/endpoints.lua
+    method: renew
+    security:
+      policies:
+        - kickside.dashboards:kept_client_policy
+        - kickside.dashboards:module_call_policy
+        - kickside.dashboards:module_scope_policy
+        - kickside.dashboards:module_policy_lookup
+        - kickside.dashboards:module_contract_lookup
+        - kickside.dashboards:module_fallback_policy
+    modules:
+      - http
+      - json
+      - logger
+    imports:
+      live_api: kickside.dashboards:live_api
+      live_token: kickside.dashboards:live_token
+      frame: kickside.dashboards:frame
+    pool:
+      type: lazy
+      max_size: 8
+
+  - name: live_endpoints_finish
+    kind: function.lua
+    meta:
+      comment: DELETE .../points/{point}/subscriptions/{sub}; end a subscription
+    source: file://live/endpoints.lua
+    method: finish
+    modules:
+      - http
+      - json
+      - logger
+    imports:
+      live_api: kickside.dashboards:live_api
+      live_token: kickside.dashboards:live_token
+      frame: kickside.dashboards:frame
+    pool:
+      type: lazy
+      max_size: 8
+
+  # The screenshot relay (agent tool CaptureDashboardPage). It holds the open requests of the tool, tells
+  # the user's hub to ask a browser for an image, and gives the first answer of that user to the waiting
+  # tool. It registers as kickside.dashboards.capture and writes nothing.
+  - name: capture_service_logic
+    kind: library.lua
+    meta:
+      comment: The open-request registry of the screenshot relay, separate from the process so a test can drive it
+    source: file://agent/capture_service.lua
+    modules:
+      - time
+    imports:
+      clock: kickside.dashboards:clock
+
+  - name: capture_service_process
+    kind: process.lua
+    meta:
+      comment: Holds the open screenshot requests for the 20 s wait of CaptureDashboardPage
+    source: file://agent/capture_service.lua
+    method: main
+    modules:
+      - time
+    imports:
+      clock: kickside.dashboards:clock
+
+  - name: capture_service
+    kind: process.service
+    meta:
+      comment: Starts the screenshot relay once the process host runs; it registers as kickside.dashboards.capture
+    process: kickside.dashboards:capture_service_process
+    host: ""
+    lifecycle:
+      auto_start: true
+      depends_on: []
+      restart:
+        max_attempts: 0
+        initial_delay: 1s
+        max_delay: 30s
+        backoff_factor: 2.0
+      security:
+        actor:
+          id: kickside.dashboards.capture
+        groups:
+          - kickside.dashboards:capture_actor
+
+  # The relay looks up the hub of a user and sends to it and to the waiting tool. It reads nothing else.
+  - name: capture_actor_policy
+    kind: security.policy
+    meta:
+      comment: The screenshot relay may register its name, look up the hub and send messages
+    groups:
+      - kickside.dashboards:capture_actor
+    policy:
+      resources: '*'
+      actions:
+        - process.registry.register
+        - process.registry.lookup
+        - process.send
+      effect: allow
+
+  - name: capture_post
+    kind: function.lua
+    meta:
+      comment: POST .../capture/{request_id}; the browser of the signed-in user hands over the JPEG of a board
+    source: file://agent/capture_endpoint.lua
+    method: post
+    modules:
+      - http
+      - json
+      - security
+    imports:
+      access: kickside.dashboards:access
+      capture_client: kickside.dashboards.agent:capture_client
+    pool:
+      type: lazy
+      max_size: 8
+
+  - name: capture.endpoint
+    kind: http.endpoint
+    meta: {}
+    method: POST
+    func: capture_post
+    path: /dashboards/capture/{request_id}
+
+  - name: capture_listener_post
+    kind: function.lua
+    source: file://agent/capture_listener.lua
+    method: post
+    modules: [http, funcs, security]
+
+  - name: capture_listener.endpoint
+    kind: http.endpoint
+    meta: {}
+    method: POST
+    func: capture_listener_post
+    path: /dashboards/pages/{id}/capture-listener
+
+  # The polish run of the calling person on one page: read it, hide its overlay, stop it, and the own choice about
+  # automatic polish. No answer tells about a run of another person.
+  - name: polish_page_read
+    kind: function.lua
+    source: file://agent/polish/page_routes.lua
+    method: read
+    modules: &polish_page_modules [http, json, funcs, security]
+    imports: &polish_page_imports
+      access: kickside.dashboards:access
+      records: kickside.dashboards.agent:polish_records
+      logic: kickside.dashboards.agent:polish_logic
+      browsers: kickside.dashboards.agent:polish_browsers
+      page_store: kickside.dashboards:page_store
+      capture_client: kickside.dashboards.agent:capture_client
+    pool:
+      type: lazy
+      max_size: 8
+
+  - name: polish_page_read.endpoint
+    kind: http.endpoint
+    meta: {}
+    method: GET
+    func: polish_page_read
+    path: /dashboards/pages/{id}/polish
+
+  - name: polish_page_show
+    kind: function.lua
+    source: file://agent/polish/page_routes.lua
+    method: show
+    modules: *polish_page_modules
+    imports: *polish_page_imports
+    pool:
+      type: lazy
+      max_size: 8
+
+  - name: polish_page_show.endpoint
+    kind: http.endpoint
+    meta: {}
+    method: POST
+    func: polish_page_show
+    path: /dashboards/pages/{id}/polish/show
+
+  - name: polish_page_stop
+    kind: function.lua
+    source: file://agent/polish/page_routes.lua
+    method: stop
+    modules: *polish_page_modules
+    imports: *polish_page_imports
+    pool:
+      type: lazy
+      max_size: 8
+
+  - name: polish_page_stop.endpoint
+    kind: http.endpoint
+    meta: {}
+    method: POST
+    func: polish_page_stop
+    path: /dashboards/pages/{id}/polish/stop
+
+  - name: polish_page_automatic
+    kind: function.lua
+    source: file://agent/polish/page_routes.lua
+    method: automatic
+    modules: *polish_page_modules
+    imports: *polish_page_imports
+    pool:
+      type: lazy
+      max_size: 8
+
+  - name: polish_page_automatic.endpoint
+    kind: http.endpoint
+    meta: {}
+    method: PUT
+    func: polish_page_automatic
+    path: /dashboards/pages/{id}/polish/automatic
+
+  - name: live_subscribe.endpoint
+    kind: http.endpoint
+    meta: {}
+    method: POST
+    func: live_endpoints_subscribe
+    path: /dashboards/pages/{id}/points/{point}/subscriptions
+
+  - name: live_renew.endpoint
+    kind: http.endpoint
+    meta: {}
+    method: PUT
+    func: live_endpoints_renew
+    path: /dashboards/pages/{id}/points/{point}/subscriptions/{sub}
+
+  - name: live_finish.endpoint
+    kind: http.endpoint
+    meta: {}
+    method: DELETE
+    func: live_endpoints_finish
+    path: /dashboards/pages/{id}/points/{point}/subscriptions/{sub}
+
+  # ── RC2 ──────────────────────────────────────────────────────────────
+  # The frozen interfaces are in the build briefs (interfaces.md). C0 registered each new library with a
+  # stub that answers not_implemented. A package edits only the entries of its own marker block, and the
+  # migration entries of RC2 (09_rc2_publish_keys, 10_rc2_staged_builds) are added by WP-PUB after WP-PG
+  # has built the database seam.
+
+  # RC2 WP-PUB
+  - name: 09_rc2_publish_keys
+    kind: function.lua
+    meta:
+      description: Create dash_publish_keys and add the revision, key and build fields to dash_page_intents (RC2-01, RC2-02)
+      type: migration
+      tags:
+        - dashboards
+      timestamp: "2026-11-25T10:00:00Z"
+    source: file://migrations/09_rc2_publish_keys.lua
+    imports:
+      migration: wippy.migration:migration
+    method: migrate
+
+  - name: 10_rc2_staged_builds
+    kind: function.lua
+    meta:
+      description: Add the staging columns to dash_pages and create dash_builds (RC2-03)
+      type: migration
+      tags:
+        - dashboards
+      timestamp: "2026-11-25T10:01:00Z"
+    source: file://migrations/10_rc2_staged_builds.lua
+    imports:
+      migration: wippy.migration:migration
+    method: migrate
+
+  - name: 11_dash_pages_created_by
+    kind: function.lua
+    meta:
+      description: Add created_by to dash_pages
+      type: migration
+      tags:
+        - dashboards
+      timestamp: "2026-12-08T00:00:00Z"
+    source: file://migrations/11_dash_pages_created_by.lua
+    imports:
+      migration: wippy.migration:migration
+    method: migrate
+
+  - name: 12_dash_pages_creation_id
+    kind: function.lua
+    meta:
+      description: Add creation_id to dash_pages
+      type: migration
+      tags:
+        - dashboards
+      timestamp: "2026-12-08T00:00:01Z"
+    source: file://migrations/12_dash_pages_creation_id.lua
+    imports:
+      migration: wippy.migration:migration
+    method: migrate
+
+  - name: 13_dash_polish
+    kind: function.lua
+    meta:
+      description: Create the polish runs and the choice of a person about automatic polish
+      type: migration
+      tags:
+        - dashboards
+      timestamp: "2026-12-17T00:00:00Z"
+    source: file://migrations/13_dash_polish.lua
+    imports:
+      migration: wippy.migration:migration
+    method: migrate
+
+  - name: 14_dash_polish_leases
+    kind: function.lua
+    meta:
+      description: Add the message of the page opener and the number of leases to the polish runs
+      type: migration
+      tags:
+        - dashboards
+      timestamp: "2026-12-17T00:00:01Z"
+    source: file://migrations/14_dash_polish_leases.lua
+    imports:
+      migration: wippy.migration:migration
+    method: migrate
+
+  - name: publish_keys
+    kind: library.lua
+    meta:
+      comment: Idempotency keys of publish - claim, final answer, release and sweep (RC2-02)
+    source: file://publish_keys.lua
+    modules:
+      - json
+      - hash
+      - uuid
+    imports:
+      clock: kickside.dashboards:clock
+
+  - name: staging
+    kind: library.lua
+    meta:
+      comment: Staged pages and builds - the staged row, the commit transaction, the abort and the sweep (RC2-03)
+    source: file://staging.lua
+    modules:
+      - json
+      - sql
+      - uuid
+    imports:
+      read_memory: kickside.dashboards:read_memory
+      database: kickside.dashboards:database
+      clock: kickside.dashboards:clock
+      publish_keys: kickside.dashboards:publish_keys
+
+  - name: page_store
+    kind: library.lua
+    meta:
+      comment: Reads a published page by id or title for the engine's own callers, such as the agent tools (RC2-04)
+    source: file://page_store.lua
+    modules:
+      - json
+    imports:
+      database: kickside.dashboards:database
+      spec: kickside.dashboards:spec
+
+  - name: page_rows
+    kind: library.lua
+    meta:
+      comment: The rows that a page keeps, and whether it can be edited by rows (RC2-04)
+    source: file://page_rows.lua
+
+  - name: check_layout
+    kind: library.lua
+    meta:
+      comment: The slot warning of a hand-written layout - the resolver of fr, % and px at a board width (RC2-09)
+    source: file://check/layout.lua
+    imports:
+      board: kickside.dashboards:board
+      claims: kickside.dashboards:claims
+      layout: kickside.dashboards:layout
+
+  # RC2 WP-READ
+  - name: check_artifact
+    kind: library.lua
+    meta:
+      comment: The rules of the artifact tile's options and of the record that its data input gives (RC2-08)
+    source: file://check/artifact.lua
+    modules:
+      - json
+      - registry
+    imports:
+      check_util: kickside.dashboards:check_util
+      frame: kickside.dashboards:frame
+
+  # ── KickSide navigation, component ownership, sharing, and deletion ──
+  - name: nav_config
+    kind: registry.entry
+    meta:
+      base: /dashboards
+
+  - name: nav_provider_lib
+    kind: library.lua
+    source: file://nav_provider.lua
+    modules: [registry]
+    imports:
+      spec: kickside.dashboards:spec
+      core_access: kickside.dashboards:access
+      access: kickside.dashboards:kickside_access
+      component: kickside.component:component
+      page_identity: kickside.dashboards:page_identity
+
+  - name: nav_list
+    kind: function.lua
+    source: file://nav_provider.lua
+    method: list
+    modules: [registry]
+    imports:
+      spec: kickside.dashboards:spec
+      core_access: kickside.dashboards:access
+      access: kickside.dashboards:kickside_access
+      component: kickside.component:component
+      page_identity: kickside.dashboards:page_identity
+    security:
+      policies: [kickside.dashboards.security:nav_pages_read]
+
+  - name: nav_provider
+    kind: contract.binding
+    meta:
+      title: Dashboard pages
+      priority: 100
+    contracts:
+      - contract: kickside.ui:nav_provider
+        methods:
+          list: kickside.dashboards:nav_list
+
+  - name: kind_admission
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources: kickside.dashboards:dashboard
+      actions: [component.kind.create, component.kind.update]
+      effect: allow
+
+  - name: cleanup_policy
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources: kickside.dashboards:pages
+      actions: dashboards.cleanup
+      effect: allow
+
+  - name: cleanup_runtime
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources: kickside.dashboards:db_config
+      actions: registry.get
+      effect: allow
+
+  - name: cleanup_process
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources: '*'
+      actions: [process.registry.lookup, process.send]
+      effect: allow
+
+  - name: kickside_access
+    kind: library.lua
+    meta:
+      comment: KickSide page access rules, component id derivation, and ensure() owner registration.
+    source: file://kickside_access.lua
+    modules: [security, funcs, hash, logger]
+    imports:
+      component: kickside.component:component
+      page_store: kickside.dashboards:page_store
+      remove: kickside.dashboards:remove
+      page_identity: kickside.dashboards:page_identity
+
+  - name: page_access_can
+    kind: function.lua
+    meta:
+      comment: can() of the KickSide page access binding.
+    source: file://access_binding.lua
+    method: can
+    modules: [security, funcs, hash, logger]
+    imports:
+      access: kickside.dashboards:kickside_access
+
+  - name: page_access_published
+    kind: function.lua
+    meta:
+      comment: published() of the KickSide page access binding; registers new pages under their creator.
+    source: file://access_binding.lua
+    method: published
+    modules: [security, funcs, hash, logger]
+    imports:
+      access: kickside.dashboards:kickside_access
+    security:
+      policies: [kickside.dashboards:kind_admission]
+
+  - name: page_access_kickside
+    kind: contract.binding
+    meta:
+      comment: Default KickSide component ACL binding for kickside.dashboards:page_access.
+    contracts:
+      - contract: kickside.dashboards:page_access
+        methods:
+          can: kickside.dashboards:page_access_can
+          published: kickside.dashboards:page_access_published
+
+  - name: component_status
+    kind: function.lua
+    meta:
+      comment: get_status of the dashboard component kind.
+    source: file://component_binding.lua
+    method: get_status
+    modules: [ctx, time]
+    imports:
+      access: kickside.dashboards:kickside_access
+
+  - name: component_delete
+    kind: function.lua
+    meta:
+      comment: Deletable teardown of the dashboard component kind.
+    source: file://component_binding.lua
+    method: delete
+    modules: [ctx, time]
+    imports:
+      access: kickside.dashboards:kickside_access
+    security:
+      policies:
+        - kickside.dashboards:cleanup_policy
+        - kickside.dashboards:cleanup_runtime
+        - kickside.dashboards:cleanup_process
+
+  - name: dashboard
+    kind: contract.binding
+    meta:
+      announced: false
+      mutation: closed
+      name: dashboard
+      title: Dashboard
+      icon: tabler:layout-dashboard
+      comment: KickSide component representing a dashboard page for ownership, sharing, and teardown.
+    contracts:
+      - contract: kickside.contract:component
+        methods:
+          get_status: kickside.dashboards:component_status
+      - contract: kickside.contract:deletable
+        methods:
+          delete: kickside.dashboards:component_delete
+
+  - name: share
+    kind: library.lua
+    meta:
+      comment: Page header actions, Share, and Delete handlers.
+    source: file://share.lua
+    modules: [http, security, funcs, hash, logger]
+    imports:
+      access: kickside.dashboards:kickside_access
+
+  - name: component_binding
+    kind: library.lua
+    meta:
+      comment: Dashboard component teardown adapter.
+    source: file://component_binding.lua
+    modules: [ctx, time]
+    imports:
+      access: kickside.dashboards:kickside_access
+
+  - name: page_actions
+    kind: function.lua
+    meta:
+      comment: GET what actions the caller may perform on a dashboard page.
+    source: file://share.lua
+    method: actions_handler
+    modules: [http, security, funcs, hash, logger]
+    imports:
+      access: kickside.dashboards:kickside_access
+
+  - name: page_actions.endpoint
+    kind: http.endpoint
+    meta: {}
+    method: GET
+    func: page_actions
+    path: /kickside-dashboards/pages/{id}/actions
+
+  - name: page_share
+    kind: function.lua
+    meta:
+      comment: POST Share for a dashboard page.
+    source: file://share.lua
+    method: share_handler
+    modules: [http, security, funcs, hash, logger]
+    imports:
+      access: kickside.dashboards:kickside_access
+    security:
+      policies: [kickside.dashboards:kind_admission]
+
+  - name: page_share.endpoint
+    kind: http.endpoint
+    meta: {}
+    method: POST
+    func: page_share
+    path: /kickside-dashboards/pages/{id}/share
+
+  - name: page_delete
+    kind: function.lua
+    meta:
+      comment: DELETE a dashboard page through component deletion.
+    source: file://share.lua
+    method: delete_handler
+    modules: [http, security, funcs, hash, logger]
+    imports:
+      access: kickside.dashboards:kickside_access
+
+  - name: page_delete.endpoint
+    kind: http.endpoint
+    meta: {}
+    method: DELETE
+    func: page_delete
+    path: /kickside-dashboards/pages/{id}
+
+  - name: nav_changed_policy
+    kind: security.policy
+    meta: { private: true }
+    policy:
+      resources: kickside.realtime:nav.changed
+      actions: realtime.broadcast
+      effect: allow
+
+  - name: nav_refresh
+    kind: library.lua
+    source: file://nav_refresh.lua
+    modules: [contract, security]
+
+  - name: nav_changed
+    kind: function.lua
+    source: file://nav_refresh.lua
+    method: broadcast
+    modules: [contract, security]
+    security:
+      policies: [kickside.dashboards:nav_changed_policy]
+
+  - name: nav_watch
+    kind: library.lua
+    source: file://nav_watch.lua
+    modules: [events, funcs, registry, time]
+
+  - name: nav_process
+    kind: process.lua
+    source: file://nav_process.lua
+    method: main
+    imports:
+      nav_watch: kickside.dashboards:nav_watch
+
+  - name: nav_watch.service
+    kind: process.service
+    process: kickside.dashboards:nav_process
+    host: ''
+    lifecycle:
+      auto_start: true
+      depends_on: [wippy.bootloader:bootloader.service]
+      restart:
+        initial_delay: 1s
+        max_delay: 30s
+      security:
+        actor: { id: 'system:kickside.dashboards.nav' }
+        groups: [wippy.security:process]

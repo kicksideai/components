@@ -21,6 +21,34 @@
       "component": "dashboard",
       "changelog-path": "CHANGELOG.md"
     },
+    "dashboards": {
+      "component": "dashboards",
+      "changelog-path": "CHANGELOG.md",
+      "initial-version": "0.1.0",
+      "extra-files": [
+        {
+          "type": "yaml",
+          "path": "wippy.yaml",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "frontend/packages/dash-tile-helper/package/package.json",
+          "jsonpath": "$.version"
+        }
+      ],
+      "exclude-paths": [
+        "dashboards/test",
+        "dashboards/.wippy",
+        "dashboards/ui/build-inputs",
+        "dashboards/ui/node_modules",
+        "dashboards/ui/coverage",
+        "dashboards/frontend/applications/dashboard-page/node_modules",
+        "dashboards/frontend/web-components/dashboard-layout/node_modules",
+        "dashboards/frontend/web-components/dash-tiles/node_modules",
+        "dashboards/frontend/packages/dash-tile-helper/node_modules"
+      ]
+    },
     "research": {
       "component": "research",
       "changelog-path": "CHANGELOG.md"

@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wippy.ai/schemas/dashboards/tile-claim.json",
+  "title": "Tile claim kickside.dashboards:tile",
+  "description": "One item of meta.implements on a view.component registry entry (tile contract section 2). The engine checks more than this schema can say: the merged size limits, the examples against their inputs and the slots, and the one-claim-per-tile-and-major rule.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["interface", "version", "descriptor"],
+  "properties": {
+    "interface": { "const": "kickside.dashboards:tile" },
+    "version": { "type": "string", "pattern": "^1\\.[0-9]+\\.[0-9]+$" },
+    "descriptor": { "$ref": "#/$defs/descriptor" }
+  },
+  "$defs": {
+    "semver": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "shape": { "enum": ["scalar", "series", "category", "table", "options", "record", "schema", "none"] },
+    "fieldType": { "enum": ["time", "date", "number", "decimal", "string", "boolean"] },
+    "stateValue": { "enum": ["keep", "replace"] },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min": { "type": "number", "exclusiveMinimum": 0 },
+        "preferred": { "type": "number", "exclusiveMinimum": 0 },
+        "max": { "oneOf": [{ "type": "number", "exclusiveMinimum": 0 }, { "const": false }] }
+      }
+    },
+    "size": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fit"],
+      "properties": {
+        "fit": { "enum": ["small", "any", "wide", "full"] },
+        "width": { "$ref": "#/$defs/limits" },
+        "height": { "$ref": "#/$defs/limits" },
+        "full_width": { "type": "boolean" },
+        "size_classes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "medium": { "type": "number", "exclusiveMinimum": 0 },
+            "expanded": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        }
+      }
+    },
+    "input": {
+      "type": "object",
+      "required": ["shape"],
+      "additionalProperties": false,
+      "properties": {
+        "shape": {
+          "oneOf": [
+            { "$ref": "#/$defs/shape" },
+            { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/shape" } }
+          ]
+        },
+        "required": { "type": "boolean" },
+        "description": { "type": "string" },
+        "schema": { "type": "object" }
+      }
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "input": { "$ref": "#/$defs/name" },
+        "role": { "enum": ["dimension", "measure"] },
+        "types": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/fieldType" } },
+        "multiple": { "type": "boolean" },
+        "required": { "type": "boolean" }
+      }
+    },
+    "defaultPoint": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object",
+          "required": ["point"],
+          "additionalProperties": false,
+          "properties": {
+            "point": { "type": "string", "minLength": 1 },
+            "args": { "type": "object" }
+          }
+        }
+      ]
+    },
+    "descriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tile", "tile_version", "title", "description", "inputs", "options_schema", "events", "size"],
+      "properties": {
+        "tile": { "type": "string", "pattern": "^[a-z][a-z0-9_.]*$" },
+        "tile_version": { "$ref": "#/$defs/semver" },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "inputs": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/$defs/input" }
+        },
+        "fields": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/slot" }
+        },
+        "options_schema": {
+          "type": "object",
+          "required": ["type"],
+          "properties": { "type": { "const": "object" } }
+        },
+        "params": { "type": "array", "items": { "type": "string" } },
+        "events": {
+          "type": "object",
+          "propertyNames": { "not": { "const": "action-done" } },
+          "additionalProperties": { "type": "object" }
+        },
+        "actions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["args"],
+            "properties": {
+              "description": { "type": "string" },
+              "args": { "type": "object" }
+            }
+          }
+        },
+        "default_data": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/defaultPoint" }
+        },
+        "default_actions": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "size": { "$ref": "#/$defs/size" },
+        "size_variants": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/name" },
+          "additionalProperties": { "$ref": "#/$defs/size" }
+        },
+        "stream": {
+          "type": "object",
+          "required": ["modes"],
+          "additionalProperties": false,
+          "properties": {
+            "input": { "$ref": "#/$defs/name" },
+            "modes": { "type": "array", "minItems": 1, "items": { "enum": ["replace", "append"] } },
+            "max_rate_hz": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "examples": { "type": "object" },
+        "state_display": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "refreshing": { "$ref": "#/$defs/stateValue" },
+            "computing": { "$ref": "#/$defs/stateValue" },
+            "error": { "$ref": "#/$defs/stateValue" }
+          }
+        },
+        "draws_states": { "type": "boolean" }
+      }
+    }
+  }
+}

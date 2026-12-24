@@ -10,6 +10,7 @@ Independently installable modules for the KickSide application:
 | Directory | Package | Behavior |
 | --- | --- | --- |
 | [dashboard](dashboard) | `kickside/dashboard` | Lists the installed application surfaces and their navigation links. |
+| [dashboards](dashboards) | `kickside/dashboards` | Interactive data-driven dashboard pages powered by KickSide Workflows, readable datasets, saved queries, and agent/MCP traits. |
 | [research](research) | `kickside/research` | Runs agent research tasks and presents their progress and results. |
 | [agent-onboarding](agent-onboarding) | `kickside/agent-onboarding` | Creates a user's first agent and selects its capabilities. |
 | [sso](sso) | `kickside/sso` | Provides OAuth2/OIDC sign-in, account linking, and provisioning. |

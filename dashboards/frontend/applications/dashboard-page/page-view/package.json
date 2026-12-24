@@ -1,0 +1,46 @@
+{
+  "name": "@kickside/dashboard-page-view",
+  "version": "0.1.0",
+  "specification": "wippy-component-1.0",
+  "title": "Dashboard Page View",
+  "description": "Mounts one dashboard page in the host document. Pass page-id to load the page. Use sub-path for drill-down or inspect mode and host-header when the host draws the page heading. Dispatch dash-refresh-request on the element to refresh the board. The component is public because the props, read, action and live endpoints check access for each page.",
+  "browser": "dist/index.js",
+  "wippy": {
+    "type": "widget",
+    "tagName": "dashboard-page-view",
+    "description": "Mounts one dashboard page in the host document. Pass page-id to load the page. Use sub-path for drill-down or inspect mode and host-header when the host draws the page heading. Dispatch dash-refresh-request on the element to refresh the board. The component is public because the props, read, action and live endpoints check access for each page.",
+    "props": {
+      "type": "object",
+      "required": [
+        "page-id"
+      ],
+      "properties": {
+        "page-id": {
+          "type": "string",
+          "default": "",
+          "description": "Dashboard id to load."
+        },
+        "sub-path": {
+          "type": "string",
+          "default": "",
+          "description": "Path within the page. An inspect segment or query sets the inspect width."
+        },
+        "host-css": {
+          "type": "string",
+          "default": "",
+          "description": "Host CSS that the board applies before the page CSS."
+        },
+        "host-header": {
+          "type": "boolean",
+          "default": false,
+          "description": "Hide the board title, subtitle and refresh button when the host draws them."
+        }
+      }
+    },
+    "events": {
+      "page-state": {
+        "description": "Reports the current page id, state, title and subtitle."
+      }
+    }
+  }
+}

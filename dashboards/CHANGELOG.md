@@ -1,0 +1,9 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
+# Changelog
+
+## 0.1.0
+
+- Initial unified `kickside/dashboards` release consolidating the dashboard engine, data sources, mappers, tiles, AI summary line, polish workflow, and KickSide component ownership/sharing into a single native KickSide module.
+- Native `kickside.data:readable` integration (`kickside.dashboards.data:readable`) working out-of-the-box with published KickSide Workflows (`kickside.workflows.data:readable`) and any other `kickside.data:readable` provider.
+- Neutral `StoreRows` (`kickside.dashboards.data:store_rows`) backed by `kickside.data:definable` and `kickside.data:loadable` without coupling to any specific storage module.
+- Includes `project_series` forecasting mapper, `top_n` by name, float-sum precision fix, target search, auto-polish UX, and optional `wippy/browser` server-browser polish.

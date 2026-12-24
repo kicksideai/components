@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.dashboards.tiles
+
+# The built-in tiles claim the tile interface on their view.component entries in
+# kickside.dashboards.components (tile contract section 2). Version 0.0.1 kept a separate
+# descriptor entry of type kickside.dashboards.tile here; the engine no longer reads those.
+# The namespace stays, because host apps refer to it.
+
+entries: []

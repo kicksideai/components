@@ -1,0 +1,1151 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.dashboards.components
+
+# Web components of the dashboards module.
+# `dashboard-layout` is the board every dashboard page renders
+# (frontend/web-components/dashboard-layout, built to static/wc/dashboard-layout). The `dash-placeholder` test tile
+# is not part of the module: its fixture is in test/fixtures/dash-placeholder.
+#
+# Each tile component claims the interface kickside.dashboards:tile in meta.implements (tile
+# contract section 2). The engine reads the claims from these entries: there are no separate tile
+# entries. Sizes are a fit preset plus the numbers that differ from it (tile contract section 5).
+
+entries:
+  - name: dashboard-layout
+    kind: registry.entry
+    meta:
+      type: view.component
+      name: dashboard-layout
+      tag_name: dashboard-layout
+      announced: true
+      secure: false
+      auto_register: true
+      url: /kickside-dashboards/wc/dashboard-layout
+      entry_point: index.js
+      description: "The board that renders one dashboard page. It reads compiled page props, lays the tiles out with @wippy-fe/layout inside its shadow root, mounts each tile by tag, and draws a frame around each tile from the tile's render-state events (loading bar, source title and computed time, empty, denied, error and timeout states with a retry button). Pass the attributes as JSON strings: sub-path, page-url, layout, tiles, params, frame, widths. The board scrolls when the page is taller than its container, and it picks the breakpoint from its own width."
+      props:
+        type: "object"
+        properties:
+          "composition-pattern":
+            type: "string"
+            default: ""
+            description: "The composition pattern of the page, used in inspect mode to check story rails."
+          "page-css":
+            type: "string"
+            default: ""
+            description: "Scoped CSS for the dashboard page."
+          "page-title":
+            type: "string"
+            default: ""
+            description: "The page title displayed when the optional header is present."
+          header:
+            type: "object"
+            default: null
+            description: "Optional page header with eyebrow, subtitle ({param} placeholders), badge, badge_note and controls (tile ids outside the layouts)."
+          footer:
+            type: "string"
+            enum: ["full", "quiet", "report"]
+            default: "full"
+            description: "Full tile freshness, quiet relative tile times, or one report time from the oldest content read. Quiet and report keep exact source details on each refresh control; report keeps stale and partial marks visible. All modes retain frame geometry."
+          "sub-path":
+            type: "string"
+            default: ""
+            description: "The path below the page's mount route, without the query."
+          "page-url":
+            type: "string"
+            default: ""
+            description: "Base URL of the page's endpoints, for example /api/v1/dashboards/pages/llm_usage."
+          "page-id":
+            type: "string"
+            default: ""
+            description: "Page id exposed as data-page-id for CSS selectors."
+          "page-name":
+            type: "string"
+            default: ""
+            description: "Readable page name exposed as data-page-name. Defaults to the page id with underscores replaced by hyphens."
+          "page-revision":
+            type: "string"
+            default: ""
+            description: "Page revision shown in inspect mode and exposed as data-page-revision."
+          "host-header":
+            type: "boolean"
+            default: false
+            description: "Hide the board title, eyebrow, subtitle and refresh button when the host draws the title."
+          "inspect-width":
+            type: "string"
+            default: ""
+            description: "Draw the board in inspect mode at a whole pixel width from 364 to 3840."
+          "inspect-error":
+            type: "string"
+            default: ""
+            description: "Message to show in inspect mode when the page revision cannot be read."
+          layout:
+            type: "object"
+            default: {}
+            description: "The breakpoints and layouts of the @wippy-fe/layout declaration. Panel ids are tile ids."
+          tiles:
+            type: "object"
+            default: {}
+            description: "Map from tile id to its compiled form: tag, fields, options, data, actions, params, param, on, and the claim data: tile, tile_major, size_classes, state_display, draws_states, stream, incompatible."
+          params:
+            type: "object"
+            default: {}
+            description: "Parameter declarations: type, label, default and optional from_path."
+          frame:
+            type: "object"
+            default: {}
+            description: "The frame around each grid tile: { x: 44, y: 68, padding: 10 }. Includes 12 px margins, 10 px inner padding and a 24 px footer. Older { x, y } props have no extra padding."
+          widths:
+            type: "object"
+            default: {}
+            description: "The board widths at which the layouts md, lg and xl start, for example { md: 640, lg: 1024, xl: 1440 }. They become the breakpoints when the layout names none."
+
+  - name: dashboard-page-view
+    kind: registry.entry
+    meta:
+      type: view.component
+      name: dashboard-page-view
+      tag_name: dashboard-page-view
+      announced: true
+      secure: false
+      auto_register: true
+      url: /kickside-dashboards/wc/dashboard-page-view
+      entry_point: index.js
+      description: "Mounts one dashboard page in the host document. Pass page-id to load the page. Use sub-path for drill-down or inspect mode and host-header when the host draws the page heading. Dispatch dash-refresh-request on the element to refresh the board. The component is public because the props, read, action and live endpoints check access for each page."
+      props:
+        type: object
+        required: [page-id]
+        properties:
+          page-id:
+            type: "string"
+            default: ""
+            description: "Dashboard id to load."
+          sub-path:
+            type: "string"
+            default: ""
+            description: "Path within the page. An inspect segment or query sets the inspect width."
+          host-css:
+            type: "string"
+            default: ""
+            description: "Host CSS that the board applies before the page CSS."
+          host-header:
+            type: "boolean"
+            default: false
+            description: "Hide the board title, eyebrow, subtitle and refresh button when the host draws the title."
+      events:
+        page-state:
+          description: "Reports the current page id, state, title and subtitle."
+        dashboard-status:
+          description: "With host-header: reports updated_at, live and failed when one of them changes, at most once a second."
+
+  # Tiles of the `dash-tiles` bundle (frontend/web-components/dash-tiles, built to static/wc/dash-tiles).
+  # Each tag has its own entry file.
+  - name: dash-text
+    kind: registry.entry
+    meta:
+      type: view.component
+      name: dash-text
+      tag_name: dash-text
+      announced: true
+      secure: false
+      auto_register: true
+      url: /kickside-dashboards/wc/dash-tiles
+      entry_point: dash-text.js
+      description: "Dashboard tile that shows a heading or a short note as Markdown. Input main has the shape record; the text is the field text of the record, or the data field that fields.text names. A record without a text string is reported as an error, never as an empty text. The board (dashboard-layout) creates this tile and sets its attributes (tile-id, data-sources, actions, fields, options, params, mode, size-class) and, last, request-id. It is not placed by hand. The tile reads its data itself, follows slow results and reports render-state (loading, computing, ready, empty, denied, error) to the board."
+      props:
+        type: "object"
+        properties:
+          "tile-id":
+            type: "string"
+            default: ""
+            description: "Tile id in the page."
+          "request-id":
+            type: "string"
+            default: ""
+            description: "A new id for each configuration. The board sets it last, and the tile starts work only when it is set."
+          "data-sources":
+            type: "object"
+            default: {}
+            description: "Map from input name to { url, args, live }. dash-text reads the input main, a record."
+          actions:
+            type: "object"
+            default: {}
+            description: "Map from action name to { url, confirm }. dash-text has no actions."
+          fields:
+            type: "object"
+            default: {}
+            description: "Map from the tile field names to data field names. dash-text maps text."
+          options:
+            type: "object"
+            default: {}
+            description: "Tile options. dash-text takes label, a small heading above the text, and size (default or note). One short paragraph (at most 220 characters, no Markdown blocks) under a label is drawn larger, as the statement of the page."
+          params:
+            type: "object"
+            default: {}
+            description: "Current values of the page parameters the tile declares."
+          mode:
+            type: "string"
+            default: "view"
+            description: "view or edit."
+          "size-class":
+            type: "string"
+            default: "compact"
+            description: "compact, medium or expanded: the width class of the tile element, set by the board from the size_classes of the claim."
+          "state-display":
+            type: "object"
+            default: {}
+            description: "The state display preference, set only on a tile whose claim has draws_states. The built-in tiles let the board draw their states."
+      css:
+        parts:
+          "label": "The small heading above the text, from options.label."
+          "body": "The text. The wippy-markdown content inside has no parts yet."
+        properties:
+          "--dash-text-color": "Colour of the plain-text fallback. The Markdown content sets its own."
+          "--dash-text-size": "Font size of the plain-text fallback. A statement (a short text under a label) takes it too, if the browser divides lengths in calc()."
+          "--dash-text-label-color": "Colour of the label. It falls back to --dash-tile-title-color."
+      implements:
+        - interface: "kickside.dashboards:tile"
+          version: "1.0.0"
+          descriptor:
+            tile: text
+            tile_version: "1.0.0"
+            title: Text
+            description: A heading or a short note. Use it for a title or a caption above other tiles. Give a one-sentence summary a label, and it is drawn larger, as the statement of the page. A short text without a label keeps the size of body text.
+            inputs:
+              main: { shape: record }
+            fields:
+              text: { input: main, types: [string] }
+            options_schema:
+              type: object
+              properties:
+                label: { type: string, description: "Small heading above the text, drawn like the label of a KPI. It is not drawn twice when the text starts with a heading that says the same. A text of one short paragraph under a label is drawn larger." }
+                size: { type: string, enum: [default, note], description: "note permits a short caption region; allocate enough height for its wrapped text and the consumer's text padding. It sets only the height that the layout reserves. The tile draws the same text at both values." }
+            events: {}
+            size:
+              fit: any
+              width: { min: 160, preferred: 360 }
+              height: { min: 96, preferred: 160, max: 480 }
+            size_variants:
+              note:
+                fit: any
+                width: { min: 160, preferred: 360 }
+                height: { min: 42, preferred: 64, max: 480 }
+            examples:
+              main: { text: "Token use is up 12% on last week." }
+
+  - name: dash-kpi
+    kind: registry.entry
+    meta:
+      type: view.component
+      name: dash-kpi
+      tag_name: dash-kpi
+      announced: true
+      secure: false
+      auto_register: true
+      url: /kickside-dashboards/wc/dash-tiles
+      entry_point: dash-kpi.js
+      description: "Dashboard tile for a numeric reading from a scalar frame or record. Map fields.value and optionally fields.previous. Options include label, eyebrow, unit, prefix, signed, caption, claim ({up,down,flat} texts that follow the change), size (hero, default, compact), good_direction (up or down), baseline_label and details [{field,label,unit,prefix,previous,good_direction}]. The eyebrow is a small line above the label. A card of 720 px and more shows its details and its trend beside the number. A previous reading adds the change with an arrow and a baseline: in percent, or in points (↑ 0.5 pts) for a reading that is a percentage. The optional input trend, a time or category frame with one measure, adds a small line below the value, with its name (options.trend_label) above it and its first and last x value below it. Zero baselines have no percentage change. Missing cells show No value. The board creates this tile with tile attributes and sets request-id last. The tile reads data, follows slow results and reports render-state."
+      props:
+        type: "object"
+        properties:
+          "tile-id":
+            type: "string"
+            default: ""
+            description: "Tile id in the page."
+          "request-id":
+            type: "string"
+            default: ""
+            description: "A new id for each configuration. The board sets it last, and the tile starts work only when it is set."
+          "data-sources":
+            type: "object"
+            default: {}
+            description: "Map from input name to { url, args, live }. dash-kpi reads the input main, a scalar, and the optional input trend, a series."
+          actions:
+            type: "object"
+            default: {}
+            description: "Map from action name to { url, confirm }. dash-kpi has no actions."
+          fields:
+            type: "object"
+            default: {}
+            description: "Map value and optional previous to numeric data fields. trend_x and trend_y name the fields of the trend."
+          options:
+            type: "object"
+            default: {}
+            description: "KPI label, eyebrow, unit, prefix, signed, caption, claim, size, good_direction, baseline_label, trend_label and details."
+          params:
+            type: "object"
+            default: {}
+            description: "Current values of the page parameters the tile declares."
+          mode:
+            type: "string"
+            default: "view"
+            description: "view or edit."
+          "size-class":
+            type: "string"
+            default: "compact"
+            description: "compact, medium or expanded: the width class of the tile element, set by the board from the size_classes of the claim."
+          "state-display":
+            type: "object"
+            default: {}
+            description: "The state display preference, set only on a tile whose claim has draws_states. The built-in tiles let the board draw their states."
+      css:
+        parts:
+          "eyebrow": "The small line above the label. A card that has only options.eyebrow shows it as its label."
+          "label": ""
+          "value": ""
+          "delta": "The change of the value, when fields.previous is mapped, and of each detail with previous."
+          "baseline": "The previous reading. Shown only when fields.previous is mapped."
+          "caption": ""
+          "trend": "The small line. Shown only when the trend input has at least two readings. Its colour is the first chart colour."
+          "trend-label": "The name of the small line, above it."
+          "trend-range": "The first and the last x value, below the small line."
+          "open-period": "The last label below the small line when its period is not over, for example Dec so far."
+          "details": "The supporting readings of options.details."
+        properties:
+          "--dash-kpi-value-color": ""
+          "--dash-kpi-value-size": "Font size of the value. It also caps the hero size."
+          "--dash-kpi-value-weight": ""
+          "--dash-kpi-label-color": ""
+          "--dash-kpi-delta-positive-color": "Colour of a favourable change."
+          "--dash-kpi-delta-negative-color": "Colour of an unfavourable change."
+          "--dash-tile-title-color": "Fallback for the label colour."
+      implements:
+        - interface: "kickside.dashboards:tile"
+          version: "1.0.0"
+          descriptor:
+            tile: kpi
+            tile_version: "1.0.0"
+            title: Number
+            description: One measure with units, caption, baseline comparison and supporting readings. Use size hero for the lead figure, support for a second one, default for a card, compact for a small total. The input trend adds a small line, named by trend_label. Use it for the lead and at most three more cards.
+            inputs:
+              main: { shape: [scalar, record] }
+              trend: { shape: [series, category], required: false }
+            fields:
+              value: { input: main, role: measure, types: [number, decimal] }
+              previous: { input: main, role: measure, types: [number, decimal], required: false }
+              trend_x: { input: trend, role: dimension, types: [date, time, number, string], required: false }
+              trend_y: { input: trend, role: measure, types: [number, decimal], required: false }
+            options_schema:
+              type: object
+              properties:
+                label: { type: string }
+                eyebrow: { type: string }
+                unit: { type: string }
+                prefix: { type: string }
+                signed: { type: boolean }
+                format: { type: string, enum: [number, compact, percent], description: "compact shows 2.88M for 2876912 and leaves numbers below 10,000 whole. percent takes a ratio: 0.458 shows 45.8%. The full value stays in the title." }
+                currency: { type: string, minLength: 3, maxLength: 3, description: "ISO code, for example USD: shows $2.88M. Use it in place of prefix." }
+                decimals: { type: integer, minimum: 0, maximum: 6, description: "Fixed decimals. The default is at most 2, and 1 for percent." }
+                caption: { type: string }
+                claim:
+                  type: object
+                  description: "A finding that stays true: the tile shows the text for the sign of value against previous in place of the caption. The claim names the meaning, not the number: up 'Ahead of last month', down 'Behind last month', flat 'Level with last month'. The chip beside it already shows the change. The placeholders {delta}, {value} and {previous} are optional and filled from the data; use {delta} only where the text needs the number again. Needs fields.previous. Without a change (no baseline or a zero baseline) the caption shows."
+                  additionalProperties: false
+                  required: [up, down, flat]
+                  properties:
+                    up: { type: string, minLength: 1, maxLength: 80 }
+                    down: { type: string, minLength: 1, maxLength: 80 }
+                    flat: { type: string, minLength: 1, maxLength: 80 }
+                size: { type: string, enum: [hero, support, default, compact], description: "support targets 48 px, reducing to 32 px in narrow containers. Hero keeps 112/92/90 px caps, with the change, baseline and caption at 16 to 18 px. A trend fills the free height of hero and support, and is 48 px high in the others." }
+                hero_size: { type: number, minimum: 32, maximum: 112, description: "Hero font cap in pixels. Tablet and phone caps remain 92 and 90 px." }
+                good_direction: { type: string, enum: [up, down] }
+                open_period: { type: boolean, default: true, description: "A last month, week or day that is not over is a hollow point with a text such as Dec so far, and no line goes to it. open_period: false draws it as the rest." }
+                baseline_label: { type: string }
+                trend_label: { type: string, description: "The name of the small line, above it. Say the measure, the step and the range, for example Revenue per day, this month. Without it the line has the name of its measure." }
+                details:
+                  type: array
+                  maxItems: 8
+                  items:
+                    type: object
+                    required: [field, label]
+                    additionalProperties: false
+                    properties:
+                      field: { type: string, minLength: 1 }
+                      label: { type: string }
+                      previous: { type: string, minLength: 1, description: "Field with the earlier reading, for example orders_before. The detail shows the change against it as a small chip." }
+                      good_direction: { type: string, enum: [up, down], description: "The direction that is good for this detail. Defaults to up; use down for a cost or an error rate." }
+                      unit: { type: string }
+                      prefix: { type: string }
+                      format: { type: string, enum: [number, compact, percent], description: "As the format of the kpi tile, for this reading." }
+                      currency: { type: string, minLength: 3, maxLength: 3, description: "ISO code, for example USD: shows $2.88M. Use it in place of prefix." }
+                      decimals: { type: integer, minimum: 0, maximum: 6, description: "Fixed decimals. The default is at most 2, and 1 for percent." }
+            events: {}
+            size:
+              fit: small
+              height: { min: 140, preferred: 140, max: 140 }
+            size_variants:
+              hero:
+                fit: any
+                width: { min: 240, preferred: 480 }
+                height: { min: 280, preferred: 480, max: 960 }
+              support:
+                fit: small
+                width: { min: 240, preferred: 320 }
+                height: { min: 200, preferred: 240, max: 640 }
+              compact:
+                fit: small
+                height: { min: 96, preferred: 96, max: 480 }
+              default:
+                fit: small
+                height: { min: 140, preferred: 200, max: 640 }
+            stream: { input: main, modes: [replace], max_rate_hz: 10 }
+            examples:
+              main:
+                schema: kickside.dashboard_frame
+                fields:
+                  - { name: value, type: number, role: measure, nullable: false }
+                rows: [[1284]]
+              trend:
+                schema: kickside.dashboard_frame
+                fields:
+                  - { name: month, type: string, role: dimension, nullable: false }
+                  - { name: value, type: number, role: measure, nullable: false }
+                rows: [["2026-08", 1120], ["2026-09", 1196], ["2026-10", 1284]]
+
+  - name: dash-stats
+    kind: registry.entry
+    meta:
+      type: view.component
+      name: dash-stats
+      tag_name: dash-stats
+      announced: true
+      secure: false
+      auto_register: true
+      url: /kickside-dashboards/wc/dash-tiles
+      entry_point: dash-stats.js
+      description: "Dashboard summary tile with a responsive row or grid of readings from one record: numbers, a status or a short text. A stats tile reads one data point. Bind input main to a record point and set options.items to [{field,label,unit,prefix,previous,good_direction}]. Each item names a data field directly. previous names the field with the earlier reading and adds a small change with an arrow. options.label adds a small heading. format status with tones shows a chip, and a text shows as text. true and false show as Yes and No. Null cells show No value, never zero; missing fields or other values report format_mismatch. The board creates the tile, sets tile attributes and request-id last. It reads its data, follows slow results and reports render-state."
+      props:
+        type: object
+        properties:
+          tile-id: { type: string, default: "", description: "Tile id in the page." }
+          request-id: { type: string, default: "", description: "Configuration id, set last to start the tile." }
+          data-sources: { type: object, default: {}, description: "Input main is a record point binding." }
+          actions: { type: object, default: {}, description: "Action bindings. This tile has no actions." }
+          fields: { type: object, default: {}, description: "Optional readings field list for claim validation. Items name record fields directly." }
+          options: { type: object, default: {}, description: "Required items list of field, label and optional unit, prefix, format, tones, previous and good_direction. Optional label, layout (grid or list) and columns." }
+          params: { type: object, default: {}, description: "Current page parameter values." }
+          mode: { type: string, default: view, description: "view or edit." }
+          size-class: { type: string, default: compact, description: "Width class supplied by the board." }
+          state-display: { type: object, default: {}, description: "State display preference. The board draws tile states." }
+      css:
+        parts:
+          "title": "The small heading. Shown only when options.label is set."
+          "list": "The row or grid of readings."
+          "item": "One reading: a label, a value and its change."
+          "label": ""
+          "value": ""
+          "delta": "The change of an item. Shown only when the item has previous."
+          "status": "The chip of an item with format status."
+        properties:
+          "--dash-stats-value-color": ""
+          "--dash-stats-label-color": ""
+          "--dash-status-good": ""
+          "--dash-status-warning": ""
+          "--dash-status-bad": ""
+          "--dash-status-neutral": ""
+          "--dash-status-info": ""
+          "--dash-kpi-delta-positive-color": "Colour of a favourable change."
+          "--dash-kpi-delta-negative-color": "Colour of an unfavourable change."
+          "--dash-tile-title-color": "Colour of the heading."
+      implements:
+        - interface: "kickside.dashboards:tile"
+          version: "1.0.0"
+          descriptor:
+            tile: stats
+            tile_version: "1.0.0"
+            title: Summary readings
+            description: "A compact row or grid of readings of one record: numbers, a status chip or a short text. Bind main and set options.items to a list of field and label. previous adds a change with an arrow. label sets a small heading."
+            inputs:
+              main: { shape: record }
+            fields:
+              readings: { input: main, multiple: true, required: false, types: [number, decimal, boolean, string] }
+            options_schema:
+              type: object
+              required: [items]
+              additionalProperties: false
+              properties:
+                label: { type: string, description: "Small heading above the strip, for example This month. Name a scope here that all readings share." }
+                layout: { type: string, enum: [grid, list], description: "grid (default): the readings stand side by side. list: one row for each item, with the label at the left and the value at the right, as in a table. Use list for a strip beside a table or a chart. A list ignores columns." }
+                columns: { type: integer, minimum: 1, maximum: 12, description: "Desktop columns, capped at four below 960 px tile width and two below 480 px. Use eight for a summary strip, four for direct kind counts." }
+                items:
+                  type: array
+                  minItems: 1
+                  maxItems: 12
+                  items:
+                    type: object
+                    required: [field, label]
+                    additionalProperties: false
+                    properties:
+                      field: { type: string, minLength: 1 }
+                      label: { type: string }
+                      previous: { type: string, minLength: 1, description: "Field with the earlier reading. The item shows the change against it, for example ↑ 37.0%, or ↑ 0.5 pts for a percentage. Both come from the same record." }
+                      good_direction: { type: string, enum: [up, down], description: "The direction that is good, for the colour of the change. Defaults to up; use down for a cost or an error rate." }
+                      unit: { type: string }
+                      prefix: { type: string }
+                      format: { type: string, enum: [number, compact, percent, status], description: "number, compact and percent as in the kpi tile. status shows the text as a chip, for example format status with tones {On time: good, Late: bad}." }
+                      tones: { type: object, additionalProperties: { type: string, enum: [good, warning, bad, neutral, info] }, description: "Tone of each value of a status, as in a table column. Other values are neutral." }
+                      currency: { type: string, minLength: 3, maxLength: 3, description: "ISO code, for example USD: shows $2.88M. Use it in place of prefix." }
+                      decimals: { type: integer, minimum: 0, maximum: 6, description: "Fixed decimals. The default is at most 2, and 1 for percent." }
+            events: {}
+            size:
+              fit: any
+              width: { min: 160, preferred: 960 }
+              height: { min: 96, preferred: 140, max: 640 }
+            examples:
+              main: { calls: 1240000, sessions: 38200, spend: 124.50 }
+
+  - name: dash-select
+    kind: registry.entry
+    meta:
+      type: view.component
+      name: dash-select
+      tag_name: dash-select
+      announced: true
+      secure: false
+      auto_register: true
+      url: /kickside-dashboards/wc/dash-tiles
+      entry_point: dash-select.js
+      description: "Dashboard tile that is a dropdown and sets a page parameter. Input main has the shape options (a field value and an optional field label). A change sends a tile-event change that the board turns into a parameter value, and the tiles that use that parameter read again. The board (dashboard-layout) creates this tile and sets its attributes (tile-id, data-sources, actions, fields, options, params, mode, size-class) and, last, request-id. It is not placed by hand. The tile reads its data itself, follows slow results and reports render-state (loading, computing, ready, empty, denied, error) to the board."
+      props:
+        type: "object"
+        properties:
+          "tile-id":
+            type: "string"
+            default: ""
+            description: "Tile id in the page."
+          "request-id":
+            type: "string"
+            default: ""
+            description: "A new id for each configuration. The board sets it last, and the tile starts work only when it is set."
+          "data-sources":
+            type: "object"
+            default: {}
+            description: "Map from input name to { url, args, live }. dash-select reads the input main, a list of options."
+          actions:
+            type: "object"
+            default: {}
+            description: "Map from action name to { url, confirm }. dash-select has no actions; a change is sent as the tile event change."
+          fields:
+            type: "object"
+            default: {}
+            description: "Map from the tile field names to data field names. dash-select maps value and label."
+          options:
+            type: "object"
+            default: {}
+            description: "Tile options. dash-select takes label, the text above the dropdown."
+          params:
+            type: "object"
+            default: {}
+            description: "Current values of the page parameters the tile declares."
+          mode:
+            type: "string"
+            default: "view"
+            description: "view or edit."
+          "size-class":
+            type: "string"
+            default: "compact"
+            description: "compact, medium or expanded: the width class of the tile element, set by the board from the size_classes of the claim."
+          "state-display":
+            type: "object"
+            default: {}
+            description: "The state display preference, set only on a tile whose claim has draws_states. The built-in tiles let the board draw their states."
+      css:
+        parts:
+          "label": ""
+          "control": "The dropdown box."
+        properties:
+          "--dash-tile-title-color": "Colour of the label."
+      implements:
+        - interface: "kickside.dashboards:tile"
+          version: "1.0.0"
+          descriptor:
+            tile: control.select
+            tile_version: "1.0.0"
+            title: Dropdown
+            description: A dropdown that sets a page parameter. Use it as a filter that other tiles follow.
+            inputs:
+              main: { shape: options }
+            fields:
+              value: { input: main, role: dimension }
+              label: { input: main, role: dimension, types: [string], required: false }
+            options_schema:
+              type: object
+              properties:
+                label: { type: string }
+                all_label: { type: string, minLength: 1, default: All, description: "Visible null/reset choice, for example All models. Omit the parameter default for one null reset state." }
+            events:
+              change:
+                type: object
+                properties:
+                  value: { type: [string, "null"] }
+                  label: { type: string }
+              options:
+                type: object
+                required: [options]
+                properties:
+                  options:
+                    type: array
+                    items:
+                      type: object
+                      required: [value, label]
+                      properties:
+                        value: { type: string }
+                        label: { type: string }
+            size:
+              fit: small
+              height: { min: 96, preferred: 96, max: 96 }
+            examples:
+              main:
+                schema: kickside.dashboard_frame
+                fields:
+                  - { name: value, type: string, role: dimension, nullable: false }
+                  - { name: label, type: string, role: dimension, nullable: false }
+                rows: [["alpha", "Alpha"], ["beta", "Beta"]]
+
+  - name: dash-chart
+    kind: registry.entry
+    meta:
+      type: view.component
+      name: dash-chart
+      tag_name: dash-chart
+      announced: true
+      secure: false
+      auto_register: true
+      url: /kickside-dashboards/wc/dash-tiles
+      entry_point: dash-chart.js
+      description: "Dashboard chart tile using Chart.js through wippy-chartjs. Use it for simple category charts, pie, polar area or radar. Choose chart.echarts for uneven dates, stacked bars, many series or click to filter. options.kind selects bar, line, pie, doughnut, polarArea or radar; options.label sets the title. Input main has shape series or category. fields.x names the label field, fields.y the value fields and fields.series the optional series field. A click emits select. The board sets the tile attributes and request-id last. The tile helper reads data and reports loading, computing, ready, empty, denied and error states."
+      props:
+        type: "object"
+        properties:
+          "tile-id":
+            type: "string"
+            default: ""
+            description: "Tile id in the page."
+          "request-id":
+            type: "string"
+            default: ""
+            description: "A new id for each configuration. The board sets it last, and the tile starts work only when it is set."
+          "data-sources":
+            type: "object"
+            default: {}
+            description: "Map from input name to { url, args, live }. dash-chart reads the input main, a series or a category frame."
+          "event-bindings":
+            type: object
+            default: {}
+            description: 'Map of tile event names to distinct $event fields read by compiled on rules, for example { "select": ["series"] }. Chart tables offer one filter button per series, row or cell according to these fields. Missing bindings keep the table text only.'
+          actions:
+            type: "object"
+            default: {}
+            description: "Map from action name to { url, confirm }. dash-chart has no actions; a click on a data element is sent as the tile event select."
+          fields:
+            type: "object"
+            default: {}
+            description: "Map from the tile field names to data field names. dash-chart maps x, y (one or more) and series."
+          options:
+            type: "object"
+            default: {}
+            description: "Chart kind and label. size values adds exact category readings and a total for a single-measure pie, doughnut or polarArea; unit labels the shared total."
+          params:
+            type: "object"
+            default: {}
+            description: "Current values of the page parameters the tile declares."
+          mode:
+            type: "string"
+            default: "view"
+            description: "view or edit."
+          "size-class":
+            type: "string"
+            default: "compact"
+            description: "compact, medium or expanded: the width class of the tile element, set by the board from the size_classes of the claim."
+          "state-display":
+            type: "object"
+            default: {}
+            description: "The state display preference, set only on a tile whose claim has draws_states. The built-in tiles let the board draw their states."
+      css:
+        parts:
+          "title": ""
+          "plot": "The chart area."
+          "legend": "Shown for several series and for round charts."
+          "swatch": "The colour mark of a legend entry."
+          "open-period": "The text in the legend for a last period that is not over, for example Dec so far."
+          "total": "The total: in the middle of a doughnut of one measure, or the line below a pie or polarArea when options.size is values."
+        properties:
+          "--dash-tile-title-color": "Colour of the title."
+          "--dash-chart-accent": "Colour of the first series."
+          "--dash-hero-accent": "Colour of the first series in a hero tile when no chart accent is set. The board sets it to the theme accent."
+          "--dash-chart-2": ""
+          "--dash-chart-3": ""
+          "--dash-chart-4": ""
+          "--dash-chart-5": ""
+          "--dash-chart-6": ""
+          "--dash-chart-7": ""
+          "--dash-chart-8": ""
+          "--dash-chart-fill-opacity": "Opacity of the series fill, from 0 to 1."
+          "--dash-status-good": ""
+          "--dash-status-warning": ""
+          "--dash-status-bad": ""
+          "--dash-status-neutral": ""
+          "--dash-status-info": ""
+      implements:
+        - interface: "kickside.dashboards:tile"
+          version: "1.0.0"
+          descriptor:
+            tile: chart
+            tile_version: "1.0.0"
+            title: Chart
+            description: Chart.js for simple category charts, pie, polar area or radar. kind selects the plot; label sets the title. A doughnut shows its total in the middle. size values adds exact readings and needs 360 px height; unit labels the total. Not for uneven dates or stacked bars.
+            inputs:
+              main: { shape: [series, category] }
+            fields:
+              x: { input: main, role: dimension, types: [date, time, number, string] }
+              y: { input: main, role: measure, types: [number, decimal], multiple: true }
+              series: { input: main, role: dimension, types: [string], required: false }
+            options_schema:
+              type: object
+              properties:
+                tones: { type: object, minProperties: 1, additionalProperties: { enum: [good, warning, bad, neutral, info] }, description: "Category colours shared with table status chips, for example {Waiting: warning}. Keys are x values for segments and for the bars of one measure, or values of the series field, never a measure." }
+                open_period: { type: boolean, default: true, description: "A last month, week or day that is not over is a hollow point with the text Dec so far, and no line goes to it. A bar is light with an outline, and the legend has the text. Use open_period: false for values that are complete at once, such as a stock." }
+                order: { type: array, minItems: 1, maxItems: 50, items: { type: string }, description: "Order of the x names, for example [High, Medium, Low]. Names that it leaves out follow in the order of the data. Not for a time axis." }
+                kind: { enum: [bar, line, pie, doughnut, polarArea, radar], description: "Bars, a pie, doughnut or polarArea of severities (urgent or critical, high, medium or normal, low) stand from the worst to the least. Bars of one measure also get a tone: red for urgent, orange for high, a quiet blue-grey for normal and light grey for low." }
+                compare: { type: string, minLength: 1, description: "Name of the series of the earlier period: a measure of fields.y or a value of fields.series, for example last_month. Bars and lines of the present keep the strong colour; the earlier period gets a quiet tone of it. Not needed for exactly two series named like this and last, or current and previous." }
+                show_change: { type: boolean, description: "Bars of two periods that lie down show the change of each pair at the end of the longer bar, for example ↑ 12.0%, or new without an earlier value. A group without a name has none. This is the default for at most 12 names. show_change: true also shows it for more names, and show_change: false for none." }
+                show_values: { type: boolean, description: "Bars of one measure show their value at the end of each bar, for example 10. This is the default for at most 12 names. show_values: true also shows it for more names, and show_values: false for none. Values that have no room are left out. Not for stacked bars or bars of two periods." }
+                good_direction: { type: string, enum: [up, down], description: "The direction that is good for the change of a pair. Defaults to up; use down for a cost or an error rate. A change against it has the bad colour." }
+                label: { type: string }
+                size: { type: string, enum: [default, values], description: "values shows exact category readings beside the legend, and their total, for a single-measure pie, doughnut or polarArea." }
+                format: { type: string, enum: [number, compact, percent], description: "compact shows 2.88M for 2876912 on the axis and in the tooltip. percent takes a ratio: 0.458 shows 45.8%. The data table keeps the full value." }
+                currency: { type: string, minLength: 3, maxLength: 3, description: "ISO code, for example USD: shows $2.88M. Use it in place of prefix." }
+                decimals: { type: integer, minimum: 0, maximum: 6, description: "Fixed decimals. The default is at most 2, and 1 for percent." }
+                unit: { type: string, description: "Unit of the total, including any leading space, for example ' tickets'." }
+            events:
+              select:
+                type: object
+                properties:
+                  x: { type: string }
+                  series: { type: string }
+                  value: { type: [number, string] }
+            size:
+              fit: any
+              width: { preferred: 640 }
+              height: { min: 320, preferred: 320 }
+              size_classes: { medium: 480, expanded: 800 }
+            stream: { input: main, modes: [replace], max_rate_hz: 10 }
+            size_variants:
+              values:
+                fit: any
+                width: { min: 240, preferred: 320 }
+                height: { min: 360, preferred: 360 }
+                size_classes: { medium: 480, expanded: 800 }
+            examples:
+              main:
+                schema: kickside.dashboard_frame
+                fields:
+                  - { name: month, type: string, role: dimension, nullable: false }
+                  - { name: sales, type: number, role: measure, nullable: false }
+                rows: [["Jan", 120], ["Feb", 150], ["Mar", 90]]
+
+  # Dashboards depends on wippy-swiss/echarts for chart.echarts.
+  - name: dash-echarts
+    kind: registry.entry
+    meta:
+      catalog: false
+      type: view.component
+      name: dash-echarts
+      tag_name: dash-echarts
+      announced: true
+      secure: false
+      auto_register: true
+      url: /kickside-dashboards/wc/dash-tiles
+      entry_point: dash-echarts.js
+      description: "Dashboard chart.echarts tile using wippy-echarts. Use it for uneven dates, stacked bars, many series or click to filter. Use chart for polar area or radar. Map x, y and optional series from a series/category frame. Date and time fields use a time axis. kind accepts line, area, bar (default), stacked_bar, doughnut, stacked_area or ring. glow defaults to false; true adds line/area glow and a fading fill on a single area. stacked_area shows smooth translucent ribbons with stable series order, a bottom legend and keyboard filters. ring reads one row of measures value and total, including scalar frames; total must be positive and value between zero and total. It displays the locale percentage, optional caption, and value_label/total_label denominator. Its neutral remainder has no tooltip, emphasis or legend entry. label sets the title. Non-ring clicks emit select with x, series and exact value. The accessible table preserves decimals and includes ring value, total and percentage. The board sets tile attributes and request-id last; the helper reports render states. Dashboards depends on wippy-swiss/echarts for chart.echarts."
+      props:
+        type: object
+        properties:
+          "tile-id":
+            type: string
+            default: ""
+            description: Tile id in the page.
+          "request-id":
+            type: string
+            default: ""
+            description: A new id for each configuration, set last by the board.
+          "data-sources":
+            type: object
+            default: {}
+            description: "Map from input name to { url, args, live }. main accepts series/category frames, or a scalar frame for ring."
+          "event-bindings":
+            type: object
+            default: {}
+            description: 'Map of tile event names to distinct $event fields read by compiled on rules, for example { "select": ["series"] }. Chart tables offer one filter button per series, row or cell according to these fields. Missing bindings keep the table text only.'
+          actions:
+            type: object
+            default: {}
+            description: "Map from action name to { url, confirm }. dash-echarts has no actions; a chart click emits select."
+          fields:
+            type: object
+            default: {}
+            description: "Map x, y and optional series for charts, or value and total for a one-row ring."
+          options:
+            type: object
+            default: {}
+            description: "Chart kind and title; glow for line/area; caption, value_label and total_label for ring."
+          params:
+            type: object
+            default: {}
+            description: Current values of the page parameters the tile declares.
+          mode:
+            type: string
+            default: view
+            description: view or edit.
+          "size-class":
+            type: string
+            default: compact
+            description: "compact, medium or expanded, set by the board from the size claims."
+          "state-display":
+            type: object
+            default: {}
+            description: The built-in tiles let the board draw their states.
+      css:
+        parts:
+          "title": ""
+          "plot": "The chart area."
+          "context": "The line under the plot. Shown only when the context input is set."
+          "legend": "Shown for several series."
+          "swatch": "The colour mark of a legend entry."
+          "open-period": "The text in the legend for a last period that is not over, for example Dec so far."
+          "total": "The total in the middle of a doughnut of one measure."
+          "ring-value": "The percentage in the centre. Ring only."
+          "ring-caption": "Ring only. Shown only when options.caption is set."
+          "denominator": "The line under the ring. Ring only."
+        properties:
+          "--dash-tile-title-color": "Colour of the title."
+          "--dash-chart-accent": "Colour of the first series."
+          "--dash-hero-accent": "Colour of the first series in a hero tile when no chart accent is set. The board sets it to the theme accent."
+          "--dash-status-good": ""
+          "--dash-status-warning": ""
+          "--dash-status-bad": ""
+          "--dash-status-neutral": ""
+          "--dash-status-info": ""
+      implements:
+        - interface: "kickside.dashboards:tile"
+          version: "1.0.0"
+          descriptor:
+            tile: chart.echarts
+            tile_version: "1.0.0"
+            title: ECharts
+            description: Use for uneven dates, stacked bars, many series or click to filter. options.kind includes stacked_area/ring; options.label sets the title. grain/missing control cadence; annotations adds markers. Use chart for polar area or radar. Renders with wippy-swiss/echarts.
+            inputs:
+              main: { shape: [series, category, scalar] }
+              context: { shape: record, required: false }
+            fields:
+              x: { input: main, role: dimension, types: [date, time, number, string], required: false }
+              y: { input: main, role: measure, types: [number, decimal], multiple: true, required: false }
+              series: { input: main, role: dimension, types: [string], required: false }
+              value: { input: main, role: measure, types: [number, decimal], required: false }
+              total: { input: main, role: measure, types: [number, decimal], required: false }
+            options_schema:
+              type: object
+              properties:
+                tones: { type: object, minProperties: 1, additionalProperties: { enum: [good, warning, bad, neutral, info] }, description: "Category colours shared with table status chips, for example {Waiting: warning}. Keys are x values for segments and for the bars of one measure, or values of the series field, never a measure." }
+                open_period: { type: boolean, default: true, description: "A last month, week or day that is not over is a hollow point with the text Dec so far, and no line goes to it. A bar is light with an outline, and the legend has the text. Use open_period: false for values that are complete at once, such as a stock." }
+                order: { type: array, minItems: 1, maxItems: 50, items: { type: string }, description: "Order of the x names, for example [High, Medium, Low]. Names that it leaves out follow in the order of the data. Not for a time axis." }
+                kind: { enum: [line, area, bar, stacked_bar, doughnut, stacked_area, ring], description: "Defaults to bar. stacked_area shows ribbons; ring reads one value/total row. Other kinds require x and y. A doughnut of one measure shows its total in the middle. Bars and a doughnut put severities from the worst to the least, and bars of one measure get a tone for each." }
+                compare: { type: string, minLength: 1, description: "Name of the series of the earlier period: a measure of fields.y or a value of fields.series, for example last_month. Bars, lines and areas of the present keep the strong colour; the earlier period gets a quiet tone of it. Not needed for exactly two series named like this and last, or current and previous." }
+                show_change: { type: boolean, description: "Bars of two periods that lie down show the change of each pair at the end of the longer bar, for example ↑ 12.0%, or new without an earlier value. A group without a name has none. This is the default for at most 12 names. show_change: true also shows it for more names, and show_change: false for none." }
+                show_values: { type: boolean, description: "Bars of one measure show their value at the end of each bar, for example 10. This is the default for at most 12 names. show_values: true also shows it for more names, and show_values: false for none. Values that have no room are left out. Not for stacked bars or bars of two periods." }
+                good_direction: { type: string, enum: [up, down], description: "The direction that is good for the change of a pair. Defaults to up; use down for a cost or an error rate. A change against it has the bad colour." }
+                label: { type: string, description: "Visible title, accessible name and screen reader table caption." }
+                format: { type: string, enum: [number, compact, percent], description: "The axis is compact (2.88M for 2876912), unless format is number. The tooltip shows the full number. percent takes a ratio: 0.458 shows 45.8%. The data table keeps the full value. The labels of the axis show the currency." }
+                currency: { type: string, minLength: 3, maxLength: 3, description: "ISO code, for example USD: shows $2.88M. Use it in place of prefix." }
+                decimals: { type: integer, minimum: 0, maximum: 6, description: "Fixed decimals. The default is at most 2, and 1 for percent." }
+                glow: { type: boolean, default: false, description: "Glow on line or area; a single area also gets a fading fill." }
+                missing: { type: string, enum: [gap, zero, observed], default: gap, description: "Cartesian absent rows: gap or zero at the declared grain. observed never inserts dates. Explicit nulls stay null. Beyond 1,000 missing intervals per chart, gaps stay gaps, excluded from selections and the table. Use zero only for counts and sums, never averages, rates, levels or balances." }
+                grain: { type: string, enum: [day, week, month], default: day, description: "Sampling interval for date fields, in UTC calendar days, seven-day weeks or calendar months anchored to the preceding observation (clamped at month end). Select week for weekly readings so 12 observations stay 12. Datetimes remain irregular observations." }
+                annotations:
+                  type: array
+                  maxItems: 32
+                  description: "Cartesian vertical marker lines with short labels. Example: [{x: '2026-10-15', label: 'Illustrative timing'}]. Describe caveats in nearby text; a marker does not establish a cause."
+                  items:
+                    type: object
+                    required: [x, label]
+                    additionalProperties: false
+                    properties:
+                      x: { type: [string, number], description: "Axis coordinate. Time axes accept a date, timestamp or milliseconds; categories accept a category name." }
+                      label: { type: string, minLength: 1, maxLength: 80 }
+                caption: { type: string, description: "Ring centre caption below the percentage." }
+                value_label: { type: string, description: "Ring value label, for example active." }
+                total_label: { type: string, description: "Ring denominator label, for example licensed." }
+            events:
+              select:
+                type: object
+                properties:
+                  x: { type: string }
+                  series: { type: string }
+                  value: { type: [number, string] }
+            size:
+              fit: any
+              width: { preferred: 640 }
+              height: { min: 320, preferred: 320 }
+              size_classes: { medium: 480, expanded: 800 }
+            stream: { input: main, modes: [replace], max_rate_hz: 10 }
+            examples:
+              main:
+                schema: kickside.dashboard_frame
+                fields:
+                  - { name: month, type: string, role: dimension, nullable: false }
+                  - { name: sales, type: number, role: measure, nullable: false }
+                rows: [["Jan", 120], ["Feb", 150], ["Mar", 90]]
+              context: { text: "Observed periods only; partial periods omitted." }
+
+  - name: dash-table
+    kind: registry.entry
+    meta:
+      type: view.component
+      name: dash-table
+      tag_name: dash-table
+      announced: true
+      secure: false
+      auto_register: true
+      url: /kickside-dashboards/wc/dash-tiles
+      entry_point: dash-table.js
+      description: "Dashboard tile that shows rows and columns. Input main has the shape table; fields.columns picks and orders the columns (all of them by default). Use options.column_formats with format = \"status\" for status chips. In a narrow table, numbers, dates and chips take the width of their content, and it scrolls sideways when the columns do not fit. The board (dashboard-layout) creates this tile and sets its attributes (tile-id, data-sources, actions, fields, options, params, mode, size-class) and, last, request-id. It is not placed by hand. The tile reads its data itself, follows slow results and reports render-state (loading, computing, ready, empty, denied, error) to the board."
+      props:
+        type: "object"
+        properties:
+          "tile-id":
+            type: "string"
+            default: ""
+            description: "Tile id in the page."
+          "request-id":
+            type: "string"
+            default: ""
+            description: "A new id for each configuration. The board sets it last, and the tile starts work only when it is set."
+          "data-sources":
+            type: "object"
+            default: {}
+            description: "Map from input name to { url, args, live }. dash-table reads the input main, a table frame."
+          actions:
+            type: "object"
+            default: {}
+            description: "Map from action name to { url, confirm }. dash-table has no actions."
+          fields:
+            type: "object"
+            default: {}
+            description: "Map from the tile field names to data field names. dash-table maps columns, the list of columns to show and their order (all columns by default)."
+          options:
+            type: "object"
+            default: {}
+            description: "Tile options. dash-table takes label, the caption of the table, column_formats for status chips or compact dates and timestamps, and narrow_columns, the columns that a phone shows first."
+          params:
+            type: "object"
+            default: {}
+            description: "Current values of the page parameters the tile declares."
+          mode:
+            type: "string"
+            default: "view"
+            description: "view or edit."
+          "size-class":
+            type: "string"
+            default: "compact"
+            description: "compact, medium or expanded: the width class of the tile element, set by the board from the size_classes of the claim."
+          "state-display":
+            type: "object"
+            default: {}
+            description: "The state display preference, set only on a tile whose claim has draws_states. The built-in tiles let the board draw their states."
+      css:
+        parts:
+          "caption": "Shown only when options.label is set, or with the columns-toggle."
+          "columns-toggle": "The button that opens the other columns of a narrow table. Shown only with options.narrow_columns."
+          "head": ""
+          "header-cell": ""
+          "row": "A body row."
+          "cell": "A body cell."
+          "status": "The chip in a cell of a status column."
+        properties:
+          "--dash-tile-title-color": "Colour of the caption."
+          "--dash-status-good": ""
+          "--dash-status-warning": ""
+          "--dash-status-bad": ""
+          "--dash-status-neutral": ""
+          "--dash-status-info": ""
+      implements:
+        - interface: "kickside.dashboards:tile"
+          version: "1.0.0"
+          descriptor:
+            tile: table
+            tile_version: "1.0.0"
+            title: Table
+            description: Rows and columns for lists and detail. Use options.column_formats with format = "status" for status chips. A narrow table scrolls sideways, or shows options.narrow_columns first with a button for the others. true and false show as Yes and No, an empty cell as a dash.
+            inputs:
+              # A table draws any frame, so it also takes the two-column shapes a chart uses.
+              main: { shape: [table, category, series] }
+            fields:
+              columns: { input: main, multiple: true, required: false }
+            options_schema:
+              type: object
+              properties:
+                label: { type: string }
+                narrow_columns:
+                  type: array
+                  minItems: 1
+                  maxItems: 4
+                  uniqueItems: true
+                  items: { type: string, minLength: 1 }
+                  description: "The columns that stay when the tile is narrower than 480 px and not all columns fit, in order. Name the identifying column and the one or two most important readings. A button opens the other columns."
+                column_formats:
+                  type: object
+                  minProperties: 1
+                  propertyNames: { minLength: 1 }
+                  additionalProperties:
+                    oneOf:
+                      - type: object
+                        required: [format, tones]
+                        additionalProperties: false
+                        properties:
+                          format: { const: status }
+                          tones:
+                            type: object
+                            minProperties: 1
+                            additionalProperties: { enum: [good, warning, bad, neutral, info] }
+                      - type: object
+                        required: [format, style]
+                        additionalProperties: false
+                        properties:
+                          format: { enum: [date, datetime] }
+                          style: { const: compact }
+                      - type: object
+                        minProperties: 1
+                        additionalProperties: false
+                        properties:
+                          format: { enum: [number, compact, percent], description: "compact gives the column one style: $229K and $100K, or $2.9M. When no value reaches 100,000 the column shows full numbers." }
+                          currency: { type: string, minLength: 3, maxLength: 3 }
+                          decimals: { type: integer, minimum: 0, maximum: 6 }
+            events: {}
+            size:
+              fit: wide
+              size_classes: { medium: 640, expanded: 1000 }
+            examples:
+              main:
+                schema: kickside.dashboard_frame
+                fields:
+                  - { name: name, type: string, role: dimension, nullable: false }
+                  - { name: calls, type: number, role: measure, nullable: false }
+                rows: [["alpha", 12], ["beta", 7]]
+
+  # The generic artifact viewer (tile contract section 4.5). Its one data input, the record `main`, is
+  # optional (RC2). Its component is built with the other tiles; the engine checks its options at publish.
+  - name: dash-artifact
+    kind: registry.entry
+    meta:
+      type: view.component
+      name: dash-artifact
+      tag_name: dash-artifact
+      announced: true
+      secure: false
+      auto_register: true
+      url: /kickside-dashboards/wc/dash-tiles
+      entry_point: dash-artifact.js
+      description: "Dashboard tile that shows an installed page or web component. options.artifact_id with options.artifact_type (page or component) names an artifact; options.tag with options.props names a web component. options.artifact_id may be { $param: name } and a top-level value of options.props may be { $param: name }; its optional record input main can give artifact_id or props. The shown code runs with the viewer's own rights, and a missing artifact shows an error in the tile. The board (dashboard-layout) creates this tile and sets its attributes (tile-id, data-sources, actions, fields, options, params, mode, size-class) and, last, request-id. It is not placed by hand. The tile reads its data itself, follows slow results and reports render-state (loading, computing, ready, empty, denied, error) to the board."
+      props:
+        type: "object"
+        properties:
+          "tile-id":
+            type: "string"
+            default: ""
+            description: "Tile id in the page."
+          "request-id":
+            type: "string"
+            default: ""
+            description: "A new id for each configuration. The board sets it last, and the tile starts work only when it is set."
+          "data-sources":
+            type: "object"
+            default: {}
+            description: "Map from input name to { url, args, live }. dash-artifact has one optional record input, main."
+          actions:
+            type: "object"
+            default: {}
+            description: "Map from action name to { url, confirm }. dash-artifact has no actions."
+          fields:
+            type: "object"
+            default: {}
+            description: "Map from the tile field names to data field names. dash-artifact has no fields."
+          options:
+            type: "object"
+            default: {}
+            description: "Tile options. dash-artifact takes artifact_id with artifact_type (page or component), or tag with props, for an installed web component."
+          params:
+            type: "object"
+            default: {}
+            description: "Current values of the page parameters the tile declares."
+          mode:
+            type: "string"
+            default: "view"
+            description: "view or edit."
+          "size-class":
+            type: "string"
+            default: "compact"
+            description: "compact, medium or expanded: the width class of the tile element, set by the board from the size_classes of the claim."
+          "state-display":
+            type: "object"
+            default: {}
+            description: "The state display preference, set only on a tile whose claim has draws_states. The built-in tiles let the board draw their states."
+      implements:
+        - interface: "kickside.dashboards:tile"
+          version: "1.0.0"
+          descriptor:
+            tile: artifact
+            tile_version: "1.0.0"
+            title: Artifact
+            description: Shows an installed page or web component by its id or tag. Use it to place an existing widget on a dashboard.
+            # RC2: one optional record input. Its fields artifact_id and props follow tile contract section 4.5;
+            # the tile and check_artifact read those two keys directly, so the claim declares no slots.
+            inputs:
+              main: { shape: record, required: false }
+            options_schema:
+              type: object
+              additionalProperties: false
+              properties:
+                artifact_id:
+                  oneOf:
+                    - { type: string }
+                    - type: object
+                      required: ["$param"]
+                      additionalProperties: false
+                      properties:
+                        "$param": { type: string }
+                artifact_type: { enum: [page, component] }
+                tag: { type: string }
+                props: { type: object }
+            events: {}
+            size: { fit: any }
+            examples:
+              main: { artifact_id: example-artifact }
+
+  - name: page_view
+    kind: registry.entry
+    meta:
+      type: view.component
+      name: dashboard_page
+      title: Dashboard page
+      description: Resolves an authorized dashboard page from the current navigation path and renders dashboard-page-view under a KickSide page header with Refresh, Share, and Delete controls.
+      tag_name: kickside-dashboard-page
+      base_path: kickside-dashboards
+      entry_point: index.js
+      announced: true
+      auto_register: true
+      props:
+        type: object
+        properties:
+          path:
+            type: string
+            default: ''
+            description: Current application path supplied by the surface host.
+          base-path:
+            type: string
+            default: ''
+            description: Navigation item's full path supplied by the surface host, used when path is absent.
+          route:
+            type: string
+            default: ''
+            description: Visited path below base-path, without a leading slash, supplied by the KickSide surface host.

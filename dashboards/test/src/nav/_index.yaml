@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: '1.0'
+namespace: app.nav
+entries:
+  - name: provider_test
+    kind: function.lua
+    meta: { type: test, group: kickside/dashboards, suite: navigation }
+    source: file://provider_test.lua
+    method: run
+    modules: [registry, funcs, security, contract, time, http_client, json, sql, uuid]
+    imports:
+      test: wippy.test:test
+      store: app.access:store
+      access: kickside.dashboards:kickside_access
+      provider: kickside.dashboards:nav_provider_lib
+      spec: kickside.dashboards:spec
+      core_access: kickside.dashboards:access
+
+  - name: refresh_test
+    kind: function.lua
+    meta: { type: test, group: kickside/dashboards, suite: navigation-refresh }
+    source: file://refresh_test.lua
+    method: run
+    modules: [registry, funcs, security]
+    imports:
+      test: wippy.test:test
+      refresh: kickside.dashboards:nav_refresh
+      watcher: kickside.dashboards:nav_watch
+
+  - name: collect_request
+    kind: function.lua
+    source: file://collect_request.lua
+    method: collect
+    modules: [contract, security]
+    imports:
+      collector: kickside.ui:nav_providers
+
+  - name: fake_broadcast
+    kind: function.lua
+    source: file://fake_broadcast.lua
+    method: broadcast
+    modules: [security]
+
+  - name: fake_realtime
+    kind: contract.binding
+    contracts:
+      - contract: kickside.contract:realtime
+        default: true
+        methods:
+          broadcast: app.nav:fake_broadcast
+          notify: app.nav:fake_broadcast
+
+  - name: constrained_caller
+    kind: security.policy
+    policy:
+      resources: '*'
+      actions: ['funcs.call', 'funcs.security', 'registry.get', 'registry.find', 'contract.get', 'contract.open', 'contract.call', 'contract.security']
+      effect: allow
+
+  - name: slow_request
+    kind: function.lua
+    source: file://slow_request.lua
+    method: run
+    modules: [time]
+    imports:
+      access: kickside.dashboards:kickside_access
+      provider: kickside.dashboards:nav_provider_lib

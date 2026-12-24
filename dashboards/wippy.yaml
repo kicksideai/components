@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+organization: kickside
+module: dashboards
+version: 0.1.0
+type: plugin
+description: Interactive dashboard pages powered by KickSide readable datasets, published Workflows, saved queries, and public HTTPS JSON.
+license: LicenseRef-KickSide-Community-1.0
+repository: https://github.com/kicksideai/components
+homepage: https://wippy.ai
+keywords:
+  - kickside
+  - dashboards
+  - analytics
+  - charts
+  - workflows
+embed:
+  - kickside.dashboards:ui_fs
+  - kickside.dashboards:tile_helper_fs
+exclude_meta:
+  type:
+    - test
+    - test_helper
+    - test_support
+exclude:
+  - wippy.lock
+  - .wippy/**
+  - .wippy:**
+  - .local/**
+  - app:**
+  - "app.**:**"
+  - app.env:**
+  - test/**
+  - test:**
+  - ui/**
+  - ui:**
+  - frontend/applications/**
+  - frontend/web-components/**
+  - frontend/packages/dash-tile-helper/test/**
+  - frontend/packages/dash-tile-helper/node_modules/**
+  - frontend/packages/dash-tile-helper/package/node_modules/**
+  - "**/node_modules/**"
+  - "**/node_modules:**"
+  - "**/coverage/**"
+  - "**/dist/**"
+  - static/*.map
+  - static/**/*.map

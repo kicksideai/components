@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: build_inputs
+
+# Build-time module inputs. Nothing here runs. The UI build materializes the
+# kickside/ui-kit package from this dependency (see the ui-kit target in the
+# Makefile).
+entries:
+  - name: definition
+    kind: ns.definition
+    meta:
+      title: Dashboards build inputs
+      comment: Modules consumed at build time only.
+
+  - name: ui_kit
+    kind: ns.dependency
+    component: kickside/ui-kit
+    version: ">=1.8.1"

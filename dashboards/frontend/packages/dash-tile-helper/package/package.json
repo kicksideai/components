@@ -1,0 +1,41 @@
+{
+  "name": "@kickside/dashboards-tile-helper",
+  "version": "0.1.0",
+  "description": "Shared helper of the kickside/dashboards tiles (tile): reads data, follows live signals, runs actions and reports render-state, so a tile only renders. TypeScript source, shipped by the kickside/dashboards module as a node-package artifact. Its version equals the module version.",
+  "type": "module",
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./check-tile-source": "./check-tile-source.mjs"
+  },
+  "files": [
+    "README.md",
+    "attrs.ts",
+    "check-tile-source.mjs",
+    "confirm.ts",
+    "controller.ts",
+    "default-deps.ts",
+    "host-confirm.ts",
+    "index.ts",
+    "live.ts",
+    "pulse.ts",
+    "reader.ts",
+    "state-display.ts",
+    "tile-root.ts",
+    "types.ts",
+    "use-tile.ts",
+    "version-poll.ts"
+  ],
+  "peerDependencies": {
+    "@wippy-fe/proxy": "^0.0.68 || ^0.0.69",
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "@wippy-fe/proxy": { "optional": true },
+    "vue": { "optional": true }
+  },
+  "bin": {
+    "check-tile-source": "./check-tile-source.mjs"
+  }
+}
