@@ -8,10 +8,11 @@ entries:
       type: test
       suite: kickside_sso
       group: KickSide SSO
-      comment: cookies (build/read/expire) + reqinfo (host/scheme/public_base) request helpers.
+      comment: cookies (build/read/expire), reqinfo (host/scheme/public_base), and SQL flow_store one-time/TTL semantics.
     source: file://flow_test.lua
     imports:
       test: wippy.test:test
       sso_cookies: kickside.sso.flow:cookies
       sso_reqinfo: kickside.sso.flow:reqinfo
+      sso_flow_store: kickside.sso.flow:flow_store
     method: run_tests

@@ -44,13 +44,17 @@ entries:
   - name: target_db
     kind: ns.requirement
     meta:
-      comment: SQL database resource backing app_user_identities.
-      description: SQL database resource backing app_user_identities.
+      comment: SQL database resource backing app_user_identities and app_sso_flows.
+      description: SQL database resource backing app_user_identities and app_sso_flows.
     targets:
       - entry: kickside.sso.migrations:01_identities
         path: .meta.target_db
+      - entry: kickside.sso.migrations:02_flows
+        path: .meta.target_db
       - entry: kickside.sso:db_config
         path: .meta.db_id
+      - entry: kickside.sso.api:flow_store_policy
+        path: ".policy.resources +="
 
   - name: public_api_router
     kind: ns.requirement
@@ -89,16 +93,6 @@ entries:
     kind: registry.entry
     meta:
       comment: Holds the configured SSO DB id (rewritten by the target_db requirement).
-
-  # ─── In-flight login flow storage ────────────────────────────────────
-  - name: flow_store
-    kind: store.memory
-    meta:
-      comment: One-time, TTL'd storage for in-flight SSO login flows, keyed by state.
-    cleanup_interval: 15m
-    lifecycle:
-      auto_start: true
-    max_size: 10000
 
   # ─── Core libraries ──────────────────────────────────────────────────
   - name: providers_registry

@@ -5,11 +5,12 @@ entries:
   - name: flow_store
     kind: library.lua
     meta:
-      comment: One-time, TTL'd server-side storage for the in-flight login flow, keyed by state.
+      comment: Cluster-safe one-time, TTL'd SQL storage for in-flight SSO login flows, keyed by state.
     source: file://flow_store.lua
     modules:
-      - store
+      - sql
       - json
+      - time
     imports:
       sso_consts: kickside.sso:consts
 
