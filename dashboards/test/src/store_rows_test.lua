@@ -10,6 +10,19 @@ local function memory_store()
     local seq = 0
 
     local definer = {
+        types = function(_, _req)
+            return {
+                success = true,
+                types = {
+                    { name = "string", coerce = "string" },
+                    { name = "number", coerce = "number" },
+                    { name = "integer", coerce = "integer" },
+                    { name = "boolean", coerce = "boolean" },
+                    { name = "date", coerce = "date" },
+                    { name = "datetime", coerce = "datetime" },
+                },
+            }
+        end,
         define = function(_, req)
             for id, tbl in pairs(tables) do
                 if tbl.title == req.title then
@@ -20,38 +33,43 @@ local function memory_store()
             local id = "mem.store:tbl_" .. tostring(seq)
             local cols = {}
             for _, c in ipairs(req.columns) do
-                cols[#cols + 1] = { name = c.name, type = c.type, nullable = c.nullable ~= false }
+                cols[#cols + 1] = { name = c.name, type = c.type, nullable = c.nullable ~= false, label = c.label }
             end
             tables[id] = { id = id, title = req.title, columns = cols, rows = {}, data_version = "v0", columns_version = "cv1" }
-            return { success = true, target = id, columns_version = "cv1" }
+            return { success = true, target = id, component_id = "cmp_" .. tostring(seq), columns_version = "cv1" }
         end,
         alter = function(_, req)
             local tbl = tables[req.target]
             if not tbl then return { success = false, error = { code = "not_found", message = "missing" } } end
             for _, c in ipairs(req.add_columns or {}) do
-                tbl.columns[#tbl.columns + 1] = { name = c.name, type = c.type, nullable = c.nullable ~= false }
+                tbl.columns[#tbl.columns + 1] = { name = c.name, type = c.type, nullable = c.nullable ~= false, label = c.label }
             end
             tbl.columns_version = tbl.columns_version .. "+"
             return { success = true, target = tbl.id, columns_version = tbl.columns_version }
         end,
     }
 
+    local function list_targets(_self, _req)
+        local out = {}
+        for _, tbl in pairs(tables) do
+            out[#out + 1] = { id = tbl.id, title = tbl.title, loadable = true }
+        end
+        return { success = true, targets = out }
+    end
+
+    local function describe_target(_self, req)
+        local tbl = tables[req.target]
+        if not tbl then return { success = false, error = { code = "not_found", message = "missing" } } end
+        return {
+            success = true, target = tbl.id, title = tbl.title, loadable = true,
+            columns = tbl.columns, data_version = tbl.data_version, columns_version = tbl.columns_version,
+            limits = { max_batch_rows = 500 },
+        }
+    end
+
     local reader = {
-        list = function(_, _req)
-            local out = {}
-            for _, tbl in pairs(tables) do
-                out[#out + 1] = { id = tbl.id, title = tbl.title, loadable = true }
-            end
-            return { success = true, targets = out }
-        end,
-        describe = function(_, req)
-            local tbl = tables[req.target]
-            if not tbl then return { success = false, error = { code = "not_found", message = "missing" } } end
-            return {
-                success = true, target = tbl.id, title = tbl.title, loadable = true,
-                columns = tbl.columns, data_version = tbl.data_version, columns_version = tbl.columns_version,
-            }
-        end,
+        list = list_targets,
+        describe = describe_target,
         query = function(_, req)
             local tbl = tables[req.from.target]
             if not tbl then return { success = false, error = { code = "not_found", message = "missing" } } end
@@ -65,6 +83,8 @@ local function memory_store()
     }
 
     local loader = {
+        list = list_targets,
+        describe = describe_target,
         begin = function(_, req)
             seq = seq + 1
             local lid = "load-" .. tostring(seq)
@@ -79,11 +99,15 @@ local function memory_store()
         end,
         commit = function(_, req)
             local ld = loads[req.load_id]
+            local spec = req.targets[1]
             local tbl = ld and tables[ld.target]
             if not tbl then return { success = false, error = { code = "not_found", message = "missing" } } end
             local all = {}
-            for i = 1, req.targets[1].batches do
+            for i = 1, spec.batches do
                 for _, row in ipairs(ld.batches[i] or {}) do all[#all + 1] = row end
+            end
+            if #tbl.rows >= 2 and #all * 2 < #tbl.rows and spec.allow_shrink ~= true then
+                return { success = false, error = { code = "shrink_confirmation_required", message = "set allow_shrink to confirm" } }
             end
             tbl.rows = all
             seq = seq + 1
@@ -126,24 +150,23 @@ local function define_tests()
                 open = function() return nil end,
                 new_id = function() return "r1" end,
             })
-            local res, err = tool.handler({
+            local res = tool.handler({
                 title = "Expenses",
                 columns = { { title = "Amount", type = "number", required = true } },
                 rows_csv = "Amount\n12.50\n",
             })
-            test.is_nil(res)
-            test.not_nil(err)
-            test.eq(err:details().code, "no_writable_store")
+            test.eq(res.success, false)
+            test.eq(res.error.code, "no_writable_store")
         end)
 
-        test.it("creates a table, parses RFC 4180 CSV, coerces types, and returns target + sums", function()
+        test.it("creates a table, parses RFC 4180 CSV, coerces types, and writes rows", function()
             local tool, tables = memory_store()
             local csv = table.concat({
                 'Spent On,Merchant,Amount,Verified',
                 '2026-01-05,"Cafe, Berlin",14.50,true',
                 '2026-01-06,"Book ""Store""",25.50,false',
             }, "\n")
-            local res, err = tool.handler({
+            local res = tool.handler({
                 title = "Monthly Spending",
                 columns = {
                     { title = "Spent On", type = "date", required = true },
@@ -153,70 +176,63 @@ local function define_tests()
                 },
                 rows_csv = csv,
             })
-            test.is_nil(err)
-            test.not_nil(res)
-            test.eq(res.created, true)
-            test.eq(res.rows, 2)
+            test.eq(res.success, true)
+            test.eq(res.row_count, 2)
             test.eq(res.target.reader, "mem.store:readable")
-            test.eq(res.sums.amount, 40)
             local tbl = tables[res.target.target]
             test.eq(#tbl.rows, 2)
             test.eq(tbl.rows[1].merchant, "Cafe, Berlin")
             test.eq(tbl.rows[2].merchant, 'Book "Store"')
+            test.eq(tbl.rows[1].amount, 14.5)
+            test.eq(tbl.rows[2].amount, 25.5)
             test.eq(tbl.rows[1].verified, true)
             test.eq(tbl.rows[2].verified, false)
         end)
 
         test.it("reports table_exists with existing target when creating a duplicate title", function()
             local tool = memory_store()
-            local first, err1 = tool.handler({
+            local first = tool.handler({
                 title = "KPI Line",
                 columns = { { title = "line", type = "text" }, { title = "written_at", type = "datetime" } },
                 rows_csv = "line,written_at\nAll checks green.,1970-01-01T00:00:00\n",
             })
-            test.is_nil(err1)
-            test.not_nil(first)
+            test.eq(first.success, true)
 
-            local dup, err2 = tool.handler({
+            local dup = tool.handler({
                 title = "KPI Line",
                 columns = { { title = "line", type = "text" }, { title = "written_at", type = "datetime" } },
                 rows_csv = "line,written_at\nSecond line.,1970-01-01T00:00:00\n",
             })
-            test.is_nil(dup)
-            test.not_nil(err2)
-            test.eq(err2:details().code, "table_exists")
-            test.eq(err2:details().target.target, first.target.target)
+            test.eq(dup.success, false)
+            test.eq(dup.error.code, "table_exists")
+            test.eq(dup.error.details.target.target, first.target.target)
         end)
 
-        test.it("guards against accidental shrink unless allow_shrink is true, and supports adding columns on replace", function()
+        test.it("forwards allow_shrink and alters schema when adding columns on replace", function()
             local tool, tables = memory_store()
-            local created, err = tool.handler({
+            local created = tool.handler({
                 title = "Pipeline",
                 columns = { { title = "Area", type = "text" }, { title = "Score", type = "integer" } },
                 rows_csv = "Area,Score\nAPI,95\nUI,98\nAuth,90\nBilling,88\n",
             })
-            test.is_nil(err)
-            test.eq(created.rows, 4)
+            test.eq(created.success, true)
+            test.eq(created.row_count, 4)
 
-            -- Shrink from 4 rows to 1 row without allow_shrink fails
-            local refused, shrink_err = tool.handler({
+            local refused = tool.handler({
                 target = created.target,
                 rows_csv = "Area,Score\nAPI,99\n",
             })
-            test.is_nil(refused)
-            test.not_nil(shrink_err)
-            test.eq(shrink_err:details().code, "shrink_confirmation_required")
+            test.eq(refused.success, false)
+            test.eq(refused.error.code, "shrink_confirmation_required")
 
-            -- With allow_shrink + a new column, succeeds and alters schema
-            local updated, err2 = tool.handler({
+            local updated = tool.handler({
                 target = created.target,
                 columns = { { title = "Owner", type = "text" } },
                 rows_csv = "Area,Score,Owner\nAPI,99,Alice\n",
                 allow_shrink = true,
             })
-            test.is_nil(err2)
-            test.eq(updated.created, false)
-            test.eq(updated.rows, 1)
+            test.eq(updated.success, true)
+            test.eq(updated.row_count, 1)
             test.eq(tables[created.target.target].rows[1].owner, "Alice")
         end)
     end)

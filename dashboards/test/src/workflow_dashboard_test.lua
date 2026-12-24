@@ -69,7 +69,8 @@ local function define_tests()
                 route = "/dash/wf-aqa-health-e2e",
                 data = {
                     kpi_summary = {
-                        point = "kickside.dashboards.data:rows",
+                        kind = "function",
+                        ref = "kickside.dashboards.data:rows",
                         args = { source = "kickside.dashboards.data:readable", target = { reader = READER, target = WF_SUMMARY } },
                         mapper = {
                             ref = "kickside.dashboards.data:rows_to_frame",
@@ -78,13 +79,15 @@ local function define_tests()
                         output = { shape = "scalar", fields = { { name = "pass_rate", type = "number", role = "measure", unit = "%", nullable = false } } },
                     },
                     ai_summary = {
-                        point = "kickside.dashboards.data:rows",
+                        kind = "function",
+                        ref = "kickside.dashboards.data:rows",
                         args = { source = "kickside.dashboards.data:readable", target = { reader = READER, target = WF_SUMMARY } },
                         mapper = { ref = "kickside.dashboards.data:first_row_to_record", params = { fields = { "summary_line" } } },
                         output = { shape = "record" },
                     },
                     by_area = {
-                        point = "kickside.dashboards.data:rows",
+                        kind = "function",
+                        ref = "kickside.dashboards.data:rows",
                         args = { source = "kickside.dashboards.data:readable", target = { reader = READER, target = WF_BY_AREA } },
                         mapper = {
                             ref = "kickside.dashboards.data:rows_to_frame",
@@ -99,7 +102,8 @@ local function define_tests()
                         } },
                     },
                     trend = {
-                        point = "kickside.dashboards.data:rows",
+                        kind = "function",
+                        ref = "kickside.dashboards.data:rows",
                         args = { source = "kickside.dashboards.data:readable", target = { reader = READER, target = WF_RECENT } },
                         mapper = {
                             ref = "kickside.dashboards.data:project_series",

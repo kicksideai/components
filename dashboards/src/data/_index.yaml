@@ -125,7 +125,7 @@ entries:
       query_schema:
         type: object
         additionalProperties: false
-        description: 'Two kinds of query. Grouped: measures (and group_by). Plain rows: no measures and no group_by, with filters, order, limit, joins and an optional columns list.'
+        description: 'Two kinds of query. Grouped: measures (and group_by). Plain rows: no measures and no group_by, with filters, order, limit, joins and an optional columns list. Example, the newest rows: {"order":[{"field":"booked_on","direction":"desc"}],"limit":10,"columns":["booked_on","region","revenue"]}. Without columns the read gives the columns of the plain read. The limit is complete, and the order may name any column of the table. Order of groups: without order, a group by a text field is sorted by the first measure, largest first, then by the group name, and a group with no name comes last only among groups that have the same value in the first measure. A group by a time bucket stays in time order, and an order of the author always wins. This year against last year, revenue per month: {"group_by":{"field":"booked_on","bucket":"month_of_year"},"measures":[{"op":"sum","field":"revenue","as":"this_year","filters":[{"field":"booked_on","op":"gte","value":{"date":"year_start"}}]},{"op":"sum","field":"revenue","as":"last_year","filters":[{"field":"booked_on","op":"gte","value":{"date":"year_start","shift":{"years":-1}}},{"field":"booked_on","op":"lt","value":{"date":"year_start"}}]}]}. It gives one row for each month that has data in at least one measure, as Jan to Dec, and a month that has not come yet is null, not 0. month_of_year and day_of_week have their own order, take no order, and an avg or ratio measure works with month_of_year only, with a filter that keeps one year. With day_of_week these two are refused: use sum or count. A query that is wrong in itself is refused with the code invalid_query and a sentence that names the wrong part.'
         properties:
           group_by:
             oneOf:
@@ -198,6 +198,7 @@ entries:
           filters:
             type: array
             maxItems: 32
+            description: 'Filters on the whole query. All must match. Example, revenue this month against the same days of last month, in one row for a KPI tile: {"measures":[{"op":"sum","field":"revenue","as":"value","filters":[{"field":"booked_on","op":"gte","value":{"date":"month_start"}},{"field":"booked_on","op":"lt","value":{"date":"today","shift":{"days":1}}}]},{"field":"booked_on","op":"gte","value":{"date":"month_start","shift":{"months":-1}}}]} and ratio: {"op":"ratio","field":"margin","over":"revenue","as":"margin_pct"}.'
             items: *filter_item
           order:
             type: array

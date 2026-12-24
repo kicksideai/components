@@ -12,7 +12,8 @@ local function valid_spec(overrides)
         params = {},
         data = {
             note_pt = {
-                point = "kickside.dashboards.agent:note",
+                kind = "function",
+                ref = "kickside.dashboards.agent:note",
                 args = { text = "Hello KickSide Dashboards" },
             },
         },

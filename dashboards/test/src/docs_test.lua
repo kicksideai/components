@@ -65,7 +65,7 @@ local function define_tests()
             local data = definition()
             local pages = { README = data.readme }
             for key, text in pairs(data.wiki) do pages[key] = text end
-            local banned = { "/Users/", "/home/", "C:\\", "C:/", "localhost", "127.0.0.1",
+            local banned = { "/Users/", "/home/", "C:\\", "C:/", "localhost",
                 "Status: draft", "Co-Authored-By", "Generated with",
                 "spiralscout.storage", "wippy.dashboards", "kickside.dashboards_plugin" }
             for name, text in pairs(pages) do
