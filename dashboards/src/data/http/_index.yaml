@@ -1,0 +1,139 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.dashboards.data
+
+entries:
+  - name: http
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.source
+      implements: kickside.dashboards:source
+      title: Public HTTPS JSON
+      description: Give the address of public HTTPS JSON and, if needed, the path to its records. Every viewer of the page can see the address, so it must hold no key or token. A row limit gives the first rows and the tile shows 'Partial'; for a total, set no limit.
+      target_schema:
+        type: object
+        required: [url]
+        additionalProperties: false
+        properties:
+          url: { type: string, pattern: '^https://', maxLength: 2048 }
+          records: { type: string, description: "Path to the records, with dots, for example data.items. A list of objects gives one row for each object. One object gives one row, with its keys as columns." }
+          entries: { type: boolean, description: "Use with an object at the path (or at the root) when its keys are the rows, for example one row for each currency. Gives the rows { key, value } in the order of the keys. Leave it out when the object is one record." }
+      describe: kickside.dashboards.data:http_describe
+      read: kickside.dashboards.data:http_read
+      changes: { by: refresh, min_refresh_ms: 60000 }
+      shared: true
+      max_rows: 1000
+
+  - name: http_settings
+    kind: registry.entry
+    meta:
+      host_guard: true
+      max_url_bytes: 2048
+      max_path_depth: 4
+      max_body_bytes: 2097152
+      timeout_seconds: 5
+      sample_rows: 20
+      fetches_per_user: 2        # fetches of one user that run together
+      fetch_wait_seconds: 5      # a fetch over that limit waits this long for a free place (half of the 10 s read deadline), then is refused
+      host_pause_seconds: 30     # a host that timed out is refused at once for this long
+
+  # Short-lived state of the fetch limits: the hosts that timed out and the fetches that run now. Held in memory and lost on a restart.
+  - name: http_state
+    kind: store.memory
+    lifecycle: { auto_start: true }
+
+  - name: http_state_access
+    kind: security.policy
+    policy:
+      resources: kickside.dashboards.data:http_state
+      actions: [store.get, store.key.get, store.key.set, store.key.delete, store.key.list]
+      effect: allow
+
+  - name: http_guard
+    kind: library.lua
+    source: file://guard.lua
+
+  - name: http_fetch_lib
+    kind: library.lua
+    source: file://fetch.lua
+    modules: [http_client, registry, compress]
+    imports:
+      guard: kickside.dashboards.data:http_guard
+
+  - name: http_records
+    kind: library.lua
+    source: file://records.lua
+    modules: [json]
+
+  - name: http_source
+    kind: library.lua
+    source: file://source.lua
+    modules: [funcs, registry, hash, time, store, security]
+    imports:
+      guard: kickside.dashboards.data:http_guard
+      records: kickside.dashboards.data:http_records
+
+  - name: http_read
+    kind: function.lua
+    source: file://entry.lua
+    method: read
+    imports:
+      source: kickside.dashboards.data:http_source
+    security:
+      policies:
+        - kickside.dashboards.data:http_call_fetch
+        - kickside.dashboards.data:http_entry_registry
+        - kickside.dashboards.data:http_state_access
+
+  - name: http_describe
+    kind: function.lua
+    source: file://entry.lua
+    method: describe
+    imports:
+      source: kickside.dashboards.data:http_source
+    security:
+      policies:
+        - kickside.dashboards.data:http_call_fetch
+        - kickside.dashboards.data:http_entry_registry
+        - kickside.dashboards.data:http_state_access
+
+  - name: fetch
+    kind: function.lua
+    source: file://entry_fetch.lua
+    method: fetch
+    pool: { type: static, size: 4 }
+    imports:
+      fetch: kickside.dashboards.data:http_fetch_lib
+    security:
+      policies:
+        - kickside.dashboards.data:http_allow_https
+        - kickside.dashboards.data:http_deny_private
+        - kickside.dashboards.data:http_deny_cleartext
+
+  - name: http_entry_registry
+    kind: security.policy
+    policy:
+      resources:
+        - kickside.dashboards.data:http_settings
+        - kickside.dashboards.data:http
+      actions: registry.get
+      effect: allow
+
+  - name: http_call_fetch
+    kind: security.policy
+    policy:
+      resources: kickside.dashboards.data:fetch
+      actions: funcs.call
+      effect: allow
+
+  - name: http_allow_https
+    kind: security.policy
+    policy: { resources: 'https://*', actions: http_client.request, effect: allow }
+
+  - name: http_deny_private
+    kind: security.policy
+    policy: { resources: '*', actions: http_client.private_ip, effect: deny }
+
+  - name: http_deny_cleartext
+    kind: security.policy
+    policy: { resources: 'http://*', actions: http_client.request, effect: deny }

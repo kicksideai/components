@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+import { WippyVueElement, define } from '@wippy-fe/webcomponent-vue'
+import type { WippyElementConfig, WippyPropsSchema } from '@wippy-fe/webcomponent-vue'
+import { tilePropsSchema } from '@kickside/dashboards-tile-helper'
+import DashStats from './app/dash-stats.vue'
+import stylesText from './styles.css?inline'
+import type { TileEvents } from './use-dash-tile.ts'
+
+/** A compact group of labelled readings from one record. */
+class DashStatsElement extends WippyVueElement<Record<string, unknown>, TileEvents> {
+  static get wippyConfig(): WippyElementConfig<Record<string, unknown>> {
+    return {
+      propsSchema: tilePropsSchema as WippyPropsSchema,
+      hostCssKeys: ['themeConfigUrl', 'iframeCssUrl'] as const,
+      inlineCss: stylesText,
+    }
+  }
+
+  static get vueConfig() {
+    return { rootComponent: DashStats }
+  }
+}
+
+export async function webComponent() {
+  return DashStatsElement
+}
+
+define(import.meta.url, DashStatsElement)

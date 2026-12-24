@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wippy.ai/schemas/dashboards/publish.json",
+  "title": "Publish request kickside.dashboards:publish (RC2)",
+  "description": "The body of POST /api/v1/dashboards/pages: a page spec plus the envelope fields base_revision and idempotency_key (discovery contract section 7). The root describes the request. $defs.answer describes the 200 and 202 answers and $defs.refusal the error body. The page spec itself is checked by the engine, not by this schema. The schema names the optional fields that Phase 3 adds (name, tiles.*.name, tiles.*.surface) so that a client can see their form; the engine checks the names that a surface type may take against the declared surface types.",
+  "type": "object",
+  "required": ["spec", "publish", "id", "title", "route"],
+  "properties": {
+    "spec": { "const": "kickside.dashboard_page" },
+    "publish": { "const": true },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,40}$" },
+    "title": { "type": "string", "minLength": 1 },
+    "route": { "type": "string" },
+    "name": { "$ref": "#/$defs/readable_name" },
+    "tiles": { "type": "object", "additionalProperties": { "$ref": "#/$defs/tile" } },
+    "base_revision": { "type": "integer", "minimum": 0 },
+    "idempotency_key": { "$ref": "#/$defs/key" }
+  },
+  "$defs": {
+    "key": { "type": "string", "pattern": "^[A-Za-z0-9_.:~-]{1,128}$" },
+    "readable_name": {
+      "description": "A readable name for CSS of a page or a tile. Absent means the id with each _ written as -. The limit is 41 characters, the length of an id. The names of the tiles of one page differ.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,40}$"
+    },
+    "surface_name": {
+      "description": "The name of a surface type that is declared in the catalogue part surfaces. The core declares card and plain. Absent means card.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,39}$"
+    },
+    "tile": {
+      "description": "The tile fields that this schema describes. The engine checks the others.",
+      "type": "object",
+      "properties": {
+        "name": { "$ref": "#/$defs/readable_name" },
+        "surface": { "$ref": "#/$defs/surface_name" },
+        "emphasis": { "enum": ["hero", "default", "quiet"] }
+      }
+    },
+    "warning": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "tile", "layout", "board_width", "axis", "slot_px", "min_px"],
+          "properties": {
+            "code": { "const": "slot_too_small" },
+            "tile": { "type": "string" },
+            "layout": { "type": "string" },
+            "board_width": { "type": "integer", "minimum": 334 },
+            "axis": { "enum": ["width", "height"] },
+            "slot_px": { "type": "integer", "minimum": 0 },
+            "min_px": { "type": "integer", "minimum": 0 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "const": "publish_hook" },
+            "message": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "published": {
+      "type": "object",
+      "required": ["id", "route", "entry_id", "revision"],
+      "properties": {
+        "id": { "type": "string" },
+        "route": { "type": "string" },
+        "entry_id": { "type": "string" },
+        "revision": { "type": "integer", "minimum": 1 },
+        "unavailable": { "type": "array" },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/warning" } },
+        "replayed": { "const": true }
+      }
+    },
+    "accepted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "idempotency_key"],
+      "properties": {
+        "state": { "const": "applying" },
+        "idempotency_key": { "$ref": "#/$defs/key" }
+      }
+    },
+    "answer": { "oneOf": [ { "$ref": "#/$defs/published" }, { "$ref": "#/$defs/accepted" } ] },
+    "refusal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["error"],
+      "properties": {
+        "replayed": { "const": true },
+        "error": {
+          "type": "object",
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "type": "string" },
+            "message": { "type": "string" },
+            "current_revision": { "type": "integer", "minimum": 0 }
+          },
+          "if": { "properties": { "code": { "const": "revision_conflict" } }, "required": ["code"] },
+          "then": { "required": ["current_revision"] }
+        }
+      }
+    }
+  }
+}

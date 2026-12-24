@@ -1,0 +1,383 @@
+{
+  "ops": {
+    "cases": [
+      {
+        "id": "L",
+        "options": {
+          "column_formats": {
+            "last_message": {
+              "format": "datetime",
+              "style": "compact"
+            },
+            "started": {
+              "format": "date",
+              "style": "compact"
+            },
+            "status": {
+              "format": "status",
+              "tones": {
+                "active": "good",
+                "failed": "bad",
+                "idle": "neutral",
+                "waiting": "warning"
+              }
+            }
+          },
+          "label": "20 recent sessions"
+        },
+        "content_390": 1242.5,
+        "frame_y": 68,
+        "slot_390": 1326
+      },
+      {
+        "id": "O",
+        "options": {
+          "column_formats": {
+            "last_message": {
+              "format": "datetime",
+              "style": "compact"
+            },
+            "started": {
+              "format": "date",
+              "style": "compact"
+            },
+            "status": {
+              "format": "status",
+              "tones": {
+                "active": "good",
+                "failed": "bad",
+                "idle": "neutral",
+                "waiting": "warning"
+              }
+            }
+          },
+          "label": "All 20 recent sessions"
+        },
+        "content_390": 1242.5,
+        "frame_y": 68,
+        "slot_390": 1326
+      }
+    ],
+    "sample": {
+      "fields": [
+        {
+          "name": "session",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        },
+        {
+          "name": "started",
+          "type": "date"
+        },
+        {
+          "name": "last_message",
+          "type": "string"
+        },
+        {
+          "name": "messages",
+          "type": "number"
+        }
+      ],
+      "rows": [
+        [
+          "Quarterly plan review",
+          "active",
+          "2026-12-01",
+          "2026-12-01 16:42",
+          64
+        ],
+        [
+          "Invoice export script",
+          "active",
+          "2026-12-01",
+          "2026-12-01 16:31",
+          38
+        ],
+        [
+          "Onboarding checklist draft",
+          "waiting",
+          "2026-12-01",
+          "2026-12-01 15:58",
+          12
+        ],
+        [
+          "Churn report for Q4",
+          "active",
+          "2026-11-30",
+          "2026-12-01 15:20",
+          91
+        ],
+        [
+          "Support macro cleanup",
+          "idle",
+          "2026-12-01",
+          "2026-12-01 14:05",
+          17
+        ],
+        [
+          "Pricing page copy",
+          "waiting",
+          "2026-11-30",
+          "2026-12-01 11:47",
+          26
+        ],
+        [
+          "CRM import mapping",
+          "failed",
+          "2026-12-01",
+          "2026-12-01 10:12",
+          9
+        ],
+        [
+          "Weekly metrics summary",
+          "idle",
+          "2026-11-30",
+          "2026-11-30 18:33",
+          22
+        ],
+        [
+          "Release notes v2.14",
+          "idle",
+          "2026-11-30",
+          "2026-11-30 17:09",
+          31
+        ],
+        [
+          "Contract clause lookup",
+          "waiting",
+          "2026-11-30",
+          "2026-11-30 15:26",
+          8
+        ],
+        [
+          "Data room index",
+          "active",
+          "2026-11-27",
+          "2026-11-30 13:54",
+          77
+        ],
+        [
+          "Hiring scorecard",
+          "idle",
+          "2026-11-29",
+          "2026-11-30 09:40",
+          14
+        ],
+        [
+          "Slack digest bot",
+          "failed",
+          "2026-11-27",
+          "2026-11-28 20:15",
+          5
+        ],
+        [
+          "Travel policy Q&A",
+          "idle",
+          "2026-11-26",
+          "2026-11-27 16:22",
+          19
+        ],
+        [
+          "Vendor risk summary",
+          "waiting",
+          "2026-11-25",
+          "2026-11-26 11:08",
+          43
+        ],
+        [
+          "Budget variance table",
+          "idle",
+          "2026-11-24",
+          "2026-11-25 17:51",
+          52
+        ],
+        [
+          "Customer call notes",
+          "idle",
+          "2026-11-24",
+          "2026-11-25 10:30",
+          28
+        ],
+        [
+          "Webhook retry audit",
+          "failed",
+          "2026-11-23",
+          "2026-11-24 14:44",
+          6
+        ],
+        [
+          "Roadmap comparison",
+          "idle",
+          "2026-11-20",
+          "2026-11-23 12:17",
+          35
+        ],
+        [
+          "Security questionnaire",
+          "idle",
+          "2026-11-18",
+          "2026-11-20 15:03",
+          47
+        ]
+      ]
+    }
+  },
+  "u": [
+    {
+      "id": "U1 growth 390",
+      "tile": "kpi",
+      "options": {
+        "caption": "AI usage growth",
+        "details": [
+          {
+            "field": "selected_calls",
+            "label": "Selected 90 days",
+            "unit": "calls"
+          },
+          {
+            "field": "prior_calls",
+            "label": "Previous 90 days",
+            "unit": "calls"
+          }
+        ],
+        "label": "Call growth in 90 days",
+        "signed": true,
+        "size": "hero",
+        "unit": "%"
+      },
+      "fields": {
+        "value": "growth_percent"
+      },
+      "content_width": 346,
+      "board_width": 390,
+      "needed": 297
+    },
+    {
+      "id": "U1 operating 390",
+      "tile": "stats",
+      "options": {
+        "columns": 4,
+        "items": [
+          {
+            "field": "success_percent",
+            "label": "Success \u00b7 All models",
+            "unit": "%"
+          },
+          {
+            "field": "rejected_percent",
+            "label": "Rejected \u00b7 All models",
+            "unit": "%"
+          },
+          {
+            "field": "p50_seconds",
+            "label": "p50 latency \u00b7 All models",
+            "unit": "s"
+          },
+          {
+            "field": "p95_seconds",
+            "label": "p95 latency \u00b7 All models",
+            "unit": "s"
+          },
+          {
+            "field": "cache_share_percent",
+            "label": "Cache share \u00b7 model scope",
+            "unit": "%"
+          },
+          {
+            "field": "tokens",
+            "label": "Total tokens \u00b7 model scope",
+            "unit": "tokens"
+          }
+        ]
+      },
+      "fields": null,
+      "content_width": 346,
+      "board_width": 390,
+      "needed": 250
+    },
+    {
+      "id": "U1 sessions 390",
+      "tile": "kpi",
+      "options": {
+        "baseline_label": "Previous 90 days",
+        "details": [
+          {
+            "field": "active_users",
+            "label": "Active users \u00b7 All models"
+          },
+          {
+            "field": "weekly_active_users",
+            "label": "Weekly active users \u00b7 All models"
+          }
+        ],
+        "label": "Sessions \u00b7 All models",
+        "size": "support"
+      },
+      "fields": {
+        "previous": "prior_sessions",
+        "value": "sessions"
+      },
+      "content_width": 346,
+      "board_width": 390,
+      "needed": 205
+    },
+    {
+      "id": "U1 spend 1440",
+      "tile": "kpi",
+      "options": {
+        "baseline_label": "Previous 90 days",
+        "caption": "Synthetic scenario USD",
+        "details": [
+          {
+            "field": "cost_per_thousand",
+            "label": "Per 1,000 calls",
+            "prefix": "$"
+          },
+          {
+            "field": "prior_cost_per_thousand",
+            "label": "Prior per 1,000 calls",
+            "prefix": "$"
+          }
+        ],
+        "label": "Estimated spend \u00b7 model scope",
+        "prefix": "$",
+        "size": "support"
+      },
+      "fields": {
+        "previous": "prior_estimated_usd",
+        "value": "estimated_usd"
+      },
+      "content_width": 676,
+      "board_width": 1440,
+      "needed": 154
+    },
+    {
+      "id": "U2 sessions 390",
+      "tile": "kpi",
+      "options": {
+        "baseline_label": "Previous 90 days",
+        "details": [
+          {
+            "field": "active_users",
+            "label": "Active users \u00b7 All models"
+          },
+          {
+            "field": "weekly_active_users",
+            "label": "Weekly active users \u00b7 All models"
+          }
+        ],
+        "label": "Sessions \u00b7 All models"
+      },
+      "fields": {
+        "previous": "prior_sessions",
+        "value": "sessions"
+      },
+      "content_width": 346,
+      "board_width": 390,
+      "needed": 188
+    }
+  ]
+}

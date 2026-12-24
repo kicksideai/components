@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: app.tests.summaryline
+
+entries:
+  - name: deadlines
+    kind: function.lua
+    meta: { type: test, group: kickside/dashboards, suite: Summary deadlines, timeout: 130s }
+    source: file://deadlines.lua
+    method: run
+    modules: [time]
+    imports:
+      test: wippy.test:test
+      summary: kickside.dashboards.line:summary
+
+  - name: fixtures
+    kind: library.lua
+    source: file://fixtures.lua
+
+  - name: facts
+    kind: function.lua
+    meta: { type: test, group: kickside/dashboards, suite: Summary facts }
+    source: file://facts.lua
+    method: run
+    imports:
+      test: wippy.test:test
+      fixtures: app.tests.summaryline:fixtures
+      values: kickside.dashboards.line:values
+      check: kickside.dashboards.line:check
+
+  - name: member_call
+    kind: function.lua
+    source: file://member.lua
+    method: run
+    modules: [security, json]
+    imports:
+      summary: kickside.dashboards.line:summary
+      check: kickside.dashboards.line:check
+
+  - name: runs
+    kind: function.lua
+    meta: { type: test, group: kickside/dashboards, suite: Summary runs }
+    source: file://runs.lua
+    method: run
+    modules: [registry, funcs, security, json, time]
+    imports:
+      test: wippy.test:test
+      summary: kickside.dashboards.line:summary
+
+  - name: load
+    kind: function.lua
+    meta: { type: test, group: kickside/dashboards, suite: Summary load }
+    source: file://load.lua
+    method: run
+    imports:
+      test: wippy.test:test
+      store: kickside.dashboards.line:store

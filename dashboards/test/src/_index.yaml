@@ -1,0 +1,399 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: app
+
+# Unified test harness for kickside/dashboards (SQLite default + PostgreSQL profile).
+
+entries:
+  - name: definition
+    kind: ns.definition
+    meta:
+      title: kickside/dashboards test harness
+
+  # ── host resources ───────────────────────────────────────────────────
+  - name: db
+    kind: db.sql.sqlite
+    file: ":memory:"
+    foreign_keys: true
+
+  - name: session_users_db
+    kind: ns.requirement
+    default: app:db
+    targets:
+      - entry: app:session_users_fixture
+        path: .meta.target_db
+
+  - name: session_users_fixture
+    kind: function.lua
+    meta:
+      type: migration
+      timestamp: "2025-01-13T10:00:00Z"
+    source: file://session_users_fixture.lua
+    method: migrate
+    imports:
+      migration: wippy.migration:migration
+
+  - name: env_storage
+    kind: env.storage.file
+    file_path: ./.wippy/test.env
+    auto_create: true
+
+  - name: processes
+    kind: process.host
+    lifecycle:
+      auto_start: true
+
+  - name: gateway
+    kind: http.service
+    addr: :0
+    lifecycle:
+      auto_start: true
+
+  - name: api
+    kind: http.router
+    meta:
+      server: gateway
+    prefix: /api/v1
+
+  - name: user
+    kind: security.policy
+    meta:
+      comment: Permissive actor scope for the suites.
+    policy:
+      resources: '*'
+      actions: '*'
+      effect: allow
+
+  # ── dependencies ─────────────────────────────────────────────────────
+  - name: dep.test
+    kind: ns.dependency
+    component: wippy/test
+    version: "*"
+
+  - name: dep.security
+    kind: ns.dependency
+    component: wippy/security
+    version: "*"
+
+  - name: dep.migration
+    kind: ns.dependency
+    component: wippy/migration
+    version: "*"
+    parameters:
+      - name: wippy.migration:app_db
+        value: app:db
+
+  - name: dep.bootloader
+    kind: ns.dependency
+    component: wippy/bootloader
+    version: "*"
+    parameters:
+      - name: wippy.bootloader:application_host
+        value: app:processes
+      - name: wippy.bootloader:env_storage
+        value: app:env_storage
+
+  - name: dep.llm
+    kind: ns.dependency
+    component: wippy/llm
+    version: "*"
+    parameters:
+      - name: wippy.llm:process_host
+        value: app:processes
+      - name: wippy.llm:env_storage
+        value: app:env_storage
+
+  - name: dep.session
+    kind: ns.dependency
+    component: wippy/session
+    version: "*"
+    parameters:
+      - name: wippy.session:env_storage
+        value: app:env_storage
+
+  - name: dep.views
+    kind: ns.dependency
+    component: wippy/views
+    version: "*"
+    parameters:
+      - name: wippy.views:api_router
+        value: app:api
+      - name: wippy.views:env_storage
+        value: app:env_storage
+
+  - name: dep.chartjs
+    kind: ns.dependency
+    component: wippy-swiss/chartjs
+    version: "*"
+    parameters:
+      - name: wippy-swiss.chartjs:server
+        value: app:gateway
+
+  - name: dep.markdown
+    kind: ns.dependency
+    component: wippy-swiss/markdown
+    version: "*"
+    parameters:
+      - name: wippy-swiss.markdown:server
+        value: app:gateway
+
+  - name: dep.echarts
+    kind: ns.dependency
+    component: wippy-swiss/echarts
+    version: "*"
+    parameters:
+      - name: wippy-swiss.echarts:server
+        value: app:gateway
+
+  - name: dep.module
+    kind: ns.dependency
+    component: kickside/dashboards
+    version: "*"
+    parameters:
+      - name: kickside.dashboards:target_db
+        value: app:db
+      - name: kickside.dashboards:api_router
+        value: app:api
+      - name: kickside.dashboards:ui_server
+        value: app:gateway
+      - name: kickside.dashboards:process_host
+        value: app:processes
+      - name: kickside.dashboards:user_security_scope
+        value: app:dashboards_member
+      - name: kickside.ui:api_router
+        value: app:api
+      - name: kickside.ui:public_api_router
+        value: app:api
+      - name: kickside.ui:ui_server
+        value: app:gateway
+      - { name: kickside.settings:target_db, value: 'app:db' }
+      - { name: kickside.settings:api_router, value: 'app:api' }
+      - { name: kickside.settings:ui_server, value: 'app:gateway' }
+      - { name: kickside.settings:process_host, value: 'app:processes' }
+      - { name: kickside.component:target_db, value: 'app:db' }
+      - { name: kickside.component:api_router, value: 'app:api' }
+      - { name: kickside.core:target_db, value: 'app:db' }
+      - { name: kickside.core.jobs:target_db, value: 'app:db' }
+      - { name: kickside.core.lifecycle:process_host, value: 'app:processes' }
+      - { name: kickside.core.retention:process_host, value: 'app:processes' }
+      - { name: kickside.core.threads:process_host, value: 'app:processes' }
+      - { name: kickside.core.projections:process_host, value: 'app:processes' }
+      - { name: kickside.core.jobs:process_host, value: 'app:processes' }
+      - { name: kickside.core.retention:api_router, value: 'app:api' }
+      - { name: kickside.core.threads:api_router, value: 'app:api' }
+      - { name: kickside.core.projections:api_router, value: 'app:api' }
+      - { name: kickside.core.retention:env_storage, value: 'app:env_storage' }
+      - { name: kickside.core.projections:env_storage, value: 'app:env_storage' }
+      - { name: kickside.core.retention:user_security_scope, value: 'app:user' }
+      - { name: kickside.core.threads:user_security_scope, value: 'app:user' }
+      - { name: wippy.facade:server, value: 'app:gateway' }
+      - { name: wippy.facade:router, value: 'app:api' }
+      - { name: wippy.facade:content_fs, value: 'kickside.dashboards:ui_fs' }
+
+  # ── readable fixture bindings ────────────────────────────────────────
+  - name: fake_store_query
+    kind: function.lua
+    source: file://fake_store.lua
+    method: query
+    modules: [security, ctx]
+
+  - name: fake_store
+    kind: contract.binding
+    contracts:
+      - contract: kickside.data:readable
+        default: false
+        methods:
+          list: app:fake_store_query
+          describe: app:fake_store_query
+          plan: app:fake_store_query
+          query: app:fake_store_query
+          lookup: app:fake_store_query
+
+  - name: unstable_store_list
+    kind: function.lua
+    source: file://fake_store.lua
+    method: unstable
+    modules: [security, ctx]
+
+  - name: unstable_store
+    kind: contract.binding
+    contracts:
+      - contract: kickside.data:readable
+        default: false
+        methods:
+          list: app:unstable_store_list
+          describe: app:unstable_store_list
+          plan: app:unstable_store_list
+          query: app:unstable_store_list
+          lookup: app:unstable_store_list
+
+  - name: workflow_readable_handler
+    kind: function.lua
+    source: file://workflow_dashboard_test.lua
+    method: readable_handler
+    modules: [security, ctx]
+
+  - name: workflow_readable_fixture
+    kind: contract.binding
+    contracts:
+      - contract: kickside.data:readable
+        default: false
+        methods:
+          list: app:workflow_readable_handler
+          describe: app:workflow_readable_handler
+          plan: app:workflow_readable_handler
+          query: app:workflow_readable_handler
+          lookup: app:workflow_readable_handler
+
+  - name: deny_read
+    kind: security.policy
+    policy:
+      resources: [plan, query]
+      actions: 'contract.call'
+      effect: deny
+
+  # ── suites ───────────────────────────────────────────────────────────
+  - name: docs_test
+    kind: function.lua
+    meta:
+      type: test
+      group: kickside/dashboards
+      suite: docs
+    source: file://docs_test.lua
+    modules: [registry]
+    imports:
+      test: wippy.test:test
+    method: run
+
+  - name: wiring_test
+    kind: function.lua
+    meta:
+      type: test
+      group: kickside/dashboards
+      suite: wiring
+    source: file://wiring_test.lua
+    modules: [registry, security]
+    imports:
+      test: wippy.test:test
+      core_access: kickside.dashboards:access
+    method: run
+
+  - name: spec_test
+    kind: function.lua
+    meta:
+      type: test
+      group: kickside/dashboards
+      suite: spec
+    source: file://spec_test.lua
+    modules: [registry, json]
+    imports:
+      test: wippy.test:test
+      spec: kickside.dashboards:spec
+    method: run
+
+  - name: readable_source_test
+    kind: function.lua
+    meta:
+      type: test
+      group: kickside/dashboards
+      suite: readable_source
+    source: file://readable_source_test.lua
+    modules: [registry, funcs, security]
+    imports:
+      test: wippy.test:test
+      shape: kickside.dashboards:shape
+    method: run
+
+  - name: saved_query_source_test
+    kind: function.lua
+    meta:
+      type: test
+      group: kickside/dashboards
+      suite: saved_query_source
+    source: file://saved_query_source_test.lua
+    modules: [registry, funcs, security]
+    imports:
+      test: wippy.test:test
+      saved_query_lib: kickside.dashboards.data:saved_query_lib
+    method: run
+
+  - name: dataset_query_test
+    kind: function.lua
+    meta:
+      type: test
+      group: kickside/dashboards
+      suite: dataset_query
+    source: file://dataset_query_test.lua
+    modules: []
+    imports:
+      test: wippy.test:test
+      dataset_query: kickside.dashboards.data:dataset_query
+    method: run
+
+  - name: mappers_test
+    kind: function.lua
+    meta:
+      type: test
+      group: kickside/dashboards
+      suite: mappers
+    source: file://mappers/mappers_test.lua
+    modules: [registry, funcs]
+    imports:
+      test: wippy.test:test
+      check_mappers: kickside.dashboards:check_mappers
+      shape: kickside.dashboards:shape
+    method: run
+
+  - name: project_series_test
+    kind: function.lua
+    meta:
+      type: test
+      group: kickside/dashboards
+      suite: project_series
+    source: file://mappers/project_series_test.lua
+    modules: [funcs, time]
+    imports:
+      test: wippy.test:test
+      mapper_call: kickside.dashboards:mapper_call
+    method: run
+
+  - name: http_guard_test
+    kind: function.lua
+    meta:
+      type: test
+      group: kickside/dashboards
+      suite: http_guard
+    source: file://http/guard_test.lua
+    modules: [registry]
+    imports:
+      test: wippy.test:test
+      guard: kickside.dashboards.data:http_guard
+    method: run
+
+  - name: store_rows_test
+    kind: function.lua
+    meta:
+      type: test
+      group: kickside/dashboards
+      suite: store_rows
+    source: file://store_rows_test.lua
+    modules: []
+    imports:
+      test: wippy.test:test
+      store_rows: kickside.dashboards.data:store_rows_lib
+    method: run
+
+  - name: workflow_dashboard_test
+    kind: function.lua
+    meta:
+      type: test
+      group: kickside/dashboards
+      suite: workflow_dashboard
+    source: file://workflow_dashboard_test.lua
+    modules: [funcs, security, registry, ctx]
+    imports:
+      test: wippy.test:test
+      publish: kickside.dashboards:publish
+      read: kickside.dashboards:read
+      remove: kickside.dashboards:remove
+    method: run

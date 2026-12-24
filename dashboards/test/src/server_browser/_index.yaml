@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: app.tests.server_browser
+
+entries:
+  - name: opener
+    kind: function.lua
+    meta: { type: test, group: kickside/dashboards, suite: Server browser, timeout: 180s }
+    source: file://opener_test.lua
+    method: run
+    modules: [security, contract, registry, funcs, time, uuid, json, env, store]
+    imports:
+      test: wippy.test:test
+      database: kickside.dashboards:database
+      results: kickside.dashboards.server_browser:results
+
+  - name: public_url
+    kind: env.storage.static
+    lifecycle: { auto_start: true }
+    values:
+      # The opener must give the browser the normal form of this address.
+      PUBLIC_API_URL: https://Dashboard.test:443
+
+  - name: public_api_url
+    kind: env.variable
+    storage: app.tests.server_browser:public_url
+    variable: PUBLIC_API_URL
+    default: https://dashboard.test
+
+  # The harness gives no value for kickside.dashboards.server_browser:target_db,
+  # so the tests of the daily count use the default of the plugin (app:db).
+
+  - name: browser_member
+    kind: ns.requirement
+    default: app:dashboards_member
+    targets:
+      - entry: kickside.dashboards.server_browser:caller
+        path: .groups +=
+
+  - name: observations
+    kind: store.memory
+    max_size: 1000
+    cleanup_interval: 1h
+    lifecycle: { auto_start: true }
+
+  - name: record
+    kind: security.policy
+    policy:
+      resources: app.tests.server_browser:observations
+      actions: [store.get, store.key.get, store.key.set]
+      effect: allow

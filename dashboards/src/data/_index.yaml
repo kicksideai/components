@@ -1,0 +1,352 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.dashboards.data
+
+# Unified KickSide data layer for Dashboards:
+# - `readable`: reads any kickside.data:readable binding as the viewer (including published Workflows)
+# - `saved_query`: optional Database Explorer saved SQL queries (probed without a hard dependency)
+# - `store_rows`: neutral CSV/table writer over kickside.data:definable + kickside.data:loadable
+# - `rows`, `http`, default mappers (incl. project_series & top_n), and discovery tools live in subdirs.
+
+entries:
+  - name: block_support
+    kind: library.lua
+    source: file://block_support.lua
+    modules: [json]
+
+  - name: dataset_query
+    kind: library.lua
+    source: file://dataset_query.lua
+
+  - name: store_rows_lib
+    kind: library.lua
+    source: file://store_rows.lua
+    modules: [contract, security, uuid]
+
+  - name: store_rows
+    kind: function.lua
+    meta:
+      type: tool
+      public: true
+      title: Store table rows
+      llm_alias: StoreRows
+      llm_description: Create or replace a readable table from CSV rows through any installed kickside.data:definable and kickside.data:loadable store.
+      mcp: { required_scopes: [state.read, state.write] }
+      input_schema:
+        type: object
+        additionalProperties: false
+        required: [rows_csv]
+        properties:
+          title: { type: string, minLength: 1, maxLength: 160, description: "Table title when creating a new table." }
+          target:
+            description: "Existing target id string or {reader, target} object when replacing rows in an existing table."
+            oneOf:
+              - type: string
+                minLength: 1
+              - type: object
+                additionalProperties: false
+                required: [target]
+                properties:
+                  reader: { type: string, minLength: 1 }
+                  target: { type: string, minLength: 1 }
+          columns:
+            type: array
+            minItems: 1
+            maxItems: 64
+            items:
+              type: object
+              additionalProperties: false
+              required: [title, type]
+              properties:
+                title: { type: string, minLength: 1, maxLength: 128 }
+                name: { type: string, minLength: 1, maxLength: 64 }
+                type: { enum: [text, string, number, integer, boolean, date, datetime] }
+                required: { type: boolean }
+          rows_csv: { type: string, minLength: 1, description: "RFC 4180 CSV with header row and up to 2000 data rows." }
+          allow_shrink: { type: boolean, description: "Explicitly confirm replacing a table with fewer than half as many rows." }
+    source: file://store_rows.lua
+    method: handler
+    modules: [contract, security, uuid]
+
+  # ── readable source (kickside.data:readable -> kickside.dashboards:source) ──
+  - name: readable_list
+    kind: function.lua
+    source: file://readable_source.lua
+    method: list
+    modules: [contract, hash, json, logger, ctx, time]
+    imports:
+      dataset_query: kickside.dashboards.data:dataset_query
+
+  - name: readable_describe
+    kind: function.lua
+    source: file://readable_source.lua
+    method: describe
+    modules: [contract, hash, json, logger, ctx, time]
+    imports:
+      dataset_query: kickside.dashboards.data:dataset_query
+
+  - name: readable_read
+    kind: function.lua
+    source: file://readable_source.lua
+    method: read
+    modules: [contract, hash, json, logger, ctx, time]
+    imports:
+      dataset_query: kickside.dashboards.data:dataset_query
+
+  - name: readable_version
+    kind: function.lua
+    source: file://readable_source.lua
+    method: version
+    modules: [contract, hash, json, logger, ctx, time]
+    imports:
+      dataset_query: kickside.dashboards.data:dataset_query
+
+  - name: readable
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.source
+      implements: kickside.dashboards:source
+      title: Readable datasets
+      description: Rows from any KickSide kickside.data:readable binding visible to the viewer, including published Workflows (workflow:<id> and workflow:<id>.<field>) and readable tables. Group and aggregate in the query (group_by, measures, filters, order, limit, joins) for exact results; without a query the read returns the first rows.
+      list: kickside.dashboards.data:readable_list
+      describe: kickside.dashboards.data:readable_describe
+      read: kickside.dashboards.data:readable_read
+      version: kickside.dashboards.data:readable_version
+      changes: { by: version }
+      shared: true
+      max_rows: 1000
+      target_schema:
+        type: object
+        additionalProperties: false
+        required: [reader, target]
+        properties:
+          reader: { type: string, minLength: 1, maxLength: 256, description: The id of the kickside.data:readable binding that holds the dataset. }
+          target: { type: string, pattern: '^[^\s:]+:[^\s:]+$', maxLength: 512, description: The target id, as list returns it. }
+      query_schema:
+        type: object
+        additionalProperties: false
+        description: 'Two kinds of query. Grouped: measures (and group_by). Plain rows: no measures and no group_by, with filters, order, limit, joins and an optional columns list.'
+        properties:
+          group_by:
+            oneOf:
+              - type: string
+                minLength: 1
+                maxLength: 128
+              - type: object
+                additionalProperties: false
+                required: [field]
+                properties:
+                  field: { type: string, minLength: 1, maxLength: 128 }
+                  bucket: { enum: [year, quarter, month, day, month_of_year, day_of_week] }
+                  of: &alias { type: string, pattern: '^[a-z][a-z0-9_]{0,15}$' }
+          measures:
+            type: array
+            minItems: 1
+            maxItems: 16
+            items:
+              type: object
+              additionalProperties: false
+              required: [op, as]
+              properties:
+                op: { enum: [sum, count, avg, ratio] }
+                field: { type: string, minLength: 1, maxLength: 128 }
+                over: { type: string, minLength: 1, maxLength: 128 }
+                of: *alias
+                as: { type: string, pattern: '^[a-z][a-z0-9_]{0,40}$' }
+                filters:
+                  type: array
+                  maxItems: 32
+                  items: &filter_item
+                    type: object
+                    additionalProperties: false
+                    required: [field, op, value]
+                    properties:
+                      field: { type: string, minLength: 1, maxLength: 128 }
+                      of: *alias
+                      op: { enum: [eq, ne, lt, lte, gt, gte] }
+                      value:
+                        oneOf:
+                          - type: [string, number, boolean]
+                          - type: object
+                            additionalProperties: false
+                            required: [date]
+                            properties:
+                              date: { enum: [today, week_start, month_start, quarter_start, year_start] }
+                              shift:
+                                type: object
+                                additionalProperties: false
+                                properties:
+                                  days: { type: integer, minimum: -36500, maximum: 36500 }
+                                  months: { type: integer, minimum: -1200, maximum: 1200 }
+                                  years: { type: integer, minimum: -100, maximum: 100 }
+          columns:
+            type: array
+            minItems: 1
+            maxItems: 17
+            items:
+              oneOf:
+                - type: string
+                  minLength: 1
+                  maxLength: 128
+                - type: object
+                  additionalProperties: false
+                  required: [field]
+                  properties:
+                    field: { type: string, minLength: 1, maxLength: 128 }
+                    of: *alias
+                    as: { type: string, pattern: '^[a-z][a-z0-9_]{0,40}$' }
+          filters:
+            type: array
+            maxItems: 32
+            items: *filter_item
+          order:
+            type: array
+            maxItems: 17
+            items:
+              type: object
+              additionalProperties: false
+              required: [field]
+              properties:
+                field: { type: string, minLength: 1, maxLength: 128 }
+                of: *alias
+                direction: { enum: [asc, desc] }
+          limit:
+            type: integer
+            minimum: 1
+            maximum: 1000
+          from_as: *alias
+          joins:
+            type: array
+            maxItems: 8
+            items:
+              type: object
+              additionalProperties: false
+              required: [target, as]
+              properties:
+                target: { type: string, pattern: '^[^\s:]+:[^\s:]+$' }
+                as: *alias
+                kind: { enum: [left, inner] }
+                via: { type: string, pattern: '^[a-z][a-z0-9_]{0,40}$' }
+                of: *alias
+                on:
+                  type: array
+                  minItems: 1
+                  maxItems: 8
+                  items:
+                    type: object
+                    additionalProperties: false
+                    required: [left, right]
+                    properties:
+                      left:
+                        type: object
+                        additionalProperties: false
+                        required: [col]
+                        properties:
+                          col: { type: string, minLength: 1, maxLength: 128 }
+                          of: *alias
+                      right: { type: string, minLength: 1, maxLength: 128 }
+                scope: { type: object }
+
+  # ── optional Database Explorer saved_query source ────────────────────
+  - name: saved_query_probe
+    kind: security.policy
+    meta: { private: true }
+    policy:
+      resources: kickside.db_explorer.blocks:run_saved_query_func
+      actions: registry.get
+      effect: allow
+
+  - name: saved_query_lib
+    kind: library.lua
+    source: file://saved_query_source.lua
+    modules: [funcs, logger, registry]
+    imports:
+      component: kickside.component:component
+      block_support: kickside.dashboards.data:block_support
+
+  - name: saved_query_list
+    kind: function.lua
+    source: file://saved_query_source.lua
+    method: list
+    modules: [funcs, logger, registry]
+    imports:
+      component: kickside.component:component
+      block_support: kickside.dashboards.data:block_support
+    security:
+      policies: [kickside.dashboards.data:saved_query_probe]
+
+  - name: saved_query_describe
+    kind: function.lua
+    source: file://saved_query_source.lua
+    method: describe
+    modules: [funcs, logger, registry]
+    imports:
+      component: kickside.component:component
+      block_support: kickside.dashboards.data:block_support
+    security:
+      policies: [kickside.dashboards.data:saved_query_probe]
+
+  - name: saved_query_read
+    kind: function.lua
+    source: file://saved_query_source.lua
+    method: read
+    modules: [funcs, logger, registry]
+    imports:
+      component: kickside.component:component
+      block_support: kickside.dashboards.data:block_support
+    security:
+      policies: [kickside.dashboards.data:saved_query_probe]
+
+  - name: saved_query
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.source
+      implements: kickside.dashboards:source
+      title: Saved database queries
+      description: Rows of a saved SQL query from Database Explorer, executed as the viewer.
+      list: kickside.dashboards.data:saved_query_list
+      describe: kickside.dashboards.data:saved_query_describe
+      read: kickside.dashboards.data:saved_query_read
+      changes: { by: refresh, min_refresh_ms: 60000 }
+      max_rows: 1000
+      target_schema: { type: string, pattern: '^[A-Za-z0-9_.:-]{1,128}$', description: The id of a saved query, as list returns it. }
+
+  # ── member data policies (attached by kickside.dashboards:user_security_scope) ──
+  - name: reader
+    kind: security.policy.expr
+    groups: []
+    policy:
+      resources: 'kickside.dashboards.data:*'
+      actions: [registry.get, registry.find, funcs.call]
+      effect: allow
+      expression: |
+        action in ["registry.get", "registry.find"] || resource in [
+          "kickside.dashboards.data:rows_read",
+          "kickside.dashboards.data:rows_version",
+          "kickside.dashboards.data:rows_to_frame_func",
+          "kickside.dashboards.data:bucket_by_time_func",
+          "kickside.dashboards.data:sum_by_func",
+          "kickside.dashboards.data:top_n_func",
+          "kickside.dashboards.data:first_row_to_record_func",
+          "kickside.dashboards.data:project_series_func",
+          "kickside.dashboards.data:list_data_sources",
+          "kickside.dashboards.data:describe_source",
+          "kickside.dashboards.data:store_rows",
+          "kickside.dashboards.data:readable_list",
+          "kickside.dashboards.data:readable_describe",
+          "kickside.dashboards.data:readable_read",
+          "kickside.dashboards.data:readable_version",
+          "kickside.dashboards.data:saved_query_list",
+          "kickside.dashboards.data:saved_query_describe",
+          "kickside.dashboards.data:saved_query_read"
+        ]
+
+  - name: http_fetch
+    kind: security.policy
+    groups: []
+    policy:
+      resources:
+        - kickside.dashboards.data:http_read
+        - kickside.dashboards.data:http_describe
+      actions: funcs.call
+      effect: allow

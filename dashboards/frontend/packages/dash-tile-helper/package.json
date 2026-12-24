@@ -1,0 +1,22 @@
+{
+  "name": "@kickside/dashboards-tile-helper-dev",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Test, typecheck and lint harness of @kickside/dashboards-tile-helper. The package itself is package/, which the module ships as a node-package artifact; it carries no dependencies of its own.",
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "@wippy-fe/proxy": "^0.0.68",
+    "eslint": "^8.57.0",
+    "typescript": "^5.0.0",
+    "vitest": "^3.0.0",
+    "vue": "^3.5.0"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint package test --ext .ts && node package/check-tile-source.mjs package"
+  }
+}

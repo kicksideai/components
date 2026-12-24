@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.dashboards.data
+
+entries:
+  - name: notice_lookup
+    kind: function.lua
+    meta:
+      private: true
+      comment: Internal lookup of notice declarations for up to 16 readers.
+    source: file://notice_lookup.lua
+    method: lookup
+    modules: [registry]
+    security:
+      policies:
+        - kickside.dashboards.data:notice_registry_get
+        - kickside.dashboards.data:notice_registry_find
+
+  - name: notice_registry_get
+    kind: security.policy
+    policy: { resources: '*', actions: registry.get, effect: allow }
+
+  - name: notice_registry_find
+    kind: security.policy
+    policy: { resources: '*', actions: registry.find, effect: allow }
+
+  - name: list_data_sources
+    kind: function.lua
+    meta:
+      type: tool
+      title: List data sources
+      llm_alias: ListDataSources
+      llm_description: Lists data sources and up to 50 targets per source as the user. A query searches the sources and the titles of their targets, such as tables. Pass a listed target's id unchanged to DescribeSource or a read.
+      input_schema: |
+        {
+          "type": "object",
+          "properties": { "query": { "type": "string" } },
+          "additionalProperties": false
+        }
+    source: file://tools.lua
+    method: list
+    modules: [funcs]
+    security: { policies: ['kickside.dashboards.data:tools_call_lookups'] }
+
+  - name: describe_source
+    kind: function.lua
+    meta:
+      type: tool
+      title: Describe a data source target
+      llm_alias: DescribeSource
+      llm_description: Describes the columns, change mode, and up to 20 sample rows for a source target as the user. It can add warnings; show them to the user.
+      input_schema: |
+        {
+          "type": "object",
+          "required": ["source", "target"],
+          "properties": {
+            "source": { "type": "string", "minLength": 1 },
+            "target": {},
+            "query": { "type": "object" }
+          },
+          "additionalProperties": false
+        }
+    source: file://tools.lua
+    method: describe
+    modules: [funcs]
+    security: { policies: ['kickside.dashboards.data:tools_call_lookups'] }
+
+  - name: tools_call_lookups
+    kind: security.policy
+    policy:
+      resources:
+        - kickside.dashboards.data:source_lookup
+        - kickside.dashboards.data:notice_lookup
+      actions: funcs.call
+      effect: allow
+
+  - name: trait
+    kind: registry.entry
+    meta:
+      type: agent.trait
+      title: Dashboard data sources
+      public: false
+    prompt: |
+      Aggregate in SQL before saving a query. Use PreviewDataPoint to preview the mapping before you publish.
+      To add a second source to an existing page, use ReadDashboardPage, then ChangeDashboardPage with add_tile.
+      For the http source, the user gives the address. Every viewer of the page can see that address, so it must hold no key or token. Tell the user to take a key out of the address. Show the user any warning that DescribeSource returns. Test a query with DescribeSource before you use it in a tile. When a preview fails, call DescribeSource; it gives the reason.
+    tools:
+      - kickside.dashboards.data:list_data_sources
+      - kickside.dashboards.data:describe_source
+      - kickside.dashboards.data:store_rows

@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.users.persist
+
+entries:
+  - name: session_revoker
+    kind: function.lua
+    source: file://revoker.lua
+    method: session_revoker
+    modules: [security, store, time, json, uuid, hash]
+    security:
+      policies: [app.tests.server_browser:record]
+

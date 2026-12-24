@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: app.tests.dashboards_agent
+
+entries:
+  - name: fixtures
+    kind: library.lua
+    source: file://fixtures.lua
+
+  - name: trait_test
+    kind: function.lua
+    meta:
+      type: test
+      group: kickside/dashboards
+      suite: dashboards agent
+    source: file://trait_test.lua
+    method: run
+    modules: [registry, funcs]
+    imports:
+      test: wippy.test:test
+      fixtures: app.tests.dashboards_agent:fixtures
+      builder: kickside.dashboards.agent:trait_builder
+      compiler: wippy.agent.compiler:compiler
+
+  - name: mcp_trait_test
+    kind: function.lua
+    meta:
+      type: test
+      group: kickside/dashboards
+      suite: dashboards agent
+    source: file://mcp_trait_test.lua
+    method: run
+    modules: [registry, funcs, security]
+    imports:
+      test: wippy.test:test
+      guide: kickside.dashboards.agent:mcp_guide_library
+      page_build: kickside.dashboards.agent:build

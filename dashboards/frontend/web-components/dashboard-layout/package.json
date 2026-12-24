@@ -1,0 +1,159 @@
+{
+  "name": "@kickside/dashboard-layout",
+  "version": "0.1.0",
+  "specification": "wippy-component-1.0",
+  "title": "Dashboard Layout",
+  "description": "The one board that every dashboard page renders. Lays tiles out with @wippy-fe/layout and draws a frame around each tile.",
+  "browser": "dist/index.js",
+  "files": [
+    "dist/",
+    "src/",
+    "package.json"
+  ],
+  "dependencies": {
+    "@wippy-fe/theme": "^0.0.68",
+    "@wippy-fe/webcomponent-core": "^0.0.68",
+    "@wippy-fe/webcomponent-vue": "^0.0.68",
+    "nanoevents": "^9.1.0",
+    "primevue": "^4.3.3"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "@vitejs/plugin-vue": "^5.0.0",
+    "@vue/test-utils": "^2.6.0",
+    "@wippy-fe/proxy": "^0.0.68",
+    "@wippy-fe/vite-plugin": "^0.0.68",
+    "autoprefixer": "^10.4.0",
+    "eslint": "^8.57.0",
+    "eslint-plugin-vue": "^9.0.0",
+    "happy-dom": "^21.0.4",
+    "postcss": "^8.4.0",
+    "tailwindcss": "3",
+    "typescript": "^5.0.0",
+    "vite": "^6.0.0",
+    "vitest": "^3.0.0",
+    "vue": "^3.5.0",
+    "vue-eslint-parser": "^9.4.3",
+    "vue-tsc": "^2.0.0"
+  },
+  "peerDependencies": {
+    "@wippy-fe/proxy": "^0.0.68",
+    "vue": "^3.5.0"
+  },
+  "wippy": {
+    "tagName": "dashboard-layout",
+    "type": "widget",
+    "description": "The board that renders one dashboard page. It reads compiled page props, lays the tiles out with @wippy-fe/layout inside its shadow root, mounts each tile by tag, and draws a frame around each tile from the tile's render-state events (loading bar, source title and computed time, empty, denied, error and timeout states with a retry button). Pass sub-path, page-url, page-id and page-name as plain strings, and layout, tiles, params, frame and widths as JSON strings. The board scrolls when the page is taller than its container, and it picks the breakpoint from its own width.",
+    "props": {
+      "type": "object",
+      "properties": {
+        "composition-pattern": {
+          "type": "string",
+          "default": "",
+          "description": "The composition pattern of the page, used in inspect mode to check story rails."
+        },
+        "page-css": {
+          "type": "string",
+          "default": "",
+          "description": "Scoped CSS for the dashboard page."
+        },
+        "page-title": {
+          "type": "string",
+          "default": "",
+          "description": "The page title displayed when the optional header is present."
+        },
+        "header": {
+          "type": "object",
+          "default": null,
+          "description": "Optional page header with eyebrow, subtitle ({param} placeholders), badge, badge_note and controls (tile ids outside the layouts)."
+        },
+        "footer": {
+          "type": "string",
+          "enum": ["full", "quiet", "report"],
+          "default": "full",
+          "description": "Full tile freshness, quiet relative tile times, or one report time from the oldest content read. Quiet and report keep exact source details on each refresh control; report keeps stale and partial marks visible. All modes retain frame geometry."
+        },
+        "sub-path": {
+          "type": "string",
+          "default": "",
+          "description": "The path below the page's mount route, without the query."
+        },
+        "page-url": {
+          "type": "string",
+          "default": "",
+          "description": "Base URL of the page's endpoints, for example /api/v1/dashboards/pages/llm_usage."
+        },
+        "page-id": {
+          "type": "string",
+          "default": "",
+          "description": "Optional plain string (not JSON): the page id. The board carries it as data-page-id, so CSS can select exactly one page. Without it the board has no data-page-id."
+        },
+        "page-name": {
+          "type": "string",
+          "default": "",
+          "description": "Optional plain string (not JSON): the readable page name, of the form ^[a-z][a-z0-9-]{0,40}$. The board carries it as data-page-name. When it is missing or not of that form, the board uses the page id with each _ written as -."
+        },
+        "page-revision": {
+          "type": "string",
+          "default": "",
+          "description": "Optional plain string (not JSON): the page revision. Inspect mode shows it in the inspect bar and in data-page-revision."
+        },
+        "host-header": {
+          "type": "boolean",
+          "default": false,
+          "description": "Hide the board title, subtitle and page refresh button when the host draws them. Page header controls and badges remain visible."
+        },
+        "inspect-width": {
+          "type": "string",
+          "default": "",
+          "description": "Optional plain string (not JSON): a whole number of pixels from 364 to 3840. The board is then drawn at that width inside a wrapper that keeps the host width and scrolls sideways, with an inspect bar that names the page, the revision, the width and the theme, and lists the tiles whose content is cut. The width is the width that the layout engine measures. Another value, or none, means no inspect mode. The board carries data-inspect-width, data-page-revision and data-cut-tiles while the mode is on, and sends the cancelable event inspect-exit when the viewer leaves it."
+        },
+        "inspect-error": {
+          "type": "string",
+          "default": "",
+          "description": "Optional plain string (not JSON), set by the page app when the page could not be read again on entry into inspect mode. The inspect bar then shows the revision as unknown and shows this text."
+        },
+        "layout": {
+          "type": "object",
+          "default": {},
+          "description": "The breakpoints and layouts of the @wippy-fe/layout declaration. Panel ids are tile ids. row_height is content (the default: each row takes the height of its content) or fixed (each row keeps its size)."
+        },
+        "tiles": {
+          "type": "object",
+          "default": {},
+          "description": "Map from tile id to its compiled form: name, surface, surface_base, tag, fields, options, data, actions, params, param, on, and the claim data: tile, tile_major, size_classes, state_display, draws_states, stream, incompatible."
+        },
+        "params": {
+          "type": "object",
+          "default": {},
+          "description": "Parameter declarations: type, label, default and optional from_path."
+        },
+        "frame": {
+          "type": "object",
+          "default": {},
+          "description": "The frame around each grid tile: { x: 44, y: 68, padding: 10 }. Includes 12 px margins, 10 px inner padding and a 24 px footer. Older { x, y } props have no extra padding."
+        },
+        "widths": {
+          "type": "object",
+          "default": {},
+          "description": "The board widths at which the layouts md, lg and xl start, for example { md: 640, lg: 1024, xl: 1440 }. They become the breakpoints when the layout names none."
+        }
+      }
+    },
+    "scripts": {
+      "build": "build",
+      "debug": "build:debug",
+      "test": "lint"
+    }
+  },
+  "scripts": {
+    "build": "vite build",
+    "build:debug": "vite build --mode development",
+    "dev": "vite build --watch",
+    "typecheck": "vue-tsc --noEmit",
+    "lint": "eslint src --ext .ts,.vue && node ../../packages/dash-tile-helper/package/check-tile-source.mjs src",
+    "lint:fix": "eslint src --ext .ts,.vue --fix",
+    "test": "vitest run"
+  }
+}

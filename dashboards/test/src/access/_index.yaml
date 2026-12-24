@@ -1,0 +1,257 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: app.access
+
+# Suites and helpers for the page access of the Kickside host. The suites with fake ports check the rules.
+# The suites with the real component service check the closed kind, the owner, the grants and the deletion.
+entries:
+  # A member of the Kickside app: it may call contracts and functions and read the registry and the database.
+  # It holds no component.kind.* right, no dashboards.publish and no admin wildcard.
+  - name: member_runtime
+    kind: security.policy
+    meta:
+      comment: Runtime rights of a member, as the Kickside app gives them. It holds no kind admission.
+    policy:
+      resources: '*'
+      actions: [contract.get, contract.open, contract.call, contract.implementations, contract.security, funcs.call, funcs.security, registry.get, registry.find, db.get, env.get, process.send, process.registry.lookup]
+      effect: allow
+
+  - name: member_create
+    kind: security.policy
+    meta:
+      comment: The create permission that the plugin policies give to members.
+    policy:
+      resources: kickside.dashboards:dashboards
+      actions: dashboards.create
+      effect: allow
+
+  - name: legacy_publish
+    kind: security.policy
+    meta:
+      comment: The right of an administrator to publish pages. It decides the access of a page made before the access contract.
+    policy:
+      resources: kickside.dashboards:pages
+      actions: dashboards.publish
+      effect: allow
+
+  - name: legacy_claim
+    kind: security.policy
+    meta:
+      comment: The claim permission of an administrator. Kickside administrators hold it through their wildcard grant.
+    policy:
+      resources: kickside.dashboards:dashboards
+      actions: dashboards.claim
+      effect: allow
+
+  - name: legacy_view
+    kind: security.policy
+    meta:
+      comment: The view right on one page entry, as a static grant. It decides the access of a page made before the access contract.
+    policy:
+      resources: 'page:kickside.dashboards.pages:*'
+      actions: view
+      effect: allow
+
+  # Runs the page header logic as the calling actor, with the same policy as the page_share endpoint function.
+  - name: share_logic
+    kind: function.lua
+    meta:
+      comment: The page header logic with the page of the arguments in place of the stored page
+    source: file://helpers.lua
+    method: share_logic
+    modules: [security]
+    security:
+      policies: [kickside.dashboards:kind_admission]
+    imports:
+      share: kickside.dashboards:share
+      access: kickside.dashboards:kickside_access
+      component: kickside.component:component
+
+  # Calls ensure with the same policy as page_access_published and page_share.
+  - name: ensure_logic
+    kind: function.lua
+    meta:
+      comment: ensure() with the kind admission
+    source: file://helpers.lua
+    method: ensure_logic
+    modules: [security]
+    security:
+      policies: [kickside.dashboards:kind_admission]
+    imports:
+      share: kickside.dashboards:share
+      access: kickside.dashboards:kickside_access
+      component: kickside.component:component
+
+  # The same call without the kind admission: a member's own code.
+  - name: plain_register
+    kind: function.lua
+    meta:
+      comment: Registers a record of the dashboard kind with no kind admission
+    source: file://helpers.lua
+    method: plain_register
+    modules: [security]
+    imports:
+      share: kickside.dashboards:share
+      access: kickside.dashboards:kickside_access
+      component: kickside.component:component
+
+  - name: plain_update
+    kind: function.lua
+    meta:
+      comment: Changes the public metadata of a record with no kind admission
+    source: file://helpers.lua
+    method: plain_update
+    modules: [security]
+    imports:
+      share: kickside.dashboards:share
+      access: kickside.dashboards:kickside_access
+      component: kickside.component:component
+
+  - name: owner_of
+    kind: function.lua
+    meta:
+      comment: The owner of a component
+    source: file://helpers.lua
+    method: owner_of
+    modules: [security]
+    imports:
+      share: kickside.dashboards:share
+      access: kickside.dashboards:kickside_access
+      component: kickside.component:component
+
+  - name: share_grant
+    kind: function.lua
+    meta:
+      comment: Grants access on a component the way the Kickside Share dialog does (component service grant_subtree)
+    source: file://helpers.lua
+    method: share_grant
+    modules: [security]
+    imports:
+      share: kickside.dashboards:share
+      access: kickside.dashboards:kickside_access
+      component: kickside.component:component
+
+  - name: member_base
+    kind: security.policy
+    meta:
+      comment: The rest of what the Kickside app gives a member, for suites that build the scope from the plugin member group.
+    policy:
+      resources: '*'
+      actions: [db.get, env.get, process.send]
+      effect: allow
+
+  # What the Kickside component module gives its members: the component service and its contract. The plugin
+  # does not grant this. The suite that builds the member scope from the plugin group adds it.
+  - name: member_component_registry
+    kind: security.policy
+    meta:
+      comment: The registry reads that the Kickside core gives members for its own entries. The suite lets the member read the Kickside core entries and no page entry.
+    policy:
+      resources: ['kickside.core:*', 'kickside.core.*:*', 'kickside.component:*', 'kickside.component.*:*', 'kickside.jobs:*', 'kickside.core.jobs:*', 'kickside.core.threads:*', 'kickside.core.events:*', 'kickside.core.realtime:*', 'kickside.core.locks:*']
+      actions: registry.get
+      effect: allow
+
+  - name: member_component
+    kind: security.policy
+    meta:
+      comment: Member access to the Kickside component service, as the component module gives it
+    policy:
+      resources: ['kickside.component:*', 'kickside.component.api:*', 'kickside.component.binding:*', 'kickside.component.persist:*', 'kickside.component.security:*', 'kickside.core:*', 'kickside.core.*:*', security, register, get, delete, set_meta, grant_subtree, revoke_subtree, set_placement, list_access]
+      actions: [contract.get, contract.open, contract.call, contract.implementations, contract.security, funcs.call, funcs.security, registry.get]
+      effect: allow
+
+  # Kickside's app.security:user.runtime_contract_methods: members may call every contract method, and each
+  # module checks its own methods. The suite that builds the member scope from the plugin group adds it.
+  - name: member_contract_methods
+    kind: security.policy
+    meta:
+      comment: Every contract method, as app.security:user.runtime_contract_methods gives members in Kickside
+    policy:
+      resources: '*'
+      actions: contract.call
+      effect: allow
+
+  - name: read_entry
+    kind: function.lua
+    meta:
+      comment: Reads one registry entry as the caller
+    source: file://reader.lua
+    method: read
+    modules: [registry]
+
+  - name: find_pages
+    kind: function.lua
+    meta:
+      comment: Finds the page entries as the caller
+    source: file://reader.lua
+    method: find
+    modules: [registry]
+
+  - name: store
+    kind: library.lua
+    meta:
+      comment: Rows of the page table for suites that need a stored page
+    source: file://store.lua
+    modules: [sql, uuid]
+
+  - name: publish_real
+    kind: function.lua
+    meta:
+      comment: The real core publish, run as the calling actor and scope
+    source: file://publish_helper.lua
+    method: publish
+    imports:
+      publish: kickside.dashboards:publish
+
+  - name: rules_test
+    kind: function.lua
+    meta: { type: test, group: kickside/dashboards, suite: access-rules }
+    source: file://rules_test.lua
+    method: run
+    modules: [security]
+    imports:
+      test: wippy.test:test
+      access: kickside.dashboards:kickside_access
+      fakes: app.access:fakes
+
+  - name: fakes
+    kind: library.lua
+    meta:
+      comment: Fake ports for the access library
+    source: file://fakes.lua
+
+  - name: record_test
+    kind: function.lua
+    meta: { type: test, group: kickside/dashboards, suite: access-record }
+    source: file://record_test.lua
+    method: run
+    modules: [security, funcs, uuid, registry, json]
+    imports:
+      test: wippy.test:test
+      access: kickside.dashboards:kickside_access
+      fakes: app.access:fakes
+      store: app.access:store
+
+  - name: share_test
+    kind: function.lua
+    meta: { type: test, group: kickside/dashboards, suite: access-share }
+    source: file://share_test.lua
+    method: run
+    modules: [security, funcs, uuid]
+    imports:
+      test: wippy.test:test
+      access: kickside.dashboards:kickside_access
+      share: kickside.dashboards:share
+      fakes: app.access:fakes
+      store: app.access:store
+
+  - name: teardown_test
+    kind: function.lua
+    meta: { type: test, group: kickside/dashboards, suite: access-teardown }
+    source: file://teardown_test.lua
+    method: run
+    modules: [security, funcs, contract, sql, uuid]
+    imports:
+      test: wippy.test:test
+      binding: kickside.dashboards:component_binding
+      store: app.access:store

@@ -1,0 +1,233 @@
+/* SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 */
+.dashboard-page__host {
+  height: 100%;
+}
+
+.dashboard-page__host > dashboard-layout {
+  display: block;
+  height: 100%;
+}
+
+.dashboard-page__unavailable {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--p-text-muted-color, var(--p-text-color));
+}
+
+/* The overlay of a polish run, the bar at the lower edge and the lines under the board (polishOverlay.ts). They stand beside the board, so no
+   capture holds them. The colours come from the theme; the system colours serve an app without a theme. */
+.dashboard-page--polish {
+  position: relative;
+}
+
+.dashboard-page__polish {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  padding: 1rem;
+  overflow: auto;
+  outline: none;
+  background: color-mix(in srgb, var(--p-content-background, Canvas) 45%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.dashboard-page__polish-card {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 27rem;
+  padding: 1.75rem 1.5rem 1.25rem;
+  text-align: center;
+  color: var(--p-text-color, CanvasText);
+  background: var(--p-content-background, Canvas);
+  border: 1px solid var(--p-content-border-color, GrayText);
+  border-radius: var(--p-content-border-radius, 12px);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.22);
+}
+
+.dashboard-page__polish-spinner {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 1.25rem;
+  box-sizing: border-box;
+  border: 3px solid var(--p-content-border-color, GrayText);
+  border-top-color: var(--p-primary-color, Highlight);
+  border-radius: 50%;
+  animation: dashboard-page-polish-turn 1s linear infinite;
+}
+
+@keyframes dashboard-page-polish-turn {
+  to { transform: rotate(1turn); }
+}
+
+.dashboard-page__polish-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.dashboard-page__polish-text {
+  margin: 0.5rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.dashboard-page__polish-progress {
+  margin: 1rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-page__polish-show,
+.dashboard-page__polish-second,
+.dashboard-page__line-action {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+/* The two colours of normal text, changed over: the contrast is the same in every theme. */
+.dashboard-page__polish-show {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 1.25rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--p-content-background, Canvas);
+  background: var(--p-text-color, CanvasText);
+  border: 1px solid transparent;
+}
+
+.dashboard-page__polish-second {
+  min-height: 2.75rem;
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  background: none;
+  border: 0;
+}
+
+.dashboard-page__polish-second:disabled {
+  cursor: default;
+  text-decoration: none;
+}
+
+.dashboard-page__polish-note {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.dashboard-page__polish-show:focus-visible,
+.dashboard-page__polish-second:focus-visible,
+.dashboard-page__line-action:focus-visible,
+.dashboard-page__bar-close:focus-visible {
+  outline: 2px solid var(--p-text-color, CanvasText);
+  outline-offset: 2px;
+}
+
+/* No height of its own, so the board keeps its size. */
+.dashboard-page__bar-place {
+  position: sticky;
+  bottom: 0;
+  z-index: 999;
+  flex: none;
+  height: 0;
+}
+
+.dashboard-page__bar {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--p-text-color, CanvasText);
+  background: var(--p-content-background, Canvas);
+  border: 1px solid var(--p-content-border-color, GrayText);
+  border-radius: var(--p-content-border-radius, 12px);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.2);
+}
+
+.dashboard-page__bar .dashboard-page__line-action {
+  flex: none;
+  min-height: 2.25rem;
+  font-weight: 600;
+}
+
+.dashboard-page__bar-close {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+}
+
+.dashboard-page--lines {
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-page--lines > .dashboard-page__host {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.dashboard-page__lines {
+  flex: none;
+  padding: 0.25rem 1rem;
+  font-size: 0.8125rem;
+  text-align: center;
+  color: var(--p-text-color, CanvasText);
+}
+
+.dashboard-page__line {
+  margin: 0;
+}
+
+.dashboard-page__line-action {
+  min-height: 1.75rem;
+  padding: 0 0.25rem;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  background: none;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-page__polish-spinner { animation: none; }
+}

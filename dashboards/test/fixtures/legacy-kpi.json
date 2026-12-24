@@ -1,0 +1,12 @@
+{
+  "fields": { "value": "value" },
+  "options": {},
+  "data": {
+    "schema": "kickside.dashboard_frame",
+    "fields": [
+      { "name": "value", "type": "number", "role": "measure", "nullable": false },
+      { "name": "previous", "type": "string", "role": "dimension", "nullable": false }
+    ],
+    "rows": [[42, "Earlier period"]]
+  }
+}

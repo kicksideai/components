@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 */
+/* No ground of its own: the shell paints the ground of the app behind a page, as it does behind the Home page,
+   and the tile cards sit on it in light and dark. */
+html, body {
+  height: 100%;
+  margin: 0;
+  background: transparent;
+  color: var(--p-text-color, inherit);
+}
+
+#app {
+  height: 100%;
+}

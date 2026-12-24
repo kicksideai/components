@@ -252,6 +252,16 @@
       "module": "docscout",
       "engine": "postgres",
       "commands": "set -euo pipefail\nexport TMPDIR=\"$PWD/.scratch\"\nmkdir -p \"$TMPDIR\"\nnode docscout/test/check-package-bindings.mjs\nnode --test docscout/test/build-inputs.test.mjs\nmake -C docscout lockrefresh ui-install build typecheck test-ui lint\ndatabase=\"ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_docscout\"\ncreatedb \"$database\"\ntrap 'dropdb \"$database\"' EXIT\nmake -C docscout test-pg WIPPY_ARGS=\"--set vars.pg_database=$database\"\n"
+    },
+    {
+      "module": "dashboards",
+      "engine": "sqlite",
+      "commands": "set -euo pipefail\nexport TMPDIR=\"$PWD/.scratch\"\nmkdir -p \"$TMPDIR\"\nmake -C dashboards ui-setup build typecheck test-ui check setup lint test\nversion=$(jq -er '.\"dashboards\" // \"0.1.0\"' .release-please-manifest.json)\nwippy publish --config dashboards --version \"$version\" --dry-run --create --module-visibility public --module-type plugin --embed kickside.dashboards:ui_fs --embed kickside.dashboards:tile_helper_fs\n"
+    },
+    {
+      "module": "dashboards",
+      "engine": "postgres",
+      "commands": "set -euo pipefail\nexport TMPDIR=\"$PWD/.scratch\"\nmkdir -p \"$TMPDIR\"\nmake -C dashboards ui-setup build typecheck test-ui check setup lint\ndatabase=\"ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_dashboards\"\ncreatedb \"$database\"\ntrap 'dropdb \"$database\"' EXIT\nmake -C dashboards test-pg WIPPY_ARGS=\"--set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT\"\nversion=$(jq -er '.\"dashboards\" // \"0.1.0\"' .release-please-manifest.json)\nwippy publish --config dashboards --version \"$version\" --dry-run --create --module-visibility public --module-type plugin --embed kickside.dashboards:ui_fs --embed kickside.dashboards:tile_helper_fs\n"
     }
   ]
 }

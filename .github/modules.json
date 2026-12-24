@@ -50,6 +50,52 @@
       "pg_database": "dashboard_test",
       "extra_tests": []
     },
+    "dashboards": {
+      "path": "dashboards",
+      "organization": "kickside",
+      "module": "dashboards",
+      "type": "plugin",
+      "visibility": "public",
+      "embed": [
+        "kickside.dashboards:ui_fs",
+        "kickside.dashboards:tile_helper_fs"
+      ],
+      "targets": [
+        "ui-kit",
+        "ui-setup",
+        "build",
+        "typecheck",
+        "test-ui",
+        "setup",
+        "lockrefresh",
+        "lint",
+        "strict",
+        "check",
+        "test",
+        "test-pg",
+        "pack",
+        "verify"
+      ],
+      "harness": "test",
+      "profiles": [
+        "postgres"
+      ],
+      "pg_database": "kickside_test_dashboards",
+      "extra_tests": [
+        [
+          "make",
+          "typecheck"
+        ],
+        [
+          "make",
+          "test-ui"
+        ],
+        [
+          "make",
+          "check"
+        ]
+      ]
+    },
     "research": {
       "path": "research",
       "organization": "kickside",

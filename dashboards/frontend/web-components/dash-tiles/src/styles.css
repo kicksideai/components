@@ -1,0 +1,998 @@
+/* SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 */
+@import "@wippy-fe/theme/theme-config.css";
+
+/* Sizing block: unknown elements default to display:inline and collapse. */
+:host {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  color: var(--p-text-color);
+  font-family: inherit;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+
+:host > div {
+  width: 100%;
+  height: 100%;
+}
+
+/* dash-text. */
+/* Every tile draws inside a TileRoot (the container named tile). Its width is the width of the tile element,
+   so the @container rules below follow the tile, never the window. Content that is taller than the tile
+   scrolls in the TileRoot. */
+.dash-text {
+  padding: 0.75rem;
+  box-sizing: border-box;
+  color: var(--dash-text-color, var(--p-text-color));
+  font-size: var(--dash-text-size, inherit);
+}
+
+/* Markdown block margins supply the vertical inset. */
+.dash-text:has(.dash-text__markdown) {
+  padding-block: 0;
+}
+
+.dash-text__markdown {
+  display: block;
+  color: inherit;
+  font: inherit;
+}
+
+.dash-text__none {
+  margin: 0;
+  color: var(--p-text-muted-color);
+}
+
+.dash-text__plain {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The label above a text: the look of the label of a KPI. */
+.dash-text__label {
+  margin: 0 0 0.25rem;
+  font-size: var(--dash-tile-title-size, 0.875rem);
+  color: var(--dash-text-label-color, var(--dash-tile-title-color, var(--p-text-muted-color)));
+  font-weight: var(--dash-tile-title-weight, inherit);
+  overflow-wrap: anywhere;
+}
+
+/* A Markdown text has no block padding, so the label brings the inset at the top. */
+.dash-text--labelled:has(.dash-text__markdown) { padding-block-start: 0.75rem; }
+
+/* One short paragraph under a label is the statement of the page: larger than body text and smaller than the number of
+   a KPI. The renderer of Markdown sets its own size from the host token --p-font-body-scale (13 px at the scale 1), so
+   the scale carries the size into it. The size follows the width of the tile. --dash-text-size of the author wins.
+   The text stands under its label, as the number of a KPI does. */
+.dash-text--statement {
+  --dash-statement-scale: 1.5;
+  --dash-statement-size: var(--dash-text-size, calc(0.8125rem * var(--dash-statement-scale)));
+}
+
+.dash-text--statement .dash-text__label { margin-block-end: 0.5rem; }
+
+.dash-text--statement .dash-text__markdown,
+.dash-text--statement .dash-text__plain {
+  /* The lines stay short enough to read. */
+  max-inline-size: calc(var(--dash-statement-size) * 32);
+  text-wrap: pretty;
+}
+
+.dash-text--statement .dash-text__markdown {
+  --p-font-body-scale: var(--dash-statement-scale);
+  --p-font-body-line-height: 1.4;
+  /* The first paragraph of the renderer has a top margin of 1 em of its own text. It stays inside this box and is taken
+     back outside, so that the gap under the label is the one of the label. */
+  display: flow-root;
+  margin-block-start: calc(-0.8125rem * var(--p-font-body-scale));
+}
+
+.dash-text--statement .dash-text__plain {
+  font-size: var(--dash-statement-size);
+  line-height: 1.4;
+}
+
+/* A browser that divides lengths takes the size of the author into the renderer too. */
+@supports (line-height: calc(2px / 1px)) {
+  .dash-text--statement .dash-text__markdown {
+    --p-font-body-scale: calc(var(--dash-statement-size) / 0.8125rem);
+  }
+}
+
+@container tile (width < 240px) {
+  .dash-text--statement { --dash-statement-scale: 1.3; }
+}
+
+@container tile (width >= 480px) {
+  .dash-text--statement { --dash-statement-scale: 1.7; }
+}
+
+@container tile (width >= 720px) {
+  .dash-text--statement { --dash-statement-scale: 1.85; }
+}
+
+/* The report frame's top-right action has a fixed place beside the title. */
+.dash-kpi__label,
+.dash-text__label,
+.dash-chart__title,
+.dash-echarts__title,
+.dash-table__caption,
+.dash-text__plain {
+  padding-inline-end: var(--dash-tile-action-space, 0px);
+}
+
+.dash-table .dash-table__caption { padding-inline-end: calc(0.75rem + var(--dash-tile-action-space, 0px)); }
+
+/* Probe elements: their resolved colour is read by script for the chart canvas (use-theme-colors.ts). */
+.dash-probe,
+.dash-probe.dash-table__status {
+  display: none;
+}
+
+.dash-probe--text {
+  color: var(--p-text-color);
+}
+
+.dash-probe--muted {
+  color: var(--p-text-muted-color);
+}
+
+.dash-probe--grid {
+  color: var(--p-content-border-color);
+}
+
+.dash-probe--surface {
+  color: var(--p-content-background);
+}
+
+/* The colour of a tone in a bar or a slice: at least 3:1 to the card, and stronger than the text of a chip. The routine tone
+   is the normal severity, which stays behind the urgent ones. */
+.dash-probe--tone[data-tone="good"] { color: var(--dash-status-good, color-mix(in srgb, var(--p-success-500) 75%, black)); }
+.dash-probe--tone[data-tone="warning"] { color: var(--dash-status-warning, color-mix(in srgb, var(--p-warn-500) 92%, black)); }
+.dash-probe--tone[data-tone="bad"] { color: var(--dash-status-bad, color-mix(in srgb, var(--p-danger-500) 90%, black)); }
+.dash-probe--tone[data-tone="neutral"] { color: var(--dash-status-neutral, color-mix(in srgb, var(--p-surface-500) 80%, white)); }
+.dash-probe--tone[data-tone="info"] { color: var(--dash-status-info, color-mix(in srgb, var(--p-info-500) 80%, black)); }
+.dash-probe--tone[data-tone="routine"] { color: color-mix(in srgb, color-mix(in srgb, var(--p-info-600) 30%, var(--p-surface-500)) 88%, white); }
+:host(.w-theme-dark) .dash-probe--tone[data-tone="good"] { color: var(--dash-status-good, var(--p-success-500)); }
+:host(.w-theme-dark) .dash-probe--tone[data-tone="warning"] { color: var(--dash-status-warning, var(--p-warn-500)); }
+:host(.w-theme-dark) .dash-probe--tone[data-tone="bad"] { color: var(--dash-status-bad, var(--p-danger-500)); }
+:host(.w-theme-dark) .dash-probe--tone[data-tone="neutral"] { color: var(--dash-status-neutral, var(--p-surface-500)); }
+:host(.w-theme-dark) .dash-probe--tone[data-tone="info"] { color: var(--dash-status-info, var(--p-info-500)); }
+:host(.w-theme-dark) .dash-probe--tone[data-tone="routine"] { color: color-mix(in srgb, var(--p-info-500) 25%, var(--p-surface-500)); }
+@media (prefers-color-scheme: dark) {
+  :host(:not(.w-theme-light)) .dash-probe--tone[data-tone="good"] { color: var(--dash-status-good, var(--p-success-500)); }
+  :host(:not(.w-theme-light)) .dash-probe--tone[data-tone="warning"] { color: var(--dash-status-warning, var(--p-warn-500)); }
+  :host(:not(.w-theme-light)) .dash-probe--tone[data-tone="bad"] { color: var(--dash-status-bad, var(--p-danger-500)); }
+  :host(:not(.w-theme-light)) .dash-probe--tone[data-tone="neutral"] { color: var(--dash-status-neutral, var(--p-surface-500)); }
+  :host(:not(.w-theme-light)) .dash-probe--tone[data-tone="info"] { color: var(--dash-status-info, var(--p-info-500)); }
+  :host(:not(.w-theme-light)) .dash-probe--tone[data-tone="routine"] { color: color-mix(in srgb, var(--p-info-500) 25%, var(--p-surface-500)); }
+}
+
+/* Text for screen readers only. */
+.dash-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* dash-kpi. Top-aligned: in a row made tall by a chart, the label lines up with the titles of the
+   tiles beside it instead of floating in the middle of the tile. */
+.dash-kpi {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.25rem;
+  min-height: 100%;
+  padding: 0.75rem;
+  box-sizing: border-box;
+  color: var(--p-text-color);
+}
+
+.dash-kpi__label {
+  margin: 0;
+  font-size: var(--dash-tile-title-size, 0.875rem);
+  color: var(--dash-kpi-label-color, var(--dash-tile-title-color, var(--p-text-muted-color)));
+  font-weight: var(--dash-tile-title-weight, inherit);
+}
+
+.dash-kpi__value {
+  margin: 0;
+  color: var(--dash-kpi-value-color, inherit);
+  font-size: var(--dash-kpi-value-size, 2rem);
+  font-weight: var(--dash-kpi-value-weight, 600);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  /* One line. use-fit-text.ts makes a longer number smaller. */
+  white-space: nowrap;
+}
+
+.dash-kpi__value--none {
+  white-space: normal;
+  font-size: var(--dash-kpi-value-size, 1.25rem);
+  font-weight: var(--dash-kpi-value-weight, 400);
+  color: var(--dash-kpi-value-color, var(--p-text-muted-color));
+}
+
+.dash-kpi--hero {
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+
+.dash-kpi--hero .dash-kpi__value {
+  /* Fit a short reading at the claimed 240 px minimum while retaining the board's font caps. */
+  font-size: var(--dash-kpi-value-size, min(36cqi, var(--dash-kpi-hero-size, 112px), var(--dash-kpi-hero-limit, 90px)));
+  line-height: 1.05;
+  font-weight: var(--dash-kpi-value-weight, 600);
+}
+
+.dash-kpi--hero .dash-kpi__value {
+  font-family: var(--dash-kpi-hero-font-family, var(--p-font-heading-family));
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.dash-kpi--hero .dash-kpi__affix {
+  font-size: 0.48em;
+}
+
+.dash-kpi--compact {
+  padding: 0.75rem;
+}
+
+.dash-kpi__affix { font-size: 0.6em; }
+
+.dash-kpi--compact .dash-kpi__value {
+  font-size: var(--dash-kpi-value-size, 1.5rem);
+}
+
+/* Support cards use their own value role. Container units reduce it in narrow slots. */
+.dash-kpi--support .dash-kpi__value {
+  font-size: var(--dash-kpi-value-size, clamp(2rem, 15cqi, 3rem));
+  line-height: 1.15;
+}
+.dash-kpi--support .dash-kpi__value--none { font-size: var(--dash-kpi-value-size, 1.25rem); }
+
+.dash-kpi__eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+/* The small line belongs to the label below it. */
+.dash-kpi--hero .dash-kpi__eyebrow + .dash-kpi__label { margin-block-start: -0.25rem; }
+
+.dash-kpi__comparison {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.dash-kpi__delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--p-content-border-radius);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--p-text-hover-muted-color, var(--p-text-muted-color));
+  background: var(--p-content-hover-background);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The text of a chip has a contrast of 4.5:1 to its own ground with the theme of the host (chip-contrast.browser.test.ts). */
+.dash-kpi__delta--good {
+  color: var(--dash-kpi-delta-positive-color, var(--p-success-800));
+  background: color-mix(in srgb, var(--p-success-500) 15%, transparent);
+}
+
+.dash-kpi__delta--bad {
+  color: var(--dash-kpi-delta-negative-color, var(--p-danger-700));
+  background: color-mix(in srgb, var(--p-danger-500) 15%, transparent);
+}
+
+:host(.w-theme-dark) .dash-kpi__delta--good { color: var(--dash-kpi-delta-positive-color, var(--p-success-300)); }
+:host(.w-theme-dark) .dash-kpi__delta--bad { color: var(--dash-kpi-delta-negative-color, var(--p-danger-300)); }
+
+@media (prefers-color-scheme: dark) {
+  :host(:not(.w-theme-light)) .dash-kpi__delta--good { color: var(--dash-kpi-delta-positive-color, var(--p-success-300)); }
+  :host(:not(.w-theme-light)) .dash-kpi__delta--bad { color: var(--dash-kpi-delta-negative-color, var(--p-danger-300)); }
+}
+
+.dash-kpi__baseline,
+.dash-kpi__caption {
+  margin: 0;
+  color: var(--p-text-muted-color);
+  overflow-wrap: anywhere;
+}
+
+.dash-kpi__baseline { font-size: 0.8125rem; }
+.dash-kpi__caption { font-size: 0.875rem; line-height: 1.5; }
+/* The number leads. The text below it is 16 px in a tile of 350 px and 18 px from 560 px on, with the chip at its size. */
+.dash-kpi--hero :is(.dash-kpi__delta, .dash-kpi__baseline, .dash-kpi__caption) { font-size: clamp(1rem, 0.79rem + 0.96cqi, 1.125rem); }
+.dash-kpi--hero .dash-kpi__caption { line-height: 1.4; }
+.dash-kpi--hero .dash-kpi__value--none { font-size: var(--dash-kpi-value-size, 1.25rem); }
+
+/* What stands beside the number in a wide card, and below it in a narrow one. The details follow the width of this box. */
+.dash-kpi__side { container: kpi-side / inline-size; display: flex; flex-direction: column; gap: inherit; min-width: 0; flex: none; }
+/* A trend takes the free height, and ends at the same line in every card of a row. */
+.dash-kpi__side:has(> .dash-kpi__course) { flex: 1 0 auto; }
+
+/* A card of 720 px (676 px inside its frame) has two zones: the number with its meaning, then its details over its trend. */
+@container tile (width >= 676px) {
+  /* Two classes, so that a theme that sets the gap of a lead or a supporting card keeps this spacing. */
+  .dash-kpi.dash-kpi--zones {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: repeat(5, auto) 1fr;
+    gap: 0 2rem;
+  }
+  .dash-kpi--zones > :not(.dash-kpi__side) { grid-column: 1; }
+  .dash-kpi--zones > :not(.dash-kpi__side) + :not(.dash-kpi__side) { margin-block-start: 0.25rem; }
+  .dash-kpi--hero.dash-kpi--zones > :not(.dash-kpi__side) + :not(.dash-kpi__side) { margin-block-start: 0.5rem; }
+  .dash-kpi--hero.dash-kpi--zones > .dash-kpi__eyebrow + .dash-kpi__label { margin-block-start: 0.25rem; }
+  .dash-kpi--zones > .dash-kpi__side { grid-column: 2; grid-row: 1 / -1; gap: 0.75rem; }
+  /* The first label stands on the line of the title. */
+  .dash-kpi--zones .dash-kpi__details { order: -1; margin-block-start: 2px; }
+  .dash-kpi.dash-kpi--zones .dash-kpi__side:not(:has(> .dash-kpi__details)) > .dash-kpi__course { margin-block-start: 2px; padding-block-start: 0; }
+  /* Without a trend below them, the details of a lead card stand beside its number: their middle on the middle of the
+     number, or their top on its top when they are taller. They move without a change of the height of the card. */
+  .dash-kpi--hero.dash-kpi--zones > .dash-kpi__side:not(:has(> .dash-kpi__course)) {
+    grid-row: calc(var(--dash-kpi-titles, 0) + 1) / -1;
+    align-self: start;
+    translate: 0 max(0px, var(--dash-kpi-number, calc(1.05 * min(36cqi, var(--dash-kpi-hero-size, 112px), var(--dash-kpi-hero-limit, 90px)))) / 2 - 50%);
+  }
+  .dash-kpi--hero:has(> .dash-kpi__label) > .dash-kpi__side:not(:has(> .dash-kpi__course)) { margin-block-start: 0.5rem; }
+  .dash-kpi--hero .dash-kpi__side:not(:has(> .dash-kpi__course)) .dash-kpi__details { margin-block-start: 0; }
+  .dash-kpi--hero .dash-kpi__side:not(:has(> .dash-kpi__course)) .dash-kpi__details dt { font-size: 13px; }
+  .dash-kpi--hero .dash-kpi__side:not(:has(> .dash-kpi__course)) .dash-kpi__details dd:not(.dash-kpi__change) { font-size: var(--dash-kpi-detail-size); }
+}
+
+/* The trend of a card: what it shows, the line, and its first and last x value. It ends at the same line in every card of a
+   row. A lead card gives the line all its free height. The side margins hold the half of the last point. row-needs.ts of
+   the board measures the card with the least height of the line. */
+.dash-kpi__course { display: flex; flex: none; flex-direction: column; gap: 0.25rem; min-width: 0; margin-block-start: auto; padding-block-start: 0.25rem; }
+.dash-kpi__trend {
+  position: relative;
+  flex: none;
+  height: 48px;
+  min-height: 48px;
+  margin-inline: 2px 5px;
+}
+.dash-kpi--hero .dash-kpi__course,
+.dash-kpi--support .dash-kpi__course { flex: 1 0 auto; margin-block-start: 0.5rem; padding-block-start: 0; }
+.dash-kpi--hero .dash-kpi__trend,
+.dash-kpi--support .dash-kpi__trend { flex: 1 1 48px; height: auto; }
+.dash-kpi--hero .dash-kpi__trend { min-height: 72px; }
+.dash-kpi__trend-label,
+.dash-kpi__trend-range { margin: 0; font-size: max(12px, 0.75rem); line-height: 1.4; color: var(--p-text-muted-color); }
+.dash-kpi__trend-label { overflow-wrap: anywhere; }
+.dash-kpi__trend-range { display: flex; justify-content: space-between; gap: 1rem; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+.dash-kpi__trend-range > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dash-kpi__trend svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.dash-kpi__trend-line { fill: none; stroke: currentColor; stroke-width: 2px; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.dash-kpi__trend-area { fill: currentColor; opacity: 0.12; }
+.dash-kpi__trend-point { position: absolute; width: 8px; height: 8px; translate: -50% -50%; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 2px var(--p-content-background); }
+/* The last period is not over: a hollow point without a line to it. */
+.dash-kpi__trend-point--open { box-sizing: border-box; border: 2px solid currentColor; background: var(--p-content-background); }
+
+.dash-kpi__details,
+.dash-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+/* detail-grid.ts gives the two lengths. */
+.dash-kpi__details { margin-block-start: 0.25rem; grid-template-columns: repeat(auto-fill, minmax(var(--dash-kpi-detail-track, 8rem), 1fr)); gap: 12px; }
+/* Two details that stand one below the other, each on one line, need less room between them. */
+.dash-kpi__details:not(.dash-kpi__details--many) { row-gap: 4px; }
+.dash-kpi__details > div { display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-start; gap: 0.375rem 0.75rem; }
+.dash-kpi__details dt { flex: 1 1 var(--dash-kpi-detail-basis, 100%); min-width: 40%; }
+.dash-kpi__details dd { flex: 0 1 auto; min-width: var(--dash-kpi-detail-basis, 100%); }
+.dash-kpi__details > div, .dash-stats__item { min-width: 0; }
+.dash-kpi__details dt,
+.dash-stats dt { font-size: max(12px, 0.75rem); color: var(--p-text-muted-color); overflow-wrap: anywhere; }
+.dash-kpi__details dd,
+.dash-stats dd {
+  margin: 0.375rem 0 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+  overflow-wrap: anywhere;
+}
+.dash-kpi__details dd { margin: 0; }
+
+.dash-kpi--hero .dash-kpi__details dd { font-size: clamp(1.25rem, 9.375cqi + 2.25px, 1.875rem); line-height: 1.2; }
+.dash-kpi--hero .dash-kpi__details--many dd { font-size: clamp(1.25rem, 9.375cqi + 2.25px, 1.5rem); }
+.dash-kpi .dash-kpi__details .dash-kpi__change { color: var(--p-text-muted-color); font-size: 0.8125rem; font-weight: 400; line-height: 1.5; }
+.dash-kpi .dash-kpi__change .dash-kpi__delta { font-size: inherit; }
+/* Beside its label in one column, every change takes the same width, so the numbers end on one line. */
+.dash-kpi .dash-kpi__details .dash-kpi__change { min-width: max(5.5rem, var(--dash-kpi-detail-basis, 100%)); }
+
+.dash-stats {
+  padding: 0.75rem;
+  box-sizing: border-box;
+  color: var(--p-text-color);
+}
+.dash-stats dt { color: var(--dash-stats-label-color, var(--p-text-muted-color)); }
+.dash-stats dd {
+  color: var(--dash-stats-value-color, inherit);
+  font-size: 1.3125rem;
+}
+
+.dash-stats__title {
+  margin: 0;
+  padding: 0.75rem 0.75rem 0;
+  color: var(--dash-tile-title-color, inherit);
+  font-size: var(--dash-tile-title-size, 0.875rem);
+  font-weight: var(--dash-tile-title-weight, 600);
+}
+.dash-stats__title + .dash-stats { padding-block-start: 0.5rem; }
+.dash-stats .dash-stats__change { margin-block-start: 0.25rem; color: var(--p-text-muted-color); font-size: 0.8125rem; font-weight: 400; }
+
+.dash-stats dd[data-missing] { color: var(--dash-stats-value-color, var(--p-text-muted-color)); font-size: 1rem; font-weight: 400; line-height: 1.96875rem; }
+
+/* Words stand on the line of the numbers beside them. A chip is smaller than a number, so it gets the same line height. */
+.dash-stats dd.dash-stats__text { font-size: 1.125rem; line-height: 1.96875rem; }
+.dash-stats dd:has(> .dash-table__status) { font-size: 0.875rem; }
+.dash-stats .dash-table__status { line-height: 1.5; vertical-align: middle; }
+/* A text to read. Its first line stands on the line of the numbers beside it. */
+.dash-stats dd.dash-stats__prose { margin-block-start: calc(0.375rem + 5px); font-size: 14px; font-weight: 400; line-height: 1.4; }
+
+/* A full 1000 px board leaves 956 px after the frame. Keep the wide strip on one row. */
+.dash-stats--columns { grid-template-columns: repeat(var(--dash-stats-columns), minmax(0, 1fr)); }
+@container tile (width < 956px) {
+  .dash-stats--columns { grid-template-columns: repeat(min(var(--dash-stats-columns), 4), minmax(0, 1fr)); }
+}
+@container tile (width < 480px) {
+  .dash-stats--columns { grid-template-columns: repeat(min(var(--dash-stats-columns), 2), minmax(0, 1fr)); }
+}
+/* A note takes a whole row, and later items fill a hole before it. On a wide strip of one row the note takes the free
+   width, and the other items their own. */
+.dash-stats { grid-auto-flow: row dense; }
+.dash-stats__item--note { grid-column: 1 / -1; }
+.dash-stats .dash-stats__item--note dd.dash-stats__prose { margin-block-start: 0.25rem; }
+@container tile (width >= 956px) {
+  .dash-stats--note { grid-template-columns: var(--dash-stats-tracks); column-gap: 2.5rem; }
+  .dash-stats--note .dash-stats__item--note { grid-column: auto; }
+  .dash-stats--note .dash-stats__item--note dd.dash-stats__prose { margin-block-start: calc(0.375rem + 5px); }
+}
+
+/* A list: the rows of a table, with the label at the left and the value at the right. */
+.dash-stats--list { display: block; padding: 0 0 0.75rem; font-size: 0.875rem; line-height: 1.5; }
+.dash-stats--list .dash-stats__item { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.25rem 0.75rem; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--p-content-border-color); }
+.dash-stats--list .dash-stats__item dt { flex: 1 1 30%; min-width: min-content; font-size: inherit; overflow-wrap: break-word; }
+.dash-stats--list .dash-stats__item dd,
+.dash-stats--list .dash-stats__item dd:is(.dash-stats__text, .dash-stats__prose, [data-missing]) { flex: 0 1 auto; max-width: 70%; margin: 0; font-size: inherit; font-weight: 500; line-height: inherit; text-align: end; }
+/* A number never breaks inside its digits: in a narrow card the change goes to the next line. */
+.dash-stats--list .dash-stats__item dd:not(.dash-stats__text, .dash-stats__prose, [data-missing]) { flex-shrink: 0; max-width: none; white-space: nowrap; }
+.dash-stats--list .dash-stats__item dd.dash-stats__change { flex: 0 0 auto; font-size: 0.8125rem; }
+.dash-stats--list :is(.dash-table__status, .dash-kpi__delta) { margin-block: -2px; }
+
+/* dash-select. */
+/* The claimed height (96 px) holds the label, the control and the padding with room to spare (about 91 px). A
+   place that is smaller anyway (a page whose own layout gives the tile less than its claim plus the frame)
+   scrolls inside the tile: content that is taller than its place never gets cut off (tile contract 5.5). */
+.dash-select {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 0.375rem;
+  height: 100%;
+  overflow-y: auto;
+  padding: var(--dash-control-padding, 0.75rem);
+  box-sizing: border-box;
+  color: var(--p-text-color);
+}
+
+.dash-select__label {
+  margin: 0;
+  font-size: var(--dash-tile-title-size, 0.875rem);
+  color: var(--dash-tile-title-color, var(--p-text-muted-color));
+  font-weight: var(--dash-tile-title-weight, inherit);
+}
+
+.dash-select__control {
+  width: 100%;
+}
+
+/* dash-chart. */
+.dash-chart {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0.75rem;
+  box-sizing: border-box;
+  color: var(--p-text-color);
+}
+
+.dash-chart__title {
+  color: var(--dash-tile-title-color, inherit);
+  margin: 0 0 0.25rem;
+  font-size: var(--dash-tile-title-size, 0.875rem);
+  font-weight: var(--dash-tile-title-weight, 600);
+  line-height: 1.5;
+}
+
+/* The chart fills whatever height the panel leaves. A percentage height would not resolve inside a
+   flex item, so the chart element is laid over the plot box instead. */
+.dash-chart__plot {
+  position: relative;
+  overflow: clip;
+  flex: 1 1 0;
+  min-height: 96px;
+}
+
+.dash-chart__viewport-group { display: flex; flex: 1 1 0; min-height: max(96px, var(--dash-plot-minimum, 0px)); min-width: 0; flex-direction: column; }
+/* Keep native scrolling available before measurement. Renderer overflow is clipped
+   by the plot, so only a plot wider than its viewport creates a scrollbar. */
+.dash-chart__viewport { display: flex; flex: 1 1 0; min-width: 0; min-height: 96px; overflow-x: auto; overflow-y: hidden; }
+.dash-chart__viewport .dash-chart__plot { flex: 1 0 auto; }
+.dash-chart__viewport:focus-visible { outline: var(--p-focus-ring-width) var(--p-focus-ring-style) var(--p-focus-ring-color); outline-offset: calc(-1 * var(--p-focus-ring-width)); }
+.dash-chart__scroll-cue { margin: 0.25rem 0 0; font-size: 0.75rem; color: var(--p-text-muted-color); }
+.dash-chart__context { flex: 0 0 auto; margin: 8px 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--p-text-muted-color); }
+
+/* Chart.js 0.2.0 has a fixed 200 px internal minimum with no public override.
+   Reserve it in the plot and claims rather than clipping its shadow canvas. */
+.dash-chart--chartjs .dash-chart__viewport-group { min-height: max(200px, var(--dash-plot-minimum, 0px)); }
+.dash-chart--chartjs .dash-chart__viewport,
+.dash-chart--chartjs .dash-chart__plot { min-height: 200px; }
+
+.dash-chart--round { container: dash-round / inline-size; }
+
+@container dash-round (width <= 320px) {
+  .dash-chart__viewport-group {
+    flex: 0 0 200px;
+    inline-size: min(100%, 200px);
+    align-self: center;
+  }
+}
+
+@container dash-round (width < 280px) {
+  .dash-chart__viewport-group {
+    flex-basis: 160px;
+    inline-size: min(100%, 160px);
+  }
+
+  .dash-chart--round :is(.dash-chart__viewport-group, .dash-chart__viewport, .dash-chart__plot) {
+    min-height: 160px;
+  }
+}
+
+.dash-chart__plot--ring {
+  container-type: size;
+}
+
+.dash-chart__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+/* The tile supplies both dimensions, so disable the element's fallback aspect ratio. */
+wippy-echarts.dash-chart__canvas,
+wippy-chartjs.dash-chart__canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  aspect-ratio: auto;
+}
+
+@container dash-round (width < 280px) {
+  /* Chart.js needs a 200 px canvas. Scale it into the 160 px plot. */
+  wippy-chartjs.dash-chart__canvas {
+    inset: 0 auto auto 0;
+    width: 125%;
+    height: 125%;
+    transform: scale(0.8);
+    transform-origin: top left;
+  }
+}
+
+/* Legends occupy normal flex space outside the plot scroller. The plot keeps a
+   96 px minimum; a smaller hand-written slot scrolls the TileRoot, never clips. */
+.dash-chart__legend {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 0.375rem 1rem;
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  font-size: max(12px, 0.75rem);
+  line-height: 1.5;
+}
+.dash-chart__legend li { display: flex; align-items: baseline; gap: 0.375rem; min-width: 0; overflow-wrap: anywhere; }
+.dash-chart__swatch { display: inline-block; flex: 0 0 0.5rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--dash-legend-color); }
+/* A period that is not over, in the colour of its series. Two open series share a quiet marker. */
+.dash-chart__swatch--open { box-sizing: border-box; border: 1.5px solid var(--dash-legend-color, var(--p-text-muted-color)); background: none; }
+/* The marker of a line has the form of the line: dashes for an earlier period. */
+.dash-chart__swatch--dashed {
+  flex-basis: 1rem;
+  width: 1rem;
+  border-radius: 0;
+  background: linear-gradient(90deg, var(--dash-legend-color) 0 37.5%, transparent 37.5% 62.5%, var(--dash-legend-color) 62.5%) center / 100% 2px no-repeat;
+}
+.dash-chart__open { color: var(--p-text-muted-color); }
+
+/* The ring's hole is 66% or more of the plot's shorter side; keep the text inside it. */
+.dash-ring__centre {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 60cqmin;
+  height: 60cqmin;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+
+.dash-ring__percentage {
+  font-size: clamp(1rem, 16cqmin, 2rem);
+  line-height: 1.2;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-ring__total { margin: 0; }
+.dash-ring__total .dash-ring__percentage { display: block; inline-size: 100%; overflow: hidden; white-space: nowrap; }
+
+.dash-ring__caption,
+.dash-ring__denominator {
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color);
+}
+
+.dash-ring__caption {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.dash-ring__denominator {
+  inline-size: 100%;
+  min-inline-size: 0;
+  white-space: normal;
+  flex: 0 0 auto;
+  margin: 0.25rem 0 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reveal the text alternative over the chart while a filter button has focus. */
+.dash-chart-data:focus-within {
+  inset: 0.25rem;
+  z-index: 1;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0.5rem;
+  overflow: auto;
+  clip-path: none;
+  white-space: normal;
+  background: var(--p-content-background);
+  color: var(--p-text-color);
+}
+
+.dash-chart-data__table {
+  width: 100%;
+  white-space: normal;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.dash-chart-data__table caption,
+.dash-chart-data__table th,
+.dash-chart-data__table td {
+  padding: 0.5rem;
+  text-align: start;
+  border-bottom: 1px solid var(--p-content-border-color);
+}
+
+.dash-chart-data__filter {
+  display: block;
+  margin-block-start: 0.25rem;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.dash-chart-data .dash-chart-data__filter:focus-visible,
+.dash-chart:focus-visible {
+  outline: var(--p-focus-ring-width) var(--p-focus-ring-style) var(--p-focus-ring-color);
+  outline-offset: var(--p-focus-ring-offset);
+}
+
+/* dash-table. */
+.dash-chart__legend--values { display: grid; gap: 0.25rem; }
+.dash-chart__legend--values li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; width: 100%; }
+.dash-chart__legend--values strong { font-weight: 600; font-variant-numeric: tabular-nums lining-nums; overflow-wrap: anywhere; }
+.dash-chart__total { margin: 0.5rem 0 0; font-size: 0.75rem; color: var(--p-text-muted-color); overflow-wrap: anywhere; }
+
+.dash-table-frame {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding-block-end: 0.75rem;
+}
+
+.dash-table__scroll-cue { margin: 0; padding: 0.25rem 0.75rem 0; line-height: 1.5; }
+/* The viewer scrolled to the last row. The cue keeps its room, so that the table does not move. */
+.dash-table__scroll-cue--idle { visibility: hidden; }
+
+.dash-table {
+  /* Keep the cells’ screen-reader text inside this scroll box. */
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  box-sizing: border-box;
+  color: var(--p-text-color);
+}
+
+.dash-table:focus-visible {
+  outline: var(--p-focus-ring-width) var(--p-focus-ring-style) var(--p-focus-ring-color);
+  outline-offset: calc(-1 * var(--p-focus-ring-width));
+}
+
+.dash-table__grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+@container tile (width < 480px) {
+  .dash-table__grid {
+    overflow-wrap: anywhere;
+  }
+  /* Numbers, dates and chips stand on one line and take its width. The columns of text share the rest (columnRoom in table.ts). */
+  .dash-table__grid th {
+    width: var(--dash-column-width, auto);
+    min-width: var(--dash-column-least, 0);
+    white-space: var(--dash-column-wrap, normal);
+    overflow-wrap: break-word;
+  }
+  .dash-table__grid .dash-table__cell--line { white-space: nowrap; }
+  .dash-table__grid .dash-table__status { max-width: calc(16ch + 2rem); }
+  /* A few pixels were missing. The outer edges stay on the line of the title. */
+  .dash-table__grid--tight th { min-width: min(var(--dash-column-least, 0px), 10ch); white-space: normal; }
+  .dash-table__grid--tight :is(th, td):not(:first-child) { padding-inline-start: 0.375rem; }
+  .dash-table__grid--tight :is(th, td):not(:last-child) { padding-inline-end: 0.375rem; }
+}
+
+.dash-table__caption {
+  /* Page CSS can style the caption part, but another display puts the title below the names of the columns. */
+  display: table-caption !important;
+  color: var(--dash-tile-title-color, inherit);
+  /* The title stands on the same line as the title of a chart in the card beside it. */
+  padding: 0.75rem 0.75rem 0.5rem;
+  text-align: left;
+  font-size: var(--dash-tile-title-size, inherit);
+  font-weight: var(--dash-tile-title-weight, 600);
+  line-height: 1.5;
+}
+
+/* The button that opens the columns that a narrow tile leaves out. It stays in view while the table scrolls sideways. */
+.dash-table__more {
+  position: sticky;
+  left: 0.75rem;
+  display: block;
+  width: max-content;
+  margin: 0.25rem 0 0;
+  padding: 0.125rem 0;
+  border: 0;
+  background: none;
+  color: var(--kx-ink-primary);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.dash-table__more:hover { text-decoration: underline; }
+.dash-table__more:focus-visible {
+  outline: var(--p-focus-ring-width) var(--p-focus-ring-style) var(--p-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.dash-table__grid th,
+.dash-table__grid td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--p-content-border-color);
+}
+
+.dash-table__grid th {
+  position: sticky;
+  top: 0;
+  background: var(--p-content-background);
+  color: var(--p-text-muted-color);
+  font-weight: 600;
+}
+
+.dash-table__grid .dash-table__cell--numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-table__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375em;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0.125em 0.5em;
+  border-radius: 1em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dash-table__status-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+.dash-table__status-dot {
+  flex: none;
+  inline-size: 0.45em;
+  block-size: 0.45em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.dash-table__status[data-tone="good"] {
+  color: var(--dash-status-good, var(--p-success-800, var(--p-text-color)));
+  background: var(--p-success-100, var(--p-content-background));
+}
+
+.dash-table__status[data-tone="warning"] {
+  color: var(--dash-status-warning, var(--p-warn-800, var(--p-text-color)));
+  background: var(--p-warn-100, var(--p-content-background));
+}
+
+.dash-table__status[data-tone="bad"] {
+  color: var(--dash-status-bad, var(--p-danger-800, var(--p-text-color)));
+  background: var(--p-danger-100, var(--p-content-background));
+}
+
+.dash-table__status[data-tone="neutral"] {
+  color: var(--dash-status-neutral, var(--p-surface-600, var(--p-text-color)));
+  background: var(--p-surface-100, var(--p-content-background));
+}
+
+.dash-table__status[data-tone="info"] {
+  color: var(--dash-status-info, var(--p-info-800, var(--p-text-color)));
+  background: var(--p-info-100, var(--p-content-background));
+}
+
+:host(.w-theme-dark) .dash-table__status[data-tone="good"] {
+  color: var(--dash-status-good, var(--p-success-400, var(--p-text-color)));
+  background: var(--p-success-950, var(--p-content-background));
+}
+
+:host(.w-theme-dark) .dash-table__status[data-tone="warning"] {
+  color: var(--dash-status-warning, var(--p-warn-400, var(--p-text-color)));
+  background: var(--p-warn-950, var(--p-content-background));
+}
+
+:host(.w-theme-dark) .dash-table__status[data-tone="bad"] {
+  color: var(--dash-status-bad, var(--p-danger-400, var(--p-text-color)));
+  background: var(--p-danger-950, var(--p-content-background));
+}
+
+:host(.w-theme-dark) .dash-table__status[data-tone="neutral"] {
+  color: var(--dash-status-neutral, var(--p-surface-400, var(--p-text-color)));
+  background: var(--p-surface-950, var(--p-content-background));
+}
+
+:host(.w-theme-dark) .dash-table__status[data-tone="info"] {
+  color: var(--dash-status-info, var(--p-info-400, var(--p-text-color)));
+  background: var(--p-info-950, var(--p-content-background));
+}
+
+@media (prefers-color-scheme: dark) {
+  :host(:not(.w-theme-light)) .dash-table__status[data-tone="good"] {
+    color: var(--dash-status-good, var(--p-success-400, var(--p-text-color)));
+    background: var(--p-success-950, var(--p-content-background));
+  }
+  :host(:not(.w-theme-light)) .dash-table__status[data-tone="warning"] {
+    color: var(--dash-status-warning, var(--p-warn-400, var(--p-text-color)));
+    background: var(--p-warn-950, var(--p-content-background));
+  }
+  :host(:not(.w-theme-light)) .dash-table__status[data-tone="bad"] {
+    color: var(--dash-status-bad, var(--p-danger-400, var(--p-text-color)));
+    background: var(--p-danger-950, var(--p-content-background));
+  }
+  :host(:not(.w-theme-light)) .dash-table__status[data-tone="neutral"] {
+    color: var(--dash-status-neutral, var(--p-surface-400, var(--p-text-color)));
+    background: var(--p-surface-950, var(--p-content-background));
+  }
+  :host(:not(.w-theme-light)) .dash-table__status[data-tone="info"] {
+    color: var(--dash-status-info, var(--p-info-400, var(--p-text-color)));
+    background: var(--p-info-950, var(--p-content-background));
+  }
+}
+
+.dash-table__grid .dash-table__cell--none,
+.dash-table__none {
+  color: var(--p-text-muted-color);
+}
+
+/* Narrow tiles: smaller type and padding, so a tile stays usable at 320 px and below its preferred width. */
+@container tile (max-width: 239px) {
+  .dash-kpi,
+  .dash-select,
+  .dash-text {
+    padding: 0.5rem 0.625rem;
+  }
+
+  .dash-kpi__value {
+    font-size: var(--dash-kpi-value-size, 1.5rem);
+  }
+
+  .dash-table__grid th,
+  .dash-table__grid td {
+    padding: 0.375rem 0.5rem;
+  }
+}
+
+/* The artifact tile. */
+.dash-artifact {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dash-artifact__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dash-artifact__error {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: 0.75rem;
+  box-sizing: border-box;
+  text-align: center;
+  color: var(--p-text-color);
+}
+
+.dash-artifact__error-title {
+  font-weight: 600;
+  color: var(--kx-ink-danger);
+}
+
+.dash-artifact__error-detail {
+  font-size: 0.8125rem;
+  color: var(--p-text-muted-color);
+}
+
+.dash-table__date { white-space: nowrap; }

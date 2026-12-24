@@ -1,0 +1,255 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.dashboards.server_browser
+
+entries:
+  - name: config
+    kind: registry.entry
+    meta: { host: "" }
+
+  - name: binding
+    kind: contract.binding
+    contracts:
+      - contract: kickside.dashboards:page_opener
+        methods:
+          open: kickside.dashboards.server_browser:open
+          state: kickside.dashboards.server_browser:state
+          close: kickside.dashboards.server_browser:close
+
+  - name: open
+    kind: function.lua
+    source: file://opener.lua
+    method: open
+    modules: [time, security, registry, uuid, logger]
+    imports:
+      results: kickside.dashboards.server_browser:results
+    security:
+      policies:
+        - kickside.dashboards.server_browser:messages
+        - kickside.dashboards.server_browser:launch
+        - kickside.dashboards.server_browser:runtime
+        - kickside.dashboards.server_browser:runtime_names
+        - kickside.dashboards.server_browser:runtime_identity
+        - kickside.dashboards.server_browser:runtime_scope
+        - kickside.dashboards.server_browser:sign_in_policies
+        - kickside.dashboards.server_browser:services
+        - kickside.dashboards.server_browser:database_access
+
+  - name: state
+    kind: function.lua
+    source: file://opener.lua
+    method: state
+    modules: [time, security, registry, uuid, logger]
+    imports:
+      results: kickside.dashboards.server_browser:results
+    security:
+      policies:
+        - kickside.dashboards.server_browser:messages
+
+  - name: close
+    kind: function.lua
+    source: file://opener.lua
+    method: close
+    modules: [time, security, registry, uuid, logger]
+    imports:
+      results: kickside.dashboards.server_browser:results
+    security:
+      policies:
+        - kickside.dashboards.server_browser:messages
+
+  - name: runs
+    kind: function.lua
+    meta:
+      type: migration
+      timestamp: "2026-12-17T00:00:00Z"
+      depends_on: [ns:wippy.migration]
+    source: file://migration.lua
+    method: migrate
+    imports:
+      migration: wippy.migration:migration
+
+
+  - name: database_access
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources: [kickside.dashboards.server_browser:runs]
+      actions: [registry.get, db.get]
+      effect: allow
+
+  # The module wippy/browser shows this entry in its list "Used by", from version 0.0.2.
+  - name: used_by
+    kind: registry.entry
+    meta:
+      type: wippy.browser.use
+      title: Dashboard polish
+      description: "Polish of a dashboard opens the page in a browser that is on. Each run uses model tokens and sends pictures of the page to the model provider. One measured round with four pictures used about 190,000 to 250,000 tokens. The setting Server browser runs for each day limits the runs."
+
+  - name: setting.daily_limit
+    kind: registry.entry
+    meta: { type: 'kickside.settings:definition' }
+    namespace: kickside.dashboards.server_browser
+    key: daily_limit
+    value_type: int
+    default: 5
+    title: Server browser runs for each day
+    category: Dashboards
+    order: 10
+    description: "Polish opens pages in a browser of the module wippy/browser when one is on. Each run uses model tokens and sends pictures of the page to the model provider. This is the limit for all users together, from 1 to 100. The count starts again at midnight UTC."
+    scope: global
+    editable: true
+    visible: true
+    schema: { type: integer, minimum: 1, maximum: 100 }
+    validate_func: kickside.dashboards.server_browser:validate_limit
+
+  - name: validate_limit
+    kind: function.lua
+    source: file://quota.lua
+    method: validate
+    modules: [registry, time]
+    imports: &db
+      database: kickside.dashboards:database
+
+  - name: quota
+    kind: library.lua
+    source: file://quota.lua
+    modules: [registry, time]
+    imports: *db
+
+
+  - name: caller
+    kind: security.policy
+    meta: { private: true }
+    groups: []
+    policy:
+      resources:
+        - kickside.dashboards:page_opener
+        - kickside.dashboards.server_browser:binding
+        - kickside.dashboards.server_browser:open
+        - kickside.dashboards.server_browser:state
+        - kickside.dashboards.server_browser:close
+        - open
+        - state
+        - close
+      actions: [contract.get, contract.open, contract.call, funcs.call, registry.get]
+      effect: allow
+
+  - name: browser_use
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources: wippy.browser:browser
+      actions: browser.use
+      effect: allow
+
+  - name: messages
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources: '*'
+      actions: [process.send, process.listen, process.unlisten, process.registry.lookup]
+      effect: allow
+
+  - name: launch
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources: [kickside.dashboards.server_browser:config, kickside.dashboards.server_browser:lease]
+      actions: [registry.get, process.spawn]
+      effect: allow
+
+  - name: runtime
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources: '*'
+      actions: [process.host]
+      effect: allow
+
+  - name: runtime_names
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources: ['dashboards.polish.*']
+      actions: process.registry.register
+      effect: allow
+
+  - name: runtime_identity
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources: ['dashboards-polish:*']
+      actions: security.actor.create
+      effect: allow
+
+  # Wippy v0.3.70a does not check this right on the resource name custom, so it stays wide. The only new
+  # scope (select_browsers) holds only browser_use. sign_in extends the scope of this process, and it can
+  # read only the policies that sign_in_policies names.
+  - name: runtime_scope
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources: '*'
+      actions: security.scope.create
+      effect: allow
+
+  - name: sign_in_policies
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources:
+        - kickside.users.security:login_db_access
+        - kickside.users.security:login_env_read
+        - kickside.users.security:login_actor_create
+        - kickside.users.security:session_group_policy_read
+        - kickside.users.security:resolve_scope_groups
+        - kickside.users.security:login_role_resolve
+        - kickside.users.security:login_scope_compose
+        - kickside.users.security:login_token_mint
+        - kickside.users.security:login_settings_read
+        - kickside.dashboards.server_browser:browser_use
+      actions: security.policy.get
+      effect: allow
+
+  - name: services
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources:
+        - security
+        - PUBLIC_API_URL
+        - kickside.settings:*
+        - get_namespace
+        - kickside.users:user_provisioning
+        - kickside.users:provisioning_binding
+        - kickside.users.provisioning:provisioning_mint_session
+        - kickside.users.persist:session_revoker
+        - mint_session
+        - wippy.browser:browser
+        - wippy.browser:browser_binding
+        - wippy.browser.api:describe
+        - wippy.browser.api:open
+        - wippy.browser.api:state
+        - wippy.browser.api:close
+        - wippy.browser.api:help
+        - describe
+        - help
+        - open
+        - state
+        - close
+      actions: [env.get, contract.security, contract.get, contract.open, contract.call, funcs.call, registry.get]
+      effect: allow
+
+  - name: lease
+    kind: process.lua
+    meta: { private: true }
+    source: file://lease.lua
+    method: run
+    modules: [time, security, contract, env, json, funcs, logger]
+    imports:
+      quota: kickside.dashboards.server_browser:quota
+      results: kickside.dashboards.server_browser:results
+
+  - name: results
+    kind: library.lua
+    source: file://results.lua

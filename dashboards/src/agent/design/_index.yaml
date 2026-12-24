@@ -1,0 +1,101 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.dashboards.agent.design
+
+entries:
+  - name: anti-patterns
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.design_guide
+    data:
+      text: file://anti-patterns.md
+  - name: charts-tables
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.design_guide
+    data:
+      text: file://charts-tables.md
+  - name: colour-surfaces
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.design_guide
+    data:
+      text: file://colour-surfaces.md
+  - name: hierarchy-focal
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.design_guide
+    data:
+      text: file://hierarchy-focal.md
+  - name: pre-publish-checklist
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.design_guide
+    data:
+      text: file://pre-publish-checklist.md
+  - name: read-the-request
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.design_guide
+    data:
+      text: file://read-the-request.md
+  - name: responsive
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.design_guide
+    data:
+      text: file://responsive.md
+  - name: review-method
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.design_guide
+    data:
+      text: file://review-method.md
+  - name: spacing-sizing
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.design_guide
+    data:
+      text: file://spacing-sizing.md
+  - name: type-comparison
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.design_guide
+    data:
+      text: file://type-comparison.md
+  - name: type-kpi-wall
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.design_guide
+    data:
+      text: file://type-kpi-wall.md
+  - name: type-lookup-monitoring
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.design_guide
+    data:
+      text: file://type-lookup-monitoring.md
+  - name: type-operations
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.design_guide
+    data:
+      text: file://type-operations.md
+  - name: type-story-report
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.design_guide
+    data:
+      text: file://type-story-report.md
+  - name: typography
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.design_guide
+    data:
+      text: file://typography.md
+  - name: wow-rubric
+    kind: registry.entry
+    meta:
+      type: kickside.dashboards.design_guide
+    data:
+      text: file://wow-rubric.md

@@ -70,6 +70,8 @@ jobs:
         run: make -C agent-onboarding ui-kit
       - name: Materialize locked SSO UI Kit for license provenance
         run: make -C sso ui-kit
+      - name: Materialize locked Dashboards UI Kit for license provenance
+        run: make -C dashboards ui-kit
       - uses: kicksideai/.github/actions/legal-check@84995cf45e906d30492cc4a91d0760b6ffb4644e
         with:
           base: ${{ github.event.pull_request.base.sha }}

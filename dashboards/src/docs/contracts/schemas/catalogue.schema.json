@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wippy.ai/schemas/dashboards/catalogue.json",
+  "title": "Catalogue kickside.dashboards.catalogue/v1",
+  "description": "The catalogue document of the discovery contract (section 2). A request with ?kind= returns only the parts it names, so only schema and generated_at are always present. The document never holds a function id.",
+  "type": "object",
+  "required": ["schema", "generated_at"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "kickside.dashboards.catalogue/v1" },
+    "generated_at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$" },
+    "contracts": {
+      "type": "object",
+      "required": ["tile", "data_point", "live", "mapper", "frame"],
+      "additionalProperties": { "type": "string" }
+    },
+    "board": {
+      "type": "object",
+      "required": ["widths", "frame"],
+      "additionalProperties": false,
+      "properties": {
+        "widths": {
+          "type": "object",
+          "required": ["default", "md", "lg", "xl"],
+          "additionalProperties": { "type": "number", "minimum": 0 }
+        },
+        "frame": {
+          "type": "object",
+          "required": ["x", "y"],
+          "additionalProperties": false,
+          "properties": {
+            "x": { "type": "number", "minimum": 0 },
+            "y": { "type": "number", "minimum": 0 },
+            "padding": { "type": "number", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "shapes": { "type": "object", "additionalProperties": { "type": "string" } },
+    "tiles": { "type": "array", "items": { "$ref": "#/$defs/tile" } },
+    "surfaces": { "type": "array", "items": { "$ref": "#/$defs/surface" } },
+    "points": { "type": "array", "items": { "$ref": "#/$defs/point" } },
+    "mappers": { "type": "array", "items": { "$ref": "#/$defs/mapper" } },
+    "actions": { "type": "array", "items": { "$ref": "#/$defs/action" } },
+    "request_schema": { "type": "object" },
+    "docs": { "type": "array", "items": { "$ref": "#/$defs/doc" } },
+    "diagnostics": { "type": "array", "items": { "$ref": "#/$defs/diagnostic" } }
+  },
+  "$defs": {
+    "limits": {
+      "type": "object",
+      "required": ["min", "preferred"],
+      "properties": {
+        "min": { "type": "number" },
+        "preferred": { "type": "number" },
+        "max": { "type": "number" }
+      }
+    },
+    "tile": {
+      "type": "object",
+      "required": ["tile", "tile_version", "tag", "title", "description", "size_line", "inputs", "fields", "options_schema", "events", "size"],
+      "properties": {
+        "tile": { "type": "string" },
+        "tile_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "tag": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string", "maxLength": 300 },
+        "size_line": { "type": "string" },
+        "inputs": { "type": "object" },
+        "fields": { "type": "object" },
+        "options_schema": { "type": "object" },
+        "params": { "type": "array" },
+        "events": { "type": "object" },
+        "actions": { "type": "object" },
+        "default_data": { "type": "object" },
+        "default_actions": { "type": "object" },
+        "size": {
+          "type": "object",
+          "required": ["fit", "width", "height", "full_width", "size_classes"],
+          "properties": {
+            "fit": { "enum": ["small", "any", "wide", "full"] },
+            "width": { "$ref": "#/$defs/limits" },
+            "height": { "$ref": "#/$defs/limits" },
+            "full_width": { "type": "boolean" },
+            "size_classes": { "type": "object" }
+          }
+        },
+        "size_variants": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/tile/properties/size" }
+        },
+        "stream": { "type": "object" },
+        "state_display": { "type": "object" },
+        "draws_states": { "type": "boolean" },
+        "examples": { "type": "object" },
+        "css": { "$ref": "#/$defs/css" }
+      }
+    },
+    "css": {
+      "type": "object",
+      "description": "The CSS API of a tile: the parts that page CSS reaches with ::part(), and the custom properties that the tile reads. A purpose is an empty string when the name says it all.",
+      "additionalProperties": false,
+      "properties": {
+        "parts": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "maxProperties": 32,
+          "patternProperties": { "^[a-z][a-z0-9-]{0,39}$": { "type": "string", "maxLength": 120 } }
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "maxProperties": 32,
+          "patternProperties": { "^--[A-Za-z0-9_-]+$": { "type": "string", "maxLength": 160 } }
+        }
+      }
+    },
+    "surface": {
+      "type": "object",
+      "required": ["name", "title", "description", "base"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "base": { "enum": ["card", "plain"] }
+      }
+    },
+    "point": {
+      "type": "object",
+      "required": ["id", "title", "description", "form", "args_schema"],
+      "not": { "anyOf": [{ "required": ["func"] }, { "required": ["source"] }] },
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "form": { "enum": ["func", "mapped", "open"] },
+        "args_schema": { "type": "object" },
+        "output": { "type": "object" },
+        "example": { "type": "object" },
+        "mapper": { "type": "string" },
+        "mapper_params": { "type": "object" },
+        "rows_schema": { "type": "object" },
+        "live": { "type": "object" }
+      }
+    },
+    "mapper": {
+      "type": "object",
+      "required": ["id", "title", "description", "input_schema", "params_schema", "output", "examples"],
+      "not": { "required": ["func"] },
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "input_schema": { "type": "object" },
+        "params_schema": { "type": "object" },
+        "output": { "type": "object" },
+        "examples": { "type": "array" },
+        "max_input_rows": { "type": "integer" },
+        "needs_all_rows": { "type": "boolean" }
+      }
+    },
+    "action": {
+      "type": "object",
+      "required": ["id", "title", "description", "args_schema", "tile_args", "result_schema", "confirm"],
+      "not": { "required": ["func"] },
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "args_schema": { "type": "object" },
+        "tile_args": { "type": "array", "items": { "type": "string" } },
+        "result_schema": { "type": "object" },
+        "confirm": { "type": "boolean" }
+      }
+    },
+    "doc": {
+      "type": "object",
+      "required": ["id", "title", "path"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "path": { "type": "string" }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "required": ["entry", "field", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "entry": { "type": "string" },
+        "field": { "type": "string" },
+        "reason": { "type": "string" }
+      }
+    }
+  }
+}
