@@ -229,9 +229,9 @@ entries:
 
   - name: workflow_readable_handler
     kind: function.lua
-    source: file://workflow_dashboard_test.lua
+    source: file://workflow_readable_fixture.lua
     method: readable_handler
-    modules: [security, ctx]
+    modules: [security]
 
   - name: workflow_readable_fixture
     kind: contract.binding
@@ -244,6 +244,28 @@ entries:
           plan: app:workflow_readable_handler
           query: app:workflow_readable_handler
           lookup: app:workflow_readable_handler
+
+  - name: workflow_e2e_read
+    kind: function.lua
+    source: file://workflow_dashboard_test.lua
+    method: read_as
+    modules: [funcs, security, json]
+    imports:
+      test: wippy.test:test
+      publish: kickside.dashboards:publish
+      read: kickside.dashboards:read
+      remove: kickside.dashboards:remove
+
+  - name: workflow_e2e_publish
+    kind: function.lua
+    source: file://workflow_dashboard_test.lua
+    method: publish_as
+    modules: [funcs, security, json]
+    imports:
+      test: wippy.test:test
+      publish: kickside.dashboards:publish
+      read: kickside.dashboards:read
+      remove: kickside.dashboards:remove
 
   - name: deny_read
     kind: security.policy
@@ -390,7 +412,7 @@ entries:
       group: kickside/dashboards
       suite: workflow_dashboard
     source: file://workflow_dashboard_test.lua
-    modules: [funcs, security, registry, ctx]
+    modules: [funcs, security, json]
     imports:
       test: wippy.test:test
       publish: kickside.dashboards:publish

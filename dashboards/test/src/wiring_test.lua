@@ -24,8 +24,8 @@ local function define_tests()
             local entry = registry.get("kickside.dashboards:page_access_kickside")
             test.eq(entry.kind, "contract.binding")
             test.eq(entry.data.contracts[1].contract, "kickside.dashboards:page_access")
-            test.eq(entry.data.contracts[1].methods.can, "kickside.dashboards:page_access_kickside_can")
-            test.eq(entry.data.contracts[1].methods.published, "kickside.dashboards:page_access_kickside_published")
+            test.eq(entry.data.contracts[1].methods.can, "kickside.dashboards:page_access_can")
+            test.eq(entry.data.contracts[1].methods.published, "kickside.dashboards:page_access_published")
         end)
 
         test.it("declares the dashboard kind closed with component and deletable contracts", function()
@@ -50,7 +50,7 @@ local function define_tests()
                 if id == "kickside.dashboards:cleanup_policy" then found = true end
             end
             test.is_true(found)
-            for _, id in ipairs({ "page_access_kickside_can", "page_access_kickside_published", "page_share", "page_delete", "page_actions" }) do
+            for _, id in ipairs({ "page_access_can", "page_access_published", "page_share", "page_delete", "page_actions" }) do
                 local other = registry.get("kickside.dashboards:" .. id)
                 local policies = other.data.security and other.data.security.policies or {}
                 for _, p in ipairs(policies) do

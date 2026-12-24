@@ -5,7 +5,7 @@ local security = require("security")
 local test = require("test")
 local lib = require("saved_query_lib")
 
-local NS = "kickside.dashboards:"
+local NS = "kickside.dashboards.data:"
 
 -- Fake ports. calls holds each Block call; denied lists the component ids that the caller may not read.
 local function ports(options)

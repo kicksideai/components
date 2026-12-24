@@ -97,19 +97,19 @@ local function memory_store()
     }
 
     local ports = {
-        implementations = function(name)
-            if name == "definable" then return { "mem.store:definable" } end
-            if name == "loadable" then return { "mem.store:loadable" } end
-            if name == "readable" then return { "mem.store:readable" } end
+        find_implementations = function(name)
+            if name == "kickside.data:definable" then return { "mem.store:definable" } end
+            if name == "kickside.data:loadable" then return { "mem.store:loadable" } end
+            if name == "kickside.data:readable" then return { "mem.store:readable" } end
             return {}
         end,
         open = function(name, _binding)
-            if name == "definable" then return definer end
-            if name == "loadable" then return loader end
-            if name == "readable" then return reader end
+            if name == "kickside.data:definable" then return definer end
+            if name == "kickside.data:loadable" then return loader end
+            if name == "kickside.data:readable" then return reader end
             return nil
         end,
-        uuid = function()
+        new_id = function()
             seq = seq + 1
             return "run-" .. tostring(seq)
         end,
@@ -122,9 +122,9 @@ local function define_tests()
     test.describe("StoreRows neutral CSV writer", function()
         test.it("returns no_writable_store cleanly when no definable/loadable binding exists", function()
             local tool = store_rows.new({
-                implementations = function() return {} end,
+                find_implementations = function() return {} end,
                 open = function() return nil end,
-                uuid = function() return "r1" end,
+                new_id = function() return "r1" end,
             })
             local res, err = tool.handler({
                 title = "Expenses",

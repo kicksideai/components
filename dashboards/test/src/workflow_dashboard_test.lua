@@ -6,6 +6,7 @@
 local test = require("test")
 local funcs = require("funcs")
 local security = require("security")
+local json = require("json")
 local publish = require("publish")
 local read = require("read")
 local remove = require("remove")
@@ -15,109 +16,15 @@ local WF_SUMMARY = "workflow:wf_aqa_monitor.summary"
 local WF_BY_AREA = "workflow:wf_aqa_monitor.by_area"
 local WF_RECENT = "workflow:wf_aqa_monitor.recent_runs"
 
-local DATASETS = {
-    [WF_SUMMARY] = {
-        title = "AQA Health Monitor · summary",
-        description = "Latest completed run KPI summary",
-        columns = {
-            { name = "pass_rate", type = "number", nullable = false },
-            { name = "total_cases", type = "integer", nullable = false },
-            { name = "open_failures", type = "integer", nullable = false },
-            { name = "summary_line", type = "string", nullable = false },
-        },
-        rows = {
-            { pass_rate = 96.4, total_cases = 248, open_failures = 3, summary_line = "Pass rate held at 96.4% across 248 cases with 3 open failures." },
-        },
-        version = "run_0195_aqa_v4",
-        updated_at = "2026-12-24T12:00:00Z",
-    },
-    [WF_BY_AREA] = {
-        title = "AQA Health Monitor · by_area",
-        description = "Pass/fail counts per product area",
-        columns = {
-            { name = "area", type = "string", nullable = false },
-            { name = "passed", type = "integer", nullable = false },
-            { name = "failed", type = "integer", nullable = false },
-        },
-        rows = {
-            { area = "Workflows", passed = 74, failed = 0 },
-            { area = "Dashboards", passed = 62, failed = 0 },
-            { area = "Automations", passed = 58, failed = 1 },
-            { area = "Auth & SSO", passed = 51, failed = 2 },
-        },
-        version = "run_0195_aqa_v4",
-        updated_at = "2026-12-24T12:00:00Z",
-    },
-    [WF_RECENT] = {
-        title = "AQA Health Monitor · recent_runs",
-        description = "Recent scheduled test runs",
-        columns = {
-            { name = "run_date", type = "date", nullable = false },
-            { name = "suite", type = "string", nullable = false },
-            { name = "passed", type = "integer", nullable = false },
-            { name = "status", type = "string", nullable = false },
-        },
-        rows = {
-            { run_date = "2026-10-15", suite = "Nightly Full", passed = 230, status = "passed" },
-            { run_date = "2026-11-15", suite = "Nightly Full", passed = 240, status = "passed" },
-            { run_date = "2026-12-15", suite = "Nightly Full", passed = 245, status = "degraded" },
-        },
-        version = "run_0195_aqa_v4",
-        updated_at = "2026-12-24T12:00:00Z",
-    },
-}
-
--- Contract handler for app:workflow_readable_fixture (implements kickside.data:readable).
-local function readable_handler(request)
-    local actor = security.actor()
-    local id = actor and actor:id() or ""
-    if id ~= "wf-viewer" and id ~= "wf-author" then
-        return { success = false, error = { code = "permission_denied", message = "Workflow READ required" } }
-    end
-    if request.target == nil and request.from == nil then
-        local targets = {}
-        local q = type(request.query) == "string" and request.query:lower() or nil
-        for tid, ds in pairs(DATASETS) do
-            if not q or ds.title:lower():find(q, 1, true) or tid:lower():find(q, 1, true) then
-                targets[#targets + 1] = { id = tid, title = ds.title, description = ds.description, loadable = false }
-            end
-        end
-        table.sort(targets, function(a, b) return a.id < b.id end)
-        return { success = true, targets = targets }
-    end
-    if request.target then
-        local ds = DATASETS[request.target]
-        if not ds then return { success = false, error = { code = "not_found", message = "Unknown workflow target" } } end
-        return {
-            success = true, target = request.target, title = ds.title, loadable = false,
-            columns = ds.columns, key = {}, unique = {}, relations = {}, pseudo_columns = {},
-            columns_version = "cv1", data_version = ds.version,
-            capabilities = { aggregate = false, join = "none", derived = false, filtered_aggregates = false,
-                window = {}, buckets = {}, text = {}, lineage = { run_id = false }, row_ids = false, period_latest = false, render = false },
-            limits = { max_rows = 1000, default_rows = 1000, max_groups = 1000, max_joins = 0,
-                max_in_values = 1000, max_lookup_keys = 1000, max_period_in = 1000, max_depth = 16, max_nodes = 512, max_select = 32 },
-        }
-    end
-    local tid = request.from and request.from.target
-    local ds = DATASETS[tid]
-    if not ds then return { success = false, error = { code = "not_found", message = "Unknown workflow target" } } end
-    local limit = math.min(tonumber(request.limit) or 1000, #ds.rows)
-    local out = {}
-    for i = 1, limit do out[i] = ds.rows[i] end
-    return {
-        success = true, columns = ds.columns, rows = out,
-        page = { total = #ds.rows, filtered = #ds.rows, returned = #out, offset = 0, limit = limit },
-        data_versions = { [tid] = ds.version },
-        columns_versions = { [tid] = "cv1" },
-        data_updated_ats = { [tid] = ds.updated_at },
-        stats = { duration_ms = 2 },
-    }
-end
-
-local function as_actor(actor_id, fn)
+local function as_actor(actor_id)
     local actor = security.new_actor(actor_id, {})
     local scope = security.scope()
     return funcs.new():with_actor(actor):with_scope(scope), actor, scope
+end
+
+local function read_as(args)
+    local status, body = read.read(args.page_id, args.point, {})
+    return { status = status, body = body }
 end
 
 local function define_tests()
@@ -148,13 +55,14 @@ local function define_tests()
             test.is_nil(derr)
             test.eq(#desc.columns, 3)
             test.eq(#desc.sample.rows, 4)
-            test.eq(desc.changes.by, "version")
+            test.eq(desc.changes.mode, "version")
         end)
 
         test.it("publishes and reads a multi-tile dashboard backed exclusively by workflow targets", function()
             local page_id = "wf_aqa_health_e2e"
             pcall(remove.remove, page_id)
             local page_spec = {
+                publish = true,
                 spec = "kickside.dashboard_page",
                 id = page_id,
                 title = "AQA Health Monitor",
@@ -210,50 +118,68 @@ local function define_tests()
                     area_chart = { type = "chart.echarts", data = { main = "by_area" }, fields = { x = "area", y = "passed" }, options = { kind = "bar", label = "Passed by area" } },
                     trend_chart = { type = "chart.echarts", data = { main = "trend" }, fields = { x = "period", y = "total", series = "kind" }, options = { kind = "bar", grain = "month", open_period = false, label = "Monthly pass projection" } },
                 },
-                rows = {
-                    { tiles = { "summary" } },
-                    { tiles = { "pass_kpi", "area_chart" } },
-                    { tiles = { "trend_chart" } },
+                layout = {
+                    breakpoints = { md = 640, lg = 1024, xl = 1440 },
+                    layouts = {
+                        default = {
+                            direction = "vertical",
+                            children = {
+                                { direction = "horizontal", size = "120px", children = { { panel = "summary", size = "1fr" } } },
+                                { direction = "horizontal", size = "160px", children = { { panel = "pass_kpi", size = "1fr" } } },
+                                { direction = "horizontal", size = "320px", children = { { panel = "area_chart", size = "1fr" } } },
+                                { direction = "horizontal", size = "320px", children = { { panel = "trend_chart", size = "1fr" } } },
+                            },
+                        },
+                    },
                 },
             }
 
-            local published, perr = publish.publish(page_spec)
+            local raw = assert(json.encode(page_spec))
+            local author = as_actor("wf-author")
+            local published, perr = author:call("app:workflow_e2e_publish", { raw = raw })
             test.is_nil(perr)
             test.not_nil(published)
+            test.eq(published.err, nil)
+            test.not_nil(published.result)
 
-            -- Authorized viewer reads all 4 workflow-backed points cleanly
-            local ok_actor = security.new_actor("wf-viewer", {})
-            local kpi_status, kpi_body = read.read(page_id, "kpi_summary", {}, { actor = ok_actor })
-            test.eq(kpi_status, 200)
-            test.eq(kpi_body.state, "ready")
-            test.eq(kpi_body.data.schema, "kickside.dashboard_frame")
-            test.eq(kpi_body.data.rows[1][1], 96.4)
+            -- Authorized creator reads all 4 workflow-backed points cleanly
+            local kpi = author:call("app:workflow_e2e_read", { page_id = page_id, point = "kpi_summary" })
+            test.eq(kpi.status, 200)
+            test.eq(kpi.body.state, "ready")
+            test.eq(kpi.body.data.schema, "kickside.dashboard_frame")
+            test.eq(kpi.body.data.rows[1][1], 96.4)
 
-            local txt_status, txt_body = read.read(page_id, "ai_summary", {}, { actor = ok_actor })
-            test.eq(txt_status, 200)
-            test.eq(txt_body.data.summary_line, "Pass rate held at 96.4% across 248 cases with 3 open failures.")
+            local txt = author:call("app:workflow_e2e_read", { page_id = page_id, point = "ai_summary" })
+            test.eq(txt.status, 200)
+            test.eq(txt.body.data.summary_line, "Pass rate held at 96.4% across 248 cases with 3 open failures.")
 
-            local area_status, area_body = read.read(page_id, "by_area", {}, { actor = ok_actor })
-            test.eq(area_status, 200)
-            test.eq(#area_body.data.rows, 4)
+            local area = author:call("app:workflow_e2e_read", { page_id = page_id, point = "by_area" })
+            test.eq(area.status, 200)
+            test.eq(#area.body.data.rows, 4)
 
-            local proj_status, proj_body = read.read(page_id, "trend", {}, { actor = ok_actor })
-            test.eq(proj_status, 200)
-            test.eq(#proj_body.data.rows, 4) -- 3 actual months + 1 projected month
-            test.eq(proj_body.data.rows[4][2], "projected")
+            local proj = author:call("app:workflow_e2e_read", { page_id = page_id, point = "trend" })
+            test.eq(proj.status, 200)
+            test.eq(#proj.body.data.rows, 4)
+            test.eq(proj.body.data.rows[4][2], "projected")
 
-            -- Unauthorized viewer receives denied from the underlying workflow readable binding
-            local denied_actor = security.new_actor("stranger", {})
-            local d_status, d_body = read.read(page_id, "kpi_summary", {}, { actor = denied_actor })
-            test.ok(d_status == 403 or (d_body and d_body.state == "denied"), "unauthorized viewer must be denied")
+            -- Unauthorized viewer receives 404/403 denied
+            local stranger = as_actor("stranger")
+            local denied = stranger:call("app:workflow_e2e_read", { page_id = page_id, point = "kpi_summary" })
+            test.ok(denied.status == 403 or denied.status == 404 or (denied.body and denied.body.state == "denied"), "stranger must be denied")
 
             pcall(remove.remove, page_id)
         end)
     end)
 end
 
+local function publish_as(args)
+    local res, err = publish.publish(args.raw, {})
+    return { result = res, err = err }
+end
+
 local run_cases = test.run_cases(define_tests)
 return {
-    readable_handler = readable_handler,
+    read_as = read_as,
+    publish_as = publish_as,
     run = function(options) return run_cases(options) end,
 }

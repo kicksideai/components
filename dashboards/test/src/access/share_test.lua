@@ -403,7 +403,7 @@ local function define_tests()
             local legacy_snapshot = page({ page_id = snapshot.page_id, entry_id = "kickside.dashboards.pages:" .. snapshot.page_id })
             legacy_snapshot.created_by = nil
             legacy_snapshot.creation_id = nil
-            local before_claim = old_viewer:call("kickside.dashboards:page_access_kickside_can", { action = "view", page = legacy_snapshot })
+            local before_claim = old_viewer:call("kickside.dashboards:page_access_can", { action = "view", page = legacy_snapshot })
             test.is_true(before_claim.allowed, "the old audience sees the legacy page before the claim")
             local claimed = claim_caller:call("app.access:share_logic", { op = "share", page = snapshot })
             test.eq(claimed.status, 200)
@@ -412,12 +412,12 @@ local function define_tests()
             -- After the claim only the grants of the record decide. A caller with the old static view right
             -- has no access, and a caller with the publish right has none either.
             local entry_page = legacy_snapshot
-            local answer = old_viewer:call("kickside.dashboards:page_access_kickside_can", { action = "view", page = entry_page })
+            local answer = old_viewer:call("kickside.dashboards:page_access_can", { action = "view", page = entry_page })
             test.is_false(answer.allowed)
-            local admin_two = claim_caller:call("kickside.dashboards:page_access_kickside_can", { action = "edit", page = entry_page })
+            local admin_two = claim_caller:call("kickside.dashboards:page_access_can", { action = "edit", page = entry_page })
             test.is_true(admin_two.allowed)
             local other_admin = funcs.new():with_actor(assert(security.new_actor("admin-two", {}))):with_scope(rights_scope)
-            local blocked = other_admin:call("kickside.dashboards:page_access_kickside_can", { action = "edit", page = entry_page })
+            local blocked = other_admin:call("kickside.dashboards:page_access_can", { action = "edit", page = entry_page })
             test.is_false(blocked.allowed)
         end)
     end)

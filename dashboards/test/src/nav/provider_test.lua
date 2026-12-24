@@ -339,7 +339,7 @@ local function define_tests()
             local store = require("store")
             store.insert(id, "nav-owner", creation)
             local owner = caller("nav-owner")
-            local hook, err = owner:call("kickside.dashboards:page_access_kickside_published",
+            local hook, err = owner:call("kickside.dashboards:page_access_published",
                 { pages = { { page_id = id, creation_id = creation } } })
             test.is_nil(err)
             test.eq(#hook.warnings, 0)

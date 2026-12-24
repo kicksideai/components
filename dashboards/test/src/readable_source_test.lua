@@ -5,7 +5,7 @@ local registry = require("registry")
 local test = require("test")
 local shape = require("shape")
 
-local NS = "kickside.dashboards:"
+local NS = "kickside.dashboards.data:"
 local READER = "app:fake_store"
 local T = "fake.store:"
 

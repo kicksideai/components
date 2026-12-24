@@ -70,13 +70,13 @@ local function call(actor, id, args, scope)
     return result
 end
 local function can(actor, action, snapshot, scope)
-    return call(actor, "kickside.dashboards:page_access_kickside_can", { action = action, page = snapshot }, scope).allowed
+    return call(actor, "kickside.dashboards:page_access_can", { action = action, page = snapshot }, scope).allowed
 end
 local function has_record(page_id, creation_id)
     return call(OWNER, "kickside.component.system:exists", access.component_id(page_id, creation_id)) == true
 end
 local function hook(actor, items)
-    return call(actor, "kickside.dashboards:page_access_kickside_published", { pages = items })
+    return call(actor, "kickside.dashboards:page_access_published", { pages = items })
 end
 
 local function define_tests()
@@ -499,7 +499,7 @@ local function define_tests()
         end)
 
         test.it("carries the admission only on the two functions that need it", function()
-            for _, id in ipairs({ "kickside.dashboards:page_access_kickside_published", "kickside.dashboards:page_share" }) do
+            for _, id in ipairs({ "kickside.dashboards:page_access_published", "kickside.dashboards:page_share" }) do
                 local entry = registry.get(id)
                 local found = false
                 for _, policy in ipairs(entry.data.security.policies) do
@@ -507,7 +507,7 @@ local function define_tests()
                 end
                 test.is_true(found, id)
             end
-            for _, id in ipairs({ "kickside.dashboards:page_access_kickside_can", "kickside.dashboards:page_actions",
+            for _, id in ipairs({ "kickside.dashboards:page_access_can", "kickside.dashboards:page_actions",
                 "kickside.dashboards:page_delete", "kickside.dashboards:component_delete",
                 "kickside.dashboards:nav_list" }) do
                 local entry = registry.get(id)
