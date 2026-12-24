@@ -81,10 +81,16 @@ const toolEntries = Object.entries(expand(tools)).map(([name, tool]) => {
   const result = structuredClone(output)
   result.properties.success = { type: 'boolean', const: true, description: 'True when the contract call completes successfully.' }
   result.required = [...(result.required ?? []), 'success']
+  if (tool.approval && (typeof tool.approval.required !== 'boolean' || typeof tool.approval.approve_all !== 'boolean')) {
+    throw new Error(`Tool ${name} approval needs boolean required and approve_all`)
+  }
+  const approval = tool.approval
+    ? `\n      approval: { required: ${tool.approval.required}, approve_all: ${tool.approval.approve_all} }`
+    : ''
   return `  - name: ${name}
     kind: function.lua
     meta:
-      type: tool
+      type: tool${approval}
       public: true
       title: ${tool.alias}
       llm_alias: ${tool.alias}
