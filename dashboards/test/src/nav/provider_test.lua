@@ -26,10 +26,10 @@ local function store_pages(rows)
     test.is_nil(derr)
     if not db then return end
     for id, creator in pairs(rows) do
-        local _, err = db:execute([[
-            INSERT INTO dash_pages (page_id, route, title, spec, revision, published, entry_id, author, created_by, creation_id)
-            VALUES (?, ?, ?, '{}', 1, 1, ?, ?, ?, ?)
-        ]], { id, "/p6b/" .. id, id, "kickside.dashboards.pages:" .. id, creator, creator, uuid.v4() })
+        local _, err = sql.builder.insert("dash_pages")
+            :columns("page_id", "route", "title", "spec", "revision", "published", "entry_id", "author", "created_by", "creation_id")
+            :values(id, "/p6b/" .. id, id, "{}", 1, 1, "kickside.dashboards.pages:" .. id, creator, creator, uuid.v4())
+            :run_with(db):exec()
         test.is_nil(err)
     end
     db:release()
@@ -38,7 +38,9 @@ end
 local function drop_pages(ids)
     local db = sql.get("app:db")
     if not db then return end
-    for _, id in ipairs(ids) do db:execute("DELETE FROM dash_pages WHERE page_id = ?", { id }) end
+    for _, id in ipairs(ids) do
+        sql.builder.delete("dash_pages"):where(sql.builder.eq({ page_id = id })):run_with(db):exec()
+    end
     db:release()
 end
 

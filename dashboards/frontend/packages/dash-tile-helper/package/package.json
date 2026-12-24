@@ -31,6 +31,10 @@
     "@wippy-fe/proxy": "^0.0.68 || ^0.0.69",
     "vue": "^3.5.0"
   },
+  "peerDependenciesMeta": {
+    "@wippy-fe/proxy": { "optional": true },
+    "vue": { "optional": true }
+  },
   "bin": {
     "check-tile-source": "./check-tile-source.mjs"
   }

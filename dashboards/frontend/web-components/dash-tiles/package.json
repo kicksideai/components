@@ -14,10 +14,10 @@
     "@wippy-fe/theme": "^0.0.68",
     "@wippy-fe/webcomponent-core": "^0.0.68",
     "@wippy-fe/webcomponent-vue": "^0.0.68",
-    "@kickside/dashboards-tile-helper": "file:../../packages/dash-tile-helper/package",
     "primevue": "^4.3.3"
   },
   "devDependencies": {
+    "@kickside/dashboards-tile-helper": "file:../../packages/dash-tile-helper/package",
     "@typescript-eslint/eslint-plugin": "^7.0.0",
     "@typescript-eslint/parser": "^7.0.0",
     "@vitejs/plugin-vue": "^5.0.0",

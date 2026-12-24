@@ -15,7 +15,7 @@ Package-provided license and attribution texts below retain their original wordi
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 license: [License text](#license-text-48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0)
 
@@ -119,7 +119,7 @@ LICENSE: [License text](#license-text-05c6130cda97e7600ca91427a41e8a065efcf82365
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-769d154fbde32a915af110b1123650bc79f4cbe675acc66e005265bf069c6c6c)
 
@@ -127,7 +127,7 @@ LICENSE: [License text](#license-text-769d154fbde32a915af110b1123650bc79f4cbe675
 
 License: MIT
 
-Lockfiles: `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-b8778b155bfde5a28b023a558753c0fa058a52bb9de35c343c250be1bbcdedab)
 
@@ -135,7 +135,7 @@ LICENSE: [License text](#license-text-b8778b155bfde5a28b023a558753c0fa058a52bb9d
 
 License: MIT
 
-Lockfiles: `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `dashboards/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-b8778b155bfde5a28b023a558753c0fa058a52bb9de35c343c250be1bbcdedab)
 
@@ -143,7 +143,7 @@ LICENSE: [License text](#license-text-b8778b155bfde5a28b023a558753c0fa058a52bb9d
 
 License: MIT
 
-Lockfiles: `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-769d154fbde32a915af110b1123650bc79f4cbe675acc66e005265bf069c6c6c)
 
@@ -151,7 +151,7 @@ LICENSE: [License text](#license-text-769d154fbde32a915af110b1123650bc79f4cbe675
 
 License: LicenseRef-KickSide-Community-1.0
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 ### npm: @lezer/common@1.5.6
 
@@ -213,7 +213,7 @@ LICENSE: [License text](#license-text-9360b00fdd091f05c783b568bdd46c679c41b72415
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-9363d160bf41d46d83901a5d24fc3fe2094c2afc17b4a2378914b273977ee2de)
 
@@ -221,7 +221,7 @@ LICENSE: [License text](#license-text-9363d160bf41d46d83901a5d24fc3fe2094c2afc17
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-9363d160bf41d46d83901a5d24fc3fe2094c2afc17b4a2378914b273977ee2de)
 
@@ -229,7 +229,7 @@ LICENSE: [License text](#license-text-9363d160bf41d46d83901a5d24fc3fe2094c2afc17
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-9363d160bf41d46d83901a5d24fc3fe2094c2afc17b4a2378914b273977ee2de)
 
@@ -237,7 +237,7 @@ LICENSE: [License text](#license-text-9363d160bf41d46d83901a5d24fc3fe2094c2afc17
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-c6e70ce414f6d95d44001ecb8b6d5b66bb4990db85829ea6be8b51549195ad31)
 
@@ -245,7 +245,7 @@ LICENSE: [License text](#license-text-c6e70ce414f6d95d44001ecb8b6d5b66bb4990db85
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-c6e70ce414f6d95d44001ecb8b6d5b66bb4990db85829ea6be8b51549195ad31)
 
@@ -253,7 +253,7 @@ LICENSE: [License text](#license-text-c6e70ce414f6d95d44001ecb8b6d5b66bb4990db85
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-c6e70ce414f6d95d44001ecb8b6d5b66bb4990db85829ea6be8b51549195ad31)
 
@@ -261,7 +261,7 @@ LICENSE: [License text](#license-text-c6e70ce414f6d95d44001ecb8b6d5b66bb4990db85
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE.md: [License text](#license-text-39a2ce8d759cfcb59eccc49b0a417ad5c943f960c1bcdfba4720ca7547029af7)
 
@@ -269,15 +269,31 @@ LICENSE.md: [License text](#license-text-39a2ce8d759cfcb59eccc49b0a417ad5c943f96
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE.md: [License text](#license-text-39a2ce8d759cfcb59eccc49b0a417ad5c943f960c1bcdfba4720ca7547029af7)
+
+### npm: @vue/devtools-api@7.7.10
+
+License: MIT
+
+Lockfiles: `dashboards/ui/package-lock.json`
+
+LICENSE: [License text](#license-text-d0ac09e8df2b54625ea1606dfae75d5b6af1cbc5d28a17eca1350be9c367175c)
 
 ### npm: @vue/devtools-api@8.2.1
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+
+LICENSE: [License text](#license-text-d0ac09e8df2b54625ea1606dfae75d5b6af1cbc5d28a17eca1350be9c367175c)
+
+### npm: @vue/devtools-kit@7.7.10
+
+License: MIT
+
+Lockfiles: `dashboards/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-d0ac09e8df2b54625ea1606dfae75d5b6af1cbc5d28a17eca1350be9c367175c)
 
@@ -285,7 +301,15 @@ LICENSE: [License text](#license-text-d0ac09e8df2b54625ea1606dfae75d5b6af1cbc5d2
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+
+LICENSE: [License text](#license-text-d0ac09e8df2b54625ea1606dfae75d5b6af1cbc5d28a17eca1350be9c367175c)
+
+### npm: @vue/devtools-shared@7.7.10
+
+License: MIT
+
+Lockfiles: `dashboards/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-d0ac09e8df2b54625ea1606dfae75d5b6af1cbc5d28a17eca1350be9c367175c)
 
@@ -293,9 +317,21 @@ LICENSE: [License text](#license-text-d0ac09e8df2b54625ea1606dfae75d5b6af1cbc5d2
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-d0ac09e8df2b54625ea1606dfae75d5b6af1cbc5d28a17eca1350be9c367175c)
+
+### npm: @wippy-fe/theme@0.0.67
+
+License: UNLICENSED
+
+Lockfiles: `dashboards/ui/package-lock.json`
+
+### npm: @wippy-fe/theme@0.0.68
+
+License: UNLICENSED
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`
 
 ### npm: @wippy-fe/theme@0.0.70
 
@@ -303,11 +339,35 @@ License: UNLICENSED
 
 Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
+### npm: @wippy-fe/webcomponent-core@0.0.67
+
+License: UNLICENSED
+
+Lockfiles: `dashboards/ui/package-lock.json`
+
+### npm: @wippy-fe/webcomponent-core@0.0.68
+
+License: UNLICENSED
+
+Lockfiles: `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`
+
 ### npm: @wippy-fe/webcomponent-core@0.0.70
 
 License: UNLICENSED
 
 Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+
+### npm: @wippy-fe/webcomponent-vue@0.0.67
+
+License: UNLICENSED
+
+Lockfiles: `dashboards/ui/package-lock.json`
+
+### npm: @wippy-fe/webcomponent-vue@0.0.68
+
+License: UNLICENSED
+
+Lockfiles: `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`
 
 ### npm: @wippy-fe/webcomponent-vue@0.0.70
 
@@ -315,11 +375,17 @@ License: UNLICENSED
 
 Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
+### npm: agent-base@6.0.2
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
 ### npm: any-promise@1.3.0
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-bd54a6ab4e3ad0f73420d8e4d2a990179e6367e5752a6abac5f61ad4f4130a43)
 
@@ -327,7 +393,7 @@ LICENSE: [License text](#license-text-bd54a6ab4e3ad0f73420d8e4d2a990179e6367e575
 
 License: ISC
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-5a3b0007c4203f10fe11b3fe8747253eb994f135e10b73e1f88ada941af09c6e)
 
@@ -335,15 +401,31 @@ LICENSE: [License text](#license-text-5a3b0007c4203f10fe11b3fe8747253eb994f135e1
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE.md: [License text](#license-text-91887c62d26f64b8d6e98b1dca57e75aca62e6f9af79fb0783f8f1904abaeea6)
+
+### npm: asynckit@0.4.0
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
+LICENSE: [License text](#license-text-1953150d5d4b10c7542cee6f6e0c613b2682545233f069d75cfff1936386ce10)
+
+### npm: axios@1.21.0
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
+LICENSE: [License text](#license-text-82761059eaedacb3356803aea8a170d8298609f91b14fc32ee1bfb40d690183c)
 
 ### npm: binary-extensions@2.3.0
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 license: [License text](#license-text-96f0820026bd6dadc4af99c6dba7111d2e0190c092c376a746c13863e151d072)
 
@@ -351,7 +433,7 @@ license: [License text](#license-text-96f0820026bd6dadc4af99c6dba7111d2e0190c092
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `dashboards/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-67cd5e903c1f908edfa27c25606fa806ce629d9a8ddb7d83019d9fd1f83f7fde)
 
@@ -359,15 +441,23 @@ LICENSE: [License text](#license-text-67cd5e903c1f908edfa27c25606fa806ce629d9a8d
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-35bdd8a44339719441900fb50fbefc5e2dca1ca662cbaed7a687de842c8b70f2)
+
+### npm: call-bind-apply-helpers@1.0.2
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
+LICENSE: [License text](#license-text-5e325595b4ea8cfec3802f545b1def5d7b73e4a5b8e9ba63e32a320f67732292)
 
 ### npm: camelcase-css@2.0.1
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 license: [License text](#license-text-4c97d11c3d10ddede28b756f4d834e660bc49d67d9a8aae16bda5e59efcd479f)
 
@@ -375,17 +465,33 @@ license: [License text](#license-text-4c97d11c3d10ddede28b756f4d834e660bc49d67d9
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-db9ba183d4cbfbaf6c27db2effddbb84b46340c33ed32a066bc0b144a3ea1298)
+
+### npm: combined-stream@1.0.8
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
+License: [License text](#license-text-47eb8ca82c798246774946d1be0f9aa08f025fa8325ced0947aeeb4c05fe5547)
 
 ### npm: commander@4.1.1
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b)
+
+### npm: copy-anything@4.1.5
+
+License: MIT
+
+Lockfiles: `dashboards/ui/package-lock.json`
+
+LICENSE: [License text](#license-text-91d090a8e06fd0f8b599f7bd5bc9e3d97896548037ef43ee1926c6109b7cd342)
 
 ### npm: crelt@1.0.7
 
@@ -403,11 +509,19 @@ Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.j
 
 LICENSE-MIT.txt: [License text](#license-text-483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a)
 
+### npm: delayed-stream@1.0.0
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
+License: [License text](#license-text-47eb8ca82c798246774946d1be0f9aa08f025fa8325ced0947aeeb4c05fe5547)
+
 ### npm: didyoumean@1.2.2
 
 License: Apache-2.0
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-614a7a948ca1b4fa7088c021f3ac15a997cdc87a75e4e78f031c346d1ed30150)
 
@@ -415,21 +529,53 @@ LICENSE: [License text](#license-text-614a7a948ca1b4fa7088c021f3ac15a997cdc87a75
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+
+### npm: dunder-proto@1.0.1
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
+LICENSE: [License text](#license-text-2b770a704c15de238c3f622b01b0044ddd60b49ee30608ea6991ebf19db7a7a1)
+
+### npm: es-define-property@1.0.1
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
+LICENSE: [License text](#license-text-5e325595b4ea8cfec3802f545b1def5d7b73e4a5b8e9ba63e32a320f67732292)
 
 ### npm: es-errors@1.3.0
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-5e325595b4ea8cfec3802f545b1def5d7b73e4a5b8e9ba63e32a320f67732292)
+
+### npm: es-object-atoms@1.1.2
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
+LICENSE: [License text](#license-text-5e325595b4ea8cfec3802f545b1def5d7b73e4a5b8e9ba63e32a320f67732292)
+
+### npm: es-set-tostringtag@2.1.0
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
+LICENSE: [License text](#license-text-1a3aeb1f1398bd697d57c3c585faadf59d825aca6e3162cd7eeb72ff76eb2466)
 
 ### npm: fast-glob@3.3.3
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-9363d160bf41d46d83901a5d24fc3fe2094c2afc17b4a2378914b273977ee2de)
 
@@ -437,7 +583,7 @@ LICENSE: [License text](#license-text-9363d160bf41d46d83901a5d24fc3fe2094c2afc17
 
 License: ISC
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-c3367f6d01a79d368fc4fbb41b3615fcd92f243d6597ab96742f6f976f9325af)
 
@@ -445,23 +591,55 @@ LICENSE: [License text](#license-text-c3367f6d01a79d368fc4fbb41b3615fcd92f243d65
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-35bdd8a44339719441900fb50fbefc5e2dca1ca662cbaed7a687de842c8b70f2)
+
+### npm: follow-redirects@1.16.3
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
+LICENSE: [License text](#license-text-bfa8a54bb952ccda79f0f1889721d108f5b605babbb2b8a3705ffb52f4132eb7)
+
+### npm: form-data@4.0.6
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
+License: [License text](#license-text-e5b780d4f38d1d3328e3e53186c4e62d3fa149ea6f2bacd5de5ad0c30ac85343)
 
 ### npm: function-bind@1.1.2
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-773e131a7684726005a7e4688a80b4620033bc08499bc1404dd1a1eb3bca725e)
+
+### npm: get-intrinsic@1.3.0
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
+LICENSE: [License text](#license-text-39c5ec504cf6bd5cd782a7c695828e09189df79f5d94840e4f08feb97b9fd416)
+
+### npm: get-proto@1.0.1
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
+LICENSE: [License text](#license-text-be46ce1e3b0479af9ce82d22b465a6d7d2ff084fca0aaf3d54172da2b5eb5781)
 
 ### npm: glob-parent@5.1.2
 
 License: ISC
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-2c46f1325bd3822a33c1e2c1e49c18d13127ac00f9c8b3b79196c7a126f73cd9)
 
@@ -469,15 +647,39 @@ LICENSE: [License text](#license-text-2c46f1325bd3822a33c1e2c1e49c18d13127ac00f9
 
 License: ISC
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-fc68eb8f1c8e1d6b8be50f3c177927e24791cae7dc251e6253a012f37926a30c)
+
+### npm: gopd@1.2.0
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
+LICENSE: [License text](#license-text-d90bf0a089da4cf43d644ed240a0b3825dcdb705e64e38371d56995a4cc9e4c5)
+
+### npm: has-symbols@1.1.0
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
+LICENSE: [License text](#license-text-206c1adcf206dc0031b11232f5b054ec5f1662407ab1ca415247921cab2068ab)
+
+### npm: has-tostringtag@1.0.2
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
+LICENSE: [License text](#license-text-e2560e002e13281578c75c850061d9255c33d16d732939e8c2db64c2506642fa)
 
 ### npm: hasown@2.0.4
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-bf9b0d665be2a689851eea667ca9f42066ea1d903b38349c51e6a44b2577680a)
 
@@ -485,15 +687,21 @@ LICENSE: [License text](#license-text-bf9b0d665be2a689851eea667ca9f42066ea1d903b
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `dashboards/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE.md: [License text](#license-text-3555f8c47cbff86d199d5a5033afd5ef9560e0095927296af670a886b8b1988d)
+
+### npm: https-proxy-agent@5.0.1
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
 
 ### npm: is-binary-path@2.1.0
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 license: [License text](#license-text-85fe65eefab89e2a683232b96e6f689279821a0bd3b351e9ab6a6ebd19dea567)
 
@@ -509,7 +717,7 @@ LICENSE: [License text](#license-text-5c496ce5ae47eb8e5ddcaa5e29c27c446a3855b19e
 
 License: MIT
 
-Lockfiles: `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-5c496ce5ae47eb8e5ddcaa5e29c27c446a3855b19e3a66991b52f361bed22b28)
 
@@ -517,7 +725,7 @@ LICENSE: [License text](#license-text-5c496ce5ae47eb8e5ddcaa5e29c27c446a3855b19e
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-73b5283588baa142c5baaef5f56d3e8fdea7a30b214e8c5737e87640f882453a)
 
@@ -525,7 +733,7 @@ LICENSE: [License text](#license-text-73b5283588baa142c5baaef5f56d3e8fdea7a30b21
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-4cd903859549d4b20b571041f96dfae1136ed079c476126268f9d7cc1b611150)
 
@@ -533,7 +741,7 @@ LICENSE: [License text](#license-text-4cd903859549d4b20b571041f96dfae1136ed079c4
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-35bdd8a44339719441900fb50fbefc5e2dca1ca662cbaed7a687de842c8b70f2)
 
@@ -549,7 +757,7 @@ LICENSE: [License text](#license-text-d70f9e316930b4333b6f51af5f0d0cb7ded6a4a264
 
 License: MIT
 
-Lockfiles: `storage-s3/ui/package-lock.json`
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `storage-s3/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-d70f9e316930b4333b6f51af5f0d0cb7ded6a4a2641549aa088027aaff91e950)
 
@@ -557,7 +765,7 @@ LICENSE: [License text](#license-text-d70f9e316930b4333b6f51af5f0d0cb7ded6a4a264
 
 License: MIT
 
-Lockfiles: `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `dashboards/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-d70f9e316930b4333b6f51af5f0d0cb7ded6a4a2641549aa088027aaff91e950)
 
@@ -565,15 +773,23 @@ LICENSE: [License text](#license-text-d70f9e316930b4333b6f51af5f0d0cb7ded6a4a264
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-456fe85ad3e71db9523313cf7437b0f90c392d8a48c869908e46716b26d2cf53)
+
+### npm: math-intrinsics@1.1.0
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
+LICENSE: [License text](#license-text-2b770a704c15de238c3f622b01b0044ddd60b49ee30608ea6991ebf19db7a7a1)
 
 ### npm: merge2@1.4.1
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-b2590e53ea6e050512c3993bfc746c394bbba9242fd6909245201bdc1dc6862a)
 
@@ -581,15 +797,47 @@ LICENSE: [License text](#license-text-b2590e53ea6e050512c3993bfc746c394bbba9242f
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-35bdd8a44339719441900fb50fbefc5e2dca1ca662cbaed7a687de842c8b70f2)
+
+### npm: mime-db@1.52.0
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
+LICENSE: [License text](#license-text-cc1dfd4dafa27271e8212cd3b274eeb3f262e40a6fdab36ddc3f9696f706f58b)
+
+### npm: mime-types@2.1.35
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
+LICENSE: [License text](#license-text-71f83c4c0621102a56d9853812777b85751bce7e9726f686f5b056c1f8a4b0e6)
+
+### npm: mitt@3.0.1
+
+License: MIT
+
+Lockfiles: `dashboards/ui/package-lock.json`
+
+LICENSE: [License text](#license-text-1cab22f196264195a4caec8ca5630170fdde76ee8f43346e47021d087332d3b0)
+
+### npm: modern-screenshot@4.7.0
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
+LICENSE: [License text](#license-text-1daae2db27daba18a7e21bb56e12e19b8de6c1197658921f09bbe550f7106579)
 
 ### npm: mz@2.7.0
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-b54cad06af80663a692483d407ea7d3fbec77fc12f4d7eed3f9f511ad87fca6a)
 
@@ -597,7 +845,7 @@ LICENSE: [License text](#license-text-b54cad06af80663a692483d407ea7d3fbec77fc12f
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-e70ff771504ba41f2be55de812a017ff46433d7a250c862e38fc419159e44500)
 
@@ -605,7 +853,7 @@ LICENSE: [License text](#license-text-e70ff771504ba41f2be55de812a017ff46433d7a25
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-acf17aff719bfab70f6bec3a93f1ba82ce9fe27ab74f83c0f2e1efb1273fa220)
 
@@ -621,7 +869,7 @@ LICENSE: [License text](#license-text-acf17aff719bfab70f6bec3a93f1ba82ce9fe27ab7
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 license: [License text](#license-text-6fb9754611c20f6649f68805e8c990e83261f29316e29de9e6cedae607b8634c)
 
@@ -629,7 +877,7 @@ license: [License text](#license-text-6fb9754611c20f6649f68805e8c990e83261f29316
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-ea9e6806c48a8a043ad8f2446527dc860617068265cffbef3efa4aaba39f18d8)
 
@@ -637,15 +885,23 @@ LICENSE: [License text](#license-text-ea9e6806c48a8a043ad8f2446527dc860617068265
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-3f4609137f65070541b9214300ea0d640af8192857de0eeb2b03403003d9228a)
+
+### npm: perfect-debounce@1.0.0
+
+License: MIT
+
+Lockfiles: `dashboards/ui/package-lock.json`
+
+LICENSE: [License text](#license-text-46231df5a7733c3f52f11b71f3df61813007745b62b09031acfb45fb42d75082)
 
 ### npm: perfect-debounce@2.1.0
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-46231df5a7733c3f52f11b71f3df61813007745b62b09031acfb45fb42d75082)
 
@@ -653,9 +909,17 @@ LICENSE: [License text](#license-text-46231df5a7733c3f52f11b71f3df61813007745b62
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-d0cd141b0c322fded5dfad1d4645bb2fedfc05b7321fe1009469638190d59ef9)
+
+### npm: pinia@3.0.4
+
+License: MIT
+
+Lockfiles: `dashboards/ui/package-lock.json`
+
+LICENSE: [License text](#license-text-91a2845c4db44e7497b514b98634a674c737986ad0db81599307cf733bf850b2)
 
 ### npm: pinia@4.0.3
 
@@ -669,7 +933,7 @@ LICENSE: [License text](#license-text-91a2845c4db44e7497b514b98634a674c737986ad0
 
 License: MIT
 
-Lockfiles: `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-91a2845c4db44e7497b514b98634a674c737986ad0db81599307cf733bf850b2)
 
@@ -685,7 +949,7 @@ LICENSE: [License text](#license-text-91a2845c4db44e7497b514b98634a674c737986ad0
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-b3e8623bbd73e4f964f9b5091c7b4c7e078fd760113890b8c1af951ab7921877)
 
@@ -693,7 +957,7 @@ LICENSE: [License text](#license-text-b3e8623bbd73e4f964f9b5091c7b4c7e078fd76011
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-e775239f3f181bf677ddac2cce14db8d078fb6c1aad347b685a5cbc3c60865db)
 
@@ -701,7 +965,7 @@ LICENSE: [License text](#license-text-e775239f3f181bf677ddac2cce14db8d078fb6c1aa
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-d6998a4ba4e15bba3dece87a0075ecdde8f0c017ab03635911ffb71dbac250b9)
 
@@ -709,7 +973,7 @@ LICENSE: [License text](#license-text-d6998a4ba4e15bba3dece87a0075ecdde8f0c017ab
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-21ffeb3616fb8bbcd873831077579bfaa9ff1ee4d4823e0cec6aec3f255a856f)
 
@@ -717,7 +981,7 @@ LICENSE: [License text](#license-text-21ffeb3616fb8bbcd873831077579bfaa9ff1ee4d4
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-02a0c8b164b043f19148b472dbe53a337d53149acaba6f3f911ed42bc66f9619)
 
@@ -741,7 +1005,7 @@ LICENSE-MIT: [License text](#license-text-2998094b38f7ace25f141fb36f334d8338f65a
 
 License: MIT
 
-Lockfiles: `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `dashboards/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE-MIT: [License text](#license-text-2998094b38f7ace25f141fb36f334d8338f65a1812978d618b1161f4d77ae10e)
 
@@ -749,7 +1013,7 @@ LICENSE-MIT: [License text](#license-text-2998094b38f7ace25f141fb36f334d8338f65a
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-3687447039151857a6ba378db062172c7f33d4aa70a615c87a43a9c50e990485)
 
@@ -757,15 +1021,23 @@ LICENSE: [License text](#license-text-3687447039151857a6ba378db062172c7f33d4aa70
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE.md: [License text](#license-text-39a2ce8d759cfcb59eccc49b0a417ad5c943f960c1bcdfba4720ca7547029af7)
+
+### npm: proxy-from-env@2.1.0
+
+License: MIT
+
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
+
+LICENSE: [License text](#license-text-f55828df4b8752c48e765a806465b76a103e3cb363379c569b15a1df2ba2d79e)
 
 ### npm: queue-microtask@1.2.3
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-d4c2065e2b936e62a4eb400efb4576edec9ca1388a9f78aa288e147275e7bc8b)
 
@@ -773,7 +1045,7 @@ LICENSE: [License text](#license-text-d4c2065e2b936e62a4eb400efb4576edec9ca1388a
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-8d9b8158455aa7ab4d28d3196ec414812b231f554416f8dd51d45b5024dfde62)
 
@@ -781,7 +1053,7 @@ LICENSE: [License text](#license-text-8d9b8158455aa7ab4d28d3196ec414812b231f5544
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-dffec71d93f273d2af7b54c6c7e7e70b3289c632ec0d7253210ec21ac336d5ac)
 
@@ -797,7 +1069,7 @@ LICENSE: [License text](#license-text-60acd7711e6c138e6041836e32d922705254cc1568
 
 License: MIT
 
-Lockfiles: `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-60acd7711e6c138e6041836e32d922705254cc1568a30fdf16aa8f59bb87aeaa)
 
@@ -805,15 +1077,23 @@ LICENSE: [License text](#license-text-60acd7711e6c138e6041836e32d922705254cc1568
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-93a1506953b08ad4874e1cc0971a1d2ac387ca510da91e4d05e460a6c4966fa3)
+
+### npm: rfdc@1.4.1
+
+License: MIT
+
+Lockfiles: `dashboards/ui/package-lock.json`
+
+LICENSE: [License text](#license-text-1ce941682a96c7b898ecd125d0f2e22319758ea6f3adbf498a65d649b0f3f7dd)
 
 ### npm: run-parallel@1.2.0
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-d4c2065e2b936e62a4eb400efb4576edec9ca1388a9f78aa288e147275e7bc8b)
 
@@ -824,6 +1104,14 @@ License: MIT
 Lockfiles: `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-e94dfc31e800d169257569db270457c9f028440c9ccae41e7eb78b2db18f1298)
+
+### npm: speakingurl@14.0.1
+
+License: BSD-3-Clause
+
+Lockfiles: `dashboards/ui/package-lock.json`
+
+LICENSE: [License text](#license-text-4cf85d9fa395446ce467f60711fe8154a374bd6c86e3fd44b847bcadec86fe33)
 
 ### npm: style-mod@4.1.5
 
@@ -837,15 +1125,23 @@ LICENSE: [License text](#license-text-cb4474e26547397169061d3586c00022cda5330a1b
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-c43b99fc682391ced47fee2bf964bc387ab5e65ba7b626b39cd6d1facd24e6a5)
+
+### npm: superjson@2.2.7
+
+License: MIT
+
+Lockfiles: `dashboards/ui/package-lock.json`
+
+LICENSE: [License text](#license-text-d6b3a220bde9bf72fd0f9aecf71cd48c43ddc652abea727fc98a9b21a9534bb9)
 
 ### npm: supports-preserve-symlinks-flag@1.0.0
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-0f0ca96f50793990031ebc488a38f7292ff70bce8ab6a8e5eeda674abc32ccdf)
 
@@ -853,7 +1149,7 @@ LICENSE: [License text](#license-text-0f0ca96f50793990031ebc488a38f7292ff70bce8a
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `dashboards/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-4e9b5aa2cc05bb36c49cde421465d7b73dd66635c69ddbf884b81a51d4929345)
 
@@ -861,7 +1157,7 @@ LICENSE: [License text](#license-text-4e9b5aa2cc05bb36c49cde421465d7b73dd66635c6
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985)
 
@@ -869,7 +1165,7 @@ LICENSE: [License text](#license-text-60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `dashboards/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-5caf822f0a7fd3205c99676e06f0077657583230511f4f34640ec1a30c38a046)
 
@@ -877,7 +1173,7 @@ LICENSE: [License text](#license-text-5caf822f0a7fd3205c99676e06f007765758323051
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-ae538dfbba770702cec046d5c63b8aa29c2faaff7ad9513693f1f9ee4e6f22b5)
 
@@ -885,7 +1181,7 @@ LICENSE: [License text](#license-text-ae538dfbba770702cec046d5c63b8aa29c2faaff7a
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-965ef284f7f4c176842ec2e87fa13e79feed777d56d7a21a5a3b38f1bb6dc288)
 
@@ -893,7 +1189,7 @@ LICENSE: [License text](#license-text-965ef284f7f4c176842ec2e87fa13e79feed777d56
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-e7d1fee7347ffddccc5fd03327ffdb50f8c112be0d5016d62388a92c4ae6e7a9)
 
@@ -901,7 +1197,7 @@ LICENSE: [License text](#license-text-e7d1fee7347ffddccc5fd03327ffdb50f8c112be0d
 
 License: Apache-2.0
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1)
 
@@ -909,7 +1205,7 @@ LICENSE: [License text](#license-text-b40930bbcf80744c86c46a12bc9da056641d722716
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-0154425673db15cdfa80ecba2c9b1f1a867f7197a006764712849bfc3a93cbb7)
 
@@ -1054,6 +1350,144 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## License text 1953150d5d4b10c7542cee6f6e0c613b2682545233f069d75cfff1936386ce10
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2016 Alex Indigo
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## License text 1a3aeb1f1398bd697d57c3c585faadf59d825aca6e3162cd7eeb72ff76eb2466
+
+```text
+MIT License
+
+Copyright (c) 2022 ECMAScript Shims
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## License text 1cab22f196264195a4caec8ca5630170fdde76ee8f43346e47021d087332d3b0
+
+```text
+MIT License
+
+Copyright (c) 2021 Jason Miller
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## License text 1ce941682a96c7b898ecd125d0f2e22319758ea6f3adbf498a65d649b0f3f7dd
+
+```text
+Copyright 2019 "David Mark Clements <david.mark.clements@gmail.com>"
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and
+to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+IN THE SOFTWARE.
+```
+
+## License text 1daae2db27daba18a7e21bb56e12e19b8de6c1197658921f09bbe550f7106579
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2021-present wxm
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+## License text 206c1adcf206dc0031b11232f5b054ec5f1662407ab1ca415247921cab2068ab
+
+```text
+MIT License
+
+Copyright (c) 2016 Jordan Harband
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## License text 21ffeb3616fb8bbcd873831077579bfaa9ff1ee4d4823e0cec6aec3f255a856f
 
 ```text
@@ -1128,6 +1562,32 @@ HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
 WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
+```
+
+## License text 2b770a704c15de238c3f622b01b0044ddd60b49ee30608ea6991ebf19db7a7a1
+
+```text
+MIT License
+
+Copyright (c) 2024 ECMAScript Shims
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
 
 ## License text 2c46f1325bd3822a33c1e2c1e49c18d13127ac00f9c8b3b79196c7a126f73cd9
@@ -1255,6 +1715,32 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
+## License text 39c5ec504cf6bd5cd782a7c695828e09189df79f5d94840e4f08feb97b9fd416
+
+```text
+MIT License
+
+Copyright (c) 2020 Jordan Harband
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## License text 3f4609137f65070541b9214300ea0d640af8192857de0eeb2b03403003d9228a
 
 ```text
@@ -1331,6 +1817,30 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+## License text 47eb8ca82c798246774946d1be0f9aa08f025fa8325ced0947aeeb4c05fe5547
+
+```text
+Copyright (c) 2011 Debuggable Limited <felix@debuggable.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
 ```
 
 ## License text 483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a
@@ -1422,6 +1932,23 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+```
+
+## License text 4cf85d9fa395446ce467f60711fe8154a374bd6c86e3fd44b847bcadec86fe33
+
+```text
+The BSD 3-Clause License (BSD3)
+
+Copyright (c) 2013-2017 Sascha Droste <pid@posteo.net>
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+* Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+* Neither the name of the author nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
 ## License text 4e9b5aa2cc05bb36c49cde421465d7b73dd66635c69ddbf884b81a51d4929345
@@ -1696,6 +2223,34 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
+## License text 71f83c4c0621102a56d9853812777b85751bce7e9726f686f5b056c1f8a4b0e6
+
+```text
+(The MIT License)
+
+Copyright (c) 2014 Jonathan Ong <me@jongleberry.com>
+Copyright (c) 2015 Douglas Christopher Wilson <doug@somethingdoug.com>
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+'Software'), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
 ## License text 73b5283588baa142c5baaef5f56d3e8fdea7a30b214e8c5737e87640f882453a
 
 ```text
@@ -1797,6 +2352,18 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
+## License text 82761059eaedacb3356803aea8a170d8298609f91b14fc32ee1bfb40d690183c
+
+```text
+# Copyright (c) 2014-present Matt Zabriskie & Collaborators
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
 ## License text 85fe65eefab89e2a683232b96e6f689279821a0bd3b351e9ab6a6ebd19dea567
 
 ```text
@@ -1892,6 +2459,32 @@ SOFTWARE.
 The MIT License (MIT)
 
 Copyright (c) 2019-present Eduardo San Martin Morote
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## License text 91d090a8e06fd0f8b599f7bd5bc9e3d97896548037ef43ee1926c6109b7cd342
+
+```text
+MIT License
+
+Copyright (c) 2018 Luca Ban - Mesqueeb
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -2419,6 +3012,32 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
+## License text be46ce1e3b0479af9ce82d22b465a6d7d2ff084fca0aaf3d54172da2b5eb5781
+
+```text
+MIT License
+
+Copyright (c) 2025 Jordan Harband
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## License text bf9b0d665be2a689851eea667ca9f42066ea1d903b38349c51e6a44b2577680a
 
 ```text
@@ -2443,6 +3062,29 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+## License text bfa8a54bb952ccda79f0f1889721d108f5b605babbb2b8a3705ffb52f4132eb7
+
+```text
+Copyright 2014–present Olivier Lalonde <olalonde@gmail.com>, James Talmage <james@talmage.io>, Ruben Verborgh
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
 ## License text c3367f6d01a79d368fc4fbb41b3615fcd92f243d6597ab96742f6f976f9325af
@@ -2537,6 +3179,34 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+```
+
+## License text cc1dfd4dafa27271e8212cd3b274eeb3f262e40a6fdab36ddc3f9696f706f58b
+
+```text
+(The MIT License)
+
+Copyright (c) 2014 Jonathan Ong <me@jongleberry.com>
+Copyright (c) 2015-2022 Douglas Christopher Wilson <doug@somethingdoug.com>
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+'Software'), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
 ## License text d0ac09e8df2b54625ea1606dfae75d5b6af1cbc5d28a17eca1350be9c367175c
@@ -2641,12 +3311,64 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
+## License text d6b3a220bde9bf72fd0f9aecf71cd48c43ddc652abea727fc98a9b21a9534bb9
+
+```text
+MIT License
+
+Copyright (c) 2020 Simon Knott and superjson contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## License text d70f9e316930b4333b6f51af5f0d0cb7ded6a4a2641549aa088027aaff91e950
 
 ```text
 MIT License
 
 Copyright (c) 2022 Anton Kastritskiy
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## License text d90bf0a089da4cf43d644ed240a0b3825dcdb705e64e38371d56995a4cc9e4c5
+
+```text
+MIT License
+
+Copyright (c) 2022 Jordan Harband
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -2717,6 +3439,56 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+## License text e2560e002e13281578c75c850061d9255c33d16d732939e8c2db64c2506642fa
+
+```text
+MIT License
+
+Copyright (c) 2021 Inspect JS
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## License text e5b780d4f38d1d3328e3e53186c4e62d3fa149ea6f2bacd5de5ad0c30ac85343
+
+```text
+Copyright (c) 2012 Felix Geisendörfer (felix@debuggable.com) and contributors
+
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ THE SOFTWARE.
 ```
 
 ## License text e70ff771504ba41f2be55de812a017ff46433d7a250c862e38fc419159e44500
@@ -2873,6 +3645,31 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+```
+
+## License text f55828df4b8752c48e765a806465b76a103e3cb363379c569b15a1df2ba2d79e
+
+```text
+The MIT License
+
+Copyright (C) 2016-2018 Rob Wu <rob@robwu.nl>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
 ## License text fc68eb8f1c8e1d6b8be50f3c177927e24791cae7dc251e6253a012f37926a30c
