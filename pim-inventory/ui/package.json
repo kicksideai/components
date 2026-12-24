@@ -1,0 +1,65 @@
+{
+  "name": "@kickside/pim-inventory",
+  "version": "0.1.0",
+  "specification": "wippy-component-1.0",
+  "title": "KickSide PIM inventory views",
+  "description": "Stock panel, availability cell, locations dialog and location link views for the KickSide PIM inventory plugin.",
+  "browser": "dist/panel.js",
+  "files": [
+    "dist/",
+    "src/",
+    "package.json"
+  ],
+  "type": "module",
+  "dependencies": {
+    "@kickside/ui-kit": "^1.7.8",
+    "@wippy-fe/theme": "0.0.70",
+    "@wippy-fe/webcomponent-core": "0.0.70",
+    "@wippy-fe/webcomponent-vue": "0.0.70",
+    "primevue": "^4.3.0"
+  },
+  "devDependencies": {
+    "@iconify/vue": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "@types/postcss-import": "^14.0.3",
+    "@vitejs/plugin-vue": "^5.0.0",
+    "@vue/test-utils": "^2.5.1",
+    "@wippy-fe/proxy": "0.0.70",
+    "@wippy-fe/vite-plugin": "0.0.70",
+    "happy-dom": "^16.8.1",
+    "postcss-import": "^16.1.0",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^5.0.0",
+    "vite": "^6.0.0",
+    "vitest": "^3.2.7",
+    "vue": "^3.5.0",
+    "vue-tsc": "^2.2.12",
+    "yaml": "^2.9.1"
+  },
+  "peerDependencies": {
+    "@wippy-fe/proxy": "0.0.70",
+    "vue": "^3.5.0"
+  },
+  "wippy": {
+    "tagName": "kickside-pim-inventory-panel",
+    "type": "widget",
+    "description": "Views of the KickSide PIM inventory plugin, mounted by the PIM product pages through the placements the plugin describes: the stock panel on a product page shows the units on hand, reserved and available per location with receive and adjust for writers and the holds in flight; the availability cell sums available units in the product grid; the locations dialog manages a catalog's locations; the picker and detail views render ships_from links. All data moves through the authenticated Wippy proxy against the pim-inventory endpoints.",
+    "props": {
+      "type": "object",
+      "properties": {}
+    },
+    "scripts": {
+      "build": "build"
+    }
+  },
+  "scripts": {
+    "build": "vite build --outDir ../static --emptyOutDir",
+    "dev": "vite build --watch --outDir ../static --emptyOutDir",
+    "type-check": "vue-tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "test": "vitest run"
+  },
+  "private": true,
+  "workspaces": [
+    "./.wippy/npm/@*/*"
+  ]
+}

@@ -2,7 +2,7 @@
 organization: kickside
 module: pim
 type: plugin
-description: Product information management for KickSide - typed contextual product values, variants, schema evolution, readiness, releases and a publications feed for channel modules.
+description: Keep product information in one place, ready for every sales channel.
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components
 homepage: https://wippy.ai

@@ -195,6 +195,30 @@
         "mail-admin/ui/coverage",
         "mail-admin/ui/dist"
       ]
+    },
+    "pim-ui": {
+      "component": "pim-ui",
+      "changelog-path": "CHANGELOG.md",
+      "initial-version": "0.1.0",
+      "exclude-paths": [
+        "pim-ui/test",
+        "pim-ui/.wippy",
+        "pim-ui/ui/build-inputs",
+        "pim-ui/ui/node_modules",
+        "pim-ui/ui/coverage"
+      ]
+    },
+    "pim-inventory": {
+      "component": "pim-inventory",
+      "changelog-path": "CHANGELOG.md",
+      "initial-version": "0.1.0",
+      "exclude-paths": [
+        "pim-inventory/test",
+        "pim-inventory/.wippy",
+        "pim-inventory/ui/build-inputs",
+        "pim-inventory/ui/node_modules",
+        "pim-inventory/ui/coverage"
+      ]
     }
   }
 }

@@ -1,0 +1,366 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.pim.inventory
+
+# kickside/pim-inventory: stock, locations and checkout reservations for PIM
+# catalogs. Stock lives in the plugin's own tables; products point at locations
+# through the inventory.location link kind; the grid filters by the stock scope;
+# the product pages mount the panel, column, action and link views the plugin
+# description places.
+
+entries:
+  - name: definition
+    kind: ns.definition
+    readme: file://README.md
+    meta:
+      title: KickSide PIM inventory
+      description: Locations, stock and checkout reservations for KickSide PIM catalogs - durable holds over a movement ledger, filterable in the product grid.
+
+  - name: dep.kickside.pim
+    version: ">=0.2.2"
+    kind: ns.dependency
+    meta: { comment: The catalog service, link target contract and UI mount points this plugin extends. }
+    component: kickside/pim
+
+  - name: dep.kickside.component
+    version: "*"
+    kind: ns.dependency
+    meta: { comment: Catalog ACL checks and the attachment component. }
+    component: kickside/component
+
+  - name: dep.kickside.contract
+    version: "*"
+    kind: ns.dependency
+    meta: { comment: Component and deletable contracts, HTTP error classification. }
+    component: kickside/contract
+
+  - name: dep.kickside.core
+    version: "*"
+    kind: ns.dependency
+    meta: { comment: Component status and retention scheduling. }
+    component: kickside/core
+
+  - name: dep.kickside.jobs
+    version: "*"
+    kind: ns.dependency
+    component: kickside/jobs
+
+  - name: dep.kickside.execution
+    version: "*"
+    kind: ns.dependency
+    component: kickside/execution
+
+  - name: dep.kickside.settings
+    version: "*"
+    kind: ns.dependency
+    meta: { comment: Deployment defaults of the plugin. }
+    component: kickside/settings
+
+  - name: dep.kickside.automation
+    version: "*"
+    kind: ns.dependency
+    meta: { comment: Automation ports that start flows from inventory events. }
+    component: kickside/automation
+
+  - name: dep.wippy.migration
+    version: "*"
+    kind: ns.dependency
+    meta: { comment: Migration framework for the inventory tables. }
+    component: wippy/migration
+
+  # ─── Dependency interface (ns.requirement) ───────────────────────────
+  - name: target_db
+    kind: ns.requirement
+    meta:
+      value_kind: db.sql
+      comment: Database for the inventory tables; must be PIM's database so the stock scope filters the product grid.
+    targets:
+      - entry: kickside.pim.inventory.migrations:01_inventory
+        path: .meta.target_db
+      - entry: kickside.pim.inventory.persist:config
+        path: .meta.db_id
+      - entry: kickside.pim.inventory.security:storage
+        path: .policy.resources
+
+  - name: api_router
+    kind: ns.requirement
+    meta:
+      value_kind: http.router
+      comment: Authenticated HTTP router the inventory endpoints attach to.
+    targets:
+      - entry: kickside.pim.inventory.api:upsert_location.endpoint
+        path: .meta.router
+      - entry: kickside.pim.inventory.api:list_locations.endpoint
+        path: .meta.router
+      - entry: kickside.pim.inventory.api:get_stock.endpoint
+        path: .meta.router
+      - entry: kickside.pim.inventory.api:receive.endpoint
+        path: .meta.router
+      - entry: kickside.pim.inventory.api:adjust.endpoint
+        path: .meta.router
+      - entry: kickside.pim.inventory.api:reserve.endpoint
+        path: .meta.router
+      - entry: kickside.pim.inventory.api:commit.endpoint
+        path: .meta.router
+      - entry: kickside.pim.inventory.api:release.endpoint
+        path: .meta.router
+      - entry: kickside.pim.inventory.api:get_reservation.endpoint
+        path: .meta.router
+      - entry: kickside.pim.inventory.api:list_reservations.endpoint
+        path: .meta.router
+      - entry: kickside.pim.inventory.api:sweep.endpoint
+        path: .meta.router
+
+  - name: ui_server
+    kind: ns.requirement
+    meta:
+      value_kind: http.service
+      comment: HTTP server the plugin views bundle is served from.
+    targets:
+      - entry: kickside.pim.inventory:ui_static
+        path: .meta.server
+
+  # ─── Libraries ────────────────────────────────────────────────────────
+  - name: consts
+    kind: library.lua
+    meta: { comment: Fixed names and limits. }
+    source: file://consts.lua
+
+  - name: clock
+    kind: library.lua
+    meta: { comment: Canonical RFC3339 UTC timestamps. }
+    source: file://clock.lua
+    modules: [time]
+
+  - name: types
+    kind: library.lua
+    meta: { comment: Rows, requests and results. }
+    source: file://types.lua
+    modules: [sql]
+
+  - name: requests
+    kind: library.lua
+    meta: { comment: Parses inventory requests against their contract method's input schema. }
+    source: file://requests.lua
+    modules: [contract, json, registry]
+    imports:
+      consts: kickside.pim.inventory:consts
+      types: kickside.pim.inventory:types
+
+  # ─── Contract ─────────────────────────────────────────────────────────
+  - name: inventory
+    kind: contract.definition
+    meta:
+      title: PIM inventory
+      comment: Locations, stock and checkout reservations of one catalog. Every method runs under the caller's identity; the catalog ACL decides.
+    methods:
+      - name: upsert_location
+        description: "Create or update a location by id or code under the active plugin's host-owned attachment. Needs ADMIN."
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"catalog_id": {"type": "string", "description": "Catalog component id."}, "location": {"type": "object", "properties": {"id": {"type": "string"}, "code": {"type": "string"}, "title": {"type": "string"}, "active": {"type": "boolean"}}, "additionalProperties": false, "required": ["code", "title"]}}, "additionalProperties": false, "required": ["catalog_id", "location"]}'
+        output_schemas:
+          - format: application/schema+json
+            definition: |
+              {"type": "object", "properties": {"location": {"type": "object", "required": ["location_id", "code", "title", "active"], "properties": {"location_id": {"type": "string"}, "code": {"type": "string"}, "title": {"type": "string"}, "active": {"type": "boolean"}, "created_at": {"type": "string"}, "updated_at": {"type": "string"}}}, "created": {"type": "boolean"}}, "additionalProperties": false, "required": ["location", "created"]}
+      - name: list_locations
+        description: "List the catalog's locations."
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"catalog_id": {"type": "string", "description": "Catalog component id returned by PIMCatalogs; required by the contract."}, "active": {"type": "boolean", "description": "True to list only active locations; false or omission lists every location."}, "after": {"type": "string", "description": "Location code returned as next by PIMInventoryLocations; pass it unchanged with the same active filter."}, "limit": {"type": "integer", "minimum": 1, "maximum": 200, "description": "Maximum locations returned, from 1 to 200; omit for 200."}}, "additionalProperties": false, "required": ["catalog_id"]}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"locations": {"type": "array", "items": {"type": "object", "required": ["location_id", "code", "title", "active"], "properties": {"location_id": {"type": "string"}, "code": {"type": "string"}, "title": {"type": "string"}, "active": {"type": "boolean"}, "created_at": {"type": "string"}, "updated_at": {"type": "string"}}}, "description": "Catalog locations with ids, codes, titles and active flags."}, "next": {"type": "string", "description": "Last returned location code for the next page; absent when no locations remain."}}, "additionalProperties": false, "required": ["locations"]}'
+      - name: get_stock
+        description: "Stock rows and held reservations of one product (by id or sku) or of up to 200 product ids, optionally at one location."
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"catalog_id": {"type": "string", "description": "Catalog component id returned by PIMCatalogs; required by the contract."}, "product": {"type": "object", "properties": {"id": {"type": "string", "description": "Product id returned by PIMGet or PIMQuery; takes precedence over sku."}, "sku": {"type": "string", "description": "Live product sku, at most 128 bytes for creation; ignored when id is supplied."}}, "additionalProperties": false, "description": "Product reference {id} or {sku}; id takes precedence, and PIMGet resolves a sku to its product_id. Required unless products is supplied.", "anyOf": [{"required": ["id"]}, {"required": ["sku"]}]}, "products": {"anyOf": [{"type": "array", "items": {"type": "string"}, "description": "Product ids from PIMQuery or PIMGet, at most 200; supply product or products, and product takes precedence."}, {"type": "object", "maxProperties": 0}], "description": "Product ids from PIMQuery or PIMGet, at most 200; supply product or products, and product takes precedence."}, "location": {"type": "object", "properties": {"id": {"type": "string", "description": "Active location id returned by PIMInventoryLocations; a non-empty id takes precedence over code."}, "code": {"type": "string", "description": "Active location code returned by PIMInventoryLocations; used when id is absent or empty."}}, "additionalProperties": false, "description": "Active location reference {id} or {code} from PIMInventoryLocations; a non-empty id takes precedence over code. Omit for all locations.", "anyOf": [{"required": ["id"]}, {"required": ["code"]}]}, "after": {"type": "object", "description": "Stock and reservation continuation returned by PIMInventoryStock; pass it unchanged with the same product and location filters.", "properties": {"kind": {"type": "string", "enum": ["stock", "held"], "description": "Collection selected by the continuation; copy it unchanged."}, "product_id": {"type": "string", "description": "Last stock product id; present for stock continuations."}, "location_id": {"type": "string", "description": "Last stock location id; present for stock continuations."}, "expires_at": {"type": "string", "description": "Last hold expiry timestamp; present for held continuations."}, "reservation_id": {"type": "string", "description": "Last held reservation id; present for held continuations."}}, "required": ["kind"], "additionalProperties": false, "anyOf": [{"properties": {"kind": {"const": "stock", "description": "Collection selected by this continuation."}}, "required": ["product_id", "location_id"]}, {"properties": {"kind": {"const": "held", "description": "Collection selected by this continuation."}}, "required": ["expires_at", "reservation_id"]}]}, "limit": {"type": "integer", "minimum": 1, "maximum": 200, "description": "Combined stock and held-reservation row budget, from 1 to 200; omit for 200."}}, "additionalProperties": false, "required": ["catalog_id"], "anyOf": [{"required": ["product"]}, {"required": ["products"]}]}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"stock": {"type": "array", "items": {"type": "object", "required": ["product_id", "location_id", "on_hand", "reserved", "available"], "properties": {"product_id": {"type": "string"}, "location_id": {"type": "string"}, "on_hand": {"type": "integer"}, "reserved": {"type": "integer"}, "available": {"type": "integer"}, "updated_at": {"type": "string"}}}, "description": "Stored quantities per product and location, including on_hand, reserved and available."}, "held": {"type": "array", "items": {"type": "object", "required": ["reservation_id", "key", "product_id", "location_id", "qty", "state", "expires_at"], "properties": {"reservation_id": {"type": "string"}, "key": {"type": "string"}, "product_id": {"type": "string"}, "location_id": {"type": "string"}, "qty": {"type": "integer"}, "state": {"type": "string"}, "expires_at": {"type": "string"}, "actor": {"type": "string"}, "created_at": {"type": "string"}, "updated_at": {"type": "string"}}}, "description": "Held quantities for the requested products."}, "next": {"type": "object", "description": "Continuation for the next stock and reservation page; absent when the requested records are exhausted.", "properties": {"kind": {"type": "string", "enum": ["stock", "held"], "description": "Collection selected by the continuation; copy it unchanged."}, "product_id": {"type": "string", "description": "Last stock product id; present for stock continuations."}, "location_id": {"type": "string", "description": "Last stock location id; present for stock continuations."}, "expires_at": {"type": "string", "description": "Last hold expiry timestamp; present for held continuations."}, "reservation_id": {"type": "string", "description": "Last held reservation id; present for held continuations."}}, "required": ["kind"], "additionalProperties": false, "anyOf": [{"properties": {"kind": {"const": "stock", "description": "Collection selected by this continuation."}}, "required": ["product_id", "location_id"]}, {"properties": {"kind": {"const": "held", "description": "Collection selected by this continuation."}}, "required": ["expires_at", "reservation_id"]}]}}, "additionalProperties": false, "required": ["stock", "held"]}'
+      - name: receive
+        description: "Add qty units to a stock row. Idempotent per key. Needs WRITE."
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"catalog_id": {"type": "string", "description": "Catalog component id returned by PIMCatalogs; required by the contract."}, "key": {"type": "string", "description": "Catalog-scoped idempotency key, trimmed and non-empty, at most 255 bytes; reuse only for the same request."}, "product": {"type": "object", "properties": {"id": {"type": "string", "description": "Product id returned by PIMGet or PIMQuery; takes precedence over sku."}, "sku": {"type": "string", "description": "Live product sku, at most 128 bytes for creation; ignored when id is supplied."}}, "additionalProperties": false, "description": "Product reference {id} or {sku}; id takes precedence, and PIMGet resolves a sku to its product_id.", "anyOf": [{"required": ["id"]}, {"required": ["sku"]}]}, "location": {"type": "object", "properties": {"id": {"type": "string", "description": "Active location id returned by PIMInventoryLocations; a non-empty id takes precedence over code."}, "code": {"type": "string", "description": "Active location code returned by PIMInventoryLocations; used when id is absent or empty."}}, "additionalProperties": false, "description": "Active location reference {id} or {code} from PIMInventoryLocations; a non-empty id takes precedence over code.", "anyOf": [{"required": ["id"]}, {"required": ["code"]}]}, "qty": {"type": "integer", "minimum": 1, "description": "Positive integer quantity, from 1 to 1000000000 units."}, "note": {"type": "string", "description": "Movement note, trimmed to at most 500 bytes; omit or use blank text for no note."}}, "additionalProperties": false, "required": ["catalog_id", "key", "product", "location", "qty"]}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"movement": {"type": "object", "required": ["movement_id", "product_id", "location_id", "kind", "delta_on_hand", "delta_reserved"], "properties": {"movement_id": {"type": "string"}, "key": {"type": "string"}, "product_id": {"type": "string"}, "location_id": {"type": "string"}, "kind": {"type": "string"}, "delta_on_hand": {"type": "integer"}, "delta_reserved": {"type": "integer"}, "on_hand": {"type": "integer", "description": "Units on hand at the location after the movement."}, "reserved": {"type": "integer", "description": "Units held at the location after the movement."}, "product_available": {"type": "integer", "description": "Available units of the product over every location after the movement."}, "low_point": {"type": "integer", "description": "The reorder point this movement took the product under, when it did."}, "reservation_id": {"type": "string"}, "note": {"type": "string"}, "actor": {"type": "string"}, "at": {"type": "string"}}, "description": "Recorded stock movement including its id and quantity deltas."}, "stock": {"type": "object", "required": ["product_id", "location_id", "on_hand", "reserved", "available"], "properties": {"product_id": {"type": "string"}, "location_id": {"type": "string"}, "on_hand": {"type": "integer"}, "reserved": {"type": "integer"}, "available": {"type": "integer"}, "updated_at": {"type": "string"}}, "description": "Stored quantities per product and location, including on_hand, reserved and available."}, "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."}}, "additionalProperties": false, "required": ["movement", "stock", "replayed"]}'
+      - name: adjust
+        description: "Set a stock row to a counted on_hand, never below the units held. Idempotent per key. Needs WRITE."
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"catalog_id": {"type": "string", "description": "Catalog component id returned by PIMCatalogs; required by the contract."}, "key": {"type": "string", "description": "Catalog-scoped idempotency key, trimmed and non-empty, at most 255 bytes; reuse only for the same request."}, "product": {"type": "object", "properties": {"id": {"type": "string", "description": "Product id returned by PIMGet or PIMQuery; takes precedence over sku."}, "sku": {"type": "string", "description": "Live product sku, at most 128 bytes for creation; ignored when id is supplied."}}, "additionalProperties": false, "description": "Product reference {id} or {sku}; id takes precedence, and PIMGet resolves a sku to its product_id.", "anyOf": [{"required": ["id"]}, {"required": ["sku"]}]}, "location": {"type": "object", "properties": {"id": {"type": "string", "description": "Active location id returned by PIMInventoryLocations; a non-empty id takes precedence over code."}, "code": {"type": "string", "description": "Active location code returned by PIMInventoryLocations; used when id is absent or empty."}}, "additionalProperties": false, "description": "Active location reference {id} or {code} from PIMInventoryLocations; a non-empty id takes precedence over code.", "anyOf": [{"required": ["id"]}, {"required": ["code"]}]}, "on_hand": {"type": "integer", "minimum": 0, "description": "Absolute counted quantity, from 0 to 1000000000 units; must not be below the held quantity."}, "note": {"type": "string", "description": "Movement note, trimmed to at most 500 bytes; omit or use blank text for no note."}}, "additionalProperties": false, "required": ["catalog_id", "key", "product", "location", "on_hand"]}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"movement": {"type": "object", "required": ["movement_id", "product_id", "location_id", "kind", "delta_on_hand", "delta_reserved"], "properties": {"movement_id": {"type": "string"}, "key": {"type": "string"}, "product_id": {"type": "string"}, "location_id": {"type": "string"}, "kind": {"type": "string"}, "delta_on_hand": {"type": "integer"}, "delta_reserved": {"type": "integer"}, "on_hand": {"type": "integer", "description": "Units on hand at the location after the movement."}, "reserved": {"type": "integer", "description": "Units held at the location after the movement."}, "product_available": {"type": "integer", "description": "Available units of the product over every location after the movement."}, "low_point": {"type": "integer", "description": "The reorder point this movement took the product under, when it did."}, "reservation_id": {"type": "string"}, "note": {"type": "string"}, "actor": {"type": "string"}, "at": {"type": "string"}}, "description": "Recorded stock movement including its id and quantity deltas."}, "stock": {"type": "object", "required": ["product_id", "location_id", "on_hand", "reserved", "available"], "properties": {"product_id": {"type": "string"}, "location_id": {"type": "string"}, "on_hand": {"type": "integer"}, "reserved": {"type": "integer"}, "available": {"type": "integer"}, "updated_at": {"type": "string"}}, "description": "Stored quantities per product and location, including on_hand, reserved and available."}, "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."}}, "additionalProperties": false, "required": ["movement", "stock", "replayed"]}'
+      - name: reserve
+        description: "Hold qty units for a checkout until the hold expires; refuses insufficient_stock. Idempotent per key. Needs WRITE."
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"catalog_id": {"type": "string", "description": "Catalog component id returned by PIMCatalogs; required by the contract."}, "key": {"type": "string", "description": "Catalog-scoped idempotency key, trimmed and non-empty, at most 255 bytes; reuse only for the same request."}, "product": {"type": "object", "properties": {"id": {"type": "string", "description": "Product id returned by PIMGet or PIMQuery; takes precedence over sku."}, "sku": {"type": "string", "description": "Live product sku, at most 128 bytes for creation; ignored when id is supplied."}}, "additionalProperties": false, "description": "Product reference {id} or {sku}; id takes precedence, and PIMGet resolves a sku to its product_id.", "anyOf": [{"required": ["id"]}, {"required": ["sku"]}]}, "location": {"type": "object", "properties": {"id": {"type": "string", "description": "Active location id returned by PIMInventoryLocations; a non-empty id takes precedence over code."}, "code": {"type": "string", "description": "Active location code returned by PIMInventoryLocations; used when id is absent or empty."}}, "additionalProperties": false, "description": "Active location reference {id} or {code} from PIMInventoryLocations; a non-empty id takes precedence over code.", "anyOf": [{"required": ["id"]}, {"required": ["code"]}]}, "qty": {"type": "integer", "minimum": 1, "description": "Positive integer quantity, from 1 to 1000000000 units."}, "ttl_seconds": {"type": "integer", "minimum": 60, "description": "Hold lifetime in seconds, at least 60 and at most the catalog hold_seconds from PIMSchemaGet; omit for that configured lifetime."}}, "additionalProperties": false, "required": ["catalog_id", "key", "product", "location", "qty"]}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"reservation": {"type": "object", "required": ["reservation_id", "key", "product_id", "location_id", "qty", "state", "expires_at"], "properties": {"reservation_id": {"type": "string"}, "key": {"type": "string"}, "product_id": {"type": "string"}, "location_id": {"type": "string"}, "qty": {"type": "integer"}, "state": {"type": "string"}, "expires_at": {"type": "string"}, "actor": {"type": "string"}, "created_at": {"type": "string"}, "updated_at": {"type": "string"}}, "description": "Reservation identity, key, quantities, expiry and current state."}, "stock": {"type": "object", "required": ["product_id", "location_id", "on_hand", "reserved", "available"], "properties": {"product_id": {"type": "string"}, "location_id": {"type": "string"}, "on_hand": {"type": "integer"}, "reserved": {"type": "integer"}, "available": {"type": "integer"}, "updated_at": {"type": "string"}}, "description": "Stored quantities per product and location, including on_hand, reserved and available."}, "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."}}, "additionalProperties": false, "required": ["reservation", "stock", "replayed"]}'
+      - name: commit
+        description: "Turn a held reservation into a sale; an expired hold answers reservation_expired. Needs WRITE."
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"catalog_id": {"type": "string", "description": "Catalog component id returned by PIMCatalogs; required by the contract."}, "key": {"type": "string", "description": "Reservation key returned by PIMInventoryReserve or PIMInventoryReservations; use key or reservation_id, with a non-empty reservation_id taking precedence."}, "reservation_id": {"type": "string", "description": "Reservation id returned by PIMInventoryReserve or PIMInventoryReservations; a non-empty id takes precedence over key."}}, "additionalProperties": false, "required": ["catalog_id"], "anyOf": [{"required": ["key"]}, {"required": ["reservation_id"]}]}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"reservation": {"type": "object", "required": ["reservation_id", "key", "product_id", "location_id", "qty", "state", "expires_at"], "properties": {"reservation_id": {"type": "string"}, "key": {"type": "string"}, "product_id": {"type": "string"}, "location_id": {"type": "string"}, "qty": {"type": "integer"}, "state": {"type": "string"}, "expires_at": {"type": "string"}, "actor": {"type": "string"}, "created_at": {"type": "string"}, "updated_at": {"type": "string"}}, "description": "Reservation identity, key, quantities, expiry and current state."}, "stock": {"type": "object", "required": ["product_id", "location_id", "on_hand", "reserved", "available"], "properties": {"product_id": {"type": "string"}, "location_id": {"type": "string"}, "on_hand": {"type": "integer"}, "reserved": {"type": "integer"}, "available": {"type": "integer"}, "updated_at": {"type": "string"}}, "description": "Stored quantities per product and location, including on_hand, reserved and available."}, "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."}}, "additionalProperties": false, "required": ["reservation", "stock", "replayed"]}'
+      - name: release
+        description: "Free a held reservation; idempotent on a settled one. Needs WRITE."
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"catalog_id": {"type": "string", "description": "Catalog component id returned by PIMCatalogs; required by the contract."}, "key": {"type": "string", "description": "Reservation key returned by PIMInventoryReserve or PIMInventoryReservations; use key or reservation_id, with a non-empty reservation_id taking precedence."}, "reservation_id": {"type": "string", "description": "Reservation id returned by PIMInventoryReserve or PIMInventoryReservations; a non-empty id takes precedence over key."}}, "additionalProperties": false, "required": ["catalog_id"], "anyOf": [{"required": ["key"]}, {"required": ["reservation_id"]}]}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"reservation": {"type": "object", "required": ["reservation_id", "key", "product_id", "location_id", "qty", "state", "expires_at"], "properties": {"reservation_id": {"type": "string"}, "key": {"type": "string"}, "product_id": {"type": "string"}, "location_id": {"type": "string"}, "qty": {"type": "integer"}, "state": {"type": "string"}, "expires_at": {"type": "string"}, "actor": {"type": "string"}, "created_at": {"type": "string"}, "updated_at": {"type": "string"}}, "description": "Reservation identity, key, quantities, expiry and current state."}, "stock": {"type": "object", "required": ["product_id", "location_id", "on_hand", "reserved", "available"], "properties": {"product_id": {"type": "string"}, "location_id": {"type": "string"}, "on_hand": {"type": "integer"}, "reserved": {"type": "integer"}, "available": {"type": "integer"}, "updated_at": {"type": "string"}}, "description": "Stored quantities per product and location, including on_hand, reserved and available."}, "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."}}, "additionalProperties": false, "required": ["reservation", "stock", "replayed"]}'
+      - name: get_reservation
+        description: "One reservation by key or id."
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"catalog_id": {"type": "string", "description": "Catalog component id returned by PIMCatalogs; required by the contract."}, "key": {"type": "string", "description": "Reservation key returned by PIMInventoryReserve or PIMInventoryReservations; use key or reservation_id, with a non-empty reservation_id taking precedence."}, "reservation_id": {"type": "string", "description": "Reservation id returned by PIMInventoryReserve or PIMInventoryReservations; a non-empty id takes precedence over key."}}, "additionalProperties": false, "required": ["catalog_id"], "anyOf": [{"required": ["key"]}, {"required": ["reservation_id"]}]}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"reservation": {"type": "object", "required": ["reservation_id", "key", "product_id", "location_id", "qty", "state", "expires_at"], "properties": {"reservation_id": {"type": "string"}, "key": {"type": "string"}, "product_id": {"type": "string"}, "location_id": {"type": "string"}, "qty": {"type": "integer"}, "state": {"type": "string"}, "expires_at": {"type": "string"}, "actor": {"type": "string"}, "created_at": {"type": "string"}, "updated_at": {"type": "string"}}, "description": "Reservation identity, key, quantities, expiry and current state."}}, "additionalProperties": false, "required": ["reservation"]}'
+      - name: list_reservations
+        description: "Page the catalog's reservations newest first, by product and state."
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"catalog_id": {"type": "string", "description": "Catalog component id returned by PIMCatalogs; required by the contract."}, "product": {"type": "object", "properties": {"id": {"type": "string", "description": "Product id returned by PIMGet or PIMQuery; takes precedence over sku."}, "sku": {"type": "string", "description": "Live product sku, at most 128 bytes for creation; ignored when id is supplied."}}, "additionalProperties": false, "description": "Product reference {id} or {sku}; id takes precedence, and PIMGet resolves a sku to its product_id. Omit for all products.", "anyOf": [{"required": ["id"]}, {"required": ["sku"]}]}, "state": {"type": "string", "enum": ["held", "committed", "released", "expired"], "description": "Reservation state to match; omit to include every state."}, "after": {"type": "string", "description": "Continuation returned by the same listing tool; pass it unchanged with the same filters, or omit for the first page."}, "limit": {"type": "integer", "minimum": 1, "maximum": 200, "description": "Maximum rows returned, from 1 to 200; omit for 50."}}, "additionalProperties": false, "required": ["catalog_id"]}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"reservations": {"type": "array", "items": {"type": "object", "required": ["reservation_id", "key", "product_id", "location_id", "qty", "state", "expires_at"], "properties": {"reservation_id": {"type": "string"}, "key": {"type": "string"}, "product_id": {"type": "string"}, "location_id": {"type": "string"}, "qty": {"type": "integer"}, "state": {"type": "string"}, "expires_at": {"type": "string"}, "actor": {"type": "string"}, "created_at": {"type": "string"}, "updated_at": {"type": "string"}}}, "description": "Page of reservations with identities, quantities and current states."}, "next": {"type": "string", "description": "Continuation to pass unchanged to this tool for the next page."}}, "additionalProperties": false, "required": ["reservations"]}'
+      - name: sweep
+        description: "Expire every hold past its time. Needs WRITE."
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type": "object", "properties": {"catalog_id": {"type": "string", "description": "Catalog component id."}}, "additionalProperties": false, "required": ["catalog_id"]}'
+        output_schemas:
+          - format: application/schema+json
+            definition: |
+              {"type": "object", "properties": {"expired": {"type": "integer"}}, "additionalProperties": false, "required": ["expired"]}
+
+  - name: client
+    kind: library.lua
+    source: file://client.lua
+    modules: [contract, security]
+    imports: { consts: 'kickside.pim.inventory:consts' }
+
+  - name: ui_fs
+    kind: fs.directory
+    directory: ./static
+    auto_init: true
+    meta: { comment: Inventory component bundles. }
+
+  - name: ui_static
+    kind: http.static
+    meta: { comment: Serves inventory components. }
+    path: /kickside-pim-inventory
+    fs: kickside.pim.inventory:ui_fs
+    options:
+      mime_types: { .js: application/javascript, .css: text/css, .map: application/json }
+
+  - name: panel_view
+    kind: registry.entry
+    meta:
+      type: view.component
+      title: Inventory
+      announced: true
+      auto_register: true
+      tag_name: kickside-pim-inventory-panel
+      base_path: kickside-pim-inventory
+      entry_point: panel.js
+    props:
+      type: object
+      properties:
+        catalog-id: {type: string, default: '', description: Catalog whose inventory is read or changed.}
+        product-id: {type: string, default: '', description: Product displayed by this view.}
+        family: {type: string, default: '', description: Product family supplied by the PIM editor.}
+
+  - name: column_view
+    kind: registry.entry
+    meta:
+      type: view.component
+      title: Available stock
+      announced: true
+      auto_register: true
+      tag_name: kickside-pim-inventory-cell
+      base_path: kickside-pim-inventory
+      entry_point: cell.js
+    props:
+      type: object
+      properties:
+        catalog-id: {type: string, default: '', description: Catalog whose inventory is read or changed.}
+        product-id: {type: string, default: '', description: Product displayed by this view.}
+        product-ids: {type: array, default: [], description: Product IDs on the visible grid page or action selection.}
+        group-ids: {type: array, default: [], description: Sellable variants whose available units are summed for a model row.}
+        revision: {type: number, default: 0, description: Page revision that invalidates the shared stock read.}
+
+  - name: locations_view
+    kind: registry.entry
+    meta:
+      type: view.component
+      title: Locations
+      announced: true
+      auto_register: true
+      tag_name: kickside-pim-inventory-locations
+      base_path: kickside-pim-inventory
+      entry_point: locations.js
+    props:
+      type: object
+      properties:
+        catalog-id: {type: string, default: '', description: Catalog whose inventory is read or changed.}
+        product-ids: {type: array, default: [], description: Product IDs on the visible grid page or action selection.}
+        target: {type: string, default: catalog, description: Action target declared by the extension.}
+    events:
+      type: object
+      properties:
+        done: { type: object, description: Location administration completes. }
+
+
+  - name: picker_view
+    kind: registry.entry
+    meta:
+      type: view.component
+      title: Location picker
+      announced: true
+      auto_register: true
+      tag_name: kickside-pim-inventory-location-picker
+      base_path: kickside-pim-inventory
+      entry_point: picker.js
+    props:
+      type: object
+      properties:
+        catalog-id: {type: string, default: '', description: Catalog whose inventory is read or changed.}
+        kind: {type: string, default: inventory.location, description: Registered link kind.}
+        value: {type: string, default: 'null', description: JSON reference or reference array.}
+        readonly: {type: boolean, default: false, description: Disables changes to the selected locations.}
+        cardinality: {type: string, default: one, description: 'Declared one, list or set cardinality.'}
+        context: {type: string, default: '{}', description: JSON value context of the edited attribute.}
+    events:
+      type: object
+      properties:
+        change: { type: object, description: Selected location links. }
+
+
+  - name: detail_view
+    kind: registry.entry
+    meta:
+      type: view.component
+      title: Location
+      announced: true
+      auto_register: true
+      tag_name: kickside-pim-inventory-location-detail
+      base_path: kickside-pim-inventory
+      entry_point: detail.js
+    props:
+      type: object
+      properties:
+        catalog-id: {type: string, default: '', description: Catalog whose inventory is read or changed.}
+        kind: {type: string, default: inventory.location, description: Registered link kind.}
+        target: {type: string, default: '', description: Location ID whose label and status are displayed.}

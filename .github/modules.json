@@ -389,7 +389,7 @@
       "organization": "kickside",
       "module": "pim",
       "type": "plugin",
-      "visibility": "private",
+      "visibility": "public",
       "embed": [],
       "targets": [
         "setup",
@@ -420,7 +420,7 @@
       "organization": "kickside",
       "module": "pim-admin",
       "type": "plugin",
-      "visibility": "private",
+      "visibility": "public",
       "embed": [
         "kickside.pim.admin:ui_fs"
       ],
@@ -458,6 +458,32 @@
           "typecheck"
         ]
       ]
+    },
+    "pim-ui": {
+      "path": "pim-ui",
+      "organization": "kickside",
+      "module": "pim-ui",
+      "type": "plugin",
+      "visibility": "public",
+      "embed": ["kickside.pim.ui:ui_fs"],
+      "targets": ["setup", "build", "typecheck", "test-ui", "lint", "strict", "check", "test", "test-pg", "structure", "pack", "release-check", "verify"],
+      "harness": "test",
+      "profiles": ["postgres"],
+      "pg_database": "kickside_test_pim_ui",
+      "extra_tests": [["make", "test-ui"], ["make", "typecheck"]]
+    },
+    "pim-inventory": {
+      "path": "pim-inventory",
+      "organization": "kickside",
+      "module": "pim-inventory",
+      "type": "plugin",
+      "visibility": "public",
+      "embed": ["kickside.pim.inventory:ui_fs"],
+      "targets": ["setup", "build", "typecheck", "test-ui", "lint", "strict", "check", "test", "test-pg", "structure", "pack", "release-check", "verify"],
+      "harness": "test",
+      "profiles": ["postgres"],
+      "pg_database": "kickside_test_pim_inventory",
+      "extra_tests": [["make", "test-ui"], ["make", "typecheck"]]
     },
     "work-admin": {
       "path": "work-admin",

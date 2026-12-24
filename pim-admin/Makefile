@@ -47,7 +47,7 @@ release-check: verify
 	$(WIPPY) auth status
 	@test -n "$(VERSION)" || { echo "Set VERSION to the release candidate version." >&2; exit 1; }
 	mkdir -p .wippy/pack
-	TMPDIR="$(CURDIR)/.wippy/pack" $(WIPPY) publish --config . --version $(VERSION) --dry-run --create --module-visibility private --module-type plugin --embed kickside.pim.admin:ui_fs
+	TMPDIR="$(CURDIR)/.wippy/pack" $(WIPPY) publish --config . --version $(VERSION) --dry-run --create --module-visibility public --module-type plugin --embed kickside.pim.admin:ui_fs
 verify: setup
 	$(MAKE) build typecheck test-ui lint strict check test pack
 publish:

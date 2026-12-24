@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.pim.inventory.domain
+
+entries:
+  - name: ledger
+    kind: library.lua
+    meta:
+      comment: The stock ledger - every decision on a stock row under its lock, with the movement row that explains it.
+    source: file://ledger.lua
+    modules: [uuid]
+    imports:
+      store: kickside.pim.inventory.persist:store
+      consts: kickside.pim.inventory:consts
+      types: kickside.pim.inventory:types

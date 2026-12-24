@@ -48,7 +48,7 @@ release-check: verify
 	$(WIPPY) auth status
 	@test -n "$(VERSION)" || { echo "Set VERSION to the release candidate version." >&2; exit 1; }
 	mkdir -p .wippy/tmp
-	TMPDIR="$(CURDIR)/.wippy/tmp" $(WIPPY) publish --version "$(VERSION)" --dry-run --create --module-visibility private --module-type plugin
+	TMPDIR="$(CURDIR)/.wippy/tmp" $(WIPPY) publish --version "$(VERSION)" --dry-run --create --module-visibility public --module-type plugin
 publish:
 	@echo "Releases use the repository's Release Please workflow." >&2
 	@exit 1

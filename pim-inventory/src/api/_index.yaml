@@ -1,0 +1,190 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.pim.inventory.api
+
+entries:
+  - name: access
+    kind: library.lua
+    meta: { comment: Shared JSON response and contract call of the inventory endpoints. }
+    source: file://access.lua
+    modules: [http, json, security]
+    imports:
+      http_errors: kickside.contract:http_errors
+      client: kickside.pim.inventory:client
+
+  - name: list_locations
+    kind: function.lua
+    meta: { comment: "GET /pim-inventory/catalogs/{id}/locations - Lists the catalog's locations." }
+    source: file://handlers.lua
+    method: list_locations
+    imports:
+      access: kickside.pim.inventory.api:access
+
+  - name: list_locations.endpoint
+    kind: http.endpoint
+    meta:
+      comment: Inventory endpoint behind the authenticated API router.
+    method: GET
+    func: list_locations
+    path: /pim-inventory/catalogs/{id}/locations
+
+  - name: upsert_location
+    kind: function.lua
+    meta: { comment: "POST /pim-inventory/catalogs/{id}/locations - Creates or updates a location." }
+    source: file://handlers.lua
+    method: upsert_location
+    imports:
+      access: kickside.pim.inventory.api:access
+
+  - name: upsert_location.endpoint
+    kind: http.endpoint
+    meta:
+      comment: Inventory endpoint behind the authenticated API router.
+    method: POST
+    func: upsert_location
+    path: /pim-inventory/catalogs/{id}/locations
+
+  - name: get_stock
+    kind: function.lua
+    meta: { comment: "GET /pim-inventory/catalogs/{id}/stock - Stock rows and held reservations of products." }
+    source: file://handlers.lua
+    method: get_stock
+    imports:
+      access: kickside.pim.inventory.api:access
+
+  - name: get_stock.endpoint
+    kind: http.endpoint
+    meta:
+      comment: Inventory endpoint behind the authenticated API router.
+    method: GET
+    func: get_stock
+    path: /pim-inventory/catalogs/{id}/stock
+
+  - name: receive
+    kind: function.lua
+    meta: { comment: "POST /pim-inventory/catalogs/{id}/receive - Adds units to a stock row." }
+    source: file://handlers.lua
+    method: receive
+    imports:
+      access: kickside.pim.inventory.api:access
+
+  - name: receive.endpoint
+    kind: http.endpoint
+    meta:
+      comment: Inventory endpoint behind the authenticated API router.
+    method: POST
+    func: receive
+    path: /pim-inventory/catalogs/{id}/receive
+
+  - name: adjust
+    kind: function.lua
+    meta: { comment: "POST /pim-inventory/catalogs/{id}/adjust - Sets a stock row to a counted quantity." }
+    source: file://handlers.lua
+    method: adjust
+    imports:
+      access: kickside.pim.inventory.api:access
+
+  - name: adjust.endpoint
+    kind: http.endpoint
+    meta:
+      comment: Inventory endpoint behind the authenticated API router.
+    method: POST
+    func: adjust
+    path: /pim-inventory/catalogs/{id}/adjust
+
+  - name: reserve
+    kind: function.lua
+    meta: { comment: "POST /pim-inventory/catalogs/{id}/reserve - Holds units for a checkout." }
+    source: file://handlers.lua
+    method: reserve
+    imports:
+      access: kickside.pim.inventory.api:access
+
+  - name: reserve.endpoint
+    kind: http.endpoint
+    meta:
+      comment: Inventory endpoint behind the authenticated API router.
+    method: POST
+    func: reserve
+    path: /pim-inventory/catalogs/{id}/reserve
+
+  - name: commit
+    kind: function.lua
+    meta: { comment: "POST /pim-inventory/catalogs/{id}/commit - Turns a hold into a sale." }
+    source: file://handlers.lua
+    method: commit
+    imports:
+      access: kickside.pim.inventory.api:access
+
+  - name: commit.endpoint
+    kind: http.endpoint
+    meta:
+      comment: Inventory endpoint behind the authenticated API router.
+    method: POST
+    func: commit
+    path: /pim-inventory/catalogs/{id}/commit
+
+  - name: release
+    kind: function.lua
+    meta: { comment: "POST /pim-inventory/catalogs/{id}/release - Frees a hold." }
+    source: file://handlers.lua
+    method: release
+    imports:
+      access: kickside.pim.inventory.api:access
+
+  - name: release.endpoint
+    kind: http.endpoint
+    meta:
+      comment: Inventory endpoint behind the authenticated API router.
+    method: POST
+    func: release
+    path: /pim-inventory/catalogs/{id}/release
+
+  - name: get_reservation
+    kind: function.lua
+    meta: { comment: "GET /pim-inventory/catalogs/{id}/reservations/{reservation_id} - One reservation." }
+    source: file://handlers.lua
+    method: get_reservation
+    imports:
+      access: kickside.pim.inventory.api:access
+
+  - name: get_reservation.endpoint
+    kind: http.endpoint
+    meta:
+      comment: Inventory endpoint behind the authenticated API router.
+    method: GET
+    func: get_reservation
+    path: /pim-inventory/catalogs/{id}/reservations/{reservation_id}
+
+  - name: list_reservations
+    kind: function.lua
+    meta: { comment: "GET /pim-inventory/catalogs/{id}/reservations - Pages the catalog's reservations." }
+    source: file://handlers.lua
+    method: list_reservations
+    imports:
+      access: kickside.pim.inventory.api:access
+
+  - name: list_reservations.endpoint
+    kind: http.endpoint
+    meta:
+      comment: Inventory endpoint behind the authenticated API router.
+    method: GET
+    func: list_reservations
+    path: /pim-inventory/catalogs/{id}/reservations
+
+  - name: sweep
+    kind: function.lua
+    meta: { comment: "POST /pim-inventory/catalogs/{id}/sweep - Expires every hold past its time." }
+    source: file://handlers.lua
+    method: sweep
+    imports:
+      access: kickside.pim.inventory.api:access
+
+  - name: sweep.endpoint
+    kind: http.endpoint
+    meta:
+      comment: Inventory endpoint behind the authenticated API router.
+    method: POST
+    func: sweep
+    path: /pim-inventory/catalogs/{id}/sweep
+

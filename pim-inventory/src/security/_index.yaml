@@ -1,0 +1,287 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.pim.inventory.security
+
+# Members reach the inventory through exact discovery, endpoint and runtime
+# policies bound to the host's user_security_scope; administrators assign the
+# public tool_access policy to the groups whose agents use the inventory tools. Every inventory call
+# still checks the caller's catalog grant. PIM opens the plugin's bindings
+# through kickside.pim.security:plugins; the service-only policies carry the
+# database, thread and job rights of the plugin's own functions.
+
+entries:
+  - name: module_access
+    kind: security.policy
+    meta:
+      title: KickSide PIM inventory
+      surface: kickside.pim.inventory
+      intent: module_access
+      includes:
+        - kickside.pim.inventory.security:module_runtime
+        - kickside.pim.inventory.security:member_endpoints
+    groups: []
+    policy:
+      resources:
+        - kickside.pim.inventory:inventory
+        - kickside.pim.inventory.binding:attachment
+        - kickside.pim.inventory:panel_view
+        - kickside.pim.inventory:column_view
+        - kickside.pim.inventory:locations_view
+        - kickside.pim.inventory:picker_view
+        - kickside.pim.inventory:detail_view
+        - kickside.pim.inventory.events:stock.changed
+        - kickside.pim.inventory.events:stock.low
+        - kickside.pim.inventory.events:reservation.held
+        - kickside.pim.inventory.events:reservation.committed
+        - kickside.pim.inventory.events:reservation.released
+        - kickside.pim.inventory.events:reservation.expired
+        - kickside.pim.inventory.ports:stock_changed
+        - kickside.pim.inventory.ports:stock_low
+        - kickside.pim.inventory.ports:reservation_held
+        - kickside.pim.inventory.ports:reservation_committed
+        - kickside.pim.inventory.ports:reservation_released
+        - kickside.pim.inventory.ports:reservation_expired
+      actions: [registry.get, registry.find]
+      effect: allow
+
+  - name: module_runtime
+    kind: security.policy
+    meta:
+      private: true
+      comment: Members call the inventory endpoints, which open the inventory contract as the caller.
+    groups: []
+    policy:
+      resources:
+        - kickside.pim.inventory.api:list_locations
+        - kickside.pim.inventory.api:upsert_location
+        - kickside.pim.inventory.api:get_stock
+        - kickside.pim.inventory.api:receive
+        - kickside.pim.inventory.api:adjust
+        - kickside.pim.inventory.api:reserve
+        - kickside.pim.inventory.api:commit
+        - kickside.pim.inventory.api:release
+        - kickside.pim.inventory.api:get_reservation
+        - kickside.pim.inventory.api:list_reservations
+        - kickside.pim.inventory.api:sweep
+        - kickside.pim.inventory.api:list_locations.endpoint
+        - kickside.pim.inventory.api:upsert_location.endpoint
+        - kickside.pim.inventory.api:get_stock.endpoint
+        - kickside.pim.inventory.api:receive.endpoint
+        - kickside.pim.inventory.api:adjust.endpoint
+        - kickside.pim.inventory.api:reserve.endpoint
+        - kickside.pim.inventory.api:commit.endpoint
+        - kickside.pim.inventory.api:release.endpoint
+        - kickside.pim.inventory.api:get_reservation.endpoint
+        - kickside.pim.inventory.api:list_reservations.endpoint
+        - kickside.pim.inventory.api:sweep.endpoint
+        - kickside.pim.inventory.service:list_locations
+        - kickside.pim.inventory.service:upsert_location
+        - kickside.pim.inventory.service:get_stock
+        - kickside.pim.inventory.service:receive
+        - kickside.pim.inventory.service:adjust
+        - kickside.pim.inventory.service:reserve
+        - kickside.pim.inventory.service:commit
+        - kickside.pim.inventory.service:release
+        - kickside.pim.inventory.service:get_reservation
+        - kickside.pim.inventory.service:list_reservations
+        - kickside.pim.inventory.service:sweep
+      actions: [registry.get, funcs.call]
+      effect: allow
+
+  - name: contract_calls
+    kind: security.policy
+    meta:
+      private: true
+      comment: Members open the inventory contract through its default binding; each method checks the catalog grant.
+    groups: []
+    policy:
+      resources:
+        - kickside.pim.inventory:inventory
+        - kickside.pim.inventory.binding:service
+        - list_locations
+        - upsert_location
+        - get_stock
+        - receive
+        - adjust
+        - reserve
+        - commit
+        - release
+        - get_reservation
+        - list_reservations
+        - sweep
+      actions: [contract.get, contract.open, contract.call]
+      effect: allow
+
+  - name: member_endpoints
+    kind: security.policy
+    meta:
+      private: true
+      comment: Members load the plugin views and bundle and call the inventory endpoints; the catalog ACL decides each call.
+    groups: []
+    policy:
+      resources:
+        - kickside.pim.inventory:ui_static
+        - kickside.pim.inventory:panel_view
+        - kickside.pim.inventory:column_view
+        - kickside.pim.inventory:locations_view
+        - kickside.pim.inventory:picker_view
+        - kickside.pim.inventory:detail_view
+        - kickside.pim.inventory.api:list_locations.endpoint
+        - kickside.pim.inventory.api:upsert_location.endpoint
+        - kickside.pim.inventory.api:get_stock.endpoint
+        - kickside.pim.inventory.api:receive.endpoint
+        - kickside.pim.inventory.api:adjust.endpoint
+        - kickside.pim.inventory.api:reserve.endpoint
+        - kickside.pim.inventory.api:commit.endpoint
+        - kickside.pim.inventory.api:release.endpoint
+        - kickside.pim.inventory.api:get_reservation.endpoint
+        - kickside.pim.inventory.api:list_reservations.endpoint
+        - kickside.pim.inventory.api:sweep.endpoint
+      actions: access
+      effect: allow
+
+  - name: tool_access
+    kind: security.policy
+    meta: { title: PIM inventory tools, surface: kickside.pim.inventory, intent: tool_access }
+    groups: []
+    policy:
+      resources:
+        - kickside.pim.inventory.traits:list_locations
+        - kickside.pim.inventory.traits:get_stock
+        - kickside.pim.inventory.traits:get_reservation
+        - kickside.pim.inventory.traits:list_reservations
+        - kickside.pim.inventory.traits:receive
+        - kickside.pim.inventory.traits:adjust
+        - kickside.pim.inventory.traits:reserve
+        - kickside.pim.inventory.traits:commit
+        - kickside.pim.inventory.traits:release
+      actions: [registry.get, registry.find, funcs.call]
+      effect: allow
+
+  - name: user_security_scope
+    kind: ns.requirement
+    default: kickside.security.groups:members
+    meta:
+      value_kind: security.scope
+      comment: Application security group that receives the inventory module policies.
+    targets:
+      - entry: kickside.pim.inventory.security:module_access
+        path: ".groups +="
+      - entry: kickside.pim.inventory.security:module_runtime
+        path: ".groups +="
+      - entry: kickside.pim.inventory.security:contract_calls
+        path: ".groups +="
+      - entry: kickside.pim.inventory.security:member_endpoints
+        path: ".groups +="
+
+  - name: pim_plugin
+    kind: security.policy
+    meta: { private: true, comment: PIM opens the inventory plugin, scope and link target bindings. }
+    groups: [kickside.pim.security:plugins]
+    policy:
+      resources:
+        - kickside.pim.inventory.binding:plugin
+        - kickside.pim.inventory.binding:stock
+        - kickside.pim.inventory.binding:location_target
+      actions: [contract.open]
+      effect: allow
+
+  - name: attachment_custody
+    kind: security.policy
+    meta: { private: true, comment: The component platform reads the custody manifest when PIM registers the attachment. }
+    groups: [kickside.pim.security:attachment_custody]
+    policy:
+      resources: [kickside.pim.inventory.binding:manifest]
+      actions: [registry.get]
+      effect: allow
+
+  - name: storage
+    kind: security.policy
+    meta:
+      private: true
+      service_only: true
+      comment: Lets the inventory functions open the inventory database.
+    policy:
+      resources: ''
+      actions: [db.get]
+      effect: allow
+
+  - name: storage_config
+    kind: security.policy
+    meta: { private: true, service_only: true, comment: Lets the inventory functions read the host-selected database id. }
+    policy:
+      resources: [kickside.pim.inventory.persist:config]
+      actions: [registry.get]
+      effect: allow
+
+  - name: output_publish
+    kind: security.policy
+    meta:
+      private: true
+      service_only: true
+      comment: Lets the inventory commands and jobs publish the inventory events after their ledger commits.
+    policy:
+      resources:
+        - kickside.pim.inventory.events:stock.changed
+        - kickside.pim.inventory.events:stock.low
+        - kickside.pim.inventory.events:reservation.held
+        - kickside.pim.inventory.events:reservation.committed
+        - kickside.pim.inventory.events:reservation.released
+        - kickside.pim.inventory.events:reservation.expired
+      actions: threads.output.publish
+      effect: allow
+
+  - name: append
+    kind: security.policy
+    meta: { private: true, service_only: true, comment: Appends published inventory events to the attachment thread. }
+    policy:
+      resources: [kickside.core:threads, kickside.core:threads_binding, append_events]
+      actions: [contract.get, contract.open, contract.call]
+      effect: allow
+
+  - name: thread_init
+    kind: security.policy
+    meta: { private: true, service_only: true, comment: Provisions the attachment thread on activation. }
+    policy:
+      resources: [kickside.core:threads, kickside.core:threads_binding, ensure_thread]
+      actions: [contract.get, contract.open, contract.call]
+      effect: allow
+
+  - name: expiry_defer
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources: [kickside.pim.inventory.jobs:expiry]
+      actions: kickside.execution.defer
+      effect: allow
+
+  - name: expiry_lookup
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources: [kickside.pim.inventory.jobs:expiry]
+      actions: [registry.get]
+      effect: allow
+
+  - name: expiry_dispatch
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources: [kickside.pim.inventory.jobs:expiry]
+      actions: [registry.get, funcs.call]
+      effect: allow
+
+  - name: platform_callbacks
+    kind: security.policy
+    meta: { private: true }
+    groups: [wippy.security:process]
+    policy:
+      resources:
+        - kickside.pim.inventory.binding:stock_worker
+        - kickside.pim.inventory.jobs:expiry
+        - kickside.pim.inventory.jobs:expiry_batch
+        - kickside.pim.inventory.retention:owner
+        - kickside.pim.inventory.migrations:01_inventory
+        - kickside.pim.inventory.binding:attachment_delete
+      actions: [registry.get, funcs.call]
+      effect: allow

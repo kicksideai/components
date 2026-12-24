@@ -6,6 +6,7 @@ entries:
   # kickside.pim:definition
   - name: definition
     kind: ns.definition
+    readme: file://README.md
     meta:
       title: KickSide PIM
       description: Product information management on KickSide threads - typed contextual product values, variants, schema evolution and releases.

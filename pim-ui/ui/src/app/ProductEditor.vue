@@ -1,0 +1,406 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
+<script setup lang="ts">
+import Tabs from 'primevue/tabs'
+import TabList from 'primevue/tablist'
+import Tab from 'primevue/tab'
+import SelectButton from 'primevue/selectbutton'
+
+import Tag from 'primevue/tag'
+import Button from 'primevue/button'
+import EmptyState from '@kickside/ui-kit/EmptyState.vue'
+import { latestRequest } from '@kickside/ui-kit/latestRequest'
+import { computed, onUnmounted, ref } from 'vue'
+import { on } from '@wippy-fe/proxy'
+import { useHostVisibilityRefresh } from '@wippy-fe/webcomponent-vue'
+import { Icon } from '@iconify/vue'
+import { pim } from '../api'
+import type { ApplyItem, ValueCoordinate, ValueEntry, AttributeView, Finding, TermRow, GetResult, HistoryEntry, SchemaView, Slots } from '../types'
+import { channelsNeeding, attributeChange, humanize, readable, requiredIn, statusLabel, statusTone, target, when } from '../forms'
+import { emptySlots, slotsOf, slotTags } from '../placements'
+import { follow, go } from './route'
+import { ensureTag } from './mount'
+import FieldControl from './FieldControl.vue'
+import { coordinateKey } from '../state'
+
+const props = defineProps<{ catalogId: string; productId: string }>()
+
+const schema = ref<SchemaView | null>(null)
+const result = ref<GetResult | null>(null)
+const slots = ref<Slots>(emptySlots())
+const mounted = ref<string[]>([])
+const termRevision = ref(0)
+const context = ref<Record<string, string>>({})
+const dirty = ref(new Map<string, { value?: unknown; clear?: boolean }>())
+const error = ref('')
+const busy = ref(false)
+const loading = ref(false)
+const saved = ref('')
+const aspect = ref('')
+const catalogTitle = ref('')
+const baseVersion = ref<number | null>(null)
+const begin = latestRequest()
+const invalid = ref(new Set<string>())
+function validity(code: string, valid: boolean) {
+  if (valid) invalid.value.delete(key(code))
+  else invalid.value.add(key(code))
+}
+
+
+const product = computed(() => result.value?.product)
+const productTitle = computed(() => {
+  const name = result.value?.values['core.name']?.value
+  return typeof name === 'string' && name.trim() ? name : product.value?.sku || 'Untitled product'
+})
+const family = computed(() => (schema.value && product.value ? schema.value.families[product.value.family] : undefined))
+
+// groups lists the attributes this product owns, by aspect: the read names the owning product of every applicable
+// attribute, set or not.
+const groups = computed(() => {
+  if (!schema.value || !product.value || !result.value) return [] as { aspect: string; attributes: [string, AttributeView][] }[]
+  const self = product.value.product_id
+  const values = result.value.values
+  const by = new Map<string, [string, AttributeView][]>()
+  for (const [code, a] of Object.entries(schema.value.attributes)) {
+    if (values[code]?.owner !== self) continue
+    const ns = code.split('.')[0]
+    if (!by.has(ns)) by.set(ns, [])
+    by.get(ns)!.push([code, a])
+  }
+  // Aspects and attributes keep the order the catalog's declaration gives them;
+  // plugin contributions the declaration does not list follow by name.
+  const order = new Map<string, number>()
+  for (const aspectDecl of schema.value.declaration.aspects ?? []) {
+    order.set(aspectDecl.namespace, order.size)
+    for (const attr of aspectDecl.attributes ?? []) order.set(aspectDecl.namespace + '.' + attr.code, order.size)
+  }
+  const rank = (code: string) => order.get(code) ?? Number.MAX_SAFE_INTEGER
+  const byRank = (x: string, y: string) => rank(x) - rank(y) || x.localeCompare(y)
+  return [...by.entries()].sort(([x], [y]) => byRank(x, y)).map(([ns, list]) => ({ aspect: ns, attributes: list.sort(([x], [y]) => byRank(x, y)) }))
+})
+
+const dimensions = computed(() => schema.value?.dimensions ?? [])
+
+function key(code: string): string {
+  return coordinateKey(code, schema.value?.attributes[code]?.scope ?? [], context.value)
+}
+
+function current(code: string): unknown {
+  const d = dirty.value.get(key(code))
+  if (d) return d.clear ? undefined : d.value
+  return result.value?.values[code]?.value
+}
+
+function state(code: string): string {
+  const r = result.value?.values[code]
+  if (!r || dirty.value.has(key(code))) return ''
+  if (r.state === 'inherited') return 'inherited'
+  if (r.state === 'fallback') return 'falls back'
+  if (r.state === 'default') return 'default'
+  if (r.state === 'cleared') return 'intentionally empty'
+  return r.source ? 'from ' + r.source : ''
+}
+
+function readonly(code: string): boolean {
+  const r = result.value?.values[code]
+  return !schema.value?.access.write || (!!r && r.state === 'inherited')
+}
+
+function edit(code: string, value: unknown) {
+  if (!dirty.value.size) baseVersion.value = product.value?.version ?? null
+  if (value === undefined || value === '') dirty.value.set(key(code), { clear: true })
+  else dirty.value.set(key(code), { value })
+  dirty.value = new Map(dirty.value)
+}
+
+function revert(code: string) {
+  dirty.value.delete(key(code))
+  dirty.value = new Map(dirty.value)
+  invalid.value.delete(key(code))
+  if (!dirty.value.size) baseVersion.value = null
+}
+
+function discard() {
+  dirty.value = new Map()
+  invalid.value.clear()
+  baseVersion.value = null
+  void load()
+}
+
+// needed names the channels whose requirement sets ask for the attribute.
+function needed(code: string): string[] {
+  if (!schema.value) return []
+  const sets = requiredIn(family.value, code)
+  const channels = channelsNeeding(schema.value, sets)
+  return channels.length ? channels : sets
+}
+
+// note is the one muted line beside a label: where the value comes from and
+// how it varies, so the field itself carries no chips.
+function note(code: string, a: AttributeView): string {
+  const parts: string[] = []
+  const s = state(code)
+  if (s) parts.push(s)
+  if (a.cardinality !== 'one' && !readonly(code)) parts.push(a.cardinality === 'set' ? 'several' : 'in order')
+  if (a.scope.length) parts.push('per ' + a.scope.join(' and '))
+  return parts.join(' · ')
+}
+
+async function save() {
+  if (!product.value || !schema.value || invalid.value.size) return
+  busy.value = true
+  error.value = ''
+  saved.value = ''
+  try {
+    const set: ValueEntry[] = []
+    const clearList: ValueCoordinate[] = []
+    for (const [k, d] of dirty.value) {
+      const [code, ctx] = k.split('|')
+      const a = schema.value.attributes[code]
+      const entry: ValueCoordinate = { attr: code }
+      const c = JSON.parse(ctx) as Record<string, string>
+      const scoped: Record<string, string> = {}
+      for (const dim of a.scope) if (c[dim]) scoped[dim] = c[dim]
+      if (Object.keys(scoped).length) entry.ctx = scoped
+      if (d.clear) clearList.push(entry)
+      else set.push({ ...entry, value: d.value })
+    }
+    const item: ApplyItem = { product: { id: product.value.product_id }, expect_version: baseVersion.value ?? product.value.version }
+    if (set.length) item.set = set
+    if (clearList.length) item.clear = clearList
+    const out = await pim.apply(props.catalogId, [item])
+    const first = out.outcomes[0]
+    if (first?.outcome === 'conflict') {
+      throw new Error('Someone else changed this product. Your edits keep their original version; discard them to reload or reconcile them before saving.')
+    }
+    if (!first || (first.outcome !== 'updated' && first.outcome !== 'unchanged')) {
+      throw new Error(first?.findings?.map((f) => f.message ?? f.code).join('; ') || first?.outcome || 'not saved')
+    }
+    dirty.value = new Map()
+    baseVersion.value = null
+    saved.value = first.outcome === 'unchanged' ? 'Nothing changed' : `Saved as version ${first.version}`
+    setTimeout(() => { if (dirty.value.size === 0) saved.value = '' }, 4000)
+    await load()
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : 'Could not save.'
+  } finally {
+    busy.value = false
+  }
+}
+
+
+async function load() {
+  const current = begin()
+  loading.value = true
+  const requestedContext = { ...context.value }
+  error.value = ''
+  try {
+    // The schema names the dimensions; the product is read in a full context
+    // from the start, so scoped values resolve on the first paint.
+    const view = await pim.schema(props.catalogId)
+    if (!current()) return
+    for (const d of view.dimensions) if (!requestedContext[d.name]) requestedContext[d.name] = d.members[0]
+    const got = await pim.product(props.catalogId, { id: props.productId }, Object.keys(requestedContext).length ? requestedContext : undefined)
+    if (!current()) return
+    context.value = requestedContext
+    schema.value = view
+    result.value = got
+    slots.value = slotsOf(view)
+    void loadLineage()
+    void loadHistory()
+    if (!catalogTitle.value) catalogTitle.value = (await pim.catalogSummary(props.catalogId)).title
+    if (!aspect.value && groups.value.length) aspect.value = groups.value[0].aspect
+    const ok = await Promise.all(slotTags(slots.value).map(async (t) => ((await ensureTag(t)) ? t : null)))
+    if (!current()) return
+    mounted.value = ok.filter((t): t is string => t !== null)
+  } catch (e) {
+    if (!current()) return
+    error.value = e instanceof Error ? e.message : 'Could not load the product.'
+  } finally { if (current()) loading.value = false }
+}
+
+function editorFor(a: AttributeView): string | undefined {
+  const tag = slots.value.editors[a.type]
+  return tag && mounted.value.includes(tag) ? tag : undefined
+}
+
+function linkFor(a: AttributeView): string | undefined {
+  const tag = slots.value.links[target(a)]?.picker
+  return tag && mounted.value.includes(tag) ? tag : undefined
+}
+
+function detailFor(a: AttributeView): string | undefined {
+  const tag = slots.value.links[target(a)]?.detail
+  return tag && mounted.value.includes(tag) ? tag : undefined
+}
+
+function setContext(dim: string, member: string) {
+  context.value = { ...context.value, [dim]: member }
+  void load()
+}
+
+// The editor lives in a shadow root, so the aspect sections are found from
+// the editor's own element, never from document.
+const editorEl = ref<HTMLElement | null>(null)
+function jump(ns: string) {
+  aspect.value = ns
+  editorEl.value?.querySelector(`[data-aspect="${ns}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+const readiness = computed(() => Object.entries(result.value?.readiness ?? {}))
+
+// history lists the product's latest changes.
+const history = ref<HistoryEntry[]>([])
+const people = ref<Record<string, string>>({})
+const historyError = ref('')
+// The vocabularies the shown history names, so a change reads with the labels of its terms.
+const terms = ref<Record<string, TermRow[]>>({})
+async function loadHistoryTerms() {
+  const named = new Set(history.value.flatMap(e => (e.attribute && schema.value?.attributes[e.attribute]?.vocabulary) || []))
+  const pages = await Promise.all([...named].map(async v => [v, (await pim.termsPage(props.catalogId, v)).terms] as const))
+  terms.value = Object.fromEntries(pages)
+}
+const peopleError = ref('')
+async function loadHistory() {
+  historyError.value = ''
+  peopleError.value = ''
+  try {
+    history.value = (await pim.history(props.catalogId, { id: props.productId, limit: 12 })).entries
+  } catch (e) {
+    historyError.value = e instanceof Error ? e.message : 'Could not load history.'
+    return
+  }
+  try { await loadHistoryTerms() } catch { /* the change then names the term's code */ }
+  try { people.value = await pim.principalLabels(history.value.map(entry => entry.actor)) }
+  catch (e) { peopleError.value = e instanceof Error ? e.message : 'Could not load names.' }
+}
+function describe(e: HistoryEntry): string {
+  if (e.kind === 'value' || e.attribute) {
+    return attributeChange(e.attribute ? humanize(e.attribute) : 'value', e.before, e.after, e.attribute ? schema.value?.attributes[e.attribute] : undefined, terms.value)
+  }
+  switch (e.kind) {
+    case 'created': return 'Created'
+    case 'released': return `Released v${String((e.after as { version?: number } | undefined)?.version ?? '')}`
+    case 'withdrawn': return 'Withdrawn'
+    case 'status': return `Status: ${statusLabel(String(e.before ?? ''))} → ${statusLabel(String(e.after ?? ''))}`
+    case 'moved': return 'Moved under another parent'
+    default: return humanize(e.kind)
+  }
+}
+
+// lineage lists the product's ancestors, root first, so a model is one click away.
+const lineage = ref<{ product_id: string; sku: string }[]>([])
+async function loadLineage() {
+  const chain: { product_id: string; sku: string }[] = []
+  let parent = product.value?.parent_id
+  while (parent) {
+    try {
+      const got = await pim.product(props.catalogId, { id: parent })
+      chain.unshift({ product_id: got.product.product_id, sku: got.product.sku })
+      parent = got.product.parent_id
+    } catch { break }
+  }
+  lineage.value = chain
+}
+
+function explain(f: Finding): string {
+  const where = f.context ? ` for ${f.context.replace(/;/g, ', ').replace(/=/g, ' ')}` : ''
+  const name = f.attribute ? humanize(f.attribute) : ''
+  if (f.code === 'missing') return `${name} is missing${where}`
+  if (f.code === 'not_authored') return `${name} needs its own value${where}, not a fallback`
+  if (f.code === 'check_unavailable') return `A check could not run`
+  return f.message ?? `${f.code ?? 'finding'} ${name}${where}`
+}
+
+const unsubscribe = on(`component.${props.catalogId}`, () => { pim.invalidateTerms(props.catalogId); termRevision.value++; if (dirty.value.size === 0) void load() })
+useHostVisibilityRefresh(load)
+onUnmounted(() => { unsubscribe(); begin() })
+</script>
+
+<template>
+  <header class="kx-head pim-head">
+    <Button type="button" text severity="secondary" size="small" :aria-label="'Back to ' + (catalogTitle || 'catalog')" @click="go({ name: 'catalog', id: catalogId })"><Icon icon="tabler:arrow-left" aria-hidden="true" /></Button>
+    <div class="kx-head-icon"><Icon icon="tabler:package" aria-hidden="true" /></div>
+    <div class="kx-head-text">
+      <div class="pim-title-line">
+        <h1 class="kx-title pim-one-line" :title="productTitle">{{ productTitle }}</h1>
+        <template v-if="product"><code class="mono">{{ product.sku }}</code><Tag class="kx-tag-sm" severity="secondary" :value="humanize(product.family)" /><Tag class="kx-tag-sm" :severity="statusTone(product.status)" :value="statusLabel(product.status)" /></template>
+      </div>
+      <p class="kx-head-sub">{{ [catalogTitle || 'Catalog', product ? 'Version ' + product.version : ''].filter(Boolean).join(' · ') }}</p>
+    </div>
+    <div class="kx-head-actions">
+    <Tag v-if="dirty.size" class="kx-tag-sm" severity="warn" value="Unsaved changes" />
+    <span v-else-if="saved" class="muted small" role="status">{{ saved }}</span>
+    <template v-for="a in slots.actions.filter(a => a.target === 'product')" :key="a.tag">
+      <component :is="a.tag" v-if="product && mounted.includes(a.tag)" :catalog-id="catalogId" :product-ids="JSON.stringify([product.product_id])" target="product" @navigate="follow" />
+    </template>
+    <Button v-if="schema?.access.write" type="button" :disabled="!dirty.size || busy" class="pim-discard" @click="discard" severity="secondary" outlined><Icon icon="tabler:restore" aria-hidden="true" /> Discard</Button>
+    <Button v-if="schema?.access.write" type="button" :disabled="!dirty.size || busy || loading || invalid.size > 0" class="pim-primary" @click="save">Save</Button>
+    </div>
+  </header>
+  <div v-if="product && schema" class="pim-toolbar" aria-label="Product sections">
+    <Tabs :value="aspect" @update:value="jump(String($event))"><TabList><Tab v-for="g in groups" :key="g.aspect" :value="g.aspect">{{ humanize(g.aspect) }}</Tab></TabList></Tabs>
+    <label v-for="d in dimensions" :key="d.name" class="row"><span class="small muted">{{ humanize(d.name) }}</span><SelectButton :model-value="context[d.name]" :options="d.members" :allow-empty="false" :aria-label="d.name" @update:model-value="setContext(d.name, $event)" /></label>
+  </div>
+  <div v-if="error" class="kx-err" role="alert">{{ error }}</div>
+  <div v-if="!product || !schema" class="kx-loading">Loading…</div>
+  <template v-else>
+    <div v-if="lineage.length" class="pim-lineage small muted">
+      Belongs to
+      <template v-for="(p, i) in lineage" :key="p.product_id"><Button link size="small" class="pim-sku mono" :label="p.sku" @click="go({ name: 'product', id: catalogId, product: p.product_id })" /><span v-if="i < lineage.length - 1"> › </span></template>
+    </div>
+    <div ref="editorEl" class="pim-editor">
+      <section class="form pim-product-form">
+        <EmptyState v-if="groups.length === 0" icon="tabler:forms" title="No fields at this level" hint="The family sets these fields on another level of the product." />
+        <section v-for="g in groups" :key="g.aspect" class="pim-aspect" :data-aspect="g.aspect">
+          <header class="pim-aspect-head"><h3>{{ humanize(g.aspect) }}</h3></header>
+          <div class="pim-fields">
+            <div v-for="[code, a] in g.attributes" :key="code" class="pim-f" :class="['pim-w-' + a.width, { dirty: dirty.has(key(code)), locked: readonly(code) }]">
+              <div class="pim-f-label">
+                <label :for="'f-' + a.id">{{ humanize(code) }}<span v-if="needed(code).length && schema.access.write" class="pim-req" :title="'Required for ' + needed(code).join(', ')" :aria-label="'required for ' + needed(code).join(', ')">*</span></label>
+                <span v-if="dirty.has(key(code))" class="pim-f-note on">edited</span>
+                <span v-else-if="note(code, a)" class="pim-f-note">{{ note(code, a) }}</span>
+                <Button v-if="dirty.has(key(code))" type="button" :aria-label="'Revert ' + humanize(code)" title="Revert" :disabled="busy" @click="revert(code)" class="revert" text severity="secondary" size="small"><Icon icon="tabler:arrow-back-up" /></Button>
+              </div>
+              <FieldControl :catalog-id="catalogId" :revision="termRevision" :attribute="a" :model-value="current(code)" :editor-tag="editorFor(a)" :link-tag="linkFor(a)" :disabled="busy || loading" :readonly="readonly(code)" :context="context" :detail-tag="detailFor(a)" @validity="validity(code, $event)" @update:model-value="edit(code, $event)" />
+            </div>
+          </div>
+        </section>
+        <template v-for="p in slots.panels" :key="p.tag">
+          <section v-if="mounted.includes(p.tag)" class="pim-extension-panel">
+            <component :is="p.tag" :catalog-id="catalogId" :product-id="product.product_id" :family="product.family" @navigate="follow" />
+          </section>
+        </template>
+      </section>
+      <aside class="pim-stack">
+        <div class="pim-table">
+          <div class="pim-group-head"><Icon icon="tabler:history" /><h3>History</h3></div>
+          <div class="pim-card-body pad pim-stack history">
+            <div v-if="historyError" class="kx-err" role="alert">{{ historyError }}</div>
+            <div v-else-if="history.length === 0" class="muted small">No changes recorded yet.</div>
+            <div v-if="peopleError" class="muted small" role="status">Names unavailable: {{ peopleError }}</div>
+            <div v-for="e in history" :key="e.seq + ':' + e.n" class="pim-history-row">
+              <div :title="describe(e) + (e.ctx ? ' · ' + e.ctx : '')">{{ describe(e) }}<span v-if="e.ctx" class="muted small"> · {{ e.ctx }}</span></div>
+              <div class="muted small pim-history-by"><span>{{ people[e.actor] ?? readable(e.actor, 'Person') }}<template v-if="e.source"> via {{ e.source }}</template></span><time :datetime="e.at">{{ when(e.at) }}</time></div>
+            </div>
+          </div>
+        </div>
+        <div class="pim-table">
+          <div class="pim-group-head"><Icon icon="tabler:circle-check" /><h3>Readiness</h3></div>
+          <div class="pim-card-body pad pim-stack">
+            <div v-if="!product.is_item" class="muted small">Readiness is evaluated on items.</div>
+            <div v-else-if="readiness.length === 0" class="muted small">No requirement sets.</div>
+            <div v-for="[set, findings] in readiness" :key="set" class="row">
+              <span class="pim-dot" :class="findings.length ? 'bad' : 'ok'"></span><span>{{ humanize(set) }}</span>
+              <span class="muted small">{{ findings.length ? findings.length + ' to fix' : 'Ready' }}</span>
+            </div>
+            <ul v-if="readiness.some(([, f]) => f.length)" class="small muted pim-findings">
+              <template v-for="[set, findings] in readiness" :key="set"><li v-for="(f, i) in findings" :key="set + i">{{ explain(f) }}</li></template>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+
+  </template>
+</template>

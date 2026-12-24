@@ -1,0 +1,192 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.pim.inventory.binding
+
+entries:
+  - name: attachment_delete
+    kind: function.lua
+    meta:
+      comment: Attachment teardown - drops the catalog's rows from every inventory table.
+    source: file://attachment_delete.lua
+    method: delete
+    modules: [ctx, security]
+    security:
+      policies: [kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports:
+      component: kickside.component:component
+      identity: kickside.execution:execution_identity
+      consts: kickside.pim.inventory:consts
+      store: kickside.pim.inventory.persist:store
+      types: kickside.pim.inventory:types
+
+  - name: manifest
+    kind: registry.entry
+    meta:
+      type: kickside.pim.plugin
+      comment: Component custody of the inventory attachment.
+      attachment: kickside.pim.inventory.binding:attachment
+      binding: kickside.pim.inventory.binding:plugin
+
+  # kickside.pim.inventory.binding:plugin - what PIM activates on a catalog.
+  - name: plugin
+    kind: contract.binding
+    meta:
+      title: Inventory plugin
+      comment: Describes the inventory plugin to PIM and follows its activation on a catalog.
+    contracts:
+      - contract: kickside.pim:plugin
+        methods:
+          describe: kickside.pim.inventory.binding:describe
+          validate_config: kickside.pim.inventory.binding:validate_config
+          attached: kickside.pim.inventory.binding:attached
+          detached: kickside.pim.inventory.binding:detached
+
+  # kickside.pim.inventory.binding:attachment - one per catalog, owned by it.
+  # Its thread carries the inventory events.
+  - name: attachment
+    kind: contract.binding
+    meta:
+      class: [pim_inventory_attachment]
+      thread_class: pim_inventory_attachment
+      title: Inventory attachment
+      icon: tabler:building-warehouse
+      comment: Marks a catalog the inventory plugin serves. It sits at the root and the catalog owns it through lifecycle ownership, so a plain delete of the catalog reaps it and drops the inventory rows with it.
+      placement:
+        parents: [root]
+        fixed: true
+      retention: { event_days: 30 }
+      events:
+        input: []
+        output:
+          - { type: kickside.pim.inventory.events:stock.changed, system_only: true }
+          - { type: kickside.pim.inventory.events:stock.low, system_only: true }
+          - { type: kickside.pim.inventory.events:reservation.held, system_only: true }
+          - { type: kickside.pim.inventory.events:reservation.committed, system_only: true }
+          - { type: kickside.pim.inventory.events:reservation.released, system_only: true }
+          - { type: kickside.pim.inventory.events:reservation.expired, system_only: true }
+    contracts:
+      - contract: kickside.contract:component
+        methods:
+          get_status: kickside.core.threads:thread_status
+      - contract: kickside.contract:deletable
+        context_required: [component_id]
+        methods:
+          delete: kickside.pim.inventory.binding:attachment_delete
+
+  # kickside.pim.inventory.binding:stock - the stock scope of the product grid.
+  - name: stock
+    kind: contract.binding
+    meta:
+      title: Inventory stock
+      comment: Products holding stock that meets the requested location and quantity filters.
+    contracts:
+      - contract: kickside.pim:scope
+        methods:
+          match: kickside.pim.inventory.binding:match
+
+  # kickside.pim.inventory.binding:location_target - the inventory.location link kind.
+  - name: location_target
+    kind: contract.binding
+    meta:
+      kind: inventory.location
+      title: Location
+      comment: Products link to inventory locations; PIM resolves and labels them through this binding.
+    contracts:
+      - contract: kickside.pim:link_target
+        methods:
+          resolve: kickside.pim.inventory.link:resolve
+          describe: kickside.pim.inventory.link:describe
+
+  # kickside.pim.inventory.binding:service - the default inventory implementation.
+  - name: service
+    kind: contract.binding
+    meta:
+      title: PIM inventory service
+      comment: Default implementation of kickside.pim.inventory:inventory.
+    contracts:
+      - contract: kickside.pim.inventory:inventory
+        default: true
+        methods:
+          upsert_location: kickside.pim.inventory.service:upsert_location
+          list_locations: kickside.pim.inventory.service:list_locations
+          get_stock: kickside.pim.inventory.service:get_stock
+          receive: kickside.pim.inventory.service:receive
+          adjust: kickside.pim.inventory.service:adjust
+          reserve: kickside.pim.inventory.service:reserve
+          commit: kickside.pim.inventory.service:commit
+          release: kickside.pim.inventory.service:release
+          get_reservation: kickside.pim.inventory.service:get_reservation
+          list_reservations: kickside.pim.inventory.service:list_reservations
+          sweep: kickside.pim.inventory.service:sweep
+
+  - name: describe
+    kind: function.lua
+    meta: { comment: The inventory plugin description. }
+    source: file://plugin.lua
+    method: describe
+    imports: &plugin_imports
+      consts: kickside.pim.inventory:consts
+
+  - name: validate_config
+    kind: function.lua
+    meta: { comment: Accepts a configuration the description's schema admitted. }
+    source: file://plugin.lua
+    method: validate_config
+    imports: *plugin_imports
+
+  - name: attached
+    kind: function.lua
+    meta: { comment: Binds the attachment to its catalog and provisions the attachment thread. }
+    source: file://lifecycle.lua
+    method: attached
+    modules: [contract]
+    imports: &lifecycle_imports
+      consts: kickside.pim.inventory:consts
+      store: kickside.pim.inventory.persist:store
+      types: kickside.pim.inventory:types
+    security:
+      policies: [kickside.pim.inventory.security:thread_init, kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+
+  - name: detached
+    kind: function.lua
+    meta: { comment: Detach keeps the rows; the attachment deletable owns their cleanup. }
+    source: file://lifecycle.lua
+    method: detached
+    modules: [contract]
+    imports: *lifecycle_imports
+
+  - name: match
+    kind: function.lua
+    meta: { comment: Products whose stock rows meet the requested filters. }
+    source: file://scope.lua
+    method: match
+    security:
+      policies: [kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports:
+      store: kickside.pim.inventory.persist:store
+      types: kickside.pim.inventory:types
+
+  - name: stock_worker
+    kind: function.lua
+    meta: { type: projection.worker, comment: Releases the holds of deleted products from the catalog state feed. }
+    source: file://projection.lua
+    method: run
+    modules: [security]
+    security:
+      policies: [kickside.pim.inventory.security:storage, kickside.pim.inventory.security:storage_config]
+    imports:
+      state_map: kickside.pim.inventory.binding:state_map
+      consts: kickside.pim.inventory:consts
+      types: kickside.pim.inventory:types
+      catalog_client: kickside.pim:client
+
+  - name: state_map
+    kind: library.lua
+    source: file://state_map.lua
+    imports:
+      store: kickside.pim.inventory.persist:store
+      ledger: kickside.pim.inventory.domain:ledger
+      clock: kickside.pim.inventory:clock
+      consts: kickside.pim.inventory:consts
+      types: kickside.pim.inventory:types
+    modules: [security]

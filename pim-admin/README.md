@@ -60,12 +60,12 @@ history rows at phone widths.
 
 UI Kit is a locked build input, materialized from `kickside/ui-kit` into
 `ui/.wippy`; it is not a consumer repository source replacement. `build` emits
-only `admin.js`, `settings.js`, their shared chunks and metadata. `pack` checks the reusable embedded artifact. `make release-check VERSION=<version>` verifies the module and runs a private publication dry run. Build inputs,
+only `admin.js`, `settings.js`, their shared chunks and metadata. `pack` checks the reusable embedded artifact. `make release-check VERSION=<version>` verifies the module and runs a publication dry run. Build inputs,
 test entries, UI dependencies and source maps are excluded from the artifact.
 
 Release Please owns versions and changelogs. The repository CI has SQLite and
 PostgreSQL lanes and checks legal notices, SPDX headers and secrets. This module
-is registered in `.github/modules.json` for independent private publication.
+is registered in `.github/modules.json` for independent publication.
 
 Catalog policy groups Retention and Proposals before a collapsed Advanced section
 for processing limits. Deployment-wide controls remain read-only in Advanced.

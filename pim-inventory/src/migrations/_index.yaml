@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.pim.inventory.migrations
+
+entries:
+  - name: 01_inventory
+    kind: function.lua
+    meta:
+      type: migration
+      tags: [pim, inventory]
+      comment: Inventory tables - locations, stock, reservations, the movement ledger and the feed cursor.
+      timestamp: "2026-11-05T00:00:01Z"
+    source: file://01_inventory.lua
+    imports:
+      migration: wippy.migration:migration
+    method: migrate
