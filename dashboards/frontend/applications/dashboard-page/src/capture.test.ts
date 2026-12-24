@@ -139,7 +139,8 @@ const onVisibility = new Set<() => void>()
 beforeEach(() => {
   vi.resetModules()
   vi.resetAllMocks()
-  vi.useFakeTimers({ toFake: ['setTimeout', 'performance'] })
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
+  mocks.on.mockReturnValue(() => undefined)
   mocks.listener.mockResolvedValue(undefined)
   mocks.get.mockResolvedValue(props)
   mocks.jpeg.mockResolvedValue(image)
@@ -213,6 +214,14 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  const scope = globalThis.document as (Document & { [key: symbol]: Map<string, { stop: () => void }> }) | undefined
+  const listeners = scope?.[Symbol.for('kickside.dashboards.captureListeners')]
+  if (listeners) {
+    for (const listener of listeners.values())
+      listener.stop()
+    listeners.clear()
+  }
+  vi.clearAllTimers()
   vi.useRealTimers()
   vi.unstubAllGlobals()
 })

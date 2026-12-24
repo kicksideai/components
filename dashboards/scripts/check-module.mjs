@@ -3,11 +3,92 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createRequire } from 'node:module'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const repoRoot = resolve(root, '..')
-const { parse } = createRequire(resolve(repoRoot, 'package.json'))('yaml')
+
+function unquote(raw) {
+  const value = raw.trim()
+  if (value.length >= 2 && value.startsWith("'") && value.endsWith("'")) return value.slice(1, -1).replace(/''/g, "'")
+  if (value.length >= 2 && value.startsWith('"') && value.endsWith('"')) {
+    try { return JSON.parse(value) } catch { return value.slice(1, -1) }
+  }
+  return value.replace(/\s+#.*$/, '').trim()
+}
+
+function parseManifest(text) {
+  const doc = {}
+  let currentList = null
+  for (const rawLine of String(text).replace(/\r/g, '').split('\n')) {
+    const trimmed = rawLine.trim()
+    if (!trimmed || trimmed.startsWith('#')) continue
+    const indent = rawLine.length - rawLine.trimStart().length
+    if (indent === 0) {
+      currentList = null
+      const match = /^([A-Za-z0-9_-]+):\s*(.*)$/.exec(trimmed)
+      if (!match) continue
+      if (match[2] === '') {
+        doc[match[1]] = []
+        currentList = doc[match[1]]
+      } else {
+        doc[match[1]] = unquote(match[2])
+      }
+    } else if (currentList && trimmed.startsWith('- ')) {
+      currentList.push(unquote(trimmed.slice(2)))
+    }
+  }
+  return doc
+}
+
+function parseRegistryIndex(text) {
+  const doc = { namespace: '', entries: [] }
+  let inEntries = false
+  let entry = null
+  let entryIndent = -1
+  let inMeta = false
+  let metaIndent = -1
+  for (const rawLine of String(text).replace(/\r/g, '').split('\n')) {
+    const trimmed = rawLine.trim()
+    if (!trimmed || trimmed.startsWith('#')) continue
+    const indent = rawLine.length - rawLine.trimStart().length
+    if (indent === 0) {
+      inMeta = false
+      const ns = /^namespace:\s*(.+)$/.exec(trimmed)
+      if (ns) { doc.namespace = unquote(ns[1]); inEntries = false; continue }
+      inEntries = /^entries:\s*$/.test(trimmed)
+      continue
+    }
+    if (!inEntries) continue
+    if (trimmed.startsWith('- ') && (entryIndent === -1 || indent === entryIndent)) {
+      entryIndent = indent
+      entry = { meta: {} }
+      doc.entries.push(entry)
+      inMeta = false
+      metaIndent = -1
+      const pair = /^-\s+([A-Za-z0-9_-]+):\s*(.*)$/.exec(trimmed)
+      if (pair && pair[2] !== '') entry[pair[1]] = unquote(pair[2])
+      continue
+    }
+    if (!entry) continue
+    if (inMeta && indent <= metaIndent) inMeta = false
+    if (indent === entryIndent + 2) {
+      const pair = /^([A-Za-z0-9_-]+):\s*(.*)$/.exec(trimmed)
+      if (!pair) continue
+      if (pair[1] === 'meta') {
+        inMeta = true
+        metaIndent = indent
+      } else if (pair[2] !== '') {
+        entry[pair[1]] = unquote(pair[2])
+      }
+      continue
+    }
+    if (inMeta && indent === metaIndent + 2) {
+      const pair = /^([A-Za-z0-9_-]+):\s*(.*)$/.exec(trimmed)
+      if (pair && pair[2] !== '') entry.meta[pair[1]] = unquote(pair[2])
+    }
+  }
+  return doc
+}
 const { identity } = JSON.parse(readFileSync(resolve(root, '.kickside-module.json'), 'utf8'))
 const read = path => readFileSync(resolve(root, path), 'utf8')
 const walk = directory => readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
@@ -34,9 +115,9 @@ for (const page of walk(root).filter(path => path.endsWith('.md'))) {
 // 2. Validate registry files and namespaces
 const registryFiles = walk(resolve(root, 'src')).filter(path => path.endsWith('.yaml'))
 assert(registryFiles.every(path => path.endsWith(`${sep}_index.yaml`)), 'one registry index per folder')
-const source = registryFiles.map(path => parse(readFileSync(path, 'utf8'), { version: '1.1', maxAliasCount: -1 }))
+const source = registryFiles.map(path => parseRegistryIndex(readFileSync(path, 'utf8')))
 const entries = source.flatMap(doc => (doc.entries ?? []).map(entry => ({ ...entry, id: `${doc.namespace}:${entry.name}` })))
-const manifest = parse(read('wippy.yaml'), { version: '1.1', maxAliasCount: -1 })
+const manifest = parseManifest(read('wippy.yaml'))
 
 assert.equal(manifest.organization, identity.organization)
 assert.equal(manifest.module, identity.module)
