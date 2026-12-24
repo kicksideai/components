@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.32](https://github.com/kicksideai/components/compare/research-v0.1.31...research-v0.1.32) (2026-12-24)
+
+
+### Features
+
+* **research:** ask before deep research tools run ([#641](https://github.com/kicksideai/components/issues/641)) ([f5ea82d](https://github.com/kicksideai/components/commit/f5ea82d52f201c2c5fecd5dc33dd5b1c1b48f293))
+
+
+### Bug Fixes
+
+* **ui:** severity text reads in both themes ([#652](https://github.com/kicksideai/components/issues/652)) ([2e9d362](https://github.com/kicksideai/components/commit/2e9d362cc3eb2ca957c2bd2fb246be42b97bd281))
+
 ## [0.1.31](https://github.com/kicksideai/components/compare/research-v0.1.30...research-v0.1.31) (2026-12-22)
 
 

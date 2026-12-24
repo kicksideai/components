@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.10](https://github.com/kicksideai/components/compare/pim-v0.2.9...pim-v0.2.10) (2026-12-24)
+
+
+### Features
+
+* **pim-ui,pim-inventory:** PIM product pages and the inventory plugin ([#627](https://github.com/kicksideai/components/issues/627)) ([3cfb242](https://github.com/kicksideai/components/commit/3cfb2423a04a4a41ae325cb4a8088a154fb81210))
+* **pim-ui,pim-inventory:** sort, status, delete and clear refusals on the product pages; the inventory plugin follows the module layout ([#654](https://github.com/kicksideai/components/issues/654)) ([1929d76](https://github.com/kicksideai/components/commit/1929d768af4bcded017f1b31cd96e6f47abc8679))
+* **pim:** ask before schema apply tools run ([#643](https://github.com/kicksideai/components/issues/643)) ([4156847](https://github.com/kicksideai/components/commit/415684724b30b31f58f6ca46aea2643d4c2e8ab5))
+
 ## [0.2.9](https://github.com/kicksideai/components/compare/pim-v0.2.8...pim-v0.2.9) (2026-12-22)
 
 

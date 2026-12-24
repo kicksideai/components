@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.11](https://github.com/kicksideai/components/compare/mail-v0.1.10...mail-v0.1.11) (2026-12-24)
+
+
+### Features
+
+* **mail:** ask before mail send tools run ([#640](https://github.com/kicksideai/components/issues/640)) ([fdb906a](https://github.com/kicksideai/components/commit/fdb906a828bad9bf18f2a4bb96ea80a20e6e66ed))
+
 ## [0.1.10](https://github.com/kicksideai/components/compare/mail-v0.1.9...mail-v0.1.10) (2026-12-22)
 
 

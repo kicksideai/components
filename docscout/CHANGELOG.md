@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.24](https://github.com/kicksideai/components/compare/docscout-v0.1.23...docscout-v0.1.24) (2026-12-24)
+
+
+### Features
+
+* **docscout:** ask before extraction run tools run ([#639](https://github.com/kicksideai/components/issues/639)) ([fc70cb8](https://github.com/kicksideai/components/commit/fc70cb80cc3a89d4955fe91e343ff6e2a364fc96))
+
+
+### Bug Fixes
+
+* **modules:** ship user-facing Hub READMEs and add contract guard ([#711](https://github.com/kicksideai/components/issues/711)) ([9269455](https://github.com/kicksideai/components/commit/9269455ac77c6bd174c535b1d6c0b3f72e223b9d))
+* **ui:** severity text reads in both themes ([#652](https://github.com/kicksideai/components/issues/652)) ([2e9d362](https://github.com/kicksideai/components/commit/2e9d362cc3eb2ca957c2bd2fb246be42b97bd281))
+
 ## [0.1.23](https://github.com/kicksideai/components/compare/docscout-v0.1.22...docscout-v0.1.23) (2026-12-20)
 
 
