@@ -620,6 +620,7 @@ entries:
   kind: function.lua
   meta:
     type: tool
+    approval: { required: true, approve_all: true }
     public: true
     title: Work delete view
     llm_alias: WorkDeleteView
@@ -688,6 +689,7 @@ entries:
   kind: function.lua
   meta:
     type: tool
+    approval: { required: true, approve_all: true }
     public: true
     title: Work apply schema
     llm_alias: WorkApplySchema
@@ -722,6 +724,7 @@ entries:
   kind: function.lua
   meta:
     type: tool
+    approval: { required: true, approve_all: true }
     public: true
     title: Work pack apply
     llm_alias: WorkPackApply
