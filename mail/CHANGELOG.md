@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.12](https://github.com/kicksideai/components/compare/mail-v0.1.11...mail-v0.1.12) (2026-12-24)
+
+
+### Features
+
+* **mail:** service functions hold the platform consumer groups ([#645](https://github.com/kicksideai/components/issues/645)) ([88f7377](https://github.com/kicksideai/components/commit/88f7377a96f2d93f570ea3747d31d67f45960e58))
+
 ## [0.1.11](https://github.com/kicksideai/components/compare/mail-v0.1.10...mail-v0.1.11) (2026-12-24)
 
 
