@@ -15,3 +15,16 @@ entries:
     imports:
       migration: wippy.migration:migration
     method: migrate
+
+  - name: 02_flows
+    kind: function.lua
+    meta:
+      type: migration
+      comment: Create app_sso_flows table for cluster-safe one-time in-flight SSO login state
+      depends_on:
+        - kickside.sso.migrations:01_identities
+      timestamp: "2026-06-18T00:00:02Z"
+    source: file://02_flows.lua
+    imports:
+      migration: wippy.migration:migration
+    method: migrate

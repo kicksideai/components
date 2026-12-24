@@ -1,6 +1,7 @@
 local test = require("test")
 local cookies = require("sso_cookies")
 local reqinfo = require("sso_reqinfo")
+local flow_store = require("sso_flow_store")
 
 -- Unit coverage for the request-handling helpers the live flow depends on:
 -- Set-Cookie assembly, Cookie-header parsing, host/scheme derivation, and the
@@ -60,6 +61,51 @@ local function define_tests()
         it("prepends the request origin to a path public base", function()
             test.eq(reqinfo.public_base(fake_req({}, "localhost:19120"), "/api/public/sso"),
                 "http://localhost:19120/api/public/sso")
+        end)
+    end)
+
+    describe("flow_store (SQL-backed cluster-safe one-time state)", function()
+        it("persists a flow payload and consumes it atomically once", function()
+            local state = "st-once-" .. tostring(os.time())
+            local ok, err = flow_store.put(state, { provider = "oidc", nonce = "n1", code_verifier = "v1" }, 60)
+            test.eq(ok, true, tostring(err))
+            local taken, terr = flow_store.take(state)
+            test.is_nil(terr)
+            test.not_nil(taken)
+            test.eq(taken.provider, "oidc")
+            test.eq(taken.nonce, "n1")
+            test.eq(taken.code_verifier, "v1")
+            -- Second take must return nil (one-time use / replay protection).
+            local replay, rerr = flow_store.take(state)
+            test.is_nil(rerr)
+            test.is_nil(replay)
+        end)
+
+        it("overwrites an existing state on put and refuses expired flows", function()
+            local state = "st-upsert-" .. tostring(os.time())
+            local ok1 = flow_store.put(state, { nonce = "old" }, 60)
+            test.eq(ok1, true)
+            local ok2 = flow_store.put(state, { nonce = "new" }, 60)
+            test.eq(ok2, true)
+            local taken = flow_store.take(state)
+            test.not_nil(taken)
+            test.eq(taken.nonce, "new")
+
+            -- Expired TTL (<= 0s) must never be returned by take().
+            local exp_state = "st-expired-" .. tostring(os.time())
+            local ok3 = flow_store.put(exp_state, { nonce = "stale" }, -5)
+            test.eq(ok3, true)
+            local expired, eerr = flow_store.take(exp_state)
+            test.is_nil(eerr)
+            test.is_nil(expired)
+        end)
+
+        it("rejects empty state on put and returns nil on empty state take", function()
+            local ok, err = flow_store.put("", { nonce = "x" })
+            test.eq(ok, false)
+            test.not_nil(err)
+            test.is_nil(flow_store.take(""))
+            test.is_nil(flow_store.take(nil))
         end)
     end)
 end

@@ -64,8 +64,9 @@ M.FLOW_TTL_SECONDS = 600
 -- Unreserved character set for a PKCE code verifier (RFC 7636).
 M.PKCE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
 
--- Identity link table owned by this module.
+-- Identity link and in-flight flow tables owned by this module.
 M.TABLE = "app_user_identities"
+M.FLOW_TABLE = "app_sso_flows"
 
 M.ERROR = {
     PROVIDER_UNKNOWN = "Unknown provider",

@@ -41,21 +41,16 @@ entries:
         - store.key.get
       effect: allow
 
-  # The login flow (start/callback) additionally reads/writes the in-flight flow
-  # store (PKCE/state/nonce, keyed by state), so its endpoints add this grant.
+  # The login flow (start/callback/link_start) reads and writes in-flight login
+  # flows (PKCE/state/nonce, keyed by state) in the shared SQL database so
+  # multi-node clusters behind a round-robin load balancer share flow state.
   - name: flow_store_policy
     kind: security.policy
-    meta: { comment: The public SSO flow may read/write its own in-flight flow store. }
+    meta: { comment: The public SSO flow may open only the configured SSO database to persist in-flight flow state. }
     policy:
-      resources:
-        - kickside.sso:flow_store
+      resources: []
       actions:
-        - store.get
-        - store.set
-        - store.delete
-        - store.key.get
-        - store.key.set
-        - store.key.delete
+        - db.get
       effect: allow
 
   # The connectors call provider HTTPS endpoints (OIDC issuer discovery, token
