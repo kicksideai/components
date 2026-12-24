@@ -263,11 +263,11 @@
 }
 .kanban-card-type svg, .kanban-card-priority svg { inline-size: 14px; block-size: 14px; }
 .kanban-card-type[data-type='epic'] { color: var(--kx-tone-violet); }
-.kanban-card-type[data-type='story'] { color: var(--kanban-green); }
+.kanban-card-type[data-type='story'] { color: var(--kx-ink-success); }
 .kanban-card-type[data-type='task'] { color: var(--kx-tone-blue); }
-.kanban-card-type[data-type='bug'] { color: var(--p-danger-500); }
-.kanban-card-type[data-type='sub_task'] { color: var(--kanban-cyan); }
-.kanban-card-priority[data-priority='highest'] { color: var(--p-danger-500); }
+.kanban-card-type[data-type='bug'] { color: var(--kx-ink-danger); }
+.kanban-card-type[data-type='sub_task'] { color: var(--kx-ink-info); }
+.kanban-card-priority[data-priority='highest'] { color: var(--kx-ink-danger); }
 .kanban-card-priority[data-priority='high'] { color: var(--kx-tone-amber); }
 .kanban-card-priority[data-priority='low'], .kanban-card-priority[data-priority='lowest'] { color: var(--kx-tone-blue); }
 .kanban-card-key { flex: 0 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; white-space: nowrap; }

@@ -60,7 +60,7 @@ wippy-loading, wippy-error { height: 100%; }
 .kx-err {
   padding: 9px 12px; border-radius: 10px; font-size: 13px;
   background: color-mix(in srgb, var(--p-danger-500) 12%, transparent);
-  color: var(--p-danger-600, var(--p-danger-500));
+  color: var(--kx-ink-danger);
 }
 
 .kx-section { display: flex; flex-direction: column; gap: 10px; }
@@ -166,12 +166,12 @@ wippy-loading, wippy-error { height: 100%; }
   border-color: color-mix(in srgb, var(--p-primary-color) 22%, var(--p-content-border-color));
 }
 .kx-status-pill.complete {
-  color: var(--p-success-600, var(--p-success-500));
+  color: var(--kx-ink-success);
   background: color-mix(in srgb, var(--p-success-500) 11%, transparent);
   border-color: color-mix(in srgb, var(--p-success-500) 24%, var(--p-content-border-color));
 }
 .kx-status-pill.failed {
-  color: var(--p-danger-600, var(--p-danger-500));
+  color: var(--kx-ink-danger);
   background: color-mix(in srgb, var(--p-danger-500) 10%, transparent);
   border-color: color-mix(in srgb, var(--p-danger-500) 24%, var(--p-content-border-color));
 }
@@ -278,7 +278,7 @@ wippy-loading, wippy-error { height: 100%; }
   border: 1px solid color-mix(in srgb, var(--p-primary-color) 22%, var(--p-content-border-color));
 }
 .kx-timeline-row.failed .kx-timeline-dot {
-  color: var(--p-danger-500);
+  color: var(--kx-ink-danger);
   background: color-mix(in srgb, var(--p-danger-500) 10%, var(--p-content-background));
   border-color: color-mix(in srgb, var(--p-danger-500) 24%, var(--p-content-border-color));
 }

@@ -1,4 +1,5 @@
 @import "@wippy-fe/theme/theme-config.css";
+@import "@kickside/ui-kit/kx-tokens.css";
 
 :host { display: block; }
 *, *::before, *::after { box-sizing: border-box; }
@@ -55,9 +56,9 @@
   background: transparent;
   color: var(--p-text-color);
 }
-.sso-unlink { color: var(--p-danger-600, var(--p-danger-500)); border-color: color-mix(in srgb, var(--p-danger-500) 40%, transparent); }
+.sso-unlink { color: var(--kx-ink-danger); border-color: color-mix(in srgb, var(--p-danger-500) 40%, transparent); }
 
 .sso-msg { font-size: 13px; padding: 8px 12px; border-radius: 10px; }
-.sso-err { background: color-mix(in srgb, var(--p-danger-500) 12%, transparent); color: var(--p-danger-600, var(--p-danger-500)); }
+.sso-err { background: color-mix(in srgb, var(--p-danger-500) 12%, transparent); color: var(--kx-ink-danger); }
 .sso-ok { background: color-mix(in srgb, var(--p-primary-500) 12%, transparent); color: var(--p-primary-600, var(--p-primary-500)); }
 .sso-muted { color: var(--p-text-muted-color); font-size: 13px; }

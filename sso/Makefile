@@ -6,8 +6,8 @@ VIS    := public
 EMBED  := --embed ui_fs
 
 .PHONY: build dev publish lint test test-ui
-build:
-	cd ui && { [ -d node_modules ] || npm install --no-audit --no-fund; } && npm run build
+build: ui-install
+	cd ui && npm run build
 dev:
 	cd ui && npm run dev
 test-ui:
@@ -31,3 +31,13 @@ lockrefresh:
 	cd test && wippy update $(WIPPY_UPDATE_ARGS)
 
 .PHONY:
+
+# @kickside/ui-kit is a build input: build-inputs/wippy.lock pins it and this
+# materializes it into ui/.wippy.
+.PHONY: ui-kit ui-install
+ui-kit:
+	cd build-inputs && wippy install
+	version=$$(awk '/name: kickside\/ui-kit$$/ { found = 1 } found && /version:/ { print $$2; exit }' build-inputs/wippy.lock); \
+	wippy artifacts materialize "build-inputs/.wippy/vendor/kickside/ui-kit-$$version.wapp" kickside.ui_kit:package_fs --root ui/.wippy
+ui-install: ui-kit
+	cd ui && npm ci --include=dev --no-audit --no-fund

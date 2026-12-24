@@ -4,3 +4,6 @@ ui/dist/
 *.log
 .DS_Store
 static/*.map
+build-inputs/.wippy/
+ui/.wippy/
+wippy.lock.runtime.lock

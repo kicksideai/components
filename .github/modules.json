@@ -64,7 +64,8 @@
         "dev",
         "lint",
         "test",
-        "publish"
+        "publish",
+        "ui-kit"
       ],
       "harness": "test",
       "profiles": [
@@ -94,7 +95,9 @@
         "test",
         "typecheck",
         "test-ui",
-        "setup"
+        "setup",
+        "ui-kit",
+        "ui-install"
       ],
       "harness": "test",
       "profiles": [
@@ -127,7 +130,9 @@
         "lint",
         "test",
         "test-ui",
-        "publish"
+        "publish",
+        "ui-kit",
+        "ui-install"
       ],
       "harness": "test",
       "profiles": [
