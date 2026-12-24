@@ -11,6 +11,7 @@ local CHAT_TRAIT_ID = "kickside.dashboards.agent:dashboards"
 -- The MCP server refuses a surface with two tools of one name, and it reads only these fields of a trait.
 local EXPECTED = {
     { "DashboardGuide", "kickside.dashboards.agent:mcp_guide" },
+    { "ListDashboards", "kickside.dashboards.agent:list_dashboards" },
     { "StoreRows", "kickside.dashboards.data:store_rows" },
     { "ListDataSources", "kickside.dashboards.data:list_data_sources" },
     { "DescribeSource", "kickside.dashboards.data:describe_source" },
@@ -20,6 +21,8 @@ local EXPECTED = {
     { "BuildDashboard", "kickside.dashboards.agent:build_dashboard" },
     { "ReadDashboardPage", "kickside.dashboards.agent:read_dashboard_page" },
     { "ChangeDashboardPage", "kickside.dashboards.agent:change_dashboard_page" },
+    { "ShareDashboard", "kickside.dashboards.agent:share_dashboard" },
+    { "DeleteDashboard", "kickside.dashboards.agent:delete_dashboard" },
     { "WriteSummaryLine", "kickside.dashboards.line:write_summary_line" },
     { "StartPolish", "kickside.dashboards.agent:start_polish" },
     { "PolishStatus", "kickside.dashboards.agent:polish_status" },

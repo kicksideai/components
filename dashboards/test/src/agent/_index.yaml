@@ -35,3 +35,19 @@ entries:
       test: wippy.test:test
       guide: kickside.dashboards.agent:mcp_guide_library
       page_build: kickside.dashboards.agent:build
+
+  - name: mcp_scopes_test
+    kind: function.lua
+    meta:
+      type: test
+      group: kickside/dashboards
+      suite: dashboards agent
+    source: file://mcp_scopes_test.lua
+    method: run
+    modules: [registry]
+    imports:
+      test: wippy.test:test
+      access: kickside.dashboards:kickside_access
+      list_dashboards: kickside.dashboards.agent:list_dashboards_lib
+      delete_dashboard: kickside.dashboards.agent:delete_dashboard_lib
+      share_dashboard: kickside.dashboards.agent:share_dashboard_lib

@@ -28,8 +28,10 @@ entries:
     kind: function.lua
     meta:
       type: tool
+      public: true
       title: List data sources
       llm_alias: ListDataSources
+      mcp: { required_scopes: [state.read] }
       llm_description: Lists data sources and up to 50 targets per source as the user. A query searches the sources and the titles of their targets, such as tables. Pass a listed target's id unchanged to DescribeSource or a read.
       input_schema: |
         {
@@ -46,8 +48,10 @@ entries:
     kind: function.lua
     meta:
       type: tool
+      public: true
       title: Describe a data source target
       llm_alias: DescribeSource
+      mcp: { required_scopes: [state.read] }
       llm_description: Describes the columns, change mode, and up to 20 sample rows for a source target as the user. It can add warnings; show them to the user.
       input_schema: |
         {

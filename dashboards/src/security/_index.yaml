@@ -31,17 +31,16 @@ entries:
       resources:
         - kickside.dashboards:*
         - kickside.dashboards.agent:*
-        - kickside.dashboards.line:summary_writer
-        - kickside.dashboards.line:write_summary_line
-        - kickside.dashboards.security:*
-        - kickside.dashboards:*
-        - kickside.dashboards.agent:*
         - kickside.dashboards.agent.design:*
-        - kickside.db_explorer.traits:*
         - kickside.dashboards.components:*
         - kickside.dashboards.docs:*
+        - kickside.dashboards.line:summary_writer
+        - kickside.dashboards.line:write_summary_line
+        - kickside.dashboards.mcp:*
+        - kickside.dashboards.security:*
         - kickside.dashboards.style:*
         - kickside.dashboards.tiles:*
+        - kickside.db_explorer.traits:*
       actions:
         - registry.get
         - registry.find
@@ -59,8 +58,6 @@ entries:
       resources:
         - kickside.dashboards:*
         - kickside.dashboards.agent:*
-        - kickside.dashboards:*
-        - kickside.dashboards.agent:*
         - kickside.dashboards.components:*
         - kickside.component.system:exists
         # The source readable finds the readers of the viewer with find_implementations.
@@ -74,6 +71,10 @@ entries:
         - contract.security
       effect: allow
 
+  # Explicit allowlist of core and agent functions a member may invoke.
+  # Wildcards on kickside.dashboards:* or kickside.dashboards.agent:* are forbidden here:
+  # component_delete (teardown), nav_changed (global broadcast), read_pages/read_limit/kept_store
+  # (internal stores), read_uncached, publish_page/unpublish, and polish_notice are excluded.
   - name: module_core_functions
     kind: security.policy
     meta:
@@ -81,10 +82,56 @@ entries:
     groups: []
     policy:
       resources:
-        - kickside.dashboards:*
-        - kickside.dashboards.agent:*
-        - kickside.dashboards.components:*
-        - kickside.dashboards.agent:*
+        - kickside.dashboards:page_props
+        - kickside.dashboards:read_point
+        - kickside.dashboards:run_action
+        - kickside.dashboards:resolve_point
+        - kickside.dashboards:catalogue_get
+        - kickside.dashboards:data_lookup
+        - kickside.dashboards:live_endpoints_subscribe
+        - kickside.dashboards:live_endpoints_renew
+        - kickside.dashboards:live_endpoints_finish
+        - kickside.dashboards:capture_post
+        - kickside.dashboards:capture_listener_post
+        - kickside.dashboards:polish_page_read
+        - kickside.dashboards:polish_page_show
+        - kickside.dashboards:polish_page_stop
+        - kickside.dashboards:polish_page_automatic
+        - kickside.dashboards.agent:catalog_prompt
+        - kickside.dashboards.agent:trait_build
+        - kickside.dashboards.agent:mcp_guide
+        - kickside.dashboards.agent:catalogue
+        - kickside.dashboards.agent:design_guide
+        - kickside.dashboards.agent:preview_point
+        - kickside.dashboards.agent:preview_run
+        - kickside.dashboards.agent:build_dashboard
+        - kickside.dashboards.agent:build_pages
+        - kickside.dashboards.agent:list_dashboards
+        - kickside.dashboards.agent:read_dashboard_page
+        - kickside.dashboards.agent:read_page_run
+        - kickside.dashboards.agent:change_dashboard_page
+        - kickside.dashboards.agent:change_page_run
+        - kickside.dashboards.agent:share_dashboard
+        - kickside.dashboards.agent:delete_dashboard
+        - kickside.dashboards.agent:design_right_run
+        - kickside.dashboards.agent:capture_dashboard_page
+        - kickside.dashboards.agent:capture_page_run
+        - kickside.dashboards.agent:measure_page_run
+        - kickside.dashboards.agent:review_dashboard_page
+        - kickside.dashboards.agent:review_page_run
+        - kickside.dashboards.agent:review_model
+        - kickside.dashboards.agent:start_polish
+        - kickside.dashboards.agent:resume_page_polish
+        - kickside.dashboards.agent:start_page_polish
+        - kickside.dashboards.agent:stop_polish
+        - kickside.dashboards.agent:polish_status
+        - kickside.dashboards.agent:polish_snapshot
+        - kickside.dashboards.agent:polish_restore_run
+        - kickside.dashboards.agent:restore_polish_revision
+        - kickside.dashboards.agent:page_opener_call
+        - kickside.dashboards.agent:polish_round
+        - kickside.dashboards.agent:polish_ended
+        - kickside.dashboards.agent:note_text
         - kickside.component.system:exists
       actions:
         - funcs.call
@@ -145,6 +192,7 @@ entries:
     groups: []
     policy:
       resources:
+        - kickside.dashboards:catalogue.endpoint
         - kickside.dashboards:page_props.endpoint
         - kickside.dashboards:read_point.endpoint
         - kickside.dashboards:run_action.endpoint

@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.dashboards.mcp
+
+entries:
+  - name: reader
+    kind: registry.entry
+    meta:
+      type: mcp.preset
+      title: Dashboards Reader
+      comment: Read-only access to dashboards, catalogues, data sources, and point previews.
+      icon: tabler:layout-dashboard
+      tool_ids:
+        - kickside.dashboards.agent:mcp_guide
+        - kickside.dashboards.agent:list_dashboards
+        - kickside.dashboards.agent:read_dashboard_page
+        - kickside.dashboards.agent:catalogue
+        - kickside.dashboards.agent:design_guide
+        - kickside.dashboards.data:list_data_sources
+        - kickside.dashboards.data:describe_source
+        - kickside.dashboards.agent:preview_point
+        - kickside.dashboards.agent:polish_status
+    access_mode: traits
+    scopes: [state.read]
+    trait_filter:
+      include_ids: [kickside.dashboards.agent:dashboards_reader]
+    default_active: [kickside.dashboards.agent:dashboards_reader]
+
+  - name: builder
+    kind: registry.entry
+    meta:
+      type: mcp.preset
+      title: Dashboards Builder
+      comment: Create, update, share, delete, and polish interactive dashboards via MCP.
+      icon: tabler:layout-dashboard
+      tool_ids:
+        - kickside.dashboards.agent:mcp_guide
+        - kickside.dashboards.agent:list_dashboards
+        - kickside.dashboards.data:store_rows
+        - kickside.dashboards.data:list_data_sources
+        - kickside.dashboards.data:describe_source
+        - kickside.dashboards.agent:catalogue
+        - kickside.dashboards.agent:design_guide
+        - kickside.dashboards.agent:preview_point
+        - kickside.dashboards.agent:build_dashboard
+        - kickside.dashboards.agent:read_dashboard_page
+        - kickside.dashboards.agent:change_dashboard_page
+        - kickside.dashboards.agent:share_dashboard
+        - kickside.dashboards.agent:delete_dashboard
+        - kickside.dashboards.line:write_summary_line
+        - kickside.dashboards.agent:start_polish
+        - kickside.dashboards.agent:polish_status
+        - kickside.dashboards.agent:stop_polish
+    access_mode: traits
+    scopes: [state.read, state.write]
+    trait_filter:
+      include_ids: [kickside.dashboards.agent:dashboards_mcp]
+    default_active: [kickside.dashboards.agent:dashboards_mcp]

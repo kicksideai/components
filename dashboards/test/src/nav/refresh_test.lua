@@ -6,16 +6,17 @@ local registry = require("registry")
 local security = require("security")
 local funcs = require("funcs")
 
-local function refresh_port(result, failure)
+local function refresh_port(result, failure, actor)
     local seen = { contract = "", actor = "", scope = "", args = { topic = "", data = {} } }
     local def = {}
-    function def:with_actor(actor) seen.actor = actor; return self end
+    function def:with_actor(a) seen.actor = a; return self end
     function def:with_scope(scope) seen.scope = scope; return self end
     function def:open()
         return { broadcast = function(_, args) seen.args = args; return result, failure end }
     end
+    local caller = actor ~= nil and actor or refresh.ALLOWED_ACTOR
     return refresh.new({ get = function(id) seen.contract = id; return def end },
-        { actor = function() return "actor" end, scope = function() return "scope" end }), seen
+        { actor = function() return caller end, scope = function() return "scope" end }), seen
 end
 
 local function page(id, title, managed_by)
@@ -71,14 +72,21 @@ end
 
 local function define_tests()
     test.describe("dashboard navigation refresh", function()
-        test.it("broadcasts only an empty navigation wakeup with the current identity", function()
+        test.it("broadcasts only an empty navigation wakeup with the watcher identity", function()
             local port, seen = refresh_port({ success = true })
             test.eq(port.broadcast(), true)
             test.eq(seen.contract, "kickside.contract:realtime")
-            test.eq(seen.actor, "actor")
+            test.eq(seen.actor, refresh.ALLOWED_ACTOR)
             test.eq(seen.scope, "scope")
             test.eq(seen.args.topic, "nav.changed")
             test.is_nil(next(seen.args.data))
+        end)
+        test.it("refuses any caller other than the dashboard navigation watcher", function()
+            local port, seen = refresh_port({ success = true }, nil, "member-1")
+            local ok, err = port.broadcast()
+            test.is_nil(ok)
+            test.not_nil(err)
+            test.eq(seen.contract, "")
         end)
         test.it("propagates refused and failed broadcasts", function()
             local port = refresh_port({ success = false, error = "access denied" })
@@ -87,7 +95,8 @@ local function define_tests()
             port = refresh_port(nil, "delivery failed")
             result, err = port.broadcast()
             test.is_nil(result); test.eq(err, "delivery failed")
-            port = refresh.new({ get = function() return nil, "missing" end }, {})
+            port = refresh.new({ get = function() return nil, "missing" end },
+                { actor = function() return refresh.ALLOWED_ACTOR end, scope = function() return "scope" end })
             result, err = port.broadcast()
             test.is_nil(result); test.eq(err, "missing")
         end)
@@ -197,14 +206,22 @@ local function define_tests()
             test.eq(ok, false)
             test.contains(tostring(err), "refused")
         end)
-        test.it("grants the broadcaster only the nav.changed topic", function()
+        test.it("grants the broadcaster only the nav.changed topic and requires the watcher actor", function()
             local entry = registry.get("kickside.dashboards:nav_changed_policy")
             test.eq(entry.data.policy.resources, "kickside.realtime:nav.changed")
             test.eq(entry.data.policy.actions, "realtime.broadcast")
-            local actor = security.new_actor("nav-admin")
             local scope = security.new_scope():with(security.policy("app.nav:constrained_caller"))
-            test.neq(scope:evaluate(actor, "realtime.broadcast", "kickside.realtime:nav.changed"), "allow")
-            local ok, err = funcs.new():with_actor(actor):with_scope(scope):call("kickside.dashboards:nav_changed")
+
+            -- Non-watcher actor is refused even if it holds funcs.call on nav_changed
+            local stranger = security.new_actor("nav-admin")
+            local bad, bad_err = funcs.new():with_actor(stranger):with_scope(scope):call("kickside.dashboards:nav_changed")
+            test.is_nil(bad)
+            test.not_nil(bad_err)
+
+            -- Dedicated watcher actor succeeds
+            local watcher_actor = security.new_actor(refresh.ALLOWED_ACTOR)
+            test.neq(scope:evaluate(watcher_actor, "realtime.broadcast", "kickside.realtime:nav.changed"), "allow")
+            local ok, err = funcs.new():with_actor(watcher_actor):with_scope(scope):call("kickside.dashboards:nav_changed")
             test.is_nil(err)
             test.eq(ok, true)
         end)

@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: app.tests.params
+
+entries:
+  - name: params_test
+    kind: function.lua
+    meta:
+      type: test
+      comment: The parser of the params of a request
+      group: kickside/dashboards
+      suite: params-parser
+    source: file://params_test.lua
+    imports:
+      test: wippy.test:test
+      params: kickside.dashboards:params
+    method: run
+
+  - name: args_test
+    kind: function.lua
+    meta:
+      type: test
+      comment: The resolver of the arguments of a request and marker placement checks
+      group: kickside/dashboards
+      suite: params-args
+    source: file://args_test.lua
+    modules: [json]
+    imports:
+      test: wippy.test:test
+      args: kickside.dashboards:args
+      params: kickside.dashboards:params
+      publish_keys: kickside.dashboards:publish_keys
+    method: run
