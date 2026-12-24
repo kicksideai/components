@@ -1,5 +1,5 @@
 import { l as e } from "./wc-runtime-CBjtO5xN.js";
-import { d as n } from "./element-Cb-vyK62.js";
+import { d as n } from "./element-CJDOTCOu.js";
 import { define as r } from "@wippy-fe/proxy";
 /*! SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 */
 const t = n({

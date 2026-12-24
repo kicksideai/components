@@ -22,8 +22,12 @@ test('the agent onboarding plugin does not install the application', () => {
 
 test('the npm lock of agent onboarding holds published packages only', () => {
   const { packages } = JSON.parse(read('agent-onboarding/ui/package-lock.json'))
-  const linked = Object.entries(packages).filter(([name, value]) => name && (!name.startsWith('node_modules/') || value.link)).map(([name]) => name)
+  const linked = Object.entries(packages)
+    .filter(([name, value]) => name && (!name.startsWith('node_modules/') || value.link))
+    .filter(([name, value]) => name !== '.wippy/npm/@kickside/ui-kit' && value.resolved !== '.wippy/npm/@kickside/ui-kit')
+    .map(([name]) => name)
   assert.deepEqual(linked, [])
+  assert.match(read('agent-onboarding/build-inputs/wippy.lock'), /name:\s*kickside\/ui-kit\b/)
 })
 
 test('research depends on Blocks and resumes through it', () => {

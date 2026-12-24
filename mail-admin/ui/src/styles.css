@@ -89,14 +89,14 @@ h1, h2, h3, p, dl, dd, ol, ul { margin: 0; }
 .mail-dialog { width: min(520px, calc(100vw - 32px)); }
 .mail-dialog .mail-dialog-header { display: flex; align-items: center; gap: 12px; }
 .mail-dialog .mail-dialog-footer { display: flex; justify-content: flex-end; gap: 8px; }
-.mail-head-warn { background: color-mix(in srgb, var(--p-warn-500) 14%, transparent); color: var(--p-warn-500); }
+.mail-head-warn { background: color-mix(in srgb, var(--p-warn-500) 14%, transparent); color: var(--kx-ink-warn); }
 .mail-dialog-text { margin-bottom: 12px; }
 .mail-form, .mail-fieldset { display: flex; flex-direction: column; gap: 14px; }
 .mail-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .mail-field { display: flex; flex-direction: column; gap: 6px; }
 .mail-field-label { font-size: 12px; font-weight: 600; color: var(--p-text-color); }
 .mail-field-hint { font-size: 12px; color: var(--p-text-muted-color); }
-.mail-field-error { font-size: 12px; color: var(--p-danger-500); }
+.mail-field-error { font-size: 12px; color: var(--kx-ink-danger); }
 .mail-field-invalid { margin-inline: -8px; padding: 6px 8px; border-radius: var(--kx-radius-8); background: color-mix(in srgb, var(--p-danger-500) 5%, transparent); }
 
 /* Library sharing: the platform's person and role picker, the access for a new share, then everyone with access. */
