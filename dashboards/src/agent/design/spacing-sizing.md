@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 Set spacing, panel sizes and density with numbers, so the page is neither spacy nor cramped.
 
 The engine sets the frame, so the agent controls spacing through structure and tile choice.

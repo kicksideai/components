@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Sharing and access
 
 In Kickside, a new dashboard is private to the user who made it. The creator can share it with users or groups, and can delete it. Other users do not see the page in the navigation. Every page endpoint of the core answers as for a missing page when the caller has no access. A plain Wippy app without this plugin keeps the core default.

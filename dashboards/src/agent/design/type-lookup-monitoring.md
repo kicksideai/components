@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 Build a lookup or monitoring page: the reader finds one row or watches a few live signals.
 
 1. [Lookup] The control and the table are the focal element. Put the filter in the header and the table high on the page. No hero KPI.

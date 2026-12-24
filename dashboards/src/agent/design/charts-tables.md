@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 Pick the display from the reader's question, then set it up so it reads without a tooltip.
 
 1. [G] Decide the form before colour. Is it a chart at all?

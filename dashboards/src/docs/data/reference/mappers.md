@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Mappers
 
 A mapper turns the rows of a source into the shape that a tile needs. A mapper is a pure function. It gets `{ rows, params, args, context = { time_zone, output } }` and returns the output, or `nil` and a message. Each mapper has type `kickside.dashboards.mapper` and reads at most 10,000 rows. The module has six mappers.

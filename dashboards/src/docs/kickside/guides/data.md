@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Data sources and mappers
 
 Tiles read data through the point `kickside.dashboards.data:rows` and a data source. The plugin brings two sources. Both run as the viewer, so a tile shows only what its viewer may read.

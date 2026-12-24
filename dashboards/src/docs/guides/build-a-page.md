@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Build a page by hand
 
 A page is a JSON document, the page spec. A person writes the spec, publishes it through the API, and changes it with the revision that they read. The exact fields are in the [data point contract](../contracts/data-point.md), the [tile contract](../contracts/tile.md) and section 7 of the [discovery contract](../contracts/discovery.md).

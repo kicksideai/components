@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Install in a Kickside app
 
 This guide shows how to add the plugin to a Kickside app, which versions it needs, and which parameters a host can set.

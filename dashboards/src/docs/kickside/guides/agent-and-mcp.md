@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Agent and MCP tools
 
 The plugin gives two agent traits. Use the first in a Kickside chat. Use the second from an MCP client such as Claude.

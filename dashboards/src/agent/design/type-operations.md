@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 Build an operations page: the current state, what needs action now, the trend against a prior period, and the rows to act on.
 
 1. [Ops] No hero KPI. The focal element is the state that needs action: counts per status, with the bad states in their tone. A reader finds "how many failed" in 5 seconds.

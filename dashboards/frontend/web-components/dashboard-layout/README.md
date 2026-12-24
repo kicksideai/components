@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Dashboard layout
 
 The board renders the layout, frames and header from the page spec.

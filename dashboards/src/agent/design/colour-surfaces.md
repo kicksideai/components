@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 Use the host theme's colours and surfaces to show meaning, grouping and emphasis, in light and dark.
 
 1. [G] Never invent a palette. Use the theme, the declared surfaces and the tone names. Character comes from emphasis and dominance, not from new hues. This holds for a tile's parts too: colour them with theme tokens.

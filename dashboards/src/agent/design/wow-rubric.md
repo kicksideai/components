@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 Score whether a page is boring or has a WOW moment, with five criteria that a reviewer can measure or see.
 
 Score each criterion 0, 10 or 20. Impact is the sum (0 to 100). Give the sum as it is: when the page has a fault of the list below, the tool lowers a higher impact to 60. The goal of a polish run is impact 80 or more with no criterion at 0; a host can set another goal. A page below the goal without a hard finding is good to use. Every score names its evidence: a measurement, a capture (page, revision, width, theme) and the area. Judge by the page type (see `read-the-request`); the same rubric applies to every type.

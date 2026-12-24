@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Quick start
 
 This guide adds the data adapter to an app, so that a dashboard page can read sources.

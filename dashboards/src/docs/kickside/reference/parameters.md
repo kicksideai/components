@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Parameters
 
 All parameters of the plugin are requirements with defaults. Set a dependency parameter to change one.

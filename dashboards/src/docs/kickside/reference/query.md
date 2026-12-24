@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Query reference
 
 A query goes into the `query` argument of the point `kickside.dashboards.data:rows`, for the source `kickside.dashboards.data:readable`. There are two kinds of query:

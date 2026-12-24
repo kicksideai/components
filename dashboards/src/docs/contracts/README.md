@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Dashboards contracts
 
 The contracts define how other modules work with `kickside/dashboards`. They say how a web component claims that it is a tile, what data a tile needs, and how the tile reads that data and stays current. They also say how a data module supplies sources and mappers, and how an agent learns all of this before it builds a page. Each contract gives the exact fields, answers and limits. They are written for a person who builds a tile, a data point or a host feature, and for an agent that reads the catalogue and writes page plans.

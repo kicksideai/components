@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # The source http
 
 `kickside.dashboards.data:http` reads JSON from a public HTTPS address. It is a source of the contract `kickside.dashboards:source`. See [show web data](../guides/web-data.md) for examples.

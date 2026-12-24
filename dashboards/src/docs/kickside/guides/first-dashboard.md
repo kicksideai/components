@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Your first dashboard
 
 This guide builds one page from a Storage table and checks the numbers.

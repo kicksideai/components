@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Read options
 
 The point `kickside.dashboards.data:rows` is an open point (`mapping: open`). It has `meta.source_arg: source`, so a page names the source entry in the argument `source`.

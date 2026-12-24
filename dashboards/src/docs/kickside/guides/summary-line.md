@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # A summary line written by an agent
 
 The tool `WriteSummaryLine` writes one sentence about the numbers of a page into a Storage table. A text tile shows the sentence. The agent writes it, and the code checks it before it is saved.

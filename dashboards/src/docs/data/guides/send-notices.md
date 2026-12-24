@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Send change notices
 
 A change notice tells open tiles that data has changed. The tile then reads again at once, with no version ask. Without notices, a tile asks for the version on a timer.

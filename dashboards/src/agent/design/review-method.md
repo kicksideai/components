@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 Review one published revision for beauty, task fit and impact, from the captures and measurements you are given.
 
 This guide is for the reviewer. The reviewer has no tools and did not build the page.

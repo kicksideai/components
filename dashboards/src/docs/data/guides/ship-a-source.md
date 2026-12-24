@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Ship a source
 
 A source is a registry entry that tells the adapter how to read your data. This guide shows the entries that a data module adds to its own namespace.

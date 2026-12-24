@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # @kickside/dashboards-tile-helper
 
 Shared helper of the dashboard tiles of `kickside/dashboards` (protocol `tile`).

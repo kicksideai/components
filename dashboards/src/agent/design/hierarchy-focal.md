@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 Make one thing lead the eye, and let everything else step back in a clear order.
 
 1. [G] A page has one focal element or none. Story, operations, KPI wall and comparison pages have one (see the type guide for what it is). A lookup page may have none: its control and table lead.

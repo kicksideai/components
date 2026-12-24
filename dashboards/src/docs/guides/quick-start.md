@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Quick start for a host app
 
 The steps below add `kickside/dashboards` to a Wippy app and publish its first page. They assume an app with the usual ids: a database `the host database (`target_db`)`, an API router `the host API router (`api_router`)`, an HTTP server `the host HTTP server (`ui_server`)`, a process host `the host process host (`process_host`)` and a group of users `the host user scope (`user_security_scope`)`. When your app uses other ids, set the requirements that the README lists.

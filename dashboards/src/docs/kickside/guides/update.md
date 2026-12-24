@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Update from 0.0.5
 
 This page tells you what changes when an app goes from version 0.0.5 of the plugin to version 0.0.6, and what an app must check from earlier versions.

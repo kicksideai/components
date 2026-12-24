@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Polish
 
 Polish improves the layout of a page after an agent built it. A polish run takes pictures of the page, reviews them and lets a polisher agent change the page in rounds. The core module `kickside/dashboards` owns polish. This guide says what a Kickside host sets and binds for it. The [polish guide of the core](https://hub.wippy.ai/kickside/dashboards/wiki/guides/polish.md) has the rounds, the end states and all settings.

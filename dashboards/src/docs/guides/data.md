@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Data points, sources and mappers
 
 Tiles show data that other modules declare. The module itself ships no data and no mapper. The exact rules are in the [data point contract](../contracts/data-point.md), the [source contract](../contracts/source.md), the [mapper contract](../contracts/mapper.md) and the [real-time contract](../contracts/live.md).

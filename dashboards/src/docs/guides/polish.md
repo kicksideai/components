@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Polish
 
 Polish improves the layout of a page after an agent built or changed it. A polish run takes pictures of the page, reviews them, and lets a polisher agent change the page in rounds until the review meets the quality goal. The exact tool answers are in section 10.5 of the [discovery contract](../contracts/discovery.md).

@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 Use the theme's type and the tiles' size steps to make figures, labels and notes readable and ordered.
 
 1. [G] Never choose a font. Fonts belong to the host theme. Make hierarchy from size steps, weight and position.

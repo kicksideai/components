@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 Answer these questions before you publish a build or a structural change. Every answer must be "yes", or name the engine or tile limit that blocks it.
 
 [M] marks an item that the server or the review also measures. [A] marks an item that only you can judge. All items are [G] unless a type tag limits them.

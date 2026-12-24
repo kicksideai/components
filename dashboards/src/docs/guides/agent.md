@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Build a page with an agent
 
 A chat agent can build a dashboard page from one request, read a page and change it. A host app gives an agent the dashboard tools through a trait. The exact inputs and answers are in sections 4 and 10 of the [discovery contract](../contracts/discovery.md) and in the schema `agent-tools.schema.json`.

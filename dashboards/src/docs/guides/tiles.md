@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Tiles
 
 A tile is a web component that shows data on a page. The module ships built-in tiles, and any module can add its own tile. The engine sizes each tile from the sizes that the tile claims. The exact claim, inputs and sizes are in the [tile contract](../contracts/tile.md).

@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Mapper contract `kickside.dashboards:mapper`
 
 Version 1 of this contract. It ships with kickside/dashboards 0.1.0.

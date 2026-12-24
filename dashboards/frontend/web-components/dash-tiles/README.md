@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Built-in dashboard tiles
 
 Each tile has a Vue view, a TypeScript custom element entry and a claim in

@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 Build a comparison page: A against B, now against before, or a ranking of peers, with the difference as the focus.
 
 1. [Compare] The focal element is the difference: a KPI whose `previous` is the other side, or a chart where the two sides share one axis.

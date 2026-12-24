@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Data adapter: overview
 
 The data adapter connects the dashboard pages of [`kickside/dashboards`](https://hub.wippy.ai/kickside/dashboards) to data. It does not store data. A module that owns data declares a source, and the adapter reads it for the user who looks at the page.

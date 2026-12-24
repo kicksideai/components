@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 Read the request, name the page's job, and pick a page type and a structure before you choose tiles.
 
 Tags: [G] holds for every page on any Wippy host. A type tag ([Story], [Ops], [Lookup], [Wall], [Compare]) limits a rule to that page type. [Engine] states a limit of the current engine, not a design choice.

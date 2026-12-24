@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Use the agent tools
 
 The adapter has two tools for agents: ListDataSources and DescribeSource. An agent uses them to find a source and to test a read before it builds a tile. See [agent tools](../reference/tools.md) for what each one returns.

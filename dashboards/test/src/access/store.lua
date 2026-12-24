@@ -13,20 +13,17 @@ function M.insert(page_id, creator, creation_id)
     if derr or not db then error("page table unavailable: " .. tostring(derr)) end
     local route = "/t5/" .. page_id .. uuid.v4():sub(1, 4)
     local entry_id = "kickside.dashboards.pages:" .. page_id
-    local err
+    local query
     if creator then
-        local _, e = db:execute([[
-            INSERT INTO dash_pages (page_id, route, title, spec, revision, published, entry_id, author, created_by, creation_id)
-            VALUES (?, ?, ?, '{}', 1, 1, ?, ?, ?, ?)
-        ]], { page_id, route, "Page " .. page_id, entry_id, creator, creator, creation_id })
-        err = e
+        query = sql.builder.insert("dash_pages")
+            :columns("page_id", "route", "title", "spec", "revision", "published", "entry_id", "author", "created_by", "creation_id")
+            :values(page_id, route, "Page " .. page_id, "{}", 1, 1, entry_id, creator, creator, creation_id)
     else
-        local _, e = db:execute([[
-            INSERT INTO dash_pages (page_id, route, title, spec, revision, published, entry_id)
-            VALUES (?, ?, ?, '{}', 1, 1, ?)
-        ]], { page_id, route, "Page " .. page_id, entry_id })
-        err = e
+        query = sql.builder.insert("dash_pages")
+            :columns("page_id", "route", "title", "spec", "revision", "published", "entry_id")
+            :values(page_id, route, "Page " .. page_id, "{}", 1, 1, entry_id)
     end
+    local _, err = query:run_with(db):exec()
     db:release()
     if err then error("cannot store the page: " .. tostring(err)) end
     return creation_id
@@ -35,14 +32,14 @@ end
 function M.drop(page_id)
     local db = sql.get("app:db")
     if not db then return end
-    db:execute("DELETE FROM dash_pages WHERE page_id = ?", { page_id })
+    sql.builder.delete("dash_pages"):where(sql.builder.eq({ page_id = page_id })):run_with(db):exec()
     db:release()
 end
 
 function M.exists(page_id)
     local db, derr = sql.get("app:db")
     if derr or not db then error("page table unavailable: " .. tostring(derr)) end
-    local rows = db:query("SELECT page_id FROM dash_pages WHERE page_id = ?", { page_id })
+    local rows = sql.builder.select("page_id"):from("dash_pages"):where(sql.builder.eq({ page_id = page_id })):run_with(db):query()
     db:release()
     return rows ~= nil and #rows > 0
 end
@@ -51,7 +48,10 @@ end
 function M.row(page_id)
     local db, derr = sql.get("app:db")
     if derr or not db then error("page table unavailable: " .. tostring(derr)) end
-    local rows = db:query("SELECT page_id, created_by, creation_id, revision FROM dash_pages WHERE page_id = ?", { page_id })
+    local rows = sql.builder.select("page_id", "created_by", "creation_id", "revision")
+        :from("dash_pages")
+        :where(sql.builder.eq({ page_id = page_id }))
+        :run_with(db):query()
     db:release()
     return rows and rows[1] or nil
 end

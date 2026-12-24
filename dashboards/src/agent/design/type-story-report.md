@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 Build a story report: one finding, its evidence, and its context, read in about 5 seconds at the top.
 
 1. [Story] Lead with one focal element: a focal KPI with its claim and baselines, or one lead chart. Read `hierarchy-focal` for sizes.

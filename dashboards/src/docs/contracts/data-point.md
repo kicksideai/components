@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Data point contract `kickside.dashboards:data_point`
 
 Version 1 of this contract. It ships with kickside/dashboards 0.1.0.

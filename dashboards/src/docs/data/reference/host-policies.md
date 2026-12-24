@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Host policies
 
 The adapter grants nothing to any user. The host app decides who may use it and adds the policies to the security scope of those users.

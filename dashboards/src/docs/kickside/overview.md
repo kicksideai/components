@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # kickside/dashboards: overview
 
 `kickside/dashboards` connects `kickside/dashboards` to Kickside. The core module `kickside/dashboards` stores dashboard pages as data and draws them. This plugin gives those pages what a Kickside app needs: data from Kickside sources, a place in the navigation, owners and sharing, and agent tools.

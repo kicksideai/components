@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 Keep the reading order and the fit at every width, and plan the phone as a reading, not as a stack of leftovers.
 
 1. [G] The phone order follows the order of the request. When the request gives no order, it is the reading order of the page type: story report (focal, lead chart, other evidence, support, strip, notes); operations (status, first total and its trend, other totals, table); lookup (control, summary, table, trends); KPI wall (groups by importance); comparison (difference, shared chart, details). On a phone the main chart comes before a secondary chart, such as tickets by priority beside monthly revenue, unless the request puts the secondary chart first. In a layout tree, check the order of `default`.

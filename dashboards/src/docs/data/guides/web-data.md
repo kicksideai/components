@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Show web data
 
 The source `kickside.dashboards.data:http` reads JSON from a public HTTPS address. It needs no code. A user picks it as the source of the point `rows` and gives an address.

@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # kickside/dashboards: overview
 
 `kickside/dashboards` stores dashboard pages as specs. A spec names data points and tiles. The engine checks the spec, builds the layout from the sizes that each tile claims, and creates a `view.page` entry for the page. It serves the data, live updates and actions of the page as the person who views it, and it repairs the generated entries after a restart.

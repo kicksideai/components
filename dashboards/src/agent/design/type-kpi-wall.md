@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 Build a KPI wall or scorecard: many peer readings, grouped so the reader sees which one is off.
 
 1. [Wall] Group readings by meaning (cost, use, quality, speed). One group is one band or one stats strip. Name the group in the band's first tile label or in a short heading note.

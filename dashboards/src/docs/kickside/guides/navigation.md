@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Navigation and page header
 
 The plugin shows each dashboard page in the Kickside navigation and draws it inside the Kickside shell.

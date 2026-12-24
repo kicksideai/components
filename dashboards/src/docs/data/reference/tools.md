@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Agent tools
 
 Both tools run as the signed-in user. They need the policy `kickside.dashboards.data:reader`. See [use the agent tools](../guides/agent-tools.md) to give them to an agent.

@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Troubleshooting
 
 When a preview or a tile fails, call the tool DescribeSource for the source and the target. It gives the reason in one sentence. A viewer of a page sees only a fixed text.

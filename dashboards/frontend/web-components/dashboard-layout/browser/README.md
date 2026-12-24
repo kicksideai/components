@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Browser spacing check
 
 Use the existing host's Playwright dependency and an authenticated, ready dashboard page. Import `measureSpacing` and `assertSpacing` from `spacing-probe.cjs`, evaluate `measureSpacing` in the page, then pass the returned object to `assertSpacing`.

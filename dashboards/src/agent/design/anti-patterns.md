@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 Avoid these patterns. Each one has a reason and a fix.
 
 | # | Anti-pattern | Why it fails | Fix | Tag |
