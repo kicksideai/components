@@ -35,6 +35,7 @@ entries:
   kind: function.lua
   meta:
     type: tool
+    approval: {required: true, approve_all: true}
     public: true
     title: 'Delete a versioned worklog'
     llm_alias: WorkDeleteWorklog

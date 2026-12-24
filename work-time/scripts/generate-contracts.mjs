@@ -167,11 +167,17 @@ for (const op of tools) {
   const result = output(op)
   result.properties.success = { type: 'boolean', const: true }
   result.required.push('success')
+  if (op.approval && (typeof op.approval.required !== 'boolean' || typeof op.approval.approve_all !== 'boolean')) {
+    throw new Error('Tool ' + op.entry + ' approval needs boolean required and approve_all')
+  }
+  const approval = op.approval
+    ? `    approval: {required: ${op.approval.required}, approve_all: ${op.approval.approve_all}}\n`
+    : ''
   toolEntries += `- name: ${op.entry}
   kind: function.lua
   meta:
     type: tool
-    public: true
+${approval}    public: true
     title: ${quote(op.title)}
     llm_alias: ${op.tool}
     llm_description: ${quote(op.title)}
