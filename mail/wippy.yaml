@@ -6,7 +6,7 @@ description: "Send e-mail from agents, workflows and automations, with your own 
 license: LicenseRef-KickSide-Community-1.0
 repository: https://github.com/kicksideai/components
 homepage: https://wippy.ai
-keywords: [email, mail, templates, automation]
+keywords: [kickside, email, mail, templates, automation]
 embed: [kickside.mail.views:asset_files]
 exclude_meta:
   type: [test, test_helper, test_support]

@@ -9,7 +9,7 @@ class r extends a {
   }
   static get vueConfig() {
     return {
-      ...t(() => import("./lazy-mount-DaDjGyR3.js").then((o) => o.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load the onboarding. Reload the page to try again.", timeout: 3e4 })
+      ...t(() => import("./lazy-mount-Dzc6w1VL.js").then((o) => o.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load the onboarding. Reload the page to try again.", timeout: 3e4 })
     };
   }
 }

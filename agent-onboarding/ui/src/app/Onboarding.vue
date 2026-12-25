@@ -106,7 +106,7 @@ onMounted(load)
 
     <form v-else class="stack" aria-labelledby="create-agent-title" @submit.prevent="create">
       <h2 id="create-agent-title" class="title">Create your first agent</h2>
-      <p class="intro">Clear the capability selection to use the standard agent defaults.</p>
+      <p class="intro">Pick what this agent can access, or leave everything unchecked for a general-purpose assistant.</p>
       <fieldset :disabled="busy || !!createdId">
         <div class="field-row">
           <div class="field">

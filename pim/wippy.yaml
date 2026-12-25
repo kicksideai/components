@@ -9,6 +9,8 @@ homepage: https://wippy.ai
 keywords:
 - kickside
 - pim
+- products
+- catalog
 exclude_meta:
   type:
   - test
