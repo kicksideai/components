@@ -202,6 +202,7 @@ return {run = test.run_cases(function()
             settings = assert(assert(contract.get("kickside.settings:settings"))
                 :with_actor(security.new_actor("test", {})):with_scope(assert(security.new_scope({policy}))):open())
             for _, setting in ipairs({
+                {"kickside.sso", "enabled", true},
                 {"kickside.sso", "auto_provision", true},
                 {"kickside.sso", "allowed_email_domains", {"allowed.com"}},
                 {"kickside.sso", "group_mapping", {escalate = "app:bot_sso_escalation"}},
