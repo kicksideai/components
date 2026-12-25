@@ -37,6 +37,7 @@ local event_bus = require("events")
 local notice_keys = require("notice_keys")
 local notice_rate = require("live_notice_rate")
 local live_compile = require("live_compile")
+local registry_scope = require("registry_scope")
 
 local SERVICE_NAME = client.SERVICE_NAME
 local TICK = "1s"
@@ -173,7 +174,7 @@ local function trace(message, fields)
 end
 
 local function hub_of(user)
-    local pid = process.registry.lookup("user." .. tostring(user))
+    local pid = registry_scope.lookup_user_hub(user)
     return pid
 end
 
@@ -879,14 +880,15 @@ local function main()
     end
     notices_enabled = notice_channel ~= nil
     logger:info("dashboards: live service change notices", { enabled = notices_enabled })
-    local registered, rerr = process.registry.register(SERVICE_NAME)
-    if not registered then
+    local events = process.events()
+    local claimed, stop_reason, rerr = registry_scope.claim_singleton(SERVICE_NAME, events)
+    if not claimed then
         if subscription then subscription:close() end
+        if stop_reason then return true end
         logger:error("dashboards: live service cannot register its name", { error = tostring(rerr) })
         return nil, rerr
     end
     local inbox = process.inbox()
-    local events = process.events()
     logger:info("dashboards: live service started")
     local timer = time.after(TICK)
     local notice_timer, timer_due
@@ -927,6 +929,7 @@ local function main()
             local event = picked.value
             if not event or event.kind == process.event.CANCEL then
                 if subscription then subscription:close() end
+                registry_scope.release_singleton(SERVICE_NAME)
                 return true
             end
         elseif picked.channel == timer then
@@ -947,6 +950,7 @@ local function main()
         elseif picked.channel == inbox then
             if not picked.ok then
                 if subscription then subscription:close() end
+                registry_scope.release_singleton(SERVICE_NAME)
                 return true
             end
             local ok, err = pcall(handle, picked.value)

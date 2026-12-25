@@ -8,6 +8,7 @@
 -- A request with measure = true asks for the sizes only. Its answer has no image and is kept apart from the images.
 local time = require("time")
 local clock = require("clock")
+local registry_scope = require("registry_scope")
 
 local M = {}
 local KEEP_SECONDS = 15 * 60
@@ -243,7 +244,7 @@ end
 
 -- Sends to the hub of the user. Returns false when the user has no hub.
 local function publish(user_id, message, topic)
-    local hub = process.registry.lookup("user." .. tostring(user_id))
+    local hub = registry_scope.lookup_user_hub(user_id)
     if not hub then return false end
     process.send(hub, topic or "dash:capture", message)
     return true
@@ -359,20 +360,30 @@ function M.handle(registry, msg, send)
 end
 
 function M.main()
-    local registered, err = process.registry.register("kickside.dashboards.capture")
-    if not registered then return nil, err end
+    local events = process.events()
+    local claimed, stop_reason, err = registry_scope.claim_singleton("kickside.dashboards.capture", events)
+    if not claimed then
+        if stop_reason then return true end
+        return nil, err
+    end
     local registry = M.registry(precise_now, process.send, publish)
-    local inbox, events = process.inbox(), process.events()
+    local inbox = process.inbox()
     local tick = time.after("1s")
     while true do
         local picked = channel.select({ inbox:case_receive(), events:case_receive(), tick:case_receive() })
         if picked.channel == events then
-            if not picked.value or picked.value.kind == process.event.CANCEL then return true end
+            if not picked.value or picked.value.kind == process.event.CANCEL then
+                registry_scope.release_singleton("kickside.dashboards.capture")
+                return true
+            end
         elseif picked.channel == tick then
             pcall(registry.sweep)
             tick = time.after("1s")
         else
-            if not picked.ok then return true end
+            if not picked.ok then
+                registry_scope.release_singleton("kickside.dashboards.capture")
+                return true
+            end
             -- A bad message never stops the relay.
             pcall(M.handle, registry, picked.value, process.send)
         end

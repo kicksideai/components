@@ -1176,6 +1176,8 @@ entries:
       comment: Request and reply with the screenshot relay (CaptureDashboardPage and its endpoint)
     source: file://capture_client.lua
     modules: [time, uuid, security]
+    imports:
+      registry_scope: kickside.dashboards:registry_scope
 
   - name: review_dashboard_page
     kind: function.lua

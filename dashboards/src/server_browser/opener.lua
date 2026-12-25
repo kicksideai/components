@@ -5,6 +5,7 @@ local time = require("time")
 local uuid = require("uuid")
 local logger = require("logger")
 local results = require("results")
+local registry_scope = require("registry_scope")
 
 local NS = "kickside.dashboards.server_browser:"
 local function valid(id)
@@ -13,9 +14,9 @@ end
 
 -- True when nobody has this name, and nil when the lookup failed and nobody knows.
 local function gone(name)
-    local pid, err = process.registry.lookup(name)
+    local pid, err = registry_scope.lookup_eventual(name)
     if pid then return false end
-    if not err or errors.is(err, errors.NOT_FOUND) then return true end
+    if not err or registry_scope.is_not_found(err) then return true end
 end
 
 local function request(op, args)
@@ -26,7 +27,7 @@ local function request(op, args)
     local name = "dashboards.polish." .. args.lease_id
     local pid
     if op ~= "open" then
-        pid = process.registry.lookup(name)
+        pid = registry_scope.lookup_eventual(name)
         if not pid then return gone(name) and { state = "closed" } or nil end
     end
     local started = time.now():unix_nano() / 1e6

@@ -19,6 +19,7 @@
 -- A reply is { ok = true, ... } or { ok = false, code, message }; broker.call returns the second
 -- form as nil, { code, message }. name is the registered name of the service (default NAME).
 local time = require("time")
+local registry_scope = require("registry_scope")
 
 local M = {}
 
@@ -32,7 +33,7 @@ local function fail(code, message, current_revision)
 end
 
 function M.call(op, payload, timeout, name)
-    local pid, lerr = process.registry.lookup(name or M.NAME)
+    local pid, lerr = registry_scope.lookup_consistent(name or M.NAME)
     if not pid then
         return fail("unavailable", "the dashboards page service is not running: " .. tostring(lerr))
     end

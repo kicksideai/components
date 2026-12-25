@@ -8,6 +8,7 @@ local funcs = require("funcs")
 local logger = require("logger")
 local quota = require("quota")
 local results = require("results")
+local registry_scope = require("registry_scope")
 local refuse = results.refuse
 local NS = "kickside.dashboards.server_browser"
 local names = { chromium = "Chromium", firefox = "Firefox", webkit = "WebKit" }
@@ -172,7 +173,7 @@ local function run(args)
         return { state = "failed", reason = failure.unavailable, message = failure.message }
     end
     local function hold()
-        if not process.registry.register(args.name) then return end
+        if not registry_scope.register_eventual(args.name) then return end
         local inbox, events, done = process.inbox(), process.events(), channel.new(1)
         coroutine.spawn(function()
             local ok, result = pcall(start)
@@ -241,6 +242,7 @@ local function run(args)
         end
     end
     local ok, result = pcall(hold)
+    registry_scope.unregister_eventual(args.name)
     if left() then cleanup() end
     if args.reply then process.send(args.caller, args.reply, ok and result or refuse("failed")) end
 end

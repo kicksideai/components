@@ -639,6 +639,19 @@ entries:
       store_rows: kickside.dashboards.data:store_rows_lib
     method: run
 
+  - name: registry_scope_test
+    kind: function.lua
+    meta:
+      type: test
+      group: kickside/dashboards
+      suite: registry_scope
+    source: file://registry_scope_test.lua
+    modules: [registry]
+    imports:
+      test: wippy.test:test
+      registry_scope: kickside.dashboards:registry_scope
+    method: run
+
   - name: workflow_dashboard_test
     kind: function.lua
     meta:

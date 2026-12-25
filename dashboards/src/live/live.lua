@@ -15,6 +15,7 @@ local check_points = require("check_points")
 local shape = require("shape")
 local topic_lib = require("live_topic")
 local client = require("live_client")
+local registry_scope = require("registry_scope")
 
 local M = {}
 
@@ -113,7 +114,7 @@ function M.signal(point_id, args, opts)
         if not topic then
             return nil, terr
         end
-        local hub = process.registry.lookup(M.CENTRAL_HUB)
+        local hub = registry_scope.lookup_central_hub(M.CENTRAL_HUB)
         if not hub then
             return err("unavailable", "the relay hub " .. M.CENTRAL_HUB .. " is not running")
         end

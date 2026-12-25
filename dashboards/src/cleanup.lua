@@ -9,6 +9,7 @@ local logger = require("logger")
 local database = require("database")
 local clock = require("clock")
 local retention = require("retention")
+local registry_scope = require("registry_scope")
 
 local NAME = "kickside.dashboards.cleanup"
 local INTERVAL = "10m"
@@ -28,17 +29,19 @@ local function run_once()
 end
 
 local function main()
-    -- register returns true on success, or nil and an error.
-    local registered, rerr = process.registry.register(NAME)
-    if not registered then
-        logger:warn("dashboards: cleanup cannot register its name", { error = tostring(rerr) })
-    end
-    local inbox = process.inbox()
     -- The stop of the service arrives as a CANCEL event. Without this channel the loop never sees it,
     -- and every shutdown waits for the stop timeout of the service.
     local events = process.events()
+    local claimed, stop_reason, rerr = registry_scope.claim_singleton(NAME, events)
+    if not claimed then
+        if stop_reason then return true end
+        logger:warn("dashboards: cleanup cannot register its name", { error = tostring(rerr) })
+        return nil, rerr
+    end
+    local inbox = process.inbox()
     local ticker, terr = time.ticker(INTERVAL)
     if terr then
+        registry_scope.release_singleton(NAME)
         return nil, terr
     end
     local tick = ticker:channel()
@@ -59,6 +62,7 @@ local function main()
         end
     end
     ticker:stop()
+    registry_scope.release_singleton(NAME)
 end
 
 return { main = main }
