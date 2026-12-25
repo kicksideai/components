@@ -81,6 +81,7 @@ entries:
       - { entry: kickside.mail.api:library_send_test.endpoint, path: ".meta.router" }
       - { entry: kickside.mail.api:library_access_list.endpoint, path: ".meta.router" }
       - { entry: kickside.mail.api:library_share.endpoint, path: ".meta.router" }
+      - { entry: kickside.mail.api:library_share_post.endpoint, path: ".meta.router" }
       - { entry: kickside.mail.api:library_revoke.endpoint, path: ".meta.router" }
       - { entry: kickside.mail.api:activity_list.endpoint, path: ".meta.router" }
       - { entry: kickside.mail.api:activity_get.endpoint, path: ".meta.router" }

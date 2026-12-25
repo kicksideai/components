@@ -52,7 +52,7 @@ local function register(support)
                 end
             end
         end
-        test.eq(22, count)
+        test.eq(23, count)
         test.eq(13, library_count)
         local predicate = "kickside.mail.api:library_list.endpoint"
         test.eq("allow", editor.scope:evaluate(editor.actor, "access", predicate))
@@ -180,7 +180,7 @@ local function register(support)
     test.it("restricts sharing and protects the library service grants", function()
         local admin, editor = session("library_sharing_admin"), session("editor")
         local row = share(MANAGER, 3)
-        for _, method in ipairs({"GET", "PUT", "DELETE"}) do
+        for _, method in ipairs({"GET", "PUT", "POST", "DELETE"}) do
             test.eq(403, (request(editor, method, SHARING, row)))
         end
         local definition = assert(contract.get("kickside.mail:library_sharing"))
@@ -217,6 +217,40 @@ local function register(support)
         end
         test.is_true(found)
         assert(sharing:revoke(share(MANAGER)))
+    end)
+
+    test.it("supports the shared kickside-share GET and POST protocol on /library-sharing", function()
+        local admin = session("library_sharing_admin")
+        local status, granted, raw = request(admin, "POST", SHARING, {
+            subject_id = MANAGER.subject_id,
+            subject_type = MANAGER.subject_type,
+            access_mask = 3,
+        })
+        test.eq(200, status, raw)
+        test.is_true(granted.success)
+        test.is_true(granted.data.changes_made)
+
+        local list_status, listed, list_raw = request(admin, "GET", SHARING)
+        test.eq(200, list_status, list_raw)
+        test.is_true(listed.success)
+        local found = false
+        for _, grant in ipairs(assert(listed.access)) do
+            if grant.subject_id == MANAGER.subject_id then
+                test.eq("group", grant.subject_type)
+                test.eq(3, grant.access_mask)
+                found = true
+            end
+        end
+        test.is_true(found)
+
+        local rev_status, revoked, rev_raw = request(admin, "POST", SHARING, {
+            subject_id = MANAGER.subject_id,
+            subject_type = MANAGER.subject_type,
+            action = "revoke",
+        })
+        test.eq(200, rev_status, rev_raw)
+        test.is_true(revoked.success)
+        test.is_true(revoked.data.changes_made)
     end)
 
     test.it("denies public and private sharing calls to a Mail member and editor", function()

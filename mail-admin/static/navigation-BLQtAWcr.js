@@ -1,10 +1,10 @@
-import { api as n, on as C } from "@wippy-fe/proxy";
-import { reactive as q, onBeforeUnmount as H, defineComponent as S, openBlock as b, createElementBlock as M, createElementVNode as _, toDisplayString as k, renderSlot as U, createCommentVNode as K, useModel as Y, createBlock as V, unref as h, withCtx as g, createVNode as v, createTextVNode as G, mergeModels as O } from "vue";
+import { api as s, on as R } from "@wippy-fe/proxy";
+import { reactive as L, onBeforeUnmount as H, defineComponent as S, openBlock as b, createElementBlock as M, createElementVNode as y, toDisplayString as k, renderSlot as U, createCommentVNode as K, useModel as Y, createBlock as V, unref as h, withCtx as g, createVNode as v, createTextVNode as G, mergeModels as O } from "vue";
 import J from "primevue/accordion";
 import z from "primevue/accordioncontent";
 import W from "primevue/accordionheader";
 import Q from "primevue/accordionpanel";
-function ye() {
+function _e() {
   let e = 0;
   return () => {
     const t = ++e;
@@ -16,28 +16,28 @@ class c extends Error {
   details;
   retryable;
   status;
-  constructor(t, a, s) {
-    super(t.message ?? t.error ?? `${a} failed`), this.name = "ApiError", this.kind = t.kind, this.details = t.details, this.retryable = t.retryable, this.status = s;
+  constructor(t, a, n) {
+    super(t.message ?? t.error ?? `${a} failed`), this.name = "ApiError", this.kind = t.kind, this.details = t.details, this.retryable = t.retryable, this.status = n;
   }
 }
 function p(e) {
   return typeof e == "object" && e !== null && !Array.isArray(e);
 }
 function F(e, t, a) {
-  const s = p(e) ? e : {};
+  const n = p(e) ? e : {};
   return new c({
-    message: typeof s.message == "string" ? s.message : void 0,
-    error: typeof s.error == "string" ? s.error : void 0,
-    kind: typeof s.kind == "string" ? s.kind : void 0,
-    details: p(s.details) ? s.details : void 0,
-    retryable: typeof s.retryable == "boolean" ? s.retryable : void 0
+    message: typeof n.message == "string" ? n.message : void 0,
+    error: typeof n.error == "string" ? n.error : void 0,
+    kind: typeof n.kind == "string" ? n.kind : void 0,
+    details: p(n.details) ? n.details : void 0,
+    retryable: typeof n.retryable == "boolean" ? n.retryable : void 0
   }, t, a);
 }
 function X(e, t) {
   if (e instanceof c) return e;
   if (p(e) && p(e.response) && p(e.response.data)) {
-    const { data: a, status: s } = e.response;
-    return F(a, t, typeof s == "number" ? s : void 0);
+    const { data: a, status: n } = e.response;
+    return F(a, t, typeof n == "number" ? n : void 0);
   }
   return e instanceof Error ? e : new c({ kind: "UNAVAILABLE" }, t);
 }
@@ -45,45 +45,45 @@ async function i(e, t) {
   let a;
   try {
     a = (await e()).data;
-  } catch (s) {
-    throw X(s, t);
+  } catch (n) {
+    throw X(n, t);
   }
   if (a?.success === !0 && a.data !== void 0) return a.data;
   throw a?.success === !1 ? F(a, t) : new c({ kind: "INTERNAL", message: `${t}: invalid response envelope`, details: { code: "response_envelope_invalid" } }, t);
 }
-const $ = q({});
+const $ = L({});
 async function T(e) {
   const t = [...new Set(e.flatMap((a) => a.origin?.kind === "agent" ? [a.origin.id] : []))];
   if (t.length)
     try {
-      const { data: a } = await n.get("/api/v1/agents/by-name", { params: { agents: t.join(",") } });
-      for (const s of t) {
-        const r = a?.agents?.[s];
-        r ? $[s] = r : delete $[s];
+      const { data: a } = await s.get("/api/v1/agents/by-name", { params: { agents: t.join(",") } });
+      for (const n of t) {
+        const r = a?.agents?.[n];
+        r ? $[n] = r : delete $[n];
       }
     } catch (a) {
       console.warn("Mail could not read agent names", a);
     }
 }
 const o = "/api/v1/mail", u = (e) => `${o}/library/${e.kind}/${encodeURIComponent(e.name)}`;
-function y(e) {
+function _(e) {
   const t = {};
-  for (const [a, s] of Object.entries(e)) s !== void 0 && s !== "" && (t[a] = String(s));
+  for (const [a, n] of Object.entries(e)) n !== void 0 && n !== "" && (t[a] = String(n));
   return t;
 }
 function w(e) {
-  const { kind: t, name: a, title: s, description: r, html: l, text: d, base: L, subject: P, schema: A, samples: D } = e;
-  return t === "message" ? { kind: t, name: a, title: s, description: r, html: l, text: d, base: L, subject: P, schema: A, samples: D } : { kind: t, name: a, title: s, description: r, html: l, text: d, schema: A, samples: D };
+  const { kind: t, name: a, title: n, description: r, html: l, text: d, base: P, subject: q, schema: A, samples: D } = e;
+  return t === "message" ? { kind: t, name: a, title: n, description: r, html: l, text: d, base: P, subject: q, schema: A, samples: D } : { kind: t, name: a, title: n, description: r, html: l, text: d, schema: A, samples: D };
 }
 const Z = (e) => e.kind === "message" ? e.name : "notice";
 async function f(e, t) {
   const a = await i(
-    () => n.post(`${o}/library/preview`, { message: Z(e), ...t }),
+    () => s.post(`${o}/library/preview`, { message: Z(e), ...t }),
     "Review changes"
-  ), s = a.errors?.[0];
-  if (s)
-    throw new c({ kind: "INVALID", message: s.message, details: {
-      ...s,
+  ), n = a.errors?.[0];
+  if (n)
+    throw new c({ kind: "INVALID", message: n.message, details: {
+      ...n,
       errors: a.errors,
       dependent_messages: a.dependent_messages
     } }, "Review changes");
@@ -93,7 +93,7 @@ async function f(e, t) {
 async function m(e, t) {
   let a = () => {
   };
-  const s = C("mail.library", () => a());
+  const n = R("mail.library", () => a());
   try {
     const r = await t();
     if ("kind" in r) return r;
@@ -105,142 +105,133 @@ async function m(e, t) {
         const d = await te.get(e);
         if ((d.seq ?? 0) >= r.seq) return d;
       } catch (d) {
-        if (!se(d)) throw d;
+        if (!ne(d)) throw d;
       }
       await l;
     }
   } finally {
-    s();
+    n();
   }
 }
 async function x(e, t) {
-  const a = { ...e, note: t ?? ("note" in e ? e.note : void 0) }, s = await f(e, { create: a }), r = crypto.randomUUID();
+  const a = { ...e, note: t ?? ("note" in e ? e.note : void 0) }, n = await f(e, { create: a }), r = crypto.randomUUID();
   return m(e, () => i(
-    () => n.post(`${o}/library`, { ...a, preview_id: s, command_id: r }),
+    () => s.post(`${o}/library`, { ...a, preview_id: n, command_id: r }),
     "Create resource"
   ));
 }
 function ee(e = {}) {
   const { names: t, ...a } = e;
   return i(
-    () => n.get(`${o}/library`, { params: y({ limit: 100, ...a, names: t?.join(",") }) }),
+    () => s.get(`${o}/library`, { params: _({ limit: 100, ...a, names: t?.join(",") }) }),
     "Mail library"
   );
 }
 const te = {
   page: ee,
   get: async (e) => {
-    const t = await i(() => n.get(u(e)), "Mail resource");
+    const t = await i(() => s.get(u(e)), "Mail resource");
     return T(t.used_by?.recent_senders ?? []), t;
   },
   history: (e, t) => i(
-    () => n.get(`${u(e)}/history`, { params: y({ cursor: t }) }),
+    () => s.get(`${u(e)}/history`, { params: _({ cursor: t }) }),
     "Resource history"
   ),
   revision: (e, t) => i(
-    () => n.get(`${u(e)}/history`, { params: y({ seq: t }) }),
+    () => s.get(`${u(e)}/history`, { params: _({ seq: t }) }),
     "Resource version"
   ),
   copy: (e) => x(e),
   create: (e, t) => x(w(e), t),
   async update(e, t, a) {
-    const s = { ...w(e), expected_revision: t, note: a }, r = await f(e, { resources: [s] }), l = crypto.randomUUID();
+    const n = { ...w(e), expected_revision: t, note: a }, r = await f(e, { resources: [n] }), l = crypto.randomUUID();
     return m(e, () => i(
-      () => n.put(u(e), { ...s, preview_id: r, command_id: l }),
+      () => s.put(u(e), { ...n, preview_id: r, command_id: l }),
       "Save resource"
     ));
   },
   async reset(e, t) {
-    const a = { expected_revision: t }, s = e.kind === "asset" ? void 0 : await f(e, { reset: { ...e, ...a } }), r = crypto.randomUUID();
+    const a = { expected_revision: t }, n = e.kind === "asset" ? void 0 : await f(e, { reset: { ...e, ...a } }), r = crypto.randomUUID();
     return m(e, () => i(
-      () => n.post(`${u(e)}/reset`, { ...a, preview_id: s, command_id: r }),
+      () => s.post(`${u(e)}/reset`, { ...a, preview_id: n, command_id: r }),
       "Reset resource"
     ));
   },
-  async restore(e, t, a, s) {
-    const r = { seq: t, expected_revision: a, note: s }, l = e.kind === "asset" ? void 0 : await f(e, { restore: { ...e, ...r } }), d = crypto.randomUUID();
+  async restore(e, t, a, n) {
+    const r = { seq: t, expected_revision: a, note: n }, l = e.kind === "asset" ? void 0 : await f(e, { restore: { ...e, ...r } }), d = crypto.randomUUID();
     return m(e, () => i(
-      () => n.post(`${u(e)}/restore`, { ...r, preview_id: l, command_id: d }),
+      () => s.post(`${u(e)}/restore`, { ...r, preview_id: l, command_id: d }),
       "Restore revision"
     ));
   },
   remove: (e, t) => {
     const a = crypto.randomUUID();
     return i(
-      () => n.delete(u(e), { data: { expected_revision: t, command_id: a } }),
+      () => s.delete(u(e), { data: { expected_revision: t, command_id: a } }),
       "Delete resource"
     );
   },
-  preview: (e, t) => i(() => n.post(`${o}/library/preview`, t.length ? { message: e, resources: t.map(w) } : { message: e }), "Preview"),
-  sendTest: (e) => i(() => n.post(`${o}/library/send-test`, { message: e }), "Send test"),
+  preview: (e, t) => i(() => s.post(`${o}/library/preview`, t.length ? { message: e, resources: t.map(w) } : { message: e }), "Preview"),
+  sendTest: (e) => i(() => s.post(`${o}/library/send-test`, { message: e }), "Send test"),
   async addAsset(e) {
     const t = { kind: "asset", name: e.name }, a = crypto.randomUUID();
     return m(t, () => i(
-      () => n.post(`${o}/library`, { kind: t.kind, ...e, command_id: a }),
+      () => s.post(`${o}/library`, { kind: t.kind, ...e, command_id: a }),
       "Add image"
     ));
   },
   async replaceAsset(e, t) {
-    const a = { kind: "asset", name: e.name }, s = crypto.randomUUID();
+    const a = { kind: "asset", name: e.name }, n = crypto.randomUUID();
     return m(a, () => i(
-      () => n.put(u(a), { ...e, expected_revision: t, command_id: s }),
+      () => s.put(u(a), { ...e, expected_revision: t, command_id: n }),
       "Replace image"
     ));
   }
-}, _e = {
+}, ye = {
   // The platform upload flow: the file becomes the caller's upload, which Mail adopts as an asset once the platform
   // reports it completed.
   async add(e) {
     const t = new FormData();
     return t.append("file", e), t.append("metadata", JSON.stringify({ filename: e.name })), i(async () => {
-      const s = (await n.post("/api/v1/uploads", t, { headers: { "Content-Type": "multipart/form-data" } })).data;
-      return { data: s?.success && s.uuid ? { success: !0, data: { uuid: s.uuid } } : { success: !1, error: s?.error } };
+      const n = (await s.post("/api/v1/uploads", t, { headers: { "Content-Type": "multipart/form-data" } })).data;
+      return { data: n?.success && n.uuid ? { success: !0, data: { uuid: n.uuid } } : { success: !1, error: n?.error } };
     }, "Upload").then((a) => a.uuid);
   },
   // The upload's processing status and the component whose public meta changes at each upload milestone.
   async state(e) {
     return i(async () => {
-      const a = (await n.get(`/api/v1/uploads/${encodeURIComponent(e)}`)).data;
+      const a = (await s.get(`/api/v1/uploads/${encodeURIComponent(e)}`)).data;
       return a?.success && a.upload && a.component_id ? { data: { success: !0, data: { component_id: a.component_id, status: String(a.upload.status ?? ""), error: a.upload.error } } } : { data: { success: !1, error: a?.error } };
     }, "Upload");
   }
 }, ve = {
-  capabilities: () => i(() => n.get(`${o}/capabilities`), "Mail access")
+  capabilities: () => i(() => s.get(`${o}/capabilities`), "Mail access")
 }, we = {
-  list: () => i(() => n.get(`${o}/library-sharing`), "Library sharing"),
-  share: (e) => i(() => n.put(`${o}/library-sharing`, e), "Share library"),
-  revoke: (e) => i(() => n.delete(`${o}/library-sharing`, { data: e }), "Remove access")
-}, be = {
-  resolve: (e) => i(async () => {
-    const a = (await n.post("/api/v1/principals/resolve", { refs: e })).data;
-    return { data: a?.success && Array.isArray(a.principals) ? { success: !0, data: a.principals } : { success: !1, error: a?.error } };
-  }, "Names")
-}, ke = {
   list: async (e) => {
-    const t = await i(() => n.get(`${o}/activity`, { params: y({ limit: 50, ...e }) }), "Mail activity");
+    const t = await i(() => s.get(`${o}/activity`, { params: _({ limit: 50, ...e }) }), "Mail activity");
     return T(t.items), t;
   },
   get: async (e) => {
-    const t = await i(() => n.get(`${o}/activity/${encodeURIComponent(e)}`), "Mail message");
+    const t = await i(() => s.get(`${o}/activity/${encodeURIComponent(e)}`), "Mail message");
     return T([t]), t;
   },
-  resend: (e) => i(() => n.post(`${o}/activity/${encodeURIComponent(e)}/resend`, {}), "Send again")
-}, $e = {
-  status: () => i(() => n.get(`${o}/delivery`), "Delivery status"),
-  sendTest: () => i(() => n.post(`${o}/delivery/send-test`, {}), "Send test email")
+  resend: (e) => i(() => s.post(`${o}/activity/${encodeURIComponent(e)}/resend`, {}), "Send again")
+}, be = {
+  status: () => i(() => s.get(`${o}/delivery`), "Delivery status"),
+  sendTest: () => i(() => s.post(`${o}/delivery/send-test`, {}), "Send test email")
 };
 function ae(e) {
   if (!(e instanceof c)) return;
   const t = e.details?.code;
   return typeof t == "string" ? t : void 0;
 }
-function Te(e) {
+function ke(e) {
   return e instanceof c && (e.status === 403 || e.kind === "PERMISSION_DENIED");
 }
-function se(e) {
+function ne(e) {
   return e instanceof c && (e.status === 404 || e.kind === "NOT_FOUND");
 }
-const Ae = { message: "Message", base: "Base template", part: "Part", asset: "Image" }, De = { message: "Messages", base: "Base templates", part: "Parts", asset: "Images" }, Me = { message: "tabler:mail", base: "tabler:layout", part: "tabler:puzzle", asset: "tabler:photo" }, xe = {
+const $e = { message: "Message", base: "Base template", part: "Part", asset: "Image" }, Te = { message: "Messages", base: "Base templates", part: "Parts", asset: "Images" }, Ae = { message: "tabler:mail", base: "tabler:layout", part: "tabler:puzzle", asset: "tabler:photo" }, De = {
   created: "Created",
   edited: "Edited",
   base_changed: "Base template changed",
@@ -249,58 +240,58 @@ const Ae = { message: "Message", base: "Base template", part: "Part", asset: "Im
   archived: "Archived",
   deleted: "Deleted"
 };
-function Ie(e) {
+function Me(e) {
   return e.action !== "archived" && e.action !== "deleted";
 }
-function Re(e, t) {
+function xe(e, t) {
   return e?.label ?? t ?? "";
 }
 function I(e) {
   return e === void 0 ? "" : e < 1024 ? `${e} B` : e < 1024 * 1024 ? `${Math.round(e / 1024)} KB` : `${(e / 1024 / 1024).toFixed(1)} MB`;
 }
-const Ce = { queued: "Pending", sent: "Sent", failed: "Failed" }, Se = { queued: "secondary", sent: "success", failed: "danger" }, ne = {
+const Ie = { queued: "Pending", sent: "Sent", failed: "Failed" }, Ce = { queued: "secondary", sent: "success", failed: "danger" }, se = {
   workflow: "Workflow",
   agent: "Agent",
   automation: "Automation",
   test: "Test send",
   resend: "Sent again"
 };
-function Ue(e) {
+function Re(e) {
   if (!e) return "";
-  const t = ne[e.kind];
+  const t = se[e.kind];
   if (!t) return e.label;
   if (e.kind === "test" || e.kind === "resend") return t;
   const a = e.kind === "agent" && $[e.id] || e.label;
   return a && a !== t ? `${t} · ${a}` : t;
 }
-const B = 1440 * 60 * 1e3, E = new Intl.DateTimeFormat(void 0, { month: "short", day: "numeric" }), N = new Intl.DateTimeFormat(void 0, { month: "short", day: "numeric", year: "numeric" }), ie = new Intl.DateTimeFormat(void 0, { hour: "2-digit", minute: "2-digit" }), re = new Intl.DateTimeFormat(void 0, { dateStyle: "medium", timeStyle: "short" });
-function j(e) {
+const B = 1440 * 60 * 1e3, E = new Intl.DateTimeFormat(void 0, { month: "short", day: "numeric" }), j = new Intl.DateTimeFormat(void 0, { month: "short", day: "numeric", year: "numeric" }), ie = new Intl.DateTimeFormat(void 0, { hour: "2-digit", minute: "2-digit" }), re = new Intl.DateTimeFormat(void 0, { dateStyle: "medium", timeStyle: "short" });
+function N(e) {
   const t = new Date(e);
   return t.setHours(0, 0, 0, 0), t.getTime();
 }
 function oe(e, t = Date.now()) {
   if (!e) return "—";
-  const a = j(t);
-  return e >= a ? "Today" : e >= a - B ? "Yesterday" : new Date(e).getFullYear() === new Date(t).getFullYear() ? E.format(e) : N.format(e);
+  const a = N(t);
+  return e >= a ? "Today" : e >= a - B ? "Yesterday" : new Date(e).getFullYear() === new Date(t).getFullYear() ? E.format(e) : j.format(e);
 }
-function Fe(e, t = Date.now()) {
+function Se(e, t = Date.now()) {
   const a = oe(e, t);
   return a === "Today" || a === "Yesterday" ? a.toLowerCase() : "on " + a;
 }
-function Be(e, t = Date.now()) {
-  const a = j(t);
-  return e >= a ? ie.format(e) : e >= a - B ? "Yesterday" : new Date(e).getFullYear() === new Date(t).getFullYear() ? E.format(e) : N.format(e);
+function Ue(e, t = Date.now()) {
+  const a = N(t);
+  return e >= a ? ie.format(e) : e >= a - B ? "Yesterday" : new Date(e).getFullYear() === new Date(t).getFullYear() ? E.format(e) : j.format(e);
 }
-function Ee(e) {
+function Fe(e) {
   return e ? re.format(e) : "—";
 }
-function Ne(e) {
+function Be(e) {
   return e.length ? e.length === 1 ? `To ${e[0]}` : `To ${e[0]} +${e.length - 1}` : "";
 }
-function je(e, t, a = t + "s") {
+function Ee(e, t, a = t + "s") {
   return `${e} ${e === 1 ? t : a}`;
 }
-const R = {
+const C = {
   mail_revision_conflict: "Someone saved this resource while you were looking at it. The latest version is shown now; review it and try again.",
   mail_resource_not_found: "This resource no longer exists.",
   mail_revision_not_found: "That version is no longer in History.",
@@ -340,7 +331,7 @@ const R = {
   message_too_large: "The message with its attachments is larger than the delivery service accepts.",
   upload_still_processing: "The image is still being processed. Mail adds it as soon as it is ready."
 };
-function Le(e, t, a = "in Settings → Mail") {
+function je(e, t, a = "in Settings → Mail") {
   switch (e) {
     case "credentials_invalid":
       return { lead: `${t} refused the credentials.`, next: `Check the API key ${a}, save, and send again.` };
@@ -368,26 +359,26 @@ function Le(e, t, a = "in Settings → Mail") {
       return;
   }
 }
-function Pe(e, t) {
+function Ne(e, t) {
   if (!(e instanceof c) || e.status === void 0) return `${t} Check your connection and try again.`;
   const a = ae(e);
-  return a && R[a] ? R[a] : e.status >= 500 ? `${t} Try again in a moment.` : e.message || t;
+  return a && C[a] ? C[a] : e.status >= 500 ? `${t} Try again in a moment.` : e.message || t;
 }
-function qe(e) {
+function Pe(e) {
   return e.code === "gmail_html_clipping" && e.bytes && e.threshold_bytes ? `Gmail may clip this email: its HTML is ${I(e.bytes)}, above Gmail’s ${I(e.threshold_bytes)}. Readers then see only the start until they open the rest.` : e.message;
 }
-function He(e) {
+function qe(e) {
   return e.trim().toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64);
 }
-const Ke = "Use lower-case letters, digits, hyphens and underscores, starting with a letter or digit.";
-function Ye(e, t) {
-  const a = C(e, t);
+const Le = "Use lower-case letters, digits, hyphens and underscores, starting with a letter or digit.";
+function He(e, t) {
+  const a = R(e, t);
   H(a);
 }
 const de = { class: "system-section-head" }, ce = { class: "system-section-head-text" }, le = {
   key: 0,
   class: "kx-head-actions"
-}, Ve = /* @__PURE__ */ S({
+}, Ke = /* @__PURE__ */ S({
   __name: "SettingsSectionHead",
   props: {
     title: {},
@@ -395,16 +386,16 @@ const de = { class: "system-section-head" }, ce = { class: "system-section-head-
   },
   setup(e) {
     return (t, a) => (b(), M("header", de, [
-      _("div", ce, [
-        _("h1", null, k(e.title), 1),
-        _("p", null, k(e.description), 1)
+      y("div", ce, [
+        y("h1", null, k(e.title), 1),
+        y("p", null, k(e.description), 1)
       ]),
       t.$slots.actions ? (b(), M("div", le, [
         U(t.$slots, "actions")
       ])) : K("", !0)
     ]));
   }
-}), Ge = /* @__PURE__ */ S({
+}), Ye = /* @__PURE__ */ S({
   __name: "Disclosure",
   props: /* @__PURE__ */ O({
     label: {}
@@ -415,10 +406,10 @@ const de = { class: "system-section-head" }, ce = { class: "system-section-head-
   emits: ["update:open"],
   setup(e) {
     const t = Y(e, "open");
-    return (a, s) => (b(), V(h(J), {
+    return (a, n) => (b(), V(h(J), {
       class: "kx-disclosure",
       value: t.value ? "content" : void 0,
-      "onUpdate:value": s[0] || (s[0] = (r) => t.value = r === "content")
+      "onUpdate:value": n[0] || (n[0] = (r) => t.value = r === "content")
     }, {
       default: g(() => [
         v(h(Q), {
@@ -449,47 +440,45 @@ const de = { class: "system-section-head" }, ce = { class: "system-section-head-
     }, 8, ["value"]));
   }
 });
-function Oe(e, t) {
+function Ve(e, t) {
   e?.dispatchEvent(new CustomEvent("navigate", { detail: { path: t }, bubbles: !0, composed: !0 }));
 }
 export {
   c as A,
-  Ke as B,
-  Le as C,
-  Ce as D,
-  Se as E,
-  ke as F,
-  Ne as G,
-  Be as H,
-  ve as I,
-  $e as J,
-  F as K,
-  X as L,
-  Ve as _,
-  ye as a,
+  Ie as B,
+  Ce as C,
+  we as D,
+  Be as E,
+  Ue as F,
+  ve as G,
+  be as H,
+  F as I,
+  X as J,
+  Ke as _,
+  xe as a,
   I as b,
-  je as c,
-  Pe as d,
+  Te as c,
+  Ne as d,
   ae as e,
-  Re as f,
-  De as g,
-  Me as h,
-  oe as i,
-  Te as j,
-  Ae as k,
+  Ae as f,
+  _e as g,
+  Ye as h,
+  ke as i,
+  De as j,
+  $e as k,
   te as l,
-  Ge as m,
-  xe as n,
-  Ee as o,
-  be as p,
-  Ie as q,
-  Ue as r,
-  we as s,
-  Fe as t,
-  Ye as u,
-  se as v,
-  qe as w,
-  Oe as x,
-  _e as y,
-  He as z
+  Fe as m,
+  Me as n,
+  Re as o,
+  Ee as p,
+  Se as q,
+  ne as r,
+  oe as s,
+  Ve as t,
+  He as u,
+  ye as v,
+  Pe as w,
+  qe as x,
+  Le as y,
+  je as z
 };
