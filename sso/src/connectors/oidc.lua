@@ -9,8 +9,40 @@
 local http_client = require("http_client")
 local json = require("json")
 local crypto = require("crypto")
+local errors = require("errors")
 local util = require("sso_util")
 local jwk = require("sso_jwk")
+
+type OidcEndpoints = {
+    issuer: string?,
+    authorize: string?,
+    token: string?,
+    userinfo: string?,
+    jwks: string?,
+}
+
+type OidcDescriptor = {
+    name: string?,
+    client_id: string,
+    client_secret: string?,
+    scopes: { string }?,
+    trust_email: boolean?,
+    email_verified_claim: string?,
+    shared_issuers: { string }?,
+    group_claim_name: string?,
+    endpoints: OidcEndpoints?,
+}
+
+type NormalizedIdentity = {
+    provider: string?,
+    subject: string?,
+    email: string?,
+    email_verified: boolean,
+    name: string?,
+    avatar: string?,
+    groups: { string }?,
+    keep_groups: boolean,
+}
 
 local M = {}
 
@@ -19,31 +51,40 @@ local CLOCK_SKEW = 120
 -- Stands for the token's own tenant in an issuer that serves many tenants.
 local TENANT_PLACEHOLDER = "{tenantid}"
 
+local function invalid(message: string, code: string): error
+    return errors.new({ kind = errors.INVALID, message = message, details = { code = code } }) :: error
+end
+
+local function unavailable(message: string, code: string): error
+    return errors.new({ kind = errors.UNAVAILABLE, message = message, details = { code = code } }) :: error
+end
+
 -- discover fetches and maps an issuer's OIDC configuration.
-function M.discover(issuer)
+function M.discover(issuer: unknown): (OidcEndpoints?, error?)
     if type(issuer) ~= "string" or issuer == "" then
-        return nil, "issuer required"
+        return nil, invalid("issuer required", "OIDC_ISSUER_REQUIRED")
     end
     local base = issuer:gsub("/+$", "")
     local resp, err = http_client.get(base .. "/.well-known/openid-configuration",
         { headers = { ["Accept"] = "application/json" } })
-    if err then return nil, "discovery failed" end
+    if err or not resp then return nil, unavailable("discovery failed", "OIDC_DISCOVERY_FAILED") end
     if resp.status_code >= 400 then
-        return nil, "discovery http " .. tostring(resp.status_code)
+        return nil, unavailable("discovery http " .. tostring(resp.status_code), "OIDC_DISCOVERY_HTTP_ERROR")
     end
     local doc, derr = json.decode(resp.body or "")
-    if derr then return nil, "discovery parse failed" end
+    if derr or type(doc) ~= "table" then return nil, unavailable("discovery parse failed", "OIDC_DISCOVERY_PARSE_FAILED") end
+    local d = doc :: { [string]: unknown }
     return {
-        issuer = doc.issuer or issuer,
-        authorize = doc.authorization_endpoint,
-        token = doc.token_endpoint,
-        userinfo = doc.userinfo_endpoint,
-        jwks = doc.jwks_uri,
-    }
+        issuer = type(d.issuer) == "string" and (d.issuer :: string) or issuer,
+        authorize = type(d.authorization_endpoint) == "string" and (d.authorization_endpoint :: string) or nil,
+        token = type(d.token_endpoint) == "string" and (d.token_endpoint :: string) or nil,
+        userinfo = type(d.userinfo_endpoint) == "string" and (d.userinfo_endpoint :: string) or nil,
+        jwks = type(d.jwks_uri) == "string" and (d.jwks_uri :: string) or nil,
+    }, nil
 end
 
-local function scopes_with_openid(scopes)
-    local out = {}
+local function scopes_with_openid(scopes: { string }?): { string }
+    local out: { string } = {}
     local has_openid = false
     for _, s in ipairs(scopes or {}) do
         out[#out + 1] = s
@@ -55,8 +96,8 @@ local function scopes_with_openid(scopes)
 end
 
 -- build_authorize_url builds the provider's authorization redirect.
-function M.build_authorize_url(d, p)
-    local q = {
+function M.build_authorize_url(d: OidcDescriptor, p: { [string]: unknown }): string
+    local q: { { unknown } } = {
         { "client_id", d.client_id },
         { "redirect_uri", p.redirect_uri },
         { "response_type", "code" },
@@ -66,13 +107,14 @@ function M.build_authorize_url(d, p)
         { "code_challenge", p.code_challenge },
         { "code_challenge_method", "S256" },
     }
-    return d.endpoints.authorize .. "?" .. util.query_string(q)
+    local authorize = d.endpoints and d.endpoints.authorize or ""
+    return authorize .. "?" .. util.query_string(q)
 end
 
-local function aud_matches(aud, client_id)
+local function aud_matches(aud: unknown, client_id: string): boolean
     if type(aud) == "string" then return aud == client_id end
     if type(aud) == "table" then
-        for _, a in ipairs(aud) do
+        for _, a in ipairs(aud :: { unknown }) do
             if a == client_id then return true end
         end
     end
@@ -80,66 +122,69 @@ local function aud_matches(aud, client_id)
 end
 
 -- validate_claims checks the iss/aud/exp/nonce claims of a decoded id_token.
-function M.validate_claims(d, claims, nonce)
+function M.validate_claims(d: OidcDescriptor, claims: unknown, nonce: string?): ({ [string]: unknown }?, error?)
     if type(claims) ~= "table" then
-        return nil, "id_token has no claims"
+        return nil, invalid("id_token has no claims", "OIDC_NO_CLAIMS")
     end
+    local c = claims :: { [string]: unknown }
 
     -- Issuer pinning. A concrete issuer is matched exactly. A multi-tenant
     -- template ("…/{tenantid}/v2.0", Microsoft) is pinned to the token's own
     -- `tid`, so another tenant cannot pass with a matching aud.
     local expected_iss = d.endpoints and d.endpoints.issuer
     if expected_iss and expected_iss:find(TENANT_PLACEHOLDER, 1, true) then
-        if type(claims.tid) ~= "string" or claims.tid == "" then
-            return nil, "id_token missing tid for multi-tenant issuer"
+        if type(c.tid) ~= "string" or c.tid == "" then
+            return nil, invalid("id_token missing tid for multi-tenant issuer", "OIDC_MISSING_TID")
         end
-        expected_iss = (expected_iss:gsub(TENANT_PLACEHOLDER, function() return claims.tid end))
+        local tid = c.tid :: string
+        expected_iss = (expected_iss:gsub(TENANT_PLACEHOLDER, function(): string return tid end))
     end
-    if expected_iss and claims.iss ~= expected_iss then
-        return nil, "id_token issuer mismatch"
+    if expected_iss and c.iss ~= expected_iss then
+        return nil, invalid("id_token issuer mismatch", "OIDC_ISSUER_MISMATCH")
     end
-    if not aud_matches(claims.aud, d.client_id) then
-        return nil, "id_token audience mismatch"
+    if not aud_matches(c.aud, d.client_id) then
+        return nil, invalid("id_token audience mismatch", "OIDC_AUDIENCE_MISMATCH")
     end
-    if type(claims.exp) ~= "number" or (claims.exp + CLOCK_SKEW) < os.time() then
-        return nil, "id_token expired"
+    if type(c.exp) ~= "number" or ((c.exp :: number) + CLOCK_SKEW) < os.time() then
+        return nil, invalid("id_token expired", "OIDC_TOKEN_EXPIRED")
     end
-    if nonce and claims.nonce ~= nonce then
-        return nil, "id_token nonce mismatch"
+    if nonce and c.nonce ~= nonce then
+        return nil, invalid("id_token nonce mismatch", "OIDC_NONCE_MISMATCH")
     end
-    return claims
+    return c, nil
 end
 
 -- validate_id_token verifies the signature against the provider JWKS and checks
 -- the iss/aud/exp/nonce claims; returns the claim set or fails closed.
-function M.validate_id_token(d, id_token, nonce)
+function M.validate_id_token(d: OidcDescriptor, id_token: string, nonce: string?): ({ [string]: unknown }?, error?)
     local pem, perr, alg = jwk.pem_for_token(d.endpoints and d.endpoints.jwks, id_token)
     if not pem then
-        return nil, "id_token key unavailable: " .. tostring(perr or "no signing key")
+        local reason = type(perr) == "userdata" and (perr :: error):message() or tostring(perr or "no signing key")
+        return nil, unavailable("id_token key unavailable: " .. reason, "OIDC_KEY_UNAVAILABLE")
     end
 
     local claims, verr = crypto.jwt.verify(id_token, pem, alg, true)
     if verr then
-        return nil, "id_token signature invalid: " .. tostring(verr)
+        return nil, invalid("id_token signature invalid: " .. tostring(verr), "OIDC_SIGNATURE_INVALID")
     end
 
     return M.validate_claims(d, claims, nonce)
 end
 
-function M.fetch_userinfo(url, access_token)
-    if type(url) ~= "string" or url == "" or not access_token then return nil end
+function M.fetch_userinfo(url: unknown, access_token: unknown): { [string]: unknown }?
+    if type(url) ~= "string" or url == "" or type(access_token) ~= "string" or access_token == "" then return nil end
     local resp, err = http_client.get(url, {
         headers = { ["Accept"] = "application/json", ["Authorization"] = "Bearer " .. access_token },
     })
-    if err or resp.status_code >= 400 then return nil end
+    if err or not resp or resp.status_code >= 400 then return nil end
     local data = json.decode(resp.body or "")
     if type(data) ~= "table" then return nil end
-    return data
+    return data :: { [string]: unknown }
 end
 
 -- is_shared_issuer reports whether the issuer signs for organizations or people
 -- beyond one tenant: a templated issuer, or one the descriptor declares shared.
-function M.is_shared_issuer(d)
+function M.is_shared_issuer(d: OidcDescriptor): boolean
     local issuer = d.endpoints and d.endpoints.issuer
     if type(issuer) ~= "string" then return false end
     if issuer:find(TENANT_PLACEHOLDER, 1, true) then return true end
@@ -152,18 +197,18 @@ end
 -- email_verified reports whether a claim set vouches for the email it carries.
 -- Under a shared issuer only the claim the descriptor names counts; providers send
 -- it as true or "1".
-local function email_verified(d, claims)
+local function email_verified(d: OidcDescriptor, claims: { [string]: unknown }): boolean
     if type(claims.email) ~= "string" or claims.email == "" then return false end
     if M.is_shared_issuer(d) then
-        local confirmed = d.email_verified_claim and claims[d.email_verified_claim]
+        local confirmed = d.email_verified_claim and claims[d.email_verified_claim] or nil
         return confirmed == true or confirmed == "1"
     end
     return claims.email_verified == true or d.trust_email == true
 end
 
 -- same_email compares two addresses the way accounts are looked up, by lower case.
-local function same_email(a, b)
-    return type(a) == "string" and type(b) == "string" and a:lower() == b:lower()
+local function same_email(a: unknown, b: unknown): boolean
+    return type(a) == "string" and type(b) == "string" and (a :: string):lower() == (b :: string):lower()
 end
 
 -- extract_groups reads the configured groups claim from a claim set, returning a
@@ -171,40 +216,41 @@ end
 -- list. The mapping from these IdP strings to internal groups happens later, in the
 -- provisioner, against the admin-curated allowlist. The mapping applies when
 -- the issuer belongs to one tenant.
-local function extract_groups(d, source, claim_name)
+local function extract_groups(d: OidcDescriptor, source: unknown, claim_name: string): { string }?
     if M.is_shared_issuer(d) then return nil end
-    if type(source) ~= "table" or type(claim_name) ~= "string" or claim_name == "" then
+    if type(source) ~= "table" or claim_name == "" then
         return nil
     end
-    local raw = source[claim_name]
+    local raw = (source :: { [string]: unknown })[claim_name]
     if type(raw) ~= "table" then return nil end
-    local out = {}
-    for _, g in ipairs(raw) do
+    local out: { string } = {}
+    for _, g in ipairs(raw :: { unknown }) do
         if type(g) == "string" and g ~= "" then out[#out + 1] = g end
     end
     if #out == 0 then return nil end
     return out
 end
 
-function M.normalize_identity(d, claims, claim_name)
-    claim_name = claim_name or ((type(d.group_claim_name) == "string" and d.group_claim_name ~= "")
-        and d.group_claim_name or "groups")
+function M.normalize_identity(d: OidcDescriptor, claims: { [string]: unknown }, claim_name: string?): NormalizedIdentity
+    local resolved_claim = claim_name or ((type(d.group_claim_name) == "string" and d.group_claim_name ~= "")
+        and (d.group_claim_name :: string) or "groups")
     return {
         provider = d.name,
-        subject = claims.sub and tostring(claims.sub) or nil,
-        email = claims.email,
+        subject = claims.sub ~= nil and tostring(claims.sub) or nil,
+        email = type(claims.email) == "string" and (claims.email :: string) or nil,
         email_verified = email_verified(d, claims),
-        name = claims.name,
-        avatar = claims.picture,
-        groups = extract_groups(d, claims, claim_name),
+        name = type(claims.name) == "string" and (claims.name :: string) or nil,
+        avatar = type(claims.picture) == "string" and (claims.picture :: string) or nil,
+        groups = extract_groups(d, claims, resolved_claim),
         keep_groups = M.is_shared_issuer(d),
     }
 end
 
 -- complete exchanges the code, validates the id_token, and returns a normalized
 -- identity { provider, subject, email, email_verified, name, avatar, groups, keep_groups }.
-function M.complete(d, p)
-    local resp, err = http_client.post(tostring(d.endpoints.token), {
+function M.complete(d: OidcDescriptor, p: { [string]: unknown }): (NormalizedIdentity?, error?)
+    local token_url = d.endpoints and d.endpoints.token or ""
+    local resp, err = http_client.post(tostring(token_url), {
         headers = {
             ["Content-Type"] = "application/x-www-form-urlencoded",
             ["Accept"] = "application/json",
@@ -218,42 +264,44 @@ function M.complete(d, p)
             code_verifier = p.code_verifier,
         }),
     })
-    if err then return nil, "token exchange request failed" end
+    if err or not resp then return nil, unavailable("token exchange request failed", "TOKEN_EXCHANGE_FAILED") end
     if resp.status_code >= 400 then
-        return nil, "token exchange http " .. tostring(resp.status_code)
+        return nil, unavailable("token exchange http " .. tostring(resp.status_code), "TOKEN_EXCHANGE_HTTP_ERROR")
     end
 
     local tok, terr = json.decode(resp.body or "")
-    if terr then return nil, "token response is not valid JSON" end
-    if type(tok) ~= "table" or not tok.id_token then
-        return nil, "no id_token in response"
+    if terr then return nil, unavailable("token response is not valid JSON", "TOKEN_RESPONSE_INVALID_JSON") end
+    if type(tok) ~= "table" or type((tok :: { [string]: unknown }).id_token) ~= "string" then
+        return nil, unavailable("no id_token in response", "OIDC_NO_ID_TOKEN")
     end
+    local token_tbl = tok :: { [string]: unknown }
 
-    local claims, verr = M.validate_id_token(d, tok.id_token, p.nonce)
-    if verr then return nil, verr end
+    local claims, verr = M.validate_id_token(d, token_tbl.id_token :: string, type(p.nonce) == "string" and (p.nonce :: string) or nil)
+    if verr or not claims then return nil, verr end
 
-    local claim_name = (type(d.group_claim_name) == "string" and d.group_claim_name ~= "") and d.group_claim_name or "groups"
+    local claim_name = (type(d.group_claim_name) == "string" and d.group_claim_name ~= "")
+        and (d.group_claim_name :: string) or "groups"
 
     local identity = M.normalize_identity(d, claims, claim_name)
 
-    if (not identity.email or not identity.name or not identity.avatar or not identity.groups) and tok.access_token then
-        local ui = M.fetch_userinfo(d.endpoints.userinfo, tok.access_token)
+    if (not identity.email or not identity.name or not identity.avatar or not identity.groups) and token_tbl.access_token then
+        local ui = M.fetch_userinfo(d.endpoints and d.endpoints.userinfo, token_tbl.access_token)
         if ui then
-            identity.subject = identity.subject or (ui.sub and tostring(ui.sub))
-            identity.email = identity.email or ui.email
+            identity.subject = identity.subject or (ui.sub ~= nil and tostring(ui.sub) or nil)
+            identity.email = identity.email or (type(ui.email) == "string" and (ui.email :: string) or nil)
             if not identity.email_verified and same_email(ui.email, identity.email) then
                 identity.email_verified = email_verified(d, ui)
             end
-            identity.name = identity.name or ui.name
-            identity.avatar = identity.avatar or ui.picture
+            identity.name = identity.name or (type(ui.name) == "string" and (ui.name :: string) or nil)
+            identity.avatar = identity.avatar or (type(ui.picture) == "string" and (ui.picture :: string) or nil)
             identity.groups = identity.groups or extract_groups(d, ui, claim_name)
         end
     end
 
     if not identity.subject then
-        return nil, "id_token missing sub"
+        return nil, invalid("id_token missing sub", "OIDC_MISSING_SUB")
     end
-    return identity
+    return identity, nil
 end
 
 return M

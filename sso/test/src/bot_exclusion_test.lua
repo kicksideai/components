@@ -643,5 +643,45 @@ return {run = test.run_cases(function()
             test.not_nil(minted.token)
             test.eq(assert(users.get(id)).password_hash, "!sso:no-password")
         end)
+        test.it("redacts internal SQL/table errors from HTTP 500 JSON and OAuth callback redirects", function()
+            local id = fixture(false, true)
+            local minted, mint_err = session.mint({user_id = id}, {sso_provider = "oidc"})
+            test.is_nil(mint_err)
+            local gateway = assert(registry.get("app:gateway"))
+            local port = assert(tostring(gateway.data.addr):match(":(%d+)$"))
+            local host = "http://127.0.0.1:" .. port
+
+            local db = assert(sql.get("app:db"))
+            local _, rename_ident_err = db:execute("ALTER TABLE app_user_identities RENAME TO sso_hidden_identities_test")
+            test.is_nil(rename_ident_err)
+
+            local conn_res, conn_err = http_client.get(host .. "/api/v1/sso/connections", {
+                headers = {["Authorization"] = "Bearer " .. minted.token},
+            })
+            local _, restore_ident_err = db:execute("ALTER TABLE sso_hidden_identities_test RENAME TO app_user_identities")
+            test.is_nil(restore_ident_err)
+            test.is_nil(conn_err)
+            test.eq(conn_res.status_code, 500)
+            local conn_body = assert(json.decode(conn_res.body))
+            test.is_false(conn_body.success)
+            test.eq(conn_body.error, "Failed to load connections")
+            test.is_nil(tostring(conn_res.body):find("app_user_identities", 1, true))
+            test.is_nil(tostring(conn_res.body):find("no such table", 1, true))
+
+            -- OAuth callback redirect must also redact internal DB outages into a safe message.
+            local _, rename_bot_err = db:execute("ALTER TABLE app_user_bot_accounts RENAME TO sso_hidden_bot_table")
+            test.is_nil(rename_bot_err)
+            local location = complete_callback(id, "outage-redirect", assert(crypto.random.uuid()), nil)
+            local _, restore_bot_err = db:execute("ALTER TABLE sso_hidden_bot_table RENAME TO app_user_bot_accounts")
+            db:release()
+            test.is_nil(restore_bot_err)
+
+            local err_fragment = location:match("#sso_error=(.+)$")
+            test.not_nil(err_fragment, location)
+            local decoded = assert(http_client.decode_uri(err_fragment))
+            test.eq(decoded, "Authentication failed")
+            test.is_nil(decoded:find("app_user_bot_accounts", 1, true))
+            test.is_nil(decoded:find("DB_OPERATION_FAILED", 1, true))
+        end)
     end)
 end)}

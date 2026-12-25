@@ -132,7 +132,7 @@ local function define_tests()
             local raw_desc, raw_err = providers.resolve("directory")
             test.is_nil(raw_desc)
             test.not_nil(raw_err)
-            test.is_true(raw_err:find("OIDC discovery failed", 1, true) ~= nil)
+            test.is_true(tostring(raw_err):find("OIDC discovery failed", 1, true) ~= nil)
 
             set(DIR_NS, "tenant", "organizations")
             set(DIR_NS, "enabled", false)

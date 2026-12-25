@@ -1,5 +1,6 @@
 local test = require("test")
 local crypto = require("crypto")
+local errors = require("errors")
 local oidc = require("sso_oidc")
 local github = require("sso_github")
 
@@ -58,7 +59,8 @@ local function define_tests()
                 OIDC_D, token({ iss = "https://issuer.test", aud = "client-x", exp = 4102444800, nonce = "n1", sub = "u" }), "n1")
             test.is_nil(claims)
             test.not_nil(err)
-            test.is_true(err:find("key unavailable", 1, true) ~= nil, tostring(err))
+            test.is_true(errors.is(err, errors.UNAVAILABLE), tostring(err))
+            test.is_true(tostring(err):find("key unavailable", 1, true) ~= nil, tostring(err))
         end)
     end)
 
@@ -74,28 +76,32 @@ local function define_tests()
             local claims, err = oidc.validate_claims(
                 OIDC_D, { iss = "https://issuer.test", aud = "someone-else", exp = 4102444800 }, nil)
             test.is_nil(claims)
-            test.is_true(err:find("audience", 1, true) ~= nil)
+            test.is_true(errors.is(err, errors.INVALID), tostring(err))
+            test.is_true(tostring(err):find("audience", 1, true) ~= nil)
         end)
 
         it("rejects an issuer mismatch", function()
             local claims, err = oidc.validate_claims(
                 OIDC_D, { iss = "https://evil.test", aud = "client-x", exp = 4102444800 }, nil)
             test.is_nil(claims)
-            test.is_true(err:find("issuer", 1, true) ~= nil)
+            test.is_true(errors.is(err, errors.INVALID), tostring(err))
+            test.is_true(tostring(err):find("issuer", 1, true) ~= nil)
         end)
 
         it("rejects an expired token", function()
             local claims, err = oidc.validate_claims(
                 OIDC_D, { iss = "https://issuer.test", aud = "client-x", exp = 1000000000 }, nil)
             test.is_nil(claims)
-            test.is_true(err:find("expired", 1, true) ~= nil)
+            test.is_true(errors.is(err, errors.INVALID), tostring(err))
+            test.is_true(tostring(err):find("expired", 1, true) ~= nil)
         end)
 
         it("rejects a nonce mismatch", function()
             local claims, err = oidc.validate_claims(
                 OIDC_D, { iss = "https://issuer.test", aud = "client-x", exp = 4102444800, nonce = "n1" }, "different")
             test.is_nil(claims)
-            test.is_true(err:find("nonce", 1, true) ~= nil)
+            test.is_true(errors.is(err, errors.INVALID), tostring(err))
+            test.is_true(tostring(err):find("nonce", 1, true) ~= nil)
         end)
     end)
 
@@ -122,7 +128,8 @@ local function define_tests()
                 tid = "tenant-1", aud = "client-x", exp = 4102444800,
             }, nil)
             test.is_nil(claims)
-            test.is_true(err:find("issuer", 1, true) ~= nil)
+            test.is_true(errors.is(err, errors.INVALID), tostring(err))
+            test.is_true(tostring(err):find("issuer", 1, true) ~= nil)
         end)
 
         it("rejects a multi-tenant token with no tid", function()
@@ -131,7 +138,8 @@ local function define_tests()
                 aud = "client-x", exp = 4102444800,
             }, nil)
             test.is_nil(claims)
-            test.is_true(err:find("tid", 1, true) ~= nil)
+            test.is_true(errors.is(err, errors.INVALID), tostring(err))
+            test.is_true(tostring(err):find("tid", 1, true) ~= nil)
         end)
 
         it("treats percent sequences in tid literally without crashing gsub", function()
@@ -149,7 +157,8 @@ local function define_tests()
             }, nil)
             test.is_nil(bad_claims)
             test.not_nil(bad_err)
-            test.is_true(bad_err:find("issuer", 1, true) ~= nil)
+            test.is_true(errors.is(bad_err, errors.INVALID), tostring(bad_err))
+            test.is_true(tostring(bad_err):find("issuer", 1, true) ~= nil)
         end)
     end)
 end

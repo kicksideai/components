@@ -3,11 +3,17 @@ local time = require("time")
 local contract = require("contract")
 local security = require("security")
 local sql = require("sql")
+local errors = require("errors")
 local provisioner = require("sso_provisioner")
 local consts = require("sso_consts")
 local user_repo = require("user_repo")
 local user_groups_repo = require("user_groups_repo")
 local identities_repo = require("identities_repo")
+
+local function err_msg(err: unknown): string
+    if type(err) == "userdata" then return (err :: error):message() end
+    return tostring(err)
+end
 
 type UserRow = {
     user_id: string,
@@ -46,7 +52,8 @@ local function define_tests()
                 provider = "oidc", subject = "unv-1", email = "x@allowed.com", email_verified = false,
             })
             test.is_nil(user)
-            test.eq(err, consts.ERROR.EMAIL_UNVERIFIED)
+            test.is_true(errors.is(err, errors.PERMISSION_DENIED), tostring(err))
+            test.eq(err_msg(err), consts.ERROR.EMAIL_UNVERIFIED)
         end)
 
         it("denies a verified email outside the domain allowlist", function()
@@ -55,7 +62,8 @@ local function define_tests()
                 provider = "oidc", subject = "dom-1", email = "y@evil.com", email_verified = true,
             })
             test.is_nil(user)
-            test.eq(err, consts.ERROR.DOMAIN_NOT_ALLOWED)
+            test.is_true(errors.is(err, errors.PERMISSION_DENIED), tostring(err))
+            test.eq(err_msg(err), consts.ERROR.DOMAIN_NOT_ALLOWED)
         end)
 
         it("auto-creates a passwordless user for an allowed domain, then logs in idempotently", function()
@@ -125,7 +133,8 @@ local function define_tests()
             test.is_nil(drop_err)
 
             test.is_nil(first)
-            test.contains(tostring(first_err), "forced activation failure")
+            test.is_true(errors.is(first_err, errors.INTERNAL), tostring(first_err))
+            test.contains(tostring(first_err:details().cause), "forced activation failure")
             local pending = user_repo.get("resume-provisioning@allowed.com")
             test.not_nil(pending)
             local pending_user = pending :: UserRow
@@ -174,7 +183,8 @@ local function define_tests()
                 provider = "oidc", subject = "off-1", email = "off1@allowed.com", email_verified = true,
             })
             test.is_nil(user)
-            test.eq(err, consts.ERROR.PROVISION_DISABLED)
+            test.is_true(errors.is(err, errors.PERMISSION_DENIED), tostring(err))
+            test.eq(err_msg(err), consts.ERROR.PROVISION_DISABLED)
         end)
     end)
 
@@ -186,7 +196,8 @@ local function define_tests()
             })
             local ok, err = provisioner.unlink(user.user_id, "oidc")
             test.eq(ok, false)
-            test.eq(err, consts.ERROR.LAST_CREDENTIAL)
+            test.is_true(errors.is(err, errors.CONFLICT), tostring(err))
+            test.eq(err_msg(err), consts.ERROR.LAST_CREDENTIAL)
         end)
 
         it("allows unlink when the account still has a password", function()

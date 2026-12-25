@@ -2,7 +2,12 @@
 -- Compatibility for provider releases published before seed_env and connector.
 local github = require("legacy_oauth")
 
-local seed_bindings = {
+type LegacyDefaults = {
+    seed_env: { [string]: unknown }?,
+    connector: { build_authorize_url: unknown, complete: unknown, pkce: boolean }?,
+}
+
+local seed_bindings: { [string]: { [string]: string } } = {
     google = {
         client_id = "kickside.sso.env:google_client_id",
         client_secret = "kickside.sso.env:google_client_secret",
@@ -23,7 +28,7 @@ local seed_bindings = {
     },
 }
 
-local connectors = {
+local connectors: { [string]: { build_authorize_url: unknown, complete: unknown, pkce: boolean } } = {
     github = {
         build_authorize_url = github.build_authorize_url,
         complete = github.complete,
@@ -33,7 +38,7 @@ local connectors = {
 
 local M = {}
 
-function M.defaults(descriptor)
+function M.defaults(descriptor: { id: string, engine: string, seed_env: { [string]: unknown }?, connector: unknown? }): LegacyDefaults
     return {
         seed_env = descriptor.seed_env or seed_bindings[descriptor.id],
         connector = descriptor.connector == nil and connectors[descriptor.engine] or nil,

@@ -1,11 +1,16 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local test = require("test")
+local errors = require("errors")
 local oidc = require("oidc")
 local github = require("github")
 local fixture = require("fixture")
 local jwk = require("jwk")
 local util = require("util")
 local SENTINEL = "sso-error-secret-sentinel"
+local function err_msg(err: unknown): string
+    if type(err) == "userdata" then return (err :: error):message() end
+    return tostring(err)
+end
 return {run = test.run_cases(function()
     test.describe("SSO token exchange error surface", function()
         test.it("keeps provider error bodies and request failures out of external errors", function()
@@ -16,12 +21,14 @@ return {run = test.run_cases(function()
             local result, err = connector.complete(descriptor, {code = "code", redirect_uri = "https://app.example/callback"})
             test.is_nil(result)
             test.not_nil(err)
+            test.is_true(errors.is(err, errors.UNAVAILABLE), tostring(err))
             test.is_nil((tostring(err):find(SENTINEL, 1, true)))
             fixture.failure = SENTINEL
             local value, failure = connector.complete(descriptor, {code = "code"})
             fixture.failure = nil
             test.is_nil(value)
             test.not_nil(failure)
+            test.is_true(errors.is(failure, errors.UNAVAILABLE), tostring(failure))
             test.is_nil((tostring(failure):find(SENTINEL, 1, true)))
             end
         end)
@@ -31,30 +38,37 @@ return {run = test.run_cases(function()
                 local result, err = connector.complete({client_id = "client", client_secret = SENTINEL,
                     endpoints = {token = "https://issuer.example/token"}}, {code = "code"})
                 test.is_nil(result)
-                test.eq(err, "token response is not valid JSON")
+                test.is_true(errors.is(err, errors.UNAVAILABLE), tostring(err))
+                test.eq(err_msg(err), "token response is not valid JSON")
             end
         end)
         test.it("bounds JWKS and OIDC discovery transport and JSON errors", function()
             local _, jwt_err = jwk.decode_segment(util.base64url_encode('{"secret":"' .. SENTINEL))
-            test.eq(jwt_err, "malformed JWT JSON")
+            test.is_true(errors.is(jwt_err, errors.INVALID), tostring(jwt_err))
+            test.eq(err_msg(jwt_err), "malformed JWT JSON")
             local token = util.base64url_encode('{"alg":"RS256"}') .. ".payload.signature"
             local url = "https://issuer.example/keys?api_key=" .. SENTINEL
             fixture.failure = "request to " .. url .. " failed"
             local _, err = jwk.pem_for_token(url, token)
-            test.eq(err, "jwks fetch failed")
+            test.is_true(errors.is(err, errors.UNAVAILABLE), tostring(err))
+            test.eq(err_msg(err), "jwks fetch failed")
             local claims_token = util.base64url_encode('{"alg":"RS256"}') .. "." ..
                 util.base64url_encode('{"aud":"client","exp":' .. tostring(os.time() + 300) .. '}') .. ".signature"
             local claims, claims_err = oidc.validate_id_token({client_id = "client", endpoints = {jwks = url}}, claims_token)
             test.is_nil(claims)
-            test.eq(claims_err, "id_token key unavailable: jwks fetch failed")
+            test.is_true(errors.is(claims_err, errors.UNAVAILABLE), tostring(claims_err))
+            test.eq(err_msg(claims_err), "id_token key unavailable: jwks fetch failed")
             test.is_nil((tostring(claims_err):find(SENTINEL, 1, true)))
             local _, discovery_err = oidc.discover(url)
-            test.eq(discovery_err, "discovery failed")
+            test.is_true(errors.is(discovery_err, errors.UNAVAILABLE), tostring(discovery_err))
+            test.eq(err_msg(discovery_err), "discovery failed")
             fixture.status, fixture.body, fixture.failure = 200, '{"secret":"' .. SENTINEL, nil
             local _, parse_err = jwk.pem_for_token(url, token)
-            test.eq(parse_err, "jwks parse failed")
+            test.is_true(errors.is(parse_err, errors.UNAVAILABLE), tostring(parse_err))
+            test.eq(err_msg(parse_err), "jwks parse failed")
             local _, discovery_parse_err = oidc.discover(url)
-            test.eq(discovery_parse_err, "discovery parse failed")
+            test.is_true(errors.is(discovery_parse_err, errors.UNAVAILABLE), tostring(discovery_parse_err))
+            test.eq(err_msg(discovery_parse_err), "discovery parse failed")
         end)
     end)
 end)}

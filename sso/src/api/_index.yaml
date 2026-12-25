@@ -151,7 +151,9 @@ entries:
     modules:
       - http
       - security
+      - logger
     imports:
+      sso_consts: kickside.sso:consts
       identities_repo: kickside.sso.persist:identities_repo
     method: handler
 
@@ -173,6 +175,7 @@ entries:
       - security
       - crypto
       - hash
+      - logger
     imports:
       sso_consts: kickside.sso:consts
       sso_config: kickside.sso:config
@@ -234,6 +237,7 @@ entries:
       - security
       - crypto
       - hash
+      - logger
     imports:
       sso_consts: kickside.sso:consts
       sso_config: kickside.sso:config
@@ -270,6 +274,7 @@ entries:
       - http
       - crypto
       - hash
+      - logger
     imports:
       sso_consts: kickside.sso:consts
       sso_config: kickside.sso:config
@@ -304,6 +309,7 @@ entries:
     source: file://callback.lua
     modules:
       - http
+      - logger
     imports:
       sso_consts: kickside.sso:consts
       sso_providers: kickside.sso.connectors:providers
