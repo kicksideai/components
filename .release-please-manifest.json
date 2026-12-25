@@ -1,9 +1,9 @@
 {
-  "dashboard": "0.1.28",
+  "dashboard": "0.1.29",
   "dashboards": "0.1.2",
-  "research": "0.1.32",
-  "agent-onboarding": "0.1.21",
-  "sso": "0.1.53",
+  "research": "0.1.33",
+  "agent-onboarding": "0.1.22",
+  "sso": "0.1.54",
   "storage-s3": "0.2.5",
   "docscout": "0.1.25",
   "work": "0.1.79",

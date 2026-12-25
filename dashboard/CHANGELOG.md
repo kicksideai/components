@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.29](https://github.com/kicksideai/components/compare/dashboard-v0.1.28...dashboard-v0.1.29) (2026-12-25)
+
+
+### Bug Fixes
+
+* **sso,dashboard,research,agent-onboarding:** structured errors, Luau typing, and host requirement defaults ([#729](https://github.com/kicksideai/components/issues/729)) ([1f0fd01](https://github.com/kicksideai/components/commit/1f0fd016ab0e2655a869d6ccdedab822223ebe92))
+
 ## [0.1.28](https://github.com/kicksideai/components/compare/dashboard-v0.1.27...dashboard-v0.1.28) (2026-12-25)
 
 

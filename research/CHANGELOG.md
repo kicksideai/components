@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.33](https://github.com/kicksideai/components/compare/research-v0.1.32...research-v0.1.33) (2026-12-25)
+
+
+### Bug Fixes
+
+* **sso,dashboard,research,agent-onboarding:** structured errors, Luau typing, and host requirement defaults ([#729](https://github.com/kicksideai/components/issues/729)) ([1f0fd01](https://github.com/kicksideai/components/commit/1f0fd016ab0e2655a869d6ccdedab822223ebe92))
+
 ## [0.1.32](https://github.com/kicksideai/components/compare/research-v0.1.31...research-v0.1.32) (2026-12-24)
 
 
