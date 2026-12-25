@@ -122,6 +122,20 @@ describe('issue field and command mapping', () => {
     expect(label(row?.entry.before)).toBe('To Do')
     expect((row?.entry.after as unknown as string[]).map(label)).toEqual(['Functional check', 'Safety check'])
   })
+  it('tells the steps of an automated stage in words, with the name of the stage and without its raw record', () => {
+    const states = [{ id: 'todo', name: 'To Do' }, { id: 'auto_review', name: 'Auto review', kind: 'automated' }]
+    const named = { ...schema, processes: [{ ...schema.processes[0]!, states }] } as typeof schema
+    const step = (kind: string, after: object) => {
+      const [row] = historyRows(named, { created_seq: 1 }, [{ seq: 9, n: 1, kind, actor: 'u1', at: '2026-12-11T10:00:09Z',
+        after: { state: 'auto_review', visit: 1, attempt: 1, ...after } as unknown as History['after'] }])
+      return [row?.label, row?.entry.after]
+    }
+    expect(step('stage.entered', {})).toEqual(['Started Auto review', undefined])
+    expect(step('stage.entered', { attempt: 2 })).toEqual(['Started Auto review, attempt 2', undefined])
+    expect(step('stage.progressed', { progress: { done: 1 } })).toEqual(['Reported progress on Auto review', undefined])
+    expect(step('stage.reported', { outcome: 'passed' })).toEqual(['Finished Auto review: passed', undefined])
+    expect(step('stage.reported', { outcome: 'failed' })).toEqual(['Finished Auto review: failed', undefined])
+  })
   it('pairs field history with the schema field that labels its options', () => {
     const priority = { code: 'priority', title: 'Priority', form: 'enum', options: [{ id: 'high', label: 'High' }, { id: 'low', label: 'Low' }] }
     const [row] = historyRows({ ...schema, fields: [...schema.fields, priority] }, { created_seq: 1 },

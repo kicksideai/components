@@ -120,6 +120,7 @@ export function fieldChanges(before: Values, draft: Values, allowed: string[]) {
 export interface HistoryRow {
   entry: History
   field?: Field
+  label?: string
 }
 
 // historyRows pairs each history entry with its schema field. The field values an issue is created with
@@ -127,9 +128,20 @@ export interface HistoryRow {
 export function historyRows(schema: Schema, issue: Pick<IssueDetail, 'created_seq'>, entries: History[]): HistoryRow[] {
   return entries
     .filter(entry => !entry.kind.startsWith('comment') && !(entry.field && entry.seq === issue.created_seq))
-    .map(entry => entry.kind === 'state'
+    .map(entry => entry.kind.startsWith('stage.')
+      ? { entry: { ...entry, before: undefined, after: undefined }, label: stageLabel(schema, entry) }
+      : entry.kind === 'state'
       ? { entry: { ...entry, before: branches(entry.before), after: branches(entry.after) }, field: statusField(schema) }
       : { entry, field: entry.field ? schema.fields.find(field => field.code === entry.field) : undefined })
+}
+
+// A step of an automated stage, told with the name of its state.
+function stageLabel(schema: Schema, entry: History): string {
+  const step = entry.after as unknown as { state: string; attempt: number; outcome?: string }
+  const name = schema.processes.flatMap(process => process.states).find(state => state.id === step.state)?.name ?? step.state
+  if (entry.kind === 'stage.reported') return `Finished ${name}: ${step.outcome}`
+  if (entry.kind === 'stage.progressed') return 'Reported progress on ' + name
+  return 'Started ' + name + (step.attempt > 1 ? ', attempt ' + step.attempt : '')
 }
 
 // The status as a field, so that a change of it reads with the names of the board's columns.

@@ -48,6 +48,7 @@ h3, h4 { font-size: 14px; font-weight: 600; }
 .work-toolbar .p-select { min-width: 180px; max-width: 300px; }
 .work-filter-row { margin-bottom: 16px; }
 .work-notice { margin-block: 12px; padding: 12px 14px; border-radius: 8px; background: var(--kx-wash-warn); white-space: pre-wrap; }
+.work-notice-done { background: var(--kx-wash-success); }
 
 /* Boards and identity. */
 .work-board-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: var(--kx-wash-primary); color: var(--p-primary-color); flex: none; }
