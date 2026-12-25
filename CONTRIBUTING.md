@@ -7,7 +7,10 @@ request explains how to sign.
 
 ## Development and testing
 
-Install Wippy, Node.js 22, npm, Make, and Python 3. From the repository root:
+Install Wippy, Node.js 22, npm, and Make (all repository scripts are pure
+Node.js `.mjs` and Lua; `0 .py` files). Read the
+[canonical module handbook](https://github.com/kicksideai/docs/blob/main/building-modules/canonical-handbook.md).
+From the repository root:
 
 ```sh
 make -C dashboard build
