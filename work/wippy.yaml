@@ -9,6 +9,10 @@ homepage: https://wippy.ai
 keywords:
 - kickside
 - work
+- boards
+- issues
+- tasks
+- kanban
 exclude_meta:
   type:
   - test
