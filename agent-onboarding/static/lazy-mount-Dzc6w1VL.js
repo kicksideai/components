@@ -2089,7 +2089,7 @@ const En = { class: "onboarding" }, Ln = {
           id: "create-agent-title",
           class: "title"
         }, "Create your first agent", -1)),
-        i[8] || (i[8] = d("p", { class: "intro" }, "Clear the capability selection to use the standard agent defaults.", -1)),
+        i[8] || (i[8] = d("p", { class: "intro" }, "Pick what this agent can access, or leave everything unchecked for a general-purpose assistant.", -1)),
         d("fieldset", {
           disabled: y.value || !!P.value
         }, [
