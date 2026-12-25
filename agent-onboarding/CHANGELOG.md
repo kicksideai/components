@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.20](https://github.com/kicksideai/components/compare/agent-onboarding-v0.1.19...agent-onboarding-v0.1.20) (2026-12-25)
+
+
+### Bug Fixes
+
+* **agent-onboarding:** offer the first agent only to a person who can act on it ([#649](https://github.com/kicksideai/components/issues/649)) ([b1f759d](https://github.com/kicksideai/components/commit/b1f759d1ea62aa881cbd5ec2db63070838713df1))
+
 ## [0.1.19](https://github.com/kicksideai/components/compare/agent-onboarding-v0.1.18...agent-onboarding-v0.1.19) (2026-12-24)
 
 

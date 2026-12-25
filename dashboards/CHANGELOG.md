@@ -1,6 +1,13 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Changelog
 
+## [0.1.1](https://github.com/kicksideai/components/compare/dashboards-v0.1.0...dashboards-v0.1.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **dashboards:** harden member security policies, add MCP scopes/presets/CRUD tools, and expand core tests ([#717](https://github.com/kicksideai/components/issues/717)) ([092b818](https://github.com/kicksideai/components/commit/092b818ee771ae7c50a3d45537e934ae54551e58))
+
 ## 0.1.0
 
 - Initial unified `kickside/dashboards` release consolidating the dashboard engine, data sources, mappers, tiles, AI summary line, polish workflow, and KickSide component ownership/sharing into a single native KickSide module.

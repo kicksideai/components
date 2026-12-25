@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.51](https://github.com/kicksideai/components/compare/sso-v0.1.50...sso-v0.1.51) (2026-12-25)
+
+
+### Bug Fixes
+
+* **sso:** persist in-flight OAuth/OIDC flow state in target_db for multi-node cluster mode ([#718](https://github.com/kicksideai/components/issues/718)) ([e11168b](https://github.com/kicksideai/components/commit/e11168be66d377a948483cb77ce61b492d45f9b6))
+
 ## [0.1.50](https://github.com/kicksideai/components/compare/sso-v0.1.49...sso-v0.1.50) (2026-12-24)
 
 
