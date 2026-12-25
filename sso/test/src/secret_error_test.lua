@@ -5,7 +5,6 @@ local github = require("github")
 local fixture = require("fixture")
 local jwk = require("jwk")
 local util = require("util")
-local log = require("log")
 local SENTINEL = "sso-error-secret-sentinel"
 return {run = test.run_cases(function()
     test.describe("SSO token exchange error surface", function()
@@ -46,10 +45,9 @@ return {run = test.run_cases(function()
             local claims_token = util.base64url_encode('{"alg":"RS256"}') .. "." ..
                 util.base64url_encode('{"aud":"client","exp":' .. tostring(os.time() + 300) .. '}') .. ".signature"
             local claims, claims_err = oidc.validate_id_token({client_id = "client", endpoints = {jwks = url}}, claims_token)
-            test.is_nil(claims_err)
-            test.eq(claims.aud, "client")
-            test.eq(log.message, "jwks unavailable; validating id_token claims only")
-            test.eq(log.fields.reason, "jwks fetch failed")
+            test.is_nil(claims)
+            test.eq(claims_err, "id_token key unavailable: jwks fetch failed")
+            test.is_nil((tostring(claims_err):find(SENTINEL, 1, true)))
             local _, discovery_err = oidc.discover(url)
             test.eq(discovery_err, "discovery failed")
             fixture.status, fixture.body, fixture.failure = 200, '{"secret":"' .. SENTINEL, nil

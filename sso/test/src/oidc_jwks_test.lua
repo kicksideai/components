@@ -179,6 +179,36 @@ local run = test.run_cases(function()
             test.is_nil(tampered_claims)
             test.is_true(tampered_err:find("signature invalid", 1, true) ~= nil, tostring(tampered_err))
         end)
+
+        it("rejects tokens when jwks_uri is empty or returns no matching key", function()
+            local empty = provider()
+            empty.endpoints.jwks = ""
+            local c1, err1 = oidc.validate_id_token(empty, signed(EC_PRIVATE_PEM, "ES256", "ec-1"), nil)
+            test.is_nil(c1)
+            test.is_true(tostring(err1):find("key unavailable", 1, true) ~= nil, tostring(err1))
+
+            local missing = provider()
+            missing.endpoints.jwks = missing.endpoints.jwks .. "-missing"
+            local c2, err2 = oidc.validate_id_token(missing, signed(EC_PRIVATE_PEM, "ES256", "ec-1"), nil)
+            test.is_nil(c2)
+            test.is_true(tostring(err2):find("key unavailable", 1, true) ~= nil, tostring(err2))
+
+            oauth_fixture.set_jwks({})
+            local c3, err3 = oidc.validate_id_token(provider(), signed(EC_PRIVATE_PEM, "ES256", "ec-1"), nil)
+            test.is_nil(c3)
+            test.is_true(tostring(err3):find("key unavailable", 1, true) ~= nil, tostring(err3))
+        end)
+
+        it("rejects expired signed tokens", function()
+            oauth_fixture.set_jwks({ EC_JWK })
+            local expired = sign({
+                iss = ISSUER, aud = CLIENT_ID, exp = 1000000000, sub = "user-expired",
+                _header = { kid = "ec-1" },
+            }, EC_PRIVATE_PEM, "ES256")
+            local claims, err = oidc.validate_id_token(provider(), expired, nil)
+            test.is_nil(claims)
+            test.not_nil(err)
+        end)
     end)
 end)
 
