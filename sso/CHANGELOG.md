@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.52](https://github.com/kicksideai/components/compare/sso-v0.1.51...sso-v0.1.52) (2026-12-25)
+
+
+### Bug Fixes
+
+* **sso:** require JWKS verification and restrict private egress ([#720](https://github.com/kicksideai/components/issues/720)) ([3ec1683](https://github.com/kicksideai/components/commit/3ec1683ffad515d59bb30c0ff62eabf5e12faa21))
+
 ## [0.1.51](https://github.com/kicksideai/components/compare/sso-v0.1.50...sso-v0.1.51) (2026-12-25)
 
 

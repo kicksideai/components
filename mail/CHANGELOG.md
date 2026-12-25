@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.13](https://github.com/kicksideai/components/compare/mail-v0.1.12...mail-v0.1.13) (2026-12-25)
+
+
+### Features
+
+* **agent-onboarding:** clarify default-agent copy and enrich module keywords ([#721](https://github.com/kicksideai/components/issues/721)) ([cd68523](https://github.com/kicksideai/components/commit/cd6852312d27516fbc31050dce86a8c4ead6dc1a))
+
+
+### Bug Fixes
+
+* **mail,dashboard:** use shared kickside-share component for mail library and theme tokens in dashboard ([#723](https://github.com/kicksideai/components/issues/723)) ([e30fc3c](https://github.com/kicksideai/components/commit/e30fc3c1fac3a3cdcdbeb9c2338d5d6af2a92938))
+
 ## [0.1.12](https://github.com/kicksideai/components/compare/mail-v0.1.11...mail-v0.1.12) (2026-12-24)
 
 

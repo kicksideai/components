@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.11](https://github.com/kicksideai/components/compare/pim-v0.2.10...pim-v0.2.11) (2026-12-25)
+
+
+### Features
+
+* **agent-onboarding:** clarify default-agent copy and enrich module keywords ([#721](https://github.com/kicksideai/components/issues/721)) ([cd68523](https://github.com/kicksideai/components/commit/cd6852312d27516fbc31050dce86a8c4ead6dc1a))
+
 ## [0.2.10](https://github.com/kicksideai/components/compare/pim-v0.2.9...pim-v0.2.10) (2026-12-24)
 
 

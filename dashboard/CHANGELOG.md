@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.28](https://github.com/kicksideai/components/compare/dashboard-v0.1.27...dashboard-v0.1.28) (2026-12-25)
+
+
+### Bug Fixes
+
+* **mail,dashboard:** use shared kickside-share component for mail library and theme tokens in dashboard ([#723](https://github.com/kicksideai/components/issues/723)) ([e30fc3c](https://github.com/kicksideai/components/commit/e30fc3c1fac3a3cdcdbeb9c2338d5d6af2a92938))
+
 ## [0.1.27](https://github.com/kicksideai/components/compare/dashboard-v0.1.26...dashboard-v0.1.27) (2026-12-19)
 
 

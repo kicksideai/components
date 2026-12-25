@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.12](https://github.com/kicksideai/components/compare/mail-admin-v0.1.11...mail-admin-v0.1.12) (2026-12-25)
+
+
+### Bug Fixes
+
+* **mail,dashboard:** use shared kickside-share component for mail library and theme tokens in dashboard ([#723](https://github.com/kicksideai/components/issues/723)) ([e30fc3c](https://github.com/kicksideai/components/commit/e30fc3c1fac3a3cdcdbeb9c2338d5d6af2a92938))
+
 ## [0.1.11](https://github.com/kicksideai/components/compare/mail-admin-v0.1.10...mail-admin-v0.1.11) (2026-12-24)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.13](https://github.com/kicksideai/components/compare/work-kanban-v0.1.12...work-kanban-v0.1.13) (2026-12-25)
+
+
+### Bug Fixes
+
+* **work:** history lines in words, saved settings in green ([#725](https://github.com/kicksideai/components/issues/725)) ([e5e0625](https://github.com/kicksideai/components/commit/e5e0625c267a19db52ab64313b80b34439f781ad))
+
 ## [0.1.12](https://github.com/kicksideai/components/compare/work-kanban-v0.1.11...work-kanban-v0.1.12) (2026-12-24)
 
 

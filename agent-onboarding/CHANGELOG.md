@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.21](https://github.com/kicksideai/components/compare/agent-onboarding-v0.1.20...agent-onboarding-v0.1.21) (2026-12-25)
+
+
+### Features
+
+* **agent-onboarding:** clarify default-agent copy and enrich module keywords ([#721](https://github.com/kicksideai/components/issues/721)) ([cd68523](https://github.com/kicksideai/components/commit/cd6852312d27516fbc31050dce86a8c4ead6dc1a))
+
 ## [0.1.20](https://github.com/kicksideai/components/compare/agent-onboarding-v0.1.19...agent-onboarding-v0.1.20) (2026-12-25)
 
 
