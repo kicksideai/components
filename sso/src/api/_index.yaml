@@ -41,6 +41,19 @@ entries:
         - store.key.get
       effect: allow
 
+  # A client secret is a setting only administrators read. The endpoints that
+  # offer a provider or run a login read it to build the provider request.
+  - name: provider_secret_read
+    kind: security.policy
+    meta:
+      private: true
+      service_only: true
+      comment: Allows the SSO login flow to read the protected provider credentials.
+    policy:
+      resources: [kickside.settings.api:list_settings.endpoint]
+      actions: [access]
+      effect: allow
+
   # The login flow (start/callback/link_start) reads and writes in-flight login
   # flows (PKCE/state/nonce, keyed by state) in the shared SQL database so
   # multi-node clusters behind a round-robin load balancer share flow state.
@@ -94,6 +107,7 @@ entries:
         id: kickside.sso.api:public_reader
       policies:
         - kickside.sso.api:public_reader_policy
+        - kickside.sso.api:provider_secret_read
 
   - name: list_providers.endpoint
     kind: http.endpoint
@@ -173,6 +187,7 @@ entries:
     security:
       policies:
         - kickside.sso.api:public_reader_policy
+        - kickside.sso.api:provider_secret_read
         - kickside.sso.api:flow_store_policy
         - kickside.sso.api:provider_http_egress_policy
         - kickside.sso.api:credential_eligibility_policy
@@ -269,6 +284,7 @@ entries:
         id: kickside.sso.api:public_reader
       policies:
         - kickside.sso.api:public_reader_policy
+        - kickside.sso.api:provider_secret_read
         - kickside.sso.api:flow_store_policy
         - kickside.sso.api:provider_http_egress_policy
         - kickside.sso.api:provider_connector_policy
@@ -309,6 +325,7 @@ entries:
         id: kickside.sso.api:public_reader
       policies:
         - kickside.sso.api:public_reader_policy
+        - kickside.sso.api:provider_secret_read
         - kickside.sso.api:flow_store_policy
         - kickside.sso.api:provider_http_egress_policy
         - kickside.sso.api:provider_connector_policy
