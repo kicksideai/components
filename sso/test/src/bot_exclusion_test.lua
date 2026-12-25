@@ -202,6 +202,7 @@ return {run = test.run_cases(function()
             settings = assert(assert(contract.get("kickside.settings:settings"))
                 :with_actor(security.new_actor("test", {})):with_scope(assert(security.new_scope({policy}))):open())
             for _, setting in ipairs({
+                {"kickside.sso", "enabled", true},
                 {"kickside.sso", "auto_provision", true},
                 {"kickside.sso", "allowed_email_domains", {"allowed.com"}},
                 {"kickside.sso", "group_mapping", {escalate = "app:bot_sso_escalation"}},
@@ -361,6 +362,16 @@ return {run = test.run_cases(function()
             test.eq(actor:id(), id)
             test.eq(identities.count_by_user(id), 1)
             test.eq(assert(users.get(id)).password_hash, "!sso:no-password")
+        end)
+        test.it("offers a configured provider to a visitor without a session", function()
+            local port = assert(tostring(assert(registry.get("app:gateway")).data.addr):match(":(%d+)$"))
+            local reply, err = http_client.get("http://127.0.0.1:" .. port .. "/api/public/sso/providers")
+            test.is_nil(err, tostring(err))
+            test.eq(reply.status_code, 200, tostring(reply.body))
+            local offered = {}
+            for _, provider in ipairs(assert(json.decode(tostring(reply.body))).providers) do offered[provider.id] = true end
+            test.is_true(offered.github == true, tostring(reply.body))
+            test.is_nil(tostring(reply.body):find("fixture-secret", 1, true))
         end)
         test.it("seeds and logs in with both generations of provider descriptors", function()
             local id = fixture(false, true)
