@@ -122,6 +122,20 @@ describe('issue field and command mapping', () => {
     expect(label(row?.entry.before)).toBe('To Do')
     expect((row?.entry.after as unknown as string[]).map(label)).toEqual(['Functional check', 'Safety check'])
   })
+  it('tells automated steps, approvals and timers in words without their raw record', () => {
+    const line = (kind: string, after: object) => {
+      const [row] = historyRows(schema, { created_seq: 1 }, [{ seq: 9, n: 1, kind, actor: 'u1', at: '2026-12-11T10:00:09Z',
+        after: { visit: 1, attempt: 1, ...after } as unknown as History['after'] }])
+      return [row?.label, row?.entry.after]
+    }
+    expect(line('stage.entered', {})).toEqual(['Started the automated step', undefined])
+    expect(line('stage.entered', { attempt: 2 })).toEqual(['Started the automated step, attempt 2', undefined])
+    expect(line('stage.progressed', {})).toEqual(['Reported progress on the automated step', undefined])
+    expect(line('stage.reported', { outcome: 'passed' })).toEqual(['Finished the automated step: passed', undefined])
+    expect(line('approval.recorded', { decision: 'approve' })).toEqual(['Approved', undefined])
+    expect(line('approval.recorded', { decision: 'reject' })).toEqual(['Rejected', undefined])
+    expect(line('timer.fired', { timer: 'overdue' })).toEqual(['Reached a timer', undefined])
+  })
   it('pairs field history with the schema field that labels its options', () => {
     const priority = { code: 'priority', title: 'Priority', form: 'enum', options: [{ id: 'high', label: 'High' }, { id: 'low', label: 'Low' }] }
     const [row] = historyRows({ ...schema, fields: [...schema.fields, priority] }, { created_seq: 1 },

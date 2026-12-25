@@ -415,7 +415,7 @@ onUnmounted(() => { stop(); beginRead(); beginReview(); beginCounts(); pack.inva
             <p role="alert">{{ error }}</p>
             <Button label="Retry" severity="secondary" outlined @click="load()" />
           </div>
-          <p v-if="saved" class="work-notice" role="status">{{ saved }}</p>
+          <p v-if="saved" class="work-notice work-notice-done" role="status">{{ saved }}</p>
           <p v-if="loading" class="kx-loading" role="status">Loading board settings…</p>
           <p v-else-if="!authorized && !error" class="work-notice" role="alert">Ask a board administrator to grant you access to these settings.</p>
 

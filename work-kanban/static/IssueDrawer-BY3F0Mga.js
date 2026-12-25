@@ -1,15 +1,15 @@
-import { defineComponent as ye, ref as E, computed as z, openBlock as l, createElementBlock as o, Fragment as j, renderList as _, createBlock as O, unref as e, withCtx as G, createElementVNode as $, toDisplayString as h, createCommentVNode as b, watch as be, nextTick as Re, withKeys as Ke, createVNode as x, isRef as rt, mergeProps as Pe, createTextVNode as te, useId as Je, onMounted as Xt, withModifiers as Ae, createSlots as Zt, normalizeStyle as gt, shallowRef as ce, normalizeClass as ut, shallowReactive as Yt, onScopeDispose as Qt, normalizeProps as _t, guardReactiveProps as ea, renderSlot as ta } from "vue";
-import { j as He, _ as wt, k as aa, r as la, a as Ce, b as oe, i as Be, w as $t, q as Ge, u as Xe, t as se, e as ia, d as na, g as sa, l as oa, m as xt, n as ra, o as Ve, s as Fe, v as xe, c as ua, x as we, y as da, z as dt, A as ca, B as va, C as ma, D as fa, E as ct, F as vt, G as mt, H as ba, K as ya, I as ka, p as pa, h as ha, J as ft } from "./kanban-page-ClUtwprY.js";
+import { defineComponent as ye, ref as E, computed as R, openBlock as l, createElementBlock as o, Fragment as j, renderList as _, createBlock as O, unref as e, withCtx as G, createElementVNode as $, toDisplayString as h, createCommentVNode as b, watch as be, nextTick as ze, withKeys as Ke, createVNode as x, isRef as rt, mergeProps as Pe, createTextVNode as te, useId as Je, onMounted as Xt, withModifiers as Ae, createSlots as Zt, normalizeStyle as gt, shallowRef as ce, normalizeClass as ut, shallowReactive as Yt, onScopeDispose as Qt, normalizeProps as _t, guardReactiveProps as ea, renderSlot as ta } from "vue";
+import { j as He, _ as wt, k as aa, r as la, a as Ce, b as oe, i as Be, w as $t, q as Ge, u as Xe, t as se, e as ia, d as na, g as sa, l as oa, m as xt, n as ra, o as Ve, s as Fe, v as xe, c as ua, x as we, y as da, z as dt, A as ca, B as va, C as ma, D as fa, E as ct, F as vt, G as mt, H as ba, K as ya, I as ka, p as pa, h as ha, J as ft } from "./kanban-page-vQ48-uLt.js";
 import { Icon as ee } from "@iconify/vue";
 import { api as ga, host as wa } from "@wippy-fe/proxy";
 import { _ as $a } from "./Disclosure.vue_vue_type_script_setup_true_lang-Dr2H22gw.js";
 import P from "primevue/button";
 import xa from "primevue/popover";
 import { d as Ca, _ as Sa } from "./date-CsTbeVRO.js";
-import { _ as Ct, a as St, e as Ne, r as ze, b as bt } from "./FieldControl.vue_vue_type_script_setup_true_lang-D4AIgVx1.js";
-import Rt from "primevue/tag";
-import Ra from "primevue/tab";
-import za from "primevue/tablist";
+import { _ as Ct, a as St, e as Ne, r as Re, b as bt } from "./FieldControl.vue_vue_type_script_setup_true_lang-DO2dlrAL.js";
+import zt from "primevue/tag";
+import za from "primevue/tab";
+import Ra from "primevue/tablist";
 import Pa from "primevue/tabs";
 import yt from "primevue/select";
 const La = {
@@ -28,7 +28,7 @@ const La = {
     marks: { type: Boolean }
   },
   setup(t) {
-    const v = t, u = E(!1), s = z(() => Array.isArray(v.value) ? v.value.slice(0, u.value ? void 0 : 4) : []), i = z(() => v.marks && !Array.isArray(v.value) ? He(v.value) : void 0), g = z(() => Array.isArray(v.value) ? v.value.length - 4 : 0);
+    const v = t, u = E(!1), s = R(() => Array.isArray(v.value) ? v.value.slice(0, u.value ? void 0 : 4) : []), i = R(() => v.marks && !Array.isArray(v.value) ? He(v.value) : void 0), g = R(() => Array.isArray(v.value) ? v.value.length - 4 : 0);
     function m(w) {
       if (w == null || w === "") return "—";
       const C = He(w);
@@ -39,7 +39,7 @@ const La = {
       return k ? k.label ?? k.id : v.field?.form === "time" && typeof w == "string" ? Ca(w) : String(w);
     }
     return (w, C) => Array.isArray(t.value) && t.value.length ? (l(), o("span", La, [
-      (l(!0), o(j, null, _(s.value, (k, y) => (l(), O(e(Rt), {
+      (l(!0), o(j, null, _(s.value, (k, y) => (l(), O(e(zt), {
         key: y,
         class: "kx-tag-sm",
         severity: "secondary"
@@ -104,13 +104,13 @@ const La = {
   },
   emits: ["edit", "commit", "cancel", "input"],
   setup(t, { emit: v }) {
-    const u = t, s = v, i = E(), g = E(), m = E(), w = z(() => Array.isArray(u.value) && u.value.length > 4), C = z(() => la.includes(u.field.code)), k = z(() => typeof u.value == "string" ? u.value : "");
+    const u = t, s = v, i = E(), g = E(), m = E(), w = R(() => Array.isArray(u.value) && u.value.length > 4), C = R(() => la.includes(u.field.code)), k = R(() => typeof u.value == "string" ? u.value : "");
     let y = !1;
     be(() => u.editing, async (M) => {
-      await Re(), M ? m.value?.focus() : y && g.value?.focus({ preventScroll: !0 }), y = !1;
+      await ze(), M ? m.value?.focus() : y && g.value?.focus({ preventScroll: !0 }), y = !1;
     });
     function D(M) {
-      M.relatedTarget instanceof Node && i.value?.contains(M.relatedTarget) || Re(() => {
+      M.relatedTarget instanceof Node && i.value?.contains(M.relatedTarget) || ze(() => {
         u.editing && s("commit");
       });
     }
@@ -118,7 +118,7 @@ const La = {
       u.saving || (M.preventDefault(), M.stopPropagation(), y = !0, s("cancel"));
     }
     function X(M) {
-      u.saving || M.shiftKey || M.isComposing || !(M.target instanceof Element) || M.target.closest("button, wc-principal-picker") || C.value && !M.metaKey && !M.ctrlKey || (M.target instanceof HTMLTextAreaElement && M.preventDefault(), Re(() => {
+      u.saving || M.shiftKey || M.isComposing || !(M.target instanceof Element) || M.target.closest("button, wc-principal-picker") || C.value && !M.metaKey && !M.ctrlKey || (M.target instanceof HTMLTextAreaElement && M.preventDefault(), ze(() => {
         i.value?.querySelector('[aria-expanded="true"]') || F();
       }));
     }
@@ -144,7 +144,7 @@ const La = {
         inline: "",
         disabled: t.saving,
         "onUpdate:modelValue": p[0] || (p[0] = (S) => s("input", S)),
-        onChosen: p[1] || (p[1] = (S) => Re(F))
+        onChosen: p[1] || (p[1] = (S) => ze(F))
       }, null, 8, ["field", "model-value", "board", "work", "disabled"]),
       C.value ? (l(), o("div", Ia, [
         x(e(P), {
@@ -271,11 +271,11 @@ const La = {
       "onUpdate:value": u[0] || (u[0] = (s) => v.$emit("update:value", String(s)))
     }, {
       default: G(() => [
-        x(e(za), {
+        x(e(Ra), {
           pt: { tabList: { "aria-label": t.label } }
         }, {
           default: G(() => [
-            (l(!0), o(j, null, _(t.items, (s) => (l(), O(e(Ra), Pe({
+            (l(!0), o(j, null, _(t.items, (s) => (l(), O(e(za), Pe({
               key: s.value,
               value: s.value
             }, { ref_for: !0 }, s.controls ? { "aria-controls": s.controls } : {}), {
@@ -298,7 +298,7 @@ async function Wa() {
   const { data: t } = await ga.get("/api/v1/user/me");
   return t.user?.id;
 }
-function zt() {
+function Rt() {
   const t = Te ?? Wa();
   return Te = t, t.catch(() => {
     Te === t && (Te = void 0);
@@ -372,7 +372,7 @@ const Za = { class: "issue-runs" }, Ya = {
         { item: { id: u.item.id }, limit: Be, after: w }
       );
       return { rows: $t(C.stage_runs), after: C.after };
-    }, (w) => w.visit + ":" + w.attempt, (w) => s("denied", w)), m = z(() => new Map(u.schema.processes.flatMap((w) => w.states.map((C) => [C.id, C.name]))));
+    }, (w) => w.visit + ":" + w.attempt, (w) => s("denied", w)), m = R(() => new Map(u.schema.processes.flatMap((w) => w.states.map((C) => [C.id, C.name]))));
     return be([() => u.item.id, () => u.sequence], ([w], [C]) => {
       i.value = Date.now(), w !== C && g.reset(), g.load();
     }, { immediate: !0 }), (w, C) => (l(), o("div", Za, [
@@ -396,14 +396,14 @@ const Za = { class: "issue-runs" }, Ya = {
               class: "issue-run-title",
               title: (m.value.get(k.state) ?? k.state) + ", attempt " + k.attempt
             }, h(m.value.get(k.state) ?? k.state) + " · Attempt " + h(k.attempt), 9, al),
-            x(e(Rt), {
+            x(e(zt), {
               value: e(kt)(k).label,
               severity: e(kt)(k).severity
             }, null, 8, ["value", "severity"]),
             $("time", {
               datetime: k.finished_at ?? k.started_at,
               title: e(Ne)(k.finished_at ?? k.started_at)
-            }, h(e(ze)(k.finished_at ?? k.started_at, i.value)), 9, ll)
+            }, h(e(Re)(k.finished_at ?? k.started_at, i.value)), 9, ll)
           ]),
           e(pt)(k, t.schema.fields).length ? (l(), o("dl", il, [
             (l(!0), o(j, null, _(e(pt)(k, t.schema.fields), (y) => (l(), o(j, {
@@ -490,14 +490,14 @@ const fl = ["aria-label"], bl = ["title"], yl = { class: "issue-link-actions" },
   },
   emits: ["link", "cancel"],
   setup(t, { emit: v }) {
-    const u = Xe(), s = t, i = v, g = Je(), m = z(() => vl(s.schema)), w = E(s.relation ?? m.value[0]?.id), C = z(() => m.value.find((S) => S.id === w.value)), k = E(), y = Ce((S) => Ge(s.work, s.board, {
+    const u = Xe(), s = t, i = v, g = Je(), m = R(() => vl(s.schema)), w = E(s.relation ?? m.value[0]?.id), C = R(() => m.value.find((S) => S.id === w.value)), k = E(), y = Ce((S) => Ge(s.work, s.board, {
       order: [{ field: "rank", dir: "asc" }],
       limit: Be,
       after: S
-    }), (S) => S.id), D = E(), I = z(() => {
-      const S = new Set(s.linked.filter((R) => R.type === C.value?.type && R.outward === C.value.outward).map((R) => R.item));
-      return (D.value && !y.rows.value.some((R) => R.id === D.value.id) ? [D.value, ...y.rows.value] : y.rows.value).filter((R) => R.id !== s.item && !S.has(R.id)).map((R) => ({ id: R.id, label: R.key + " " + se(R) }));
-    }), X = z(() => y.pending.value || !!y.error.value), F = z(() => ia(y, "Loading " + u.value.many + "…", "No other " + u.value.many));
+    }), (S) => S.id), D = E(), I = R(() => {
+      const S = new Set(s.linked.filter((z) => z.type === C.value?.type && z.outward === C.value.outward).map((z) => z.item));
+      return (D.value && !y.rows.value.some((z) => z.id === D.value.id) ? [D.value, ...y.rows.value] : y.rows.value).filter((z) => z.id !== s.item && !S.has(z.id)).map((z) => ({ id: z.id, label: z.key + " " + se(z) }));
+    }), X = R(() => y.pending.value || !!y.error.value), F = R(() => ia(y, "Loading " + u.value.many + "…", "No other " + u.value.many));
     be(I, (S) => {
       k.value && !S.some((q) => q.id === k.value) && (k.value = void 0);
     }), Xt(() => {
@@ -505,7 +505,7 @@ const fl = ["aria-label"], bl = ["title"], yl = { class: "issue-link-actions" },
     });
     async function M(S) {
       const q = S.trim().toUpperCase();
-      !/^[A-Z][A-Z0-9]*-\d+$/.test(q) || y.rows.value.some((R) => R.key === q) || (D.value = await oa(s.work, s.board, q).then((R) => R.item, () => {
+      !/^[A-Z][A-Z0-9]*-\d+$/.test(q) || y.rows.value.some((z) => z.key === q) || (D.value = await oa(s.work, s.board, q).then((z) => z.item, () => {
       }));
     }
     function p() {
@@ -518,7 +518,7 @@ const fl = ["aria-label"], bl = ["title"], yl = { class: "issue-link-actions" },
     }, [
       x(e(yt), {
         modelValue: w.value,
-        "onUpdate:modelValue": q[0] || (q[0] = (R) => w.value = R),
+        "onUpdate:modelValue": q[0] || (q[0] = (z) => w.value = z),
         "input-id": e(g) + "-relation",
         "aria-label": "Relationship",
         options: m.value,
@@ -530,7 +530,7 @@ const fl = ["aria-label"], bl = ["title"], yl = { class: "issue-link-actions" },
       }, null, 8, ["modelValue", "input-id", "options", "disabled"]),
       x(e(yt), Pe({
         modelValue: k.value,
-        "onUpdate:modelValue": q[2] || (q[2] = (R) => k.value = R),
+        "onUpdate:modelValue": q[2] || (q[2] = (z) => k.value = z),
         "input-id": e(g) + "-issue",
         "aria-label": e(u).One,
         options: I.value,
@@ -545,13 +545,13 @@ const fl = ["aria-label"], bl = ["title"], yl = { class: "issue-link-actions" },
         class: "issue-field-select",
         "empty-message": F.value,
         "empty-filter-message": X.value ? F.value : "No match. Type a full key to find any other.",
-        onFilter: q[3] || (q[3] = (R) => M(R.value))
+        onFilter: q[3] || (q[3] = (z) => M(z.value))
       }), Zt({
-        option: G(({ option: R }) => [
+        option: G(({ option: z }) => [
           $("span", {
             style: gt(e(sa)),
-            title: R.label
-          }, h(R.label), 13, bl)
+            title: z.label
+          }, h(z.label), 13, bl)
         ]),
         _: 2
       }, [
@@ -564,7 +564,7 @@ const fl = ["aria-label"], bl = ["title"], yl = { class: "issue-link-actions" },
               text: "",
               loading: e(y).pending.value,
               label: e(y).error.value ? e(y).rows.value.length ? e(oe)(e(y).error.value).message + " Retry" : "Retry" : "Load more " + e(u).many,
-              onClick: q[1] || (q[1] = Ae((R) => e(y).error.value ? e(y).retry() : e(y).load(!0), ["stop"]))
+              onClick: q[1] || (q[1] = Ae((z) => e(y).error.value ? e(y).retry() : e(y).load(!0), ["stop"]))
             }, null, 8, ["loading", "label"])
           ]),
           key: "0"
@@ -578,7 +578,7 @@ const fl = ["aria-label"], bl = ["title"], yl = { class: "issue-link-actions" },
           text: "",
           severity: "secondary",
           disabled: t.locked,
-          onClick: q[4] || (q[4] = (R) => i("cancel"))
+          onClick: q[4] || (q[4] = (z) => i("cancel"))
         }, null, 8, ["disabled"]),
         x(e(P), {
           type: "submit",
@@ -609,7 +609,7 @@ const fl = ["aria-label"], bl = ["title"], yl = { class: "issue-link-actions" },
 }, Sl = {
   key: 5,
   class: "issue-timeline"
-}, Rl = { class: "issue-comment-card" }, zl = { class: "issue-comment-head" }, Pl = ["datetime", "title"], Ll = ["title"], Al = {
+}, zl = { class: "issue-comment-card" }, Rl = { class: "issue-comment-head" }, Pl = ["datetime", "title"], Ll = ["title"], Al = {
   key: 1,
   class: "issue-comment-actions"
 }, Ol = {
@@ -652,30 +652,30 @@ const fl = ["aria-label"], bl = ["title"], yl = { class: "issue-link-actions" },
   },
   emits: ["open", "denied"],
   setup(t, { expose: v, emit: u }) {
-    const s = Xe(), i = t, g = u, m = Je(), w = z(() => [
+    const s = Xe(), i = t, g = u, m = Je(), w = R(() => [
       { value: "activity", label: "Activity" },
       { value: "relationships", label: "Relationships" },
       ...Xa(i.schema, i.item.type) ? [{ value: "runs", label: "Runs" }] : []
     ]), C = E("activity"), k = E(), y = E(""), D = ce([]), I = E("all"), X = E(), F = E(), M = E(""), p = ce([]), S = E(Date.now());
-    zt().then((f) => {
+    Rt().then((f) => {
       X.value = f;
     }, () => {
     });
-    const q = () => ({ item: { id: i.item.id }, limit: Be }), R = (f) => g("denied", f), T = Ce(async (f) => {
+    const q = () => ({ item: { id: i.item.id }, limit: Be }), z = (f) => g("denied", f), T = Ce(async (f) => {
       const c = await i.work.boardRead(i.board, "list_comments", { ...q(), after: f });
       return { rows: c.comments, after: c.after };
-    }, (f) => f.id, R), B = Ce(async (f) => {
+    }, (f) => f.id, z), B = Ce(async (f) => {
       const c = await i.work.boardRead(i.board, "list_history", { ...q(), before: f });
       return { rows: c.entries, after: c.next };
-    }, (f) => f.seq + ":" + f.n, R), W = Ce((f) => Ge(i.work, i.board, {
+    }, (f) => f.seq + ":" + f.n, z), W = Ce((f) => Ge(i.work, i.board, {
       where: { field: "parent", op: "eq", value: i.item.id },
       order: [{ field: "rank", dir: "asc" }],
       limit: Be,
       after: f
-    }), (f) => f.id, R), ae = xt(() => [
+    }), (f) => f.id, z), ae = xt(() => [
       ...T.rows.value.map((f) => f.author),
       ...B.rows.value.map((f) => f.actor)
-    ]), J = z(() => i.links), V = z(() => J.value.rows.value);
+    ]), J = R(() => i.links), V = R(() => J.value.rows.value);
     function H(f) {
       le("relationships"), k.value = f ?? "";
     }
@@ -705,7 +705,7 @@ const fl = ["aria-label"], bl = ["title"], yl = { class: "issue-link-actions" },
         y.value = "", D.value = [], T.load();
       });
     }
-    const re = z(() => {
+    const re = R(() => {
       const f = [];
       if (I.value !== "history")
         for (const c of T.rows.value) f.push({ kind: "comment", at: c.created_at, key: "c" + c.id, comment: c });
@@ -732,8 +732,8 @@ const fl = ["aria-label"], bl = ["title"], yl = { class: "issue-link-actions" },
     function me(f, c, n = i.board) {
       f.ctrlKey || f.metaKey || f.shiftKey || f.altKey || (f.preventDefault(), i.locked || g("open", c, n));
     }
-    function ke({ entry: f, field: c }) {
-      return f.kind === "state" ? "Changed status" : f.field ? "Changed " + (c?.title ?? f.field) : f.kind === "approval.recorded" ? "Recorded an approval" : f.kind === "created" ? "Created the " + s.value.one : f.kind.replace(/[._]/g, " ");
+    function ke({ entry: f, field: c, label: n }) {
+      return n || (f.kind === "state" ? "Changed status" : f.field ? "Changed " + (c?.title ?? f.field) : f.kind === "created" ? "Created the " + s.value.one : f.kind.replace(/[._]/g, " "));
     }
     return (f, c) => (l(), o("section", {
       class: "issue-streams",
@@ -801,13 +801,13 @@ const fl = ["aria-label"], bl = ["title"], yl = { class: "issue-link-actions" },
                 id: n.comment.author,
                 name: e(ae)(n.comment.author)
               }, null, 8, ["id", "name"]),
-              $("div", Rl, [
-                $("div", zl, [
+              $("div", zl, [
+                $("div", Rl, [
                   $("strong", null, h(e(ae)(n.comment.author) ?? "Person unavailable"), 1),
                   $("time", {
                     datetime: n.comment.created_at,
                     title: e(Ne)(n.comment.created_at)
-                  }, h(e(ze)(n.comment.created_at, S.value)), 9, Pl),
+                  }, h(e(Re)(n.comment.created_at, S.value)), 9, Pl),
                   n.comment.edited_at ? (l(), o("span", {
                     key: 0,
                     class: "issue-comment-edited",
@@ -820,7 +820,7 @@ const fl = ["aria-label"], bl = ["title"], yl = { class: "issue-link-actions" },
                       size: "small",
                       severity: "secondary",
                       label: "Edit",
-                      "aria-label": "Edit comment from " + e(ze)(n.comment.created_at, S.value),
+                      "aria-label": "Edit comment from " + e(Re)(n.comment.created_at, S.value),
                       disabled: t.locked,
                       onClick: (N) => ue(n.comment)
                     }, null, 8, ["aria-label", "disabled", "onClick"]),
@@ -830,7 +830,7 @@ const fl = ["aria-label"], bl = ["title"], yl = { class: "issue-link-actions" },
                       size: "small",
                       severity: "secondary",
                       label: "Delete",
-                      "aria-label": "Delete comment from " + e(ze)(n.comment.created_at, S.value),
+                      "aria-label": "Delete comment from " + e(Re)(n.comment.created_at, S.value),
                       disabled: t.locked,
                       onClick: (N) => ve.value = n.comment.id
                     }, null, 8, ["aria-label", "disabled", "onClick"])
@@ -915,7 +915,7 @@ const fl = ["aria-label"], bl = ["title"], yl = { class: "issue-link-actions" },
                 $("time", {
                   datetime: n.entry.at,
                   title: e(Ne)(n.entry.at)
-                }, h(e(ze)(n.entry.at, S.value)), 9, Ml)
+                }, h(e(Re)(n.entry.at, S.value)), 9, Ml)
               ])
             ], 64))
           ], 2))), 128))
@@ -1097,7 +1097,7 @@ const fl = ["aria-label"], bl = ["title"], yl = { class: "issue-link-actions" },
           item: t.item,
           schema: t.schema,
           sequence: t.sequence,
-          onDenied: R
+          onDenied: z
         }, null, 8, ["work", "board", "item", "schema", "sequence"])
       ], 8, Xl)) : b("", !0)
     ], 8, pl));
@@ -1109,7 +1109,7 @@ async function Yl(t, v, u, s) {
 }
 const $e = 320, We = 760, Ql = 320;
 function _l(t) {
-  const v = E(480), u = E(We), s = z(() => Math.max($e, Math.min(u.value, v.value)));
+  const v = E(480), u = E(We), s = R(() => Math.max($e, Math.min(u.value, v.value)));
   let i, g = !1, m = !1, w;
   function C() {
     if (i)
@@ -1120,7 +1120,7 @@ function _l(t) {
   }
   async function k() {
     try {
-      const p = await zt();
+      const p = await Rt();
       if (!p) return;
       if (i = "work-kanban.issue-panel-width." + p, m) C();
       else {
@@ -1132,9 +1132,9 @@ function _l(t) {
   }
   be(t, (p, S, q) => {
     if (!p) return;
-    const R = (B) => {
+    const z = (B) => {
       u.value = Math.max($e, Math.min(We, B - Ql));
-    }, T = new ResizeObserver(([B]) => R(B.contentRect.width));
+    }, T = new ResizeObserver(([B]) => z(B.contentRect.width));
     T.observe(p), q(() => T.disconnect()), g || (g = !0, k());
   }, { immediate: !0, flush: "post" });
   function y(p) {
@@ -1197,7 +1197,7 @@ const ei = ["data-full-page", "role", "aria-labelledby"], ti = ["aria-label", "a
 }, hi = ["data-status-tone"], gi = { class: "kanban-status-options" }, wi = ["id"], $i = {
   key: 2,
   class: "kanban-issue-approval"
-}, xi = { key: 0 }, Ci = { class: "kx-head-sub" }, Si = { class: "kanban-issue-form-actions" }, Ri = { class: "kanban-issue-fields" }, zi = { class: "kx-head-sub" }, Pi = {
+}, xi = { key: 0 }, Ci = { class: "kx-head-sub" }, Si = { class: "kanban-issue-form-actions" }, zi = { class: "kanban-issue-fields" }, Ri = { class: "kx-head-sub" }, Pi = {
   key: 8,
   class: "kanban-issue-description",
   "aria-label": "Description"
@@ -1223,7 +1223,7 @@ const ei = ["data-full-page", "role", "aria-labelledby"], ti = ["aria-label", "a
     function S(a) {
       p.value = a.currentTarget.scrollTop > 0;
     }
-    const q = Je(), R = ft(), T = ft(), B = Yt(/* @__PURE__ */ new Map()), W = z(() => i.issue ? B.get(i.issue) : void 0), ae = z(() => W.value?.saving ?? !1), J = z(() => W.value?.command.uncertain ?? !1), V = z(() => ae.value || J.value), H = z(() => ua(i.schema)), L = z(() => {
+    const q = Je(), z = ft(), T = ft(), B = Yt(/* @__PURE__ */ new Map()), W = R(() => i.issue ? B.get(i.issue) : void 0), ae = R(() => W.value?.saving ?? !1), J = R(() => W.value?.command.uncertain ?? !1), V = R(() => ae.value || J.value), H = R(() => ua(i.schema)), L = R(() => {
       const a = i.summaryItem;
       if (m.value?.item.id === i.issue) return m.value?.item;
       if (!a || a.id !== i.issue || we(y.value)) return;
@@ -1231,16 +1231,16 @@ const ei = ["data-full-page", "role", "aria-labelledby"], ti = ["aria-label", "a
       Object.hasOwn(a.values, "assignee") && (K.assignee = dt(a.values.assignee));
       const ne = Object.fromEntries(Object.keys(K).map((ge) => [ge, "visible"]));
       return { id: d, key: r, type: A, state: Y, version: U, parent: Q, values: K, value_states: ne };
-    }), le = z(() => H.value.item_types.find((a) => a.id === L.value?.type)), Oe = z(() => H.value.processes.find((a) => a.id === le.value?.process)), re = z(() => Oe.value?.states.find((a) => a.id === L.value?.state)), ue = z(() => L.value ? ca(H.value, L.value) : []), Se = z(() => ue.value.filter((a) => m.value?.field_edit?.[a.code] === "editable")), ve = z(() => ue.value.filter((a) => va(a) || re.value?.require?.includes(a.code))), Ie = z(() => ue.value.filter((a) => !ve.value.includes(a))), me = Ce(async (a) => {
+    }), le = R(() => H.value.item_types.find((a) => a.id === L.value?.type)), Oe = R(() => H.value.processes.find((a) => a.id === le.value?.process)), re = R(() => Oe.value?.states.find((a) => a.id === L.value?.state)), ue = R(() => L.value ? ca(H.value, L.value) : []), Se = R(() => ue.value.filter((a) => m.value?.field_edit?.[a.code] === "editable")), ve = R(() => ue.value.filter((a) => va(a) || re.value?.require?.includes(a.code))), Ie = R(() => ue.value.filter((a) => !ve.value.includes(a))), me = Ce(async (a) => {
       const d = i.issue;
       if (!d) return { rows: [] };
       const r = i.board.board_id, A = await i.work.boardRead(r, "list_links", { item: { id: d }, limit: 50, after: a });
       return { rows: await ul(i.work, r, rl(H.value, r, d, A.links)), after: A.after };
-    }, (a) => JSON.stringify([a.type, a.outward, a.board, a.item])), ke = z(() => cl(H.value, me.rows.value)), f = E();
+    }, (a) => JSON.stringify([a.type, a.outward, a.board, a.item])), ke = R(() => cl(H.value, me.rows.value)), f = E();
     function c() {
       X.value?.hide(), f.value?.openLinkForm("blocks:inward");
     }
-    const n = z(() => m.value ? ma(H.value, m.value, ke.value.map((a) => a.peer.key)) : []), N = z(() => ue.value.find((a) => a.code === "title") ?? ue.value.find((a) => a.code === "name")), pe = z(() => ue.value.find((a) => a.code === "description")), Pt = z(() => ve.value.filter((a) => !["title", "name", "description"].includes(a.code))), ie = ce(), de = z(() => i.board.access.write && m.value?.access.write === !0), Lt = z(() => i.summaryAssignee && dt(i.summaryItem?.values.assignee));
+    const n = R(() => m.value ? ma(H.value, m.value, ke.value.map((a) => a.peer.key)) : []), N = R(() => ue.value.find((a) => a.code === "title") ?? ue.value.find((a) => a.code === "name")), pe = R(() => ue.value.find((a) => a.code === "description")), Pt = R(() => ve.value.filter((a) => !["title", "name", "description"].includes(a.code))), ie = ce(), de = R(() => i.board.access.write && m.value?.access.write === !0), Lt = R(() => i.summaryAssignee && dt(i.summaryItem?.values.assignee));
     function Ze(a) {
       const d = Lt.value, r = He(a);
       if (d && r?.id === d.id && r.kind === d.kind) return i.summaryAssignee;
@@ -1248,12 +1248,12 @@ const ei = ["data-full-page", "role", "aria-labelledby"], ti = ["aria-label", "a
     const At = xt(() => [
       ...ue.value.filter((a) => a.type === "principal" || a.form === "principal").map((a) => L.value?.values[a.code]),
       ...L.value?.gate?.approvals.map((a) => a.principal) ?? []
-    ].filter((a) => !Ze(a))), Ot = (a) => Ze(a) ?? At(a), Z = E(), It = z(() => H.value.fields.filter((a) => Z.value?.fields.includes(a.code))), Mt = z(() => i.plannedMove?.operations.find((a) => a.op === "transition"));
+    ].filter((a) => !Ze(a))), Ot = (a) => Ze(a) ?? At(a), Z = E(), It = R(() => H.value.fields.filter((a) => Z.value?.fields.includes(a.code))), Mt = R(() => i.plannedMove?.operations.find((a) => a.op === "transition"));
     function Ye() {
       m.value = void 0, w.value = void 0, Z.value = void 0, ie.value = void 0;
     }
     function Qe(a) {
-      we(a) && (R(), T(), Ye(), C.value = !1, y.value = a, g("denied", a));
+      we(a) && (z(), T(), Ye(), C.value = !1, y.value = a, g("denied", a));
     }
     async function _e(a) {
       const d = T();
@@ -1279,7 +1279,7 @@ const ei = ["data-full-page", "role", "aria-labelledby"], ti = ["aria-label", "a
     async function Dt(a, d = !1, r) {
       const A = i.issue;
       if (!A) return;
-      const Y = R();
+      const Y = z();
       C.value = !0, y.value = void 0;
       try {
         const U = i.board.board_id, Q = i.board.access.write, ne = await ((d ? i.initialIssue?.(U, A, Q, a) : void 0) ?? mt(i.work, U, A, Q, a, r));
@@ -1297,13 +1297,13 @@ const ei = ["data-full-page", "role", "aria-labelledby"], ti = ["aria-label", "a
       }
     }
     v({
-      openedItem: z(() => m.value?.item),
+      openedItem: R(() => m.value?.item),
       refresh: (a) => {
         if (i.issue && !we(y.value)) return he(a);
       }
     });
     function Et(a) {
-      R(), T(), X.value?.hide(), Ye(), me.reset(), C.value = !1, k.value = void 0, y.value = void 0, D.value = W.value?.problem, a && (he(i.sequence, !0), Re(() => {
+      z(), T(), X.value?.hide(), Ye(), me.reset(), C.value = !1, k.value = void 0, y.value = void 0, D.value = W.value?.problem, a && (he(i.sequence, !0), ze(() => {
         M.value?.focus({ preventScroll: !0 });
         const d = M.value?.parentElement;
         d && (d.scrollTop = 0);
@@ -1316,7 +1316,7 @@ const ei = ["data-full-page", "role", "aria-labelledby"], ti = ["aria-label", "a
       },
       { immediate: !0 }
     ), Qt(() => {
-      R(), T();
+      z(), T();
     });
     function et(a, d) {
       V.value || g("open", a, d);
@@ -1802,11 +1802,11 @@ const ei = ["data-full-page", "role", "aria-labelledby"], ti = ["aria-label", "a
               label: "More fields"
             }, {
               default: G(() => [
-                $("dl", Ri, [
+                $("dl", zi, [
                   (l(!0), o(j, null, _(Ie.value, (r) => (l(), o("div", {
                     key: r.code
                   }, [
-                    $("dt", zi, h(r.title), 1),
+                    $("dt", Ri, h(r.title), 1),
                     $("dd", null, [
                       x(Ee, Pe({ ref_for: !0 }, Me(r)), null, 16)
                     ])

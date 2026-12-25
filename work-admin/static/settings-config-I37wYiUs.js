@@ -7243,7 +7243,7 @@ const lf = {
   role: "alert"
 }, nf = {
   key: 1,
-  class: "work-notice",
+  class: "work-notice work-notice-done",
   role: "status"
 }, sf = {
   key: 2,
@@ -9248,7 +9248,7 @@ const Tp = { class: "work-section-layout" }, Ip = { class: "kx-main" }, Dp = ["a
   class: "kx-err work-alert-actions"
 }, Ap = { role: "alert" }, Ep = {
   key: 2,
-  class: "work-notice",
+  class: "work-notice work-notice-done",
   role: "status"
 }, Op = {
   key: 3,

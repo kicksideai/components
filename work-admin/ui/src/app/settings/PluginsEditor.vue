@@ -161,7 +161,7 @@ async function recover(id: string) {
 </script>
 <template>
   <section class="work-stack work-plugins" aria-label="Plugins editor">
-    <div v-if="error" class="kx-err" role="alert">{{ error }}</div><p v-if="saved" class="work-notice" role="status">{{ saved }}</p>
+    <div v-if="error" class="kx-err" role="alert">{{ error }}</div><p v-if="saved" class="work-notice work-notice-done" role="status">{{ saved }}</p>
     <p v-if="pendingNote" class="work-muted work-small" role="status">Plugin changes take effect after you review and apply them.</p>
     <p v-if="!options.length && !pack" class="kx-loading">No installed plugins are visible to you.</p>
 
