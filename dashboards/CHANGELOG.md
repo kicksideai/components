@@ -1,6 +1,13 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Changelog
 
+## [0.1.2](https://github.com/kicksideai/components/compare/dashboards-v0.1.1...dashboards-v0.1.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* **dashboards:** cluster registry scopes, live-service scaling, workflow push, retention & Shadow DOM tokens ([#724](https://github.com/kicksideai/components/issues/724)) ([527bc27](https://github.com/kicksideai/components/commit/527bc27608e06b51db6d7ae3e77807939c13c06e))
+
 ## [0.1.1](https://github.com/kicksideai/components/compare/dashboards-v0.1.0...dashboards-v0.1.1) (2026-12-25)
 
 
