@@ -46,19 +46,25 @@ local RENEW_MS = topic_lib.RENEW_MS
 -- A subscription ends when it was not renewed within twice renew_ms.
 local LIFETIME_SECONDS = math.floor(2 * RENEW_MS / 1000)
 local MAX_PER_USER = 200
+local MAX_RECENT_NOTICES = 1000
 local MAX_HELD = 64
 local STREAM_IDLE_SECONDS = 120
+local WORKFLOW_EVENT_SYSTEM = "kickside.workflows.runs"
+local WORKFLOW_FINISHED_KIND = "kickside.workflows.runs.events:finished"
+local WORKFLOW_READER = "kickside.workflows.data:readable"
 
 -- State. A subscription:
 --   id, topic, user, page, revision, point (page-local name), point_id, spec, args_key,
 --   stream_key, state ("pending" or "active"), held (list of messages), last_sent (seq),
 --   deadline (unix seconds), index (key of by_point)
 local subs = {}
+local total_subs = 0
 local by_point = {}
 local by_topic = {}
 local per_user = {}
 local streams = {}
 local pages = {}
+local db_queries = 0
 
 local function is_table(v)
     return type(v) == "table"
@@ -82,6 +88,7 @@ local function current_revision(page_id)
     if derr then
         return nil, "database"
     end
+    db_queries = db_queries + 1
     local rows, qerr = db:query("SELECT revision FROM dash_pages WHERE page_id = ? AND published = 1", { page_id })
     db:release()
     if qerr or not rows then
@@ -179,12 +186,40 @@ local function hub_of(user)
 end
 
 local by_notice, recent_notices, pending_notices = {}, {}, {}
+local recent_notice_count = 0
 local notices_enabled = false
+local workflow_notices_enabled = false
 local malformed_notices = 0
 local received_notices = 0
 
 local function notice_now()
     return time.now():unix_nano() / 1e6
+end
+
+local function delete_recent_notice(key)
+    if recent_notices[key] ~= nil then
+        recent_notices[key] = nil
+        recent_notice_count = math.max(0, recent_notice_count - 1)
+    end
+end
+
+local function evict_oldest_recent_notice()
+    local victim_key, victim_at
+    for key, recent in pairs(recent_notices) do
+        if not pending_notices[key] and (victim_at == nil or recent.at < victim_at) then
+            victim_key, victim_at = key, recent.at
+        end
+    end
+    if not victim_key then
+        for key, recent in pairs(recent_notices) do
+            if victim_at == nil or recent.at < victim_at then
+                victim_key, victim_at = key, recent.at
+            end
+        end
+    end
+    if victim_key then
+        delete_recent_notice(victim_key)
+    end
 end
 
 local function unlink_notice_key(sub, key)
@@ -205,6 +240,7 @@ local function remove(id)
         unlink_notice_key(sub, key)
     end
     subs[id] = nil
+    total_subs = math.max(0, total_subs - 1)
     by_topic[sub.topic] = nil
     local set = by_point[sub.index]
     if set then
@@ -306,18 +342,19 @@ local function install_notice_keys(sub, keys, started_at)
     end
 end
 
-local function receive_notice(event)
-    local key = type(event) == "table" and notice_keys.key(rawget(event, "data"))
-    if not key then
-        trace("malformed", { kind = type(event) })
-        malformed_notices = malformed_notices + 1
-        return
-    end
+local function record_notice_key(key)
     received_notices = received_notices + 1
     local now = notice_now()
-    local recent = recent_notices[key] or {}
+    local recent = recent_notices[key]
+    if not recent then
+        if recent_notice_count >= MAX_RECENT_NOTICES then
+            evict_oldest_recent_notice()
+        end
+        recent = {}
+        recent_notices[key] = recent
+        recent_notice_count = recent_notice_count + 1
+    end
     recent.at = now
-    recent_notices[key] = recent
     if by_notice[key] then
         local due = notice_rate.due(now, recent.sent_at, pending_notices[key])
         pending_notices[key] = due
@@ -327,6 +364,46 @@ local function receive_notice(event)
         return due
     end
     trace("received, no subscription", { key = key })
+    return nil
+end
+
+local function receive_notice(event)
+    local key = type(event) == "table" and notice_keys.key(rawget(event, "data"))
+    if not key then
+        trace("malformed", { kind = type(event) })
+        malformed_notices = malformed_notices + 1
+        return nil
+    end
+    return record_notice_key(key)
+end
+
+-- Translates a workflow completion event on kickside.workflows.runs into a
+-- kickside.workflows.data:readable change notice for workflow:<workflow_id>.
+-- Viewers still re-read through /points/<point> strictly under their own ACL.
+local function receive_workflow_event(event)
+    if type(event) ~= "table" then
+        return nil
+    end
+    local data = rawget(event, "data")
+    local workflow_id
+    if type(data) == "table" then
+        local status = data.status
+        if type(status) == "string" and status ~= "" and status ~= "completed" and status ~= "finished" then
+            return nil
+        end
+        workflow_id = data.workflow_id or data.component_id or data.id
+    end
+    if (type(workflow_id) ~= "string" or workflow_id == "") and type(rawget(event, "path")) == "string" then
+        workflow_id = rawget(event, "path")
+    end
+    if type(workflow_id) ~= "string" or workflow_id == "" or workflow_id:find("[%s:]") then
+        return nil
+    end
+    local key = notice_keys.key({ reader = WORKFLOW_READER, target = "workflow:" .. workflow_id })
+    if not key then
+        return nil
+    end
+    return record_notice_key(key)
 end
 
 -- The publish counter of every published page, or nil when the database cannot say.
@@ -335,6 +412,7 @@ local function published_revisions()
     if derr then
         return nil
     end
+    db_queries = db_queries + 1
     local rows, qerr = db:query("SELECT page_id, revision FROM dash_pages WHERE published = 1")
     db:release()
     if qerr or not rows then
@@ -447,7 +525,7 @@ function ops.register(m)
         return fail("not_found")
     end
     local signal, stream = live_parts(decl.meta)
-    if (per_user[user] or 0) >= MAX_PER_USER then
+    if (per_user[user] or 0) >= MAX_PER_USER or total_subs >= live_compile.max_subscriptions() then
         return fail("too_many")
     end
     local effective, code, bad = effective_args(page, page_point, m)
@@ -491,6 +569,7 @@ function ops.register(m)
         deadline = clock.now() + LIFETIME_SECONDS,
     }
     subs[id] = sub
+    total_subs = total_subs + 1
     by_topic[sub.topic] = id
     by_point[sub.index] = by_point[sub.index] or {}
     by_point[sub.index][id] = sub
@@ -761,7 +840,7 @@ local function sweep()
         local cutoff = notice_now() - NOTICE_HISTORY_MS
         for key, recent in pairs(recent_notices) do
             if recent.at <= cutoff and not pending_notices[key] then
-                recent_notices[key] = nil
+                delete_recent_notice(key)
             end
         end
         if malformed_notices > 0 then
@@ -821,7 +900,25 @@ function ops.info()
             active = active + 1
         end
     end
-    return { subscriptions = #ids, pending = pending, active = active, ids = ids, notices = received_notices }
+    local idle = next(subs) == nil
+        and next(streams) == nil
+        and next(pages) == nil
+        and next(recent_notices) == nil
+        and next(pending_notices) == nil
+        and malformed_notices == 0
+    return {
+        subscriptions = #ids,
+        total_subs = total_subs,
+        max_subscriptions = live_compile.max_subscriptions(),
+        pending = pending,
+        active = active,
+        ids = ids,
+        notices = received_notices,
+        recent_notices = recent_notice_count,
+        db_queries = db_queries,
+        idle = idle,
+        workflow_notices = workflow_notices_enabled,
+    }
 end
 
 -- ── the loop ─────────────────────────────────────────────────────────
@@ -848,6 +945,16 @@ end
 -- The sender proves who it is before an operation for a viewer runs (proof.lua). The checks run beside this loop.
 local gate = proof_lib.new(find_sub, answer)
 
+local function has_sweep_work()
+    return next(subs) ~= nil
+        or next(streams) ~= nil
+        or next(pages) ~= nil
+        or next(recent_notices) ~= nil
+        or next(pending_notices) ~= nil
+        or malformed_notices > 0
+        or gate.active()
+end
+
 local function handle(msg)
     local m = msg:payload():data()
     if not is_table(m) or type(m.op) ~= "string" or type(m.reply_topic) ~= "string" then
@@ -856,9 +963,10 @@ local function handle(msg)
     local from = msg:from()
     if not ops[m.op] then
         answer(m, fail("unknown_op"), from)
-    elseif m.op == "register" and type(m.user) == "string" and (per_user[m.user] or 0) >= MAX_PER_USER then
-        -- The per-user limit answers before the proof, to spare the check. The claimed user only refuses
-        -- early here, it never allows anything.
+    elseif m.op == "register" and (total_subs >= live_compile.max_subscriptions()
+        or (type(m.user) == "string" and (per_user[m.user] or 0) >= MAX_PER_USER)) then
+        -- The global and per-user limits answer before the proof, to spare the check. The claimed user
+        -- only refuses early here, it never allows anything.
         answer(m, fail("too_many"), from)
     elseif proof_lib.needs(m.op) then
         gate.accept(m, from)
@@ -869,6 +977,7 @@ end
 
 local function main()
     local subscription, notice_channel
+    local workflow_subscription, workflow_channel
     if live_compile.change_notices_enabled() then
         local err
         subscription, err = event_bus.subscribe("kickside.dashboards.data", "changed")
@@ -877,25 +986,45 @@ local function main()
         else
             logger:warn("dashboards: cannot subscribe to change notices", { error = tostring(err) })
         end
+        -- Optional decoupled listener for workflow run completion events: zero hard dependency
+        -- on platform/workflows, and viewers still re-read strictly under their own ACL.
+        local wf_sub, wf_err = event_bus.subscribe(WORKFLOW_EVENT_SYSTEM, WORKFLOW_FINISHED_KIND)
+        if wf_sub then
+            workflow_subscription = wf_sub
+            workflow_channel = wf_sub:channel()
+        else
+            logger:debug("dashboards: workflow completion notice subscription skipped", { error = tostring(wf_err) })
+        end
     end
     notices_enabled = notice_channel ~= nil
-    logger:info("dashboards: live service change notices", { enabled = notices_enabled })
+    workflow_notices_enabled = workflow_channel ~= nil
+    logger:info("dashboards: live service change notices", { enabled = notices_enabled, workflow_notices = workflow_notices_enabled })
     local events = process.events()
     local claimed, stop_reason, rerr = registry_scope.claim_singleton(SERVICE_NAME, events)
     if not claimed then
         if subscription then subscription:close() end
+        if workflow_subscription then workflow_subscription:close() end
         if stop_reason then return true end
         logger:error("dashboards: live service cannot register its name", { error = tostring(rerr) })
         return nil, rerr
     end
     local inbox = process.inbox()
     logger:info("dashboards: live service started")
-    local timer = time.after(TICK)
+    local timer
     local notice_timer, timer_due
     while true do
-        local cases = { inbox:case_receive(), events:case_receive(), timer:case_receive(), gate.checked:case_receive() }
+        local cases = { inbox:case_receive(), events:case_receive(), gate.checked:case_receive() }
+        if not timer and has_sweep_work() then
+            timer = time.after(TICK)
+        end
+        if timer then
+            cases[#cases + 1] = timer:case_receive()
+        end
         if notice_channel then
             cases[#cases + 1] = notice_channel:case_receive()
+        end
+        if workflow_channel then
+            cases[#cases + 1] = workflow_channel:case_receive()
         end
         if not notice_timer and next(pending_notices) then
             timer_due = math.huge
@@ -919,8 +1048,22 @@ local function main()
                 -- Without this channel no change gives a signal. The supervisor starts the service again with a new
                 -- event subscription; the tiles then get 404 at their next renewal and subscribe again.
                 if subscription then subscription:close() end
+                if workflow_subscription then workflow_subscription:close() end
                 logger:error("dashboards: the channel of the change notices closed; the live service ends and starts again")
                 error("the channel of the change notices closed")
+            end
+        elseif picked.channel == workflow_channel then
+            if picked.ok then
+                local due = receive_workflow_event(picked.value)
+                if due and notice_timer and due < timer_due then
+                    notice_timer = nil
+                end
+            else
+                if workflow_subscription then workflow_subscription:close() end
+                workflow_subscription = nil
+                workflow_channel = nil
+                workflow_notices_enabled = false
+                logger:debug("dashboards: workflow completion notice channel closed")
             end
         elseif picked.channel == notice_timer then
             notice_timer = nil
@@ -929,10 +1072,12 @@ local function main()
             local event = picked.value
             if not event or event.kind == process.event.CANCEL then
                 if subscription then subscription:close() end
+                if workflow_subscription then workflow_subscription:close() end
                 registry_scope.release_singleton(SERVICE_NAME)
                 return true
             end
         elseif picked.channel == timer then
+            timer = nil
             local ok, err = pcall(sweep)
             if not ok then
                 logger:error("dashboards: live sweep failed", { error = tostring(err) })
@@ -941,7 +1086,6 @@ local function main()
             if not ticked then
                 logger:error("dashboards: live requests that wait failed", { error = tostring(terr) })
             end
-            timer = time.after(TICK)
         elseif picked.channel == gate.checked then
             local ok, err = pcall(gate.settle, picked.value)
             if not ok then
@@ -950,6 +1094,7 @@ local function main()
         elseif picked.channel == inbox then
             if not picked.ok then
                 if subscription then subscription:close() end
+                if workflow_subscription then workflow_subscription:close() end
                 registry_scope.release_singleton(SERVICE_NAME)
                 return true
             end

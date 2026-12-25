@@ -197,9 +197,27 @@ local function data_as_of(result, tables)
     return oldest
 end
 
+local WORKFLOW_READER = "kickside.workflows.data:readable"
+
 local function changes_of(result, tables, reader, dates)
-    local notices = {}
-    for _, name in ipairs(tables) do notices[#notices + 1] = { reader = reader, target = name } end
+    local notices, seen_notice = {}, {}
+    local function add_notice(target)
+        if not seen_notice[target] then
+            seen_notice[target] = true
+            notices[#notices + 1] = { reader = reader, target = target }
+        end
+    end
+    for _, name in ipairs(tables) do
+        add_notice(name)
+        -- Multi-dataset workflow outputs (workflow:<id>.<field>) also subscribe to the
+        -- base workflow target so a single workflow completion signal refreshes all tiles.
+        if reader == WORKFLOW_READER then
+            local base = name:match("^(workflow:[^%.]+)%.")
+            if base then
+                add_notice(base)
+            end
+        end
+    end
     local versions = result.data_versions
     local column_versions = type(result.columns_versions) == "table" and result.columns_versions or {}
     local pairs_list = {}

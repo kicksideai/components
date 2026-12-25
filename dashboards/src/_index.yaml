@@ -1659,11 +1659,13 @@ entries:
   - name: retention
     kind: library.lua
     meta:
-      comment: Removes expired action log rows, slow results, last good results and read buckets (WP2)
+      comment: Removes expired action log rows, slow results, last good results, read buckets, intents, publish keys, builds and browser quota rows (WP2)
     source: file://retention.lua
     imports:
       action_log: kickside.dashboards:action_log
       operations: kickside.dashboards:operations
+      publish_keys: kickside.dashboards:publish_keys
+      staging: kickside.dashboards:staging
 
   # The cleanup service runs retention on a timer. A message with the topic "run" runs it at once.
   - name: cleanup
@@ -2053,7 +2055,9 @@ entries:
     groups:
       - kickside.dashboards:live_actor
     policy:
-      resources: kickside.dashboards.data
+      resources:
+        - kickside.dashboards.data
+        - kickside.workflows.runs
       actions: events.subscribe
       effect: allow
 
