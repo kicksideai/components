@@ -9,34 +9,44 @@
 local sql = require("sql")
 local json = require("json")
 local time = require("time")
+local errors = require("errors")
 local consts = require("sso_consts")
 
 local M = {}
 
-local function now_unix()
+local function now_unix(): number
     return math.floor(time.now():unix())
 end
 
-local function get_db()
-    local db, err = sql.get(consts.db_id())
-    if err or not db then
-        return nil, "flow store unavailable"
+local function get_db(): (unknown?, error?)
+    local db_id, id_err = consts.resolve_db_id()
+    if id_err or not db_id then
+        return nil, id_err or consts.new_error(errors.UNAVAILABLE, "flow store unavailable", "FLOW_STORE_UNAVAILABLE")
     end
-    return db
+    local db, err = sql.get(db_id)
+    if err or not db then
+        return nil, consts.wrap_error(err, errors.UNAVAILABLE, "flow store unavailable", "FLOW_STORE_UNAVAILABLE")
+    end
+    return db, nil
 end
 
 -- put persists a flow payload under its state for up to ttl seconds, and prunes
 -- expired rows opportunistically so the table stays bounded.
-function M.put(state, payload, ttl)
+function M.put(state: unknown, payload: { [string]: unknown }, ttl: number?): (boolean, error?)
     if type(state) ~= "string" or state == "" then
-        return false, "state is required"
+        return false, consts.new_error(errors.INVALID, "state is required", "FLOW_STATE_REQUIRED")
     end
     local encoded, jerr = json.encode(payload)
     if jerr or type(encoded) ~= "string" then
-        return false, "failed to encode flow payload"
+        return false, consts.wrap_error(jerr, errors.INTERNAL, "failed to encode flow payload", "FLOW_ENCODE_FAILED")
     end
-    local db, err = get_db()
-    if err or not db then return false, err end
+    local raw_db, err = get_db()
+    if err or not raw_db then return false, err end
+    local db = raw_db :: {
+        type: (self: unknown) -> string,
+        execute: (self: unknown, query: string, args: { unknown }) -> (unknown, unknown),
+        release: (self: unknown) -> (),
+    }
 
     local now = now_unix()
     local ttl_sec = tonumber(ttl) or consts.FLOW_TTL_SECONDS
@@ -66,17 +76,22 @@ function M.put(state, payload, ttl)
     db:release()
 
     if werr then
-        return false, "failed to store flow: " .. tostring(werr)
+        return false, consts.wrap_error(werr, errors.INTERNAL, "failed to store flow", "FLOW_STORE_WRITE_FAILED")
     end
-    return true
+    return true, nil
 end
 
 -- take atomically consumes and returns the flow payload for a state (one-time
 -- use across all cluster nodes), or nil when absent/expired.
-function M.take(state)
-    if type(state) ~= "string" or state == "" then return nil end
-    local db, err = get_db()
-    if err or not db then return nil, err end
+function M.take(state: unknown): ({ [string]: unknown }?, error?)
+    if type(state) ~= "string" or state == "" then return nil, nil end
+    local raw_db, err = get_db()
+    if err or not raw_db then return nil, err end
+    local db = raw_db :: {
+        type: (self: unknown) -> string,
+        query: (self: unknown, query: string, args: { unknown }) -> ({ { payload: unknown? } }?, unknown),
+        release: (self: unknown) -> (),
+    }
 
     local now = now_unix()
     local rows, qerr
@@ -94,18 +109,18 @@ function M.take(state)
     db:release()
 
     if qerr then
-        return nil, "flow store query failed: " .. tostring(qerr)
+        return nil, consts.wrap_error(qerr, errors.INTERNAL, "flow store query failed", "FLOW_STORE_QUERY_FAILED")
     end
-    if type(rows) ~= "table" or #rows == 0 then
-        return nil
+    if type(rows) ~= "table" or #(rows :: { { payload: unknown? } }) == 0 then
+        return nil, nil
     end
-    local raw = rows[1] and rows[1].payload
-    if raw == nil then return nil end
+    local raw = (rows :: { { payload: unknown? } })[1] and (rows :: { { payload: unknown? } })[1].payload
+    if raw == nil then return nil, nil end
     local payload, derr = json.decode(tostring(raw))
     if derr or type(payload) ~= "table" then
-        return nil, "corrupt flow payload"
+        return nil, consts.wrap_error(derr, errors.INTERNAL, "corrupt flow payload", "FLOW_CORRUPT_PAYLOAD")
     end
-    return payload
+    return payload :: { [string]: unknown }, nil
 end
 
 return M

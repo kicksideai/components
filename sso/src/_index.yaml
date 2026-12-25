@@ -44,6 +44,7 @@ entries:
   - name: target_db
     kind: ns.requirement
     meta:
+      value_kind: db.sql
       comment: SQL database resource backing app_user_identities and app_sso_flows.
       description: SQL database resource backing app_user_identities and app_sso_flows.
     targets:
@@ -138,6 +139,8 @@ entries:
     meta: { comment: Mints a session token through the user_provisioning contract (mirrors the password-login path). }
     source: file://session.lua
     modules: [contract]
+    imports:
+      sso_consts: kickside.sso:consts
 
   # ─── Settings validation (validate_func) ─────────────────────────────
   # Shared enable-gate logic. Each provider submodule declares its OWN validate

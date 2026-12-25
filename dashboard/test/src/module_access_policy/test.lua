@@ -50,17 +50,17 @@ local function define_tests()
                 test.eq(requirement.data.default, "kickside.security.groups:members", id)
             end
         end)
-        test.it("declares typed host resources with default bindings", function()
+        test.it("declares typed host resources without hardcoded app defaults", function()
             local requirements = {
-                ["kickside.dashboard:api_router"] = { kind = "http.router", default = "app:api" },
-                ["kickside.dashboard:ui_server"] = { kind = "http.service", default = "app:gateway" },
+                ["kickside.dashboard:api_router"] = { kind = "http.router" },
+                ["kickside.dashboard:ui_server"] = { kind = "http.service" },
             }
             for id, expected in pairs(requirements) do
                 local requirement, err = registry.get(id)
                 test.is_nil(err, id)
                 test.not_nil(requirement, id)
                 test.eq(requirement.meta.value_kind, expected.kind, id)
-                test.eq(requirement.data.default, expected.default, id)
+                test.is_nil(requirement.data.default, id)
             end
         end)
         test.it("admits owned member endpoints and rejects other modules", function()

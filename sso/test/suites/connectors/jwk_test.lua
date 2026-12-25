@@ -1,5 +1,6 @@
 local test = require("test")
 local crypto = require("crypto")
+local errors = require("errors")
 local jwk = require("sso_jwk")
 
 -- Proves the hand-rolled JWK→SPKI-PEM DER encoder is correct: a JWT signed with a
@@ -84,7 +85,7 @@ local function define_tests()
         it("rejects a jwk missing modulus/exponent", function()
             local pem, err = jwk.to_pem({ kty = "RSA" })
             test.is_nil(pem)
-            test.is_true(type(err) == "string")
+            test.is_true(errors.is(err, errors.INVALID), tostring(err))
         end)
     end)
 
@@ -120,19 +121,19 @@ local function define_tests()
         it("rejects a curve other than P-256", function()
             local pem, err = jwk.to_pem({ kty = "EC", crv = "P-384", x = EC_X, y = EC_Y })
             test.is_nil(pem)
-            test.is_true(type(err) == "string")
+            test.is_true(errors.is(err, errors.INVALID), tostring(err))
         end)
 
         it("rejects coordinates that are not 32 bytes", function()
             local pem, err = jwk.to_pem({ kty = "EC", crv = "P-256", x = EC_X:sub(1, 20), y = EC_Y })
             test.is_nil(pem)
-            test.is_true(type(err) == "string")
+            test.is_true(errors.is(err, errors.INVALID), tostring(err))
         end)
 
         it("rejects a jwk missing coordinates", function()
             local pem, err = jwk.to_pem({ kty = "EC", crv = "P-256" })
             test.is_nil(pem)
-            test.is_true(type(err) == "string")
+            test.is_true(errors.is(err, errors.INVALID), tostring(err))
         end)
     end)
 end
