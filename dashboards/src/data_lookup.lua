@@ -7,6 +7,7 @@ local notice_keys = require("notice_keys")
 local args_lib = require("args")
 
 local SETTINGS_ID = "kickside.dashboards:live_settings"
+local WORKFLOW_READER = "kickside.workflows.data:readable"
 
 -- The declarations are cached for 5 s in this process. The setting is read on each call, so
 -- a changed setting applies to the next read.
@@ -75,6 +76,12 @@ local function lookup(input)
             if namespace and namespace == notice_keys.namespace(entry.id) then
                 found[reader] = true
             end
+        end
+        -- live_service subscribes directly to kickside.workflows.runs completion events
+        -- when workflows is installed, so workflow readable targets support instant push
+        -- notices without coupling platform/workflows back to dashboards.
+        if registry.get(WORKFLOW_READER) ~= nil then
+            found[WORKFLOW_READER] = true
         end
         declarations = found
         expires = now + 5e9

@@ -49,11 +49,22 @@ entries:
     lifecycle:
       auto_start: true
 
+  - name: token_mem
+    kind: store.memory
+
+  - name: token_store
+    kind: security.token_store
+    store: app:token_mem
+    default_expiration: 1h
+    token_length: 32
+
   - name: api
     kind: http.router
     meta:
       server: gateway
     prefix: /api/v1
+    options:
+      token_store: app:token_store
 
   - name: user
     kind: security.policy
@@ -639,6 +650,19 @@ entries:
       store_rows: kickside.dashboards.data:store_rows_lib
     method: run
 
+  - name: registry_scope_test
+    kind: function.lua
+    meta:
+      type: test
+      group: kickside/dashboards
+      suite: registry_scope
+    source: file://registry_scope_test.lua
+    modules: [registry]
+    imports:
+      test: wippy.test:test
+      registry_scope: kickside.dashboards:registry_scope
+    method: run
+
   - name: workflow_dashboard_test
     kind: function.lua
     meta:
@@ -653,4 +677,41 @@ entries:
       publish: kickside.dashboards:publish
       read: kickside.dashboards:read
       remove: kickside.dashboards:remove
+    method: run
+
+  - name: live_scale_and_workflow_push_test
+    kind: function.lua
+    meta:
+      type: test
+      group: kickside/dashboards
+      suite: live_scale_and_workflow_push
+    source: file://live_scale_and_workflow_push_test.lua
+    modules: [events, funcs, json, registry, security, time, uuid]
+    imports:
+      test: wippy.test:test
+      live_client: kickside.dashboards:live_client
+      registry_scope: kickside.dashboards:registry_scope
+      kickside_access: kickside.dashboards:kickside_access
+      component_binding: kickside.dashboards:component_binding
+    method: run
+
+  - name: retention_and_kept_store_test
+    kind: function.lua
+    meta:
+      type: test
+      group: kickside/dashboards
+      suite: retention_and_kept_store
+    source: file://retention_and_kept_store_test.lua
+    modules: [funcs, hash, json, security, time, uuid]
+    imports:
+      test: wippy.test:test
+      database: kickside.dashboards:database
+      retention: kickside.dashboards:retention
+      action_log: kickside.dashboards:action_log
+      operations: kickside.dashboards:operations
+      publish_keys: kickside.dashboards:publish_keys
+      staging: kickside.dashboards:staging
+      registry_scope: kickside.dashboards:registry_scope
+      kickside_access: kickside.dashboards:kickside_access
+      component_binding: kickside.dashboards:component_binding
     method: run

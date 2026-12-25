@@ -9,6 +9,7 @@
 -- The caller needs the rights to look up a process, send to it and listen.
 local time = require("time")
 local uuid = require("uuid")
+local registry_scope = require("registry_scope")
 
 local M = {}
 
@@ -17,7 +18,7 @@ M.REQUEST_TOPIC = "call"
 M.DEFAULT_TIMEOUT = "5s"
 
 function M.call(op, fields, timeout)
-    local pid, lerr = process.registry.lookup(M.SERVICE_NAME)
+    local pid, lerr = registry_scope.lookup_consistent(M.SERVICE_NAME)
     if not pid then
         return nil, "the subscription service is not running: " .. tostring(lerr)
     end

@@ -28,6 +28,7 @@ local broker = require("broker")
 local read_memory = require("read_memory")
 local hooks = require("hooks")
 local reconcile = require("reconcile")
+local registry_scope = require("registry_scope")
 
 local DEFAULT_INTERVAL = 30
 local WAKE = "1s"
@@ -173,14 +174,16 @@ local function main(opts)
     if type(opts.database) == "string" then
         reconcile.use_database(opts.database)
     end
-    local _, rerr = process.registry.register(type(opts.name) == "string" and opts.name or broker.NAME)
-    if rerr then
+    local service_name = type(opts.name) == "string" and opts.name or broker.NAME
+    local events = process.events()
+    local claimed, stop_reason, rerr = registry_scope.claim_singleton(service_name, events)
+    if not claimed then
+        if stop_reason then return true end
         logger:error("dashboards: page service: name taken", { error = tostring(rerr) })
         return nil, rerr
     end
 
     local requests = process.listen("request")
-    local events = process.events()
 
     -- Wait for the migrations. On a fresh database the service starts before they have run, and no
     -- pass may read a table that does not exist yet. Requests that arrive meanwhile wait in a list
@@ -199,6 +202,7 @@ local function main(opts)
             local wait = time.after("200ms")
             local picked = channel.select({ events:case_receive(), requests:case_receive(), wait:case_receive() })
             if picked.channel == events and picked.value.kind == process.event.CANCEL then
+                registry_scope.release_singleton(service_name)
                 return true
             elseif picked.channel == requests and type(picked.value) == "table" then
                 if picked.value.op == "status" then
@@ -233,10 +237,12 @@ local function main(opts)
         local picked = channel.select({ requests:case_receive(), events:case_receive(), wake:case_receive() })
         if picked.channel == events then
             if picked.value.kind == process.event.CANCEL then
+                registry_scope.release_singleton(service_name)
                 return true
             end
         elseif picked.channel == requests then
             if picked.ok == false then
+                registry_scope.release_singleton(service_name)
                 return true
             end
             local message = picked.value

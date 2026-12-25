@@ -2,6 +2,7 @@
 local time = require("time")
 local uuid = require("uuid")
 local security = require("security")
+local registry_scope = require("registry_scope")
 
 local M = {}
 
@@ -12,7 +13,7 @@ local STAGES = { accepted = { next = "queue_ms", late = "capture_dropped" }, sta
 
 -- on_stage, when given, hears each stage (accepted, started) as it comes.
 function M.call(request, wait_ms, on_stage)
-    local pid = process.registry.lookup("kickside.dashboards.capture")
+    local pid = registry_scope.lookup_consistent("kickside.dashboards.capture")
     if not pid then return nil, "capture_failed" end
     request.reply_topic = "dash.capture.reply." .. uuid.v4()
     local replies = process.listen(request.reply_topic)

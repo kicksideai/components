@@ -51,10 +51,31 @@ function M.subscribe_url(page_id, point_name, stream_off, params_text)
     return url
 end
 
+M.DEFAULT_MAX_SUBSCRIPTIONS = 2000
+M.MIN_MAX_SUBSCRIPTIONS = 1
+M.MAX_MAX_SUBSCRIPTIONS = 100000
+
 -- True only when the live settings entry can be read and does not turn change notices off.
 function M.change_notices_enabled()
     local ok, entry = pcall(registry.get, M.SETTINGS_ID)
     return ok and is_table(entry) and is_table(entry.meta) and entry.meta.change_notices ~= false or false
+end
+
+-- Global cap on concurrent subscriptions held by the live service across all users.
+function M.max_subscriptions()
+    local ok, entry = pcall(registry.get, M.SETTINGS_ID)
+    local value = ok and is_table(entry) and is_table(entry.meta) and entry.meta.max_subscriptions or nil
+    if type(value) ~= "number" or value ~= value or value == math.huge or value == -math.huge then
+        return M.DEFAULT_MAX_SUBSCRIPTIONS
+    end
+    local n = math.floor(value)
+    if n < M.MIN_MAX_SUBSCRIPTIONS then
+        return M.MIN_MAX_SUBSCRIPTIONS
+    end
+    if n > M.MAX_MAX_SUBSCRIPTIONS then
+        return M.MAX_MAX_SUBSCRIPTIONS
+    end
+    return n
 end
 
 -- The interval at which a tile asks for the version of its point, in milliseconds. It comes from the entry

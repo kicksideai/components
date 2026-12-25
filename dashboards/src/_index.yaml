@@ -1183,6 +1183,15 @@ entries:
     imports:
       live_topic: kickside.dashboards:live_topic
 
+  - name: registry_scope
+    kind: library.lua
+    meta:
+      comment: Explicit cross-node process.registry scoping helpers (EVENTUAL/CONSISTENT lookups, singleton claim/failover)
+    source: file://registry_scope.lua
+    modules:
+      - time
+      - logger
+
   - name: live
     kind: library.lua
     meta:
@@ -1193,6 +1202,7 @@ entries:
       shape: kickside.dashboards:shape
       live_topic: kickside.dashboards:live_topic
       live_client: kickside.dashboards:live_client
+      registry_scope: kickside.dashboards:registry_scope
 
   - name: shape
     kind: library.lua
@@ -1493,6 +1503,7 @@ entries:
       broker: kickside.dashboards:broker
       hooks: kickside.dashboards:hooks
       reconcile: kickside.dashboards:reconcile
+      registry_scope: kickside.dashboards:registry_scope
 
   - name: restore_service
     kind: process.service
@@ -1648,11 +1659,13 @@ entries:
   - name: retention
     kind: library.lua
     meta:
-      comment: Removes expired action log rows, slow results, last good results and read buckets (WP2)
+      comment: Removes expired action log rows, slow results, last good results, read buckets, intents, publish keys, builds and browser quota rows (WP2)
     source: file://retention.lua
     imports:
       action_log: kickside.dashboards:action_log
       operations: kickside.dashboards:operations
+      publish_keys: kickside.dashboards:publish_keys
+      staging: kickside.dashboards:staging
 
   # The cleanup service runs retention on a timer. A message with the topic "run" runs it at once.
   - name: cleanup
@@ -1679,6 +1692,7 @@ entries:
       database: kickside.dashboards:database
       clock: kickside.dashboards:clock
       retention: kickside.dashboards:retention
+      registry_scope: kickside.dashboards:registry_scope
 
   - name: cleanup_service
     kind: process.service
@@ -1699,7 +1713,7 @@ entries:
   - name: cleaner_policy
     kind: security.policy
     meta:
-      comment: The cleanup service may open the database, read the registry and register its process name
+      comment: The cleanup service may open the database, read the registry and claim its cluster singleton name
     groups:
       - kickside.dashboards:cleaner
     policy:
@@ -1708,6 +1722,10 @@ entries:
         - db.get
         - registry.get
         - process.registry.register
+        - process.registry.register.consistent
+        - process.registry.unregister.consistent
+        - process.registry.lookup
+        - process.monitor
       effect: allow
 
   # Runs a point's source and mapper as a function of its own, so the read can put a deadline on it.
@@ -1856,6 +1874,8 @@ entries:
     source: file://broker.lua
     modules:
       - time
+    imports:
+      registry_scope: kickside.dashboards:registry_scope
 
   - name: reconcile
     kind: library.lua
@@ -1928,6 +1948,8 @@ entries:
     modules:
       - time
       - uuid
+    imports:
+      registry_scope: kickside.dashboards:registry_scope
 
   # The proof of the sender of a request to the subscription service: the viewer's bearer token,
   # validated against the token store of the host router (live contract section 5.1.1).
@@ -2004,6 +2026,7 @@ entries:
       live_topic: kickside.dashboards:live_topic
       live_client: kickside.dashboards:live_client
       live_proof: kickside.dashboards:live_proof
+      registry_scope: kickside.dashboards:registry_scope
 
   - name: live_service
     kind: process.service
@@ -2032,7 +2055,9 @@ entries:
     groups:
       - kickside.dashboards:live_actor
     policy:
-      resources: kickside.dashboards.data
+      resources:
+        - kickside.dashboards.data
+        - kickside.workflows.runs
       actions: events.subscribe
       effect: allow
 
@@ -2046,7 +2071,10 @@ entries:
       resources: '*'
       actions:
         - process.registry.register
+        - process.registry.register.consistent
+        - process.registry.unregister.consistent
         - process.registry.lookup
+        - process.monitor
         - process.send
         - process.listen
         - registry.get
@@ -2201,6 +2229,7 @@ entries:
       - time
     imports:
       clock: kickside.dashboards:clock
+      registry_scope: kickside.dashboards:registry_scope
 
   - name: capture_service_process
     kind: process.lua
@@ -2212,6 +2241,7 @@ entries:
       - time
     imports:
       clock: kickside.dashboards:clock
+      registry_scope: kickside.dashboards:registry_scope
 
   - name: capture_service
     kind: process.service
@@ -2237,14 +2267,17 @@ entries:
   - name: capture_actor_policy
     kind: security.policy
     meta:
-      comment: The screenshot relay may register its name, look up the hub and send messages
+      comment: The screenshot relay may register its cluster singleton name, look up user hubs and send messages
     groups:
       - kickside.dashboards:capture_actor
     policy:
       resources: '*'
       actions:
         - process.registry.register
+        - process.registry.register.consistent
+        - process.registry.unregister.consistent
         - process.registry.lookup
+        - process.monitor
         - process.send
       effect: allow
 

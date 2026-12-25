@@ -255,7 +255,11 @@ function M.new(find, decide)
         pump()
     end
 
-    return { checked = checked, accept = accept, settle = settle, tick = pump }
+    local function active()
+        return #waiting > 0 or #open > 0
+    end
+
+    return { checked = checked, accept = accept, settle = settle, tick = pump, active = active }
 end
 
 return M

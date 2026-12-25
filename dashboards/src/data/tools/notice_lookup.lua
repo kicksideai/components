@@ -36,6 +36,9 @@ local function lookup(input)
             found[reader] = true
         end
     end
+    if requested["kickside.workflows.data:readable"] and registry.get("kickside.workflows.data:readable") ~= nil then
+        found["kickside.workflows.data:readable"] = true
+    end
     return result
 end
 

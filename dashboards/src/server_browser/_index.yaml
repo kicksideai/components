@@ -23,6 +23,7 @@ entries:
     modules: [time, security, registry, uuid, logger]
     imports:
       results: kickside.dashboards.server_browser:results
+      registry_scope: kickside.dashboards:registry_scope
     security:
       policies:
         - kickside.dashboards.server_browser:messages
@@ -42,6 +43,7 @@ entries:
     modules: [time, security, registry, uuid, logger]
     imports:
       results: kickside.dashboards.server_browser:results
+      registry_scope: kickside.dashboards:registry_scope
     security:
       policies:
         - kickside.dashboards.server_browser:messages
@@ -53,6 +55,7 @@ entries:
     modules: [time, security, registry, uuid, logger]
     imports:
       results: kickside.dashboards.server_browser:results
+      registry_scope: kickside.dashboards:registry_scope
     security:
       policies:
         - kickside.dashboards.server_browser:messages
@@ -171,7 +174,10 @@ entries:
     meta: { private: true, service_only: true }
     policy:
       resources: ['dashboards.polish.*']
-      actions: process.registry.register
+      actions:
+        - process.registry.register
+        - process.registry.register.eventual
+        - process.registry.unregister.eventual
       effect: allow
 
   - name: runtime_identity
@@ -249,6 +255,7 @@ entries:
     imports:
       quota: kickside.dashboards.server_browser:quota
       results: kickside.dashboards.server_browser:results
+      registry_scope: kickside.dashboards:registry_scope
 
   - name: results
     kind: library.lua
