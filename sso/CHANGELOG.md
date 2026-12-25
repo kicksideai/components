@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.53](https://github.com/kicksideai/components/compare/sso-v0.1.52...sso-v0.1.53) (2026-12-25)
+
+
+### Bug Fixes
+
+* **sso:** keep sign-in working with protected secrets and providers on an own network ([#727](https://github.com/kicksideai/components/issues/727)) ([09be292](https://github.com/kicksideai/components/commit/09be2920debc00288886d9b15caa36ed94fceb9f))
+
 ## [0.1.52](https://github.com/kicksideai/components/compare/sso-v0.1.51...sso-v0.1.52) (2026-12-25)
 
 
