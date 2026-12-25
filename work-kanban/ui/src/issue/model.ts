@@ -128,20 +128,25 @@ export interface HistoryRow {
 export function historyRows(schema: Schema, issue: Pick<IssueDetail, 'created_seq'>, entries: History[]): HistoryRow[] {
   return entries
     .filter(entry => !entry.kind.startsWith('comment') && !(entry.field && entry.seq === issue.created_seq))
-    .map(entry => entry.kind.startsWith('stage.')
-      ? { entry: { ...entry, before: undefined, after: undefined }, label: stageLabel(schema, entry) }
-      : entry.kind === 'state'
-      ? { entry: { ...entry, before: branches(entry.before), after: branches(entry.after) }, field: statusField(schema) }
-      : { entry, field: entry.field ? schema.fields.find(field => field.code === entry.field) : undefined })
+    .map(entry => {
+      const label = processLabel(entry)
+      if (label) return { entry: { ...entry, before: undefined, after: undefined }, label }
+      return entry.kind === 'state'
+        ? { entry: { ...entry, before: branches(entry.before), after: branches(entry.after) }, field: statusField(schema) }
+        : { entry, field: entry.field ? schema.fields.find(field => field.code === entry.field) : undefined }
+    })
 }
 
-// A step of an automated stage, told with the name of its state.
-function stageLabel(schema: Schema, entry: History): string {
-  const step = entry.after as unknown as { state: string; attempt: number; outcome?: string }
-  const name = schema.processes.flatMap(process => process.states).find(state => state.id === step.state)?.name ?? step.state
-  if (entry.kind === 'stage.reported') return `Finished ${name}: ${step.outcome}`
-  if (entry.kind === 'stage.progressed') return 'Reported progress on ' + name
-  return 'Started ' + name + (step.attempt > 1 ? ', attempt ' + step.attempt : '')
+// The records of an automated step, an approval or a timer carry an outcome rather than a changed value.
+function processLabel({ kind, after }: History): string | undefined {
+  const record = after as unknown as { attempt?: number; outcome?: string; decision?: string } | undefined
+  switch (kind) {
+    case 'stage.entered': return 'Started the automated step' + ((record?.attempt ?? 1) > 1 ? ', attempt ' + record?.attempt : '')
+    case 'stage.progressed': return 'Reported progress on the automated step'
+    case 'stage.reported': return 'Finished the automated step: ' + record?.outcome
+    case 'approval.recorded': return record?.decision === 'reject' ? 'Rejected' : 'Approved'
+    case 'timer.fired': return 'Reached a timer'
+  }
 }
 
 // The status as a field, so that a change of it reads with the names of the board's columns.

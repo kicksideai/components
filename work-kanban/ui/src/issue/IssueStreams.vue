@@ -163,7 +163,6 @@ function historyLabel({ entry, field, label }: HistoryRow) {
   if (label) return label
   if (entry.kind === 'state') return 'Changed status'
   if (entry.field) return 'Changed ' + (field?.title ?? entry.field)
-  if (entry.kind === 'approval.recorded') return 'Recorded an approval'
   if (entry.kind === 'created') return 'Created the ' + noun.value.one
   return entry.kind.replace(/[._]/g, ' ')
 }
