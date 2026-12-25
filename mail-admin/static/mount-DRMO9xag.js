@@ -1,18 +1,18 @@
 import { u as ne, P as oe } from "./wc-runtime-DvT3xAp0.js";
-import { defineComponent as q, useId as Z, openBlock as s, createElementBlock as i, unref as l, createElementVNode as u, toDisplayString as c, createCommentVNode as d, renderSlot as L, useModel as re, useSlots as ce, ref as h, watch as de, normalizeClass as ue, createVNode as o, createBlock as C, Transition as ve, withCtx as g, withDirectives as me, vShow as pe, mergeModels as ye, onMounted as fe, resolveDynamicComponent as ge, createTextVNode as $, shallowRef as G, computed as S, reactive as he, Fragment as K, createSlots as ke, renderList as _e } from "vue";
+import { defineComponent as q, useId as Z, openBlock as s, createElementBlock as i, unref as l, createElementVNode as u, toDisplayString as c, createCommentVNode as d, renderSlot as I, useModel as re, useSlots as ce, ref as h, watch as de, normalizeClass as ue, createVNode as o, createBlock as C, Transition as ve, withCtx as g, withDirectives as me, vShow as pe, mergeModels as ye, onMounted as fe, resolveDynamicComponent as ge, createTextVNode as $, shallowRef as G, computed as S, reactive as he, Fragment as W, createSlots as ke, renderList as _e } from "vue";
 import { api as be, loadByTagName as xe, host as $e } from "@wippy-fe/proxy";
 import { Icon as f } from "@iconify/vue";
-import I from "primevue/button";
+import L from "primevue/button";
 import we from "primevue/select";
-import W from "primevue/tag";
-import { K as Se, L as Ce, A as Te, u as Me, C as De, _ as Ee, m as Le, J as Q, j as Ne, d as V, x as Re, F as Be, a as X } from "./navigation-BQEOfuFz.js";
-const Ie = ["aria-labelledby"], Ve = {
+import K from "primevue/tag";
+import { I as Se, J as Ce, A as Te, u as Me, z as De, _ as Ee, h as Ie, H as Q, i as Ne, d as V, t as Re, D as Be, g as X } from "./navigation-BLQtAWcr.js";
+const Le = ["aria-labelledby"], Ve = {
   key: 0,
   class: "kx-settings-group-head"
 }, qe = ["id"], Ue = {
   key: 0,
   class: "kx-settings-group-count"
-}, Ae = { class: "kx-settings-group-list" }, P = /* @__PURE__ */ q({
+}, ze = { class: "kx-settings-group-list" }, P = /* @__PURE__ */ q({
   __name: "SettingsGroup",
   props: {
     title: {},
@@ -31,18 +31,18 @@ const Ie = ["aria-labelledby"], Ve = {
         }, c(n.title), 9, qe),
         n.count !== void 0 ? (s(), i("span", Ue, c(n.count), 1)) : d("", !0)
       ])) : d("", !0),
-      u("div", Ae, [
-        L(r.$slots, "default")
+      u("div", ze, [
+        I(r.$slots, "default")
       ])
-    ], 8, Ie));
+    ], 8, Le));
   }
-}), Fe = { class: "kx-settings-item-head" }, Oe = { class: "kx-settings-item-main" }, Pe = { class: "kx-settings-item-line" }, ze = { class: "kx-settings-item-title" }, je = {
+}), Ae = { class: "kx-settings-item-head" }, Oe = { class: "kx-settings-item-main" }, Pe = { class: "kx-settings-item-line" }, Fe = { class: "kx-settings-item-title" }, He = {
   key: 0,
   class: "kx-settings-item-desc"
-}, He = {
+}, Je = {
   key: 1,
   class: "kx-settings-item-meta"
-}, Je = { class: "kx-settings-item-actions" }, Ge = ["aria-expanded", "aria-controls", "aria-label"], Ke = ["id", "inert"], We = { class: "kx-settings-item-clip" }, Qe = { class: "kx-settings-item-body" }, Y = /* @__PURE__ */ q({
+}, je = { class: "kx-settings-item-actions" }, Ge = ["aria-expanded", "aria-controls", "aria-label"], We = ["id", "inert"], Ke = { class: "kx-settings-item-clip" }, Qe = { class: "kx-settings-item-body" }, Y = /* @__PURE__ */ q({
   __name: "SettingsItem",
   props: /* @__PURE__ */ ye({
     title: {},
@@ -61,18 +61,18 @@ const Ie = ["aria-labelledby"], Ve = {
     }), (_, b) => (s(), i("article", {
       class: ue(["kx-settings-item", { "kx-settings-item-open": r.value && l(m).default }])
     }, [
-      u("div", Fe, [
+      u("div", Ae, [
         u("div", Oe, [
           u("div", Pe, [
-            u("h3", ze, c(n.title), 1),
-            L(_.$slots, "status")
+            u("h3", Fe, c(n.title), 1),
+            I(_.$slots, "status")
           ]),
-          n.description ? (s(), i("p", je, c(n.description), 1)) : d("", !0),
-          l(m).meta ? (s(), i("p", He, [
-            L(_.$slots, "meta")
+          n.description ? (s(), i("p", He, c(n.description), 1)) : d("", !0),
+          l(m).meta ? (s(), i("p", Je, [
+            I(_.$slots, "meta")
           ])) : d("", !0)
         ]),
-        u("div", Je, [
+        u("div", je, [
           l(m).default ? (s(), i("button", {
             key: 0,
             type: "button",
@@ -88,7 +88,7 @@ const Ie = ["aria-labelledby"], Ve = {
               "aria-hidden": "true"
             })
           ], 8, Ge)) : d("", !0),
-          L(_.$slots, "actions")
+          I(_.$slots, "actions")
         ])
       ]),
       l(m).default ? (s(), C(ve, {
@@ -102,12 +102,12 @@ const Ie = ["aria-labelledby"], Ve = {
             inert: !r.value,
             class: "kx-settings-item-panel"
           }, [
-            u("div", We, [
+            u("div", Ke, [
               u("div", Qe, [
-                L(_.$slots, "default")
+                I(_.$slots, "default")
               ])
             ])
-          ], 8, Ke)), [
+          ], 8, We)), [
             [pe, r.value]
           ]) : d("", !0)
         ]),
@@ -136,7 +136,7 @@ const Ye = (n) => n instanceof Te && n.status === 409, Ze = {
   key: 2,
   class: "kx-loading",
   role: "status"
-}, z = /* @__PURE__ */ q({
+}, F = /* @__PURE__ */ q({
   __name: "SettingsProvider",
   props: {
     config: {},
@@ -271,13 +271,13 @@ const Ye = (n) => n instanceof Te && n.status === 409, Ze = {
         }
       }
     }
-    const j = (e) => ({ namespace: e.settings_ns, title: e.title, icon: e.icon, help: e.description }), H = S(() => N.value.filter((e) => e.id !== p.value?.id)), A = he({}), ae = {
+    const H = (e) => ({ namespace: e.settings_ns, title: e.title, icon: e.icon, help: e.description }), J = S(() => N.value.filter((e) => e.id !== p.value?.id)), z = he({}), ae = {
       namespace: "kickside.mail",
       title: "Sender",
       icon: "tabler:at",
       help: "Who recipients see the email from, where replies go, and how long Mail keeps the delivery log."
     }, y = G(), B = h(!1), D = h(""), E = h(""), ie = X();
-    async function F() {
+    async function A() {
       const e = y.value?.message_id;
       if (!e) return;
       const t = ie();
@@ -289,15 +289,15 @@ const Ye = (n) => n instanceof Te && n.status === 409, Ze = {
       }
     }
     ne(async () => {
-      await b(), y.value?.status === "queued" && await F();
+      await b(), y.value?.status === "queued" && await A();
     }), Me("mail.activity", () => {
-      y.value?.status === "queued" && F();
+      y.value?.status === "queued" && A();
     });
     async function le() {
       B.value = !0, D.value = E.value = "", y.value = void 0;
       try {
         const e = await Q.sendTest();
-        y.value = { message_id: e.message_id, status: "queued" }, await F();
+        y.value = { message_id: e.message_id, status: "queued" }, await A();
       } catch (e) {
         D.value = V(e, "The test email could not be sent.");
       } finally {
@@ -308,7 +308,7 @@ const Ye = (n) => n instanceof Te && n.status === 409, Ze = {
       const e = y.value?.last_error;
       if (e)
         return De(e.code, v.value?.driver?.label ?? "The service", "above") ?? { lead: "The service did not accept the test.", next: e.message };
-    }), J = S(() => p.value ? "" : "Choose a service to send a test.");
+    }), j = S(() => p.value ? "" : "Choose a service to send a test.");
     return (e, t) => (s(), i("section", {
       ref_key: "root",
       ref: x,
@@ -320,7 +320,7 @@ const Ye = (n) => n instanceof Te && n.status === 409, Ze = {
         description: "How email leaves this workspace. Templates and their look are in System → Mail."
       }, {
         actions: g(() => [
-          o(l(I), {
+          o(l(L), {
             label: "Templates",
             severity: "secondary",
             outlined: "",
@@ -352,14 +352,14 @@ const Ye = (n) => n instanceof Te && n.status === 409, Ze = {
         t[7] || (t[7] = $("Ask an administrator to grant you access to mail delivery.", -1))
       ])) : m.value && !v.value ? (s(), i("div", it, [
         u("span", null, c(m.value), 1),
-        o(l(I), {
+        o(l(L), {
           label: "Retry",
           severity: "secondary",
           outlined: "",
           size: "small",
           onClick: t[1] || (t[1] = (a) => b())
         })
-      ])) : v.value ? (s(), i(K, { key: 3 }, [
+      ])) : v.value ? (s(), i(W, { key: 3 }, [
         m.value ? (s(), i("p", lt, c(m.value), 1)) : d("", !0),
         !v.value.configured && v.value.reason ? (s(), i("p", nt, [
           o(l(f), {
@@ -421,7 +421,7 @@ const Ye = (n) => n instanceof Te && n.status === 409, Ze = {
                           }, null, 8, ["icon"]),
                           $(c(a.label), 1)
                         ]),
-                        o(l(W), {
+                        o(l(K), {
                           severity: a.ready ? "success" : "warn",
                           value: a.ready ? "Ready" : "Needs setup",
                           class: "kx-tag-sm"
@@ -439,7 +439,7 @@ const Ye = (n) => n instanceof Te && n.status === 409, Ze = {
               p.value ? {
                 name: "status",
                 fn: g(() => [
-                  o(l(W), {
+                  o(l(K), {
                     severity: p.value.ready ? "success" : "warn",
                     value: p.value.ready ? "Ready" : "Needs setup",
                     class: "kx-tag-sm"
@@ -451,29 +451,29 @@ const Ye = (n) => n instanceof Te && n.status === 409, Ze = {
           ]),
           _: 1
         }),
-        p.value ? (s(), C(z, {
+        p.value ? (s(), C(F, {
           key: p.value.id + (p.value.ui_component ?? ""),
           editor: p.value.ui_component,
-          config: j(p.value),
+          config: H(p.value),
           onSaved: t[2] || (t[2] = (a) => b())
         }, null, 8, ["editor", "config"])) : d("", !0),
-        H.value.length ? (s(), C(P, {
+        J.value.length ? (s(), C(P, {
           key: 4,
           title: p.value ? "Other services" : "Services",
           class: "mail-other-services"
         }, {
           default: g(() => [
-            (s(!0), i(K, null, _e(H.value, (a) => (s(), C(Le, {
+            (s(!0), i(W, null, _e(J.value, (a) => (s(), C(Ie, {
               key: a.id,
-              open: A[a.id],
-              "onUpdate:open": (w) => A[a.id] = w,
+              open: z[a.id],
+              "onUpdate:open": (w) => z[a.id] = w,
               label: a.title
             }, {
               default: g(() => [
-                A[a.id] ? (s(), C(z, {
+                z[a.id] ? (s(), C(F, {
                   key: a.id + (a.ui_component ?? ""),
                   editor: a.ui_component,
-                  config: j(a),
+                  config: H(a),
                   onSaved: t[3] || (t[3] = (w) => b())
                 }, null, 8, ["editor", "config"])) : d("", !0)
               ]),
@@ -482,7 +482,7 @@ const Ye = (n) => n instanceof Te && n.status === 409, Ze = {
           ]),
           _: 1
         }, 8, ["title"])) : d("", !0),
-        o(z, {
+        o(F, {
           config: ae,
           onSaved: t[4] || (t[4] = (a) => b())
         }),
@@ -490,15 +490,15 @@ const Ye = (n) => n instanceof Te && n.status === 409, Ze = {
           default: g(() => [
             o(Y, {
               title: "Send a test email",
-              description: J.value || "Sends a short message to you with the saved settings."
+              description: j.value || "Sends a short message to you with the saved settings."
             }, {
               actions: g(() => [
-                o(l(I), {
+                o(l(L), {
                   label: "Send test email",
                   severity: "secondary",
                   outlined: "",
                   loading: B.value,
-                  disabled: !!J.value || B.value,
+                  disabled: !!j.value || B.value,
                   onClick: le
                 }, {
                   icon: g(() => [
@@ -540,7 +540,7 @@ const Ye = (n) => n instanceof Te && n.status === 409, Ze = {
                 u("div", _t, [
                   u("strong", null, c(O.value.lead), 1),
                   u("span", null, c(O.value.next), 1),
-                  o(l(I), {
+                  o(l(L), {
                     link: "",
                     size: "small",
                     class: "mail-inline-link",
@@ -557,7 +557,7 @@ const Ye = (n) => n instanceof Te && n.status === 409, Ze = {
       ], 64)) : d("", !0)
     ], 512));
   }
-}), Lt = { rootComponent: xt, plugins: [oe] };
+}), It = { rootComponent: xt, plugins: [oe] };
 export {
-  Lt as config
+  It as config
 };

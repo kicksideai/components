@@ -75,6 +75,17 @@ entries:
     method: PUT
     func: library_share
     path: /mail/library-sharing
+  - name: library_share_post
+    kind: function.lua
+    source: *library_sharing_source
+    method: handler
+    imports: *library_sharing_imports
+  - name: library_share_post.endpoint
+    kind: http.endpoint
+    meta: {comment: Share or revoke Mail library access via the shared kickside-share component.}
+    method: POST
+    func: library_share_post
+    path: /mail/library-sharing
   - name: library_revoke
     kind: function.lua
     source: *library_sharing_source

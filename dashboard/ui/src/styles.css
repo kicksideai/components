@@ -40,10 +40,10 @@ wippy-loading, wippy-error { height: 100%; }
 .kx-hero-mark {
   width: 54px; height: 54px; border-radius: 14px; flex: none;
   display: flex; align-items: center; justify-content: center;
-  color: #fff;
+  color: var(--p-primary-contrast-color);
   background: linear-gradient(135deg,
-    color-mix(in srgb, var(--p-primary-color) 88%, #fff),
-    color-mix(in srgb, var(--p-primary-color) 70%, #000));
+    var(--p-primary-400, color-mix(in srgb, var(--p-primary-color) 88%, var(--p-content-background))),
+    var(--p-primary-600, color-mix(in srgb, var(--p-primary-color) 70%, var(--p-text-color))));
   box-shadow: 0 10px 24px color-mix(in srgb, var(--p-primary-color) 38%, transparent);
 }
 .kx-hero-mark svg { width: 28px; height: 28px; }

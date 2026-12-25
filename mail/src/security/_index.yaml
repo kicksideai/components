@@ -413,7 +413,7 @@ entries:
     policy:
       resources: [kickside.mail:library_sharing, kickside.mail:client, kickside.mail.api:capabilities.endpoint,
         kickside.mail.api:library_access_list.endpoint, kickside.mail.api:library_share.endpoint,
-        kickside.mail.api:library_revoke.endpoint]
+        kickside.mail.api:library_share_post.endpoint, kickside.mail.api:library_revoke.endpoint]
       actions: [access]
       effect: allow
   - name: library_sharing_runtime
