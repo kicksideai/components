@@ -2,17 +2,13 @@
 -- Generic OIDC engine shared by the google, microsoft, and oidc connectors.
 -- Authorization-code + PKCE, id_token validation, and userinfo enrichment.
 --
--- id_token trust: the token response is fetched directly from the provider's
--- token endpoint over TLS, so the id_token is authentic in transit. On top of
--- that we verify the RS256 or ES256 signature against the JWKS whenever a key is available
--- (the normal path) and always validate the iss/aud/exp/nonce claims. If the JWKS
--- cannot be fetched, we fall back to claim validation of the TLS-delivered token
--- and log it — never silently accepting an unvalidated token.
+-- id_token trust: the RS256 or ES256 signature is verified against the provider
+-- JWKS and the iss/aud/exp/nonce claims are validated. If the JWKS cannot be
+-- fetched or no compatible key matches, token validation fails closed.
 
 local http_client = require("http_client")
 local json = require("json")
 local crypto = require("crypto")
-local logger = require("logger"):named("kickside.sso.oidc")
 local util = require("sso_util")
 local jwk = require("sso_jwk")
 
@@ -83,35 +79,16 @@ local function aud_matches(aud, client_id)
     return false
 end
 
--- validate_id_token verifies the signature (when a key is available) and the
--- iss/aud/exp/nonce claims; returns the claim set.
-function M.validate_id_token(d, id_token, nonce)
-    local claims, signature_verified
-
-    local pem, perr, alg = jwk.pem_for_token(d.endpoints.jwks, id_token)
-    if pem then
-        local c, verr = crypto.jwt.verify(id_token, pem, alg, true)
-        if verr then
-            return nil, "id_token signature invalid: " .. tostring(verr)
-        end
-        claims, signature_verified = c, true
-    else
-        local c, derr = jwk.payload(id_token)
-        if derr then return nil, derr end
-        logger:warn("jwks unavailable; validating id_token claims only", {
-            provider = d.name, reason = perr,
-        })
-        claims, signature_verified = c, false
-    end
-
+-- validate_claims checks the iss/aud/exp/nonce claims of a decoded id_token.
+function M.validate_claims(d, claims, nonce)
     if type(claims) ~= "table" then
         return nil, "id_token has no claims"
     end
 
     -- Issuer pinning. A concrete issuer is matched exactly. A multi-tenant
     -- template ("…/{tenantid}/v2.0", Microsoft) is pinned to the token's own
-    -- `tid`, so an attacker-controlled tenant cannot pass with a matching aud.
-    local expected_iss = d.endpoints.issuer
+    -- `tid`, so another tenant cannot pass with a matching aud.
+    local expected_iss = d.endpoints and d.endpoints.issuer
     if expected_iss and expected_iss:find(TENANT_PLACEHOLDER, 1, true) then
         if type(claims.tid) ~= "string" or claims.tid == "" then
             return nil, "id_token missing tid for multi-tenant issuer"
@@ -124,15 +101,29 @@ function M.validate_id_token(d, id_token, nonce)
     if not aud_matches(claims.aud, d.client_id) then
         return nil, "id_token audience mismatch"
     end
-    if not signature_verified then
-        if type(claims.exp) ~= "number" or (claims.exp + CLOCK_SKEW) < os.time() then
-            return nil, "id_token expired"
-        end
+    if type(claims.exp) ~= "number" or (claims.exp + CLOCK_SKEW) < os.time() then
+        return nil, "id_token expired"
     end
     if nonce and claims.nonce ~= nonce then
         return nil, "id_token nonce mismatch"
     end
     return claims
+end
+
+-- validate_id_token verifies the signature against the provider JWKS and checks
+-- the iss/aud/exp/nonce claims; returns the claim set or fails closed.
+function M.validate_id_token(d, id_token, nonce)
+    local pem, perr, alg = jwk.pem_for_token(d.endpoints and d.endpoints.jwks, id_token)
+    if not pem then
+        return nil, "id_token key unavailable: " .. tostring(perr or "no signing key")
+    end
+
+    local claims, verr = crypto.jwt.verify(id_token, pem, alg, true)
+    if verr then
+        return nil, "id_token signature invalid: " .. tostring(verr)
+    end
+
+    return M.validate_claims(d, claims, nonce)
 end
 
 function M.fetch_userinfo(url, access_token)

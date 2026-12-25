@@ -7,6 +7,8 @@ override:
   - https://*
   - http://127.0.0.1:${http_port}/api/public/fixture/*
   - 127.0.0.1
+  kickside.sso.api:deny_private_provider_egress:policy.resources:
+  - none.invalid
   kickside.sso.providers.github:provider:data.endpoints.token: http://127.0.0.1:${http_port}/api/public/fixture/exchange
   kickside.sso.providers.github:provider:data.endpoints.userinfo: http://127.0.0.1:${http_port}/api/public/fixture/userinfo
   kickside.sso.providers.github:provider:data.endpoints.emails: http://127.0.0.1:${http_port}/api/public/fixture/emails
