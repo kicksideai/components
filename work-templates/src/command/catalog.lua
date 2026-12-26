@@ -203,7 +203,7 @@ function M.instantiate(input: types.Instantiate, channel: string, replay_only: b
     local result, apply_err = client:apply(request)
     local code = apply_err and (apply_err:details() or {}).code
     if code == "replay_unavailable" then return nil, unavailable() end
-    if lease and apply_err and apply_err:retryable() then
+    if lease and apply_err and apply_err:retryable() == true then
         -- Work can fail while waiting for a committed write to project.
         request.replay_only = true
         local receipt, receipt_err = client:apply(request)

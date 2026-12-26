@@ -50,6 +50,9 @@ entries:
 - name: encryption_key
   kind: ns.requirement
   default: ENCRYPTION_KEY
+  meta:
+    value_type: string
+    comment: Environment variable name providing the encryption key.
   targets:
   - {entry: 'kickside.work.time:encryption_key_variable', path: .default}
   - {entry: 'kickside.work.time.security:secret_key_access', path: '.policy.resources +='}

@@ -2,7 +2,7 @@
 // Rules of this repository. The rules that every repository keeps are in kicksideai/.github, actions/repo-rules.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
 import { checkRepoModuleReadmes, validateModuleReadme } from './module-readmes.mjs'
@@ -10,6 +10,22 @@ import { checkRepoModuleReadmes, validateModuleReadme } from './module-readmes.m
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 const load = path => parse(read(path), { version: '1.1', maxAliasCount: -1 })
 const dependencies = path => load(path).entries.filter(entry => entry.kind === 'ns.dependency').map(entry => entry.component)
+const rootDir = fileURLToPath(new URL('..', import.meta.url))
+const workModules = Object.values(JSON.parse(read('.github/modules.json')).modules)
+  .map(entry => entry.path)
+  .filter(path => path === 'work' || path.startsWith('work-'))
+  .sort()
+const walkExt = (relDir, ext) => {
+  const dirUrl = new URL(`../${relDir}/`, import.meta.url)
+  if (!existsSync(dirUrl)) return []
+  const out = []
+  for (const entry of readdirSync(dirUrl, { withFileTypes: true })) {
+    const rel = `${relDir}/${entry.name}`
+    if (entry.isDirectory()) out.push(...walkExt(rel, ext))
+    else if (entry.name.endsWith(ext)) out.push(rel)
+  }
+  return out
+}
 
 test('the agent onboarding interface takes what the host provides as peer dependencies', () => {
   const peers = Object.keys(JSON.parse(read('agent-onboarding/ui/package.json')).peerDependencies ?? {})
@@ -46,7 +62,53 @@ test('module README guard rejects missing, traversing, empty, or dev-stub Hub RE
 })
 
 test('every published module declares and ships a non-empty user-facing Hub README', () => {
-  const root = fileURLToPath(new URL('..', import.meta.url))
-  const findings = checkRepoModuleReadmes(root, { parseYaml: text => parse(text, { version: '1.1', maxAliasCount: -1 }) })
+  const findings = checkRepoModuleReadmes(rootDir, { parseYaml: text => parse(text, { version: '1.1', maxAliasCount: -1 }) })
   assert.deepEqual(findings, [])
+})
+
+test('work* modules do not use bare :retryable() truthiness checks', () => {
+  const problems = []
+  const bareRetryable = /\b(?:if|elseif|not|and|or)\b[^\n]*:retryable\(\)(?!\s*(?:==|~=|,))/
+  for (const mod of workModules) {
+    for (const file of walkExt(`${mod}/src`, '.lua')) {
+      const lines = read(file).split('\n')
+      lines.forEach((line, idx) => {
+        const trimmed = line.replace(/--.*$/, '')
+        if (bareRetryable.test(trimmed)) {
+          problems.push(`${file}:${idx + 1}: ${trimmed.trim()}`)
+        }
+      })
+    }
+  }
+  assert.deepEqual(problems, [])
+})
+
+test('non-requirement entries in work* modules do not hardcode app:* targets', () => {
+  const problems = []
+  const appRef = /^app(\.[a-z0-9_-]+)?:/i
+  const walk = (value, trail) => {
+    if (typeof value === 'string') {
+      if (appRef.test(value)) problems.push(`${trail} = ${value}`)
+      return
+    }
+    if (!value || typeof value !== 'object') return
+    if (Array.isArray(value)) {
+      value.forEach((item, index) => walk(item, `${trail}[${index}]`))
+      return
+    }
+    for (const [key, child] of Object.entries(value)) {
+      if (key === 'comment' || key === 'description') continue
+      walk(child, `${trail}.${key}`)
+    }
+  }
+  for (const mod of workModules) {
+    for (const file of walkExt(`${mod}/src`, '.yaml')) {
+      const doc = load(file)
+      for (const entry of doc?.entries ?? []) {
+        if (entry?.kind === 'ns.requirement') continue
+        walk(entry, `${file}:${entry?.name ?? '<unnamed>'}`)
+      }
+    }
+  }
+  assert.deepEqual(problems, [])
 })
