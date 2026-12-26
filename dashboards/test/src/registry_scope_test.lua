@@ -246,6 +246,24 @@ local function define_tests()
             test.is_true(has_action(cap_pol, "process.registry.unregister.consistent"), "capture_actor_policy has unregister.consistent")
             test.is_true(has_action(cap_pol, "process.monitor"), "capture_actor_policy has process.monitor")
 
+            local restorer_pol = assert(registry.get("kickside.dashboards:restorer_registry"))
+            test.neq(restorer_pol.data.policy.actions, "*", "restorer_registry must not use wildcard actions")
+            test.is_true(has_action(restorer_pol, "registry.apply"), "restorer_registry has registry.apply")
+            test.is_true(has_action(restorer_pol, "registry.snapshot"), "restorer_registry has registry.snapshot")
+            test.is_true(has_action(restorer_pol, "db.get"), "restorer_registry has db.get")
+            test.is_true(has_action(restorer_pol, "process.registry.register.consistent"), "restorer_registry has register.consistent")
+            for _, forbidden in ipairs({
+                "security.admin",
+                "access.admin",
+                "env.get",
+                "fs.get",
+                "http_client.request",
+                "http_client.private_ip",
+                "registry.delete",
+            }) do
+                test.is_false(has_action(restorer_pol, forbidden), "restorer_registry must not grant " .. forbidden)
+            end
+
             local sb_names = assert(registry.get("kickside.dashboards.server_browser:runtime_names"))
             test.is_true(has_action(sb_names, "process.registry.register.eventual"), "server_browser:runtime_names has register.eventual")
             test.is_true(has_action(sb_names, "process.registry.unregister.eventual"), "server_browser:runtime_names has unregister.eventual")

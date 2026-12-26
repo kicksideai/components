@@ -42,25 +42,55 @@ local function define_tests()
     end)
 
     describe("reqinfo", function()
-        it("uses request:host() (with port) and prefers X-Forwarded-Host", function()
+        it("uses request:host() (with port) and ignores untrusted X-Forwarded-Host", function()
             test.eq(reqinfo.host(fake_req({}, "localhost:19120")), "localhost:19120")
-            test.eq(reqinfo.host(fake_req({ ["X-Forwarded-Host"] = "app.example.com" }, "x")), "app.example.com")
+            test.eq(
+                reqinfo.host(fake_req({ ["X-Forwarded-Host"] = "evil.attacker.com" }, "app.example.com")),
+                "app.example.com"
+            )
+            test.eq(
+                reqinfo.host(fake_req({ ["X-Forwarded-Host"] = "evil.attacker.com" }, "localhost:19120")),
+                "localhost:19120"
+            )
         end)
 
-        it("treats localhost as http and other hosts as https", function()
+        it("treats only exact loopback hosts as local http and ignores untrusted X-Forwarded-Proto", function()
+            test.eq(reqinfo.is_local(fake_req({}, "localhost")), true)
+            test.eq(reqinfo.is_local(fake_req({}, "localhost:19120")), true)
+            test.eq(reqinfo.is_local(fake_req({}, "127.0.0.1:8080")), true)
+            test.eq(reqinfo.is_local(fake_req({}, "[::1]:8080")), true)
             test.eq(reqinfo.scheme(fake_req({}, "localhost:19120")), "http")
-            test.eq(reqinfo.scheme(fake_req({}, "app.example.com")), "https")
-            test.eq(reqinfo.scheme(fake_req({ ["X-Forwarded-Proto"] = "https" }, "localhost:1")), "https")
+            test.eq(reqinfo.is_secure(fake_req({}, "localhost:19120")), false)
+
+            -- Subdomain / substring spoof hosts containing "localhost" or "127.0.0.1" must NOT be local.
+            test.eq(reqinfo.is_local(fake_req({}, "evil-localhost.example.com")), false)
+            test.eq(reqinfo.is_local(fake_req({}, "localhost.attacker.com")), false)
+            test.eq(reqinfo.is_local(fake_req({}, "127.0.0.1.attacker.com")), false)
+            test.eq(reqinfo.scheme(fake_req({}, "localhost.attacker.com")), "https")
+            test.eq(reqinfo.is_secure(fake_req({}, "localhost.attacker.com")), true)
+
+            -- Untrusted X-Forwarded-Proto must not downgrade https to http or spoof https on localhost.
+            test.eq(reqinfo.scheme(fake_req({ ["X-Forwarded-Proto"] = "http" }, "app.example.com")), "https")
+            test.eq(reqinfo.is_secure(fake_req({ ["X-Forwarded-Proto"] = "http" }, "app.example.com")), true)
+            test.eq(reqinfo.scheme(fake_req({ ["X-Forwarded-Proto"] = "https" }, "localhost:1")), "http")
+
+            -- Configured absolute public_base_path controls scheme and Secure flag.
+            test.eq(reqinfo.scheme(fake_req({}, "localhost:19120"), "https://app.example.com/api/public/sso"), "https")
+            test.eq(reqinfo.is_secure(fake_req({}, "localhost:19120"), "https://app.example.com/api/public/sso"), true)
         end)
 
-        it("passes through an absolute public base verbatim", function()
-            test.eq(reqinfo.public_base(fake_req({}, "x"), "https://app.example.com/api/public/sso"),
+        it("passes through an absolute public base verbatim without trailing slash", function()
+            test.eq(reqinfo.public_base(fake_req({ ["X-Forwarded-Host"] = "evil.attacker.com" }, "x"), "https://app.example.com/api/public/sso"),
+                "https://app.example.com/api/public/sso")
+            test.eq(reqinfo.public_base(fake_req({}, "x"), "https://app.example.com/api/public/sso/"),
                 "https://app.example.com/api/public/sso")
         end)
 
-        it("prepends the request origin to a path public base", function()
-            test.eq(reqinfo.public_base(fake_req({}, "localhost:19120"), "/api/public/sso"),
+        it("prepends the validated request origin to a path public base", function()
+            test.eq(reqinfo.public_base(fake_req({ ["X-Forwarded-Host"] = "evil.attacker.com" }, "localhost:19120"), "/api/public/sso"),
                 "http://localhost:19120/api/public/sso")
+            test.eq(reqinfo.public_base(fake_req({ ["X-Forwarded-Host"] = "evil.attacker.com" }, "app.example.com"), "/api/public/sso"),
+                "https://app.example.com/api/public/sso")
         end)
     end)
 

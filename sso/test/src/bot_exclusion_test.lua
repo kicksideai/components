@@ -683,5 +683,51 @@ return {run = test.run_cases(function()
             test.is_nil(decoded:find("app_user_bot_accounts", 1, true))
             test.is_nil(decoded:find("DB_OPERATION_FAILED", 1, true))
         end)
+        test.it("ignores spoofed X-Forwarded-Host on /start and blocks backslash open redirects on /callback", function()
+            local id = fixture(false, true)
+            restore_registry_version = assert(registry.current_version())
+            local host = update_descriptor("kickside.sso.providers.github:provider", function() end, {})
+
+            -- Spoofed X-Forwarded-Host must not poison redirect_uri in the IdP Location header,
+            -- and backslash redirect targets must be sanitized at /start before storing the flow.
+            local start_res, start_err = http_client.get(host .. "/api/public/sso/github/start?redirect=%2F%5Cevil.attacker.com", {
+                headers = {
+                    ["X-Forwarded-Host"] = "evil.attacker.com",
+                    ["X-Forwarded-Proto"] = "http",
+                },
+            })
+            test.is_nil(start_err)
+            test.eq(start_res.status_code, 200, tostring(start_res.body))
+            local auth_url = tostring(start_res.url or "")
+            test.is_nil(auth_url:find("evil.attacker.com", 1, true), auth_url)
+            test.not_nil(auth_url:find("127.0.0.1", 1, true), auth_url)
+            local start_state = auth_url:match("[?&]state=([^&]+)")
+            test.not_nil(start_state, auth_url)
+            local saved_flow, flow_err = flows.take(start_state)
+            test.is_nil(flow_err, tostring(flow_err))
+            test.not_nil(saved_flow)
+            test.eq(saved_flow.post_login, "/")
+
+            -- Even if a flow record holds a backslash redirect target, callback must fall back to "/"
+            -- and never forward #sso_token= to an external host.
+            local code = oauth_fixture.issue({subject = assert(crypto.random.uuid()), email = id .. "@allowed.com"})
+            local state = assert(crypto.random.uuid())
+            local stored, store_err = flows.put(state, {
+                provider = "github",
+                redirect_uri = "http://fixture/callback",
+                post_login = "/\\evil.attacker.com",
+                mode = "login",
+            })
+            test.is_nil(store_err, tostring(store_err))
+            test.is_true(stored)
+            local cb_res, cb_err = http_client.get(host .. "/api/public/sso/github/callback?state=" .. state .. "&code=" .. code, {
+                headers = {Cookie = consts.FLOW_COOKIE .. "=" .. state},
+            })
+            oauth_fixture.cleanup(code)
+            test.is_nil(cb_err)
+            local cb_url = tostring(cb_res.url or "")
+            test.is_nil(cb_url:find("evil.attacker.com", 1, true), cb_url)
+            test.not_nil(cb_url:match("^http://127%.0%.0%.1:%d+/#sso_token="), cb_url)
+        end)
     end)
 end)}

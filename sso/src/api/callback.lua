@@ -69,7 +69,8 @@ local function handler(): (nil, error?)
     end
 
     local provider = tostring(req:param("provider") or "")
-    local secure = reqinfo.is_secure(req)
+    local global_cfg = config.global()
+    local secure = reqinfo.is_secure(req, global_cfg.public_base_path)
 
     local q_state = req:query("state")
     local cookie_state = cookies.read(req, consts.FLOW_COOKIE)
@@ -99,7 +100,7 @@ local function handler(): (nil, error?)
         return nil, nil
     end
 
-    local target = redirect.safe(payload.post_login, config.global().redirect_allowlist)
+    local target = redirect.safe(payload.post_login, global_cfg.redirect_allowlist)
 
     local q_error = req:query("error")
     if type(q_error) == "string" and q_error ~= "" then

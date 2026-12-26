@@ -355,7 +355,7 @@ entries:
     meta: { comment: "GET /research/list — the caller's research runs folded on read (newest first)." }
     source: file://status.lua
     method: handler
-    modules: [http, security]
+    modules: [http, security, logger]
     imports:
       trim_text: kickside.research:text
       research_state: kickside.research:state
@@ -372,7 +372,7 @@ entries:
     meta: { comment: "GET /research/{id}/events — the run's canonical thread events (request/progress/result/failed) + folded summary." }
     source: file://detail.lua
     method: handler
-    modules: [http, security, funcs, json]
+    modules: [http, security, funcs, json, logger]
     imports:
       trim_text: kickside.research:text
       research_state: kickside.research:state
