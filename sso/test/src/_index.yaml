@@ -45,7 +45,7 @@ entries:
   - name: secret_error_oidc
     kind: library.lua
     source: file://secret_error_oidc.lua
-    modules: [json, crypto]
+    modules: [json, crypto, registry]
     imports:
       http_client: app:secret_error_fixture
       sso_util: kickside.sso:util

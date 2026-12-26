@@ -24,6 +24,7 @@ entries:
       - http_client
       - json
       - crypto
+      - registry
     imports:
       sso_util: kickside.sso:util
       sso_jwk: kickside.sso.connectors:jwk
