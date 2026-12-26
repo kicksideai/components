@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: '1.0'
+namespace: kickside.work.knowledge.api
+entries:
+- name: related
+  kind: function.lua
+  source: file://related.lua
+  method: handler
+  modules: [funcs, http, security]
+  imports:
+    http_errors: kickside.contract:http_errors
+  security:
+    policies: [kickside.work.knowledge.security:related_call]
+- name: related.endpoint
+  kind: http.endpoint
+  method: GET
+  func: related
+  path: /work/boards/{id}/items/{item}/related
