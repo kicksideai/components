@@ -503,5 +503,33 @@ return { run = test.run_cases(function()
             test.eq(del_ext.status_code, 200, del_ext.body)
             data.await_delete(id)
         end)
+
+        test.it("preserves extraction run_id, trace, and message on HTTP 500 shared-stage failures", function()
+            local owner, _, owner_token = member(true)
+            local cfg = configuration()
+            cfg.stages.map.enabled = false
+            cfg.stages.scout.enabled = true
+            cfg.stages.scout.mode = "loop"
+            cfg.stages.scout.model = "class:docscout-refusal"
+            cfg.stages.scout.max_rounds = 1
+            local created = request("POST", "/api/docscout", owner_token, { title = "Scout Failure Reader", config = cfg })
+            test.eq(created.status_code, 201, created.body)
+            local id = assert(json.decode(created.body)).component_id
+            local upload_id = data.upload(owner, "application/pdf", "Original bytes", "# Invoice\nThe total amount is 1250.")
+
+            local failed = request("POST", "/api/docscout/" .. id .. "/run", owner_token, { upload_id = upload_id })
+            test.eq(failed.status_code, 500, failed.body)
+            local body = assert(json.decode(failed.body))
+            test.is_false(body.success)
+            test.not_nil(body.details, failed.body)
+            test.eq(type(body.details.run_id), "string")
+            test.eq(type(body.details.trace), "table")
+            test.is_true(#body.details.trace >= 1)
+            test.is_true(tostring(body.error or ""):find("extraction failed", 1, true) ~= nil, tostring(body.error))
+
+            local del_ext = request("DELETE", "/api/docscout/" .. id, owner_token)
+            test.eq(del_ext.status_code, 200, del_ext.body)
+            data.await_delete(id)
+        end)
     end)
 end) }
