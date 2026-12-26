@@ -12,7 +12,7 @@ modules:
       version: 0.3.77
       hash: 28d202180749e21697ebb70912b73cfb3576080f311a61f65631b7e6dfd49da4
     - name: kickside/dashboards
-      version: 0.1.2 # x-release-please-version
+      version: 0.1.3 # x-release-please-version
     - name: kickside/execution
       version: 0.2.15
       hash: 3a90f96b47ff4f4a14f892b4dcbe476cfabdf307bd4ec60b1e098f4f36e46884

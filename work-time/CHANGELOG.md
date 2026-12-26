@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.12](https://github.com/kicksideai/components/compare/work-time-v0.1.11...work-time-v0.1.12) (2026-12-26)
+
+
+### Bug Fixes
+
+* **work:** harden retryable checks, command error booleans, and pack manifests ([#731](https://github.com/kicksideai/components/issues/731)) ([10436b2](https://github.com/kicksideai/components/commit/10436b216ca96ae15d71c06e95bfb51ee25dbd17))
+
 ## [0.1.11](https://github.com/kicksideai/components/compare/work-time-v0.1.10...work-time-v0.1.11) (2026-12-24)
 
 

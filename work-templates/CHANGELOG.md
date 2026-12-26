@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.8](https://github.com/kicksideai/components/compare/work-templates-v0.1.7...work-templates-v0.1.8) (2026-12-26)
+
+
+### Bug Fixes
+
+* **work:** harden retryable checks, command error booleans, and pack manifests ([#731](https://github.com/kicksideai/components/issues/731)) ([10436b2](https://github.com/kicksideai/components/commit/10436b216ca96ae15d71c06e95bfb51ee25dbd17))
+
 ## [0.1.7](https://github.com/kicksideai/components/compare/work-templates-v0.1.6...work-templates-v0.1.7) (2026-12-21)
 
 
