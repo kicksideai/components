@@ -10,6 +10,7 @@ local http = require("http")
 local security = require("security")
 local funcs = require("funcs")
 local json = require("json")
+local logger = require("logger"):named("kickside.research.detail")
 local state = require("research_state")
 local consts = require("research_consts")
 
@@ -22,13 +23,9 @@ RESEARCH_TYPES[consts.EVENT.PROGRESS] = true
 RESEARCH_TYPES[consts.EVENT.RESULT] = true
 RESEARCH_TYPES[consts.EVENT.FAILED] = true
 
-local function handler()
-    local req = http.request()
-    local res = http.response()
-    if not req or not res then return nil, "no http context" end
+local function handle_with(req: any, res: any, actor: any, state_mod: any, list_events_fn: (string) -> (any, any))
     res:set_content_type(http.CONTENT.JSON)
 
-    local actor = security.actor()
     if not actor or trim(actor:id()) == "" then
         res:set_status(http.STATUS.UNAUTHORIZED)
         res:write_json({ success = false, error = "authentication required" })
@@ -42,10 +39,11 @@ local function handler()
         return
     end
 
-    local thread_id, rerr = state.resolve_thread_id(research_id)
+    local thread_id, rerr = state_mod.resolve_thread_id(research_id)
     if rerr then
+        logger:error("failed to resolve research thread", { research_id = research_id, error = tostring(rerr) })
         res:set_status(http.STATUS.INTERNAL_ERROR)
-        res:write_json({ success = false, error = tostring(rerr) })
+        res:write_json({ success = false, error = "failed to load research" })
         return
     end
     if not thread_id or thread_id == "" then
@@ -57,21 +55,18 @@ local function handler()
     -- Read the canonical thread log through the threads contract (READ-gated under
     -- the caller). Oldest-first so the log reads top-to-bottom and the fold is in
     -- order.
-    local listed, lerr = funcs.new():call(consts.THREADS_LIST_EVENTS, {
-        thread_id = thread_id,
-        ascending = true,
-        limit = 500,
-    })
+    local listed, lerr = list_events_fn(thread_id)
     if lerr then
+        logger:error("failed to list research events", { research_id = research_id, thread_id = thread_id, error = tostring(lerr) })
         res:set_status(http.STATUS.INTERNAL_ERROR)
-        res:write_json({ success = false, error = tostring(lerr) })
+        res:write_json({ success = false, error = "failed to load research events" })
         return
     end
     local raw = type(listed) == "table" and (listed :: any).events or {}
 
     -- The run summary is the projection's read model; the events are the live log
     -- the UI also folds. Both come off the same thread.
-    local run = state.summary(thread_id) or { thread_id = thread_id }
+    local run = state_mod.summary(thread_id) or { thread_id = thread_id }
 
     local events = {}
     for _, e in ipairs(raw :: { any }) do
@@ -93,4 +88,17 @@ local function handler()
     res:write_json({ success = true, run = run, events = events })
 end
 
-return { handler = handler }
+local function handler()
+    local req = http.request()
+    local res = http.response()
+    if not req or not res then return nil, "no http context" end
+    handle_with(req, res, security.actor(), state, function(thread_id: string)
+        return funcs.new():call(consts.THREADS_LIST_EVENTS, {
+            thread_id = thread_id,
+            ascending = true,
+            limit = 500,
+        })
+    end)
+end
+
+return { handler = handler, handle_with = handle_with }

@@ -185,6 +185,7 @@ entries:
       sso_flow_store: kickside.sso.flow:flow_store
       sso_cookies: kickside.sso.flow:cookies
       sso_reqinfo: kickside.sso.flow:reqinfo
+      sso_redirect: kickside.sso.flow:redirect
     method: start_link
     # Runs as the signed-in person, with the access the login start has.
     security:
@@ -247,6 +248,7 @@ entries:
       sso_flow_store: kickside.sso.flow:flow_store
       sso_cookies: kickside.sso.flow:cookies
       sso_reqinfo: kickside.sso.flow:reqinfo
+      sso_redirect: kickside.sso.flow:redirect
     method: unlink
     # Runs as the signed-in person, adding least-privilege access to check the
     # caller's remaining credentials through user_provisioning:get_user.
@@ -283,6 +285,7 @@ entries:
       sso_flow_store: kickside.sso.flow:flow_store
       sso_cookies: kickside.sso.flow:cookies
       sso_reqinfo: kickside.sso.flow:reqinfo
+      sso_redirect: kickside.sso.flow:redirect
     method: handler
     security:
       actor:

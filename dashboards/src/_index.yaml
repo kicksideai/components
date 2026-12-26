@@ -1520,21 +1520,37 @@ entries:
         groups:
           - kickside.dashboards:restorer
 
-  # The page service holds registry.apply, which cannot be narrowed to one namespace (Wippy 0.3.32a;
-  # the owner parked how to narrow it). The generator limits every change to the entries the module
-  # owns, in code, and test/src/reconcile proves that a publish and a repair change no other entry.
-  # The policy allows every action: the service also needs the actions of its own start (naming
-  # itself, reading the registry and the database, answering requests), and the runtime's action
-  # names for those are not a stable list to depend on.
+  # The page service holds registry.apply, which cannot be narrowed to one namespace.
+  # The generator limits every change to the entries the module owns in code, and
+  # test/src/reconcile proves that a publish and a repair change no other entry.
+  # Actions are explicitly enumerated to the minimal runtime set needed for
+  # singleton registration, registry reconciliation, DB access, and kept-store drops.
   - name: restorer_registry
     kind: security.policy
     meta:
-      comment: The page service may change the registry
+      comment: Minimal explicit actions for the dashboard page restorer service
     groups:
       - kickside.dashboards:restorer
     policy:
       resources: '*'
-      actions: '*'
+      actions:
+        - process.registry.register
+        - process.registry.register.consistent
+        - process.registry.unregister
+        - process.registry.unregister.consistent
+        - process.registry.lookup
+        - process.monitor
+        - process.send
+        - process.listen
+        - process.unlisten
+        - registry.get
+        - registry.find
+        - registry.snapshot
+        - registry.apply
+        - db.get
+        - funcs.call
+        - dashboards.page_drop
+        - dashboards.kept
       effect: allow
 
   # ── package entries ──────────────────────────────────────────────────

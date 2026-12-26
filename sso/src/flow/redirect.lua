@@ -13,18 +13,26 @@ local M = {}
 function M.safe(target: unknown, allowlist: { string }?): string
     if type(target) ~= "string" or target == "" then return "/" end
     local t = target :: string
-    -- Same-origin absolute path, but reject protocol-relative "//host".
-    if t:sub(1, 1) == "/" and t:sub(1, 2) ~= "//" then
+    -- Reject backslashes (browsers normalize "/\host" to "//host"), control
+    -- characters (CR/LF/TAB/NUL/DEL), and leading whitespace.
+    if t:find("\\", 1, true) or t:find("[%z\1-\31\127]") or t:match("^%s") then
+        return "/"
+    end
+    -- Same-origin absolute path: must start with "/" and not "//" or "/\".
+    if t == "/" or t:match("^/[^/\\]") then
         return t
     end
-    for _, allowed in ipairs(allowlist or {}) do
-        -- Match an allowlisted origin only at a path boundary, so a prefix like
-        -- "https://app.example.com" cannot be over-matched by
-        -- "https://app.example.com.evil.com/…".
-        if allowed ~= "" and t:sub(1, #allowed) == allowed then
-            local boundary = t:sub(#allowed + 1, #allowed + 1)
-            if boundary == "" or boundary == "/" or boundary == "?" or boundary == "#" then
-                return t
+    for _, raw_allowed in ipairs(allowlist or {}) do
+        -- Match an allowlisted http(s) origin only at a path/query/fragment boundary,
+        -- so a prefix like "https://app.example.com" cannot be over-matched by
+        -- "https://app.example.com.evil.com/...".
+        if type(raw_allowed) == "string" and raw_allowed:match("^https?://") then
+            local allowed = raw_allowed:gsub("/+$", "")
+            if allowed ~= "" and t:sub(1, #allowed) == allowed then
+                local boundary = t:sub(#allowed + 1, #allowed + 1)
+                if boundary == "" or boundary == "/" or boundary == "?" or boundary == "#" then
+                    return t
+                end
             end
         end
     end

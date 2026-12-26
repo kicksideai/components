@@ -17,6 +17,7 @@ local providers = require("sso_providers")
 local flow_store = require("sso_flow_store")
 local cookies = require("sso_cookies")
 local reqinfo = require("sso_reqinfo")
+local redirect = require("sso_redirect")
 
 type HttpResponse = {
     set_content_type: (self: any, ct: string) -> (),
@@ -56,7 +57,8 @@ local function handler(): (nil, error?)
         return nil, nil
     end
 
-    local redirect_uri = reqinfo.public_base(req, config.global().public_base_path) .. "/" .. provider .. "/callback"
+    local global_cfg = config.global()
+    local redirect_uri = reqinfo.public_base(req, global_cfg.public_base_path) .. "/" .. provider .. "/callback"
 
     local state, serr = crypto.random.string(32)
     if not state then
@@ -69,7 +71,7 @@ local function handler(): (nil, error?)
     local payload: { [string]: unknown } = {
         provider = provider,
         redirect_uri = redirect_uri,
-        post_login = req:query("redirect") or "/",
+        post_login = redirect.safe(req:query("redirect"), global_cfg.redirect_allowlist),
         mode = "login",
         created_at = os.time(),
     }
@@ -113,7 +115,7 @@ local function handler(): (nil, error?)
         return nil, nil
     end
 
-    res:set_header("Set-Cookie", cookies.build(consts.FLOW_COOKIE, state, consts.FLOW_TTL_SECONDS, reqinfo.is_secure(req)))
+    res:set_header("Set-Cookie", cookies.build(consts.FLOW_COOKIE, state, consts.FLOW_TTL_SECONDS, reqinfo.is_secure(req, global_cfg.public_base_path)))
     res:set_header("Location", url)
     res:set_status(http.STATUS.FOUND)
     return nil, nil

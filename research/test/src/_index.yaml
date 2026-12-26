@@ -36,6 +36,17 @@ entries:
     imports:
       test: wippy.test:test
 
+  - name: error_redaction_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_research }
+    source: file://error_redaction_test.lua
+    method: run
+    modules: [security]
+    imports:
+      test: wippy.test:test
+      status_handler: kickside.research:status
+      detail_handler: kickside.research:detail
+
   - name: access_probe
     kind: function.lua
     source: file://access_probe.lua

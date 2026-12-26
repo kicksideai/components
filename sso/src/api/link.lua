@@ -22,6 +22,7 @@ local provisioner = require("sso_provisioner")
 local flow_store = require("sso_flow_store")
 local cookies = require("sso_cookies")
 local reqinfo = require("sso_reqinfo")
+local redirect = require("sso_redirect")
 
 type HttpResponse = {
     set_content_type: (self: any, ct: string) -> (),
@@ -85,7 +86,8 @@ local function start_link(): (nil, error?)
         return nil, nil
     end
 
-    local redirect_uri = reqinfo.public_base(req, config.global().public_base_path) .. "/" .. provider .. "/callback"
+    local global_cfg = config.global()
+    local redirect_uri = reqinfo.public_base(req, global_cfg.public_base_path) .. "/" .. provider .. "/callback"
     local state, serr = crypto.random.string(32)
     if not state then
         logger:error("failed to generate state for link", { provider = provider, err = tostring(serr) })
@@ -97,7 +99,7 @@ local function start_link(): (nil, error?)
     local payload: { [string]: unknown } = {
         provider = provider,
         redirect_uri = redirect_uri,
-        post_login = req:query("redirect") or "/",
+        post_login = redirect.safe(req:query("redirect"), global_cfg.redirect_allowlist),
         mode = "link",
         link_user_id = user_id,
         created_at = os.time(),
@@ -142,7 +144,7 @@ local function start_link(): (nil, error?)
         return nil, nil
     end
 
-    res:set_header("Set-Cookie", cookies.build(consts.FLOW_COOKIE, state, consts.FLOW_TTL_SECONDS, reqinfo.is_secure(req)))
+    res:set_header("Set-Cookie", cookies.build(consts.FLOW_COOKIE, state, consts.FLOW_TTL_SECONDS, reqinfo.is_secure(req, global_cfg.public_base_path)))
     respond(res, http.STATUS.OK, { success = true, url = url })
     return nil, nil
 end
