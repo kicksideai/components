@@ -10,11 +10,15 @@ keywords: [kickside, work, pack, release]
 exclude_meta:
   type:
   - test
+  - test_helper
+  - test_support
 exclude:
 - wippy.lock
 - app:**
-- app.security:**
+- "app.**:**"
+- app.env:**
 - test/**
 - test:**
+- scripts/**
 - .wippy/**
 - .wippy:**

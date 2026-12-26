@@ -149,7 +149,7 @@ local function conflict_outcomes(outcomes: { domain.Outcome }, write: domain.Wri
         o.status = "conflict"
         o.version, o.rolled_back = nil, nil
         o.findings = { { code = code, message = message } }
-        o.error = { kind = err:kind(), message = message, retryable = err:retryable(), details = details }
+        o.error = { kind = err:kind(), message = message, retryable = err:retryable() == true, details = details }
         outcomes[i] = o
     end
 end
@@ -368,7 +368,7 @@ local function run_independent(ctx: types.ApplyContext, plan: (types.PlanContext
             local details = aerr:details()
             local code = details and details.code == "event_too_large" and "event_too_large" or status
             for _, i in ipairs(w.ops) do
-                outcomes[i] = { op = i, status = status, error = { kind = aerr:kind(), message = aerr:message(), retryable = aerr:retryable(), details = details }, findings = { { code = code, message = aerr:message() } } }
+                outcomes[i] = { op = i, status = status, error = { kind = aerr:kind(), message = aerr:message(), retryable = aerr:retryable() == true, details = details }, findings = { { code = code, message = aerr:message() } } }
             end
         end
     end

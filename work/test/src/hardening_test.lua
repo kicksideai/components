@@ -277,6 +277,11 @@ local function define()
             test.eq(err:retryable(), false)
             test.eq(err:details().code, native:details().code)
             test.eq(err:details().nested.reason, "fixture")
+
+            local unset = errors.new({ kind = errors.INTERNAL, message = "unset retryability" })
+            local unset_plan = plans.failed(unset)
+            test.eq(type(assert(unset_plan.error).retryable), "boolean")
+            test.eq(assert(unset_plan.error).retryable, false)
         end)
 
         test.it("enrolls visit timers as ordinary Jobs eligible for terminal retention", function()
