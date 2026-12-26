@@ -17,8 +17,17 @@ local function run()
     end
     local result, run_err = client.run({ extractor_id = http.request():param("id"), upload_id = dto.upload_id, pages = dto.pages, caller = "ui" })
     if run_err then
-        res:set_status(http_errors.for_error(run_err))
-        return res:write_json(http_errors.response(run_err))
+        local status = http_errors.for_error(run_err)
+        local body = http_errors.response(run_err)
+        if status >= 500 and type(run_err) == "userdata" then
+            local raw_details = (run_err :: any):details()
+            if type(raw_details) == "table" and type(raw_details.run_id) == "string" and type(raw_details.trace) == "table" then
+                body.error = tostring((run_err :: any):message() or body.error)
+                body.details = { run_id = raw_details.run_id, trace = raw_details.trace }
+            end
+        end
+        res:set_status(status)
+        return res:write_json(body)
     end
     res:set_status(200)
     res:write_json(result)
