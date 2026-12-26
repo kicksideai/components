@@ -355,7 +355,7 @@ local function cases()
             test.is_false(reply.body.success)
             test.not_nil(reply.body.error)
             test.eq(reply.body.details.code, "settings_unavailable")
-            test.eq(reply.body.details.namespace, "kickside.pim")
+            test.is_nil(reply.body.details.namespace)
         end)
 
         test.it("keeps the denial of the Settings store in the HTTP error envelope", function()
