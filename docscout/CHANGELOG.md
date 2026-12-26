@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.26](https://github.com/kicksideai/components/compare/docscout-v0.1.25...docscout-v0.1.26) (2026-12-26)
+
+
+### Bug Fixes
+
+* **docscout:** preserve extraction run_id, trace, and message on HTTP 500 run failures ([#735](https://github.com/kicksideai/components/issues/735)) ([c5a4cf2](https://github.com/kicksideai/components/commit/c5a4cf294e9b969f50d8c495d6f8bd8a53ce4586))
+
 ## [0.1.25](https://github.com/kicksideai/components/compare/docscout-v0.1.24...docscout-v0.1.25) (2026-12-25)
 
 
