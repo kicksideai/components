@@ -70,5 +70,30 @@ return {run = test.run_cases(function()
             test.is_true(errors.is(discovery_parse_err, errors.UNAVAILABLE), tostring(discovery_parse_err))
             test.eq(err_msg(discovery_parse_err), "discovery parse failed")
         end)
+        test.it("rejects private, non-canonical IPv4, IPv6 metadata, and plaintext OIDC discovery endpoints", function()
+            for _, bad_url in ipairs({
+                "http://issuer.example/auth",
+                "https://127.0.0.1/auth",
+                "https://169.254.169.254/latest/meta-data",
+                "https://0177.0.0.1/auth",
+                "https://127.1/auth",
+                "https://0xa9.0xfe.0xa9.0xfe/auth",
+                "https://[::ffff:169.254.169.254]/auth",
+                "https://[fd00:ec2::254]/auth",
+                "https://metadata.google.internal/auth",
+                "https://user:pass@issuer.example/auth",
+            }) do
+                local validated, verr = oidc.validate_endpoint_url(bad_url)
+                test.is_nil(validated, bad_url)
+                test.is_true(errors.is(verr, errors.INVALID), bad_url)
+            end
+            -- An https:// issuer must not redirect discovered endpoints to private/loopback URLs
+            fixture.status = 200
+            fixture.failure = nil
+            fixture.body = '{"issuer":"https://issuer.example","authorization_endpoint":"https://issuer.example/auth","token_endpoint":"http://127.0.0.1:19118/token","jwks_uri":"https://issuer.example/jwks"}'
+            local eps, derr = oidc.discover("https://issuer.example")
+            test.is_nil(eps)
+            test.is_true(errors.is(derr, errors.INVALID), tostring(derr))
+        end)
     end)
 end)}
