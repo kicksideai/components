@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.55](https://github.com/kicksideai/components/compare/sso-v0.1.54...sso-v0.1.55) (2026-12-26)
+
+
+### Bug Fixes
+
+* **sso,dashboards,research:** harden origin/redirect validation, restorer policy, and 5xx error responses ([#733](https://github.com/kicksideai/components/issues/733)) ([84d4d8f](https://github.com/kicksideai/components/commit/84d4d8f61ad787923ead58d43d3638038a520f1e))
+* **sso:** enforce egress deny policies, validate OIDC discovery URLs, check userinfo sub, and scope public_reader_policy ([#734](https://github.com/kicksideai/components/issues/734)) ([bc43e17](https://github.com/kicksideai/components/commit/bc43e17ad9af39a314104e26094cb873375f3e0e))
+
 ## [0.1.54](https://github.com/kicksideai/components/compare/sso-v0.1.53...sso-v0.1.54) (2026-12-25)
 
 

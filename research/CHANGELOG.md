@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.34](https://github.com/kicksideai/components/compare/research-v0.1.33...research-v0.1.34) (2026-12-26)
+
+
+### Bug Fixes
+
+* **sso,dashboards,research:** harden origin/redirect validation, restorer policy, and 5xx error responses ([#733](https://github.com/kicksideai/components/issues/733)) ([84d4d8f](https://github.com/kicksideai/components/commit/84d4d8f61ad787923ead58d43d3638038a520f1e))
+
 ## [0.1.33](https://github.com/kicksideai/components/compare/research-v0.1.32...research-v0.1.33) (2026-12-25)
 
 
