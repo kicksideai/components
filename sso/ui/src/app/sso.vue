@@ -43,7 +43,7 @@ function consumeHash() {
     document.dispatchEvent(new CustomEvent('kickside-sso-token', { detail: { token }, bubbles: true }))
   }
   if (linked) notice.value = `Connected ${linked}.`
-  if (err) error.value = decodeURIComponent(err)
+  if (err) error.value = err
   if (token || linked || err) {
     history.replaceState(null, '', window.location.pathname + window.location.search)
   }
@@ -71,7 +71,7 @@ async function connect(p: Provider) {
   busy.value = p.id
   error.value = ''
   try {
-    const data = await httpPost(`/api/v1/sso/${p.id}/link?redirect=${encodeURIComponent(currentRedirect())}`)
+    const data = await httpPost(`/api/v1/sso/${encodeURIComponent(p.id)}/link?redirect=${encodeURIComponent(currentRedirect())}`)
     if (!data?.success || !data.url) throw new Error(data?.error || 'failed to start linking')
     window.location.href = data.url
   } catch (e) {
@@ -84,7 +84,7 @@ async function disconnect(providerId: string) {
   busy.value = providerId
   error.value = ''
   try {
-    const data = await httpDelete(`/api/v1/sso/${providerId}/link`)
+    const data = await httpDelete(`/api/v1/sso/${encodeURIComponent(providerId)}/link`)
     if (!data?.success) throw new Error(data?.error || 'failed to disconnect')
     await loadConnections()
   } catch (e) {
@@ -95,8 +95,8 @@ async function disconnect(providerId: string) {
 }
 
 onMounted(async () => {
-  consumeHash()
   try {
+    consumeHash()
     await loadProviders()
     if (mode.value === 'account') await loadConnections()
   } catch (e) {

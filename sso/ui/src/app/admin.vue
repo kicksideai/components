@@ -248,8 +248,12 @@ async function persist(ids: readonly string[], scopeId: string) {
       }
     }
     if (saved.length) {
-      providers.value = await refetchSettings()
-      for (const id of saved) { const s = get(id); if (s) seed(s) }
+      try {
+        providers.value = await refetchSettings()
+        for (const id of saved) { const s = get(id); if (s) seed(s) }
+      } catch (e) {
+        error.value = reason(e)
+      }
       setTimeout(() => { for (const id of saved) delete savedKeys[id] }, 2500)
     }
   } finally {
@@ -301,6 +305,7 @@ onMounted(load)
             <div class="ap-toggle-text">
               <span :id="fieldId(get(masterId)!, 'title')" class="ap-toggle-name">{{ titleOf(get(masterId)!) }}</span>
               <span v-if="hintOf(get(masterId)!)" :id="fieldId(get(masterId)!, 'hint')" class="ap-toggle-desc">{{ hintOf(get(masterId)!) }}</span>
+              <span v-if="fieldErrors[masterId]" class="ap-hint ap-hint-err">{{ fieldErrors[masterId] }}</span>
             </div>
             <button type="button" class="ks-switch" :class="{ on: drafts[masterId] }" role="switch"
               :aria-labelledby="fieldId(get(masterId)!, 'title')" :aria-describedby="describedBy(get(masterId)!)"
@@ -323,6 +328,7 @@ onMounted(load)
                   <div class="ap-toggle-text">
                     <span :id="fieldId(get(id)!, 'title')" class="ap-toggle-name">{{ titleOf(get(id)!) }}</span>
                     <span v-if="hintOf(get(id)!)" :id="fieldId(get(id)!, 'hint')" class="ap-toggle-desc">{{ hintOf(get(id)!) }}</span>
+                    <span v-if="fieldErrors[id]" class="ap-hint ap-hint-err">{{ fieldErrors[id] }}</span>
                   </div>
                   <button type="button" class="ks-switch" :class="{ on: drafts[id] }" role="switch"
                     :aria-labelledby="fieldId(get(id)!, 'title')" :aria-describedby="describedBy(get(id)!)"
@@ -362,13 +368,6 @@ onMounted(load)
             </div>
           </div>
         </section>
-
-        <!-- The selected provider owns its card chrome. -->
-        <template v-if="showProviders">
-          <WcMount v-for="p in visibleProviders" :key="p.id"
-            :tag="p.ui_component || DEFAULT_CARD_TAG" :config="cardConfig(p)"
-            @change="onProviderChange" />
-        </template>
       </div>
 
     </div>

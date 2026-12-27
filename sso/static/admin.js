@@ -10,7 +10,7 @@ class r extends p {
     };
   }
   static get vueConfig() {
-    return c(() => Promise.all([import("./admin-BDI9wFlF.js"), import("./primevue-plugin-D0qtZP7l.js")]).then(([a, { PrimeVuePlugin: o }]) => ({ rootComponent: a.default, plugins: [o] })), { surface: "compact", loading: "Loading single sign-on settings…", failed: "Could not load the single sign-on settings. Reload the page to try again.", delay: 200, timeout: 3e4 });
+    return c(() => Promise.all([import("./admin-4um2TNDV.js"), import("./primevue-plugin-D0qtZP7l.js")]).then(([a, { PrimeVuePlugin: o }]) => ({ rootComponent: a.default, plugins: [o] })), { surface: "compact", loading: "Loading single sign-on settings…", failed: "Could not load the single sign-on settings. Reload the page to try again.", delay: 200, timeout: 3e4 });
   }
 }
 async function v() {

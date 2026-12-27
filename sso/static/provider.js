@@ -6,7 +6,7 @@ class r extends p {
     return { propsSchema: n, hostCssKeys: ["themeConfigUrl", "primeVueCssUrl"], inlineCss: i };
   }
   static get vueConfig() {
-    return c(() => Promise.all([import("./ProviderCard-DGXEd8Fy.js"), import("./primevue-plugin-D0qtZP7l.js")]).then(([a, { PrimeVuePlugin: o }]) => ({ rootComponent: a.default, plugins: [o] })), { surface: "compact", loading: "Loading provider settings…", failed: "Could not load the provider settings. Reload the page to try again.", delay: 0, timeout: 3e4 });
+    return c(() => Promise.all([import("./ProviderCard-DQkwz-Ds.js"), import("./primevue-plugin-D0qtZP7l.js")]).then(([a, { PrimeVuePlugin: o }]) => ({ rootComponent: a.default, plugins: [o] })), { surface: "compact", loading: "Loading provider settings…", failed: "Could not load the provider settings. Reload the page to try again.", delay: 0, timeout: 3e4 });
   }
 }
 async function v() {

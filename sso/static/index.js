@@ -19,25 +19,25 @@ const G = () => V(), H = () => B(), M = { class: "sso" }, O = {
 }, cr = /* @__PURE__ */ W({
   __name: "sso",
   setup($) {
-    const z = G(), D = H(), h = C(() => z.value.mode === "account" ? "account" : "buttons"), b = s(!0), p = s(""), m = s(""), n = s(""), t = s([]), x = s([]);
+    const z = G(), R = H(), h = C(() => z.value.mode === "account" ? "account" : "buttons"), b = s(!0), p = s(""), m = s(""), n = s(""), t = s([]), x = s([]);
     async function k(r) {
       return (await f.get(r)).data;
     }
-    async function N(r, o) {
+    async function U(r, o) {
       return (await f.post(r, o)).data;
     }
-    async function P(r) {
+    async function D(r) {
       return (await f.delete(r)).data;
     }
     const y = () => window.location.pathname + window.location.search;
-    function R() {
+    function I() {
       const r = window.location.hash;
       if (!r || r.length < 2) return;
       const o = new URLSearchParams(r.slice(1)), a = o.get("sso_token"), i = o.get("sso_linked"), g = o.get("sso_error");
-      a && (D("token", { token: a }), document.dispatchEvent(new CustomEvent("kickside-sso-token", { detail: { token: a }, bubbles: !0 }))), i && (m.value = `Connected ${i}.`), g && (p.value = decodeURIComponent(g)), (a || i || g) && history.replaceState(null, "", window.location.pathname + window.location.search);
+      a && (R("token", { token: a }), document.dispatchEvent(new CustomEvent("kickside-sso-token", { detail: { token: a }, bubbles: !0 }))), i && (m.value = `Connected ${i}.`), g && (p.value = g), (a || i || g) && history.replaceState(null, "", window.location.pathname + window.location.search);
     }
     const w = C(() => new Set(x.value.map((r) => r.provider)));
-    async function U() {
+    async function N() {
       const r = await k("/api/public/sso/providers");
       if (!r?.success) throw new Error(r?.error || "failed to load providers");
       t.value = r.providers;
@@ -47,13 +47,13 @@ const G = () => V(), H = () => B(), M = { class: "sso" }, O = {
       if (!r?.success) throw new Error(r?.error || "failed to load connections");
       x.value = r.connections;
     }
-    function I(r) {
+    function P(r) {
       window.location.href = `${r.start}?redirect=${encodeURIComponent(y())}`;
     }
     async function j(r) {
       n.value = r.id, p.value = "";
       try {
-        const o = await N(`/api/v1/sso/${r.id}/link?redirect=${encodeURIComponent(y())}`);
+        const o = await U(`/api/v1/sso/${encodeURIComponent(r.id)}/link?redirect=${encodeURIComponent(y())}`);
         if (!o?.success || !o.url) throw new Error(o?.error || "failed to start linking");
         window.location.href = o.url;
       } catch (o) {
@@ -63,7 +63,7 @@ const G = () => V(), H = () => B(), M = { class: "sso" }, O = {
     async function L(r) {
       n.value = r, p.value = "";
       try {
-        const o = await P(`/api/v1/sso/${r}/link`);
+        const o = await D(`/api/v1/sso/${encodeURIComponent(r)}/link`);
         if (!o?.success) throw new Error(o?.error || "failed to disconnect");
         await _();
       } catch (o) {
@@ -73,9 +73,8 @@ const G = () => V(), H = () => B(), M = { class: "sso" }, O = {
       }
     }
     return A(async () => {
-      R();
       try {
-        await U(), h.value === "account" && await _();
+        I(), await N(), h.value === "account" && await _();
       } catch (r) {
         p.value = r instanceof Error ? r.message : String(r);
       } finally {
@@ -89,7 +88,7 @@ const G = () => V(), H = () => B(), M = { class: "sso" }, O = {
           key: a.id,
           type: "button",
           class: "sso-btn",
-          onClick: (i) => I(a)
+          onClick: (i) => P(a)
         }, " Continue with " + l(a.label), 9, J))), 128)),
         t.value.length ? v("", !0) : (c(), e("div", Q, "No sign-in providers are enabled."))
       ], 64)) : (c(), e(d, { key: 4 }, [
