@@ -71,6 +71,7 @@ async function fixture(mode: string, missing = false, width = 1500, input: { has
     const path = new URL(route.request().url()).pathname, body = route.request().postDataJSON() as Record<string, unknown> ?? {}
     requests.push({ path, body })
     const reply = (data: unknown) => route.fulfill({ json: { success: true, data } })
+    if (path === '/api/v1/settings/tabs') return route.fulfill({ json: { success: true, tabs: [{ key: 'work' }, { key: 'settings' }] } })
     if (path.includes('/component-access/grants/')) return route.fulfill({ json: { success: true, access: [] } })
     if (path.endsWith('/components/access-model')) return route.fulfill({ json: { success: true, capabilities: [] } })
     if (path.endsWith('/query')) return reply({ items: [], groups: [] })

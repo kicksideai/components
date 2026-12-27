@@ -13,10 +13,12 @@ import SettingsDirectoryActions from '@kickside/ui-kit/SettingsDirectoryActions.
 import { Icon } from '@iconify/vue'
 import CreateBoard from '../CreateBoard.vue'
 import { ensureTag } from '../mount'
+import { useSystemTab } from '../../systemTabs'
 import { canAdmin } from './model'
 import { useBoards } from '../useBoards'
 const props = defineProps<{ route?: string }>()
 const emit = defineEmits<{ navigate: [route: string]; 'dirty-change': [dirty: boolean] }>()
+const hasSettingsTab = useSystemTab('settings')
 const dirty = ref(false), confirming = ref(false)
 async function mayLeave() {
   if (confirming.value) return false
@@ -114,7 +116,10 @@ async function created(id: string) {
   <main class="kx-shell kx-settings-shell work-admin-shell" :class="{ 'work-board-selected': selected && ready }">
     <ListRail v-if="!selected || !ready" settings class="work-board-directory" title="Boards" :count="hasLoaded ? boards.length : undefined">
       <template #actions>
-        <SettingsDirectoryActions create-label="Create board" @create="createBoard" @defaults="host.navigate('/system/settings')" />
+        <SettingsDirectoryActions v-if="hasSettingsTab" create-label="Create board" @create="createBoard" @defaults="host.navigate('/system/settings')" />
+        <Button v-else type="button" text aria-label="Create board" title="Create board" @click="createBoard">
+          <template #icon><Icon icon="tabler:plus" aria-hidden="true" /></template>
+        </Button>
       </template>
       <template #toolbar>
         <div ref="searchField" class="picker-search">

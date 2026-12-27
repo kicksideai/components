@@ -160,6 +160,7 @@ const stateCounts = ref<Awaited<ReturnType<typeof work.stateCounts>>>()
 const countsError = ref(false)
 const beginCounts = latestRequest()
 async function loadCounts(id: string) {
+  if (!id) return
   const current = beginCounts()
   countsError.value = false
   try { const counts = await work.stateCounts(id); if (current()) stateCounts.value = counts }
@@ -257,14 +258,28 @@ watch(dirty, value => { if (value) saved.value = '' })
 function validity(key: string, valid: boolean) { if (valid) invalid.value.delete(key); else invalid.value.add(key); invalidate() }
 function reset(view: Schema) { pack.clear(); creation.value = undefined; editorVersion.value++; schema.value = view; draft.value = clone(view.declaration); configs.value = {}; invalid.value.clear(); invalidate() }
 async function load(force = false) {
+  const id = props.boardId
+  if (!id) {
+    beginRead()
+    authorized.value = false
+    schema.value = undefined
+    latest.value = undefined
+    board.value = undefined
+    draft.value = {}
+    configs.value = {}
+    error.value = ''
+    loading.value = false
+    invalidate()
+    return
+  }
   const current = beginRead()
   try {
-    const [view, ext, boards] = await Promise.all([work.schema(props.boardId, undefined, true).catch(e => {
+    const [view, ext, boards] = await Promise.all([work.schema(id, undefined, true).catch(e => {
       if (e instanceof ApiError && e.details?.code === 'board_schema_missing') return { generation: 0, declaration: {}, compiled: {}, key_prefix: '', as_of: 0 } as Schema
       throw e
-    }), work.options(props.boardId), work.boards()])
+    }), work.options(id), work.boards()])
     if (!current()) return
-    authorized.value = ext.access.admin; options.value = ext; board.value = boards.find(b => b.board_id === props.boardId)
+    authorized.value = ext.access.admin; options.value = ext; board.value = boards.find(b => b.board_id === id)
     if (!authorized.value) { schema.value = undefined; draft.value = {}; invalidate(); return }
     error.value = ''
     const normalized = normalizeSchema(view)
@@ -378,7 +393,11 @@ async function back() {
 }
 function discard() { resetGeneration = undefined; if (latest.value) reset(latest.value); saved.value = ''; error.value = ''; closeReview() }
 
-watch(() => props.boardId, () => { metadataDirty.value = false; resetGeneration = undefined; pack.reset(); schema.value = undefined; latest.value = undefined; board.value = undefined; configs.value = {}; invalid.value.clear(); beginCounts(); stateCounts.value = undefined; fieldType.value = ''; creation.value = undefined; visited.value = new Set(['General']); openRoute('General'); closeReview(); authorized.value = false; loading.value = true; void load(true) })
+watch(() => props.boardId, id => {
+  metadataDirty.value = false; resetGeneration = undefined; pack.reset(); schema.value = undefined; latest.value = undefined; board.value = undefined; configs.value = {}; invalid.value.clear(); beginCounts(); stateCounts.value = undefined; fieldType.value = ''; creation.value = undefined; visited.value = new Set(['General']); openRoute('General'); closeReview(); authorized.value = false
+  if (!id) { beginRead(); error.value = ''; loading.value = false; return }
+  loading.value = true; void load(true)
+})
 watch([() => props.route, () => props.boardId], ([route]) => {
   if (route === undefined) return
   const [key, row] = route.split('/')
@@ -390,7 +409,7 @@ watch([() => props.route, () => props.boardId], ([route]) => {
   visited.value.add(section)
 }, { immediate: true })
 let stop = () => {}
-watch(() => props.boardId, id => { stop(); stop = on(`component.${id}`, () => { void load() }) }, { immediate: true })
+watch(() => props.boardId, id => { stop(); stop = id ? on(`component.${id}`, () => { void load() }) : () => {} }, { immediate: true })
 useHostVisibilityRefresh(load)
 onUnmounted(() => { stop(); beginRead(); beginReview(); beginCounts(); pack.invalidate() })
 </script>

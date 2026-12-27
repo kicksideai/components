@@ -11,4 +11,4 @@ provide(navigatorKey, next => {
   else emit('navigate', { route: pathOf(next) })
 })
 </script>
-<template><BoardSettings :board-id="props.boardId ?? ''" :embedded="props.embedded" :focus-back="props.focusBack" :route="props.route" @navigate="route => emit('navigate', { route })" @dirty-change="emit('dirty-change', { dirty: $event })" /></template>
+<template><BoardSettings v-if="props.boardId" :board-id="props.boardId" :embedded="props.embedded" :focus-back="props.focusBack" :route="props.route" @navigate="route => emit('navigate', { route })" @dirty-change="emit('dirty-change', { dirty: $event })" /></template>
