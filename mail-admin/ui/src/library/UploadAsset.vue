@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
-import { computed, ref, useId, watch } from 'vue'
+import { computed, onUnmounted, ref, useId, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
@@ -28,6 +28,7 @@ const title = ref(''), name = ref(''), nameEdited = ref(false)
 const busy = ref(false)
 const phase = ref<'upload' | 'process' | 'save'>()
 let signal = new AbortController()
+onUnmounted(() => { signal.abort() })
 const error = ref(''), fileError = ref(''), nameError = ref('')
 
 watch(() => props.visible, open => {

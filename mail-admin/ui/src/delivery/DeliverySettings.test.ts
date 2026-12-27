@@ -4,7 +4,7 @@ import { host, loadByTagName } from '@wippy-fe/proxy'
 import { describe, expect, it, vi } from 'vitest'
 import DeliverySettings from './DeliverySettings.vue'
 import { hostProps, hostVisible, notify } from '../test/setup'
-import { calls, get, message, ok, post, put, refuse, serve } from '../test/fixtures'
+import { calls, get, message, ok, post, put, refuse, serve, tabsRoute } from '../test/fixtures'
 import type { DeliveryStatus, TransportStatus } from '../types'
 
 const courier = 'example.courier:transport'
@@ -27,6 +27,7 @@ function server(initial: { driver?: string; revision?: number } = {}) {
     }
   }
   const routes = [
+    tabsRoute('mail', 'settings'),
     get('/api/v1/mail/delivery', () => ok(status())),
     put('/api/v1/settings', (_path, body) => {
       const write = body as { namespace: string; key: string; value: string; expected_revision: number }
@@ -276,6 +277,35 @@ describe('Mail delivery settings block', () => {
     await flushPromises()
     expect(wrapper.text()).toContain('Courier refused the credentials.')
     expect(wrapper.text()).toContain('Check the API key above, save, and send again.')
+    wrapper.unmount()
+  })
+
+  it('hides Templates and Activity links when the mail tab is absent from system tabs', async () => {
+    let current = message('m-test', { status: 'failed', last_error: { kind: 'PERMISSION_DENIED', code: 'credentials_invalid', message: 'Check credentials.' } })
+    serve([
+      tabsRoute('settings'),
+      post('/api/v1/mail/delivery/send-test', () => ok({ message_id: 'm-test', status: 'queued' })),
+      get('/api/v1/mail/activity/m-test', () => ok(current)),
+      get('/api/v1/mail/delivery', () => ok({
+        transports, driver_revision: 4, driver: { id: courier, label: 'Courier' }, configured: true, ready: true,
+      })),
+    ])
+    const wrapper = await open()
+    expect(button(wrapper, 'Templates')).toBeUndefined()
+    await button(wrapper, 'Send test email')!.trigger('click')
+    await flushPromises()
+    expect(button(wrapper, 'Open it in Activity')).toBeUndefined()
+    wrapper.unmount()
+  })
+
+  it('hides the Templates button when delivery access is denied even if the mail tab is present', async () => {
+    serve([
+      tabsRoute('mail', 'settings'),
+      get('/api/v1/mail/delivery', () => refuse(403, { error: 'Forbidden', kind: 'PERMISSION_DENIED' })),
+    ])
+    const wrapper = await open()
+    expect(wrapper.text()).toContain('Ask an administrator to grant you access to mail delivery.')
+    expect(button(wrapper, 'Templates')).toBeUndefined()
     wrapper.unmount()
   })
 })

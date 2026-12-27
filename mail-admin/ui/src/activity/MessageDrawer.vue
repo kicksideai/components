@@ -14,11 +14,13 @@ import { useReturnFocus } from '../focus'
 import { deliveryFailure, describe, fullDate, originText, personLabel, statusLabels, statusSeverity } from '../copy'
 import { useMailInvalidation } from '../realtime'
 import { navigate } from '../navigation'
+import { useSystemTab } from '../systemTabs'
 import type { LogMessage, SendReceipt } from '../types'
 
 const props = defineProps<{ messageId?: string }>()
 const emit = defineEmits<{ close: [] }>()
 const { library, go, capabilities, delivery } = useMail()
+const hasSettingsTab = useSystemTab('settings')
 useReturnFocus(() => !!props.messageId)
 const drawer = ref<HTMLElement>()
 watch(() => !!props.messageId, open => { if (open) void nextTick(() => drawer.value?.focus()) }, { immediate: true })
@@ -167,7 +169,7 @@ const technical = computed(() => {
               <Button v-if="capabilities?.send && message.can_resend" label="Send again" :loading="sending" @click="sendAgain">
                 <template #icon><Icon icon="tabler:send" aria-hidden="true" /></template>
               </Button>
-              <Button v-if="capabilities?.administer_delivery" label="Open delivery settings" severity="secondary" outlined @click="navigate($event.currentTarget, '/system/settings/mail')" />
+              <Button v-if="capabilities?.administer_delivery && hasSettingsTab" label="Open delivery settings" severity="secondary" outlined @click="navigate($event.currentTarget, '/system/settings/mail')" />
             </div>
           </div>
         </div>

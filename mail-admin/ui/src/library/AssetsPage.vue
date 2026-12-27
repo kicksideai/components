@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
@@ -28,6 +28,7 @@ const { go, upload } = useMail()
 const query = ref(''), search = ref('')
 let timer: ReturnType<typeof setTimeout> | undefined
 watch(query, value => { clearTimeout(timer); timer = setTimeout(() => { search.value = value.trim() }, 250) })
+onUnmounted(() => { clearTimeout(timer) })
 
 const rows = shallowRef<LibraryRow[]>([])
 const cursor = ref<string>()

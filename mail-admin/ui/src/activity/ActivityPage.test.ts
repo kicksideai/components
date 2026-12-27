@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import MailAdmin from '../app/MailAdmin.vue'
 import { hostVisible, notify } from '../test/setup'
-import { calls, get, message, ok, post, refuse, resource, serve } from '../test/fixtures'
+import { calls, get, message, ok, post, refuse, resource, serve, tabsRoute } from '../test/fixtures'
 
 const failedId = '0b9f1c2e-1111-4222-8333-444455556666'
 const failed = message(failedId, {
@@ -98,6 +98,7 @@ describe('Mail activity', () => {
   it('offers Send again whenever Mail says the message can be resent, beside the delivery settings', async () => {
     const refused = { ...failed, last_error: { kind: 'INVALID', code: 'authorization_refused', message: 'Ask a mail administrator to check why the message was refused.' } }
     serve([
+      tabsRoute('mail', 'settings'),
       activityCapabilities,
       get('/api/v1/mail/library', () => ok({ items: [] })),
       get('/api/v1/mail/delivery', () => ok({ configured: true, driver: { id: 'fixture', label: 'Acme Mail' } })),
@@ -119,6 +120,7 @@ describe('Mail activity', () => {
 
   it('says when the count is a minimum, and what a search covers', async () => {
     serve([
+      tabsRoute('mail', 'settings'),
       activityCapabilities,
       get('/api/v1/mail/library', () => ok({ items: [] })),
       get('/api/v1/mail/delivery', () => ok({ configured: true })),
@@ -158,6 +160,7 @@ describe('Mail activity', () => {
     expect(wrapper.find('.kx-notice.error').text()).toContain('1 message failed today.')
     const resolved = { ...failed, status: 'sent', subject: 'Invoice reminder (sent)', last_error: undefined }
     serve([
+      tabsRoute('mail', 'settings'),
       activityCapabilities,
       deliveryStatus,
       get('/api/v1/mail/activity', () => ok({ items: [], has_more: false, total: 0, failed_today: 0 })),
@@ -182,6 +185,7 @@ describe('Mail activity', () => {
     hostVisible.value = false
     await flushPromises()
     serve([
+      tabsRoute('mail', 'settings'),
       activityCapabilities,
       deliveryStatus,
       get('/api/v1/mail/library', () => ok({ items: [] })),
@@ -192,5 +196,36 @@ describe('Mail activity', () => {
     expect(wrapper.findAll('tbody tr').map(row => row.text())).toEqual([expect.stringContaining('Weekly report')])
     expect(wrapper.find('.kx-notice.error').exists()).toBe(false)
     wrapper.unmount()
+  })
+
+  it('hides Open delivery settings in MessageDrawer when the settings tab is absent', async () => {
+    const refused = { ...failed, last_error: { kind: 'INVALID', code: 'authorization_refused', message: 'Ask a mail administrator.' } }
+    serve([
+      tabsRoute('mail'),
+      activityCapabilities,
+      get('/api/v1/mail/library', () => ok({ items: [] })),
+      get('/api/v1/mail/delivery', () => ok({ configured: true, driver: { id: 'fixture', label: 'Acme Mail' } })),
+      get('/api/v1/mail/activity', () => ok({ items: [refused], has_more: false, total: 1, failed_today: 1 })),
+      get(`/api/v1/mail/activity/${failedId}`, () => ok(refused)),
+    ])
+    const wrapper = await open(`activity/${failedId}`)
+    expect(wrapper.findAll('button').some(node => node.text() === 'Open delivery settings')).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('clears its search debounce timer when unmounted', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      routes()
+      const wrapper = await open('activity')
+      const before = calls('get').filter(([path]) => path === '/api/v1/mail/activity').length
+      await wrapper.find('input[type="search"]').setValue('unmounted-query')
+      wrapper.unmount()
+      vi.advanceTimersByTime(300)
+      await flushPromises()
+      expect(calls('get').filter(([path]) => path === '/api/v1/mail/activity')).toHaveLength(before)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

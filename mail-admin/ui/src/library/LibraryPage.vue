@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
 import Skeleton from 'primevue/skeleton'
 import { Icon } from '@iconify/vue'
 import Button from 'primevue/button'
@@ -40,6 +40,7 @@ watch(query, value => {
   clearTimeout(searchTimer)
   searchTimer = setTimeout(() => { search.value = value.trim() }, 250)
 })
+onUnmounted(() => { clearTimeout(searchTimer) })
 watch(() => props.section, () => { query.value = search.value = ''; state.value = 'all' })
 
 const rows = shallowRef<LibraryRow[]>([])

@@ -58,26 +58,70 @@ async function review(key: ResourceKey, draft: Record<string, unknown>): Promise
 
 type LibraryReceipt = { seq: number; committed: true; projected: boolean }
 
+export const WRITTEN_TIMEOUT_MS = 15_000
+
 // A library write answers with the resource, or with a receipt while Mail's projection catches up. The resource is
 // then read again each time Mail announces a library change, until it shows the written event. The subscription
-// starts before the write, so the announcement cannot be missed.
-async function written(key: ResourceKey, send: () => Promise<Resource | LibraryReceipt>): Promise<Resource> {
+// starts before the write, so the announcement cannot be missed, and is bounded by a deadline or abort signal so a
+// missed realtime event cannot leak the subscription forever.
+async function written(
+  key: ResourceKey,
+  send: () => Promise<Resource | LibraryReceipt>,
+  options?: { timeoutMs?: number; signal?: AbortSignal },
+): Promise<Resource> {
+  const timeoutMs = options?.timeoutMs ?? WRITTEN_TIMEOUT_MS
+  const signal = options?.signal
   let wake = () => {}
   const off = on('mail.library', () => wake())
   try {
     const result = await send()
     if ('kind' in result) return result
+    const deadline = Date.now() + timeoutMs
     for (;;) {
-      const changed = new Promise<void>(resolve => { wake = resolve })
+      if (signal?.aborted) {
+        throw new ApiError({ kind: 'ABORTED', message: 'Waiting for Mail update was cancelled.' }, 'Save resource')
+      }
+      let woken = false
+      const changed = new Promise<void>(resolve => {
+        wake = () => { woken = true; resolve() }
+      })
       try {
         const item = await library.get(key)
         if ((item.seq ?? 0) >= result.seq) return item
       } catch (err) {
         if (!isMissing(err)) throw err
       }
-      await changed
+      if (woken) continue
+      const remaining = deadline - Date.now()
+      if (remaining <= 0) {
+        throw new ApiError(
+          { kind: 'TIMEOUT', message: 'Mail saved the change, but the updated resource did not appear in time.', retryable: true, details: { code: 'projection_timeout', seq: result.seq } },
+          'Save resource',
+        )
+      }
+      await new Promise<void>((resolve, reject) => {
+        const onAbort = () => {
+          cleanup()
+          reject(new ApiError({ kind: 'ABORTED', message: 'Waiting for Mail update was cancelled.' }, 'Save resource'))
+        }
+        const timer = setTimeout(() => {
+          cleanup()
+          reject(new ApiError(
+            { kind: 'TIMEOUT', message: 'Mail saved the change, but the updated resource did not appear in time.', retryable: true, details: { code: 'projection_timeout', seq: result.seq } },
+            'Save resource',
+          ))
+        }, remaining)
+        const cleanup = () => {
+          clearTimeout(timer)
+          signal?.removeEventListener('abort', onAbort)
+        }
+        if (signal?.aborted) { onAbort(); return }
+        signal?.addEventListener('abort', onAbort, { once: true })
+        void changed.then(() => { cleanup(); resolve() })
+      })
     }
   } finally {
+    wake = () => {}
     off()
   }
 }

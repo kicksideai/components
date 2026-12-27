@@ -22,6 +22,7 @@ import { problemOf, type Problem } from '../editor/problems'
 import { useMailInvalidation } from '../realtime'
 import { sectionOf, type ResourceSection } from '../route'
 import { navigate } from '../navigation'
+import { useSystemTab } from '../systemTabs'
 import type { HistoryItem, Resource, ResourceContent, Revision, TemplateKind } from '../types'
 import HistoryList from './HistoryList.vue'
 import { customizationText, originalRevision, resourceHeadings } from './resourceHeadings'
@@ -31,6 +32,7 @@ import UsedBy from './UsedBy.vue'
 
 const props = defineProps<{ kind: TemplateKind; name: string; section: ResourceSection }>()
 const { library, capabilities, delivery, go, create, setDirty, setTitle } = useMail()
+const hasSettingsTab = useSystemTab('settings')
 const key = computed(() => ({ kind: props.kind, name: props.name }))
 
 const resource = shallowRef<Resource>()
@@ -362,11 +364,11 @@ watch(() => props.section, () => { notice.value = carried; carried = ''; actionE
       </p>
       <p v-if="dirty && blockedReason && !stale" class="mail-muted mail-blocked" role="status">{{ blockedReason }}</p>
       <p v-else-if="kind === 'message' && !dirty && testDisabled" class="mail-muted mail-blocked" role="status">{{ testDisabled }}
-        <Button v-if="capabilities?.administer_delivery && delivery && !delivery.configured" link size="small" class="mail-inline-link" label="Open delivery settings"
+        <Button v-if="capabilities?.administer_delivery && hasSettingsTab && delivery && !delivery.configured" link size="small" class="mail-inline-link" label="Open delivery settings"
           @click="navigate($event.currentTarget, '/system/settings/mail')" /></p>
       <p v-if="actionError && conflict" class="kx-notice warn mail-block" role="alert"><Icon icon="tabler:alert-triangle" aria-hidden="true" />{{ actionError }}</p>
       <p v-else-if="actionError" class="kx-err mail-error" role="alert"><span>{{ actionError }}</span>
-        <Button v-if="setupFailure && capabilities?.administer_delivery" label="Open delivery settings" severity="secondary" outlined size="small"
+        <Button v-if="setupFailure && capabilities?.administer_delivery && hasSettingsTab" label="Open delivery settings" severity="secondary" outlined size="small"
           @click="navigate($event.currentTarget, '/system/settings/mail')" /></p>
       <p v-if="notice" class="kx-notice info mail-block" role="status"><Icon icon="tabler:circle-check" aria-hidden="true" />{{ notice }}</p>
       <div v-if="customizedNotice && section === 'content'" class="kx-notice mail-customized">
