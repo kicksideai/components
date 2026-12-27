@@ -48,16 +48,30 @@ async function summarize(c: CatalogRow): Promise<[string, Summary]> {
   }
 }
 
+function isDefaultCatalog(c: CatalogRow): boolean {
+  return typeof c.ui_app !== 'string' || c.ui_app.trim() === ''
+}
+
 async function load(after?: number) {
   const current = begin()
   loading.value = true
   error.value = ''
   try {
-    const page = await pim.listCatalogs(after)
-    const counts = await Promise.all(page.catalogs.map(summarize))
+    const collected: CatalogRow[] = []
+    let cursor = after
+    let nextCursor: number | undefined
+    while (true) {
+      const page = await pim.listCatalogs(cursor)
+      if (!current()) return
+      collected.push(...page.catalogs.filter(isDefaultCatalog))
+      nextCursor = page.after != null && page.after !== cursor ? page.after : undefined
+      if (collected.length > 0 || nextCursor == null) break
+      cursor = nextCursor
+    }
+    const counts = await Promise.all(collected.map(summarize))
     if (!current()) return
-    catalogs.value = after == null ? page.catalogs : [...catalogs.value, ...page.catalogs]
-    next.value = page.after
+    catalogs.value = after == null ? collected : [...catalogs.value, ...collected]
+    next.value = nextCursor
     summaries.value = { ...(after == null ? {} : summaries.value), ...Object.fromEntries(counts) }
   } catch (e) {
     if (current()) error.value = e instanceof Error ? e.message : 'Could not load catalogs.'

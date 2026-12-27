@@ -47,3 +47,18 @@ it('gets the exact catalog title without requesting discovery pages', async () =
   expect(vi.mocked(api.get)).toHaveBeenCalledWith('/api/v1/pim/catalogs/cat-51/summary', { params: undefined })
   expect(vi.mocked(api.get).mock.calls.some(([path]) => path === '/api/v1/pim/catalogs')).toBe(false)
 })
+
+it('skips custom-ui_app catalogs across pages without calling their schema endpoints', async () => {
+  const customPage = Array.from({ length: 50 }, (_, i) => ({ ...rows[i], ui_app: 'acme.store:storefront' }))
+  vi.mocked(api.get).mockImplementation(async (path: string, options?: { params?: Record<string, string> }) => {
+    if (path === '/api/v1/pim/catalogs') {
+      return { data: { success: true, data: options?.params?.after === '50' ? { catalogs: [rows[50]] } : { catalogs: customPage, after: 50 } } }
+    }
+    if (path === '/api/v1/pim/catalogs/cat-51/schema') return { data: { success: true, data: createSchema() } }
+    throw new Error(`Unexpected GET ${path}`)
+  })
+  const w = mount(Catalogs); wrappers.push(w); await flushPromises()
+  expect(w.findAll('.pim-entity-card').map(card => card.get('.kx-card-name').text())).toEqual(['Catalog 51'])
+  expect(vi.mocked(api.get)).toHaveBeenCalledWith('/api/v1/pim/catalogs', { params: { after: '50' } })
+  expect(vi.mocked(api.get).mock.calls.filter(([path]) => path.endsWith('/schema'))).toEqual([['/api/v1/pim/catalogs/cat-51/schema', { params: undefined }]])
+})

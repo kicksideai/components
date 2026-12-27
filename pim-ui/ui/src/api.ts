@@ -42,9 +42,10 @@ function systemAdministration(): Promise<boolean> {
 export const pim = {
   administration: systemAdministration,
   catalogSummary: (id: string) => get<CatalogRow>(`${catalog(id)}/summary`, 'catalog summary'),
-  listCatalogs: (after?: number, text?: string) => get<{ catalogs: CatalogRow[]; after?: number; can_create_catalog?: boolean }>(BASE, 'catalog list', {
+  listCatalogs: (after?: number, text?: string, uiApp?: string) => get<{ catalogs: CatalogRow[]; after?: number; can_create_catalog?: boolean }>(BASE, 'catalog list', {
     ...(after == null ? {} : { after: String(after) }),
     ...(text ? { text } : {}),
+    ...(uiApp ? { ui_app: uiApp } : {}),
   }),
   schema: (id: string) => get<SchemaView>(`${catalog(id)}/schema`, 'schema'),
   schemaOptions: (id: string) => get<SchemaOptions>(`${catalog(id)}/schema/options`, 'schema options'),
