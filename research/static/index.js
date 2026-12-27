@@ -13,7 +13,7 @@ class r extends a {
   }
   static get vueConfig() {
     return {
-      ...p(() => import("./lazy-mount-CcQIuobx.js").then((o) => o.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load Research. Reload the page to try again.", timeout: 3e4 })
+      ...p(() => import("./lazy-mount-TBLAsrZG.js").then((o) => o.mountConfig), { surface: "page", loading: "Loading…", failed: "Could not load Research. Reload the page to try again.", timeout: 3e4 })
     };
   }
 }

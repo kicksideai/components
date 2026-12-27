@@ -43,6 +43,7 @@ const iterations = ref(20)
 const runs = ref<Run[]>([])
 const expanded = ref<string>('')
 const events = ref<RunEvent[]>([])
+const detailError = ref('')
 const loading = ref(true)
 
 let unsub: (() => void) | null = null
@@ -52,8 +53,12 @@ async function loadRuns() {
   if (!api) return
   try {
     const { data } = await api.get('/api/v1/research/list?limit=100')
-    if (data?.success) runs.value = (data.items ?? []) as Run[]
-    error.value = ''
+    if (data?.success) {
+      runs.value = (data.items ?? []) as Run[]
+      error.value = ''
+    } else {
+      error.value = data?.error || 'failed to load research'
+    }
   } catch (e: any) {
     error.value = e?.message || 'failed to load research'
   } finally {
@@ -72,10 +77,21 @@ function onAgentChange(e: Event) {
 // The live progress log for the expanded run: its canonical thread events.
 async function loadDetail(id: string) {
   if (!api || !id) return
+  detailError.value = ''
   try {
     const { data } = await api.get(`/api/v1/research/${encodeURIComponent(id)}/events`)
-    if (data?.success && expanded.value === id) events.value = (data.events ?? []) as RunEvent[]
-  } catch { /* transient; next nudge retries */ }
+    if (expanded.value !== id) return
+    if (data?.success) {
+      events.value = (data.events ?? []) as RunEvent[]
+      detailError.value = ''
+    } else {
+      detailError.value = data?.error || 'Failed to load run details.'
+    }
+  } catch (e: any) {
+    if (expanded.value === id) {
+      detailError.value = e?.message || 'Failed to load run details.'
+    }
+  }
 }
 
 // Realtime is a NUDGE, not data: on any owner thread update, refetch the read-model
@@ -109,6 +125,7 @@ async function submit() {
     // Auto-open the new run so its progress log streams in front of the user.
     expanded.value = data.research_id
     events.value = []
+    detailError.value = ''
     void loadDetail(data.research_id)
   } catch (e: any) {
     error.value = e?.message || 'request failed'
@@ -118,9 +135,10 @@ async function submit() {
 }
 
 function toggle(id: string) {
-  if (expanded.value === id) { expanded.value = ''; events.value = []; return }
+  if (expanded.value === id) { expanded.value = ''; events.value = []; detailError.value = ''; return }
   expanded.value = id
   events.value = []
+  detailError.value = ''
   void loadDetail(id)
 }
 
@@ -311,7 +329,12 @@ onBeforeUnmount(() => {
                 </div>
               </div>
 
-              <div class="kx-detail-grid">
+              <div v-if="detailError" class="kx-err kx-detail-err" role="alert">
+                <span>{{ detailError }}</span>
+                <button type="button" class="kx-btn" @click="loadDetail(r.research_id)">Retry</button>
+              </div>
+
+              <div v-if="!detailError || events.length || r.result_md" class="kx-detail-grid">
                 <section class="kx-panel kx-timeline-panel">
                   <div class="kx-panel-title">
                     <Icon icon="tabler:timeline-event" aria-hidden="true" />
@@ -360,7 +383,7 @@ onBeforeUnmount(() => {
         </ul>
       </section>
 
-      <div v-else class="kx-empty">
+      <div v-else-if="!error" class="kx-empty">
         <div class="kx-empty-ico"><Icon icon="tabler:world-search" aria-hidden="true" /></div>
         <div class="kx-empty-title">No research yet</div>
         <div class="kx-empty-sub">Enter a prompt above to run a research pass. Progress appears here live.</div>
