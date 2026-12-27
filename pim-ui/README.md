@@ -10,9 +10,9 @@ show only when the System page lists its Catalogs tab for the reader.
 
 ## Pages
 
-- **Catalogs** lists readable catalogs with their product, field and family
-  counts. Search filters the loaded catalogs; **Load more catalogs** follows the
-  directory continuation.
+- **Catalogs** lists readable catalogs that are not bound to a custom `ui_app`
+  with their product, field and family counts. Search filters the loaded
+  catalogs; **Load more catalogs** follows the directory continuation.
 - **Product grid** filters by text, family, status and the scopes the catalog
   adopts, pages with the returned cursor and remembers the chosen columns per
   viewer. Catalog writers create products from **New product**.

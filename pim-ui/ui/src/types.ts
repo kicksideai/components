@@ -8,6 +8,7 @@ export interface CatalogRow {
   catalog_id: string
   title: string
   description?: string
+  ui_app?: string
   product_count?: number
   item_count?: number
   generation?: number

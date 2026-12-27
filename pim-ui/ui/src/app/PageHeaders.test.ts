@@ -166,3 +166,57 @@ it('keeps product draft actions in the header', async () => {
   expect((wrapper.get('input[type=text]').element as HTMLInputElement).value).toBe('Original')
   expect(wrapper.findAll('.kx-head-actions button').find(button => button.text() === 'Save')!.attributes('disabled')).toBeDefined()
 })
+
+it('excludes catalogs bound to a custom UI app from the catalog list without summarizing them', async () => {
+  const access = { read: true, write: true, admin: true }
+  vi.mocked(pim.listCatalogs).mockResolvedValue({
+    catalogs: [
+      { catalog_id: 'cat-default', title: 'Apparel', access },
+      { catalog_id: 'cat-custom', title: 'Storefront', ui_app: 'acme.store:storefront', access },
+    ],
+  })
+  const wrapper = mount(Catalogs); wrappers.push(wrapper)
+  await flushPromises()
+  expect(wrapper.findAll('.pim-entity-card').map(card => card.get('.kx-card-name').text())).toEqual(['Apparel'])
+  expect(wrapper.get('.kx-head-actions .muted').text()).toBe('1 catalog')
+  expect(vi.mocked(pim.schema).mock.calls).toEqual([['cat-default']])
+  expect(vi.mocked(pim.query).mock.calls.map(call => call[0])).toEqual(['cat-default'])
+})
+
+it('pages past custom-UI-only catalog pages on initial load and Load more', async () => {
+  const access = { read: true, write: true, admin: true }
+  vi.mocked(pim.listCatalogs)
+    .mockResolvedValueOnce({
+      catalogs: [{ catalog_id: 'cat-custom-1', title: 'Custom 1', ui_app: 'acme.store:storefront', access }],
+      after: 1,
+    })
+    .mockResolvedValueOnce({
+      catalogs: [{ catalog_id: 'cat-default-1', title: 'Hardware', access }],
+      after: 2,
+    })
+    .mockResolvedValueOnce({
+      catalogs: [{ catalog_id: 'cat-custom-2', title: 'Custom 2', ui_app: 'acme.store:b2b', access }],
+    })
+  const wrapper = mount(Catalogs); wrappers.push(wrapper)
+  await flushPromises()
+  expect(vi.mocked(pim.listCatalogs).mock.calls).toEqual([[undefined], [1]])
+  expect(wrapper.findAll('.pim-entity-card').map(card => card.get('.kx-card-name').text())).toEqual(['Hardware'])
+  const more = wrapper.find('.pim-more button')
+  expect(more.exists()).toBe(true)
+  await more.trigger('click'); await flushPromises()
+  expect(vi.mocked(pim.listCatalogs).mock.calls).toEqual([[undefined], [1], [2]])
+  expect(wrapper.findAll('.pim-entity-card').map(card => card.get('.kx-card-name').text())).toEqual(['Hardware'])
+  expect(wrapper.find('.pim-more').exists()).toBe(false)
+})
+
+it('shows empty state when all readable catalogs are bound to custom UI apps', async () => {
+  const access = { read: true, write: true, admin: true }
+  vi.mocked(pim.listCatalogs).mockResolvedValue({
+    catalogs: [{ catalog_id: 'cat-custom', title: 'Storefront', ui_app: 'acme.store:storefront', access }],
+  })
+  const wrapper = mount(Catalogs); wrappers.push(wrapper)
+  await flushPromises()
+  expect(wrapper.findAll('.pim-entity-card')).toHaveLength(0)
+  expect(wrapper.text()).toContain('No catalogs yet')
+  expect(vi.mocked(pim.schema)).not.toHaveBeenCalled()
+})
