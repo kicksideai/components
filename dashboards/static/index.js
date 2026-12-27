@@ -9,7 +9,7 @@ class r extends t {
     return { propsSchema: i.wippy.props, hostCssKeys: ["themeConfigUrl"], inlineCss: a };
   }
   static get vueConfig() {
-    return { lazyConfig: () => import("./lazy-mount-BDD581d6.js").then((o) => o.mountConfig) };
+    return { lazyConfig: () => import("./lazy-mount-DddEHh4L.js").then((o) => o.mountConfig) };
   }
 }
 async function d() {

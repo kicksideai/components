@@ -734,4 +734,66 @@ describe('Share and Delete in the header', () => {
     expect(wrapper.get('[role="alert"]').text()).toBe('The dashboard could not be deleted. Try again.')
     expect(wrapper.find('[role="alertdialog"]').exists()).toBe(true)
   })
+
+  it('resets sharing and ignores stale share responses when switching pages while Share is in flight', async () => {
+    offer(owner)
+    let resolveShare!: (value: { status: number; data: unknown }) => void
+    const api = (await import('@wippy-fe/proxy')).api
+    vi.mocked(api.post).mockImplementationOnce(() => new Promise(resolve => { resolveShare = resolve }) as never)
+
+    const wrapper = await open()
+    await announce(wrapper, ready)
+    await action(wrapper, 'share').trigger('click')
+    expect((action(wrapper, 'share').element as HTMLButtonElement).disabled).toBe(true)
+
+    // Navigate to another dashboard while POST /share is still pending.
+    proxy.props!.value = { path: otherItem.path, basePath: '' }
+    await flushPromises()
+    expect((action(wrapper, 'share').element as HTMLButtonElement).disabled).toBe(false)
+
+    // The stale share response resolves after navigation and must not mount a dialog on the new page.
+    resolveShare({ status: 200, data: { success: true, component_id: 'comp-stale', admin: true, claimed: false } })
+    await flushPromises()
+    expect(proxy.mountShare).not.toHaveBeenCalled()
+    expect((action(wrapper, 'share').element as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  it('cleans up a late-mounted share widget if the page changed while mountShare was resolving', async () => {
+    offer(owner)
+    const staleEl = document.createElement('div')
+    let finishMount!: (el: HTMLElement | null) => void
+    proxy.mountShare = vi.fn((host: HTMLElement) => new Promise<HTMLElement | null>(resolve => {
+      finishMount = (el) => {
+        if (el) host.appendChild(el)
+        resolve(el)
+      }
+    }))
+
+    const wrapper = await open()
+    await action(wrapper, 'share').trigger('click')
+    await flushPromises()
+    expect(proxy.mountShare).toHaveBeenCalledTimes(1)
+
+    proxy.props!.value = { path: otherItem.path, basePath: '' }
+    await flushPromises()
+    finishMount(staleEl)
+    await flushPromises()
+
+    expect(wrapper.get('.share-host').element.innerHTML).toBe('')
+    expect((action(wrapper, 'share').element as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  it('does not mount a share dialog after unmount while POST /share was in flight', async () => {
+    offer(owner)
+    let resolveShare!: (value: { status: number; data: unknown }) => void
+    const api = (await import('@wippy-fe/proxy')).api
+    vi.mocked(api.post).mockImplementationOnce(() => new Promise(resolve => { resolveShare = resolve }) as never)
+
+    const wrapper = await open()
+    await action(wrapper, 'share').trigger('click')
+    wrapper.unmount()
+    resolveShare({ status: 200, data: { success: true, component_id: 'comp-unmounted', admin: true, claimed: false } })
+    await flushPromises()
+    expect(proxy.mountShare).not.toHaveBeenCalled()
+  })
 })
