@@ -247,10 +247,10 @@ function openRelated(id: string, board?: string) {
   if (!busy.value) emit('open', id, board)
 }
 
-function follow(event: MouseEvent, id?: string) {
+function follow(event: MouseEvent, id?: string, board?: string) {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
   event.preventDefault()
-  if (id) openRelated(id)
+  if (id) openRelated(id, board)
 }
 function openParent(event: MouseEvent) {
   follow(event, parent.value?.id)
@@ -487,9 +487,9 @@ function saveMove() {
             <Icon icon="tabler:ban" aria-hidden="true" />
             <span>Blocked by</span>
             <ul>
-              <li v-for="row in blockers" :key="row.item">
+              <li v-for="row in blockers" :key="(row.board ?? '') + ':' + row.item">
                 <a class="kanban-issue-link" :href="kanbanRoot + '/' + issuePath(row.board!, row.item!)" :title="title(row.peer!)"
-                  @click="follow($event, row.item!)">{{ row.peer!.key }} · {{ title(row.peer!) }}</a>
+                  @click="follow($event, row.item!, row.board)">{{ row.peer!.key }} · {{ title(row.peer!) }}</a>
                 <small>{{ stateLabel(schema, row.peer!) }}</small>
               </li>
             </ul>

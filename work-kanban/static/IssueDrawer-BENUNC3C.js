@@ -1,12 +1,12 @@
 import { defineComponent as ye, ref as E, computed as R, openBlock as l, createElementBlock as o, Fragment as j, renderList as _, createBlock as O, unref as e, withCtx as G, createElementVNode as $, toDisplayString as h, createCommentVNode as b, watch as be, nextTick as ze, withKeys as Ke, createVNode as x, isRef as rt, mergeProps as Pe, createTextVNode as te, useId as Je, onMounted as Xt, withModifiers as Ae, createSlots as Zt, normalizeStyle as gt, shallowRef as ce, normalizeClass as ut, shallowReactive as Yt, onScopeDispose as Qt, normalizeProps as _t, guardReactiveProps as ea, renderSlot as ta } from "vue";
-import { j as He, _ as wt, k as aa, r as la, a as Ce, b as oe, i as Be, w as $t, q as Ge, u as Xe, t as se, e as ia, d as na, g as sa, l as oa, m as xt, n as ra, o as Ve, s as Fe, v as xe, c as ua, x as we, y as da, z as dt, A as ca, B as va, C as ma, D as fa, E as ct, F as vt, G as mt, H as ba, K as ya, I as ka, p as pa, h as ha, J as ft } from "./kanban-page-vQ48-uLt.js";
+import { j as He, _ as wt, k as aa, r as la, a as Ce, b as oe, i as Be, w as $t, q as Ge, u as Xe, t as se, e as ia, d as na, g as sa, l as oa, m as xt, n as ra, o as Ve, s as Fe, v as xe, c as ua, x as we, y as da, z as dt, A as ca, B as va, C as ma, D as fa, E as ct, F as vt, G as mt, H as ba, K as ya, I as ka, p as pa, h as ha, J as ft } from "./kanban-page-DX0M8i63.js";
 import { Icon as ee } from "@iconify/vue";
 import { api as ga, host as wa } from "@wippy-fe/proxy";
 import { _ as $a } from "./Disclosure.vue_vue_type_script_setup_true_lang-Dr2H22gw.js";
 import P from "primevue/button";
 import xa from "primevue/popover";
 import { d as Ca, _ as Sa } from "./date-CsTbeVRO.js";
-import { _ as Ct, a as St, e as Ne, r as Re, b as bt } from "./FieldControl.vue_vue_type_script_setup_true_lang-DO2dlrAL.js";
+import { _ as Ct, a as St, e as Ne, r as Re, b as bt } from "./FieldControl.vue_vue_type_script_setup_true_lang-DaRp8e-r.js";
 import zt from "primevue/tag";
 import za from "primevue/tab";
 import Ra from "primevue/tablist";
@@ -1321,8 +1321,8 @@ const ei = ["data-full-page", "role", "aria-labelledby"], ti = ["aria-label", "a
     function et(a, d) {
       V.value || g("open", a, d);
     }
-    function tt(a, d) {
-      a.ctrlKey || a.metaKey || a.shiftKey || a.altKey || (a.preventDefault(), d && et(d));
+    function tt(a, d, r) {
+      a.ctrlKey || a.metaKey || a.shiftKey || a.altKey || (a.preventDefault(), d && et(d, r));
     }
     function Tt(a) {
       tt(a, w.value?.id);
@@ -1644,13 +1644,13 @@ const ei = ["data-full-page", "role", "aria-labelledby"], ti = ["aria-label", "a
               d[13] || (d[13] = $("span", null, "Blocked by", -1)),
               $("ul", null, [
                 (l(!0), o(j, null, _(ke.value, (r) => (l(), o("li", {
-                  key: r.item
+                  key: (r.board ?? "") + ":" + r.item
                 }, [
                   $("a", {
                     class: "kanban-issue-link",
                     href: e(Ve) + "/" + e(Fe)(r.board, r.item),
                     title: e(se)(r.peer),
-                    onClick: (A) => tt(A, r.item)
+                    onClick: (A) => tt(A, r.item, r.board)
                   }, h(r.peer.key) + " · " + h(e(se)(r.peer)), 9, yi),
                   $("small", null, h(e(xe)(H.value, r.peer)), 1)
                 ]))), 128))
