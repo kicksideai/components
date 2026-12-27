@@ -36,9 +36,11 @@ import { reconcileRemovals, reviewedRequest } from '../../state'
 import { configFieldLabel, display, humanize } from '../../forms'
 import { humanLabel } from '../../shared/labels'
 import { presentError, SCHEMA_CONFLICT, type PluginConfigRefusal } from '../../shared/transport'
+import { useSystemTab } from '../../shared/systemTabs'
 
 const props = defineProps<{ catalogId: string; embedded?: boolean; title?: string; catalog?: CatalogRow; backLabel?: string; focusBack?: boolean; route?: string }>()
 const emit = defineEmits<{ applied: [generation: number]; back: []; 'dirty-changed': [dirty: boolean]; navigate: [route: string] }>()
+const hasSettingsTab = useSystemTab('settings')
 
 const navigation = {
   General: { question: 'Catalog setup', items: [
@@ -668,7 +670,7 @@ function remove(kind: keyof RemoveDecl, id: string) {
                   <template v-if="advanced === 'defaults'">
                     <p class="muted">These settings apply across the application. Catalogs with an explicit override keep their chosen value.</p>
                     <BuilderPolicy :catalog-id="catalogId" :draft="draft" :disabled="!editable" defaults-only />
-                    <div v-if="editable" class="dialog-actions">
+                    <div v-if="editable && hasSettingsTab" class="dialog-actions">
                       <Button type="button" label="Open application settings" severity="secondary" outlined @click="openDefaults" />
                     </div>
                   </template>
