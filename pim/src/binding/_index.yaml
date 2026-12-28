@@ -149,6 +149,9 @@ entries:
         methods:
           create: kickside.pim.binding:create
           list: kickside.pim.binding:list
+          list_packs: kickside.pim.binding:list_packs
+          pack_plan: kickside.pim.binding:pack_plan
+          pack_apply: kickside.pim.binding:pack_apply
           get_catalog: kickside.pim.binding:get_catalog
           get_schema: kickside.pim.binding:get_schema
           policy_defaults: kickside.pim.binding:policy_defaults
@@ -217,8 +220,10 @@ entries:
       product_commands: kickside.pim.command:product_commands
       proposal_commands: kickside.pim.command:proposal_commands
       schema_commands: kickside.pim.command:schema_commands
+      pack_commands: kickside.pim.command:packs
       products: kickside.pim.read:products
       schema_reads: kickside.pim.read:schema
+      pack_reads: kickside.pim.read:packs
       history: kickside.pim.read:history
       plugins: kickside.pim.read:plugins
       create: kickside.pim.command:create
@@ -245,6 +250,53 @@ entries:
         - kickside.pim.security:plugin_description_cache
         - kickside.pim.security:tools_catalog
         - kickside.pim.security:schema_output_publish
+        - kickside.pim.security:item_output_publish
+        - kickside.pim.security:catalog_public_meta
+        - kickside.pim.security:validate_ui_app_call
+    imports: *catalog_imports
+
+  - name: list_packs
+    kind: function.lua
+    meta: { comment: "kickside.pim:catalog list_packs." }
+    source: file://catalog.lua
+    method: list_packs
+    security:
+      groups: [kickside.pim.security:plugins]
+      policies:
+        - kickside.pim.security:catalog_registry
+        - kickside.pim.security:plugin_calls
+        - kickside.pim.security:plugin_description_cache
+        - kickside.pim.security:tools_catalog
+    imports: *catalog_imports
+
+  - name: pack_plan
+    kind: function.lua
+    meta: { comment: "kickside.pim:catalog pack_plan." }
+    source: file://catalog.lua
+    method: pack_plan
+    security:
+      groups: [kickside.pim.security:plugins]
+      policies:
+        - kickside.pim.security:catalog_registry
+        - kickside.pim.security:plugin_calls
+        - kickside.pim.security:plugin_description_cache
+        - kickside.pim.security:tools_catalog
+    imports: *catalog_imports
+
+  - name: pack_apply
+    kind: function.lua
+    meta: { comment: "kickside.pim:catalog pack_apply." }
+    source: file://catalog.lua
+    method: pack_apply
+    security:
+      groups: [kickside.pim.security:plugins]
+      policies:
+        - kickside.pim.security:catalog_registry
+        - kickside.pim.security:plugin_calls
+        - kickside.pim.security:plugin_description_cache
+        - kickside.pim.security:tools_catalog
+        - kickside.pim.security:schema_output_publish
+        - kickside.pim.security:item_output_publish
         - kickside.pim.security:catalog_public_meta
         - kickside.pim.security:validate_ui_app_call
     imports: *catalog_imports

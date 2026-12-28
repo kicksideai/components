@@ -9,6 +9,7 @@ import Message from 'primevue/message'
 import SettingsRail from '@kickside/ui-kit/SettingsRail.vue'
 import AdminError from '../../shared/AdminError.vue'
 import NativeDialog from '../../shared/NativeDialog.vue'
+import CatalogIdentity from '../CatalogIdentity.vue'
 import CatalogShare from '../CatalogShare.vue'
 import LayoutEditor from '../LayoutEditor.vue'
 import HistoryPanel from '../HistoryPanel.vue'
@@ -20,7 +21,7 @@ import { computed, provide, nextTick, onUnmounted, ref, useId, watch, type Compo
 import { host, on } from '@wippy-fe/proxy'
 import { useHostVisibilityRefresh } from '@wippy-fe/webcomponent-vue'
 import { pim } from '../../api'
-import type { CatalogRow, Declaration, PluginConfigs, RemoveDecl, SchemaOptions, SchemaPlan, SchemaView } from '../../types'
+import type { CatalogIdentityResult, CatalogRow, Declaration, PluginConfigs, RemoveDecl, SchemaOptions, SchemaPlan, SchemaView } from '../../types'
 import BuilderFields from './BuilderFields.vue'
 import BuilderDimensions from './BuilderDimensions.vue'
 import BuilderVocabularies from './BuilderVocabularies.vue'
@@ -36,11 +37,12 @@ import { reconcileRemovals, reviewedRequest } from '../../state'
 import { configFieldLabel, display, humanize } from '../../forms'
 import { humanLabel } from '../../shared/labels'
 import { presentError, SCHEMA_CONFLICT, type PluginConfigRefusal } from '../../shared/transport'
-import { useSystemTab } from '../../shared/systemTabs'
+import { useNavPath, useSystemTab } from '../../shared/systemTabs'
 
 const props = defineProps<{ catalogId: string; embedded?: boolean; title?: string; catalog?: CatalogRow; backLabel?: string; focusBack?: boolean; route?: string }>()
-const emit = defineEmits<{ applied: [generation: number]; back: []; 'dirty-changed': [dirty: boolean]; navigate: [route: string] }>()
+const emit = defineEmits<{ applied: [generation: number]; back: []; 'dirty-changed': [dirty: boolean]; navigate: [route: string]; 'catalog-updated': [updated: CatalogIdentityResult] }>()
 const hasSettingsTab = useSystemTab('settings')
+const hasPimPage = useNavPath('/pim')
 
 const navigation = {
   General: { question: 'Catalog setup', items: [
@@ -311,7 +313,31 @@ const removals = computed(() => Object.values(reconcileRemovals(draft.value, rem
 const schemaDirty = computed(() => !!schema.value && (JSON.stringify(draft.value) !== JSON.stringify(schema.value.declaration) || removals.value > 0 || Object.keys(initialConfigs.value).length > 0))
 const canReviewDraft = computed(() => editable.value && (!schemaDirty.value || canChangeSchema.value))
 const dirty = computed(() => pluginDraftInvalid.value || schemaDirty.value || Object.keys(pluginConfigs.value).length > 0)
-watch(dirty, value => emit('dirty-changed', value), { immediate: true })
+const identityDirty = ref(false)
+watch(() => props.catalogId, () => { identityDirty.value = false })
+watch([dirty, identityDirty], ([schemaHasChanges, identityHasChanges]) => emit('dirty-changed', schemaHasChanges || identityHasChanges), { immediate: true })
+const boundUiApp = computed(() => props.catalog?.ui_app ? options.value?.ui_apps.find(app => app.id === props.catalog?.ui_app) : undefined)
+const openAppTarget = computed(() => {
+  if (props.catalog?.ui_app) {
+    const page = boundUiApp.value?.page
+    return page && page.startsWith('/') ? `${page.replace(/\/+$/, '')}/${encodeURIComponent(props.catalogId)}` : undefined
+  }
+  return hasPimPage.value ? `/pim/${encodeURIComponent(props.catalogId)}` : undefined
+})
+async function openInApp() {
+  const target = openAppTarget.value
+  if (!target) return
+  if ((dirty.value || identityDirty.value) && !await host.confirm({
+    header: 'Leave this catalog?', message: 'Your unsaved catalog changes will be discarded.',
+    acceptLabel: 'Discard and open app', rejectLabel: 'Keep editing',
+  })) return
+  discard()
+  identityDirty.value = false
+  host.navigate(target)
+}
+function handleIdentitySaved(updated: CatalogIdentityResult) {
+  emit('catalog-updated', updated)
+}
 const families = computed(() => draft.value.families?.filter(family => family.code !== 'generic') ?? [])
 const groups = computed(() => draft.value.aspects ?? [])
 const fieldCount = computed(() => groups.value.reduce((n, group) => n + (group.attributes?.length ?? 0), 0))
@@ -581,8 +607,12 @@ function remove(kind: keyof RemoveDecl, id: string) {
       <div class="kx-main">
         <section ref="content" class="kx-main-scroll" :aria-label="view" tabindex="-1">
           <SettingsSectionHead v-if="schema && options" :title="view" :description="questions[view]">
-            <template v-if="editable && dirty" #actions>
-              <SettingsDraftActions :busy="busy" :review-disabled="!canReviewDraft || !valid || stale"
+            <template v-if="(editable && dirty) || openAppTarget" #actions>
+              <Button v-if="openAppTarget" type="button" label="Open in app" severity="secondary" outlined size="small" :disabled="busy"
+                :title="boundUiApp ? 'Open in ' + boundUiApp.title : 'Open in Products'" @click="openInApp">
+                <template #icon><Icon icon="tabler:external-link" aria-hidden="true" /></template>
+              </Button>
+              <SettingsDraftActions v-if="editable && dirty" :busy="busy" :review-disabled="!canReviewDraft || !valid || stale"
                 @discard="discard" @review="review" />
             </template>
           </SettingsSectionHead>
@@ -609,6 +639,14 @@ function remove(kind: keyof RemoveDecl, id: string) {
                 </div>
                 <HistoryPanel v-if="section === 'General' && view === 'History'" :catalog-id="catalogId" :can-resolve-actors="editable" />
                 <template v-else-if="section === 'General'">
+                  <CatalogIdentity
+                    :catalog-id="catalogId"
+                    :catalog="catalog ?? { catalog_id: catalogId, title: title || 'Catalog', access: schema.access }"
+                    :ui-apps="options.ui_apps"
+                    :editable="editable"
+                    @saved="handleIdentitySaved"
+                    @dirty-change="identityDirty = $event"
+                  />
                   <div class="pim-overview-grid">
                     <section v-for="card in overview" :key="card.section" class="kx-card pim-overview-card">
                       <span class="kx-head-icon"><Icon :icon="card.icon" aria-hidden="true" /></span>

@@ -138,8 +138,40 @@ type PluginCheck = { id: string, title: string, revision: integer }
 type ScopeFilter = { type: "text" | "integer", ops: { string } }
 type ScopeOption = { id: string, title: string, access: "read" | "write" | "admin", filters: { [string]: ScopeFilter } }
 type LinkKindOption = { kind: string, binding: string, title: string }
-type UIApp = { id: string, title: string, icon: string, page: string?, component: string? }
-type Pack = { id: string, title: string, ui_app: string }
+type UIApp = { id: string, title: string, icon: string, page: string?, component: string?, packs: { string }? }
+type PackStarter = { items: { ApplyItem }?, default: boolean? }
+type PackData = { ui_app: string?, requires: { string }, declaration: Declaration?, starter: PackStarter? }
+type Pack = {
+    id: string, title: string, ui_app: string?, version: string?, icon: string?, description: string?,
+    requires: { string }?, declaration: Declaration?, starter: PackStarter?, data: PackData?,
+}
+type PackPluginView = {
+    plugin: string, installed: boolean, title: string?, description: string?, icon: string?,
+    config_schema: JsonObject?, problem: PluginProblem?,
+}
+type PackSummary = {
+    id: string, title: string?, version: string?, icon: string?, description: string?, ui_app: string?,
+    requires: { string }?, plugins: { PackPluginView }?, has_declaration: boolean, has_starter: boolean?,
+    problem: PluginProblem?,
+}
+type LoadedPack = {
+    id: string, title: string, version: string?, icon: string?, description: string?, ui_app: string?,
+    digest: string, requires: { string }, plugins: { PackPluginView }, has_declaration: boolean, data: PackData,
+}
+type ListPacksResult = { packs: { PackSummary }, ui_apps: { UIApp } }
+type PackPlanRequest = { pack: string, version: string?, expected_generation: integer?, plugin_configs: { [string]: JsonObject }? }
+type PackPlanResult = {
+    pack: string, version: string?, digest: string, ui_app: string?, plugins: { string },
+    generation: integer, class: string, changes: { SchemaChange }, refused: { SchemaChange }, migration: string?,
+}
+type PackApplyRequest = {
+    pack: string, version: string?, expected_generation: integer?, plugin_configs: { [string]: JsonObject }?,
+    starter: boolean?, idempotency: Idempotency?, trace_context: TraceContext?,
+}
+type PackApplyResult = {
+    pack: string, version: string?, digest: string, generation: integer, class: string,
+    changes: { SchemaChange }, seq: integer?, as_of: integer?, replayed: boolean?, token: string?,
+}
 type Placement = {
     slot: "panel" | "editor" | "link" | "column" | "action", tag: string, title: string,
     access: "read" | "write" | "admin", order: integer?, target: string?,
@@ -494,7 +526,7 @@ type TypeOption = { id: string, title: string?, form: string, indexes: { string 
 type CheckOption = { id: string, title: string, plugin: string }
 type PluginOption = PluginView & { config_schema: JsonObject }
 type SchemaOptions = { types: { TypeOption }, checks: { CheckOption }, scopes: { ScopeOption }, plugins: { PluginOption },
-    link_kinds: { LinkKindOption }, ui_apps: { UIApp }, packs: { Pack } }
+    link_kinds: { LinkKindOption }, ui_apps: { UIApp }, packs: { PackSummary } }
 type ExplainRequest = { product: ProductRef, attr: string, context: Ctx? }
 type ExplainResult = ReadStamp & {
     attribute: string, candidates: { string }, resolution: ResolvedValue, findings: { [string]: { Finding } }?,
@@ -502,12 +534,12 @@ type ExplainResult = ReadStamp & {
 type ProposalsResult = { proposals: { Proposal }, next: ProposalCursor?, has_more: boolean }
 
 -- Catalog lifecycle contracts.
-type CreateRequest = { idempotency_key: string, title: string?, parent_id: string?, declaration: Declaration?, plugin_configs: { [string]: JsonObject }?,
-    pack: string?, ui_app: string? }
+type CreateRequest = { idempotency_key: string, title: string?, description: string?, icon: string?, parent_id: string?, declaration: Declaration?, plugin_configs: { [string]: JsonObject }?,
+    pack: string?, version: string?, ui_app: string?, starter: boolean? }
 type CreateResult = { catalog_id: string, title: string, generation: integer, replayed: boolean, token: string? }
-type UpdateRequest = { catalog_id: string?, ui_app: string }
-type UpdateResult = { catalog_id: string, ui_app: string? }
-type CatalogSummary = { access: CatalogAccess, catalog_id: string, title: string, ui_app: string?, product_count: integer?, item_count: integer?, generation: integer?, status: string?, last_event_seq: integer? }
+type UpdateRequest = { catalog_id: string?, title: string?, description: string?, icon: string?, ui_app: string? }
+type UpdateResult = { catalog_id: string, title: string?, description: string?, icon: string?, ui_app: string? }
+type CatalogSummary = { access: CatalogAccess, catalog_id: string, title: string, description: string?, icon: string?, ui_app: string?, product_count: integer?, item_count: integer?, generation: integer?, status: string?, last_event_seq: integer? }
 type ListRequest = { limit: integer?, after: integer?, text: string?, admin_only: boolean?, ui_app: string? }
 type ListResult = { catalogs: { CatalogSummary },after:integer? }
 
@@ -519,6 +551,9 @@ type Catalog = {
     adopt_asset: CatalogMethod<CatalogRequest<{ upload_id: string }>, AdoptAssetResult>,
     create: CatalogMethod<CreateRequest, CreateResult>,
     list: CatalogMethod<ListRequest, ListResult>,
+    list_packs: CatalogMethod<{}, ListPacksResult>,
+    pack_plan: CatalogMethod<CatalogRequest<PackPlanRequest>, PackPlanResult>,
+    pack_apply: CatalogMethod<CatalogRequest<PackApplyRequest>, PackApplyResult>,
     update: CatalogMethod<UpdateRequest, UpdateResult>,
     get_catalog: CatalogMethod<CatalogRef, CatalogSummary>,
     get_schema: CatalogMethod<CatalogRequest<GetSchemaRequest>, SchemaView>,
@@ -551,7 +586,7 @@ type Catalog = {
 }
 
 -- ComponentRow is the part of a component query row PIM reads.
-type ComponentMeta = { title: string?, pim_ui_app: string?, product_count: number?, item_count: number?, generation: number?, status: string? }
+type ComponentMeta = { title: string?, description: string?, icon: string?, pim_ui_app: string?, product_count: number?, item_count: number?, generation: number?, status: string? }
 type ComponentRow = { access_level: unknown, component_id: string?, impl_id: string?, parent_id: string?, meta: ComponentMeta?, deleting_at: string? }
 
 -- Portable catalog export (spec 12): data/schema.json, terms.jsonl, products-NNNNNN.jsonl.
@@ -735,7 +770,10 @@ return {
     ModelReleaseRequest = ModelReleaseRequest, ModelReleaseStatus = ModelReleaseStatus, ModelReleaseResult = ModelReleaseResult,
     ReleasesResult = ReleasesResult, GetSchemaRequest = GetSchemaRequest, SchemaOptionsRequest = SchemaOptionsRequest, TypeOption = TypeOption, CheckOption = CheckOption,
     ScopeOption = ScopeOption, PluginOption = PluginOption, LinkKindOption = LinkKindOption, SchemaOptions = SchemaOptions, ExplainRequest = ExplainRequest,
-    UIApp = UIApp, Pack = Pack, Placement = Placement,
+    UIApp = UIApp, Pack = Pack, PackStarter = PackStarter, PackData = PackData, PackPluginView = PackPluginView,
+    PackSummary = PackSummary, LoadedPack = LoadedPack, ListPacksResult = ListPacksResult,
+    PackPlanRequest = PackPlanRequest, PackPlanResult = PackPlanResult,
+    PackApplyRequest = PackApplyRequest, PackApplyResult = PackApplyResult, Placement = Placement,
     ExplainResult = ExplainResult, CreateRequest = CreateRequest, CreateResult = CreateResult,
     UpdateRequest = UpdateRequest, UpdateResult = UpdateResult, ListRequest = ListRequest,
     Catalog = Catalog, CatalogMethod = CatalogMethod, CatalogRef = CatalogRef, CatalogRequest = CatalogRequest,

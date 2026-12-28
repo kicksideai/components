@@ -12,7 +12,7 @@ local catalog_client = require("catalog_client")
 local jobs = require("jobs")
 local M = {}
 
-local CATALOG_METHODS = { create = true, list = true, get_catalog = true, update = true, get_schema = true, plan_schema = true, apply_schema = true, get = true,
+local CATALOG_METHODS = { create = true, list = true, list_packs = true, pack_plan = true, pack_apply = true, get_catalog = true, update = true, get_schema = true, plan_schema = true, apply_schema = true, get = true,
     query = true, list_history = true, apply = true, propose = true, decide = true, list_proposals = true, release = true, withdraw = true, rebuild = true,
     list_links = true, explain = true, list_changes = true, list_publications = true, get_release = true, list_releases = true, list_terms = true,
     adopt_asset = true, schema_options = true, configure_plugin = true, plugin_feed = true, plugin_context = true,
@@ -36,7 +36,7 @@ end
 function M.run(input: unknown): (unknown, error?)
     local op, id, req = input.op, input.catalog_id, input.request or {}
     if CATALOG_METHODS[op] then
-        if op ~= "create" and op ~= "list" then req.catalog_id = id end
+        if op ~= "create" and op ~= "list" and op ~= "list_packs" then req.catalog_id = id end
         local service, err = catalog_client.open()
         if err then return nil, err end
         return invoke(service :: Service, op, req)

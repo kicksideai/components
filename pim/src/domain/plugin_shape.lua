@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local failure = require("failure")
 local hash = require("hash")
+local pack_shape = require("pack_shape")
 local shape = require("shape")
 local types = require("types")
 local values = require("values")
@@ -165,6 +166,46 @@ end
 local SCOPE_OPS = { eq = true, ["in"] = true, lt = true, lte = true, gt = true, gte = true }
 local PLACEMENT_SLOTS = { panel = true, editor = true, link = true, column = true, action = true }
 local COMPONENT_TAG = "^[a-z][a-z0-9]*%-[a-z0-9][a-z0-9%-]*$"
+local ENTRY_ID = "^[^:?%s]+:[^:?%s]+$"
+
+function M.ui_app(id: string, raw: unknown): (types.UIApp?, error?)
+    if type(id) ~= "string" or not id:match(ENTRY_ID) or type(raw) ~= "table" then
+        return nil, failure.invalid("UI apps require an icon, a title and one local page or component",
+            { code = "plugin_invalid", field = "ui_apps", seam = id })
+    end
+    local app = raw :: types.JsonObject
+    local page, tag = app.page, app.component
+    local valid = page == nil and type(tag) == "string" and tag:match(COMPONENT_TAG) ~= nil or
+        tag == nil and type(page) == "string" and page:sub(1, 1) == "/" and page:sub(1, 2) ~= "//" and not page:match("[\\%s%c?#]")
+    if not valid or type(app.icon) ~= "string" or not app.icon:match("%S")
+        or type(app.title) ~= "string" or not (app.title :: string):match("%S") then
+        return nil, failure.invalid("UI apps require an icon, a title and one local page or component",
+            { code = "plugin_invalid", field = "ui_apps", seam = id })
+    end
+    local packs: { string }? = nil
+    if app.packs ~= nil then
+        local n = shape.array_length(app.packs)
+        if not n then
+            return nil, failure.invalid("UI app packs must be a list of pack ids",
+                { code = "plugin_invalid", field = "ui_apps", seam = id })
+        end
+        local seen: { [string]: boolean } = {}
+        local list: { string } = {}
+        for _, item in ipairs(app.packs :: { unknown }) do
+            if type(item) ~= "string" or not item:match(ENTRY_ID) or seen[item] then
+                return nil, failure.invalid("UI app packs must name distinct exact registry ids",
+                    { code = "plugin_invalid", field = "ui_apps", seam = id })
+            end
+            seen[item] = true
+            list[#list + 1] = item
+        end
+        packs = list
+    end
+    return {
+        id = id, title = app.title :: string, icon = app.icon :: string,
+        page = page :: string?, component = tag :: string?, packs = packs,
+    }, nil
+end
 
 function M.scope_params(scope: types.ScopeOption, params: types.ScopeParams): error?
     for name, ops in pairs(params) do
@@ -297,22 +338,30 @@ function M.describe(id: string, raw: unknown): (types.Described?, error?)
         kinds[kind] = true
         link_kinds[#link_kinds + 1] = { kind = kind, binding = binding, title = title }
     end
-    local apps, app_err = seam_items(id, namespace, "ui_apps", m.ui_apps)
-    if app_err or not apps then return nil, app_err end
-    for _, app in ipairs(apps) do
-        local page, tag = app.page, app.component
-        local valid = page == nil and type(tag) == "string" and tag:match(COMPONENT_TAG) or
-            tag == nil and type(page) == "string" and page:sub(1, 1) == "/" and page:sub(1, 2) ~= "//" and not page:match("[\\%s%c?#]")
-        if not valid or type(app.icon) ~= "string" or not app.icon:match("%S") or not (app.title :: string):match("%S") then
-            return nil, failure.invalid("UI apps require an icon, a title and one local page or component", { code = "plugin_invalid", field = "ui_apps", seam = app.id })
-        end
+    local raw_apps, app_err = seam_items(id, namespace, "ui_apps", m.ui_apps)
+    if app_err or not raw_apps then return nil, app_err end
+    local apps: { types.UIApp } = {}
+    for _, app in ipairs(raw_apps) do
+        local validated, verr = M.ui_app(app.id :: string, app)
+        if verr or not validated then return nil, verr end
+        apps[#apps + 1] = validated
     end
-    local packs, pack_err = seam_items(id, namespace, "packs", m.packs)
-    if pack_err or not packs then return nil, pack_err end
-    for _, pack in ipairs(packs) do
-        if type(pack.ui_app) ~= "string" or not pack.ui_app:match("^[^:?%s]+:[^:?%s]+$") then
-            return nil, failure.invalid("packs require a UI app id", { code = "plugin_invalid", field = "packs", seam = pack.id })
+    local raw_packs, pack_err = seam_items(id, namespace, "packs", m.packs)
+    if pack_err or not raw_packs then return nil, pack_err end
+    local packs: { types.Pack } = {}
+    for _, pack in ipairs(raw_packs) do
+        local pack_id = pack.id :: string
+        local data, perr = pack_shape.validate(pack_id, pack, pack.data)
+        if perr or not data then
+            return nil, failure.invalid(perr and perr:message() or "pack declaration is invalid",
+                { code = "plugin_invalid", field = "packs", seam = pack_id })
         end
+        packs[#packs + 1] = {
+            id = pack_id, title = pack.title :: string, ui_app = data.ui_app,
+            version = pack.version :: string?, icon = pack.icon :: string?, description = pack.description :: string?,
+            requires = #data.requires > 0 and data.requires or nil,
+            declaration = data.declaration, starter = data.starter, data = data,
+        }
     end
     local placements = m.placements == nil and {} or m.placements
     if not shape.array_length(placements) then return nil, failure.invalid("placements must be a list", { code = "plugin_invalid", field = "placements" }) end
@@ -336,7 +385,7 @@ function M.describe(id: string, raw: unknown): (types.Described?, error?)
         requires = requires, config_schema = schema, projections = declarations, tools = tool_list,
         types = (type_items :: unknown) :: { types.PluginType }, checks = (check_items :: unknown) :: { types.PluginCheck },
         scopes = (scope_items :: unknown) :: { types.ScopeOption }, link_kinds = link_kinds,
-        ui_apps = (apps :: unknown) :: { types.UIApp }, packs = (packs :: unknown) :: { types.Pack },
+        ui_apps = apps, packs = packs,
         placements = placements :: { types.Placement } }, nil
 end
 

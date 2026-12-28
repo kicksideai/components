@@ -164,6 +164,12 @@ const unsubscribe = on('component.meta.changed', (message: unknown) => {
   if (!catalog) return
   if (typeof event.meta.title === 'string') catalog.title = event.meta.title.trim() || 'Catalog'
   if (event.deleted.includes('title')) catalog.title = 'Catalog'
+  if (typeof event.meta.description === 'string') catalog.description = event.meta.description.trim() || undefined
+  if (event.deleted.includes('description')) catalog.description = undefined
+  if (typeof event.meta.icon === 'string') catalog.icon = event.meta.icon.trim() || undefined
+  if (event.deleted.includes('icon')) catalog.icon = undefined
+  if (typeof event.meta.pim_ui_app === 'string') catalog.ui_app = event.meta.pim_ui_app || undefined
+  if (event.deleted.includes('pim_ui_app')) catalog.ui_app = undefined
 })
 useHostVisibilityRefresh(load)
 onUnmounted(() => { unsubscribe(); clearTimeout(searchTimer); reads.begin() })

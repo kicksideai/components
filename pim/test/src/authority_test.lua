@@ -58,7 +58,7 @@ local function define()
 
         test.it("declares plugin authority on the binding and job frames that need it", function()
             local frames = {
-                binding = { "create", "plan_schema", "apply_schema", "configure_plugin", "update", "apply",
+                binding = { "create", "list_packs", "pack_plan", "pack_apply", "plan_schema", "apply_schema", "configure_plugin", "update", "apply",
                     "propose", "decide", "release", "query", "explain", "get_schema", "schema_options",
                     "plugin_context", "plugin_feed", "import_into", "trait_build", "trait_build_reads",
                     "adopt_asset", "rebuild", "withdraw" },

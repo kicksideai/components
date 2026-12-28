@@ -9,7 +9,7 @@ export async function settingsTab(wrapper: VueWrapper, name: string) {
 
 export async function openTechnicalSchema(wrapper: VueWrapper) {
   await settingsTab(wrapper, 'Overview')
-  await wrapper.get('.kx-disclosure-toggle').trigger('click')
+  await wrapper.findAll('.kx-disclosure-toggle').find(button => button.text().includes('Advanced'))!.trigger('click')
   await wrapper.get('button[aria-label="Open declaration"]').trigger('click')
   await flushPromises()
 }

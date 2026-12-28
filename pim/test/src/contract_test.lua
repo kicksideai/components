@@ -15,7 +15,7 @@ local catalog_client = require("catalog_client")
 
 type Map = { [string]: unknown }
 
-local METHODS = { "create", "list", "update", "get_schema", "plan_schema", "apply_schema", "get", "query", "list_history", "apply", "propose",
+local METHODS = { "create", "list", "list_packs", "pack_plan", "pack_apply", "update", "get_schema", "plan_schema", "apply_schema", "get", "query", "list_history", "apply", "propose",
     "decide", "list_proposals", "release", "withdraw", "rebuild",
     "list_links", "explain", "list_changes", "list_publications", "get_release", "get_model_release", "wait_for_product",
     "list_releases", "list_terms", "schema_options" }
@@ -76,6 +76,7 @@ local function define()
                 return out :: Map
             end
             shaped("list", {})
+            shaped("list_packs", {})
             shaped("update", { ui_app = "" })
             shaped("get_schema", {})
             shaped("plan_schema", { declaration = { vocabularies = { { code = "probe" } } } })

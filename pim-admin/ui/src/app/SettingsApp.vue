@@ -5,7 +5,7 @@ import { useProps, useEvents, useHostVisibilityRefresh } from '@wippy-fe/webcomp
 import SchemaBuilder from './builder/SchemaBuilder.vue'
 import { requestGeneration } from '../shared/requests'
 import { pim } from '../api'
-import type { CatalogRow, CatalogSettingsEvents } from '../types'
+import type { CatalogIdentityResult, CatalogRow, CatalogSettingsEvents } from '../types'
 const props = useProps<{ catalogId?: string; embedded?: boolean; focusBack?: boolean; route?: string }>()
 const emit = useEvents<CatalogSettingsEvents>()
 const catalog = ref<CatalogRow>()
@@ -25,7 +25,20 @@ function leaveSettings() {
   if (props.value.embedded) emit('open-catalog-picker', {})
   else emit('navigate', { route: '' })
 }
+function catalogUpdated(updated: CatalogIdentityResult) {
+  if (catalog.value) {
+    catalog.value = {
+      ...catalog.value,
+      title: updated.title ?? catalog.value.title,
+      description: updated.description,
+      icon: updated.icon,
+      ui_app: updated.ui_app,
+    }
+  } else {
+    void loadCatalog()
+  }
+}
 </script>
 <template>
-  <SchemaBuilder v-if="catalogId" :key="catalogId" :catalog-id="catalogId" :title="catalog?.title || 'Catalog'" :catalog="catalog" :embedded="props.embedded" :focus-back="props.focusBack" :route="props.route" @navigate="route => emit('navigate', { route })" :back-label="props.embedded ? 'Back to catalogs' : 'Back to catalog settings'" @back="leaveSettings" @dirty-changed="emit('dirty-change', { dirty: $event })" />
+  <SchemaBuilder v-if="catalogId" :key="catalogId" :catalog-id="catalogId" :title="catalog?.title || 'Catalog'" :catalog="catalog" :embedded="props.embedded" :focus-back="props.focusBack" :route="props.route" @navigate="route => emit('navigate', { route })" :back-label="props.embedded ? 'Back to catalogs' : 'Back to catalog settings'" @back="leaveSettings" @dirty-changed="emit('dirty-change', { dirty: $event })" @catalog-updated="catalogUpdated" />
 </template>

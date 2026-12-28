@@ -48,10 +48,17 @@ function M.readable(maximum: integer?, offset: integer?, exact: string?, filters
             if gerr or not granted then return nil, gerr end
             local meta = row.meta or {}
             local title = trim(meta.title)
-            out[#out + 1] = { catalog_id = id, access = granted, title = title ~= "" and title or "Catalog", ui_app = meta.pim_ui_app,
+            local description = trim(meta.description)
+            local icon = trim(meta.icon)
+            out[#out + 1] = {
+                catalog_id = id, access = granted, title = title ~= "" and title or "Catalog",
+                description = description ~= "" and description or nil,
+                icon = icon ~= "" and icon or nil,
+                ui_app = meta.pim_ui_app,
                 last_event_seq = exact and (state.applied_seq :: integer) or nil,
                 generation = state.generation :: integer, product_count = state.product_count :: integer,
-                item_count = state.item_count :: integer, status = type(state.rebuild_after) == "string" and "rebuilding" or "ready" }
+                item_count = state.item_count :: integer, status = type(state.rebuild_after) == "string" and "rebuilding" or "ready",
+            }
         elseif exact then
             return nil, failure.catalog_not_initialized()
         end

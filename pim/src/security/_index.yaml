@@ -95,6 +95,7 @@ entries:
         - kickside.pim.traits:pim_readonly
         - kickside.pim.traits:pim_trait
         - kickside.pim.traits:list_catalogs
+        - kickside.pim.traits:list_packs
         - kickside.pim.traits:get_schema
         - kickside.pim.traits:schema_options
         - kickside.pim.traits:list_terms
@@ -130,6 +131,7 @@ entries:
         - kickside.pim:catalog
         - kickside.pim.binding:catalog_service
         - list
+        - list_packs
         - get_catalog
         - get_schema
         - plugin_feed
@@ -223,6 +225,7 @@ entries:
     policy:
       resources:
         - kickside.pim.api:list.endpoint
+        - kickside.pim.api:list_packs.endpoint
         - kickside.pim.api:get_catalog.endpoint
         - kickside.pim.api:get_schema.endpoint
         - kickside.pim.api:get.endpoint
@@ -255,7 +258,7 @@ entries:
       includes: [kickside.pim.security:admin_runtime]
     groups: []
     policy:
-      resources: [kickside.pim.api:create.endpoint, kickside.pim.api:update.endpoint, kickside.pim.api:plan_schema.endpoint, kickside.pim.api:apply_schema.endpoint, kickside.pim.api:configure_plugin.endpoint, kickside.pim.api:rebuild.endpoint]
+      resources: [kickside.pim.api:create.endpoint, kickside.pim.api:update.endpoint, kickside.pim.api:plan_schema.endpoint, kickside.pim.api:apply_schema.endpoint, kickside.pim.api:pack_plan.endpoint, kickside.pim.api:pack_apply.endpoint, kickside.pim.api:configure_plugin.endpoint, kickside.pim.api:rebuild.endpoint]
       actions: access
       effect: allow
 
@@ -264,7 +267,7 @@ entries:
     meta: {private: true}
     groups: []
     policy:
-      resources: [create, update, plan_schema, apply_schema, configure_plugin, policy_defaults, rebuild]
+      resources: [create, update, plan_schema, apply_schema, pack_plan, pack_apply, configure_plugin, policy_defaults, rebuild]
       actions: contract.call
       effect: allow
 
@@ -461,6 +464,7 @@ entries:
       - kickside.pim.binding:trait_build
       - kickside.pim.binding:trait_build_reads
       - kickside.pim.traits:list_catalogs
+      - kickside.pim.traits:list_packs
       - kickside.pim.traits:get_schema
       - kickside.pim.traits:schema_options
       - kickside.pim.traits:list_terms
@@ -496,6 +500,8 @@ entries:
         - kickside.pim.traits:update
         - kickside.pim.traits:plan_schema
         - kickside.pim.traits:apply_schema
+        - kickside.pim.traits:pack_plan
+        - kickside.pim.traits:pack_apply
         - kickside.pim.traits:configure_plugin
         - kickside.pim.traits:policy_defaults
         - kickside.pim.traits:rebuild

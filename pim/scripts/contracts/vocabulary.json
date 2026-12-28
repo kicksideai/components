@@ -37,6 +37,49 @@
         }
       }
     },
+    "ui_app_option": {
+      "type": "object",
+      "required": ["id", "title", "icon"],
+      "properties": {
+        "id": {"type": "string"},
+        "title": {"type": "string"},
+        "icon": {"type": "string"},
+        "page": {"type": "string"},
+        "component": {"type": "string"},
+        "packs": {"type": "array", "items": {"type": "string"}}
+      },
+      "oneOf": [{"required": ["page"]}, {"required": ["component"]}]
+    },
+    "pack_plugin_view": {
+      "type": "object",
+      "required": ["plugin", "installed"],
+      "properties": {
+        "plugin": {"type": "string"},
+        "installed": {"type": "boolean"},
+        "title": {"type": "string"},
+        "description": {"type": "string"},
+        "icon": {"type": "string"},
+        "config_schema": {"type": "object"},
+        "problem": {"type": "object", "required": ["code", "message"], "properties": {"code": {"type": "string"}, "message": {"type": "string"}, "field": {"type": "string"}}}
+      }
+    },
+    "pack_summary": {
+      "type": "object",
+      "required": ["id", "has_declaration"],
+      "properties": {
+        "id": {"type": "string"},
+        "title": {"type": "string"},
+        "version": {"type": "string"},
+        "icon": {"type": "string"},
+        "description": {"type": "string"},
+        "ui_app": {"type": "string"},
+        "requires": {"type": "array", "items": {"type": "string"}},
+        "plugins": {"type": "array", "items": {"$pim_ref": "pack_plugin_view"}},
+        "has_declaration": {"type": "boolean"},
+        "has_starter": {"type": "boolean"},
+        "problem": {"type": "object", "required": ["code", "message"], "properties": {"code": {"type": "string"}, "message": {"type": "string"}, "field": {"type": "string"}}}
+      }
+    },
     "catalog_id": {
       "type": "string",
       "description": "Catalog component id returned by PIMCatalogs; the contract resolves an omitted id only when exactly one catalog is readable."
@@ -295,17 +338,21 @@
       }
     },
     "create": {
-      "description": "Create a catalog for the caller. Idempotent per caller and key; establishes the first schema generation, empty when declaration is omitted.",
+      "description": "Create a catalog for the caller. Idempotent per caller and key; establishes the first schema generation, empty when declaration and pack are omitted.",
       "input": {
         "type": "object",
         "properties": {
           "idempotency_key": {"type": "string", "description": "Caller-scoped non-empty request key, trimmed to at most 255 bytes; reuse only for the same catalog creation."},
           "title": {"type": "string", "description": "Catalog display title; omit or use a blank title for Catalog."},
+          "description": {"type": "string", "description": "Optional catalog description, trimmed to at most 1024 bytes."},
+          "icon": {"type": "string", "description": "Optional catalog icon identifier (for example, tabler:packages)."},
           "parent_id": {"type": "string", "description": "Parent component id for the new catalog; omit to create a catalog without a parent."},
           "declaration": {"$pim_ref": "declaration"},
           "plugin_configs": {"type": "object", "additionalProperties": {"type": "object"}, "description": "Initial configuration keyed by plugin id for plugins activated by this command."},
-          "pack": {"type": "string", "description": "Pack id from an admitted plugin supplying a UI app preset.", "minLength": 1},
-          "ui_app": {"type": "string", "description": "UI app id from an admitted plugin. Overrides the pack preset.", "minLength": 1}
+          "pack": {"type": "string", "description": "Pack id from an admitted plugin or standalone kickside.pim.pack entry supplying an optional schema declaration, required plugins, starter items and UI app preset.", "minLength": 1},
+          "version": {"type": "string", "description": "Optional expected pack version when creating from a pack.", "minLength": 1},
+          "ui_app": {"type": "string", "description": "UI app id from an admitted plugin or standalone kickside.pim.ui.app entry. Overrides the pack preset.", "minLength": 1},
+          "starter": {"type": "boolean", "description": "Whether to seed starter terms and products declared by the selected pack."}
         },
         "required": ["idempotency_key"],
         "additionalProperties": false
@@ -317,6 +364,87 @@
           "catalog_id": {"type": "string", "description": "Created catalog component id for subsequent catalog calls."},
           "title": {"type": "string", "description": "Catalog display title."},
           "generation": {"type": "integer", "description": "Schema generation associated with this result."},
+          "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."},
+          "token": {"$pim_ref": "write_token"}
+        }
+      }
+    },
+    "list_packs": {
+      "description": "List caller-visible catalog packs and UI apps from admitted plugins and standalone registry modules.",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "required": ["packs", "ui_apps"],
+        "properties": {
+          "packs": {"type": "array", "items": {"$pim_ref": "pack_summary"}, "description": "Caller-visible catalog packs with plugin readiness and schema availability."},
+          "ui_apps": {"type": "array", "items": {"$pim_ref": "ui_app_option"}, "description": "Caller-visible catalog UI apps and their destinations."}
+        }
+      }
+    },
+    "pack_plan": {
+      "description": "Classify applying a catalog pack onto an existing catalog without committing changes. Requires catalog ADMIN.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "catalog_id": {"$pim_ref": "catalog_id"},
+          "pack": {"type": "string", "minLength": 1, "description": "Pack registry id from PIMListPacks."},
+          "version": {"type": "string", "minLength": 1, "description": "Optional expected pack version."},
+          "expected_generation": {"type": "integer", "description": "Schema generation from PIMSchemaGet. Omit to plan against the current generation."},
+          "plugin_configs": {"type": "object", "additionalProperties": {"type": "object"}, "description": "Initial configuration keyed by plugin id for plugins activated by this pack."}
+        },
+        "required": ["pack"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "required": ["pack", "digest", "plugins", "generation", "class", "changes", "refused"],
+        "properties": {
+          "pack": {"type": "string", "description": "Planned pack registry id."},
+          "version": {"type": "string", "description": "Planned pack version, when declared."},
+          "digest": {"type": "string", "description": "Canonical digest of the planned pack data."},
+          "ui_app": {"type": "string", "description": "Catalog UI app id declared by the pack, when present."},
+          "plugins": {"type": "array", "items": {"type": "string"}, "description": "Plugin ids required by this pack."},
+          "generation": {"type": "integer", "description": "Target schema generation for the planned change."},
+          "class": {"type": "string", "description": "Classification of the planned pack schema change."},
+          "changes": {"type": "array", "items": {"type": "object"}, "description": "Schema changes with their classifications."},
+          "refused": {"type": "array", "items": {"type": "object"}, "description": "Schema changes that require a data migration."},
+          "migration": {"type": "string", "description": "Suggested migration sequence when the plan refuses changes."}
+        }
+      }
+    },
+    "pack_apply": {
+      "description": "Apply a catalog pack onto an existing catalog, merging its schema declaration and required plugins. Requires catalog ADMIN.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "catalog_id": {"$pim_ref": "catalog_id"},
+          "pack": {"type": "string", "minLength": 1, "description": "Pack registry id from PIMListPacks."},
+          "version": {"type": "string", "minLength": 1, "description": "Optional expected pack version."},
+          "expected_generation": {"type": "integer", "description": "Schema generation from PIMSchemaGet. Omit to use the current generation."},
+          "plugin_configs": {"type": "object", "additionalProperties": {"type": "object"}, "description": "Initial configuration keyed by plugin id for plugins activated by this pack."},
+          "starter": {"type": "boolean", "description": "Set true to also seed the pack's starter items on an existing catalog."},
+          "idempotency": {"$pim_ref": "idempotency"},
+          "trace_context": {"$pim_ref": "trace_context"}
+        },
+        "required": ["pack"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "required": ["pack", "digest", "generation", "class"],
+        "properties": {
+          "pack": {"type": "string", "description": "Applied pack registry id."},
+          "version": {"type": "string", "description": "Applied pack version, when declared."},
+          "digest": {"type": "string", "description": "Canonical digest of the applied pack data."},
+          "generation": {"type": "integer", "description": "Schema generation associated with this result."},
+          "class": {"type": "string", "description": "Classification of the applied pack schema change."},
+          "changes": {"type": "array", "items": {"type": "object"}, "description": "Schema changes with their classifications."},
+          "seq": {"type": "integer", "description": "Sequence at which this command completes."},
+          "as_of": {"type": "integer", "description": "Applied catalog sequence represented by this answer."},
           "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."},
           "token": {"$pim_ref": "write_token"}
         }
@@ -347,6 +475,8 @@
               "properties": {
                 "catalog_id": {"type": "string"},
                 "title": {"type": "string"},
+                "description": {"type": "string"},
+                "icon": {"type": "string"},
                 "product_count": {"type": "integer"},
                 "item_count": {"type": "integer"},
                 "generation": {"type": "integer"},
@@ -367,20 +497,25 @@
       }
     },
     "update": {
-      "description": "Set or clear a catalog's UI app. Requires catalog ADMIN.",
+      "description": "Update catalog identity (title, description, icon) and/or set or clear its UI app. Requires catalog ADMIN.",
       "input": {
         "type": "object",
         "properties": {
           "catalog_id": {"type": "string", "description": "Catalog component id from PIMCatalogs. Omit to use the sole readable catalog."},
-          "ui_app": {"type": "string", "description": "UI app id from an admitted plugin. Pass an empty string to clear the binding."}
+          "title": {"type": "string", "description": "Catalog display title, non-blank and at most 255 bytes."},
+          "description": {"type": "string", "description": "Catalog description, at most 1024 bytes. Pass an empty string to clear."},
+          "icon": {"type": "string", "description": "Catalog icon identifier (for example, tabler:packages). Pass an empty string to clear."},
+          "ui_app": {"type": "string", "description": "UI app id from an admitted plugin or standalone UI module. Pass an empty string to clear the binding."}
         },
-        "required": ["ui_app"],
         "additionalProperties": false
       },
       "output": {
         "type": "object",
         "properties": {
           "catalog_id": {"type": "string", "description": "Updated catalog component id."},
+          "title": {"type": "string", "description": "Catalog display title."},
+          "description": {"type": "string", "description": "Catalog description, when set."},
+          "icon": {"type": "string", "description": "Catalog icon identifier, when set."},
           "ui_app": {"type": "string", "description": "Registered catalog UI app id, when bound."}
         },
         "required": ["catalog_id"],
@@ -396,6 +531,8 @@
         "properties": {
           "catalog_id": {"type": "string"},
           "title": {"type": "string"},
+          "description": {"type": "string"},
+          "icon": {"type": "string"},
           "product_count": {"type": "integer"},
           "item_count": {"type": "integer"},
           "generation": {"type": "integer"},
@@ -1851,17 +1988,13 @@
           },
           "ui_apps": {
             "type": "array",
-            "description": "Catalog UI apps described by admitted plugins and their destinations.",
-            "items": {"type": "object", "required": ["id", "title", "icon"], "properties": {
-              "id": {"type": "string"}, "title": {"type": "string"}, "icon": {"type": "string"},
-              "page": {"type": "string"}, "component": {"type": "string"}},
-              "oneOf": [{"required": ["page"]}, {"required": ["component"]}]}
+            "description": "Catalog UI apps described by admitted plugins and standalone UI modules.",
+            "items": {"$pim_ref": "ui_app_option"}
           },
           "packs": {
             "type": "array",
-            "description": "Presets described by admitted plugins and the UI app each selects.",
-            "items": {"type": "object", "required": ["id", "title", "ui_app"], "properties": {
-              "id": {"type": "string"}, "title": {"type": "string"}, "ui_app": {"type": "string"}}}
+            "description": "Catalog packs described by admitted plugins and standalone pack modules.",
+            "items": {"$pim_ref": "pack_summary"}
           }
         }
       }
@@ -1890,6 +2023,11 @@
       "method": "list",
       "alias": "PIMCatalogs",
       "description": "List catalogs readable by the authenticated caller; requires catalog READ for each returned catalog. Returns catalog ids, titles and independent access grants.",
+      "scope": "state.read"
+    },
+    "list_packs": {
+      "alias": "PIMListPacks",
+      "description": "List caller-visible catalog packs and UI apps from admitted plugins and standalone modules. Returns pack metadata, required plugin readiness and schema availability.",
       "scope": "state.read"
     },
     "get_schema": {
@@ -2005,8 +2143,19 @@
     },
     "update": {
       "alias": "PIMCatalogUpdate",
-      "description": "Set an admitted UI app for a catalog, or clear it with an empty ui_app. Requires catalog ADMIN.",
+      "description": "Update catalog title, description, icon, or admitted UI app (clear with an empty string). Requires catalog ADMIN.",
       "scope": "state.write"
+    },
+    "pack_plan": {
+      "alias": "PIMPackPlan",
+      "description": "Classify applying a catalog pack from PIMListPacks onto an existing catalog without committing changes; requires catalog ADMIN. Returns the planned generation, change classification and any blocked changes.",
+      "scope": "state.read"
+    },
+    "pack_apply": {
+      "alias": "PIMPackApply",
+      "description": "Apply a catalog pack reviewed with PIMPackPlan onto an existing catalog as a catalog ADMIN, merging its schema declaration and required plugins. Pass expected_generation to guard against concurrent schema changes.",
+      "scope": "state.write",
+      "approval": {"required": true, "approve_all": true}
     },
     "plan_schema": {
       "alias": "PIMSchemaPlan",

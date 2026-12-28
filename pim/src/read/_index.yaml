@@ -70,6 +70,7 @@ entries:
       defaults: kickside.pim.read:settings
       failure: kickside.pim.domain:failure
       links: kickside.pim.plugins:links
+      packs: kickside.pim.plugins:packs
       persist_types: kickside.pim.persist:types
       plugin_reads: kickside.pim.read:plugins
       plugins: kickside.pim.plugins:catalog
@@ -77,6 +78,18 @@ entries:
       type_entries: kickside.pim.plugins:attribute_types
       term_repo: kickside.pim.persist:term_repo
       types: kickside.pim:types
+      ui_apps: kickside.pim.plugins:ui_apps
+
+  - name: packs
+    kind: library.lua
+    meta:
+      comment: Caller-visible catalog packs and UI apps.
+    source: file://packs.lua
+    imports:
+      packs: kickside.pim.plugins:packs
+      plugins: kickside.pim.plugins:catalog
+      types: kickside.pim:types
+      ui_apps: kickside.pim.plugins:ui_apps
 
   - name: history
     kind: library.lua

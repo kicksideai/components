@@ -275,8 +275,26 @@ entries:
       component: kickside.component:component
       consts: kickside.pim.domain:consts
       failure: kickside.pim.domain:failure
-      plugins: kickside.pim.plugins:catalog
+      trim_text: kickside.pim.domain:text
       types: kickside.pim:types
+      ui_apps: kickside.pim.plugins:ui_apps
+      writer: kickside.pim.command:writer
+
+  - name: packs
+    kind: library.lua
+    meta:
+      comment: Plan and apply a catalog pack onto an existing catalog.
+    source: file://packs.lua
+    imports:
+      component: kickside.component:component
+      consts: kickside.pim.domain:consts
+      failure: kickside.pim.domain:failure
+      pack_shape: kickside.pim.domain:pack_shape
+      packs: kickside.pim.plugins:packs
+      product_commands: kickside.pim.command:product_commands
+      schema_commands: kickside.pim.command:schema_commands
+      types: kickside.pim:types
+      ui_apps: kickside.pim.plugins:ui_apps
       writer: kickside.pim.command:writer
 
   - name: create
@@ -290,7 +308,10 @@ entries:
       catalog_repo: kickside.pim.persist:catalog_repo
       component_types: kickside.component:types
       envelope: kickside.component:envelope
-      ui_app: kickside.pim.command:ui_app
+      pack_shape: kickside.pim.domain:pack_shape
+      packs: kickside.pim.plugins:packs
+      product_commands: kickside.pim.command:product_commands
+      ui_apps: kickside.pim.plugins:ui_apps
       schema_commands: kickside.pim.command:schema_commands
       failure: kickside.pim.domain:failure
       component: kickside.component:component

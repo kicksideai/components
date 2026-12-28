@@ -10,10 +10,27 @@ export interface CatalogRow {
   catalog_id: string
   title: string
   description?: string
+  icon?: string
+  ui_app?: string
   product_count?: number
   item_count?: number
   generation?: number
   access: CatalogAccess
+}
+
+export interface CatalogIdentityPatch {
+  title?: string
+  description?: string
+  icon?: string
+  ui_app?: string
+}
+
+export interface CatalogIdentityResult {
+  catalog_id: string
+  title?: string
+  description?: string
+  icon?: string
+  ui_app?: string
 }
 
 export interface AttributeView {
@@ -81,8 +98,16 @@ export interface PluginView {
 }
 export interface PluginOption extends PluginView { config_schema: Record<string, unknown> }
 export interface LinkKindOption { kind: string; binding: string; title: string }
-export interface UIApp { id: string; title: string; icon: string; page?: string; component?: string }
-export interface Pack { id: string; title: string; ui_app: string }
+export interface UIApp { id: string; title: string; icon: string; page?: string; component?: string; packs?: string[] }
+export interface PackPlugin {
+  plugin: string; installed: boolean; title?: string; description?: string; icon?: string
+  config_schema?: Record<string, unknown>; problem?: PluginIssue
+}
+export interface Pack {
+  id: string; title?: string; version?: string; icon?: string; description?: string; ui_app?: string
+  requires?: string[]; plugins?: PackPlugin[]; has_declaration: boolean; has_starter?: boolean; problem?: PluginIssue
+}
+export interface PackListResult { packs: Pack[]; ui_apps: UIApp[]; can_create_catalog?: boolean }
 export interface CheckOption { id: string; title: string; plugin: string }
 export interface SchemaOptions {
   types: TypeOption[]; checks: CheckOption[]; scopes: ScopeOption[]; plugins: PluginOption[]; link_kinds: LinkKindOption[]

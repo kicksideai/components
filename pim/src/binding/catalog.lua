@@ -6,8 +6,10 @@
 local product_commands = require("product_commands")
 local proposal_commands = require("proposal_commands")
 local schema_commands = require("schema_commands")
+local pack_commands = require("pack_commands")
 local products = require("products")
 local schema_reads = require("schema_reads")
+local pack_reads = require("pack_reads")
 local history = require("history")
 local plugins = require("plugins")
 local feeds = require("feeds")
@@ -60,6 +62,17 @@ function M.list(input: unknown): (types.ListResult?, error?)
     return { catalogs = catalogs, after = after }, nil
 end
 
+function M.list_packs(input: unknown): (types.ListPacksResult?, error?)
+    local perr = requests.parse("list_packs", input)
+    if perr then return nil, perr end
+    local out, err = pack_reads.list()
+    if err or not out then return nil, err end
+    return requests.output("list_packs", out)
+end
+
+M.pack_plan = with_catalog("pack_plan", pack_commands.plan)
+M.pack_apply = with_catalog("pack_apply", pack_commands.apply)
+
 function M.get_catalog(input: unknown): (types.CatalogSummary?, error?)
     local perr = requests.parse("get_catalog", input)
     if perr then return nil, perr end
@@ -96,7 +109,7 @@ M.get_model_release = with_catalog("get_model_release", release_reads.get_model_
 M.wait_for_product = with_catalog("wait_for_product", wait.product)
 M.list_releases = with_catalog("list_releases", release_reads.releases)
 M.update = with_catalog("update", function(id: string, request: types.UpdateRequest): (types.UpdateResult?, error?)
-    return ui_app.update(id, request.ui_app)
+    return ui_app.update(id, request)
 end)
 M.adopt_asset = with_catalog("adopt_asset", function(id: string, request: { upload_id: string }): (types.AdoptAssetResult?, error?)
     local version, err, token = assets.adopt(id, request.upload_id)

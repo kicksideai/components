@@ -2,7 +2,7 @@
 import { api } from '@wippy-fe/proxy'
 import { request, type AdminFailure } from '../../../admin-http'
 import { get, post } from './shared/transport'
-import type { ApplyItem, ApplyResult, HistoryResult, CatalogRow, Declaration, PluginConfigs, ListTermsResult, SchemaOptions, SchemaPlan, SchemaView } from './types'
+import type { ApplyItem, ApplyResult, CatalogIdentityPatch, CatalogIdentityResult, HistoryResult, CatalogRow, Declaration, PackListResult, PluginConfigs, ListTermsResult, SchemaOptions, SchemaPlan, SchemaView } from './types'
 
 const BASE = '/api/v1/pim/catalogs'
 const termPages = new Map<string, Promise<ListTermsResult>>()
@@ -28,8 +28,20 @@ export const pim = {
     ...(after == null ? {} : { after: String(after) }),
     ...(text ? { text } : {}),
   }),
-  createCatalog: (title: string, idempotencyKey: string, declaration?: Declaration, pluginConfigs: PluginConfigs = {}) =>
-    post<{ catalog_id: string; title: string }>(BASE, { idempotency_key: idempotencyKey, title, declaration, plugin_configs: pluginConfigs }, 'catalog create'),
+  listPacks: () => get<PackListResult>('/api/v1/pim/packs', 'catalog packs'),
+  createCatalog: (
+    title: string,
+    idempotencyKey: string,
+    declaration?: Declaration,
+    pluginConfigs: PluginConfigs = {},
+    options: { pack?: string; version?: string; ui_app?: string; starter?: boolean; description?: string; icon?: string } = {},
+  ) => post<{ catalog_id: string; title: string }>(BASE, {
+    idempotency_key: idempotencyKey,
+    title,
+    declaration,
+    plugin_configs: pluginConfigs,
+    ...Object.fromEntries(Object.entries(options).filter(([, value]) => value !== undefined)),
+  }, 'catalog create'),
   history: (id: string, query: { limit?: number; before?: string } = {}) =>
     get<HistoryResult>(`${BASE}/${encodeURIComponent(id)}/history`, 'catalog history', Object.fromEntries(Object.entries(query).filter(([, value]) => value !== undefined).map(([key, value]) => [key, String(value)]))),
   schema: (id: string) => get<SchemaView>(`${BASE}/${encodeURIComponent(id)}/schema`, 'schema'),
@@ -39,7 +51,9 @@ export const pim = {
     post<SchemaPlan>(`${BASE}/${encodeURIComponent(id)}/schema/plan`, { declaration, expected_generation: expectedGeneration, plugin_configs: pluginConfigs }, 'schema plan'),
   resumePluginProjection,
   updateCatalogApp: (id: string, uiApp: string) =>
-    post<{ catalog_id: string; ui_app?: string }>(`${BASE}/${encodeURIComponent(id)}/settings`, { ui_app: uiApp }, 'catalog app settings'),
+    post<CatalogIdentityResult>(`${BASE}/${encodeURIComponent(id)}/settings`, { ui_app: uiApp }, 'catalog app settings'),
+  updateCatalogSettings: (id: string, patch: CatalogIdentityPatch) =>
+    post<CatalogIdentityResult>(`${BASE}/${encodeURIComponent(id)}/settings`, patch, 'catalog settings'),
   configurePlugin: (id: string, plugin: string, config: Record<string, unknown>, reset = false) =>
     post<{ seq: number }>(`${BASE}/${encodeURIComponent(id)}/plugins/configure`, { plugin, config, ...(reset ? { reset: true } : {}) }, 'plugin configuration'),
   schemaOptions: (id: string) => get<SchemaOptions>(`${BASE}/${encodeURIComponent(id)}/schema/options`, 'schema options'),
