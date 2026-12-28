@@ -1,6 +1,13 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Changelog
 
+## [0.1.4](https://github.com/kicksideai/components/compare/dashboards-v0.1.3...dashboards-v0.1.4) (2026-12-28)
+
+
+### Bug Fixes
+
+* resolve static UI audit defects with unit regression tests ([#739](https://github.com/kicksideai/components/issues/739)) ([deabfcb](https://github.com/kicksideai/components/commit/deabfcb1182dd59e095b48c7fe8f161e8863f7bf))
+
 ## [0.1.3](https://github.com/kicksideai/components/compare/dashboards-v0.1.2...dashboards-v0.1.3) (2026-12-26)
 
 

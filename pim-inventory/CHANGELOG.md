@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/kicksideai/components/compare/pim-inventory-v0.1.0...pim-inventory-v0.1.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* resolve static UI audit defects with unit regression tests ([#739](https://github.com/kicksideai/components/issues/739)) ([deabfcb](https://github.com/kicksideai/components/commit/deabfcb1182dd59e095b48c7fe8f161e8863f7bf))
+
 ## 0.1.0 (2026-12-24)
 
 

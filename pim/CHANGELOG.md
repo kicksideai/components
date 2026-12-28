@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.12](https://github.com/kicksideai/components/compare/pim-v0.2.11...pim-v0.2.12) (2026-12-28)
+
+
+### Features
+
+* **pim,pim-ui:** decouple post-commit projection wait, add asset HTTP endpoints, and resolve UI media/links ([#740](https://github.com/kicksideai/components/issues/740)) ([6753bf8](https://github.com/kicksideai/components/commit/6753bf89dc33d47a866b2798d1284dbc06911afb))
+* **pim:** add Work-parity standalone ui_app/pack extensibility and catalog identity editing ([#741](https://github.com/kicksideai/components/issues/741)) ([a8b7dab](https://github.com/kicksideai/components/commit/a8b7dab15463fe6e08ad6a343c531c5b87f09f52))
+
 ## [0.2.11](https://github.com/kicksideai/components/compare/pim-v0.2.10...pim-v0.2.11) (2026-12-25)
 
 
