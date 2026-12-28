@@ -958,7 +958,10 @@ const D = {
   uploadAsset: async (e, t, r) => {
     const i = new FormData();
     i.append("file", t, t.name || "file"), r && i.append("attribute", r);
-    const s = await Zt(() => at.post(`${Ce(e)}/assets`, i), "asset upload"), p = {
+    const s = await Zt(
+      () => at.post(`${Ce(e)}/assets`, i, { headers: { "Content-Type": "multipart/form-data" } }),
+      "asset upload"
+    ), p = {
       asset_id: s.asset_id,
       filename: s.filename,
       media_type: s.media_type,

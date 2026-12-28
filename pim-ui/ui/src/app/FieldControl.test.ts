@@ -109,7 +109,11 @@ it('uploads, previews raster thumbnails, and removes single and multi assets cle
   const file = new File([new Uint8Array([1, 2, 3])], 'hero.png', { type: 'image/png' })
   single.findComponent(FileUpload).vm.$emit('uploader', { files: [file] })
   await flushPromises()
-  expect(api.post).toHaveBeenCalledWith('/api/v1/pim/catalogs/cat%2F1/assets', expect.any(FormData))
+  expect(api.post).toHaveBeenCalledWith(
+    '/api/v1/pim/catalogs/cat%2F1/assets',
+    expect.any(FormData),
+    { headers: { 'Content-Type': 'multipart/form-data' } },
+  )
   expect(single.emitted('update:modelValue')?.at(-1)?.[0]).toEqual({ ref: ['asset', pngId] })
 
   await single.setProps({ modelValue: { ref: ['asset', pngId] } })
