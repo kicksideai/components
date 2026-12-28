@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.43](https://github.com/kicksideai/components/compare/work-admin-v0.1.42...work-admin-v0.1.43) (2026-12-28)
+
+
+### Bug Fixes
+
+* resolve static UI audit defects with unit regression tests ([#739](https://github.com/kicksideai/components/issues/739)) ([deabfcb](https://github.com/kicksideai/components/commit/deabfcb1182dd59e095b48c7fe8f161e8863f7bf))
+
 ## [0.1.42](https://github.com/kicksideai/components/compare/work-admin-v0.1.41...work-admin-v0.1.42) (2026-12-25)
 
 

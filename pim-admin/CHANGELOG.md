@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.6](https://github.com/kicksideai/components/compare/pim-admin-v0.2.5...pim-admin-v0.2.6) (2026-12-28)
+
+
+### Features
+
+* **pim:** add Work-parity standalone ui_app/pack extensibility and catalog identity editing ([#741](https://github.com/kicksideai/components/issues/741)) ([a8b7dab](https://github.com/kicksideai/components/commit/a8b7dab15463fe6e08ad6a343c531c5b87f09f52))
+
+
+### Bug Fixes
+
+* resolve static UI audit defects with unit regression tests ([#739](https://github.com/kicksideai/components/issues/739)) ([deabfcb](https://github.com/kicksideai/components/commit/deabfcb1182dd59e095b48c7fe8f161e8863f7bf))
+
 ## [0.2.5](https://github.com/kicksideai/components/compare/pim-admin-v0.2.4...pim-admin-v0.2.5) (2026-12-24)
 
 

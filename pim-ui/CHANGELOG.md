@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.1](https://github.com/kicksideai/components/compare/pim-ui-v0.1.0...pim-ui-v0.1.1) (2026-12-28)
+
+
+### Features
+
+* **pim,pim-ui:** decouple post-commit projection wait, add asset HTTP endpoints, and resolve UI media/links ([#740](https://github.com/kicksideai/components/issues/740)) ([6753bf8](https://github.com/kicksideai/components/commit/6753bf89dc33d47a866b2798d1284dbc06911afb))
+
+
+### Bug Fixes
+
+* **pim-ui:** exclude catalogs bound to a custom ui_app from catalog list ([#737](https://github.com/kicksideai/components/issues/737)) ([8d1aa80](https://github.com/kicksideai/components/commit/8d1aa8078b708233b2de31d32744630fccb1ffb2))
+
 ## 0.1.0 (2026-12-24)
 
 
