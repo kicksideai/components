@@ -470,7 +470,9 @@ entries:
     kind: function.lua
     meta: { comment: "POST /pim/catalogs/{id}/assets - upload or adopt a catalog-owned media asset." }
     source: file://upload_asset.lua
-    modules: [http, json, security]
+    modules: [contract, http, json, logger, security, uuid]
+    security:
+      policies: [kickside.pim.security:uploads_asset_read]
     method: handler
     imports:
       api_types: kickside.pim.api:types
@@ -478,6 +480,7 @@ entries:
       http_errors: kickside.contract:http_errors
       types: kickside.pim:types
       upload_lib: kickside.uploads:uploads
+      upload_mime: kickside.uploads:uploads_mime
 
   - name: upload_asset.endpoint
     kind: http.endpoint
@@ -491,12 +494,15 @@ entries:
     kind: function.lua
     meta: { comment: "GET /pim/catalogs/{id}/assets/{asset_id} - serve one catalog-owned asset or its metadata." }
     source: file://get_asset.lua
-    modules: [base64, http, security]
+    modules: [contract, http, security]
+    security:
+      policies: [kickside.pim.security:uploads_asset_read]
     method: handler
     imports:
       api_types: kickside.pim.api:types
       catalog_client: kickside.pim:client
       http_errors: kickside.contract:http_errors
+      types: kickside.pim:types
 
   - name: get_asset.endpoint
     kind: http.endpoint

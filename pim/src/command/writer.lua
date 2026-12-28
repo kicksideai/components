@@ -107,6 +107,13 @@ local function run(catalog_id: string, idempotency: types.Idempotency?, fingerpr
                 return receipt_repo.reserve(tx, catalog_id, marker, hashed, at, days)
             end)
         end,
+        record = function(receipt: types.Receipt, first_seq: integer, at: string)
+            local days, days_err = database.receipt_days()
+            if days_err or not days then return nil, days_err end
+            return database.with_tx("command receipt", function(tx)
+                return receipt_repo.record(tx, catalog_id, receipt, first_seq, at, days)
+            end)
+        end,
         noop = function(marker: string, hashed: string, result: types.JsonObject, position: types.ReceiptPosition, at: string)
             local days, days_err = database.receipt_days()
             if days_err or not days then return nil, days_err end

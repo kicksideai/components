@@ -83,13 +83,32 @@ function M.save_noop(save: command_types.SaveNoop, key: command_types.Key, resul
     return save(key.marker, key.request_hash, result, position, clock.now())
 end
 
+type PendingReceipt = {
+    record: command_types.SaveReceipt?,
+    first_seq: integer,
+    event_count: integer,
+    at: string,
+}
+
 function M.finish(key: command_types.Key?, read: command_types.Read?, result: types.JsonObject, seq: integer?, as_of: integer, after_fold: boolean?,
-    cover: command_types.Cover): (types.JsonObject?, error?)
+    cover: command_types.Cover, pending: PendingReceipt?): (types.JsonObject?, error?)
     if key and after_fold then
         local projected, err = M.replay(key, read, as_of, cover)
         if err then return nil, err end
         if not projected then return nil, failure.corrupt("projected release receipt is missing") end
         result = projected
+    elseif key and pending then
+        if not pending.record then
+            return nil, failure.corrupt("idempotent command has no receipt writer")
+        end
+        local _, record_err = pending.record({
+            marker = key.marker,
+            request_hash = key.request_hash,
+            result = result,
+            event_count = pending.event_count,
+            noop = false,
+        }, pending.first_seq, pending.at)
+        if record_err then return nil, record_err end
     end
     return M.stamp(result, seq, as_of, nil), nil
 end

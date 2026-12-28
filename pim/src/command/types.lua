@@ -35,8 +35,10 @@ type Rebuild = (string, string, integer, boolean, Revisions?) -> (types.CommandR
 type Key = { marker: string, request_hash: string }
 type Read = (string) -> (types.Receipt?, integer?, error?)
 type SaveNoop = (string, string, types.JsonObject, types.ReceiptPosition, string) -> (boolean?, error?)
+type SaveReceipt = (types.Receipt, integer, string) -> (boolean?, error?)
 type Callbacks = {
     reserve: ((string, string, string) -> (boolean?, error?))?,
+    record: SaveReceipt?,
     noop: SaveNoop?, receipt: Read?, receipt_requires_head: boolean?,
 }
 type Cover = (integer) -> (integer?, error?)
@@ -59,6 +61,7 @@ return {
     Key = Key,
     Read = Read,
     SaveNoop = SaveNoop,
+    SaveReceipt = SaveReceipt,
     Cover = Cover,
     Planned = Planned,
     SchemaPlan = SchemaPlan,

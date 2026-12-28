@@ -90,7 +90,8 @@ function M.info(catalog_id: string, asset_id: string): (types.AssetMeta?, error?
 end
 
 -- get verifies catalog READ and strict catalog ownership, then returns metadata
--- and raw bytes for one active catalog asset within the 25 MiB ceiling.
+-- and base64-encoded bytes for Lua callers of kickside.pim:catalog get_asset
+-- within the 25 MiB ceiling. HTTP downloads bypass base64 encoding directly.
 function M.get(catalog_id: string, asset_id: string): (types.AssetContent?, error?)
     local meta, meta_err = M.info(catalog_id, asset_id)
     if meta_err or not meta then return nil, meta_err end
@@ -121,7 +122,6 @@ function M.get(catalog_id: string, asset_id: string): (types.AssetContent?, erro
         media_type = meta.media_type,
         size = #bytes,
         checksum = meta.checksum,
-        bytes = bytes,
         bytes_base64 = base64.encode(bytes),
     }, nil
 end
