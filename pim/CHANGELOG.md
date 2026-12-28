@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.13](https://github.com/kicksideai/components/compare/pim-v0.2.12...pim-v0.2.13) (2026-12-28)
+
+
+### Bug Fixes
+
+* **pim:** validate asset rules before adopt, avoid double-buffering, finalize pending receipt ([#746](https://github.com/kicksideai/components/issues/746)) ([e5fec82](https://github.com/kicksideai/components/commit/e5fec8281ff4962b16be5111ef862f0b697c9840))
+
 ## [0.2.12](https://github.com/kicksideai/components/compare/pim-v0.2.11...pim-v0.2.12) (2026-12-28)
 
 
