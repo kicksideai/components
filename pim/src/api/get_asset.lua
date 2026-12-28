@@ -78,15 +78,17 @@ local function handler()
         })
         return
     end
-    local encoded = asset.bytes_base64
+    local filename = safe_filename(asset.filename)
+    local encoded: string? = asset.bytes_base64
+    asset = nil
     if type(encoded) ~= "string" then
         return reject(res, errors.new({ kind = errors.INTERNAL, message = "catalog asset bytes unavailable" }))
     end
-    local bytes, decode_err = base64.decode(encoded)
+    local bytes, decode_err = base64.decode(encoded :: string)
+    encoded = nil
     if decode_err or type(bytes) ~= "string" then
         return reject(res, errors.new({ kind = errors.INTERNAL, message = "failed to decode catalog asset bytes" }))
     end
-    local filename = safe_filename(asset.filename)
     local disposition = SAFE_INLINE_IMAGES[media_type] and "inline" or "attachment"
     res:set_header("X-Content-Type-Options", "nosniff")
     res:set_header("Cache-Control", "private, no-store")

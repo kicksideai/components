@@ -172,7 +172,10 @@ function M.run(c: command_types.Command): (types.JsonObject?, error?)
     if cover_err then
         if not c.require_cover and not attempt.receipt_after_fold
             and (cover_err:details() or {}).code == "projection_behind" then
-            local result = receipts.stamp(attempt.result, max_seq, attempt.as_of, nil)
+            if not as_of then return nil, failure.corrupt("command append returned no sequence") end
+            local result, finish_err = receipts.finish(key, c.receipt, attempt.result, max_seq, attempt.as_of, false,
+                cover_with(cover_deadline), c.record, as_of - #events + 1, #events, at)
+            if finish_err or not result then return nil, finish_err end
             result.token = token
             result.projection_pending = true
             return result, nil

@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- POST /pim/catalogs/{id}/assets - upload or adopt a catalog-owned media asset.
+local contract = require("contract")
 local http = require("http")
 local json = require("json")
 local security = require("security")
@@ -8,12 +9,18 @@ local http_errors = require("http_errors")
 local types = require("types")
 local api_types = require("api_types")
 local upload_lib = require("upload_lib")
+local upload_mime = require("upload_mime")
 
-type UploadResult = { uuid: string }
+type UploadResult = { uuid: string, mime_type: string?, size: integer? }
 type UploadStore = {
     store_file: (string, unknown, string, integer, string?) -> (UploadResult?, error?),
+    delete_upload: (string) -> (unknown, error?),
+}
+type UploadMime = {
+    get_mime_type_from_extension: (string) -> string,
 }
 type MediaRules = { max_bytes: integer?, media_types: { string }? }
+type PreMeta = { media_type: string?, size: integer? }
 
 local MULTIPART_HEADROOM = 65536
 
@@ -88,10 +95,48 @@ local function check_media(size: integer, media_type: string?, rules: MediaRules
     return nil
 end
 
+local function inspect_upload(upload_id: string): (types.ContentInfo?, error?)
+    local def, def_err = contract.get("kickside.contract:content_provider")
+    if def_err or not def then
+        return nil, def_err or errors.new({ kind = errors.UNAVAILABLE, message = "content provider contract unavailable" })
+    end
+    local provider, open_err = def:open("kickside.uploads:content_provider", { upload_id = upload_id })
+    if open_err or not provider then
+        return nil, open_err or errors.new({ kind = errors.UNAVAILABLE, message = "upload content provider unavailable" })
+    end
+    return (provider :: types.ContentProvider):get_info({ format = "raw" })
+end
+
+local function cleanup_stored(upload_id: string)
+    local uploader = upload_lib :: UploadStore
+    local _ = uploader.delete_upload(upload_id)
+end
+
 local function adopt_and_respond(res: http.Response, catalog: types.Catalog, catalog_id: string,
-    upload_id: string, rules: MediaRules?)
+    upload_id: string, rules: MediaRules?, cleanup_upload: boolean?, pre_meta: PreMeta?)
+    local pre_media_type: string
+    local pre_size: integer
+    if pre_meta then
+        pre_media_type = normalize_mime(pre_meta.media_type) or "application/octet-stream"
+        pre_size = math.tointeger(pre_meta.size or 0) or 0
+    else
+        local info, info_err = inspect_upload(upload_id)
+        if info_err or not info then
+            if cleanup_upload then cleanup_stored(upload_id) end
+            return reject(res, info_err or errors.new({ kind = errors.NOT_FOUND, message = "upload not found",
+                details = { code = "upload_not_found" } }))
+        end
+        pre_media_type = normalize_mime(info.content_type) or "application/octet-stream"
+        pre_size = math.tointeger(info.size or 0) or 0
+    end
+    local pre_err = check_media(pre_size, pre_media_type, rules)
+    if pre_err then
+        if cleanup_upload then cleanup_stored(upload_id) end
+        return reject(res, pre_err)
+    end
     local adopted, adopt_err = catalog:adopt_asset({ catalog_id = catalog_id, upload_id = upload_id })
     if adopt_err or not adopted then
+        if cleanup_upload then cleanup_stored(upload_id) end
         return reject(res, adopt_err or errors.new({ kind = errors.INTERNAL, message = "asset adoption returned no result" }))
     end
     local asset_id = adopted.asset.ref[2]
@@ -100,8 +145,6 @@ local function adopt_and_respond(res: http.Response, catalog: types.Catalog, cat
         return reject(res, meta_err or errors.new({ kind = errors.INTERNAL, message = "adopted asset metadata unavailable" }))
     end
     local media_type = normalize_mime(meta.media_type) or "application/octet-stream"
-    local check_err = check_media(meta.size, media_type, rules)
-    if check_err then return reject(res, check_err) end
     respond(res, http.STATUS.OK, {
         success = true,
         data = {
@@ -163,9 +206,14 @@ local function handler()
             return reject(res, invalid("invalid file media type", "asset_media_type"))
         end
         local file_size = math.tointeger(file_part:size() or 0) or 0
-        -- Check declared media type upfront when non-generic; generic octet-stream is re-checked after uploads detects MIME.
-        local pre_mime = declared_mime ~= "application/octet-stream" and declared_mime or nil
-        local pre_err = check_media(file_size, pre_mime, rules)
+        -- Resolve generic application/octet-stream through uploads' extension classifier
+        -- before writing any blob so spoofed disallowed files are rejected with zero side effects.
+        local effective_mime = declared_mime
+        if effective_mime == "application/octet-stream" then
+            effective_mime = normalize_mime((upload_mime :: UploadMime).get_mime_type_from_extension(filename))
+                or "application/octet-stream"
+        end
+        local pre_err = check_media(file_size, effective_mime, rules)
         if pre_err then return reject(res, pre_err) end
 
         local stream, stream_err = file_part:stream()
@@ -177,7 +225,10 @@ local function handler()
         if store_err or not stored or type(stored.uuid) ~= "string" then
             return reject(res, store_err or errors.new({ kind = errors.INTERNAL, message = "failed to store upload" }))
         end
-        return adopt_and_respond(res, catalog, catalog_id, stored.uuid, rules)
+        return adopt_and_respond(res, catalog, catalog_id, stored.uuid, rules, true, {
+            media_type = stored.mime_type or effective_mime,
+            size = stored.size or file_size,
+        })
     end
 
     local raw, read_err = req:body()

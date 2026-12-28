@@ -89,9 +89,12 @@ function M.info(catalog_id: string, asset_id: string): (types.AssetMeta?, error?
     }, nil
 end
 
+type AssetEncoding = "base64" | "raw"
+
 -- get verifies catalog READ and strict catalog ownership, then returns metadata
--- and raw bytes for one active catalog asset within the 25 MiB ceiling.
-function M.get(catalog_id: string, asset_id: string): (types.AssetContent?, error?)
+-- and the requested payload encoding ("base64" by default, or "raw") for one
+-- active catalog asset within the 25 MiB ceiling without double-buffering both.
+function M.get(catalog_id: string, asset_id: string, options: { encoding: AssetEncoding? }?): (types.AssetContent?, error?)
     local meta, meta_err = M.info(catalog_id, asset_id)
     if meta_err or not meta then return nil, meta_err end
     local provider, open_err = open_provider(asset_id)
@@ -110,19 +113,34 @@ function M.get(catalog_id: string, asset_id: string): (types.AssetContent?, erro
     if not data.source_ref or data.source_ref.component_id ~= catalog_id or data.source_ref.upload_id ~= asset_id then
         return nil, asset_not_found()
     end
-    local bytes = data.content :: string
-    if data.truncated or #bytes > types.LIMITS.asset_bytes then
+    local bytes: string? = data.content :: string
+    local truncated = data.truncated
+    data = nil
+    local size = #(bytes :: string)
+    if truncated or size > types.LIMITS.asset_bytes then
         return nil, errors.new({ kind = errors.INVALID, message = "catalog asset exceeds maximum size",
             details = { code = "asset_too_large" } })
     end
+    local encoding = options and options.encoding or "base64"
+    if encoding == "raw" then
+        return {
+            asset_id = meta.asset_id,
+            filename = meta.filename,
+            media_type = meta.media_type,
+            size = size,
+            checksum = meta.checksum,
+            bytes = bytes,
+        }, nil
+    end
+    local encoded = base64.encode(bytes :: string)
+    bytes = nil
     return {
         asset_id = meta.asset_id,
         filename = meta.filename,
         media_type = meta.media_type,
-        size = #bytes,
+        size = size,
         checksum = meta.checksum,
-        bytes = bytes,
-        bytes_base64 = base64.encode(bytes),
+        bytes_base64 = encoded,
     }, nil
 end
 

@@ -162,6 +162,7 @@ function M.append(input)
     end
     local threads = native()
     local lost_reply = M.take(input.thread_id, { receipt_append_reply = true })
+    local pause_cover = M.take(input.thread_id, { pause_on_append_cover = true })
     local release_pause = first and first.type == "kickside.pim.events:model.release_requested"
         and M.take(input.thread_id, { pause_projection_on_release = true })
     if release_pause and release_pause.request then
@@ -171,7 +172,7 @@ function M.append(input)
         body.identity.credential_id = assert(release_pause.request.setup_key)
         first.body = encoded and assert(json.encode(body)) or body
     end
-    if lost_reply or release_pause then
+    if lost_reply or pause_cover or release_pause then
         assert(threads:pause_projection({ thread_id = input.thread_id, kind = "kickside.pim:catalog_model" }))
     end
     local out, err = threads:append_events(input)
@@ -186,7 +187,7 @@ function M.append(input)
         local pause = M.take(input.thread_id, { model_page_appended = true })
         if pause then M.rendezvous(assert(pause.request)) end
     end
-    if not err and fault and fault.mode == "acknowledgement" then
+    if not err and ((fault and fault.mode == "acknowledgement") or pause_cover) then
         M.arm(input.thread_id, "await_pending")
     end
     return out, err

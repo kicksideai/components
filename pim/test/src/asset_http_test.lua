@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local base64 = require("base64")
 local component = require("component")
+local database = require("database")
 local http_client = require("http_client")
 local jobs = require("jobs")
 local job_wait = require("job_wait")
@@ -189,6 +190,87 @@ local function define()
             test.eq(adopted_get.status_code, 200)
             test.eq(adopted_get.body, "Manual contents")
             test.is_true((header_of(adopted_get.headers, "Content-Disposition") or ""):find("^attachment;") ~= nil)
+        end)
+
+        test.it("validates MIME and size rules before adopting spoofed multipart or JSON uploads with zero catalog adoption", function()
+            local owner = scoped.admin()
+            local cat_multi = scoped.catalog(owner, true)
+            local cat_json = scoped.catalog(owner, true)
+
+            local media_schema = {
+                declaration = {
+                    aspects = {
+                        {
+                            namespace = "media",
+                            attributes = {
+                                { code = "photo", type = "kickside.pim.types:asset", config = { media_types = { "image/*" }, max_bytes = 256 } },
+                            },
+                        },
+                    },
+                },
+            }
+            test.eq(owner.invoke(cat_multi.id, "apply_schema", media_schema).status, 200)
+            test.eq(owner.invoke(cat_json.id, "apply_schema", media_schema).status, 200)
+
+            local function catalog_asset_count(catalog_id: string): integer
+                local rows = assert(database.with_db(function(db)
+                    return db:query("SELECT COUNT(*) AS n FROM kickside_pim_asset WHERE catalog_id = $1", { catalog_id })
+                end))
+                return math.tointeger(tonumber(assert(rows[1]).n)) or 0
+            end
+
+            local function owner_upload_count(actor_id: string): integer
+                local rows = assert(database.with_db(function(db)
+                    return db:query("SELECT COUNT(*) AS n FROM kickside_uploads WHERE actor_id = $1", { actor_id })
+                end))
+                return math.tointeger(tonumber(assert(rows[1]).n)) or 0
+            end
+
+            test.eq(catalog_asset_count(cat_multi.id), 0)
+            test.eq(catalog_asset_count(cat_json.id), 0)
+            local initial_uploads = owner_upload_count(owner.id)
+
+            -- Spoofed multipart application/octet-stream with disallowed .txt extension:
+            -- rejected with 400 BEFORE adoption and leaves 0 catalog assets and 0 orphaned uploads.
+            local spoofed_txt = post_multipart(owner, "/" .. cat_multi.id .. "/assets", "notes.txt", "application/octet-stream", "not an image", { attribute = "media.photo" })
+            test.eq(spoofed_txt.status_code, 400, spoofed_txt.body)
+            test.eq((assert(json.decode(spoofed_txt.body)) :: { details: Map }).details.code, "asset_media_type")
+            test.eq(catalog_asset_count(cat_multi.id), 0)
+            test.eq(owner_upload_count(owner.id), initial_uploads)
+
+            -- Spoofed multipart application/octet-stream with unknown binary extension:
+            local spoofed_bin = post_multipart(owner, "/" .. cat_multi.id .. "/assets", "payload.bin", "application/octet-stream", "\0\1\2\3", { attribute = "media.photo" })
+            test.eq(spoofed_bin.status_code, 400, spoofed_bin.body)
+            test.eq((assert(json.decode(spoofed_bin.body)) :: { details: Map }).details.code, "asset_media_type")
+            test.eq(catalog_asset_count(cat_multi.id), 0)
+            test.eq(owner_upload_count(owner.id), initial_uploads)
+
+            -- Generic application/octet-stream with allowed .png extension succeeds and resolves to image/png.
+            local allowed_octet = post_multipart(owner, "/" .. cat_multi.id .. "/assets", "pixel.png", "application/octet-stream", PNG, { attribute = "media.photo" })
+            test.eq(allowed_octet.status_code, 200, allowed_octet.body)
+            local allowed_data = (assert(json.decode(allowed_octet.body)) :: { data: Map }).data
+            test.eq(allowed_data.media_type, "image/png")
+            test.eq(catalog_asset_count(cat_multi.id), 1)
+
+            -- JSON { upload_id, attribute } with disallowed MIME type is rejected with 400 and adopts 0 assets.
+            local bad_personal_id = upload_personal(owner, "manual.txt", "text/plain", "Manual text")
+            local bad_json_type = owner.http("POST", "/" .. cat_json.id .. "/assets", { upload_id = bad_personal_id, attribute = "media.photo" })
+            test.eq(bad_json_type.status, 400, json.encode(bad_json_type.body))
+            test.eq((bad_json_type.body.details :: Map).code, "asset_media_type")
+            test.eq(catalog_asset_count(cat_json.id), 0)
+
+            -- JSON { upload_id, attribute } with oversized image is rejected with 400 and adopts 0 assets.
+            local big_personal_id = upload_personal(owner, "big.png", "image/png", string.rep("x", 300))
+            local bad_json_size = owner.http("POST", "/" .. cat_json.id .. "/assets", { upload_id = big_personal_id, attribute = "media.photo" })
+            test.eq(bad_json_size.status, 400, json.encode(bad_json_size.body))
+            test.eq((bad_json_size.body.details :: Map).code, "asset_too_large")
+            test.eq(catalog_asset_count(cat_json.id), 0)
+
+            -- JSON { upload_id, attribute } with allowed image within size ceiling succeeds and adopts 1 asset.
+            local ok_personal_id = upload_personal(owner, "ok.png", "image/png", PNG)
+            local ok_json = owner.http("POST", "/" .. cat_json.id .. "/assets", { upload_id = ok_personal_id, attribute = "media.photo" })
+            test.eq(ok_json.status, 200, json.encode(ok_json.body))
+            test.eq(catalog_asset_count(cat_json.id), 1)
         end)
     end)
 end
