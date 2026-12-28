@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.81](https://github.com/kicksideai/components/compare/work-v0.1.80...work-v0.1.81) (2026-12-28)
+
+
+### Bug Fixes
+
+* **work:** guard cold command shards by subject version 0 and retry shard collisions ([#748](https://github.com/kicksideai/components/issues/748)) ([2e3e2de](https://github.com/kicksideai/components/commit/2e3e2de95bcd62bd6ad4c25b2e6319f62fe0171d))
+
 ## [0.1.80](https://github.com/kicksideai/components/compare/work-v0.1.79...work-v0.1.80) (2026-12-26)
 
 
