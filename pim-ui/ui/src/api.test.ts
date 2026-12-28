@@ -42,6 +42,24 @@ it('uploads catalog assets with multipart/form-data header and caches metadata',
   expect(api.get).not.toHaveBeenCalled()
 })
 
+it('fetches catalog asset bytes as an authenticated blob and surfaces JSON blob errors', async () => {
+  const bytes = new Blob([new Uint8Array([137, 80, 78, 71])], { type: 'image/png' })
+  vi.mocked(api.get).mockResolvedValueOnce({ data: bytes } as never)
+
+  const blob = await pim.assetBlob('cat/1', 'asset/2')
+  expect(blob).toBe(bytes)
+  expect(api.get).toHaveBeenCalledWith(
+    '/api/v1/pim/catalogs/cat%2F1/assets/asset%2F2',
+    { responseType: 'blob' },
+  )
+
+  const jsonErrBlob = new Blob([JSON.stringify({ success: false, message: 'catalog asset not found' })], {
+    type: 'application/json',
+  })
+  vi.mocked(api.get).mockRejectedValueOnce({ response: { status: 404, data: jsonErrBlob } })
+  await expect(pim.assetBlob('cat/1', 'missing')).rejects.toThrow('catalog asset not found')
+})
+
 it('encodes catalog and asset path segments and validates internal component routes', () => {
   expect(assetUrl('cat/a', 'asset/1?x=2')).toBe('/api/v1/pim/catalogs/cat%2Fa/assets/asset%2F1%3Fx%3D2')
   expect(componentRoute('c1', 'kickside.pim.binding:catalog')).toBe('/pim/c1')

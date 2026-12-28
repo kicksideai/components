@@ -8,14 +8,14 @@ import InputText from 'primevue/inputtext'
 import ToggleSwitch from 'primevue/toggleswitch'
 import Button from 'primevue/button'
 import FileUpload, { type FileUploadUploaderEvent } from 'primevue/fileupload'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { host } from '@wippy-fe/proxy'
 import { Icon } from '@iconify/vue'
 import TermPicker from './TermPicker.vue'
 import { ensureTag } from './mount'
 import { go } from './route'
 import { parseRecord } from '../state'
-import { assetUrl, pim } from '../api'
+import { pim } from '../api'
 import type { AssetMeta, AttributeView, ComponentMeta, ProductLabel, ProductRow } from '../types'
 import {
   currencyOf, decimalText, display, formatBytes, isDate, isSafePreviewImage,
@@ -197,10 +197,15 @@ async function resolveProducts() {
 onMounted(resolveProducts)
 watch(productRefs, resolveProducts)
 
-// assets: upload, thumbnail/file preview, and removal
+// assets: upload, authenticated thumbnail/file preview, download, and removal
 const assetMetas = ref<Record<string, AssetMeta>>({})
+const assetThumbUrls = ref<Record<string, string>>({})
+const assetThumbLoading = new Set<string>()
+const pendingDownloadRevokes = new Map<string, ReturnType<typeof setTimeout>>()
+const openingAsset = ref<string | null>(null)
 const assetError = ref('')
 const uploading = ref(false)
+let assetViewUnmounted = false
 const maxAssetBytes = computed(() => {
   const configured = a.value.config?.max_bytes
   return typeof configured === 'number' && configured > 0 ? Math.min(configured, MAX_ASSET_BYTES) : MAX_ASSET_BYTES
@@ -209,19 +214,132 @@ const assetAccept = computed(() => {
   const list = a.value.config?.media_types
   return Array.isArray(list) && list.length ? list.filter((m): m is string => typeof m === 'string').join(',') : undefined
 })
-async function resolveAssets() {
-  if (kind.value !== 'asset' || typeof pim.assetMeta !== 'function') return
-  for (const r of productRefs.value) {
-    const assetId = r.ref[1]
-    if (assetMetas.value[assetId]) continue
-    try {
-      const meta = await pim.assetMeta(props.catalogId, assetId)
-      if (meta) assetMetas.value[assetId] = meta
-    } catch { /* fallback chip displays without raw machine id */ }
+function assetKey(catalogId: string, assetId: string): string {
+  return `${catalogId}\0${assetId}`
+}
+function assetMetaOf(assetId: string): AssetMeta | undefined {
+  return assetMetas.value[assetKey(props.catalogId, assetId)]
+}
+function assetThumbOf(assetId: string): string | undefined {
+  return assetThumbUrls.value[assetKey(props.catalogId, assetId)]
+}
+function activeAssetKeys(): Set<string> {
+  if (kind.value !== 'asset') return new Set()
+  return new Set(productRefs.value.map(r => assetKey(props.catalogId, r.ref[1])))
+}
+function revokeAssetThumb(key: string) {
+  const url = assetThumbUrls.value[key]
+  if (!url) return
+  const next = { ...assetThumbUrls.value }
+  delete next[key]
+  assetThumbUrls.value = next
+  URL.revokeObjectURL(url)
+}
+function pruneAssetThumbs() {
+  const active = activeAssetKeys()
+  for (const key of Object.keys(assetThumbUrls.value)) {
+    if (!active.has(key)) revokeAssetThumb(key)
   }
 }
-onMounted(resolveAssets)
-watch(productRefs, resolveAssets)
+async function loadAssetThumb(catalogId: string, assetId: string) {
+  if (typeof pim.assetBlob !== 'function') return
+  const key = assetKey(catalogId, assetId)
+  if (assetThumbUrls.value[key] || assetThumbLoading.has(key)) return
+  assetThumbLoading.add(key)
+  try {
+    const blob = await pim.assetBlob(catalogId, assetId)
+    if (assetViewUnmounted || !activeAssetKeys().has(key)) return
+    const objectUrl = URL.createObjectURL(blob)
+    if (assetViewUnmounted || !activeAssetKeys().has(key)) {
+      URL.revokeObjectURL(objectUrl)
+      return
+    }
+    const previous = assetThumbUrls.value[key]
+    assetThumbUrls.value = { ...assetThumbUrls.value, [key]: objectUrl }
+    if (previous && previous !== objectUrl) URL.revokeObjectURL(previous)
+  } catch {
+    /* fallback icon renders when thumbnail bytes cannot load */
+  } finally {
+    assetThumbLoading.delete(key)
+  }
+}
+async function ensureAsset(catalogId: string, assetId: string) {
+  const key = assetKey(catalogId, assetId)
+  let meta = assetMetas.value[key]
+  if (!meta && typeof pim.assetMeta === 'function') {
+    try {
+      const fetched = await pim.assetMeta(catalogId, assetId)
+      if (assetViewUnmounted || !activeAssetKeys().has(key)) return
+      if (fetched) {
+        meta = fetched
+        assetMetas.value = { ...assetMetas.value, [key]: fetched }
+      }
+    } catch { /* fallback chip displays without raw machine id */ }
+  }
+  if (assetViewUnmounted || !activeAssetKeys().has(key)) return
+  if (isSafePreviewImage(meta?.media_type)) {
+    await loadAssetThumb(catalogId, assetId)
+  }
+}
+function resolveAssets() {
+  pruneAssetThumbs()
+  if (kind.value !== 'asset') return
+  const catalogId = props.catalogId
+  for (const r of productRefs.value) {
+    void ensureAsset(catalogId, r.ref[1])
+  }
+}
+watch([() => props.catalogId, kind, productRefs], resolveAssets, { immediate: true })
+onBeforeUnmount(() => {
+  assetViewUnmounted = true
+  for (const url of Object.values(assetThumbUrls.value)) URL.revokeObjectURL(url)
+  assetThumbUrls.value = {}
+  assetThumbLoading.clear()
+  for (const [url, timer] of pendingDownloadRevokes) {
+    clearTimeout(timer)
+    URL.revokeObjectURL(url)
+  }
+  pendingDownloadRevokes.clear()
+})
+
+function triggerBlobDownload(url: string, filename: string) {
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = filename
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+}
+
+async function downloadAsset(assetId: string) {
+  if (openingAsset.value === assetId) return
+  const catalogId = props.catalogId
+  const key = assetKey(catalogId, assetId)
+  const filename = assetMetas.value[key]?.filename || 'asset'
+  assetError.value = ''
+  const existingUrl = assetThumbUrls.value[key]
+  if (existingUrl) {
+    triggerBlobDownload(existingUrl, filename)
+    return
+  }
+  if (typeof pim.assetBlob !== 'function') return
+  openingAsset.value = assetId
+  try {
+    const blob = await pim.assetBlob(catalogId, assetId)
+    if (assetViewUnmounted) return
+    const url = URL.createObjectURL(blob)
+    triggerBlobDownload(url, filename)
+    const timer = setTimeout(() => {
+      pendingDownloadRevokes.delete(url)
+      URL.revokeObjectURL(url)
+    }, 10_000)
+    pendingDownloadRevokes.set(url, timer)
+  } catch (e) {
+    if (!assetViewUnmounted) assetError.value = e instanceof Error ? e.message : 'Could not download file.'
+  } finally {
+    if (openingAsset.value === assetId) openingAsset.value = null
+  }
+}
 
 async function onUploadFiles(event: FileUploadUploaderEvent) {
   const rawFiles = event.files
@@ -242,13 +360,18 @@ async function onUploadFiles(event: FileUploadUploaderEvent) {
   uploading.value = true
   try {
     let nextRefs = [...productRefs.value]
+    const catalogId = props.catalogId
     for (const file of selected) {
-      const uploaded = await pim.uploadAsset(props.catalogId, file, props.attributeCode)
-      assetMetas.value[uploaded.asset_id] = {
-        asset_id: uploaded.asset_id,
-        filename: uploaded.filename,
-        media_type: uploaded.media_type,
-        size: uploaded.size,
+      const uploaded = await pim.uploadAsset(catalogId, file, props.attributeCode)
+      const key = assetKey(catalogId, uploaded.asset_id)
+      assetMetas.value = {
+        ...assetMetas.value,
+        [key]: {
+          asset_id: uploaded.asset_id,
+          filename: uploaded.filename,
+          media_type: uploaded.media_type,
+          size: uploaded.size,
+        },
       }
       const ref: Ref = { ref: ['asset', uploaded.asset_id] }
       nextRefs = multi.value ? [...nextRefs.filter(r => r.ref[1] !== uploaded.asset_id), ref] : [ref]
@@ -350,15 +473,15 @@ function onChange(e: Event) {
     <div v-if="assetError" class="kx-err inline" role="alert">{{ assetError }}</div>
     <div v-if="productRefs.length" class="pim-asset-list">
       <div v-for="r in productRefs" :key="r.ref[1]" class="pim-asset-item">
-        <a :href="assetUrl(catalogId, r.ref[1])" target="_blank" rel="noopener noreferrer" class="pim-asset-link">
-          <img v-if="isSafePreviewImage(assetMetas[r.ref[1]]?.media_type)" class="pim-asset-thumb" :src="assetUrl(catalogId, r.ref[1])" :alt="assetMetas[r.ref[1]]?.filename || 'Image preview'" />
+        <Button unstyled type="button" class="pim-asset-link kx-focus-outline" :disabled="openingAsset === r.ref[1]" :aria-label="'Download ' + (assetMetaOf(r.ref[1])?.filename || 'Attached file')" @click="downloadAsset(r.ref[1])">
+          <img v-if="isSafePreviewImage(assetMetaOf(r.ref[1])?.media_type) && assetThumbOf(r.ref[1])" class="pim-asset-thumb" :src="assetThumbOf(r.ref[1])" :alt="assetMetaOf(r.ref[1])?.filename || 'Image preview'" />
           <Icon v-else icon="tabler:file" class="pim-asset-icon" aria-hidden="true" />
           <span class="pim-asset-meta">
-            <span class="pim-asset-name">{{ assetMetas[r.ref[1]]?.filename || 'Attached file' }}</span>
-            <span v-if="assetMetas[r.ref[1]]?.size != null" class="muted small">{{ formatBytes(assetMetas[r.ref[1]].size) }}</span>
+            <span class="pim-asset-name">{{ assetMetaOf(r.ref[1])?.filename || 'Attached file' }}</span>
+            <span v-if="assetMetaOf(r.ref[1])?.size != null" class="muted small">{{ formatBytes(assetMetaOf(r.ref[1])!.size) }}</span>
           </span>
-        </a>
-        <Button v-if="!disabled && !readonly" type="button" :aria-label="'Remove ' + (assetMetas[r.ref[1]]?.filename || 'file')" @click="dropProduct(r.ref[1])" size="small" text severity="secondary"><Icon icon="tabler:x" aria-hidden="true" /></Button>
+        </Button>
+        <Button v-if="!disabled && !readonly" type="button" :aria-label="'Remove ' + (assetMetaOf(r.ref[1])?.filename || 'file')" @click="dropProduct(r.ref[1])" size="small" text severity="secondary"><Icon icon="tabler:x" aria-hidden="true" /></Button>
       </div>
     </div>
     <p v-if="readonly && !productRefs.length" class="pim-read muted">Not set</p>

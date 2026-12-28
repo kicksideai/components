@@ -136,7 +136,7 @@ code.mono { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb,
 .pim-assets { display: grid; gap: 8px; }
 .pim-asset-list { display: flex; flex-wrap: wrap; gap: 8px; }
 .pim-asset-item { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 6px 4px 8px; border: 1px solid var(--p-content-border-color); border-radius: 8px; background: var(--p-content-background); }
-.pim-asset-link { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: inherit; text-decoration: none; }
+.pim-asset-link { appearance: none; display: inline-flex; align-items: center; gap: 8px; min-width: 0; padding: 0; margin: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
 .pim-asset-link:hover .pim-asset-name { text-decoration: underline; }
 .pim-asset-thumb { flex: none; width: 40px; height: 40px; border-radius: 6px; object-fit: cover; border: 1px solid var(--p-content-border-color); }
 .pim-asset-icon { flex: none; width: 18px; height: 18px; color: var(--p-text-muted-color); }

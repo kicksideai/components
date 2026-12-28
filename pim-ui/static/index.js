@@ -1,50 +1,50 @@
-import Yr from "primevue/config";
-import Gr from "primevue/contextmenu";
-import Qr from "primevue/menu";
-import Xr from "primevue/portal";
-import { renderSlot as zt, createCommentVNode as E, h as Zr, Teleport as ea, ref as b, inject as Yt, onMounted as Ke, onUnmounted as Ge, watch as ce, createApp as ta, reactive as ra, defineComponent as Oe, openBlock as l, createElementBlock as u, createElementVNode as x, normalizeClass as ge, createVNode as y, unref as c, toDisplayString as $, createTextVNode as B, createBlock as P, createSlots as Cr, withCtx as R, computed as M, Fragment as N, renderList as Y, withDirectives as Sr, vShow as $r, resolveDynamicComponent as he, withModifiers as zr, resolveComponent as aa, mergeProps as Me, onScopeDispose as oa } from "vue";
-import { addCollection as ia, Icon as q } from "@iconify/vue";
-import { config as ar, addIcons as na, on as At, applyThemeMode as gt, host as Pt, hostCss as sa, loadCss as la, api as at, loadByTagName as ca, define as pa } from "@wippy-fe/proxy";
-import { getActivePinia as da, createPinia as ua, setActivePinia as ma } from "pinia";
-import Pe from "primevue/inputtext";
-import H from "primevue/button";
-import fa from "primevue/drawer";
-import va from "primevue/dialog";
-import Ye from "primevue/tag";
-import Nt from "primevue/checkbox";
-import ot from "primevue/select";
-import ha from "primevue/message";
-import ga from "primevue/tabs";
-import xa from "primevue/tablist";
-import ba from "primevue/tab";
-import ya from "primevue/selectbutton";
-import ka from "primevue/autocomplete";
-import or from "primevue/textarea";
-import wa from "primevue/toggleswitch";
-import _a from "primevue/fileupload";
-import Ca from "primevue/multiselect";
-const Sa = "data-wippy-overlay-layer";
-function Er() {
+import ra from "primevue/config";
+import aa from "primevue/contextmenu";
+import oa from "primevue/menu";
+import ia from "primevue/portal";
+import { renderSlot as Ot, createCommentVNode as T, h as na, Teleport as sa, ref as y, inject as Qt, onMounted as pt, onUnmounted as ot, watch as me, createApp as la, reactive as ca, defineComponent as Me, openBlock as s, createElementBlock as u, createElementVNode as b, normalizeClass as ke, createVNode as k, unref as c, toDisplayString as z, createTextVNode as W, createBlock as L, createSlots as Vr, withCtx as U, computed as F, Fragment as j, renderList as Q, withDirectives as Tr, vShow as Ar, resolveDynamicComponent as ye, withModifiers as Or, onBeforeUnmount as pa, resolveComponent as da, mergeProps as qe, onScopeDispose as ua } from "vue";
+import { addCollection as ma, Icon as J } from "@iconify/vue";
+import { config as nr, addIcons as fa, on as Nt, applyThemeMode as wt, host as jt, hostCss as va, loadCss as ha, api as rt, loadByTagName as ga, define as xa } from "@wippy-fe/proxy";
+import { getActivePinia as ba, createPinia as ya, setActivePinia as ka } from "pinia";
+import je from "primevue/inputtext";
+import q from "primevue/button";
+import wa from "primevue/drawer";
+import _a from "primevue/dialog";
+import at from "primevue/tag";
+import Ut from "primevue/checkbox";
+import dt from "primevue/select";
+import Ca from "primevue/message";
+import Sa from "primevue/tabs";
+import $a from "primevue/tablist";
+import Ea from "primevue/tab";
+import za from "primevue/selectbutton";
+import Va from "primevue/autocomplete";
+import sr from "primevue/textarea";
+import Ta from "primevue/toggleswitch";
+import Aa from "primevue/fileupload";
+import Oa from "primevue/multiselect";
+const Ia = "data-wippy-overlay-layer";
+function Ir() {
   return typeof window < "u" && typeof window.document < "u";
 }
-function Vr() {
-  return Er() && typeof HTMLElement < "u" && "popover" in HTMLElement.prototype;
+function Pr() {
+  return Ir() && typeof HTMLElement < "u" && "popover" in HTMLElement.prototype;
 }
-function $a() {
-  return Vr() && typeof CSS < "u" && typeof CSS.supports == "function" && CSS.supports("anchor-name: --a") && CSS.supports("position-area", "bottom span-right") && CSS.supports("position-try-fallbacks", "flip-block") && CSS.supports("min-width", "min(anchor-size(width), 100vw)") && CSS.supports("max-width", "stretch");
+function Pa() {
+  return Pr() && typeof CSS < "u" && typeof CSS.supports == "function" && CSS.supports("anchor-name: --a") && CSS.supports("position-area", "bottom span-right") && CSS.supports("position-try-fallbacks", "flip-block") && CSS.supports("min-width", "min(anchor-size(width), 100vw)") && CSS.supports("max-width", "stretch");
 }
-const za = /\bp-(?:select|multiselect|treeselect|cascadeselect)-overlay\b/;
-let Ea = 0;
-const Et = /* @__PURE__ */ new WeakMap();
-function ir(e, t) {
+const Ra = /\bp-(?:select|multiselect|treeselect|cascadeselect)-overlay\b/;
+let La = 0;
+const It = /* @__PURE__ */ new WeakMap();
+function lr(e, t) {
   const r = e.style;
   r.setProperty("position", "fixed", "important"), r.setProperty("inset", "auto", "important"), r.setProperty("margin", "0", "important"), r.setProperty("position-anchor", t), r.setProperty("position-area", "bottom span-right"), r.setProperty("position-try-fallbacks", "flip-block, flip-inline, flip-block flip-inline"), r.setProperty("min-width", "min(anchor-size(width), 100vw)", "important"), r.setProperty("max-width", "stretch", "important");
 }
-function Va(e, t) {
-  if (!za.test(e.className))
+function Na(e, t) {
+  if (!Ra.test(e.className))
     return;
   const r = e.style.cssText;
-  ir(e, t), e.getAttribute("popover") !== "manual" && e.setAttribute("popover", "manual");
+  lr(e, t), e.getAttribute("popover") !== "manual" && e.setAttribute("popover", "manual");
   try {
     e.matches(":popover-open") || e.showPopover();
   } catch {
@@ -53,80 +53,80 @@ function Va(e, t) {
     e.removeAttribute("popover"), e.style.cssText = r;
     return;
   }
-  if (!Et.has(e)) {
-    const i = new MutationObserver(() => {
-      const s = e.style;
-      (s.top !== "auto" || s.left !== "auto" || s.margin !== "0px" || s.getPropertyPriority("top") !== "important" || s.getPropertyPriority("left") !== "important" || s.getPropertyPriority("margin") !== "important" || s.getPropertyPriority("min-width") !== "important" || s.maxWidth !== "stretch" || s.getPropertyPriority("max-width") !== "important") && ir(e, t);
+  if (!It.has(e)) {
+    const a = new MutationObserver(() => {
+      const n = e.style;
+      (n.top !== "auto" || n.left !== "auto" || n.margin !== "0px" || n.getPropertyPriority("top") !== "important" || n.getPropertyPriority("left") !== "important" || n.getPropertyPriority("margin") !== "important" || n.getPropertyPriority("min-width") !== "important" || n.maxWidth !== "stretch" || n.getPropertyPriority("max-width") !== "important") && lr(e, t);
     });
-    i.observe(e, { attributes: !0, attributeFilter: ["style"] }), Et.set(e, i);
+    a.observe(e, { attributes: !0, attributeFilter: ["style"] }), It.set(e, a);
   }
 }
-function Gt(e) {
-  const t = Et.get(e);
-  t && (t.disconnect(), Et.delete(e));
+function Xt(e) {
+  const t = It.get(e);
+  t && (t.disconnect(), It.delete(e));
 }
-function Ta(e) {
+function ja(e) {
   const t = e && typeof e.getRootNode == "function" ? e.getRootNode() : null;
   return t instanceof ShadowRoot ? t : null;
 }
-function Mt(e) {
+function Dt(e) {
   e.style.top = "0px", e.style.left = "0px";
   const t = e.getBoundingClientRect();
   e.style.top = `${-window.scrollY - t.top}px`, e.style.left = `${-window.scrollX - t.left}px`;
 }
-const Vt = /* @__PURE__ */ new Set(), Qt = /* @__PURE__ */ new WeakMap();
-let nr = !1, Ut = !1;
-const sr = ["w-theme-dark", "w-theme-light"], xt = "data-wippy-theme-root", Ft = /* @__PURE__ */ new WeakMap();
-function Ia(e) {
+const Pt = /* @__PURE__ */ new Set(), Zt = /* @__PURE__ */ new WeakMap();
+let cr = !1, Ht = !1;
+const pr = ["w-theme-dark", "w-theme-light"], _t = "data-wippy-theme-root", qt = /* @__PURE__ */ new WeakMap();
+function Ua(e) {
   const t = [];
   let r = e ? e.parentNode : null;
   for (; r && r.nodeType === 1; )
     t.push(r), r = r.parentNode;
   return t;
 }
-function Aa(e, t, r) {
-  const i = [...Ia(t), r.host], s = () => {
+function Ma(e, t, r) {
+  const a = [...Ua(t), r.host], n = () => {
     let d;
-    for (const m of i) {
-      if (sr.some((h) => m.classList.contains(h))) {
-        d = m;
+    for (const v of a) {
+      if (pr.some((x) => v.classList.contains(x))) {
+        d = v;
         break;
       }
-      if (m.hasAttribute(xt))
+      if (v.hasAttribute(_t))
         break;
     }
-    for (const m of sr)
-      e.classList.toggle(m, !!(d && d.classList.contains(m)));
-    d ? e.setAttribute(xt, "") : e.removeAttribute(xt);
+    for (const v of pr)
+      e.classList.toggle(v, !!(d && d.classList.contains(v)));
+    d ? e.setAttribute(_t, "") : e.removeAttribute(_t);
   };
-  s();
-  const p = new MutationObserver(s);
-  for (const d of i)
-    p.observe(d, { attributes: !0, attributeFilter: ["class", xt] });
-  Ft.set(e, p);
+  n();
+  const p = new MutationObserver(n);
+  for (const d of a)
+    p.observe(d, { attributes: !0, attributeFilter: ["class", _t] });
+  qt.set(e, p);
 }
-function Tr(e) {
-  Ft.get(e)?.disconnect(), Ft.delete(e);
+function Rr(e) {
+  qt.get(e)?.disconnect(), qt.delete(e);
 }
-function Pa() {
-  Ut = !1;
-  for (const e of Vt) {
+function Ba() {
+  Ht = !1;
+  for (const e of Pt) {
     if (!e.isConnected) {
       for (const t of Array.from(e.children))
-        t instanceof HTMLElement && Gt(t);
-      Vt.delete(e), Qt.get(e)?.disconnect(), Tr(e);
+        t instanceof HTMLElement && Xt(t);
+      Pt.delete(e), Zt.get(e)?.disconnect(), Rr(e);
       continue;
     }
-    e.childElementCount > 0 && Mt(e);
+    e.childElementCount > 0 && Dt(e);
   }
 }
-function lr() {
-  Ut || (Ut = !0, requestAnimationFrame(Pa));
+function dr() {
+  Ht || (Ht = !0, requestAnimationFrame(Ba));
 }
-function Oa(e) {
+function Fa(e) {
   const t = document.createElement("div");
-  t.setAttribute(Sa, "");
-  const r = Vr();
+  t.setAttribute(Ia, "");
+  const r = Pr();
   if (t.style.cssText = r ? "position:fixed;width:0 !important;height:0 !important;margin:0 !important;border:0 !important;padding:0 !important;background:transparent !important;color:inherit !important;overflow:visible !important;" : "position:fixed;top:0;left:0;width:0;height:0;", r && t.setAttribute("popover", "manual"), e.appendChild(t), r) {
     try {
       t.showPopover();
@@ -134,63 +134,63 @@ function Oa(e) {
     }
     t.matches(":popover-open") || (t.removeAttribute("popover"), t.style.cssText = "position:fixed;top:0;left:0;width:0;height:0;");
   }
-  Mt(t);
-  const i = new MutationObserver((s) => {
+  Dt(t);
+  const a = new MutationObserver((n) => {
     const p = t.__wippyAnchorName;
-    for (const d of s) {
+    for (const d of n) {
       if (p)
-        for (const m of Array.from(d.addedNodes))
-          m instanceof HTMLElement && Va(m, p);
-      for (const m of Array.from(d.removedNodes))
-        m instanceof HTMLElement && Gt(m);
+        for (const v of Array.from(d.addedNodes))
+          v instanceof HTMLElement && Na(v, p);
+      for (const v of Array.from(d.removedNodes))
+        v instanceof HTMLElement && Xt(v);
     }
-    t.isConnected && t.childElementCount > 0 && Mt(t);
+    t.isConnected && t.childElementCount > 0 && Dt(t);
   });
-  return i.observe(t, { childList: !0 }), Qt.set(t, i), Vt.add(t), nr || (nr = !0, window.addEventListener("scroll", lr, { capture: !0, passive: !0 }), window.addEventListener("resize", lr, { passive: !0 })), t;
+  return a.observe(t, { childList: !0 }), Zt.set(t, a), Pt.add(t), cr || (cr = !0, window.addEventListener("scroll", dr, { capture: !0, passive: !0 }), window.addEventListener("resize", dr, { passive: !0 })), t;
 }
-function cr(e) {
-  if (!(!e.hostRoot || e.layer) && (e.layer = Oa(e.hostRoot), Aa(e.layer, e.$el, e.hostRoot), $a())) {
+function ur(e) {
+  if (!(!e.hostRoot || e.layer) && (e.layer = Fa(e.hostRoot), Ma(e.layer, e.$el, e.hostRoot), Pa())) {
     const t = e.$el ? e.$el.parentElement : null;
-    t && (e.anchorName = `--wippy-a-${++Ea}`, e.anchorTrigger = t, t.style.setProperty("anchor-name", e.anchorName), e.layer.__wippyAnchorName = e.anchorName);
+    t && (e.anchorName = `--wippy-a-${++La}`, e.anchorTrigger = t, t.style.setProperty("anchor-name", e.anchorName), e.layer.__wippyAnchorName = e.anchorName);
   }
 }
-function pr(e) {
+function mr(e) {
   if (e.anchorTrigger && (e.anchorTrigger.style.removeProperty("anchor-name"), e.anchorTrigger = null), e.anchorName = null, e.layer) {
     for (const t of Array.from(e.layer.children))
-      t instanceof HTMLElement && Gt(t);
-    Vt.delete(e.layer), Qt.get(e.layer)?.disconnect(), Tr(e.layer), e.layer.remove(), e.layer = null;
+      t instanceof HTMLElement && Xt(t);
+    Pt.delete(e.layer), Zt.get(e.layer)?.disconnect(), Rr(e.layer), e.layer.remove(), e.layer = null;
   }
 }
-let dr = !1;
-function Na() {
-  if (dr)
+let fr = !1;
+function Da() {
+  if (fr)
     return;
-  const e = Qr;
+  const e = oa;
   !e.methods || typeof e.methods.bindOutsideClickListener != "function" || (e.methods.bindOutsideClickListener = function() {
     this.outsideClickListener || (this.outsideClickListener = (t) => {
-      const r = t.composedPath(), i = this.container && !r.includes(this.container), s = !(this.target && r.includes(this.target));
-      this.overlayVisible && i && s ? this.hide() : !this.popup && i && s && (this.focusedOptionIndex = -1);
+      const r = t.composedPath(), a = this.container && !r.includes(this.container), n = !(this.target && r.includes(this.target));
+      this.overlayVisible && a && n ? this.hide() : !this.popup && a && n && (this.focusedOptionIndex = -1);
     }, document.addEventListener("click", this.outsideClickListener, !0));
-  }, dr = !0);
+  }, fr = !0);
 }
-let ur = !1;
-function Ra() {
-  if (ur)
+let vr = !1;
+function Ha() {
+  if (vr)
     return;
-  const e = Gr;
+  const e = aa;
   !e.methods || typeof e.methods.bindOutsideClickListener != "function" || (e.methods.bindOutsideClickListener = function() {
     this.outsideClickListener || (this.outsideClickListener = (t) => {
-      const r = t.composedPath(), i = this.container && !r.includes(this.container), s = this.visible ? !(this.target && r.includes(this.target)) : !0;
-      i && s && this.hide();
+      const r = t.composedPath(), a = this.container && !r.includes(this.container), n = this.visible ? !(this.target && r.includes(this.target)) : !0;
+      a && n && this.hide();
     }, document.addEventListener("click", this.outsideClickListener, !0));
-  }, ur = !0);
+  }, vr = !0);
 }
-let mr = !1;
-function La() {
-  if (mr)
+let hr = !1;
+function qa() {
+  if (hr)
     return;
-  mr = !0;
-  const e = Xr;
+  hr = !0;
+  const e = ia;
   e.computed = e.computed || {}, e.computed.inline = function() {
     return !!this.disabled || this.appendTo === "self";
   }, e.computed.resolvedTarget = function() {
@@ -198,86 +198,86 @@ function La() {
   }, e.data = function() {
     return { mounted: !1, hostRoot: null, layer: null, anchorName: null, anchorTrigger: null };
   }, e.mounted = function() {
-    Er() && (this.hostRoot = Ta(this.$el), this.mounted = !0, this.hostRoot && (this.inline || cr(this), this.$watch("inline", (t) => {
-      t ? pr(this) : cr(this);
+    Ir() && (this.hostRoot = ja(this.$el), this.mounted = !0, this.hostRoot && (this.inline || ur(this), this.$watch("inline", (t) => {
+      t ? mr(this) : ur(this);
     })));
   }, e.render = function() {
-    return this.inline ? zt(this.$slots, "default", { key: 0 }) : this.mounted ? Zr(ea, { key: 1, to: this.resolvedTarget || document.body }, [
-      zt(this.$slots, "default")
-    ]) : E("", !0);
+    return this.inline ? Ot(this.$slots, "default", { key: 0 }) : this.mounted ? na(sa, { key: 1, to: this.resolvedTarget || document.body }, [
+      Ot(this.$slots, "default")
+    ]) : T("", !0);
   }, e.unmounted = function() {
-    pr(this);
+    mr(this);
   };
 }
-const ja = {
+const Wa = {
   install: (e) => {
-    Na(), Ra(), La(), e.use(Yr, { theme: "none" });
+    Da(), Ha(), qa(), e.use(ra, { theme: "none" });
   }
 };
-var Bt = "data-wippy-visible";
-function fr(e) {
-  const t = e.getAttribute(Bt);
+var Wt = "data-wippy-visible";
+function gr(e) {
+  const t = e.getAttribute(Wt);
   return t === "true" ? !0 : t === "false" ? !1 : null;
 }
-var Ma = Object.defineProperty, Ir = (e) => {
+var Ja = Object.defineProperty, Lr = (e) => {
   throw TypeError(e);
-}, Ua = (e, t, r) => t in e ? Ma(e, t, { enumerable: !0, configurable: !0, writable: !0, value: r }) : e[t] = r, X = (e, t, r) => Ua(e, typeof t != "symbol" ? t + "" : t, r), Ar = (e, t, r) => t.has(e) || Ir("Cannot " + r), Fa = (e, t, r) => (Ar(e, t, "read from private field"), r ? r.call(e) : t.get(e)), Ba = (e, t, r) => t.has(e) ? Ir("Cannot add the same private member more than once") : t instanceof WeakSet ? t.add(e) : t.set(e, r), Da = (e, t, r, i) => (Ar(e, t, "write to private field"), t.set(e, r), r), Ha = [
+}, Ka = (e, t, r) => t in e ? Ja(e, t, { enumerable: !0, configurable: !0, writable: !0, value: r }) : e[t] = r, re = (e, t, r) => Ka(e, typeof t != "symbol" ? t + "" : t, r), Nr = (e, t, r) => t.has(e) || Lr("Cannot " + r), Ya = (e, t, r) => (Nr(e, t, "read from private field"), r ? r.call(e) : t.get(e)), Ga = (e, t, r) => t.has(e) ? Lr("Cannot add the same private member more than once") : t instanceof WeakSet ? t.add(e) : t.set(e, r), Qa = (e, t, r, a) => (Nr(e, t, "write to private field"), t.set(e, r), r), Xa = [
   "themeConfigUrl",
   "primeVueCssUrl",
   "markdownCssUrl",
   "iframeCssUrl"
-], qa = [
+], Za = [
   ":where([data-wippy-theme-root]).w-theme-light",
   ":where([data-wippy-theme-root]).w-theme-dark"
 ].join(`,
 `);
-function vr(e) {
+function xr(e) {
   const t = e.startsWith("--") ? e : `--${e}`;
   return /^--[-\w\u0080-\uFFFF]+$/.test(t) ? t : null;
 }
-function Wa(...e) {
+function eo(...e) {
   const t = /* @__PURE__ */ new Set();
   for (const r of e)
     if (r)
-      for (const [i, s] of Object.entries(r)) {
-        if ((i === "@light" || i === "@dark") && s && typeof s == "object") {
-          for (const [d, m] of Object.entries(s)) {
-            const h = typeof m == "string" ? vr(d) : null;
-            h && t.add(h);
+      for (const [a, n] of Object.entries(r)) {
+        if ((a === "@light" || a === "@dark") && n && typeof n == "object") {
+          for (const [d, v] of Object.entries(n)) {
+            const x = typeof v == "string" ? xr(d) : null;
+            x && t.add(x);
           }
           continue;
         }
-        const p = typeof s == "string" ? vr(i) : null;
+        const p = typeof n == "string" ? xr(a) : null;
         p && t.add(p);
       }
   return [...t].sort();
 }
-function Ja(e) {
+function to(e) {
   if (e.length === 0)
     return "";
   const t = e.map((r) => `  ${r}: inherit;`).join(`
 `);
-  return `${qa} {
+  return `${Za} {
 ${t}
 }`;
 }
-function Ka(e, t) {
-  const r = Ja(t);
-  r && Pr(e, r, "@wippy-fe/css-variables-bridge");
+function ro(e, t) {
+  const r = to(t);
+  r && jr(e, r, "@wippy-fe/css-variables-bridge");
 }
-function Ya(e, t) {
-  const i = (t ?? Ha).map(async (s) => {
-    const p = sa[s];
+function ao(e, t) {
+  const a = (t ?? Xa).map(async (n) => {
+    const p = va[n];
     if (!p)
-      return console.warn(`[wippy-fe/webcomponent-core] hostCss key "${s}" is undefined — skipping. Remove it from hostCssKeys if the CSS was removed.`), null;
+      return console.warn(`[wippy-fe/webcomponent-core] hostCss key "${n}" is undefined — skipping. Remove it from hostCssKeys if the CSS was removed.`), null;
     try {
-      return await la(p);
+      return await ha(p);
     } catch (d) {
-      return console.warn(`[wippy-fe/webcomponent-core] Failed to load hostCss "${s}" (${p}):`, d), null;
+      return console.warn(`[wippy-fe/webcomponent-core] Failed to load hostCss "${n}" (${p}):`, d), null;
     }
   });
-  return Promise.all(i).then((s) => {
-    for (const p of s) {
+  return Promise.all(a).then((n) => {
+    for (const p of n) {
       if (!p)
         continue;
       const d = document.createElement("style");
@@ -285,47 +285,47 @@ function Ya(e, t) {
     }
   });
 }
-function Ga(e, t) {
+function oo(e, t) {
   const r = document.createElement("style");
   r.textContent = t, e.appendChild(r);
 }
-function Pr(e, t, r) {
+function jr(e, t, r) {
   if (typeof CSSStyleSheet < "u" && "replaceSync" in CSSStyleSheet.prototype) {
-    const s = new CSSStyleSheet();
-    s.replaceSync(t), e.adoptedStyleSheets = [...e.adoptedStyleSheets, s];
+    const n = new CSSStyleSheet();
+    n.replaceSync(t), e.adoptedStyleSheets = [...e.adoptedStyleSheets, n];
     return;
   }
-  const i = document.createElement("style");
-  i.setAttribute("role", r), i.textContent = t, e.appendChild(i);
+  const a = document.createElement("style");
+  a.setAttribute("role", r), a.textContent = t, e.appendChild(a);
 }
-function Qa(e, t) {
-  Pr(e, t, "@wippy-fe/custom-css");
+function io(e, t) {
+  jr(e, t, "@wippy-fe/custom-css");
 }
-function Or(e) {
+function Ur(e) {
   return e.__wippyHost ?? null;
 }
-function Xa(e) {
+function no(e) {
   return e.replace(/-([a-z])/g, (t, r) => r.toUpperCase());
 }
-function Za(e, t, r) {
+function so(e, t, r) {
   switch (r.type) {
     case "string":
       return { value: t };
     case "number": {
-      const i = Number.parseFloat(t);
-      return Number.isNaN(i) ? { value: void 0, error: `Invalid ${e}: expected a number` } : { value: i };
+      const a = Number.parseFloat(t);
+      return Number.isNaN(a) ? { value: void 0, error: `Invalid ${e}: expected a number` } : { value: a };
     }
     case "integer": {
-      const i = Number.parseInt(t, 10);
-      return Number.isNaN(i) ? { value: void 0, error: `Invalid ${e}: expected an integer` } : { value: i };
+      const a = Number.parseInt(t, 10);
+      return Number.isNaN(a) ? { value: void 0, error: `Invalid ${e}: expected an integer` } : { value: a };
     }
     case "boolean":
       return { value: t !== "false" };
     case "array":
     case "object":
       try {
-        const i = JSON.parse(t);
-        return r.type === "array" && !Array.isArray(i) ? { value: void 0, error: `Invalid ${e}: expected a JSON array` } : { value: i };
+        const a = JSON.parse(t);
+        return r.type === "array" && !Array.isArray(a) ? { value: void 0, error: `Invalid ${e}: expected a JSON array` } : { value: a };
       } catch {
         return { value: void 0, error: `Invalid ${e}: must be valid JSON` };
       }
@@ -333,22 +333,22 @@ function Za(e, t, r) {
       return { value: t };
   }
 }
-function Rt(e, t) {
-  const r = {}, i = [];
-  for (const [s, p] of Object.entries(t.properties)) {
-    const d = e.getAttribute(s), m = Xa(s);
+function Mt(e, t) {
+  const r = {}, a = [];
+  for (const [n, p] of Object.entries(t.properties)) {
+    const d = e.getAttribute(n), v = no(n);
     if (d === null) {
-      p.default !== void 0 && (r[m] = p.default);
+      p.default !== void 0 && (r[v] = p.default);
       continue;
     }
-    const h = Za(s, d, p);
-    h.error ? i.push(h.error) : r[m] = h.value;
+    const x = so(n, d, p);
+    x.error ? a.push(x.error) : r[v] = x.value;
   }
-  return { props: r, errors: i };
+  return { props: r, errors: a };
 }
-var eo = class {
+var lo = class {
   constructor(e, t) {
-    X(this, "_props"), X(this, "_errors"), X(this, "_content"), X(this, "_hostVisibility"), X(this, "_propsListeners", /* @__PURE__ */ new Set()), X(this, "_contentListeners", /* @__PURE__ */ new Set()), X(this, "_hostVisibilityListeners", /* @__PURE__ */ new Set()), X(this, "_disposed", !1), X(this, "_emitToDom"), X(this, "props"), X(this, "events"), X(this, "content"), X(this, "hostVisibility"), this._props = e.props, this._errors = e.errors, this._content = e.content, this._hostVisibility = e.hostVisibility, this._emitToDom = t;
+    re(this, "_props"), re(this, "_errors"), re(this, "_content"), re(this, "_hostVisibility"), re(this, "_propsListeners", /* @__PURE__ */ new Set()), re(this, "_contentListeners", /* @__PURE__ */ new Set()), re(this, "_hostVisibilityListeners", /* @__PURE__ */ new Set()), re(this, "_disposed", !1), re(this, "_emitToDom"), re(this, "props"), re(this, "events"), re(this, "content"), re(this, "hostVisibility"), this._props = e.props, this._errors = e.errors, this._content = e.content, this._hostVisibility = e.hostVisibility, this._emitToDom = t;
     const r = this;
     this.props = {
       get value() {
@@ -357,26 +357,26 @@ var eo = class {
       get errors() {
         return r._errors;
       },
-      subscribe(i, s) {
-        return r._subscribeProps(i, s);
+      subscribe(a, n) {
+        return r._subscribeProps(a, n);
       }
     }, this.events = {
-      emit(i, s) {
-        r._disposed || r._emitToDom(i, s);
+      emit(a, n) {
+        r._disposed || r._emitToDom(a, n);
       }
     }, this.content = e.hasContent ? {
       get value() {
         return r._content;
       },
-      subscribe(i, s) {
-        return r._subscribeContent(i, s);
+      subscribe(a, n) {
+        return r._subscribeContent(a, n);
       }
     } : null, this.hostVisibility = {
       get value() {
         return r._hostVisibility;
       },
-      subscribe(i, s) {
-        return r._subscribeHostVisibility(i, s);
+      subscribe(a, n) {
+        return r._subscribeHostVisibility(a, n);
       }
     };
   }
@@ -438,9 +438,9 @@ var eo = class {
     };
     return t?.signal?.addEventListener("abort", r, { once: !0 }), r;
   }
-}, _t, to = class extends HTMLElement {
+}, zt, co = class extends HTMLElement {
   constructor() {
-    super(), X(this, "_internals"), X(this, "_contentObserver", null), X(this, "_initialized", !1), X(this, "_container", null), Ba(this, _t, null), X(this, "_attachment", 0), X(this, "_reactive", null), X(this, "_lastProps", null), X(this, "_lastErrors", []), X(this, "_lastContent", null), X(this, "_themeUnsub", null), X(this, "_hostVisible", null), this._internals = this.attachInternals(), this._hostVisible = fr(this);
+    super(), re(this, "_internals"), re(this, "_contentObserver", null), re(this, "_initialized", !1), re(this, "_container", null), Ga(this, zt, null), re(this, "_attachment", 0), re(this, "_reactive", null), re(this, "_lastProps", null), re(this, "_lastErrors", []), re(this, "_lastContent", null), re(this, "_themeUnsub", null), re(this, "_hostVisible", null), this._internals = this.attachInternals(), this._hostVisible = gr(this);
   }
   /**
    * Override to provide the component's configuration.
@@ -459,7 +459,7 @@ var eo = class {
    */
   static get observedAttributes() {
     const e = this.wippyConfig, t = Object.keys(e.propsSchema.properties), r = e.extraObservedAttributes ?? [];
-    return [.../* @__PURE__ */ new Set([...t, ...r, Bt])];
+    return [.../* @__PURE__ */ new Set([...t, ...r, Wt])];
   }
   /**
    * Host-owned logical activity. `null` means no host manages this element.
@@ -483,7 +483,7 @@ var eo = class {
    * cases can fall back to `import { host } from '@wippy-fe/proxy'`.
    */
   get host() {
-    return Or(this);
+    return Ur(this);
   }
   /**
    * Emit a CustomEvent that bubbles and crosses shadow DOM boundaries.
@@ -519,16 +519,16 @@ var eo = class {
   get reactive() {
     if (!this._reactive) {
       const e = this.constructor.wippyConfig, t = !!e.contentTemplate;
-      let r, i;
+      let r, a;
       if (this._lastProps !== null)
-        r = this._lastProps, i = this._lastErrors;
+        r = this._lastProps, a = this._lastErrors;
       else {
-        const p = Rt(this, e.propsSchema);
-        e.validateProps && p.errors.push(...e.validateProps(p.props)), r = p.props, i = p.errors, this._lastProps = r, this._lastErrors = i;
+        const p = Mt(this, e.propsSchema);
+        e.validateProps && p.errors.push(...e.validateProps(p.props)), r = p.props, a = p.errors, this._lastProps = r, this._lastErrors = a;
       }
-      const s = t ? this._lastContent ?? this._extractContent(e.contentTemplate) : null;
-      t && this._lastContent === null && (this._lastContent = s), this._reactive = new eo(
-        { props: r, errors: i, content: s, hasContent: t, hostVisibility: this._hostVisible },
+      const n = t ? this._lastContent ?? this._extractContent(e.contentTemplate) : null;
+      t && this._lastContent === null && (this._lastContent = n), this._reactive = new lo(
+        { props: r, errors: a, content: n, hasContent: t, hostVisibility: this._hostVisible },
         this.emitEvent.bind(this)
       );
     }
@@ -539,47 +539,47 @@ var eo = class {
     const e = ++this._attachment;
     this._internals.states.add("loading");
     try {
-      const t = this.constructor.wippyConfig, r = this._initialized, i = Fa(this, _t) ?? Da(this, _t, this.shadowRoot ?? this.attachShadow({ mode: t.shadowMode ?? "open" }));
-      let s;
+      const t = this.constructor.wippyConfig, r = this._initialized, a = Ya(this, zt) ?? Qa(this, zt, this.shadowRoot ?? this.attachShadow({ mode: t.shadowMode ?? "open" }));
+      let n;
       if (this._container)
-        s = this._container;
+        n = this._container;
       else {
-        if (this.onInit(i), e !== this._attachment)
+        if (this.onInit(a), e !== this._attachment)
           return;
-        t.inlineCss && Ga(i, t.inlineCss);
+        t.inlineCss && oo(a, t.inlineCss);
         try {
-          const T = ar?.theming, C = Wa(
-            T?.global?.cssVariables,
-            T?.children?.cssVariables
+          const O = nr?.theming, S = eo(
+            O?.global?.cssVariables,
+            O?.children?.cssVariables
           );
-          Ka(i, C);
+          ro(a, S);
         } catch {
         }
         if (t.customCss !== !1)
           try {
-            const T = ar?.theming, C = [T?.global?.customCSS, T?.children?.customCSS].filter(Boolean).join(`
+            const O = nr?.theming, S = [O?.global?.customCSS, O?.children?.customCSS].filter(Boolean).join(`
 `);
-            C && Qa(i, C);
+            S && io(a, S);
           } catch {
           }
-        (t.hostCssKeys === void 0 || t.hostCssKeys.length > 0) && Ya(i, t.hostCssKeys), s = document.createElement("div"), s.setAttribute("data-wippy-theme-root", "");
-        const w = t.containerClasses ?? [];
-        w.length > 0 && s.classList.add(...w), i.appendChild(s), this._container = s, na(ia);
+        (t.hostCssKeys === void 0 || t.hostCssKeys.length > 0) && ao(a, t.hostCssKeys), n = document.createElement("div"), n.setAttribute("data-wippy-theme-root", "");
+        const _ = t.containerClasses ?? [];
+        _.length > 0 && n.classList.add(..._), a.appendChild(n), this._container = n, fa(ma);
       }
-      this._applyTheme(), this._themeUnsub || (this._themeUnsub = At("@theme", (w) => this._applyTheme(w)));
-      const { props: p, errors: d } = Rt(this, t.propsSchema);
+      this._applyTheme(), this._themeUnsub || (this._themeUnsub = Nt("@theme", (_) => this._applyTheme(_)));
+      const { props: p, errors: d } = Mt(this, t.propsSchema);
       t.validateProps && d.push(...t.validateProps(p));
-      const m = p;
-      this._lastProps = m, this._lastErrors = d;
-      let h = null;
-      if (t.contentTemplate && (h = this._extractContent(t.contentTemplate), this._lastContent = h, this._contentObserver = new MutationObserver(() => {
-        const w = this._extractContent(t.contentTemplate);
-        this._lastContent = w, this._reactive?.notifyContent(w), this.onContentChanged(w);
+      const v = p;
+      this._lastProps = v, this._lastErrors = d;
+      let x = null;
+      if (t.contentTemplate && (x = this._extractContent(t.contentTemplate), this._lastContent = x, this._contentObserver = new MutationObserver(() => {
+        const _ = this._extractContent(t.contentTemplate);
+        this._lastContent = _, this._reactive?.notifyContent(_), this.onContentChanged(_);
       }), this._contentObserver.observe(this, {
         childList: !0,
         characterData: !0,
         subtree: !0
-      })), this.onMount(i, s, m, d, h, r), e !== this._attachment)
+      })), this.onMount(a, n, v, d, x, r), e !== this._attachment)
         return;
       this._internals.states.delete("loading"), this._internals.states.add("ready"), r || (this._initialized = !0), this.onReady(), e === this._attachment && this.emitEvent("load");
     } catch (t) {
@@ -601,26 +601,26 @@ var eo = class {
    * No-op for an older proxy without `getThemeMode` — `applyThemeMode` clamps
    * `undefined` to 'auto'.
    */
-  _applyTheme(e = Pt.getThemeMode?.()) {
-    gt(e, this), this._container && gt(e, this._container);
+  _applyTheme(e = jt.getThemeMode?.()) {
+    wt(e, this), this._container && wt(e, this._container);
   }
   disconnectedCallback() {
     const e = ++this._attachment;
-    this._themeUnsub && (this._themeUnsub(), this._themeUnsub = null), gt("auto", this), this._container && gt("auto", this._container), this._contentObserver && (this._contentObserver.disconnect(), this._contentObserver = null), this.onUnmount(), e === this._attachment && (this.emitEvent("unload"), e === this._attachment && (this._internals.states.clear(), this._reactive?.dispose(), this._reactive = null, this._lastProps = null, this._lastErrors = [], this._lastContent = null, delete this.__wippyHost, delete this.__wippyHostBus));
+    this._themeUnsub && (this._themeUnsub(), this._themeUnsub = null), wt("auto", this), this._container && wt("auto", this._container), this._contentObserver && (this._contentObserver.disconnect(), this._contentObserver = null), this.onUnmount(), e === this._attachment && (this.emitEvent("unload"), e === this._attachment && (this._internals.states.clear(), this._reactive?.dispose(), this._reactive = null, this._lastProps = null, this._lastErrors = [], this._lastContent = null, delete this.__wippyHost, delete this.__wippyHostBus));
   }
   attributeChangedCallback(e, t, r) {
     if (t === r)
       return;
-    if (e === Bt) {
-      const m = this._hostVisible, h = fr(this);
-      if (h === m)
+    if (e === Wt) {
+      const v = this._hostVisible, x = gr(this);
+      if (x === v)
         return;
-      this._hostVisible = h, this.isConnected && this._initialized && (this._reactive?.notifyHostVisibility(h, m), this.onHostVisibilityChanged(h, m));
+      this._hostVisible = x, this.isConnected && this._initialized && (this._reactive?.notifyHostVisibility(x, v), this.onHostVisibilityChanged(x, v));
       return;
     }
-    const i = this.constructor.wippyConfig, { props: s, errors: p } = Rt(this, i.propsSchema);
-    i.validateProps && p.push(...i.validateProps(s));
-    const d = s;
+    const a = this.constructor.wippyConfig, { props: n, errors: p } = Mt(this, a.propsSchema);
+    a.validateProps && p.push(...a.validateProps(n));
+    const d = n;
     this._lastProps = d, this._lastErrors = p, this._reactive?.notifyProps(d, p), this.onPropsChanged(d, p);
   }
   // ── Hooks ──────────────────────────────────────────────────
@@ -662,85 +662,85 @@ var eo = class {
   onContentChanged(e) {
   }
 };
-_t = /* @__PURE__ */ new WeakMap();
-function ro(e) {
+zt = /* @__PURE__ */ new WeakMap();
+function po(e) {
   return e.__wippyHostBus ?? null;
 }
-function ao(e) {
+function uo(e) {
   return e.dataset.wippyPanelId ?? null;
 }
-var oo = Object.defineProperty, io = (e, t, r) => t in e ? oo(e, t, { enumerable: !0, configurable: !0, writable: !0, value: r }) : e[t] = r, Ae = (e, t, r) => io(e, typeof t != "symbol" ? t + "" : t, r);
-function hr(e, t, r) {
-  const i = e.createElement("div"), s = r ? t.failed : t.loading;
-  i.dataset.lazyState = r ? "failed" : "loading", i.setAttribute("role", r ? "alert" : "status"), i.setAttribute("aria-label", s), i.style.cssText = "display:grid;place-items:center;text-align:center;";
+var mo = Object.defineProperty, fo = (e, t, r) => t in e ? mo(e, t, { enumerable: !0, configurable: !0, writable: !0, value: r }) : e[t] = r, Ne = (e, t, r) => fo(e, typeof t != "symbol" ? t + "" : t, r);
+function br(e, t, r) {
+  const a = e.createElement("div"), n = r ? t.failed : t.loading;
+  a.dataset.lazyState = r ? "failed" : "loading", a.setAttribute("role", r ? "alert" : "status"), a.setAttribute("aria-label", n), a.style.cssText = "display:grid;place-items:center;text-align:center;";
   const p = t.surface === "page";
-  if (i.style.cssText += p ? "block-size:100%;min-block-size:0;" : "min-block-size:2rem;font-size:.875rem;", r)
-    i.style.color = "var(--p-danger-500, currentColor)", i.textContent = !p && t.iconOnly ? "⚠" : s, !p && t.iconOnly && (i.title = s);
+  if (a.style.cssText += p ? "block-size:100%;min-block-size:0;" : "min-block-size:2rem;font-size:.875rem;", r)
+    a.style.color = "var(--p-danger-500, currentColor)", a.textContent = !p && t.iconOnly ? "⚠" : n, !p && t.iconOnly && (a.title = n);
   else {
     const d = e.createElement("style");
     d.textContent = '@media (prefers-reduced-motion: no-preference) { [data-lazy-state="loading"] > [data-wippy-spinner] { animation: wippy-lazy-spin 1s linear infinite; } } @keyframes wippy-lazy-spin { to { transform: rotate(1turn); } }';
-    const m = e.createElement("span");
-    m.dataset.wippySpinner = "", m.setAttribute("aria-hidden", "true"), m.style.cssText = "display:block;box-sizing:border-box;inline-size:1em;block-size:1em;border:2px solid var(--p-surface-300, currentColor);border-top-color:var(--p-primary-color, currentColor);border-radius:50%;", m.style.fontSize = p ? "2rem" : "1em", i.append(d, m);
+    const v = e.createElement("span");
+    v.dataset.wippySpinner = "", v.setAttribute("aria-hidden", "true"), v.style.cssText = "display:block;box-sizing:border-box;inline-size:1em;block-size:1em;border:2px solid var(--p-surface-300, currentColor);border-top-color:var(--p-primary-color, currentColor);border-radius:50%;", v.style.fontSize = p ? "2rem" : "1em", a.append(d, v);
   }
-  return i;
+  return a;
 }
-var Nr = /* @__PURE__ */ Symbol("wippy:emit"), Rr = /* @__PURE__ */ Symbol("wippy:props"), no = /* @__PURE__ */ Symbol("wippy:props_error"), so = /* @__PURE__ */ Symbol("wippy:content"), lo = /* @__PURE__ */ Symbol("wippy:panel-id"), co = /* @__PURE__ */ Symbol("wippy:layout-bus"), po = /* @__PURE__ */ Symbol("wippy:host"), Lr = /* @__PURE__ */ Symbol("wippy:host-visibility");
-function uo() {
-  const e = Yt(Rr);
+var Mr = /* @__PURE__ */ Symbol("wippy:emit"), Br = /* @__PURE__ */ Symbol("wippy:props"), vo = /* @__PURE__ */ Symbol("wippy:props_error"), ho = /* @__PURE__ */ Symbol("wippy:content"), go = /* @__PURE__ */ Symbol("wippy:panel-id"), xo = /* @__PURE__ */ Symbol("wippy:layout-bus"), bo = /* @__PURE__ */ Symbol("wippy:host"), Fr = /* @__PURE__ */ Symbol("wippy:host-visibility");
+function yo() {
+  const e = Qt(Br);
   if (!e)
     throw new Error("useProps() must be called inside a WippyVueElement");
   return e;
 }
-function mo() {
-  const e = Yt(Nr);
+function ko() {
+  const e = Qt(Mr);
   if (!e)
     throw new Error("useEvents() must be called inside a WippyVueElement");
   return e;
 }
-function fo() {
-  const e = Yt(Lr);
+function wo() {
+  const e = Qt(Fr);
   if (!e)
     throw new Error("useHostVisibility() must be called inside a WippyVueElement");
   return e;
 }
-function Xt(e) {
-  const t = fo();
-  let r = !1, i = null, s = !1;
+function er(e) {
+  const t = wo();
+  let r = !1, a = null, n = !1;
   function p() {
-    if (i)
-      return s = !0, i;
+    if (a)
+      return n = !0, a;
     let d;
     try {
       d = Promise.resolve(e());
-    } catch (h) {
-      d = Promise.reject(h);
+    } catch (x) {
+      d = Promise.reject(x);
     }
-    const m = d.finally(() => {
-      if (i === m && (i = null, r && s))
-        return s = !1, p();
+    const v = d.finally(() => {
+      if (a === v && (a = null, r && n))
+        return n = !1, p();
     });
-    return i = m, m;
+    return a = v, v;
   }
-  return Ke(() => (r = !0, p())), Ge(() => {
-    r = !1, s = !1;
-  }), ce(t, (d, m) => {
-    if (r && m === !1 && d === !0)
+  return pt(() => (r = !0, p())), ot(() => {
+    r = !1, n = !1;
+  }), me(t, (d, v) => {
+    if (r && v === !1 && d === !0)
       return p();
   }), t;
 }
-var bt = /* @__PURE__ */ new WeakMap();
-function gr(e, t) {
-  const r = bt.get(e);
+var Ct = /* @__PURE__ */ new WeakMap();
+function yr(e, t) {
+  const r = Ct.get(e);
   if (r)
     return r;
-  const i = Promise.resolve().then(t);
-  return bt.set(e, i), i.catch(() => {
-    bt.get(e) === i && bt.delete(e);
-  }), i;
+  const a = Promise.resolve().then(t);
+  return Ct.set(e, a), a.catch(() => {
+    Ct.get(e) === a && Ct.delete(e);
+  }), a;
 }
-var vo = class extends to {
+var _o = class extends co {
   constructor() {
-    super(...arguments), Ae(this, "_vueApp", null), Ae(this, "_mountingApp", !1), Ae(this, "_mountState", "idle"), Ae(this, "_feedback", null), Ae(this, "_propsRef", b({})), Ae(this, "_errorsRef", b([])), Ae(this, "_contentRef", b(null)), Ae(this, "_hostVisibilityRef", b(null)), Ae(this, "_bridgeAbort", null);
+    super(...arguments), Ne(this, "_vueApp", null), Ne(this, "_mountingApp", !1), Ne(this, "_mountState", "idle"), Ne(this, "_feedback", null), Ne(this, "_propsRef", y({})), Ne(this, "_errorsRef", y([])), Ne(this, "_contentRef", y(null)), Ne(this, "_hostVisibilityRef", y(null)), Ne(this, "_bridgeAbort", null);
   }
   /**
    * Override to provide Vue-specific configuration.
@@ -751,104 +751,104 @@ var vo = class extends to {
   /** Prepare the implementation without creating a Vue or Pinia instance. */
   static async preloadImplementation() {
     const e = this.vueConfig;
-    e.mountLifecycle && !e.rootComponent && e.lazyConfig && await gr(this, e.lazyConfig);
+    e.mountLifecycle && !e.rootComponent && e.lazyConfig && await yr(this, e.lazyConfig);
   }
   /** Undefined on configurations that use only the legacy load event. */
   get wippyMountState() {
     return this.constructor.vueConfig.mountLifecycle ? this._mountState : void 0;
   }
-  onMount(e, t, r, i, s, p) {
-    const d = this.constructor, m = d.vueConfig, h = new AbortController();
-    this._bridgeAbort = h;
-    const w = () => !h.signal.aborted && this._bridgeAbort === h;
-    this._mountState = "mounting", this._propsRef.value = r, this._errorsRef.value = i, this._contentRef.value = s ?? null, this._hostVisibilityRef.value = this.hostVisible;
-    for (const C of i)
-      if (this.emitEvent("invalid", { message: C }), !w())
+  onMount(e, t, r, a, n, p) {
+    const d = this.constructor, v = d.vueConfig, x = new AbortController();
+    this._bridgeAbort = x;
+    const _ = () => !x.signal.aborted && this._bridgeAbort === x;
+    this._mountState = "mounting", this._propsRef.value = r, this._errorsRef.value = a, this._contentRef.value = n ?? null, this._hostVisibilityRef.value = this.hostVisible;
+    for (const S of a)
+      if (this.emitEvent("invalid", { message: S }), !_())
         return;
-    this.reactive.props.subscribe((C, S) => {
-      this._propsRef.value = C, this._errorsRef.value = [...S];
-      for (const k of S)
-        this.emitEvent("invalid", { message: k });
-    }, { signal: h.signal }), this.reactive.content && this.reactive.content.subscribe((C) => {
-      this._contentRef.value = C;
-    }, { signal: h.signal }), this.reactive.hostVisibility.subscribe((C) => {
-      this._hostVisibilityRef.value = C;
-    }, { signal: h.signal });
-    const T = (C) => {
-      if (!w())
+    this.reactive.props.subscribe((S, E) => {
+      this._propsRef.value = S, this._errorsRef.value = [...E];
+      for (const w of E)
+        this.emitEvent("invalid", { message: w });
+    }, { signal: x.signal }), this.reactive.content && this.reactive.content.subscribe((S) => {
+      this._contentRef.value = S;
+    }, { signal: x.signal }), this.reactive.hostVisibility.subscribe((S) => {
+      this._hostVisibilityRef.value = S;
+    }, { signal: x.signal });
+    const O = (S) => {
+      if (!_())
         return;
-      const S = da(), k = ta(C.rootComponent);
-      let _ = !1, z = !1, I, V;
+      const E = ba(), w = la(S.rootComponent);
+      let C = !1, V = !1, I, A;
       this._mountingApp = !0;
       try {
-        const A = ua();
-        if (C.piniaPlugins)
-          for (const J of C.piniaPlugins)
-            A.use(J);
-        k.use(A);
-        for (const J of C.plugins ?? [])
-          k.use(J);
-        if (k.provide(Rr, this._propsRef), k.provide(no, this._errorsRef), k.provide(Nr, this.emitEvent.bind(this)), k.provide(so, this._contentRef), k.provide(Lr, this._hostVisibilityRef), k.provide(lo, ao(this)), k.provide(co, ro(this)), k.provide(po, Or(this)), C.providers?.(k, this), !w())
+        const P = ya();
+        if (S.piniaPlugins)
+          for (const Y of S.piniaPlugins)
+            P.use(Y);
+        w.use(P);
+        for (const Y of S.plugins ?? [])
+          w.use(Y);
+        if (w.provide(Br, this._propsRef), w.provide(vo, this._errorsRef), w.provide(Mr, this.emitEvent.bind(this)), w.provide(ho, this._contentRef), w.provide(Fr, this._hostVisibilityRef), w.provide(go, uo(this)), w.provide(xo, po(this)), w.provide(bo, Ur(this)), S.providers?.(w, this), !_())
           return;
-        if (V = k.config.errorHandler, m.mountLifecycle && (k.config.errorHandler = (J, oe, ee) => {
-          z || (I = J), z = !0, V?.(J, oe, ee);
-        }), k.mount(t), _ = !0, z)
+        if (A = w.config.errorHandler, v.mountLifecycle && (w.config.errorHandler = (Y, se, oe) => {
+          V || (I = Y), V = !0, A?.(Y, se, oe);
+        }), w.mount(t), C = !0, V)
           throw I;
-        w() && (this._vueApp = k);
+        _() && (this._vueApp = w);
       } finally {
-        m.mountLifecycle && _ && (k.config.errorHandler = V);
+        v.mountLifecycle && C && (w.config.errorHandler = A);
         try {
-          _ && (z || !w()) && k.unmount();
+          C && (V || !_()) && w.unmount();
         } finally {
-          ma(S), this._mountingApp = !1;
+          ka(E), this._mountingApp = !1;
         }
       }
-      m.mountLifecycle && queueMicrotask(() => {
-        w() && this.isConnected && (this._mountState = "mounted", this.dispatchEvent(new Event("wippy-mounted")));
+      v.mountLifecycle && queueMicrotask(() => {
+        _() && this.isConnected && (this._mountState = "mounted", this.dispatchEvent(new Event("wippy-mounted")));
       });
     };
-    if (m.rootComponent) {
-      if (this._mountingApp && m.mountLifecycle) {
+    if (v.rootComponent) {
+      if (this._mountingApp && v.mountLifecycle) {
         queueMicrotask(() => {
           try {
-            T(m);
-          } catch (C) {
-            w() && (this._mountState = "failed", this.emitEvent("error", { message: C instanceof Error ? C.message : String(C), error: C }));
+            O(v);
+          } catch (S) {
+            _() && (this._mountState = "failed", this.emitEvent("error", { message: S instanceof Error ? S.message : String(S), error: S }));
           }
         });
         return;
       }
       try {
-        T(m);
-      } catch (C) {
-        if (w())
-          throw this._mountState = "failed", C;
+        O(v);
+      } catch (S) {
+        if (_())
+          throw this._mountState = "failed", S;
       }
-    } else if (m.lazyConfig) {
-      const C = t.ownerDocument, S = m.lazyUi;
-      S?.surface === "page" && (t.style.blockSize = "100%", t.style.minBlockSize = "0");
-      let k = !1, _, z;
+    } else if (v.lazyConfig) {
+      const S = t.ownerDocument, E = v.lazyUi;
+      E?.surface === "page" && (t.style.blockSize = "100%", t.style.minBlockSize = "0");
+      let w = !1, C, V;
       const I = () => {
-        clearTimeout(_), clearTimeout(z), this._feedback?.remove(), this._feedback = null;
+        clearTimeout(C), clearTimeout(V), this._feedback?.remove(), this._feedback = null;
       };
-      h.signal.addEventListener("abort", I, { once: !0 });
-      const V = () => {
-        if (!w() || k)
+      x.signal.addEventListener("abort", I, { once: !0 });
+      const A = () => {
+        if (!_() || w)
           return;
-        const ee = S ? hr(C, S, !1) : C.createElement("wippy-loading");
-        ee.setAttribute("no-bg", ""), this._feedback = ee, t.appendChild(ee);
-      }, A = (ee) => {
-        if (!w())
+        const oe = E ? br(S, E, !1) : S.createElement("wippy-loading");
+        oe.setAttribute("no-bg", ""), this._feedback = oe, t.appendChild(oe);
+      }, P = (oe) => {
+        if (!_())
           return;
-        k = !0, I(), this._mountState = "failed";
-        const Q = S?.failed ?? (ee instanceof Error ? ee.message : String(ee)), L = S ? hr(C, S, !0) : C.createElement("wippy-error");
-        S || (L.setAttribute("title", "Failed to load"), L.setAttribute("message", Q)), this._feedback = L, t.appendChild(L), this.emitEvent("error", S ? { message: Q, error: ee } : { message: Q });
-      }, J = S?.delay ?? (S?.surface === "compact" ? 200 : 0);
-      J > 0 ? _ = setTimeout(V, J) : V(), S && (z = setTimeout(() => A(new Error("The component did not load in time.")), S.timeout ?? 3e4)), (m.mountLifecycle ? gr(d, m.lazyConfig) : m.lazyConfig()).then((ee) => {
-        !w() || k || (k = !0, I(), T(ee));
-      }, (ee) => {
-        k || A(ee);
-      }).catch(A);
+        w = !0, I(), this._mountState = "failed";
+        const ee = E?.failed ?? (oe instanceof Error ? oe.message : String(oe)), M = E ? br(S, E, !0) : S.createElement("wippy-error");
+        E || (M.setAttribute("title", "Failed to load"), M.setAttribute("message", ee)), this._feedback = M, t.appendChild(M), this.emitEvent("error", E ? { message: ee, error: oe } : { message: ee });
+      }, Y = E?.delay ?? (E?.surface === "compact" ? 200 : 0);
+      Y > 0 ? C = setTimeout(A, Y) : A(), E && (V = setTimeout(() => P(new Error("The component did not load in time.")), E.timeout ?? 3e4)), (v.mountLifecycle ? yr(d, v.lazyConfig) : v.lazyConfig()).then((oe) => {
+        !_() || w || (w = !0, I(), O(oe));
+      }, (oe) => {
+        w || P(oe);
+      }).catch(P);
     } else
       throw this._mountState = "failed", new Error("WippyVueElement vueConfig must provide rootComponent or lazyConfig");
   }
@@ -858,189 +858,207 @@ var vo = class extends to {
     this._vueApp = null, e?.unmount();
   }
 };
-class it extends Error {
-  constructor(t, r, i) {
-    super(t.message ?? t.error ?? `${r} failed`), this.name = "ApiError", this.kind = t.kind, this.details = t.details, this.retryable = t.retryable, this.status = i;
+class Ue extends Error {
+  constructor(t, r, a) {
+    super(t.message ?? t.error ?? `${r} failed`), this.name = "ApiError", this.kind = t.kind, this.details = t.details, this.retryable = t.retryable, this.status = a;
   }
 }
-function Ct(e) {
+function Vt(e) {
   return typeof e == "object" && e !== null && !Array.isArray(e);
 }
-function jr(e, t, r) {
-  return new it({
+function Dr(e, t, r) {
+  return new Ue({
     message: typeof e.message == "string" ? e.message : void 0,
     error: typeof e.error == "string" ? e.error : void 0,
     kind: typeof e.kind == "string" ? e.kind : void 0,
-    details: Ct(e.details) ? e.details : void 0,
+    details: Vt(e.details) ? e.details : void 0,
     retryable: typeof e.retryable == "boolean" ? e.retryable : void 0
   }, t, r);
 }
-function Dt(e, t) {
-  if (e instanceof it) return e;
-  if (Ct(e) && Ct(e.response) && Ct(e.response.data)) {
-    const { data: r, status: i } = e.response;
-    return jr(r, t, typeof i == "number" ? i : void 0);
+function gt(e, t) {
+  if (e instanceof Ue) return e;
+  if (Vt(e) && Vt(e.response) && Vt(e.response.data)) {
+    const { data: r, status: a } = e.response;
+    return Dr(r, t, typeof a == "number" ? a : void 0);
   }
-  return e instanceof Error ? e : new it({ kind: "UNAVAILABLE" }, t);
+  return e instanceof Error ? e : new Ue({ kind: "UNAVAILABLE" }, t);
 }
-async function Zt(e, t) {
+async function tr(e, t) {
   let r;
   try {
     r = (await e()).data;
-  } catch (i) {
-    throw Dt(i, t);
+  } catch (a) {
+    throw gt(a, t);
   }
   if (r?.success === !0 && r.data !== void 0) return r.data;
-  throw r?.success === !1 ? jr(r, t) : new it({ kind: "INTERNAL", message: `${t}: invalid response envelope`, details: { code: "response_envelope_invalid" } }, t);
+  throw r?.success === !1 ? Dr(r, t) : new Ue({ kind: "INTERNAL", message: `${t}: invalid response envelope`, details: { code: "response_envelope_invalid" } }, t);
 }
-const Mr = "/api/v1/pim/catalogs", tt = /* @__PURE__ */ new Map(), pt = /* @__PURE__ */ new Map(), yt = /* @__PURE__ */ new Map(), kt = /* @__PURE__ */ new Map();
-function Ue(e, t, r) {
-  return Zt(() => at.get(e, { params: r }), t);
+const Hr = "/api/v1/pim/catalogs", lt = /* @__PURE__ */ new Map(), ht = /* @__PURE__ */ new Map(), St = /* @__PURE__ */ new Map(), $t = /* @__PURE__ */ new Map();
+function We(e, t, r) {
+  return tr(() => rt.get(e, { params: r }), t);
 }
-function xr(e, t, r) {
-  return Zt(() => at.post(e, t), r);
+function kr(e, t, r) {
+  return tr(() => rt.post(e, t), r);
 }
-function Ce(e) {
-  return `${Mr}/${encodeURIComponent(e)}`;
+function Ve(e) {
+  return `${Hr}/${encodeURIComponent(e)}`;
 }
-function Ht(e, t) {
-  return `${Ce(e)}/assets/${encodeURIComponent(t)}`;
+function wr(e, t) {
+  return `${Ve(e)}/assets/${encodeURIComponent(t)}`;
 }
-function Lt(e) {
+function Bt(e) {
   if (typeof e != "string") return;
   const t = e.trim();
   if (!(!t.startsWith("/") || t.startsWith("//") || /[\x00-\x1f\x7f]/.test(t)))
     return t;
 }
-function ho(e, t, r) {
-  const i = Lt(r?.route) ?? Lt(r?.path) ?? Lt(r?.url);
-  if (i) return i;
-  const s = encodeURIComponent(e), p = typeof t == "string" ? t : "", d = typeof r?.thread_class == "string" ? r.thread_class : "";
-  if (p === "kickside.pim.binding:catalog" || d === "pim.catalog") return `/pim/${s}`;
-  if (p === "kickside.work.binding:board" || d === "work.board") return `/work-kanban/${s}`;
-  if (p.startsWith("kickside.crm.") || d === "crm") return `/crm/${s}`;
-  if (p.startsWith("kickside.knowledge.") || d === "knowledge") return `/knowledge/${s}`;
-  if (p.startsWith("kickside.agents.")) return `/agents/${s}`;
-  if (p.startsWith("kickside.automation.")) return `/automation/${s}`;
-  if (p.startsWith("kickside.docscout.")) return `/docscout/${s}`;
-  if (p.startsWith("kickside.research.")) return `/research/${s}`;
-  if (p.startsWith("kickside.dashboards.")) return `/dashboards/${s}`;
-  if (p.startsWith("kickside.channel.") || p.startsWith("kickside.dm.") || p.startsWith("kickside.sessions.")) return `/sessions/${s}`;
+function Co(e, t, r) {
+  const a = Bt(r?.route) ?? Bt(r?.path) ?? Bt(r?.url);
+  if (a) return a;
+  const n = encodeURIComponent(e), p = typeof t == "string" ? t : "", d = typeof r?.thread_class == "string" ? r.thread_class : "";
+  if (p === "kickside.pim.binding:catalog" || d === "pim.catalog") return `/pim/${n}`;
+  if (p === "kickside.work.binding:board" || d === "work.board") return `/work-kanban/${n}`;
+  if (p.startsWith("kickside.crm.") || d === "crm") return `/crm/${n}`;
+  if (p.startsWith("kickside.knowledge.") || d === "knowledge") return `/knowledge/${n}`;
+  if (p.startsWith("kickside.agents.")) return `/agents/${n}`;
+  if (p.startsWith("kickside.automation.")) return `/automation/${n}`;
+  if (p.startsWith("kickside.docscout.")) return `/docscout/${n}`;
+  if (p.startsWith("kickside.research.")) return `/research/${n}`;
+  if (p.startsWith("kickside.dashboards.")) return `/dashboards/${n}`;
+  if (p.startsWith("kickside.channel.") || p.startsWith("kickside.dm.") || p.startsWith("kickside.sessions.")) return `/sessions/${n}`;
 }
-let br;
-function go() {
-  const e = br ?? at.get("/api/v1/settings/tabs").then(
+let _r;
+function So() {
+  const e = _r ?? rt.get("/api/v1/settings/tabs").then(
     ({ data: t }) => t?.success === !0 && Array.isArray(t.tabs) && t.tabs.some((r) => r.key === "pim"),
     () => !1
   );
-  return br = e, e;
+  return _r = e, e;
 }
 const D = {
-  administration: go,
-  catalogSummary: (e) => Ue(`${Ce(e)}/summary`, "catalog summary"),
-  listCatalogs: (e, t, r) => Ue(Mr, "catalog list", {
+  administration: So,
+  catalogSummary: (e) => We(`${Ve(e)}/summary`, "catalog summary"),
+  listCatalogs: (e, t, r) => We(Hr, "catalog list", {
     ...e == null ? {} : { after: String(e) },
     ...t ? { text: t } : {},
     ...r ? { ui_app: r } : {}
   }),
-  schema: (e) => Ue(`${Ce(e)}/schema`, "schema"),
-  schemaOptions: (e) => Ue(`${Ce(e)}/schema/options`, "schema options"),
-  query: (e, t) => xr(`${Ce(e)}/query`, t, "query"),
-  product: (e, t, r, i) => Ue(`${Ce(e)}/product`, "product", {
+  schema: (e) => We(`${Ve(e)}/schema`, "schema"),
+  schemaOptions: (e) => We(`${Ve(e)}/schema/options`, "schema options"),
+  query: (e, t) => kr(`${Ve(e)}/query`, t, "query"),
+  product: (e, t, r, a) => We(`${Ve(e)}/product`, "product", {
     ...t.id ? { id: t.id } : { sku: t.sku ?? "" },
     ...r ? { context: JSON.stringify(r) } : {},
-    ...i ? { token: i } : {}
+    ...a ? { token: a } : {}
   }),
-  apply: (e, t, r) => xr(`${Ce(e)}/apply`, {
+  apply: (e, t, r) => kr(`${Ve(e)}/apply`, {
     items: t,
     ...r ? { idempotency: { namespace: "pim-ui", key: r } } : {}
   }, "apply"),
   uploadAsset: async (e, t, r) => {
-    const i = new FormData();
-    i.append("file", t, t.name || "file"), r && i.append("attribute", r);
-    const s = await Zt(
-      () => at.post(`${Ce(e)}/assets`, i, { headers: { "Content-Type": "multipart/form-data" } }),
+    const a = new FormData();
+    a.append("file", t, t.name || "file"), r && a.append("attribute", r);
+    const n = await tr(
+      () => rt.post(`${Ve(e)}/assets`, a, { headers: { "Content-Type": "multipart/form-data" } }),
       "asset upload"
     ), p = {
-      asset_id: s.asset_id,
-      filename: s.filename,
-      media_type: s.media_type,
-      size: s.size
+      asset_id: n.asset_id,
+      filename: n.filename,
+      media_type: n.media_type,
+      size: n.size
     };
-    return pt.set(`${e}\0${s.asset_id}`, Promise.resolve(p)), s;
+    return ht.set(`${e}\0${n.asset_id}`, Promise.resolve(p)), n;
   },
   assetMeta: (e, t) => {
     const r = `${e}\0${t}`;
-    let i = pt.get(r);
-    return i || (i = Ue(Ht(e, t), "asset", { meta: "true" }), pt.set(r, i), i.catch(() => {
-      pt.get(r) === i && pt.delete(r);
-    })), i;
+    let a = ht.get(r);
+    return a || (a = We(wr(e, t), "asset", { meta: "true" }), ht.set(r, a), a.catch(() => {
+      ht.get(r) === a && ht.delete(r);
+    })), a;
+  },
+  assetBlob: async (e, t) => {
+    try {
+      const { data: r } = await rt.get(wr(e, t), { responseType: "blob" });
+      if (r instanceof Blob) return r;
+      throw new Ue({ kind: "INTERNAL", message: "asset: invalid binary response" }, "asset");
+    } catch (r) {
+      if (r instanceof Ue) throw r;
+      const a = r?.response;
+      if (a?.data instanceof Blob && a.data.type.includes("application/json"))
+        try {
+          const n = JSON.parse(await a.data.text());
+          throw gt({ response: { data: n, status: a.status } }, "asset");
+        } catch (n) {
+          if (n instanceof Ue) throw n;
+        }
+      throw gt(r, "asset");
+    }
   },
   componentMeta: (e) => {
-    let t = yt.get(e);
+    let t = St.get(e);
     return t || (t = (async () => {
       let r;
       try {
-        r = (await at.get(`/api/v1/components/${encodeURIComponent(e)}`)).data;
+        r = (await rt.get(`/api/v1/components/${encodeURIComponent(e)}`)).data;
       } catch (d) {
-        throw Dt(d, "component");
+        throw gt(d, "component");
       }
-      if (r?.success !== !0) throw new it({ error: r?.error }, "component");
-      const i = r.meta && typeof r.meta == "object" ? r.meta : void 0, s = typeof i?.title == "string" ? i.title.trim() : typeof i?.name == "string" ? i.name.trim() : "", p = typeof i?.icon == "string" && i.icon.trim() ? i.icon.trim() : void 0;
+      if (r?.success !== !0) throw new Ue({ error: r?.error }, "component");
+      const a = r.meta && typeof r.meta == "object" ? r.meta : void 0, n = typeof a?.title == "string" ? a.title.trim() : typeof a?.name == "string" ? a.name.trim() : "", p = typeof a?.icon == "string" && a.icon.trim() ? a.icon.trim() : void 0;
       return {
         component_id: r.component_id || e,
-        title: s || void 0,
+        title: n || void 0,
         icon: p,
         impl_id: typeof r.impl_id == "string" ? r.impl_id : void 0,
-        route: ho(r.component_id || e, r.impl_id, i)
+        route: Co(r.component_id || e, r.impl_id, a)
       };
-    })(), yt.set(e, t), t.catch(() => {
-      yt.get(e) === t && yt.delete(e);
+    })(), St.set(e, t), t.catch(() => {
+      St.get(e) === t && St.delete(e);
     })), t;
   },
   productMeta: (e, t) => {
     const r = `${e}\0${t}`;
-    let i = kt.get(r);
-    return i || (i = D.product(e, { id: t }).then((s) => {
-      const p = s.values?.["core.name"]?.value, d = typeof p == "string" && p.trim() ? p.trim() : void 0;
-      return { sku: s.product.sku, title: d };
-    }), kt.set(r, i), i.catch(() => {
-      kt.get(r) === i && kt.delete(r);
-    })), i;
+    let a = $t.get(r);
+    return a || (a = D.product(e, { id: t }).then((n) => {
+      const p = n.values?.["core.name"]?.value, d = typeof p == "string" && p.trim() ? p.trim() : void 0;
+      return { sku: n.product.sku, title: d };
+    }), $t.set(r, a), a.catch(() => {
+      $t.get(r) === a && $t.delete(r);
+    })), a;
   },
   termsPage: (e, t, r) => {
-    const i = JSON.stringify([e, t, r]);
-    let s = tt.get(i);
-    return s || (s = Ue(`${Ce(e)}/terms`, "terms", { vocabulary: t, limit: "50", ...r ? { after: r } : {} }), tt.set(i, s), s.catch(() => {
-      tt.get(i) === s && tt.delete(i);
-    })), s;
+    const a = JSON.stringify([e, t, r]);
+    let n = lt.get(a);
+    return n || (n = We(`${Ve(e)}/terms`, "terms", { vocabulary: t, limit: "50", ...r ? { after: r } : {} }), lt.set(a, n), n.catch(() => {
+      lt.get(a) === n && lt.delete(a);
+    })), n;
   },
   invalidateTerms: (e) => {
-    for (const t of tt.keys()) JSON.parse(t)[0] === e && tt.delete(t);
+    for (const t of lt.keys()) JSON.parse(t)[0] === e && lt.delete(t);
   },
-  history: (e, t) => Ue(`${Ce(e)}/history`, "history", Object.fromEntries(Object.entries(t).filter(([, r]) => r !== void 0).map(([r, i]) => [r, String(i)]))),
+  history: (e, t) => We(`${Ve(e)}/history`, "history", Object.fromEntries(Object.entries(t).filter(([, r]) => r !== void 0).map(([r, a]) => [r, String(a)]))),
   // The directory answers { success, principals } outside the data envelope.
   principalLabels: async (e) => {
-    const t = [...new Set(e)].map((i) => ({ type: "user", id: i }));
+    const t = [...new Set(e)].map((a) => ({ type: "user", id: a }));
     if (!t.length) return {};
     let r;
     try {
-      r = (await at.post("/api/v1/principals/resolve", { refs: t })).data;
-    } catch (i) {
-      throw Dt(i, "People");
+      r = (await rt.post("/api/v1/principals/resolve", { refs: t })).data;
+    } catch (a) {
+      throw gt(a, "People");
     }
-    if (r?.success !== !0 || !Array.isArray(r.principals)) throw new it({ error: r?.error }, "People");
-    return Object.fromEntries(r.principals.filter((i) => i.label && i.label !== i.id).map((i) => [i.id, i.label]));
+    if (r?.success !== !0 || !Array.isArray(r.principals)) throw new Ue({ error: r?.error }, "People");
+    return Object.fromEntries(r.principals.filter((a) => a.label && a.label !== a.id).map((a) => [a.id, a.label]));
   }
-}, qt = ra({ view: { name: "catalogs" } }), St = [];
-function xo(e) {
+}, Jt = ca({ view: { name: "catalogs" } }), Tt = [];
+function $o(e) {
   const t = { navigate: e };
-  return St.push(t), () => {
-    const r = St.indexOf(t);
-    r >= 0 && St.splice(r, 1);
+  return Tt.push(t), () => {
+    const r = Tt.indexOf(t);
+    r >= 0 && Tt.splice(r, 1);
   };
 }
-function bo(e) {
+function Eo(e) {
   switch (e.name) {
     case "catalogs":
       return "";
@@ -1050,30 +1068,30 @@ function bo(e) {
       return `${e.id}/p/${e.product}`;
   }
 }
-function Ur(e) {
+function qr(e) {
   const t = e.replace(/^\/+|\/+$/g, "").split("/").filter(Boolean);
   return t.length === 0 ? { name: "catalogs" } : t.length === 1 ? { name: "catalog", id: t[0] } : t.length === 3 && t[1] === "p" ? { name: "product", id: t[0], product: t[2] } : { name: "catalog", id: t[0] };
 }
-function Se(e) {
-  qt.view = e, St.at(-1)?.navigate(bo(e));
+function Te(e) {
+  Jt.view = e, Tt.at(-1)?.navigate(Eo(e));
 }
-function Wt(e) {
+function Kt(e) {
   const t = e.detail?.route;
-  typeof t == "string" && Se(Ur(t));
+  typeof t == "string" && Te(qr(t));
 }
-function Jt(e, t = "overview") {
-  Pt.navigate(`/system/pim/${encodeURIComponent(e)}/${t}`);
+function Yt(e, t = "overview") {
+  jt.navigate(`/system/pim/${encodeURIComponent(e)}/${t}`);
 }
-function Fr() {
-  const e = b(!1);
+function Wr() {
+  const e = y(!1);
   return D.administration().then((t) => {
     e.value = t;
   }), e;
 }
-const yo = ["role"], ko = { class: "kx-empty-title" }, wo = {
+const zo = ["role"], Vo = { class: "kx-empty-title" }, To = {
   key: 0,
   class: "kx-empty-sub"
-}, ut = /* @__PURE__ */ Oe({
+}, bt = /* @__PURE__ */ Me({
   __name: "EmptyState",
   props: {
     icon: {},
@@ -1085,142 +1103,142 @@ const yo = ["role"], ko = { class: "kx-empty-title" }, wo = {
   },
   emits: ["cta"],
   setup(e) {
-    return (t, r) => (l(), u("div", {
+    return (t, r) => (s(), u("div", {
       class: "kx-empty",
       role: e.tone === "error" ? "alert" : void 0
     }, [
-      x("div", {
-        class: ge(["kx-empty-ico", e.tone])
+      b("div", {
+        class: ke(["kx-empty-ico", e.tone])
       }, [
-        y(c(q), {
+        k(c(J), {
           icon: e.icon,
           "aria-hidden": "true"
         }, null, 8, ["icon"])
       ], 2),
-      x("div", ko, $(e.title), 1),
-      e.hint || t.$slots.hint ? (l(), u("p", wo, [
-        zt(t.$slots, "hint", {}, () => [
-          B($(e.hint), 1)
+      b("div", Vo, z(e.title), 1),
+      e.hint || t.$slots.hint ? (s(), u("p", To, [
+        Ot(t.$slots, "hint", {}, () => [
+          W(z(e.hint), 1)
         ])
-      ])) : E("", !0),
-      e.cta ? (l(), P(c(H), {
+      ])) : T("", !0),
+      e.cta ? (s(), L(c(q), {
         key: 1,
         label: e.cta,
-        onClick: r[0] || (r[0] = (i) => t.$emit("cta"))
-      }, Cr({ _: 2 }, [
+        onClick: r[0] || (r[0] = (a) => t.$emit("cta"))
+      }, Vr({ _: 2 }, [
         e.ctaIcon ? {
           name: "icon",
-          fn: R(({ class: i }) => [
-            y(c(q), {
+          fn: U(({ class: a }) => [
+            k(c(J), {
               icon: e.ctaIcon,
-              class: ge(i),
+              class: ke(a),
               "aria-hidden": "true"
             }, null, 8, ["icon", "class"])
           ]),
           key: "0"
         } : void 0
-      ]), 1032, ["label"])) : E("", !0)
-    ], 8, yo));
+      ]), 1032, ["label"])) : T("", !0)
+    ], 8, zo));
   }
 });
-function nt() {
+function ut() {
   let e = 0;
   return () => {
     const t = ++e;
     return () => t === e;
   };
 }
-const _o = { class: "kx-head" }, Co = { class: "kx-head-icon" }, So = { class: "kx-head-actions" }, $o = { class: "muted small" }, zo = {
+const Ao = { class: "kx-head" }, Oo = { class: "kx-head-icon" }, Io = { class: "kx-head-actions" }, Po = { class: "muted small" }, Ro = {
   key: 0,
   class: "kx-loading",
   role: "status"
-}, Eo = {
+}, Lo = {
   key: 1,
   class: "kx-err",
   role: "alert"
-}, Vo = {
+}, No = {
   key: 3,
   class: "pim-entity-grid"
-}, To = { class: "pim-card-heading" }, Io = { class: "pim-card-icon" }, Ao = ["title"], Po = ["title"], Oo = ["title"], No = {
+}, jo = { class: "pim-card-heading" }, Uo = { class: "pim-card-icon" }, Mo = ["title"], Bo = ["title"], Fo = ["title"], Do = {
   key: 4,
   class: "pim-more"
-}, Ro = /* @__PURE__ */ Oe({
+}, Ho = /* @__PURE__ */ Me({
   __name: "Catalogs",
   setup(e) {
-    const t = Fr(), r = b(""), i = b([]), s = b({}), p = b(!0), d = b(""), m = b(), h = nt(), w = M(() => i.value.filter((I) => I.title.toLocaleLowerCase().includes(r.value.trim().toLocaleLowerCase())));
-    function T(I, V, A = V + "s") {
-      return `${I.toLocaleString()} ${I === 1 ? V : A}`;
+    const t = Wr(), r = y(""), a = y([]), n = y({}), p = y(!0), d = y(""), v = y(), x = ut(), _ = F(() => a.value.filter((I) => I.title.toLocaleLowerCase().includes(r.value.trim().toLocaleLowerCase())));
+    function O(I, A, P = A + "s") {
+      return `${I.toLocaleString()} ${I === 1 ? A : P}`;
     }
-    function C(I) {
-      const V = s.value[I.catalog_id];
-      if (V && "error" in V) return "Counts unavailable: " + V.error;
-      const A = I.product_count ?? V?.products;
+    function S(I) {
+      const A = n.value[I.catalog_id];
+      if (A && "error" in A) return "Counts unavailable: " + A.error;
+      const P = I.product_count ?? A?.products;
       return [
-        A === void 0 ? "" : T(A, "product"),
-        V ? T(V.attributes, "field") : "",
-        V ? T(V.families, "family", "families") : ""
+        P === void 0 ? "" : O(P, "product"),
+        A ? O(A.attributes, "field") : "",
+        A ? O(A.families, "family", "families") : ""
       ].filter(Boolean).join(" · ");
     }
-    async function S(I) {
+    async function E(I) {
       try {
-        const [V, A] = await Promise.all([
+        const [A, P] = await Promise.all([
           D.schema(I.catalog_id),
           I.product_count === void 0 ? D.query(I.catalog_id, { limit: 1, count: !0, columns: [] }) : void 0
         ]);
-        return [I.catalog_id, { attributes: Object.keys(V.attributes).length, families: Object.keys(V.families).filter((J) => J !== "generic").length, products: I.product_count ?? A?.total }];
-      } catch (V) {
-        return [I.catalog_id, { error: V instanceof Error ? V.message : "the catalog could not be read" }];
+        return [I.catalog_id, { attributes: Object.keys(A.attributes).length, families: Object.keys(A.families).filter((Y) => Y !== "generic").length, products: I.product_count ?? P?.total }];
+      } catch (A) {
+        return [I.catalog_id, { error: A instanceof Error ? A.message : "the catalog could not be read" }];
       }
     }
-    function k(I) {
+    function w(I) {
       return typeof I.ui_app != "string" || I.ui_app.trim() === "";
     }
-    async function _(I) {
-      const V = h();
+    async function C(I) {
+      const A = x();
       p.value = !0, d.value = "";
       try {
-        const A = [];
-        let J = I, oe;
+        const P = [];
+        let Y = I, se;
         for (; ; ) {
-          const Q = await D.listCatalogs(J);
-          if (!V()) return;
-          if (A.push(...Q.catalogs.filter(k)), oe = Q.after != null && Q.after !== J ? Q.after : void 0, A.length > 0 || oe == null) break;
-          J = oe;
+          const ee = await D.listCatalogs(Y);
+          if (!A()) return;
+          if (P.push(...ee.catalogs.filter(w)), se = ee.after != null && ee.after !== Y ? ee.after : void 0, P.length > 0 || se == null) break;
+          Y = se;
         }
-        const ee = await Promise.all(A.map(S));
-        if (!V()) return;
-        i.value = I == null ? A : [...i.value, ...A], m.value = oe, s.value = { ...I == null ? {} : s.value, ...Object.fromEntries(ee) };
-      } catch (A) {
-        V() && (d.value = A instanceof Error ? A.message : "Could not load catalogs.");
+        const oe = await Promise.all(P.map(E));
+        if (!A()) return;
+        a.value = I == null ? P : [...a.value, ...P], v.value = se, n.value = { ...I == null ? {} : n.value, ...Object.fromEntries(oe) };
+      } catch (P) {
+        A() && (d.value = P instanceof Error ? P.message : "Could not load catalogs.");
       } finally {
-        V() && (p.value = !1);
+        A() && (p.value = !1);
       }
     }
-    const z = At("component.meta.changed", () => {
-      _();
+    const V = Nt("component.meta.changed", () => {
+      C();
     });
-    return Xt(_), Ge(() => {
-      z(), h();
-    }), (I, V) => (l(), u(N, null, [
-      x("header", _o, [
-        x("div", Co, [
-          y(c(q), {
+    return er(C), ot(() => {
+      V(), x();
+    }), (I, A) => (s(), u(j, null, [
+      b("header", Ao, [
+        b("div", Oo, [
+          k(c(J), {
             icon: "tabler:packages",
             "aria-hidden": "true"
           })
         ]),
-        V[3] || (V[3] = x("div", { class: "kx-head-text" }, [
-          x("h1", { class: "kx-title" }, "Products"),
-          x("p", {
+        A[3] || (A[3] = b("div", { class: "kx-head-text" }, [
+          b("h1", { class: "kx-title" }, "Products"),
+          b("p", {
             class: "kx-head-sub",
             title: "Browse each catalog's products and edit their values."
           }, "Browse each catalog's products and edit their values.")
         ], -1)),
-        x("div", So, [
-          x("span", $o, $(T(i.value.length, "catalog")), 1),
-          y(c(Pe), {
+        b("div", Io, [
+          b("span", Po, z(O(a.value.length, "catalog")), 1),
+          k(c(je), {
             modelValue: r.value,
-            "onUpdate:modelValue": V[0] || (V[0] = (A) => r.value = A),
+            "onUpdate:modelValue": A[0] || (A[0] = (P) => r.value = P),
             class: "search",
             type: "search",
             "aria-label": "Search catalogs",
@@ -1228,151 +1246,151 @@ const _o = { class: "kx-head" }, Co = { class: "kx-head-icon" }, So = { class: "
           }, null, 8, ["modelValue"])
         ])
       ]),
-      p.value && !i.value.length ? (l(), u("div", zo, "Loading…")) : d.value ? (l(), u("div", Eo, [
-        B($(d.value) + " ", 1),
-        y(c(H), {
+      p.value && !a.value.length ? (s(), u("div", Ro, "Loading…")) : d.value ? (s(), u("div", Lo, [
+        W(z(d.value) + " ", 1),
+        k(c(q), {
           type: "button",
-          onClick: V[1] || (V[1] = (A) => _()),
+          onClick: A[1] || (A[1] = (P) => C()),
           severity: "secondary",
           outlined: "",
           size: "small"
         }, {
-          default: R(() => [
-            y(c(q), {
+          default: U(() => [
+            k(c(J), {
               icon: "tabler:refresh",
               "aria-hidden": "true"
             }),
-            V[4] || (V[4] = B(" Retry", -1))
+            A[4] || (A[4] = W(" Retry", -1))
           ]),
           _: 1
         })
-      ])) : i.value.length === 0 ? (l(), P(ut, {
+      ])) : a.value.length === 0 ? (s(), L(bt, {
         key: 2,
         icon: "tabler:packages",
         title: "No catalogs yet",
         hint: "An administrator creates catalogs in System → Catalogs."
-      })) : (l(), u("div", Vo, [
-        (l(!0), u(N, null, Y(w.value, (A) => (l(), u("article", {
-          key: A.catalog_id,
+      })) : (s(), u("div", No, [
+        (s(!0), u(j, null, Q(_.value, (P) => (s(), u("article", {
+          key: P.catalog_id,
           class: "kx-card pim-entity-card"
         }, [
-          y(c(H), {
+          k(c(q), {
             unstyled: "",
             type: "button",
             class: "pim-interactive pim-card-open",
-            "aria-label": "Open " + (A.title || "Untitled catalog"),
-            onClick: (J) => c(Se)({ name: "catalog", id: A.catalog_id })
+            "aria-label": "Open " + (P.title || "Untitled catalog"),
+            onClick: (Y) => c(Te)({ name: "catalog", id: P.catalog_id })
           }, {
-            default: R(() => [
-              x("span", To, [
-                x("span", Io, [
-                  y(c(q), {
+            default: U(() => [
+              b("span", jo, [
+                b("span", Uo, [
+                  k(c(J), {
                     icon: "tabler:packages",
                     "aria-hidden": "true"
                   })
                 ]),
-                x("span", {
+                b("span", {
                   class: "kx-card-name pim-one-line",
-                  title: A.title
-                }, $(A.title || "Untitled catalog"), 9, Ao)
+                  title: P.title
+                }, z(P.title || "Untitled catalog"), 9, Mo)
               ]),
-              A.description ? (l(), u("span", {
+              P.description ? (s(), u("span", {
                 key: 0,
                 class: "pim-card-desc pim-one-line",
-                title: A.description
-              }, $(A.description), 9, Po)) : E("", !0),
-              x("span", {
+                title: P.description
+              }, z(P.description), 9, Bo)) : T("", !0),
+              b("span", {
                 class: "pim-card-meta pim-one-line",
-                title: C(A)
-              }, $(C(A) || "Counting…"), 9, Oo)
+                title: S(P)
+              }, z(S(P) || "Counting…"), 9, Fo)
             ]),
             _: 2
           }, 1032, ["aria-label", "onClick"]),
-          A.access.admin && c(t) ? (l(), P(c(H), {
+          P.access.admin && c(t) ? (s(), L(c(q), {
             key: 0,
             text: "",
             severity: "secondary",
             size: "small",
             class: "pim-card-settings",
-            "aria-label": "Settings for " + (A.title || "Untitled catalog"),
+            "aria-label": "Settings for " + (P.title || "Untitled catalog"),
             title: "Catalog settings",
-            onClick: (J) => c(Jt)(A.catalog_id)
+            onClick: (Y) => c(Yt)(P.catalog_id)
           }, {
-            default: R(() => [
-              y(c(q), {
+            default: U(() => [
+              k(c(J), {
                 icon: "tabler:settings",
                 "aria-hidden": "true"
               })
             ]),
             _: 1
-          }, 8, ["aria-label", "onClick"])) : E("", !0)
+          }, 8, ["aria-label", "onClick"])) : T("", !0)
         ]))), 128)),
-        w.value.length ? E("", !0) : (l(), P(ut, {
+        _.value.length ? T("", !0) : (s(), L(bt, {
           key: 0,
           class: "pim-grid-empty",
           icon: "tabler:search",
           title: "No catalogs match your search"
         }))
       ])),
-      m.value != null ? (l(), u("div", No, [
-        y(c(H), {
+      v.value != null ? (s(), u("div", Do, [
+        k(c(q), {
           type: "button",
           disabled: p.value,
-          onClick: V[2] || (V[2] = (A) => _(m.value)),
+          onClick: A[2] || (A[2] = (P) => C(v.value)),
           severity: "secondary",
           outlined: "",
           size: "small"
         }, {
-          default: R(() => [
-            y(c(q), {
+          default: U(() => [
+            k(c(J), {
               icon: "tabler:chevron-down",
               "aria-hidden": "true"
             }),
-            V[5] || (V[5] = B(" Load more catalogs", -1))
+            A[5] || (A[5] = W(" Load more catalogs", -1))
           ]),
           _: 1
         }, 8, ["disabled"])
-      ])) : E("", !0)
+      ])) : T("", !0)
     ], 64));
   }
-}), er = () => ({ panels: [], columns: [], actions: [], editors: {}, links: {} });
-function Lo(e) {
+}), rr = () => ({ panels: [], columns: [], actions: [], editors: {}, links: {} });
+function qo(e) {
   const t = /* @__PURE__ */ new Set();
   for (const r of Object.keys(e.attributes)) {
-    const i = r.indexOf(".");
-    i > 0 && t.add(r.slice(0, i));
+    const a = r.indexOf(".");
+    a > 0 && t.add(r.slice(0, a));
   }
   return t;
 }
-function jo(e, t) {
+function Wo(e, t) {
   return (e.order ?? 100) - (t.order ?? 100) || e.tag.localeCompare(t.tag);
 }
-function Br(e) {
-  const t = Lo(e), r = e.plugins.filter((s) => s.active && !s.problem).flatMap((s) => s.placements ?? []).filter((s) => e.access[s.access] === !0).filter((s) => !s.aspects?.length || s.aspects.some((p) => t.has(p))).sort(jo), i = er();
-  for (const s of r)
-    switch (s.slot) {
+function Jr(e) {
+  const t = qo(e), r = e.plugins.filter((n) => n.active && !n.problem).flatMap((n) => n.placements ?? []).filter((n) => e.access[n.access] === !0).filter((n) => !n.aspects?.length || n.aspects.some((p) => t.has(p))).sort(Wo), a = rr();
+  for (const n of r)
+    switch (n.slot) {
       case "panel":
-        i.panels.push(s);
+        a.panels.push(n);
         break;
       case "column":
-        i.columns.push(s);
+        a.columns.push(n);
         break;
       case "action":
-        i.actions.push(s);
+        a.actions.push(n);
         break;
       case "editor":
-        s.type_ref && !(s.type_ref in i.editors) && (i.editors[s.type_ref] = s.tag);
+        n.type_ref && !(n.type_ref in a.editors) && (a.editors[n.type_ref] = n.tag);
         break;
       case "link":
-        if (s.kind && (s.target === "picker" || s.target === "detail")) {
-          const p = i.links[s.kind] ??= {};
-          p[s.target] ??= s.tag;
+        if (n.kind && (n.target === "picker" || n.target === "detail")) {
+          const p = a.links[n.kind] ??= {};
+          p[n.target] ??= n.tag;
         }
         break;
     }
-  return i;
+  return a;
 }
-function Mo(e) {
+function Jo(e) {
   return [.../* @__PURE__ */ new Set([
     ...e.panels.map((t) => t.tag),
     ...e.columns.map((t) => t.tag),
@@ -1381,16 +1399,16 @@ function Mo(e) {
     ...Object.values(e.links).flatMap((t) => [t.picker, t.detail]).filter((t) => !!t)
   ])];
 }
-const jt = /* @__PURE__ */ new Map();
-function ft(e) {
-  let t = jt.get(e);
-  return t || (t = Promise.resolve().then(() => ca(e)).then(() => !0, () => (jt.delete(e), !1)), jt.set(e, t)), t;
+const Ft = /* @__PURE__ */ new Map();
+function kt(e) {
+  let t = Ft.get(e);
+  return t || (t = Promise.resolve().then(() => ga(e)).then(() => !0, () => (Ft.delete(e), !1)), Ft.set(e, t)), t;
 }
-const Uo = { class: "pim-stack tight" }, Fo = ["schema", "config"], Bo = {
+const Ko = { class: "pim-stack tight" }, Yo = ["schema", "config"], Go = {
   key: 1,
   class: "muted small",
   role: "status"
-}, Do = /* @__PURE__ */ Oe({
+}, Qo = /* @__PURE__ */ Me({
   __name: "ScopeFilterForm",
   props: {
     schema: {},
@@ -1398,233 +1416,233 @@ const Uo = { class: "pim-stack tight" }, Fo = ["schema", "config"], Bo = {
   },
   emits: ["update:modelValue"],
   setup(e, { emit: t }) {
-    const r = e, i = t, s = b("pending");
+    const r = e, a = t, n = y("pending");
     async function p() {
-      s.value = "pending", s.value = await ft("wc-schema-form") ? "ready" : "failed";
+      n.value = "pending", n.value = await kt("wc-schema-form") ? "ready" : "failed";
     }
-    Ke(p);
-    function d(m) {
-      const h = m.detail;
-      h && typeof h == "object" && !Array.isArray(h) && i("update:modelValue", h);
+    pt(p);
+    function d(v) {
+      const x = v.detail;
+      x && typeof x == "object" && !Array.isArray(x) && a("update:modelValue", x);
     }
-    return (m, h) => (l(), u("div", Uo, [
-      s.value === "ready" ? (l(), u("wc-schema-form", {
+    return (v, x) => (s(), u("div", Ko, [
+      n.value === "ready" ? (s(), u("wc-schema-form", {
         key: 0,
         schema: JSON.stringify(r.schema),
         config: JSON.stringify(e.modelValue),
         onConfigChanged: d
-      }, null, 40, Fo)) : s.value === "pending" ? (l(), u("span", Bo, "Filters are loading.")) : (l(), P(c(ha), {
+      }, null, 40, Yo)) : n.value === "pending" ? (s(), u("span", Go, "Filters are loading.")) : (s(), L(c(Ca), {
         key: 2,
         role: "alert",
         severity: "error"
       }, {
-        default: R(() => [
-          h[2] || (h[2] = B("Filters could not be loaded. ", -1)),
-          y(c(H), {
+        default: U(() => [
+          x[2] || (x[2] = W("Filters could not be loaded. ", -1)),
+          k(c(q), {
             type: "button",
             onClick: p,
             severity: "secondary",
             outlined: "",
             size: "small"
           }, {
-            default: R(() => [...h[1] || (h[1] = [
-              B("Retry", -1)
+            default: U(() => [...x[1] || (x[1] = [
+              W("Retry", -1)
             ])]),
             _: 1
           })
         ]),
         _: 1
       })),
-      y(c(H), {
+      k(c(q), {
         type: "button",
         class: "pim-filter-clear",
         disabled: !Object.keys(e.modelValue).length,
-        onClick: h[0] || (h[0] = (w) => i("update:modelValue", {})),
+        onClick: x[0] || (x[0] = (_) => a("update:modelValue", {})),
         severity: "secondary",
         text: "",
         size: "small"
       }, {
-        default: R(() => [
-          y(c(q), {
+        default: U(() => [
+          k(c(J), {
             icon: "tabler:filter-off",
             "aria-hidden": "true"
           }),
-          h[3] || (h[3] = B(" Clear filters", -1))
+          x[3] || (x[3] = W(" Clear filters", -1))
         ]),
         _: 1
       }, 8, ["disabled"])
     ]));
   }
-}), Ho = /* @__PURE__ */ new Set([
+}), Xo = /* @__PURE__ */ new Set([
   "image/png",
   "image/jpeg",
   "image/webp",
   "image/gif",
   "image/avif"
 ]);
-function qo(e) {
-  return e ? Ho.has(e.split(";")[0].trim().toLowerCase()) : !1;
+function Cr(e) {
+  return e ? Xo.has(e.split(";")[0].trim().toLowerCase()) : !1;
 }
-function yr(e) {
+function Sr(e) {
   return !Number.isFinite(e) || e < 0 ? "" : e < 1024 ? `${e} B` : e < 1024 * 1024 ? `${(e / 1024).toFixed(1)} KB` : `${(e / (1024 * 1024)).toFixed(1)} MB`;
 }
-function Dr(e) {
+function Kr(e) {
   return e ? e.title && e.title !== e.sku ? `${e.sku} · ${e.title}` : e.sku : "";
 }
-function Hr(e) {
+function Yr(e) {
   const t = new Date(e);
   return Number.isNaN(t.getTime()) ? e : t.toLocaleString(void 0, { dateStyle: "medium", timeStyle: "short" });
 }
-function Wo(e, t) {
+function Zo(e, t) {
   if (!e) return "";
-  if (!t) return Hr(e);
+  if (!t) return Yr(e);
   const r = /* @__PURE__ */ new Date(e.slice(0, 10) + "T00:00:00");
   return Number.isNaN(r.getTime()) ? e : r.toLocaleDateString(void 0, { dateStyle: "medium" });
 }
-function tr(e, t) {
+function ar(e, t) {
   return !e || /[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}|\b[\w.]+:[\w.-]+/i.test(e) ? t : e;
 }
-function mt(e) {
+function yt(e) {
   const t = Math.abs(e.m).toString(), r = e.m < 0 ? "-" : "";
   if (e.e >= 0) return r + t + "0".repeat(e.e);
-  const i = -e.e, s = t.padStart(i + 1, "0");
-  return r + s.slice(0, s.length - i) + "." + s.slice(s.length - i);
+  const a = -e.e, n = t.padStart(a + 1, "0");
+  return r + n.slice(0, n.length - a) + "." + n.slice(n.length - a);
 }
-function kr(e) {
+function $r(e) {
   return !!e && e.cardinality === "one" && (e.form === "int" || e.form === "dec" || e.form === "quantity");
 }
-function Kt(e) {
+function Gt(e) {
   const t = e?.type.endsWith(":money") ? e.config?.currency : void 0;
   return typeof t == "string" ? t : "";
 }
-function Jo(e, t) {
-  const r = typeof t?.config?.scale == "number" ? t.config.scale : void 0, i = t?.type.endsWith(":money") ?? !1;
-  if (!i && r === void 0) return mt(e);
-  const s = Math.max(0, -e.e), p = { ...r === void 0 ? {} : { minimumFractionDigits: r }, ...r === void 0 && !s ? {} : { maximumFractionDigits: Math.max(r ?? 0, s) } }, d = Number(mt(e)), m = Kt(t);
-  return m ? /^[A-Za-z]{3}$/.test(m) ? new Intl.NumberFormat(void 0, { style: "currency", currency: m, ...p }).format(d) : new Intl.NumberFormat(void 0, p).format(d) + " " + m : new Intl.NumberFormat(void 0, { ...p, useGrouping: i }).format(d);
+function ei(e, t) {
+  const r = typeof t?.config?.scale == "number" ? t.config.scale : void 0, a = t?.type.endsWith(":money") ?? !1;
+  if (!a && r === void 0) return yt(e);
+  const n = Math.max(0, -e.e), p = { ...r === void 0 ? {} : { minimumFractionDigits: r }, ...r === void 0 && !n ? {} : { maximumFractionDigits: Math.max(r ?? 0, n) } }, d = Number(yt(e)), v = Gt(t);
+  return v ? /^[A-Za-z]{3}$/.test(v) ? new Intl.NumberFormat(void 0, { style: "currency", currency: v, ...p }).format(d) : new Intl.NumberFormat(void 0, p).format(d) + " " + v : new Intl.NumberFormat(void 0, { ...p, useGrouping: a }).format(d);
 }
-const Ko = { active: "Active", draft: "Draft", archived: "Archived" };
-function rt(e) {
-  return Ko[e] ?? Z(e);
+const ti = { active: "Active", draft: "Draft", archived: "Archived" };
+function ct(e) {
+  return ti[e] ?? ae(e);
 }
-function qr(e) {
+function Gr(e) {
   return e === "active" ? "success" : e === "draft" ? "warn" : "secondary";
 }
-function Z(e) {
+function ae(e) {
   const r = (e.includes(".") ? e.slice(e.indexOf(".") + 1) : e).replace(/[_-]+/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").trim();
   return r ? r[0].toUpperCase() + r.slice(1) : e;
 }
-const Yo = /^\s*[-+]?(\d+(\.\d*)?|\.\d+)\s*$/;
-function wr(e, t, r) {
-  if ((t?.form === "int" || t?.form === "dec") && typeof r == "string" && !Yo.test(r)) return "Enter a number.";
-  const i = e.message ?? e.code ?? "The catalog did not accept this value.", s = e.attribute && i.startsWith(e.attribute + ": ") ? i.slice(e.attribute.length + 2) : i;
-  return s[0].toUpperCase() + s.slice(1);
+const ri = /^\s*[-+]?(\d+(\.\d*)?|\.\d+)\s*$/;
+function Er(e, t, r) {
+  if ((t?.form === "int" || t?.form === "dec") && typeof r == "string" && !ri.test(r)) return "Enter a number.";
+  const a = e.message ?? e.code ?? "The catalog did not accept this value.", n = e.attribute && a.startsWith(e.attribute + ": ") ? a.slice(e.attribute.length + 2) : a;
+  return n[0].toUpperCase() + n.slice(1);
 }
-function rr(e) {
+function or(e) {
   const [t, r] = e.ref;
   return t === "term" ? r.slice(r.indexOf(":") + 1) : r;
 }
-function Tt(e) {
+function Rt(e) {
   const t = e.config?.target;
   return typeof t == "string" ? t : e.form === "ref" ? e.vocabulary ? "term" : "product" : "";
 }
-function Go(e) {
-  const t = e.config?.units ?? {}, r = e.config?.canonical, i = Object.keys(t);
-  return typeof r == "string" && i.includes(r) ? [r, ...i.filter((s) => s !== r)] : i;
+function ai(e) {
+  const t = e.config?.units ?? {}, r = e.config?.canonical, a = Object.keys(t);
+  return typeof r == "string" && a.includes(r) ? [r, ...a.filter((n) => n !== r)] : a;
 }
-function Qo(e, t) {
+function oi(e, t) {
   return (e?.requirements ?? []).filter((r) => r.require.includes(t) || r.authored.includes(t)).map((r) => r.id);
 }
-function Wr(e) {
+function Qr(e) {
   const t = /* @__PURE__ */ new Map();
-  for (const i of e.declaration.aspects ?? []) {
-    t.set(i.namespace, t.size);
-    for (const s of i.attributes ?? []) t.set(i.namespace + "." + s.code, t.size);
+  for (const a of e.declaration.aspects ?? []) {
+    t.set(a.namespace, t.size);
+    for (const n of a.attributes ?? []) t.set(a.namespace + "." + n.code, t.size);
   }
-  const r = (i) => t.get(i) ?? Number.MAX_SAFE_INTEGER;
-  return (i, s) => r(i) - r(s) || i.localeCompare(s);
+  const r = (a) => t.get(a) ?? Number.MAX_SAFE_INTEGER;
+  return (a, n) => r(a) - r(n) || a.localeCompare(n);
 }
-function Xo(e, t) {
-  return Object.values(e.channels).filter((r) => r.requirements.some((i) => t.includes(i))).map((r) => r.id);
+function ii(e, t) {
+  return Object.values(e.channels).filter((r) => r.requirements.some((a) => t.includes(a))).map((r) => r.id);
 }
-function $t(e) {
+function At(e) {
   return e.type.endsWith(":date");
 }
-function dt(e, t) {
+function xt(e, t) {
   return t == null ? [] : e.cardinality === "one" ? [t] : Array.isArray(t) ? t : [];
 }
-function It(e, t, r, i) {
+function Lt(e, t, r, a) {
   if (e == null) return "";
-  const s = (d) => !!d && typeof d == "object" && "ref" in d && Array.isArray(d.ref) && d.ref[0] === "asset";
-  if (Array.isArray(e) && e.length > 0 && e.every(s)) {
-    const d = e.map((m) => i?.assets?.[m.ref[1]]?.filename).filter((m) => !!m);
+  const n = (d) => !!d && typeof d == "object" && "ref" in d && Array.isArray(d.ref) && d.ref[0] === "asset";
+  if (Array.isArray(e) && e.length > 0 && e.every(n)) {
+    const d = e.map((v) => a?.assets?.[v.ref[1]]?.filename).filter((v) => !!v);
     return d.length === e.length ? d.join(", ") : d.length > 0 ? `${d.join(", ")} (+${e.length - d.length})` : e.length === 1 ? "1 file" : `${e.length} files`;
   }
   const p = (d) => {
     if (d == null) return "";
     if (typeof d == "object" && "ref" in d) {
-      const m = d, [h, w] = m.ref;
-      if (h === "term") {
-        const T = rr(m), C = w.slice(0, w.indexOf(":")), S = t?.[C]?.find((k) => k.code === T);
-        return S ? Jr(S) : T;
+      const v = d, [x, _] = v.ref;
+      if (x === "term") {
+        const O = or(v), S = _.slice(0, _.indexOf(":")), E = t?.[S]?.find((w) => w.code === O);
+        return E ? Xr(E) : O;
       }
-      return h === "asset" ? i?.assets?.[w]?.filename || "1 file" : h === "product" ? Dr(i?.products?.[w]) || "Linked product" : h === "component" ? i?.components?.[w]?.title || "Linked component" : "Linked " + Z(h).toLocaleLowerCase();
+      return x === "asset" ? a?.assets?.[_]?.filename || "1 file" : x === "product" ? Kr(a?.products?.[_]) || "Linked product" : x === "component" ? a?.components?.[_]?.title || "Linked component" : "Linked " + ae(x).toLocaleLowerCase();
     }
     if (typeof d == "object" && "v" in d) {
-      const m = d;
-      return mt(m.v) + " " + m.u;
+      const v = d;
+      return yt(v.v) + " " + v.u;
     }
-    return typeof d == "object" && "m" in d ? Jo(d, r) : typeof d == "boolean" ? d ? "Yes" : "No" : typeof d == "object" ? JSON.stringify(d) : r?.form === "time" ? Wo(String(d), $t(r)) : tr(String(d), "Linked record");
+    return typeof d == "object" && "m" in d ? ei(d, r) : typeof d == "boolean" ? d ? "Yes" : "No" : typeof d == "object" ? JSON.stringify(d) : r?.form === "time" ? Zo(String(d), At(r)) : ar(String(d), "Linked record");
   };
   return Array.isArray(e) ? e.map(p).join(", ") : p(e);
 }
-function Jr(e) {
+function Xr(e) {
   return e.labels.en ?? Object.values(e.labels)[0] ?? e.code;
 }
-function Zo(e, t, r, i, s) {
-  const p = It(t, s, i), d = It(r, s, i);
+function ni(e, t, r, a, n) {
+  const p = Lt(t, n, a), d = Lt(r, n, a);
   return !d && p ? `${e} cleared (was ${p})` : p ? `${e}: ${p} → ${d}` : `${e} set to ${d}`;
 }
-const ei = { class: "kx-head pim-head" }, ti = { class: "kx-head-icon" }, ri = { class: "kx-head-text" }, ai = ["title"], oi = ["title"], ii = { class: "kx-head-actions" }, ni = {
+const si = { class: "kx-head pim-head" }, li = { class: "kx-head-icon" }, ci = { class: "kx-head-text" }, pi = ["title"], di = ["title"], ui = { class: "kx-head-actions" }, mi = {
   class: "pim-toolbar",
   "aria-label": "Product filters"
-}, si = { class: "pim-toolbar-end" }, li = { class: "pim-column-group" }, ci = { class: "pim-column-option" }, pi = {
+}, fi = { class: "pim-toolbar-end" }, vi = { class: "pim-column-group" }, hi = { class: "pim-column-option" }, gi = {
   id: "scope-filters",
   class: "pim-scope-filters-row"
-}, di = { class: "small muted" }, ui = {
+}, xi = { class: "small muted" }, bi = {
   key: 0,
   class: "pim-selection"
-}, mi = {
+}, yi = {
   key: 1,
   class: "kx-err",
   role: "alert"
-}, fi = {
+}, ki = {
   key: 2,
   class: "kx-loading",
   role: "status"
-}, vi = {
+}, wi = {
   key: 3,
   class: "pim-table"
-}, hi = {
+}, _i = {
   key: 4,
   class: "pim-table"
-}, gi = { class: "pim-grid" }, xi = {
+}, Ci = { class: "pim-grid" }, Si = {
   key: 0,
   class: "pim-select-col"
-}, bi = ["aria-sort"], yi = {
+}, $i = ["aria-sort"], Ei = {
   key: 1,
   class: "num"
-}, ki = {
+}, zi = {
   key: 0,
   class: "pim-select-col"
-}, wi = ["title"], _i = ["title"], Ci = {
+}, Vi = ["title"], Ti = ["title"], Ai = {
   key: 1,
   class: "num muted"
-}, Si = { class: "pim-table-foot" }, $i = ["title"], zi = { class: "row pim-foot-pages" }, Ei = { class: "pim-stack tight" }, Vi = { class: "pim-stack tight" }, Ti = {
+}, Oi = { class: "pim-table-foot" }, Ii = ["title"], Pi = { class: "row pim-foot-pages" }, Ri = { class: "pim-stack tight" }, Li = { class: "pim-stack tight" }, Ni = {
   key: 0,
   class: "kx-err inline",
   role: "alert"
-}, Ii = { class: "pim-dialog-actions" }, wt = "version", Ai = /* @__PURE__ */ Oe({
+}, ji = { class: "pim-dialog-actions" }, Et = "version", Ui = /* @__PURE__ */ Me({
   __name: "ProductsGrid",
   props: {
     catalogId: {},
@@ -1633,568 +1651,568 @@ const ei = { class: "kx-head pim-head" }, ti = { class: "kx-head-icon" }, ri = {
     title: {}
   },
   setup(e) {
-    const t = e, r = Fr();
-    function i(a, o, n = o + "s") {
-      return a + " " + (a === 1 ? o : n);
+    const t = e, r = Wr();
+    function a(l, i, o = i + "s") {
+      return l + " " + (l === 1 ? i : o);
     }
-    const s = M(() => [i(Object.keys(t.schema.attributes).length, "field"), i(Object.keys(t.schema.families).filter((a) => a !== "generic").length, "family", "families"), t.schema.rebuilding ? "Search is catching up" : ""].filter(Boolean).join(" · ")), p = b([]), d = b(), m = M(() => d.value === void 0 ? p.value.length + " on this page" : i(d.value, "product") + " · " + p.value.length + " on this page"), h = b(!0), w = b(""), T = b(""), C = b(""), S = b(""), k = b(!1), _ = b(!1), z = b(""), I = b(""), V = b(!1), A = b([]), J = b(), oe = b(), ee = b(0), Q = b([]), L = b([]), ie = b([]), xe = b({}), pe = nt(), Fe = M(() => p.value.map((a) => a.product_id)), j = M(() => t.slots.actions.filter((a) => a.target === "selection")), be = M(() => ie.value.filter((a) => t.schema.declaration.scopes?.includes(a.id)));
-    function Qe(a) {
-      return { type: "object", properties: Object.fromEntries(Object.entries(a.filters).flatMap(([o, n]) => n.ops.map((f) => [o + "." + f, {
-        title: Z(o) + " " + f,
-        ...f === "in" ? { type: "array", items: { type: n.type === "integer" ? "integer" : "string" } } : { type: n.type === "integer" ? "integer" : "string" }
+    const n = F(() => [a(Object.keys(t.schema.attributes).length, "field"), a(Object.keys(t.schema.families).filter((l) => l !== "generic").length, "family", "families"), t.schema.rebuilding ? "Search is catching up" : ""].filter(Boolean).join(" · ")), p = y([]), d = y(), v = F(() => d.value === void 0 ? p.value.length + " on this page" : a(d.value, "product") + " · " + p.value.length + " on this page"), x = y(!0), _ = y(""), O = y(""), S = y(""), E = y(""), w = y(!1), C = y(!1), V = y(""), I = y(""), A = y(!1), P = y([]), Y = y(), se = y(), oe = y(0), ee = y([]), M = y([]), pe = y([]), we = y({}), fe = ut(), Je = F(() => p.value.map((l) => l.product_id)), B = F(() => t.slots.actions.filter((l) => l.target === "selection")), _e = F(() => pe.value.filter((l) => t.schema.declaration.scopes?.includes(l.id)));
+    function it(l) {
+      return { type: "object", properties: Object.fromEntries(Object.entries(l.filters).flatMap(([i, o]) => o.ops.map((h) => [i + "." + h, {
+        title: ae(i) + " " + h,
+        ...h === "in" ? { type: "array", items: { type: o.type === "integer" ? "integer" : "string" } } : { type: o.type === "integer" ? "integer" : "string" }
       }]))) };
     }
-    function $e() {
-      return be.value.flatMap((a) => {
-        const o = {};
-        for (const [n, f] of Object.entries(xe.value[a.id] ?? {})) {
-          if (f === void 0 || f === "") continue;
-          const [O, F] = n.split("."), ae = a.filters[O];
-          if (!ae || !ae.ops.includes(F)) throw new Error("Unsupported scope filter: " + n);
-          const K = F === "in" ? f : [f];
-          if (!Array.isArray(K) || !K.length || K.some((Le) => ae.type === "integer" ? !Number.isSafeInteger(Le) : typeof Le != "string")) throw new Error("Invalid scope filter: " + n);
-          (o[O] ??= {})[F] = f;
+    function Ae() {
+      return _e.value.flatMap((l) => {
+        const i = {};
+        for (const [o, h] of Object.entries(we.value[l.id] ?? {})) {
+          if (h === void 0 || h === "") continue;
+          const [R, H] = o.split("."), ie = l.filters[R];
+          if (!ie || !ie.ops.includes(H)) throw new Error("Unsupported scope filter: " + o);
+          const G = H === "in" ? h : [h];
+          if (!Array.isArray(G) || !G.length || G.some((ze) => ie.type === "integer" ? !Number.isSafeInteger(ze) : typeof ze != "string")) throw new Error("Invalid scope filter: " + o);
+          (i[R] ??= {})[H] = h;
         }
-        return Object.keys(o).length ? [{ id: a.id, where: o }] : [];
+        return Object.keys(i).length ? [{ id: l.id, where: i }] : [];
       });
     }
-    function Ne(a, o) {
-      xe.value = { ...xe.value, [a]: o }, fe();
+    function Be(l, i) {
+      we.value = { ...we.value, [l]: i }, he();
     }
-    function fe() {
-      J.value = void 0, oe.value = void 0, Q.value = [], Te();
+    function he() {
+      Y.value = void 0, se.value = void 0, ee.value = [], Re();
     }
-    function ze() {
-      J.value = oe.value, Q.value = [], Te();
+    function Oe() {
+      Y.value = se.value, ee.value = [], Re();
     }
-    function ye(a, o) {
-      Q.value = o ? [...Q.value, a] : Q.value.filter((n) => n !== a);
+    function Ce(l, i) {
+      ee.value = i ? [...ee.value, l] : ee.value.filter((o) => o !== l);
     }
-    const Ee = b(!1), W = M(() => Object.keys(t.schema.families).filter((a) => a !== "generic").sort()), ke = [{ value: "", label: "Any status" }, { value: "active", label: "Active" }, { value: "draft", label: "Draft" }, { value: "archived", label: "Archived" }], Be = `pim.columns.${t.catalogId}`, De = M(() => Object.keys(t.schema.attributes).sort(Wr(t.schema))), He = M(() => {
-      const a = /* @__PURE__ */ new Map();
-      for (const o of De.value) {
-        const n = o.slice(0, o.indexOf("."));
-        a.set(n, [...a.get(n) ?? [], o]);
+    const Ie = y(!1), K = F(() => Object.keys(t.schema.families).filter((l) => l !== "generic").sort()), Se = [{ value: "", label: "Any status" }, { value: "active", label: "Active" }, { value: "draft", label: "Draft" }, { value: "archived", label: "Archived" }], Ke = `pim.columns.${t.catalogId}`, Ye = F(() => Object.keys(t.schema.attributes).sort(Qr(t.schema))), Ge = F(() => {
+      const l = /* @__PURE__ */ new Map();
+      for (const i of Ye.value) {
+        const o = i.slice(0, i.indexOf("."));
+        l.set(o, [...l.get(o) ?? [], i]);
       }
-      return [...a.entries()].map(([o, n]) => ({ aspect: o, codes: n }));
+      return [...l.entries()].map(([i, o]) => ({ aspect: i, codes: o }));
     });
-    function st() {
-      const a = new Set((t.schema.declaration.aspects ?? []).flatMap((o) => (o.attributes ?? []).map((n) => o.namespace + "." + n.code)));
-      return De.value.filter((o) => a.has(o) && t.schema.attributes[o].index !== "none").slice(0, 4);
+    function mt() {
+      const l = new Set((t.schema.declaration.aspects ?? []).flatMap((i) => (i.attributes ?? []).map((o) => i.namespace + "." + o.code)));
+      return Ye.value.filter((i) => l.has(i) && t.schema.attributes[i].index !== "none").slice(0, 4);
     }
-    function ne() {
+    function de() {
       try {
-        const a = localStorage.getItem(Be), o = a ? JSON.parse(a) : null;
-        return Array.isArray(o) ? o.filter((n) => typeof n == "string" && (n === wt || n in t.schema.attributes)) : null;
+        const l = localStorage.getItem(Ke), i = l ? JSON.parse(l) : null;
+        return Array.isArray(i) ? i.filter((o) => typeof o == "string" && (o === Et || o in t.schema.attributes)) : null;
       } catch {
         return null;
       }
     }
-    const se = ne(), re = b(se?.filter((a) => a !== wt) ?? st()), ve = b(!!se?.includes(wt)), we = b(!1), _e = b({}), le = b({ assets: {}, products: {}, components: {} });
-    function lt(a, o) {
-      const n = re.value.filter((f) => f !== a);
-      o && n.push(a), re.value = De.value.filter((f) => n.includes(f)).slice(0, 12), te.value && !re.value.includes(te.value.field) && (te.value = void 0), qe(), fe();
+    const ge = de(), te = y(ge?.filter((l) => l !== Et) ?? mt()), xe = y(!!ge?.includes(Et)), be = y(!1), ue = y({}), ne = y({ assets: {}, products: {}, components: {} });
+    function Fe(l, i) {
+      const o = te.value.filter((h) => h !== l);
+      i && o.push(l), te.value = Ye.value.filter((h) => o.includes(h)).slice(0, 12), Z.value && !te.value.includes(Z.value.field) && (Z.value = void 0), Qe(), he();
     }
-    function de(a) {
-      ve.value = a, qe();
+    function ve(l) {
+      xe.value = l, Qe();
     }
-    function qe() {
+    function Qe() {
       try {
-        localStorage.setItem(Be, JSON.stringify([...re.value, ...ve.value ? [wt] : []]));
+        localStorage.setItem(Ke, JSON.stringify([...te.value, ...xe.value ? [Et] : []]));
       } catch {
       }
     }
-    const ue = M(() => Object.fromEntries(t.schema.dimensions.map((a) => [a.name, a.members[0]])));
-    function me(a) {
-      const o = t.schema.attributes[a];
-      if (!o || o.cardinality !== "one" || !["key", "number"].includes(o.index)) return !1;
-      if (!o.scope.length) return !0;
-      const n = t.schema.dimensions.filter((f) => o.scope.includes(f.name)).map((f) => f.name + "=" + ue.value[f.name]).join(";");
-      return o.index_contexts.includes(n);
+    const $e = F(() => Object.fromEntries(t.schema.dimensions.map((l) => [l.name, l.members[0]])));
+    function le(l) {
+      const i = t.schema.attributes[l];
+      if (!i || i.cardinality !== "one" || !["key", "number"].includes(i.index)) return !1;
+      if (!i.scope.length) return !0;
+      const o = t.schema.dimensions.filter((h) => i.scope.includes(h.name)).map((h) => h.name + "=" + $e.value[h.name]).join(";");
+      return i.index_contexts.includes(o);
     }
-    const te = b();
-    function Ve(a) {
-      te.value = te.value?.field !== a ? { field: a, dir: "asc" } : te.value.dir === "asc" ? { field: a, dir: "desc" } : void 0, fe();
+    const Z = y();
+    function Pe(l) {
+      Z.value = Z.value?.field !== l ? { field: l, dir: "asc" } : Z.value.dir === "asc" ? { field: l, dir: "desc" } : void 0, he();
     }
-    function Xe(a) {
-      const o = t.schema.attributes[a].scope;
-      return o.length ? { ctx: Object.fromEntries(o.map((n) => [n, ue.value[n]])) } : {};
+    function Ee(l) {
+      const i = t.schema.attributes[l].scope;
+      return i.length ? { ctx: Object.fromEntries(i.map((o) => [o, $e.value[o]])) } : {};
     }
-    function We(a, o) {
-      return It(a.values?.[o], _e.value, t.schema.attributes[o], le.value);
+    function Xe(l, i) {
+      return Lt(l.values?.[i], ue.value, t.schema.attributes[i], ne.value);
     }
-    async function Re(a, o) {
-      const n = /* @__PURE__ */ new Set(), f = /* @__PURE__ */ new Set(), O = /* @__PURE__ */ new Set();
-      for (const G of a)
-        for (const ct of re.value) {
-          const Je = t.schema.attributes[ct];
-          if (!(!Je || Je.form !== "ref"))
-            for (const je of dt(Je, G.values?.[ct])) {
-              if (!je || typeof je != "object" || !("ref" in je)) continue;
-              const [Ot, et] = je.ref;
-              Ot === "asset" && !le.value.assets?.[et] ? n.add(et) : Ot === "product" && !le.value.products?.[et] ? f.add(et) : Ot === "component" && !le.value.components?.[et] && O.add(et);
+    async function De(l, i) {
+      const o = /* @__PURE__ */ new Set(), h = /* @__PURE__ */ new Set(), R = /* @__PURE__ */ new Set();
+      for (const X of l)
+        for (const m of te.value) {
+          const f = t.schema.attributes[m];
+          if (!(!f || f.form !== "ref"))
+            for (const $ of xt(f, X.values?.[m])) {
+              if (!$ || typeof $ != "object" || !("ref" in $)) continue;
+              const [g, N] = $.ref;
+              g === "asset" && !ne.value.assets?.[N] ? o.add(N) : g === "product" && !ne.value.products?.[N] ? h.add(N) : g === "component" && !ne.value.components?.[N] && R.add(N);
             }
         }
-      if (!n.size && !f.size && !O.size) return;
-      const [F, ae, K] = await Promise.all([
-        typeof D.assetMeta == "function" ? Promise.all([...n].map(async (G) => {
+      if (!o.size && !h.size && !R.size) return;
+      const [H, ie, G] = await Promise.all([
+        typeof D.assetMeta == "function" ? Promise.all([...o].map(async (X) => {
           try {
-            return [G, await D.assetMeta(t.catalogId, G)];
+            return [X, await D.assetMeta(t.catalogId, X)];
           } catch {
             return null;
           }
         })) : Promise.resolve([]),
-        typeof D.productMeta == "function" ? Promise.all([...f].map(async (G) => {
+        typeof D.productMeta == "function" ? Promise.all([...h].map(async (X) => {
           try {
-            return [G, await D.productMeta(t.catalogId, G)];
+            return [X, await D.productMeta(t.catalogId, X)];
           } catch {
             return null;
           }
         })) : Promise.resolve([]),
-        typeof D.componentMeta == "function" ? Promise.all([...O].map(async (G) => {
+        typeof D.componentMeta == "function" ? Promise.all([...R].map(async (X) => {
           try {
-            return [G, await D.componentMeta(G)];
+            return [X, await D.componentMeta(X)];
           } catch {
             return null;
           }
         })) : Promise.resolve([])
       ]);
-      if (!o()) return;
-      const Le = { ...le.value.assets ?? {} };
-      for (const G of F) G && (Le[G[0]] = G[1]);
-      const vt = { ...le.value.products ?? {} };
-      for (const G of ae) G && (vt[G[0]] = G[1]);
-      const ht = { ...le.value.components ?? {} };
-      for (const G of K) G && (ht[G[0]] = G[1]);
-      le.value = { assets: Le, products: vt, components: ht };
+      if (!i()) return;
+      const ze = { ...ne.value.assets ?? {} };
+      for (const X of H) X && (ze[X[0]] = X[1]);
+      const tt = { ...ne.value.products ?? {} };
+      for (const X of ie) X && (tt[X[0]] = X[1]);
+      const nt = { ...ne.value.components ?? {} };
+      for (const X of G) X && (nt[X[0]] = X[1]);
+      ne.value = { assets: ze, products: tt, components: nt };
     }
-    async function Ze() {
-      const a = /* @__PURE__ */ new Set();
-      for (const n of re.value) {
-        const f = t.schema.attributes[n]?.vocabulary;
-        f && a.add(f);
+    async function ft() {
+      const l = /* @__PURE__ */ new Set();
+      for (const o of te.value) {
+        const h = t.schema.attributes[o]?.vocabulary;
+        h && l.add(h);
       }
-      const o = await Promise.all([...a].filter((n) => !_e.value[n]).map(async (n) => [n, (await D.termsPage(t.catalogId, n)).terms]));
-      o.length && (_e.value = { ..._e.value, ...Object.fromEntries(o) });
+      const i = await Promise.all([...l].filter((o) => !ue.value[o]).map(async (o) => [o, (await D.termsPage(t.catalogId, o)).terms]));
+      i.length && (ue.value = { ...ue.value, ...Object.fromEntries(i) });
     }
-    async function Te() {
-      const a = pe();
-      h.value = !0, w.value = "";
+    async function Re() {
+      const l = fe();
+      x.value = !0, _.value = "";
       try {
-        const o = { limit: 100, count: !0, columns: re.value, context: ue.value, ...J.value == null ? {} : { after: J.value } };
-        T.value.trim() && (o.text = T.value.trim()), C.value && (o.family = C.value), S.value && (o.status = S.value), te.value && (o.sort = { ...te.value, ...Xe(te.value.field) });
-        const n = $e();
-        n.length && (o.scopes = n);
-        const f = !!(o.text || o.family || o.status || o.scopes || o.after), [O] = await Promise.all([D.query(t.catalogId, o), Ze()]);
-        if (!a()) return;
-        p.value = O.items, Ee.value = f, oe.value = O.after, ee.value++, d.value = O.total, Re(O.items, a);
-      } catch (o) {
-        a() && (w.value = o instanceof Error ? o.message : "Could not load products.");
+        const i = { limit: 100, count: !0, columns: te.value, context: $e.value, ...Y.value == null ? {} : { after: Y.value } };
+        O.value.trim() && (i.text = O.value.trim()), S.value && (i.family = S.value), E.value && (i.status = E.value), Z.value && (i.sort = { ...Z.value, ...Ee(Z.value.field) });
+        const o = Ae();
+        o.length && (i.scopes = o);
+        const h = !!(i.text || i.family || i.status || i.scopes || i.after), [R] = await Promise.all([D.query(t.catalogId, i), ft()]);
+        if (!l()) return;
+        p.value = R.items, Ie.value = h, se.value = R.after, oe.value++, d.value = R.total, De(R.items, l);
+      } catch (i) {
+        l() && (_.value = i instanceof Error ? i.message : "Could not load products.");
       } finally {
-        a() && (h.value = !1);
+        l() && (x.value = !1);
       }
     }
-    async function Ie() {
-      const a = z.value.trim();
-      if (a) {
-        V.value = !0, w.value = "";
+    async function He() {
+      const l = V.value.trim();
+      if (l) {
+        A.value = !0, _.value = "";
         try {
-          const n = (await D.apply(t.catalogId, [{ product: { sku: a }, create: I.value ? { family: I.value } : {} }])).outcomes[0];
-          if (n?.outcome === "conflict") throw new Error("Another product has this SKU.");
-          if (!n || n.outcome !== "created") throw new Error(n?.findings?.[0]?.message || `product ${n?.outcome ?? "not created"}`);
-          _.value = !1, z.value = "", Se({ name: "product", id: t.catalogId, product: n.product_id });
-        } catch (o) {
-          w.value = o instanceof Error ? o.message : "Could not create the product.";
+          const o = (await D.apply(t.catalogId, [{ product: { sku: l }, create: I.value ? { family: I.value } : {} }])).outcomes[0];
+          if (o?.outcome === "conflict") throw new Error("Another product has this SKU.");
+          if (!o || o.outcome !== "created") throw new Error(o?.findings?.[0]?.message || `product ${o?.outcome ?? "not created"}`);
+          C.value = !1, V.value = "", Te({ name: "product", id: t.catalogId, product: o.product_id });
+        } catch (i) {
+          _.value = i instanceof Error ? i.message : "Could not create the product.";
         } finally {
-          V.value = !1;
+          A.value = !1;
         }
       }
     }
-    const g = nt();
-    async function v() {
-      const a = g(), o = async (O) => (await Promise.all(O.map(async (F) => await ft(F.tag) ? F.tag : null))).filter((F) => F !== null), [n, f] = await Promise.all([o(t.slots.columns), o(j.value)]);
-      a() && (A.value = n, L.value = f);
+    const Ze = ut();
+    async function vt() {
+      const l = Ze(), i = async (R) => (await Promise.all(R.map(async (H) => await kt(H.tag) ? H.tag : null))).filter((H) => H !== null), [o, h] = await Promise.all([i(t.slots.columns), i(B.value)]);
+      l() && (P.value = o, M.value = h);
     }
-    let U;
-    return ce(T, () => {
-      pe(), clearTimeout(U), U = setTimeout(fe, 250);
-    }), ce([C, S], fe), ce(() => t.schema, (a, o) => {
-      if (D.invalidateTerms(t.catalogId), _e.value = {}, !o || a.schema_generation === o.schema_generation) {
-        Te();
+    let et;
+    return me(O, () => {
+      fe(), clearTimeout(et), et = setTimeout(he, 250);
+    }), me([S, E], he), me(() => t.schema, (l, i) => {
+      if (D.invalidateTerms(t.catalogId), ue.value = {}, !i || l.schema_generation === i.schema_generation) {
+        Re();
         return;
       }
-      te.value && !me(te.value.field) && (te.value = void 0), fe();
-    }, { immediate: !0 }), ce(() => t.schema.access.write, (a) => {
-      a || (_.value = !1);
-    }), Ke(async () => {
+      Z.value && !le(Z.value.field) && (Z.value = void 0), he();
+    }, { immediate: !0 }), me(() => t.schema.access.write, (l) => {
+      l || (C.value = !1);
+    }), pt(async () => {
       try {
-        ie.value = (await D.schemaOptions(t.catalogId)).scopes;
-      } catch (a) {
-        w.value = a instanceof Error ? a.message : "Could not load scope filters.";
+        pe.value = (await D.schemaOptions(t.catalogId)).scopes;
+      } catch (l) {
+        _.value = l instanceof Error ? l.message : "Could not load scope filters.";
       }
-    }), ce(() => t.slots, () => {
-      v();
-    }, { immediate: !0 }), Ge(() => {
-      clearTimeout(U), pe(), g();
-    }), (a, o) => (l(), u(N, null, [
-      x("header", ei, [
-        y(c(H), {
+    }), me(() => t.slots, () => {
+      vt();
+    }, { immediate: !0 }), ot(() => {
+      clearTimeout(et), fe(), Ze();
+    }), (l, i) => (s(), u(j, null, [
+      b("header", si, [
+        k(c(q), {
           type: "button",
           text: "",
           severity: "secondary",
           size: "small",
           "aria-label": "Back to catalogs",
-          onClick: o[0] || (o[0] = (n) => c(Se)({ name: "catalogs" }))
+          onClick: i[0] || (i[0] = (o) => c(Te)({ name: "catalogs" }))
         }, {
-          default: R(() => [
-            y(c(q), {
+          default: U(() => [
+            k(c(J), {
               icon: "tabler:arrow-left",
               "aria-hidden": "true"
             })
           ]),
           _: 1
         }),
-        x("div", ti, [
-          y(c(q), {
+        b("div", li, [
+          k(c(J), {
             icon: "tabler:packages",
             "aria-hidden": "true"
           })
         ]),
-        x("div", ri, [
-          x("h1", {
+        b("div", ci, [
+          b("h1", {
             class: "kx-title pim-one-line",
             title: e.title
-          }, $(e.title || "Untitled catalog"), 9, ai),
-          x("p", {
+          }, z(e.title || "Untitled catalog"), 9, pi),
+          b("p", {
             class: "kx-head-sub",
-            title: s.value
-          }, $(s.value), 9, oi)
+            title: n.value
+          }, z(n.value), 9, di)
         ]),
-        x("div", ii, [
-          y(c(Pe), {
-            modelValue: T.value,
-            "onUpdate:modelValue": o[1] || (o[1] = (n) => T.value = n),
+        b("div", ui, [
+          k(c(je), {
+            modelValue: O.value,
+            "onUpdate:modelValue": i[1] || (i[1] = (o) => O.value = o),
             type: "search",
             placeholder: "Search",
             "aria-label": "Search products",
             class: "search"
           }, null, 8, ["modelValue"]),
-          zt(a.$slots, "default"),
-          e.schema.access.write ? (l(), P(c(H), {
+          Ot(l.$slots, "default"),
+          e.schema.access.write ? (s(), L(c(q), {
             key: 0,
             type: "button",
             class: "pim-primary",
-            onClick: o[2] || (o[2] = (n) => _.value = !0)
+            onClick: i[2] || (i[2] = (o) => C.value = !0)
           }, {
-            default: R(() => [
-              y(c(q), {
+            default: U(() => [
+              k(c(J), {
                 icon: "tabler:plus",
                 "aria-hidden": "true"
               }),
-              o[15] || (o[15] = B(" New product", -1))
+              i[15] || (i[15] = W(" New product", -1))
             ]),
             _: 1
-          })) : E("", !0)
+          })) : T("", !0)
         ])
       ]),
-      x("div", ni, [
-        y(c(ot), {
-          modelValue: C.value,
-          "onUpdate:modelValue": o[3] || (o[3] = (n) => C.value = n),
+      b("div", mi, [
+        k(c(dt), {
+          modelValue: S.value,
+          "onUpdate:modelValue": i[3] || (i[3] = (o) => S.value = o),
           "aria-label": "Family",
           placeholder: "Any family",
-          options: [{ value: "", label: "Any family" }, ...W.value.map((n) => ({ value: n, label: c(Z)(n) }))],
+          options: [{ value: "", label: "Any family" }, ...K.value.map((o) => ({ value: o, label: c(ae)(o) }))],
           "option-label": "label",
           "option-value": "value",
           appendTo: "self"
         }, null, 8, ["modelValue", "options"]),
-        y(c(ot), {
-          modelValue: S.value,
-          "onUpdate:modelValue": o[4] || (o[4] = (n) => S.value = n),
+        k(c(dt), {
+          modelValue: E.value,
+          "onUpdate:modelValue": i[4] || (i[4] = (o) => E.value = o),
           "aria-label": "Status",
           placeholder: "Any status",
-          options: ke,
+          options: Se,
           "option-label": "label",
           "option-value": "value",
           appendTo: "self"
         }, null, 8, ["modelValue"]),
-        y(c(H), {
+        k(c(q), {
           severity: "secondary",
           outlined: "",
-          "aria-expanded": we.value,
-          onClick: o[5] || (o[5] = (n) => we.value = !we.value)
+          "aria-expanded": be.value,
+          onClick: i[5] || (i[5] = (o) => be.value = !be.value)
         }, {
-          default: R(() => [
-            y(c(q), {
+          default: U(() => [
+            k(c(J), {
               icon: "tabler:columns-3",
               "aria-hidden": "true"
             }),
-            o[16] || (o[16] = B(" Columns", -1))
+            i[16] || (i[16] = W(" Columns", -1))
           ]),
           _: 1
         }, 8, ["aria-expanded"]),
-        be.value.length ? (l(), P(c(H), {
+        _e.value.length ? (s(), L(c(q), {
           key: 0,
           type: "button",
-          "aria-expanded": k.value,
+          "aria-expanded": w.value,
           "aria-controls": "scope-filters",
-          onClick: o[6] || (o[6] = (n) => k.value = !k.value),
+          onClick: i[6] || (i[6] = (o) => w.value = !w.value),
           severity: "secondary",
           outlined: ""
         }, {
-          default: R(() => [
-            y(c(q), {
+          default: U(() => [
+            k(c(J), {
               icon: "tabler:filter",
               "aria-hidden": "true"
             }),
-            o[17] || (o[17] = B(" Filters", -1))
+            i[17] || (i[17] = W(" Filters", -1))
           ]),
           _: 1
-        }, 8, ["aria-expanded"])) : E("", !0),
-        x("span", si, [
-          e.schema.access.admin && c(r) ? (l(), u(N, { key: 0 }, [
-            y(c(H), {
+        }, 8, ["aria-expanded"])) : T("", !0),
+        b("span", fi, [
+          e.schema.access.admin && c(r) ? (s(), u(j, { key: 0 }, [
+            k(c(q), {
               severity: "secondary",
               text: "",
-              onClick: o[7] || (o[7] = (n) => c(Jt)(e.catalogId))
+              onClick: i[7] || (i[7] = (o) => c(Yt)(e.catalogId))
             }, {
-              default: R(() => [
-                y(c(q), {
+              default: U(() => [
+                k(c(J), {
                   icon: "tabler:settings",
                   "aria-hidden": "true"
                 }),
-                o[18] || (o[18] = B(" Settings", -1))
+                i[18] || (i[18] = W(" Settings", -1))
               ]),
               _: 1
             }),
-            y(c(H), {
+            k(c(q), {
               severity: "secondary",
               text: "",
-              onClick: o[8] || (o[8] = (n) => c(Jt)(e.catalogId, "form-layout"))
+              onClick: i[8] || (i[8] = (o) => c(Yt)(e.catalogId, "form-layout"))
             }, {
-              default: R(() => [
-                y(c(q), {
+              default: U(() => [
+                k(c(J), {
                   icon: "tabler:layout",
                   "aria-hidden": "true"
                 }),
-                o[19] || (o[19] = B(" Form layout", -1))
+                i[19] || (i[19] = W(" Form layout", -1))
               ]),
               _: 1
             })
-          ], 64)) : E("", !0)
+          ], 64)) : T("", !0)
         ])
       ]),
-      y(c(fa), {
-        visible: we.value,
-        "onUpdate:visible": o[10] || (o[10] = (n) => we.value = n),
+      k(c(wa), {
+        visible: be.value,
+        "onUpdate:visible": i[10] || (i[10] = (o) => be.value = o),
         header: "Columns",
         position: "right"
       }, {
-        default: R(() => [
-          (l(!0), u(N, null, Y(He.value, (n) => (l(), u("section", {
-            key: n.aspect,
+        default: U(() => [
+          (s(!0), u(j, null, Q(Ge.value, (o) => (s(), u("section", {
+            key: o.aspect,
             class: "pim-column-group"
           }, [
-            x("h3", null, $(c(Z)(n.aspect)), 1),
-            (l(!0), u(N, null, Y(n.codes, (f) => (l(), u("label", {
-              key: f,
+            b("h3", null, z(c(ae)(o.aspect)), 1),
+            (s(!0), u(j, null, Q(o.codes, (h) => (s(), u("label", {
+              key: h,
               class: "pim-column-option"
             }, [
-              y(c(Nt), {
+              k(c(Ut), {
                 binary: "",
-                "model-value": re.value.includes(f),
-                "onUpdate:modelValue": (O) => lt(f, O)
+                "model-value": te.value.includes(h),
+                "onUpdate:modelValue": (R) => Fe(h, R)
               }, null, 8, ["model-value", "onUpdate:modelValue"]),
-              B(" " + $(c(Z)(f)), 1)
+              W(" " + z(c(ae)(h)), 1)
             ]))), 128))
           ]))), 128)),
-          x("section", li, [
-            o[21] || (o[21] = x("h3", null, "Product", -1)),
-            x("label", ci, [
-              y(c(Nt), {
+          b("section", vi, [
+            i[21] || (i[21] = b("h3", null, "Product", -1)),
+            b("label", hi, [
+              k(c(Ut), {
                 binary: "",
-                "model-value": ve.value,
-                "onUpdate:modelValue": o[9] || (o[9] = (n) => de(n))
+                "model-value": xe.value,
+                "onUpdate:modelValue": i[9] || (i[9] = (o) => ve(o))
               }, null, 8, ["model-value"]),
-              o[20] || (o[20] = B(" Version", -1))
+              i[20] || (i[20] = W(" Version", -1))
             ])
           ])
         ]),
         _: 1
       }, 8, ["visible"]),
-      Sr(x("div", pi, [
-        (l(!0), u(N, null, Y(be.value, (n) => (l(), u("section", {
-          key: n.id,
+      Tr(b("div", gi, [
+        (s(!0), u(j, null, Q(_e.value, (o) => (s(), u("section", {
+          key: o.id,
           class: "pim-table pim-scope-filters"
         }, [
-          x("h2", di, $(c(tr)(n.title, "Scope")) + " filters", 1),
-          y(Do, {
-            schema: Qe(n),
-            "model-value": xe.value[n.id] ?? {},
-            "onUpdate:modelValue": (f) => Ne(n.id, f)
+          b("h2", xi, z(c(ar)(o.title, "Scope")) + " filters", 1),
+          k(Qo, {
+            schema: it(o),
+            "model-value": we.value[o.id] ?? {},
+            "onUpdate:modelValue": (h) => Be(o.id, h)
           }, null, 8, ["schema", "model-value", "onUpdate:modelValue"])
         ]))), 128))
       ], 512), [
-        [$r, k.value]
+        [Ar, w.value]
       ]),
-      Q.value.length ? (l(), u("div", ui, [
-        x("span", null, $(Q.value.length) + " selected", 1),
-        (l(!0), u(N, null, Y(j.value.filter((n) => L.value.includes(n.tag)), (n) => (l(), P(he(n.tag), {
-          key: n.tag,
+      ee.value.length ? (s(), u("div", bi, [
+        b("span", null, z(ee.value.length) + " selected", 1),
+        (s(!0), u(j, null, Q(B.value.filter((o) => M.value.includes(o.tag)), (o) => (s(), L(ye(o.tag), {
+          key: o.tag,
           "catalog-id": e.catalogId,
-          "product-ids": JSON.stringify(Q.value.filter((f) => Fe.value.includes(f))),
+          "product-ids": JSON.stringify(ee.value.filter((h) => Je.value.includes(h))),
           target: "selection",
-          onDone: Te
+          onDone: Re
         }, null, 40, ["catalog-id", "product-ids"]))), 128))
-      ])) : E("", !0),
-      w.value && !_.value ? (l(), u("div", mi, $(w.value), 1)) : E("", !0),
-      h.value ? (l(), u("div", fi, "Loading…")) : p.value.length === 0 ? (l(), u("div", vi, [
-        Ee.value ? (l(), P(ut, {
+      ])) : T("", !0),
+      _.value && !C.value ? (s(), u("div", yi, z(_.value), 1)) : T("", !0),
+      x.value ? (s(), u("div", ki, "Loading…")) : p.value.length === 0 ? (s(), u("div", wi, [
+        Ie.value ? (s(), L(bt, {
           key: 0,
           icon: "tabler:package-off",
           title: "No products match",
           hint: "Change the search or the filters."
-        })) : (l(), P(ut, {
+        })) : (s(), L(bt, {
           key: 1,
           icon: "tabler:packages",
           title: "No products yet",
           hint: e.schema.access.write ? "Create the first one with New product." : "Products appear here once somebody adds them."
         }, null, 8, ["hint"]))
-      ])) : (l(), u("div", hi, [
-        x("table", gi, [
-          x("thead", null, [
-            x("tr", null, [
-              j.value.length ? (l(), u("th", xi, [...o[22] || (o[22] = [
-                x("span", { class: "pim-visually-hidden" }, "Select", -1)
-              ])])) : E("", !0),
-              o[23] || (o[23] = x("th", null, "SKU", -1)),
-              (l(!0), u(N, null, Y(re.value, (n) => (l(), u("th", {
-                key: n,
-                class: ge({ num: c(kr)(e.schema.attributes[n]) }),
-                "aria-sort": te.value?.field === n ? te.value.dir === "asc" ? "ascending" : "descending" : void 0
+      ])) : (s(), u("div", _i, [
+        b("table", Ci, [
+          b("thead", null, [
+            b("tr", null, [
+              B.value.length ? (s(), u("th", Si, [...i[22] || (i[22] = [
+                b("span", { class: "pim-visually-hidden" }, "Select", -1)
+              ])])) : T("", !0),
+              i[23] || (i[23] = b("th", null, "SKU", -1)),
+              (s(!0), u(j, null, Q(te.value, (o) => (s(), u("th", {
+                key: o,
+                class: ke({ num: c($r)(e.schema.attributes[o]) }),
+                "aria-sort": Z.value?.field === o ? Z.value.dir === "asc" ? "ascending" : "descending" : void 0
               }, [
-                me(n) ? (l(), P(c(H), {
+                le(o) ? (s(), L(c(q), {
                   key: 0,
                   unstyled: "",
                   type: "button",
                   class: "pim-sort kx-focus-outline",
-                  title: "Sort by " + c(Z)(n),
-                  onClick: (f) => Ve(n)
+                  title: "Sort by " + c(ae)(o),
+                  onClick: (h) => Pe(o)
                 }, {
-                  default: R(() => [
-                    x("span", null, $(c(Z)(n)), 1),
-                    y(c(q), {
-                      icon: te.value?.field !== n ? "tabler:arrows-sort" : te.value.dir === "asc" ? "tabler:sort-ascending" : "tabler:sort-descending",
+                  default: U(() => [
+                    b("span", null, z(c(ae)(o)), 1),
+                    k(c(J), {
+                      icon: Z.value?.field !== o ? "tabler:arrows-sort" : Z.value.dir === "asc" ? "tabler:sort-ascending" : "tabler:sort-descending",
                       "aria-hidden": "true"
                     }, null, 8, ["icon"])
                   ]),
                   _: 2
-                }, 1032, ["title", "onClick"])) : (l(), u(N, { key: 1 }, [
-                  B($(c(Z)(n)), 1)
+                }, 1032, ["title", "onClick"])) : (s(), u(j, { key: 1 }, [
+                  W(z(c(ae)(o)), 1)
                 ], 64))
-              ], 10, bi))), 128)),
-              o[24] || (o[24] = x("th", null, "Family", -1)),
-              o[25] || (o[25] = x("th", null, "Status", -1)),
-              ve.value ? (l(), u("th", yi, "Version")) : E("", !0),
-              (l(!0), u(N, null, Y(e.slots.columns, (n) => (l(), u("th", {
-                key: n.tag,
+              ], 10, $i))), 128)),
+              i[24] || (i[24] = b("th", null, "Family", -1)),
+              i[25] || (i[25] = b("th", null, "Status", -1)),
+              xe.value ? (s(), u("th", Ei, "Version")) : T("", !0),
+              (s(!0), u(j, null, Q(e.slots.columns, (o) => (s(), u("th", {
+                key: o.tag,
                 class: "num"
-              }, $(n.title), 1))), 128))
+              }, z(o.title), 1))), 128))
             ])
           ]),
-          x("tbody", null, [
-            (l(!0), u(N, null, Y(p.value, (n) => (l(), u("tr", {
-              key: n.product_id
+          b("tbody", null, [
+            (s(!0), u(j, null, Q(p.value, (o) => (s(), u("tr", {
+              key: o.product_id
             }, [
-              j.value.length ? (l(), u("td", ki, [
-                y(c(Nt), {
-                  "aria-label": "Select " + n.sku,
-                  "model-value": Q.value.includes(n.product_id),
-                  "onUpdate:modelValue": (f) => ye(n.product_id, f),
+              B.value.length ? (s(), u("td", zi, [
+                k(c(Ut), {
+                  "aria-label": "Select " + o.sku,
+                  "model-value": ee.value.includes(o.product_id),
+                  "onUpdate:modelValue": (h) => Ce(o.product_id, h),
                   binary: ""
                 }, null, 8, ["aria-label", "model-value", "onUpdate:modelValue"])
-              ])) : E("", !0),
-              x("td", null, [
-                y(c(H), {
+              ])) : T("", !0),
+              b("td", null, [
+                k(c(q), {
                   link: "",
                   size: "small",
                   class: "pim-sku mono",
-                  label: n.sku,
-                  title: n.sku,
-                  onClick: (f) => c(Se)({ name: "product", id: e.catalogId, product: n.product_id })
+                  label: o.sku,
+                  title: o.sku,
+                  onClick: (h) => c(Te)({ name: "product", id: e.catalogId, product: o.product_id })
                 }, null, 8, ["label", "title", "onClick"])
               ]),
-              (l(!0), u(N, null, Y(re.value, (f) => (l(), u("td", {
-                key: f,
-                class: ge({ muted: !We(n, f), num: c(kr)(e.schema.attributes[f]) }),
-                title: We(n, f)
-              }, $(We(n, f) || "—"), 11, wi))), 128)),
-              x("td", {
-                title: c(Z)(n.family)
-              }, $(c(Z)(n.family)), 9, _i),
-              x("td", null, [
-                y(c(Ye), {
+              (s(!0), u(j, null, Q(te.value, (h) => (s(), u("td", {
+                key: h,
+                class: ke({ muted: !Xe(o, h), num: c($r)(e.schema.attributes[h]) }),
+                title: Xe(o, h)
+              }, z(Xe(o, h) || "—"), 11, Vi))), 128)),
+              b("td", {
+                title: c(ae)(o.family)
+              }, z(c(ae)(o.family)), 9, Ti),
+              b("td", null, [
+                k(c(at), {
                   class: "kx-tag-sm",
-                  severity: c(qr)(n.status)
+                  severity: c(Gr)(o.status)
                 }, {
-                  default: R(() => [
-                    B($(c(rt)(n.status)), 1)
+                  default: U(() => [
+                    W(z(c(ct)(o.status)), 1)
                   ]),
                   _: 2
                 }, 1032, ["severity"])
               ]),
-              ve.value ? (l(), u("td", Ci, $(n.version), 1)) : E("", !0),
-              (l(!0), u(N, null, Y(e.slots.columns, (f) => (l(), u("td", {
-                key: f.tag,
+              xe.value ? (s(), u("td", Ai, z(o.version), 1)) : T("", !0),
+              (s(!0), u(j, null, Q(e.slots.columns, (h) => (s(), u("td", {
+                key: h.tag,
                 class: "num"
               }, [
-                A.value.includes(f.tag) ? (l(), P(he(f.tag), {
+                P.value.includes(h.tag) ? (s(), L(ye(h.tag), {
                   key: 0,
                   "catalog-id": e.catalogId,
-                  "product-ids": JSON.stringify(Fe.value),
-                  "product-id": n.product_id,
-                  revision: ee.value
-                }, null, 8, ["catalog-id", "product-ids", "product-id", "revision"])) : E("", !0)
+                  "product-ids": JSON.stringify(Je.value),
+                  "product-id": o.product_id,
+                  revision: oe.value
+                }, null, 8, ["catalog-id", "product-ids", "product-id", "revision"])) : T("", !0)
               ]))), 128))
             ]))), 128))
           ])
         ]),
-        x("div", Si, [
-          x("span", {
+        b("div", Oi, [
+          b("span", {
             class: "pim-foot-count",
-            title: m.value
-          }, $(m.value), 9, $i),
-          x("span", zi, [
-            y(c(H), {
+            title: v.value
+          }, z(v.value), 9, Ii),
+          b("span", Pi, [
+            k(c(q), {
               type: "button",
-              disabled: h.value || J.value === void 0,
-              onClick: fe,
+              disabled: x.value || Y.value === void 0,
+              onClick: he,
               severity: "secondary",
               text: "",
               size: "small",
               "aria-label": "First page"
             }, {
-              default: R(() => [
-                y(c(q), {
+              default: U(() => [
+                k(c(J), {
                   icon: "tabler:chevrons-left",
                   "aria-hidden": "true"
                 }),
-                o[26] || (o[26] = x("span", { class: "pim-foot-label" }, "First page", -1))
+                i[26] || (i[26] = b("span", { class: "pim-foot-label" }, "First page", -1))
               ]),
               _: 1
             }, 8, ["disabled"]),
-            y(c(H), {
+            k(c(q), {
               type: "button",
-              disabled: h.value || oe.value == null,
-              onClick: ze,
+              disabled: x.value || se.value == null,
+              onClick: Oe,
               severity: "secondary",
               text: "",
               size: "small",
               "aria-label": "Next page"
             }, {
-              default: R(() => [
-                o[27] || (o[27] = x("span", { class: "pim-foot-label" }, "Next page", -1)),
-                y(c(q), {
+              default: U(() => [
+                i[27] || (i[27] = b("span", { class: "pim-foot-label" }, "Next page", -1)),
+                k(c(J), {
                   icon: "tabler:chevron-right",
                   "aria-hidden": "true"
                 })
@@ -2204,62 +2222,62 @@ const ei = { class: "kx-head pim-head" }, ti = { class: "kx-head-icon" }, ri = {
           ])
         ])
       ])),
-      y(c(va), {
-        visible: _.value,
+      k(c(_a), {
+        visible: C.value,
         modal: "",
         draggable: !1,
-        closable: !V.value,
-        "close-on-escape": !V.value,
+        closable: !A.value,
+        "close-on-escape": !A.value,
         header: "New product",
         class: "pim-dialog pim-dialog-open",
-        "onUpdate:visible": o[14] || (o[14] = (n) => _.value = n)
+        "onUpdate:visible": i[14] || (i[14] = (o) => C.value = o)
       }, {
-        default: R(() => [
-          x("form", {
+        default: U(() => [
+          b("form", {
             class: "pim-stack",
-            onSubmit: zr(Ie, ["prevent"])
+            onSubmit: Or(He, ["prevent"])
           }, [
-            x("label", Ei, [
-              o[28] || (o[28] = x("span", { class: "small muted" }, "SKU", -1)),
-              y(c(Pe), {
-                modelValue: z.value,
-                "onUpdate:modelValue": o[11] || (o[11] = (n) => z.value = n),
+            b("label", Ri, [
+              i[28] || (i[28] = b("span", { class: "small muted" }, "SKU", -1)),
+              k(c(je), {
+                modelValue: V.value,
+                "onUpdate:modelValue": i[11] || (i[11] = (o) => V.value = o),
                 autofocus: "",
                 placeholder: "SKU-001"
               }, null, 8, ["modelValue"])
             ]),
-            x("label", Vi, [
-              o[29] || (o[29] = x("span", { class: "small muted" }, "Family", -1)),
-              y(c(ot), {
+            b("label", Li, [
+              i[29] || (i[29] = b("span", { class: "small muted" }, "Family", -1)),
+              k(c(dt), {
                 modelValue: I.value,
-                "onUpdate:modelValue": o[12] || (o[12] = (n) => I.value = n),
+                "onUpdate:modelValue": i[12] || (i[12] = (o) => I.value = o),
                 placeholder: "Generic",
-                options: [{ value: "", label: "Generic" }, ...W.value.map((n) => ({ value: n, label: c(Z)(n) }))],
+                options: [{ value: "", label: "Generic" }, ...K.value.map((o) => ({ value: o, label: c(ae)(o) }))],
                 "option-label": "label",
                 "option-value": "value",
                 appendTo: "self"
               }, null, 8, ["modelValue", "options"])
             ]),
-            w.value ? (l(), u("div", Ti, $(w.value), 1)) : E("", !0),
-            x("div", Ii, [
-              y(c(H), {
+            _.value ? (s(), u("div", Ni, z(_.value), 1)) : T("", !0),
+            b("div", ji, [
+              k(c(q), {
                 type: "button",
-                disabled: V.value,
-                onClick: o[13] || (o[13] = (n) => _.value = !1),
+                disabled: A.value,
+                onClick: i[13] || (i[13] = (o) => C.value = !1),
                 severity: "secondary",
                 outlined: ""
               }, {
-                default: R(() => [...o[30] || (o[30] = [
-                  B("Cancel", -1)
+                default: U(() => [...i[30] || (i[30] = [
+                  W("Cancel", -1)
                 ])]),
                 _: 1
               }, 8, ["disabled"]),
-              y(c(H), {
+              k(c(q), {
                 type: "submit",
-                disabled: V.value || !z.value.trim()
+                disabled: A.value || !V.value.trim()
               }, {
-                default: R(() => [...o[31] || (o[31] = [
-                  B("Create", -1)
+                default: U(() => [...i[31] || (i[31] = [
+                  W("Create", -1)
                 ])]),
                 _: 1
               }, 8, ["disabled"])
@@ -2270,118 +2288,118 @@ const ei = { class: "kx-head pim-head" }, ti = { class: "kx-head-icon" }, ri = {
       }, 8, ["visible", "closable", "close-on-escape"])
     ], 64));
   }
-}), Pi = { class: "kx-head" }, Oi = { class: "kx-head-icon" }, Ni = { class: "kx-head-text" }, Ri = { class: "kx-title" }, Li = {
+}), Mi = { class: "kx-head" }, Bi = { class: "kx-head-icon" }, Fi = { class: "kx-head-text" }, Di = { class: "kx-title" }, Hi = {
   key: 0,
   class: "kx-err",
   role: "alert"
-}, ji = {
+}, qi = {
   key: 1,
   class: "kx-loading",
   role: "status"
-}, Mi = /* @__PURE__ */ Oe({
+}, Wi = /* @__PURE__ */ Me({
   __name: "CatalogShell",
   props: {
     catalogId: {}
   },
   setup(e) {
-    const t = e, r = b(null), i = b(er()), s = b(""), p = b(""), d = b([]), m = nt(), h = M(() => i.value.actions.filter((S) => S.target === "catalog"));
-    async function w(S) {
-      const k = await Promise.all(h.value.map(async (_) => await ft(_.tag) ? _.tag : null));
-      S() && (d.value = k.filter((_) => _ !== null));
+    const t = e, r = y(null), a = y(rr()), n = y(""), p = y(""), d = y([]), v = ut(), x = F(() => a.value.actions.filter((E) => E.target === "catalog"));
+    async function _(E) {
+      const w = await Promise.all(x.value.map(async (C) => await kt(C.tag) ? C.tag : null));
+      E() && (d.value = w.filter((C) => C !== null));
     }
-    async function T() {
-      const S = m();
+    async function O() {
+      const E = v();
       p.value = "";
       try {
-        const [k, _] = await Promise.all([D.schema(t.catalogId), D.catalogSummary(t.catalogId)]);
-        if (!S()) return;
-        r.value = k, i.value = Br(k), s.value = _.title || "Untitled catalog", w(S);
-      } catch (k) {
-        S() && (p.value = k instanceof Error ? k.message : "Could not load the catalog.");
+        const [w, C] = await Promise.all([D.schema(t.catalogId), D.catalogSummary(t.catalogId)]);
+        if (!E()) return;
+        r.value = w, a.value = Jr(w), n.value = C.title || "Untitled catalog", _(E);
+      } catch (w) {
+        E() && (p.value = w instanceof Error ? w.message : "Could not load the catalog.");
       }
     }
-    const C = At(`component.${t.catalogId}`, () => {
-      T();
+    const S = Nt(`component.${t.catalogId}`, () => {
+      O();
     });
-    return Xt(T), Ge(() => {
-      C(), m();
-    }), (S, k) => r.value ? (l(), P(Ai, {
+    return er(O), ot(() => {
+      S(), v();
+    }), (E, w) => r.value ? (s(), L(Ui, {
       key: 0,
       "catalog-id": e.catalogId,
       schema: r.value,
-      slots: i.value,
-      title: s.value
+      slots: a.value,
+      title: n.value
     }, {
-      default: R(() => [
-        (l(!0), u(N, null, Y(h.value, (_) => (l(), u(N, {
-          key: _.tag
+      default: U(() => [
+        (s(!0), u(j, null, Q(x.value, (C) => (s(), u(j, {
+          key: C.tag
         }, [
-          d.value.includes(_.tag) ? (l(), P(he(_.tag), {
+          d.value.includes(C.tag) ? (s(), L(ye(C.tag), {
             key: 0,
             "catalog-id": e.catalogId,
             "product-ids": "[]",
             target: "catalog",
-            onDone: T,
-            onNavigate: c(Wt)
-          }, null, 40, ["catalog-id", "onNavigate"])) : E("", !0)
+            onDone: O,
+            onNavigate: c(Kt)
+          }, null, 40, ["catalog-id", "onNavigate"])) : T("", !0)
         ], 64))), 128))
       ]),
       _: 1
-    }, 8, ["catalog-id", "schema", "slots", "title"])) : (l(), u(N, { key: 1 }, [
-      x("header", Pi, [
-        y(c(H), {
+    }, 8, ["catalog-id", "schema", "slots", "title"])) : (s(), u(j, { key: 1 }, [
+      b("header", Mi, [
+        k(c(q), {
           type: "button",
           text: "",
           severity: "secondary",
           size: "small",
           "aria-label": "Back to catalogs",
-          onClick: k[0] || (k[0] = (_) => c(Se)({ name: "catalogs" }))
+          onClick: w[0] || (w[0] = (C) => c(Te)({ name: "catalogs" }))
         }, {
-          default: R(() => [
-            y(c(q), {
+          default: U(() => [
+            k(c(J), {
               icon: "tabler:arrow-left",
               "aria-hidden": "true"
             })
           ]),
           _: 1
         }),
-        x("div", Oi, [
-          y(c(q), {
+        b("div", Bi, [
+          k(c(J), {
             icon: "tabler:packages",
             "aria-hidden": "true"
           })
         ]),
-        x("div", Ni, [
-          x("h1", Ri, $(s.value || "Catalog"), 1),
-          k[1] || (k[1] = x("p", { class: "kx-head-sub" }, "Products", -1))
+        b("div", Fi, [
+          b("h1", Di, z(n.value || "Catalog"), 1),
+          w[1] || (w[1] = b("p", { class: "kx-head-sub" }, "Products", -1))
         ])
       ]),
-      p.value ? (l(), u("div", Li, [
-        B($(p.value) + " ", 1),
-        y(c(H), {
+      p.value ? (s(), u("div", Hi, [
+        W(z(p.value) + " ", 1),
+        k(c(q), {
           type: "button",
-          onClick: T,
+          onClick: O,
           severity: "secondary",
           outlined: "",
           size: "small"
         }, {
-          default: R(() => [
-            y(c(q), {
+          default: U(() => [
+            k(c(J), {
               icon: "tabler:refresh",
               "aria-hidden": "true"
             }),
-            k[2] || (k[2] = B(" Retry", -1))
+            w[2] || (w[2] = W(" Retry", -1))
           ]),
           _: 1
         })
-      ])) : (l(), u("div", ji, "Loading…"))
+      ])) : (s(), u("div", qi, "Loading…"))
     ], 64));
   }
-}), Ui = { class: "pim-stack tight" }, Fi = {
+}), Ji = { class: "pim-stack tight" }, Ki = {
   key: 2,
   class: "kx-err inline",
   role: "alert"
-}, Bi = /* @__PURE__ */ Oe({
+}, Yi = /* @__PURE__ */ Me({
   __name: "TermPicker",
   props: {
     catalogId: {},
@@ -2395,136 +2413,136 @@ const ei = { class: "kx-head pim-head" }, ti = { class: "kx-head-icon" }, ri = {
   },
   emits: ["update:modelValue"],
   setup(e, { emit: t }) {
-    const r = e, i = t, s = b([]), p = b(), d = b(""), m = b(!1), h = nt(), w = M(() => r.attribute.cardinality !== "one"), T = M(() => dt(r.attribute, r.modelValue).map((k) => typeof k == "string" ? k : rr(k))), C = M(() => {
-      const k = s.value.filter((z) => !z.retired || T.value.includes(z.code)).map((z) => ({ value: z.code, label: Jr(z) })), _ = new Set(k.map((z) => z.value));
-      return [...T.value.filter((z) => !_.has(z)).map((z) => ({ value: z, label: z })), ...k];
+    const r = e, a = t, n = y([]), p = y(), d = y(""), v = y(!1), x = ut(), _ = F(() => r.attribute.cardinality !== "one"), O = F(() => xt(r.attribute, r.modelValue).map((w) => typeof w == "string" ? w : or(w))), S = F(() => {
+      const w = n.value.filter((V) => !V.retired || O.value.includes(V.code)).map((V) => ({ value: V.code, label: Xr(V) })), C = new Set(w.map((V) => V.value));
+      return [...O.value.filter((V) => !C.has(V)).map((V) => ({ value: V, label: V })), ...w];
     });
-    async function S(k) {
-      const _ = h();
-      d.value = "", m.value = !0;
+    async function E(w) {
+      const C = x();
+      d.value = "", v.value = !0;
       try {
-        const z = await D.termsPage(r.catalogId, r.attribute.vocabulary, k);
-        if (!_()) return;
-        s.value = k ? [...s.value, ...z.terms] : z.terms, p.value = z.next;
-      } catch (z) {
-        _() && (d.value = z instanceof Error ? z.message : "Could not load the choices.");
+        const V = await D.termsPage(r.catalogId, r.attribute.vocabulary, w);
+        if (!C()) return;
+        n.value = w ? [...n.value, ...V.terms] : V.terms, p.value = V.next;
+      } catch (V) {
+        C() && (d.value = V instanceof Error ? V.message : "Could not load the choices.");
       } finally {
-        _() && (m.value = !1);
+        C() && (v.value = !1);
       }
     }
-    return ce(() => [r.catalogId, r.attribute.vocabulary, r.revision], () => {
-      S();
-    }, { immediate: !0 }), Ge(() => {
-      h();
-    }), (k, _) => (l(), u("div", Ui, [
-      e.readonly ? (l(), u("p", {
+    return me(() => [r.catalogId, r.attribute.vocabulary, r.revision], () => {
+      E();
+    }, { immediate: !0 }), ot(() => {
+      x();
+    }), (w, C) => (s(), u("div", Ji, [
+      e.readonly ? (s(), u("p", {
         key: 0,
-        class: ge(["pim-read", { muted: !T.value.length }])
-      }, $(C.value.filter((z) => T.value.includes(z.value)).map((z) => z.label).join(", ") || "Not set"), 3)) : (l(), P(he(w.value ? c(Ca) : c(ot)), {
+        class: ke(["pim-read", { muted: !O.value.length }])
+      }, z(S.value.filter((V) => O.value.includes(V.value)).map((V) => V.label).join(", ") || "Not set"), 3)) : (s(), L(ye(_.value ? c(Oa) : c(dt)), {
         key: 1,
         "input-id": e.inputId,
         "aria-label": e.label,
-        "model-value": w.value ? T.value : T.value[0],
-        options: C.value,
+        "model-value": _.value ? O.value : O.value[0],
+        options: S.value,
         "option-label": "label",
         "option-value": "value",
         filter: "",
         "reset-filter-on-hide": "",
         "show-clear": "",
         "append-to": "self",
-        display: w.value ? "chip" : void 0,
-        placeholder: w.value ? "Choose" : "Not set",
+        display: _.value ? "chip" : void 0,
+        placeholder: _.value ? "Choose" : "Not set",
         disabled: e.disabled,
-        loading: m.value,
+        loading: v.value,
         "empty-message": "No choices yet",
         "empty-filter-message": "No match in the loaded choices",
-        "onUpdate:modelValue": _[1] || (_[1] = (z) => i("update:modelValue", w.value ? z ?? [] : z ?? void 0))
-      }, Cr({ _: 2 }, [
+        "onUpdate:modelValue": C[1] || (C[1] = (V) => a("update:modelValue", _.value ? V ?? [] : V ?? void 0))
+      }, Vr({ _: 2 }, [
         p.value ? {
           name: "footer",
-          fn: R(() => [
-            y(c(H), {
+          fn: U(() => [
+            k(c(q), {
               type: "button",
               class: "pim-more-terms",
               label: "Load more choices",
               text: "",
               size: "small",
-              loading: m.value,
-              onClick: _[0] || (_[0] = zr((z) => S(p.value), ["stop"]))
+              loading: v.value,
+              onClick: C[0] || (C[0] = Or((V) => E(p.value), ["stop"]))
             }, null, 8, ["loading"])
           ]),
           key: "0"
         } : void 0
       ]), 1032, ["input-id", "aria-label", "model-value", "options", "display", "placeholder", "disabled", "loading"])),
-      d.value ? (l(), u("div", Fi, $(d.value), 1)) : E("", !0)
+      d.value ? (s(), u("div", Ki, z(d.value), 1)) : T("", !0)
     ]));
   }
 });
-function Di(e, t, r) {
-  return e + "|" + JSON.stringify(Object.fromEntries([...t].sort().map((i) => [i, r[i] ?? "*"])));
+function Gi(e, t, r) {
+  return e + "|" + JSON.stringify(Object.fromEntries([...t].sort().map((a) => [a, r[a] ?? "*"])));
 }
-function Hi(e) {
+function Qi(e) {
   const t = JSON.parse(e);
   if (!t || typeof t != "object" || Array.isArray(t)) throw new Error("Enter a JSON object.");
   return t;
 }
-const qi = {
+const Xi = {
   key: 1,
   class: "pim-stack"
-}, Wi = {
+}, Zi = {
   key: 3,
   class: "row"
-}, Ji = {
+}, en = {
   key: 4,
   class: "pim-money"
-}, Ki = {
+}, tn = {
   class: "pim-currency",
   "aria-hidden": "true"
-}, Yi = {
+}, rn = {
   key: 6,
   class: "pim-quantity"
-}, Gi = {
+}, an = {
   key: 9,
   class: "pim-assets"
-}, Qi = {
+}, on = {
   key: 0,
   class: "kx-err inline",
   role: "alert"
-}, Xi = {
+}, nn = {
   key: 1,
   class: "pim-asset-list"
-}, Zi = ["href"], en = ["src", "alt"], tn = { class: "pim-asset-meta" }, rn = { class: "pim-asset-name" }, an = {
+}, sn = ["src", "alt"], ln = { class: "pim-asset-meta" }, cn = { class: "pim-asset-name" }, pn = {
   key: 0,
   class: "muted small"
-}, on = {
+}, dn = {
   key: 2,
   class: "pim-read muted"
-}, nn = {
+}, un = {
   key: 3,
   class: "pim-asset-upload"
-}, sn = {
+}, mn = {
   key: 10,
   class: "pim-picker"
-}, ln = {
+}, fn = {
   key: 0,
   class: "kx-err",
   role: "alert"
-}, cn = {
+}, vn = {
   key: 1,
   class: "pim-chips"
-}, pn = {
+}, hn = {
   key: 2,
   class: "pim-read muted"
-}, dn = {
+}, gn = {
   key: 2,
   class: "pim-chips"
-}, un = { key: 2 }, mn = ["inert"], fn = {
+}, xn = { key: 2 }, bn = ["inert"], yn = {
   key: 0,
   class: "pim-chips"
-}, vn = { key: 2 }, hn = ["value"], gn = {
+}, kn = { key: 2 }, wn = ["value"], _n = {
   key: 2,
   class: "muted small"
-}, xn = ["id"], _r = 25 * 1024 * 1024, bn = /* @__PURE__ */ Oe({
+}, Cn = ["id"], zr = 25 * 1024 * 1024, Sn = /* @__PURE__ */ Me({
   __name: "FieldControl",
   props: {
     catalogId: {},
@@ -2544,336 +2562,430 @@ const qi = {
   },
   emits: ["update:modelValue", "validity"],
   setup(e, { emit: t }) {
-    const r = e, i = t, s = b(!1);
-    Ke(async () => {
-      Tt(r.attribute) === "component" && (s.value = await ft("wc-component-picker"));
+    const r = e, a = t, n = y(!1);
+    pt(async () => {
+      Rt(r.attribute) === "component" && (n.value = await kt("wc-component-picker"));
     });
-    function p(g) {
-      const U = g.detail?.thread_id;
-      if (!U) {
-        j(w.value ? W.value : void 0);
+    function p(m) {
+      const $ = m.detail?.thread_id;
+      if (!$) {
+        B(_.value ? K.value : void 0);
         return;
       }
-      const a = { ref: ["component", U] };
-      j(w.value ? [...W.value.filter((o) => o.ref[1] !== U), a] : a);
+      const g = { ref: ["component", $] };
+      B(_.value ? [...K.value.filter((N) => N.ref[1] !== $), g] : g);
     }
-    const d = M(() => r.attribute), m = M(() => Tt(d.value)), h = M(() => dt(d.value, r.modelValue).map((g) => typeof g == "string" ? g : rr(g))), w = M(() => d.value.cardinality !== "one"), T = M(() => r.readonly && !r.editorTag && d.value.form !== "ref"), C = M(() => {
-      const g = r.modelValue;
-      return It(g, void 0, d.value);
-    }), S = M(() => r.inputId ?? "f-" + d.value.id), k = M(() => Array.isArray(r.modelValue) ? r.modelValue : []), _ = b([]);
-    let z = 0, I = null;
-    ce(() => r.modelValue, () => {
-      _.value = I?.length === k.value.length ? I : k.value.map((g, v) => _.value[v] ?? z++), I = null;
+    const d = F(() => r.attribute), v = F(() => Rt(d.value)), x = F(() => xt(d.value, r.modelValue).map((m) => typeof m == "string" ? m : or(m))), _ = F(() => d.value.cardinality !== "one"), O = F(() => r.readonly && !r.editorTag && d.value.form !== "ref"), S = F(() => {
+      const m = r.modelValue;
+      return Lt(m, void 0, d.value);
+    }), E = F(() => r.inputId ?? "f-" + d.value.id), w = F(() => Array.isArray(r.modelValue) ? r.modelValue : []), C = y([]);
+    let V = 0, I = null;
+    me(() => r.modelValue, () => {
+      C.value = I?.length === w.value.length ? I : w.value.map((m, f) => C.value[f] ?? V++), I = null;
     }, { immediate: !0 });
-    function V(g, v) {
-      const U = [...k.value];
-      U[g] = v, j(U);
+    function A(m, f) {
+      const $ = [...w.value];
+      $[m] = f, B($);
     }
-    function A() {
-      const g = d.value.form === "record" ? {} : d.value.form === "bool" ? !1 : d.value.form === "int" || d.value.form === "dec" ? 0 : "";
-      I = [..._.value, z++], j([...k.value, g]);
+    function P() {
+      const m = d.value.form === "record" ? {} : d.value.form === "bool" ? !1 : d.value.form === "int" || d.value.form === "dec" ? 0 : "";
+      I = [...C.value, V++], B([...w.value, m]);
     }
-    const J = /* @__PURE__ */ new Set();
-    function oe(g, v) {
-      v ? J.delete(g) : J.add(g), i("validity", J.size === 0);
+    const Y = /* @__PURE__ */ new Set();
+    function se(m, f) {
+      f ? Y.delete(m) : Y.add(m), a("validity", Y.size === 0);
     }
-    function ee(g) {
-      J.delete(_.value[g]), i("validity", J.size === 0), I = _.value.filter((v, U) => U !== g), j(k.value.filter((v, U) => U !== g));
+    function oe(m) {
+      Y.delete(C.value[m]), a("validity", Y.size === 0), I = C.value.filter((f, $) => $ !== m), B(w.value.filter((f, $) => $ !== m));
     }
-    const Q = b(""), L = M(() => Q.value || r.problem || ""), ie = M(() => L.value ? { "aria-invalid": !0, "aria-describedby": S.value + "-problem" } : {}), xe = b("");
-    let pe = "";
-    ce(() => r.modelValue, (g) => {
-      const v = JSON.stringify(g ?? {}, null, 1);
-      v !== pe && (pe = v, xe.value = v, Q.value = "", d.value.form === "record" && !w.value && i("validity", !0));
+    const ee = y(""), M = F(() => ee.value || r.problem || ""), pe = F(() => M.value ? { "aria-invalid": !0, "aria-describedby": E.value + "-problem" } : {}), we = y("");
+    let fe = "";
+    me(() => r.modelValue, (m) => {
+      const f = JSON.stringify(m ?? {}, null, 1);
+      f !== fe && (fe = f, we.value = f, ee.value = "", d.value.form === "record" && !_.value && a("validity", !0));
     }, { immediate: !0 });
-    function Fe(g) {
-      xe.value = g;
+    function Je(m) {
+      we.value = m;
       try {
-        const v = Hi(g);
-        pe = JSON.stringify(v, null, 1), Q.value = "", i("validity", !0), j(v);
-      } catch (v) {
-        Q.value = v instanceof Error ? v.message : "Enter a JSON object.", i("validity", !1);
+        const f = Qi(m);
+        fe = JSON.stringify(f, null, 1), ee.value = "", a("validity", !0), B(f);
+      } catch (f) {
+        ee.value = f instanceof Error ? f.message : "Enter a JSON object.", a("validity", !1);
       }
     }
-    function j(g) {
-      i("update:modelValue", g);
+    function B(m) {
+      a("update:modelValue", m);
     }
-    const be = M(() => typeof r.modelValue == "string" ? r.modelValue : r.modelValue == null ? "" : String(r.modelValue)), Qe = M(() => {
-      const g = r.modelValue;
-      return g == null ? "" : typeof g == "string" || typeof g == "number" ? String(g) : mt(g);
-    }), $e = M(() => Go(d.value)), Ne = M(() => {
-      const g = r.modelValue;
-      if (g && typeof g == "object" && "v" in g) {
-        const v = g;
-        return { amount: mt(v.v), unit: v.u };
+    const _e = F(() => typeof r.modelValue == "string" ? r.modelValue : r.modelValue == null ? "" : String(r.modelValue)), it = F(() => {
+      const m = r.modelValue;
+      return m == null ? "" : typeof m == "string" || typeof m == "number" ? String(m) : yt(m);
+    }), Ae = F(() => ai(d.value)), Be = F(() => {
+      const m = r.modelValue;
+      if (m && typeof m == "object" && "v" in m) {
+        const f = m;
+        return { amount: yt(f.v), unit: f.u };
       }
-      if (typeof g == "string") {
-        const [v, U] = g.split(/\s+/);
-        return { amount: v ?? "", unit: U ?? $e.value[0] ?? "" };
+      if (typeof m == "string") {
+        const [f, $] = m.split(/\s+/);
+        return { amount: f ?? "", unit: $ ?? Ae.value[0] ?? "" };
       }
-      return { amount: "", unit: $e.value[0] ?? "" };
+      return { amount: "", unit: Ae.value[0] ?? "" };
     });
-    function fe(g, v) {
-      j(g.trim() === "" ? void 0 : `${g.trim()} ${v}`);
+    function he(m, f) {
+      B(m.trim() === "" ? void 0 : `${m.trim()} ${f}`);
     }
-    const ze = b(""), ye = b([]), Ee = b(""), W = M(() => dt(d.value, r.modelValue).filter((g) => !!g && typeof g == "object" && "ref" in g)), ke = b({});
-    async function Be() {
-      const g = typeof ze.value == "string" ? ze.value.trim() : "";
-      if (!g) {
-        ye.value = [];
+    const Oe = y(""), Ce = y([]), Ie = y(""), K = F(() => xt(d.value, r.modelValue).filter((m) => !!m && typeof m == "object" && "ref" in m)), Se = y({});
+    async function Ke() {
+      const m = typeof Oe.value == "string" ? Oe.value.trim() : "";
+      if (!m) {
+        Ce.value = [];
         return;
       }
       try {
-        ye.value = (await D.query(r.catalogId, { text: g, limit: 8 })).items;
-      } catch (v) {
-        Ee.value = v instanceof Error ? v.message : "Could not search products.";
+        Ce.value = (await D.query(r.catalogId, { text: m, limit: 8 })).items;
+      } catch (f) {
+        Ie.value = f instanceof Error ? f.message : "Could not search products.";
       }
     }
-    function De(g) {
-      const v = g.values?.["core.name"], U = typeof v == "string" && v.trim() ? v.trim() : void 0;
-      ke.value[g.product_id] = { sku: g.sku, title: U };
-      const a = { ref: ["product", g.product_id] };
-      j(w.value ? [...W.value.filter((o) => o.ref[1] !== g.product_id), a] : a), ze.value = "", ye.value = [];
+    function Ye(m) {
+      const f = m.values?.["core.name"], $ = typeof f == "string" && f.trim() ? f.trim() : void 0;
+      Se.value[m.product_id] = { sku: m.sku, title: $ };
+      const g = { ref: ["product", m.product_id] };
+      B(_.value ? [...K.value.filter((N) => N.ref[1] !== m.product_id), g] : g), Oe.value = "", Ce.value = [];
     }
-    function He(g) {
-      const v = W.value.filter((U) => U.ref[1] !== g);
-      j(w.value ? v : void 0);
+    function Ge(m) {
+      const f = K.value.filter(($) => $.ref[1] !== m);
+      B(_.value ? f : void 0);
     }
-    function st(g) {
-      Se({ name: "product", id: r.catalogId, product: g });
+    function mt(m) {
+      Te({ name: "product", id: r.catalogId, product: m });
     }
-    async function ne() {
-      if (m.value === "product")
-        for (const g of W.value) {
-          const v = g.ref[1];
-          if (!ke.value[v])
+    async function de() {
+      if (v.value === "product")
+        for (const m of K.value) {
+          const f = m.ref[1];
+          if (!Se.value[f])
             try {
-              const U = await D.product(r.catalogId, { id: v }), a = U.values?.["core.name"]?.value, o = typeof a == "string" && a.trim() ? a.trim() : void 0;
-              ke.value[v] = { sku: U.product.sku, title: o };
+              const $ = await D.product(r.catalogId, { id: f }), g = $.values?.["core.name"]?.value, N = typeof g == "string" && g.trim() ? g.trim() : void 0;
+              Se.value[f] = { sku: $.product.sku, title: N };
             } catch {
-              ke.value[v] = { sku: "Linked product" };
+              Se.value[f] = { sku: "Linked product" };
             }
         }
     }
-    Ke(ne), ce(W, ne);
-    const se = b({}), re = b(""), ve = b(!1), we = M(() => {
-      const g = d.value.config?.max_bytes;
-      return typeof g == "number" && g > 0 ? Math.min(g, _r) : _r;
-    }), _e = M(() => {
-      const g = d.value.config?.media_types;
-      return Array.isArray(g) && g.length ? g.filter((v) => typeof v == "string").join(",") : void 0;
+    pt(de), me(K, de);
+    const ge = y({}), te = y({}), xe = /* @__PURE__ */ new Set(), be = /* @__PURE__ */ new Map(), ue = y(null), ne = y(""), Fe = y(!1);
+    let ve = !1;
+    const Qe = F(() => {
+      const m = d.value.config?.max_bytes;
+      return typeof m == "number" && m > 0 ? Math.min(m, zr) : zr;
+    }), $e = F(() => {
+      const m = d.value.config?.media_types;
+      return Array.isArray(m) && m.length ? m.filter((f) => typeof f == "string").join(",") : void 0;
     });
-    async function le() {
-      if (!(m.value !== "asset" || typeof D.assetMeta != "function"))
-        for (const g of W.value) {
-          const v = g.ref[1];
-          if (!se.value[v])
-            try {
-              const U = await D.assetMeta(r.catalogId, v);
-              U && (se.value[v] = U);
-            } catch {
-            }
-        }
+    function le(m, f) {
+      return `${m}\0${f}`;
     }
-    Ke(le), ce(W, le);
-    async function lt(g) {
-      const v = g.files, U = Array.isArray(v) ? v : v ? [v] : [];
-      if (!U.length || typeof D.uploadAsset != "function") return;
-      re.value = "";
-      const a = w.value ? U : [U[0]];
-      for (const o of a) {
-        if (o.size <= 0) {
-          re.value = `${o.name || "File"} is empty.`;
+    function Z(m) {
+      return ge.value[le(r.catalogId, m)];
+    }
+    function Pe(m) {
+      return te.value[le(r.catalogId, m)];
+    }
+    function Ee() {
+      return v.value !== "asset" ? /* @__PURE__ */ new Set() : new Set(K.value.map((m) => le(r.catalogId, m.ref[1])));
+    }
+    function Xe(m) {
+      const f = te.value[m];
+      if (!f) return;
+      const $ = { ...te.value };
+      delete $[m], te.value = $, URL.revokeObjectURL(f);
+    }
+    function De() {
+      const m = Ee();
+      for (const f of Object.keys(te.value))
+        m.has(f) || Xe(f);
+    }
+    async function ft(m, f) {
+      if (typeof D.assetBlob != "function") return;
+      const $ = le(m, f);
+      if (!(te.value[$] || xe.has($))) {
+        xe.add($);
+        try {
+          const g = await D.assetBlob(m, f);
+          if (ve || !Ee().has($)) return;
+          const N = URL.createObjectURL(g);
+          if (ve || !Ee().has($)) {
+            URL.revokeObjectURL(N);
+            return;
+          }
+          const ce = te.value[$];
+          te.value = { ...te.value, [$]: N }, ce && ce !== N && URL.revokeObjectURL(ce);
+        } catch {
+        } finally {
+          xe.delete($);
+        }
+      }
+    }
+    async function Re(m, f) {
+      const $ = le(m, f);
+      let g = ge.value[$];
+      if (!g && typeof D.assetMeta == "function")
+        try {
+          const N = await D.assetMeta(m, f);
+          if (ve || !Ee().has($)) return;
+          N && (g = N, ge.value = { ...ge.value, [$]: N });
+        } catch {
+        }
+      ve || !Ee().has($) || Cr(g?.media_type) && await ft(m, f);
+    }
+    function He() {
+      if (De(), v.value !== "asset") return;
+      const m = r.catalogId;
+      for (const f of K.value)
+        Re(m, f.ref[1]);
+    }
+    me([() => r.catalogId, v, K], He, { immediate: !0 }), pa(() => {
+      ve = !0;
+      for (const m of Object.values(te.value)) URL.revokeObjectURL(m);
+      te.value = {}, xe.clear();
+      for (const [m, f] of be)
+        clearTimeout(f), URL.revokeObjectURL(m);
+      be.clear();
+    });
+    function Ze(m, f) {
+      const $ = document.createElement("a");
+      $.href = m, $.download = f, document.body.appendChild($), $.click(), $.remove();
+    }
+    async function vt(m) {
+      if (ue.value === m) return;
+      const f = r.catalogId, $ = le(f, m), g = ge.value[$]?.filename || "asset";
+      ne.value = "";
+      const N = te.value[$];
+      if (N) {
+        Ze(N, g);
+        return;
+      }
+      if (typeof D.assetBlob == "function") {
+        ue.value = m;
+        try {
+          const ce = await D.assetBlob(f, m);
+          if (ve) return;
+          const st = URL.createObjectURL(ce);
+          Ze(st, g);
+          const Le = setTimeout(() => {
+            be.delete(st), URL.revokeObjectURL(st);
+          }, 1e4);
+          be.set(st, Le);
+        } catch (ce) {
+          ve || (ne.value = ce instanceof Error ? ce.message : "Could not download file.");
+        } finally {
+          ue.value === m && (ue.value = null);
+        }
+      }
+    }
+    async function et(m) {
+      const f = m.files, $ = Array.isArray(f) ? f : f ? [f] : [];
+      if (!$.length || typeof D.uploadAsset != "function") return;
+      ne.value = "";
+      const g = _.value ? $ : [$[0]];
+      for (const N of g) {
+        if (N.size <= 0) {
+          ne.value = `${N.name || "File"} is empty.`;
           return;
         }
-        if (o.size > we.value) {
-          re.value = `${o.name || "File"} exceeds the ${yr(we.value)} limit.`;
+        if (N.size > Qe.value) {
+          ne.value = `${N.name || "File"} exceeds the ${Sr(Qe.value)} limit.`;
           return;
         }
       }
-      ve.value = !0;
+      Fe.value = !0;
       try {
-        let o = [...W.value];
-        for (const n of a) {
-          const f = await D.uploadAsset(r.catalogId, n, r.attributeCode);
-          se.value[f.asset_id] = {
-            asset_id: f.asset_id,
-            filename: f.filename,
-            media_type: f.media_type,
-            size: f.size
+        let N = [...K.value];
+        const ce = r.catalogId;
+        for (const st of g) {
+          const Le = await D.uploadAsset(ce, st, r.attributeCode), ea = le(ce, Le.asset_id);
+          ge.value = {
+            ...ge.value,
+            [ea]: {
+              asset_id: Le.asset_id,
+              filename: Le.filename,
+              media_type: Le.media_type,
+              size: Le.size
+            }
           };
-          const O = { ref: ["asset", f.asset_id] };
-          o = w.value ? [...o.filter((F) => F.ref[1] !== f.asset_id), O] : [O];
+          const ir = { ref: ["asset", Le.asset_id] };
+          N = _.value ? [...N.filter((ta) => ta.ref[1] !== Le.asset_id), ir] : [ir];
         }
-        j(w.value ? o : o[0]);
-      } catch (o) {
-        re.value = o instanceof Error ? o.message : "Could not upload file.";
+        B(_.value ? N : N[0]);
+      } catch (N) {
+        ne.value = N instanceof Error ? N.message : "Could not upload file.";
       } finally {
-        ve.value = !1;
+        Fe.value = !1;
       }
     }
-    const de = b({});
-    async function qe() {
-      if (!(m.value !== "component" || typeof D.componentMeta != "function"))
-        for (const g of W.value) {
-          const v = g.ref[1];
-          if (!de.value[v])
+    const l = y({});
+    async function i() {
+      if (!(v.value !== "component" || typeof D.componentMeta != "function"))
+        for (const m of K.value) {
+          const f = m.ref[1];
+          if (!l.value[f])
             try {
-              const U = await D.componentMeta(v);
-              U && (de.value[v] = U);
+              const $ = await D.componentMeta(f);
+              $ && (l.value[f] = $);
             } catch {
             }
         }
     }
-    Ke(qe), ce(W, qe);
-    function ue(g) {
-      return de.value[g]?.title || "Linked component";
+    pt(i), me(K, i);
+    function o(m) {
+      return l.value[m]?.title || "Linked component";
     }
-    function me(g) {
-      return de.value[g]?.icon;
+    function h(m) {
+      return l.value[m]?.icon;
     }
-    function te(g) {
-      return de.value[g]?.route;
+    function R(m) {
+      return l.value[m]?.route;
     }
-    function Ve(g) {
-      const v = te(g);
-      v && Pt.navigate(v);
+    function H(m) {
+      const f = R(m);
+      f && jt.navigate(f);
     }
-    function Xe(g) {
-      const v = g.split(",").map((a) => a.trim()).filter(Boolean);
-      if (!v.length) return j(void 0);
-      const U = v.map((a) => ({ ref: [m.value, a] }));
-      j(w.value ? U : U[0]);
+    function ie(m) {
+      const f = m.split(",").map((g) => g.trim()).filter(Boolean);
+      if (!f.length) return B(void 0);
+      const $ = f.map((g) => ({ ref: [v.value, g] }));
+      B(_.value ? $ : $[0]);
     }
-    const We = M(() => typeof r.modelValue == "string" ? r.modelValue.slice(0, $t(d.value) ? 10 : 16) : "");
-    function Re(g) {
-      if (!g) return j(void 0);
-      j($t(d.value) ? g : g + ":00Z");
+    const G = F(() => typeof r.modelValue == "string" ? r.modelValue.slice(0, At(d.value) ? 10 : 16) : "");
+    function ze(m) {
+      if (!m) return B(void 0);
+      B(At(d.value) ? m : m + ":00Z");
     }
-    const Ze = M(() => JSON.stringify(r.modelValue ?? null)), Te = M(() => JSON.stringify(r.attribute.config ?? {}));
-    function Ie(g) {
-      const v = g.detail;
-      j(v && typeof v == "object" && "value" in v ? v.value : v);
+    const tt = F(() => JSON.stringify(r.modelValue ?? null)), nt = F(() => JSON.stringify(r.attribute.config ?? {}));
+    function X(m) {
+      const f = m.detail;
+      B(f && typeof f == "object" && "value" in f ? f.value : f);
     }
-    return (g, v) => {
-      const U = aa("FieldControl", !0);
-      return l(), u(N, null, [
-        T.value ? (l(), u("p", {
+    return (m, f) => {
+      const $ = da("FieldControl", !0);
+      return s(), u(j, null, [
+        O.value ? (s(), u("p", {
           key: 0,
-          class: ge(["pim-read", { muted: !C.value }])
-        }, $(C.value || "Not set"), 3)) : w.value && e.attribute.form !== "ref" && !e.editorTag ? (l(), u("div", qi, [
-          (l(!0), u(N, null, Y(k.value, (a, o) => (l(), u("div", {
-            key: _.value[o],
+          class: ke(["pim-read", { muted: !S.value }])
+        }, z(S.value || "Not set"), 3)) : _.value && e.attribute.form !== "ref" && !e.editorTag ? (s(), u("div", Xi, [
+          (s(!0), u(j, null, Q(w.value, (g, N) => (s(), u("div", {
+            key: C.value[N],
             class: "row"
           }, [
-            y(U, {
+            k($, {
               "catalog-id": e.catalogId,
               "attribute-code": e.attributeCode,
               attribute: { ...e.attribute, cardinality: "one" },
-              "input-id": S.value + "-" + o,
+              "input-id": E.value + "-" + N,
               revision: e.revision,
-              "model-value": a,
+              "model-value": g,
               disabled: e.disabled,
               context: e.context,
-              "onUpdate:modelValue": (n) => V(o, n),
-              onValidity: (n) => oe(_.value[o], n)
+              "onUpdate:modelValue": (ce) => A(N, ce),
+              onValidity: (ce) => se(C.value[N], ce)
             }, null, 8, ["catalog-id", "attribute-code", "attribute", "input-id", "revision", "model-value", "disabled", "context", "onUpdate:modelValue", "onValidity"]),
-            y(c(H), {
+            k(c(q), {
               type: "button",
               disabled: e.disabled,
-              "aria-label": "Remove value " + (o + 1),
-              onClick: (n) => ee(o),
+              "aria-label": "Remove value " + (N + 1),
+              onClick: (ce) => oe(N),
               severity: "secondary",
               outlined: ""
             }, {
-              default: R(() => [
-                y(c(q), {
+              default: U(() => [
+                k(c(J), {
                   icon: "tabler:x",
                   "aria-hidden": "true"
                 }),
-                v[12] || (v[12] = B(" Remove", -1))
+                f[12] || (f[12] = W(" Remove", -1))
               ]),
               _: 1
             }, 8, ["disabled", "aria-label", "onClick"])
           ]))), 128)),
-          y(c(H), {
+          k(c(q), {
             type: "button",
             disabled: e.disabled,
-            onClick: A,
+            onClick: P,
             severity: "secondary",
             outlined: ""
           }, {
-            default: R(() => [
-              y(c(q), {
+            default: U(() => [
+              k(c(J), {
                 icon: "tabler:plus",
                 "aria-hidden": "true"
               }),
-              v[13] || (v[13] = B(" Add value", -1))
+              f[13] || (f[13] = W(" Add value", -1))
             ]),
             _: 1
           }, 8, ["disabled"])
-        ])) : e.editorTag ? (l(), P(he(e.editorTag), {
+        ])) : e.editorTag ? (s(), L(ye(e.editorTag), {
           key: 2,
           "catalog-id": e.catalogId,
-          value: Ze.value,
-          config: Te.value,
+          value: tt.value,
+          config: nt.value,
           context: JSON.stringify(e.context ?? {}),
           cardinality: e.attribute.cardinality,
           label: e.label,
           readonly: e.disabled || void 0,
-          onChange: Ie
-        }, null, 40, ["catalog-id", "value", "config", "context", "cardinality", "label", "readonly"])) : e.attribute.form === "bool" ? (l(), u("label", Wi, [
-          y(c(wa), {
-            "input-id": S.value,
+          onChange: X
+        }, null, 40, ["catalog-id", "value", "config", "context", "cardinality", "label", "readonly"])) : e.attribute.form === "bool" ? (s(), u("label", Zi, [
+          k(c(Ta), {
+            "input-id": E.value,
             "model-value": e.modelValue === !0,
             disabled: e.disabled,
-            "onUpdate:modelValue": v[0] || (v[0] = (a) => j(a))
+            "onUpdate:modelValue": f[0] || (f[0] = (g) => B(g))
           }, null, 8, ["input-id", "model-value", "disabled"]),
-          x("span", null, $(e.modelValue === !0 ? "Yes" : e.modelValue === !1 ? "No" : "Not set"), 1)
-        ])) : c(Kt)(e.attribute) ? (l(), u("div", Ji, [
-          y(c(Pe), Me(ie.value, {
-            id: S.value,
+          b("span", null, z(e.modelValue === !0 ? "Yes" : e.modelValue === !1 ? "No" : "Not set"), 1)
+        ])) : c(Gt)(e.attribute) ? (s(), u("div", en, [
+          k(c(je), qe(pe.value, {
+            id: E.value,
             type: "text",
             inputmode: "decimal",
-            value: Qe.value,
+            value: it.value,
             disabled: e.disabled,
-            onInput: v[1] || (v[1] = (a) => j(a.target.value === "" ? void 0 : a.target.value))
+            onInput: f[1] || (f[1] = (g) => B(g.target.value === "" ? void 0 : g.target.value))
           }), null, 16, ["id", "value", "disabled"]),
-          x("span", Ki, $(c(Kt)(e.attribute)), 1)
-        ])) : e.attribute.form === "int" || e.attribute.form === "dec" ? (l(), P(c(Pe), Me({ key: 5 }, ie.value, {
-          id: S.value,
+          b("span", tn, z(c(Gt)(e.attribute)), 1)
+        ])) : e.attribute.form === "int" || e.attribute.form === "dec" ? (s(), L(c(je), qe({ key: 5 }, pe.value, {
+          id: E.value,
           type: "text",
           inputmode: "decimal",
-          value: Qe.value,
+          value: it.value,
           disabled: e.disabled,
-          onInput: v[2] || (v[2] = (a) => j(a.target.value === "" ? void 0 : a.target.value))
-        }), null, 16, ["id", "value", "disabled"])) : e.attribute.form === "quantity" ? (l(), u("div", Yi, [
-          y(c(Pe), Me(ie.value, {
-            id: S.value,
+          onInput: f[2] || (f[2] = (g) => B(g.target.value === "" ? void 0 : g.target.value))
+        }), null, 16, ["id", "value", "disabled"])) : e.attribute.form === "quantity" ? (s(), u("div", rn, [
+          k(c(je), qe(pe.value, {
+            id: E.value,
             type: "text",
             inputmode: "decimal",
-            value: Ne.value.amount,
+            value: Be.value.amount,
             disabled: e.disabled,
-            onInput: v[3] || (v[3] = (a) => fe(a.target.value, Ne.value.unit))
+            onInput: f[3] || (f[3] = (g) => he(g.target.value, Be.value.unit))
           }), null, 16, ["id", "value", "disabled"]),
-          y(c(ot), {
-            "model-value": Ne.value.unit,
+          k(c(dt), {
+            "model-value": Be.value.unit,
             disabled: e.disabled,
-            "onUpdate:modelValue": v[4] || (v[4] = (a) => fe(Ne.value.amount, a)),
+            "onUpdate:modelValue": f[4] || (f[4] = (g) => he(Be.value.amount, g)),
             class: "unit",
             "aria-label": e.label && e.label + " unit",
-            options: [...$e.value.map((a) => ({ value: a, label: String(a) }))],
+            options: [...Ae.value.map((g) => ({ value: g, label: String(g) }))],
             "option-label": "label",
             "option-value": "value",
             appendTo: "self"
           }, null, 8, ["model-value", "disabled", "aria-label", "options"])
-        ])) : e.attribute.form === "time" ? (l(), P(c(Pe), Me({ key: 7 }, ie.value, {
-          id: S.value,
-          type: c($t)(e.attribute) ? "date" : "datetime-local",
-          value: We.value,
+        ])) : e.attribute.form === "time" ? (s(), L(c(je), qe({ key: 7 }, pe.value, {
+          id: E.value,
+          type: c(At)(e.attribute) ? "date" : "datetime-local",
+          value: G.value,
           disabled: e.disabled,
-          onInput: v[5] || (v[5] = (a) => Re(a.target.value))
-        }), null, 16, ["id", "type", "value", "disabled"])) : e.attribute.form === "ref" && m.value === "term" ? (l(), P(Bi, {
+          onInput: f[5] || (f[5] = (g) => ze(g.target.value))
+        }), null, 16, ["id", "type", "value", "disabled"])) : e.attribute.form === "ref" && v.value === "term" ? (s(), L(Yi, {
           key: 8,
           readonly: e.readonly,
           "catalog-id": e.catalogId,
@@ -2881,221 +2993,226 @@ const qi = {
           "model-value": e.modelValue,
           disabled: e.disabled,
           revision: e.revision,
-          "input-id": S.value,
+          "input-id": E.value,
           label: e.label,
-          "onUpdate:modelValue": j
-        }, null, 8, ["readonly", "catalog-id", "attribute", "model-value", "disabled", "revision", "input-id", "label"])) : e.attribute.form === "ref" && m.value === "asset" ? (l(), u("div", Gi, [
-          re.value ? (l(), u("div", Qi, $(re.value), 1)) : E("", !0),
-          W.value.length ? (l(), u("div", Xi, [
-            (l(!0), u(N, null, Y(W.value, (a) => (l(), u("div", {
-              key: a.ref[1],
+          "onUpdate:modelValue": B
+        }, null, 8, ["readonly", "catalog-id", "attribute", "model-value", "disabled", "revision", "input-id", "label"])) : e.attribute.form === "ref" && v.value === "asset" ? (s(), u("div", an, [
+          ne.value ? (s(), u("div", on, z(ne.value), 1)) : T("", !0),
+          K.value.length ? (s(), u("div", nn, [
+            (s(!0), u(j, null, Q(K.value, (g) => (s(), u("div", {
+              key: g.ref[1],
               class: "pim-asset-item"
             }, [
-              x("a", {
-                href: c(Ht)(e.catalogId, a.ref[1]),
-                target: "_blank",
-                rel: "noopener noreferrer",
-                class: "pim-asset-link"
-              }, [
-                c(qo)(se.value[a.ref[1]]?.media_type) ? (l(), u("img", {
-                  key: 0,
-                  class: "pim-asset-thumb",
-                  src: c(Ht)(e.catalogId, a.ref[1]),
-                  alt: se.value[a.ref[1]]?.filename || "Image preview"
-                }, null, 8, en)) : (l(), P(c(q), {
-                  key: 1,
-                  icon: "tabler:file",
-                  class: "pim-asset-icon",
-                  "aria-hidden": "true"
-                })),
-                x("span", tn, [
-                  x("span", rn, $(se.value[a.ref[1]]?.filename || "Attached file"), 1),
-                  se.value[a.ref[1]]?.size != null ? (l(), u("span", an, $(c(yr)(se.value[a.ref[1]].size)), 1)) : E("", !0)
-                ])
-              ], 8, Zi),
-              !e.disabled && !e.readonly ? (l(), P(c(H), {
+              k(c(q), {
+                unstyled: "",
+                type: "button",
+                class: "pim-asset-link kx-focus-outline",
+                disabled: ue.value === g.ref[1],
+                "aria-label": "Download " + (Z(g.ref[1])?.filename || "Attached file"),
+                onClick: (N) => vt(g.ref[1])
+              }, {
+                default: U(() => [
+                  c(Cr)(Z(g.ref[1])?.media_type) && Pe(g.ref[1]) ? (s(), u("img", {
+                    key: 0,
+                    class: "pim-asset-thumb",
+                    src: Pe(g.ref[1]),
+                    alt: Z(g.ref[1])?.filename || "Image preview"
+                  }, null, 8, sn)) : (s(), L(c(J), {
+                    key: 1,
+                    icon: "tabler:file",
+                    class: "pim-asset-icon",
+                    "aria-hidden": "true"
+                  })),
+                  b("span", ln, [
+                    b("span", cn, z(Z(g.ref[1])?.filename || "Attached file"), 1),
+                    Z(g.ref[1])?.size != null ? (s(), u("span", pn, z(c(Sr)(Z(g.ref[1]).size)), 1)) : T("", !0)
+                  ])
+                ]),
+                _: 2
+              }, 1032, ["disabled", "aria-label", "onClick"]),
+              !e.disabled && !e.readonly ? (s(), L(c(q), {
                 key: 0,
                 type: "button",
-                "aria-label": "Remove " + (se.value[a.ref[1]]?.filename || "file"),
-                onClick: (o) => He(a.ref[1]),
+                "aria-label": "Remove " + (Z(g.ref[1])?.filename || "file"),
+                onClick: (N) => Ge(g.ref[1]),
                 size: "small",
                 text: "",
                 severity: "secondary"
               }, {
-                default: R(() => [
-                  y(c(q), {
+                default: U(() => [
+                  k(c(J), {
                     icon: "tabler:x",
                     "aria-hidden": "true"
                   })
                 ]),
                 _: 1
-              }, 8, ["aria-label", "onClick"])) : E("", !0)
+              }, 8, ["aria-label", "onClick"])) : T("", !0)
             ]))), 128))
-          ])) : E("", !0),
-          e.readonly && !W.value.length ? (l(), u("p", on, "Not set")) : E("", !0),
-          !e.disabled && !e.readonly && (w.value || !W.value.length) ? (l(), u("div", nn, [
-            y(c(_a), {
+          ])) : T("", !0),
+          e.readonly && !K.value.length ? (s(), u("p", dn, "Not set")) : T("", !0),
+          !e.disabled && !e.readonly && (_.value || !K.value.length) ? (s(), u("div", un, [
+            k(c(Aa), {
               mode: "basic",
               "custom-upload": "",
               auto: "",
-              accept: _e.value,
-              multiple: w.value,
-              disabled: e.disabled || ve.value,
-              "choose-label": ve.value ? "Uploading…" : w.value ? "Upload files" : "Upload file",
+              accept: $e.value,
+              multiple: _.value,
+              disabled: e.disabled || Fe.value,
+              "choose-label": Fe.value ? "Uploading…" : _.value ? "Upload files" : "Upload file",
               "choose-button-props": { severity: "secondary", outlined: !0, size: "small" },
-              onUploader: lt
+              onUploader: et
             }, null, 8, ["accept", "multiple", "disabled", "choose-label"])
-          ])) : E("", !0)
-        ])) : e.attribute.form === "ref" && m.value === "product" ? (l(), u("div", sn, [
-          Ee.value ? (l(), u("div", ln, $(Ee.value), 1)) : E("", !0),
-          W.value.length ? (l(), u("div", cn, [
-            (l(!0), u(N, null, Y(W.value, (a) => (l(), P(c(Ye), {
-              key: a.ref[1],
+          ])) : T("", !0)
+        ])) : e.attribute.form === "ref" && v.value === "product" ? (s(), u("div", mn, [
+          Ie.value ? (s(), u("div", fn, z(Ie.value), 1)) : T("", !0),
+          K.value.length ? (s(), u("div", vn, [
+            (s(!0), u(j, null, Q(K.value, (g) => (s(), L(c(at), {
+              key: g.ref[1],
               class: "kx-tag-sm",
               severity: "secondary"
             }, {
-              default: R(() => [
-                y(c(H), {
+              default: U(() => [
+                k(c(q), {
                   unstyled: "",
                   type: "button",
                   class: "pim-chip-link kx-focus-outline mono",
-                  onClick: (o) => st(a.ref[1])
+                  onClick: (N) => mt(g.ref[1])
                 }, {
-                  default: R(() => [
-                    B($(c(Dr)(ke.value[a.ref[1]]) || "…"), 1)
+                  default: U(() => [
+                    W(z(c(Kr)(Se.value[g.ref[1]]) || "…"), 1)
                   ]),
                   _: 2
                 }, 1032, ["onClick"]),
-                !e.disabled && !e.readonly ? (l(), P(c(H), {
+                !e.disabled && !e.readonly ? (s(), L(c(q), {
                   key: 0,
                   type: "button",
-                  "aria-label": "Remove " + (ke.value[a.ref[1]]?.sku ?? a.ref[1]),
-                  onClick: (o) => He(a.ref[1]),
+                  "aria-label": "Remove " + (Se.value[g.ref[1]]?.sku ?? g.ref[1]),
+                  onClick: (N) => Ge(g.ref[1]),
                   size: "small",
                   text: "",
                   severity: "secondary"
                 }, {
-                  default: R(() => [
-                    y(c(q), {
+                  default: U(() => [
+                    k(c(J), {
                       icon: "tabler:x",
                       "aria-hidden": "true"
                     })
                   ]),
                   _: 1
-                }, 8, ["aria-label", "onClick"])) : E("", !0)
+                }, 8, ["aria-label", "onClick"])) : T("", !0)
               ]),
               _: 2
             }, 1024))), 128))
-          ])) : E("", !0),
-          e.readonly && !W.value.length ? (l(), u("p", pn, "Not set")) : E("", !0),
-          !e.disabled && !e.readonly ? Sr((l(), P(c(ka), {
+          ])) : T("", !0),
+          e.readonly && !K.value.length ? (s(), u("p", hn, "Not set")) : T("", !0),
+          !e.disabled && !e.readonly ? Tr((s(), L(c(Va), {
             key: 3,
-            "input-id": S.value,
-            modelValue: ze.value,
-            "onUpdate:modelValue": v[6] || (v[6] = (a) => ze.value = a),
-            suggestions: ye.value,
+            "input-id": E.value,
+            modelValue: Oe.value,
+            "onUpdate:modelValue": f[6] || (f[6] = (g) => Oe.value = g),
+            suggestions: Ce.value,
             "option-label": "sku",
             appendTo: "self",
             placeholder: "Search products by SKU or text",
             delay: 200,
-            onComplete: Be,
-            onItemSelect: v[7] || (v[7] = (a) => De(a.value))
+            onComplete: Ke,
+            onItemSelect: f[7] || (f[7] = (g) => Ye(g.value))
           }, null, 8, ["input-id", "modelValue", "suggestions"])), [
-            [$r, w.value || !W.value.length]
-          ]) : E("", !0)
-        ])) : e.readonly && e.attribute.form === "ref" && m.value === "component" && !e.linkTag ? (l(), u("div", {
+            [Ar, _.value || !K.value.length]
+          ]) : T("", !0)
+        ])) : e.readonly && e.attribute.form === "ref" && v.value === "component" && !e.linkTag ? (s(), u("div", {
           key: 11,
-          class: ge(["pim-read", { muted: !W.value.length }])
+          class: ke(["pim-read", { muted: !K.value.length }])
         }, [
-          W.value.length ? e.detailTag ? (l(!0), u(N, { key: 1 }, Y(W.value, (a) => (l(), P(he(e.detailTag), {
-            key: a.ref[1],
+          K.value.length ? e.detailTag ? (s(!0), u(j, { key: 1 }, Q(K.value, (g) => (s(), L(ye(e.detailTag), {
+            key: g.ref[1],
             "catalog-id": e.catalogId,
-            kind: m.value,
-            target: a.ref[1]
-          }, null, 8, ["catalog-id", "kind", "target"]))), 128)) : (l(), u("div", dn, [
-            (l(!0), u(N, null, Y(W.value, (a) => (l(), P(c(Ye), {
-              key: a.ref[1],
+            kind: v.value,
+            target: g.ref[1]
+          }, null, 8, ["catalog-id", "kind", "target"]))), 128)) : (s(), u("div", gn, [
+            (s(!0), u(j, null, Q(K.value, (g) => (s(), L(c(at), {
+              key: g.ref[1],
               class: "kx-tag-sm",
               severity: "secondary"
             }, {
-              default: R(() => [
-                me(a.ref[1]) ? (l(), P(c(q), {
+              default: U(() => [
+                h(g.ref[1]) ? (s(), L(c(J), {
                   key: 0,
-                  icon: me(a.ref[1]),
+                  icon: h(g.ref[1]),
                   "aria-hidden": "true"
-                }, null, 8, ["icon"])) : E("", !0),
-                te(a.ref[1]) ? (l(), P(c(H), {
+                }, null, 8, ["icon"])) : T("", !0),
+                R(g.ref[1]) ? (s(), L(c(q), {
                   key: 1,
                   unstyled: "",
                   type: "button",
                   class: "pim-chip-link kx-focus-outline",
-                  onClick: (o) => Ve(a.ref[1])
+                  onClick: (N) => H(g.ref[1])
                 }, {
-                  default: R(() => [
-                    B($(ue(a.ref[1])), 1)
+                  default: U(() => [
+                    W(z(o(g.ref[1])), 1)
                   ]),
                   _: 2
-                }, 1032, ["onClick"])) : (l(), u("span", un, $(ue(a.ref[1])), 1))
+                }, 1032, ["onClick"])) : (s(), u("span", xn, z(o(g.ref[1])), 1))
               ]),
               _: 2
             }, 1024))), 128))
-          ])) : (l(), u(N, { key: 0 }, [
-            B("Not set")
+          ])) : (s(), u(j, { key: 0 }, [
+            W("Not set")
           ], 64))
-        ], 2)) : e.readonly && e.attribute.form === "ref" && e.linkTag ? (l(), u("p", {
+        ], 2)) : e.readonly && e.attribute.form === "ref" && e.linkTag ? (s(), u("p", {
           key: 12,
-          class: ge(["pim-read", { muted: !W.value.length }])
+          class: ke(["pim-read", { muted: !K.value.length }])
         }, [
-          W.value.length ? e.detailTag ? (l(!0), u(N, { key: 1 }, Y(W.value, (a) => (l(), P(he(e.detailTag), {
-            key: a.ref[1],
+          K.value.length ? e.detailTag ? (s(!0), u(j, { key: 1 }, Q(K.value, (g) => (s(), L(ye(e.detailTag), {
+            key: g.ref[1],
             "catalog-id": e.catalogId,
-            kind: m.value,
-            target: a.ref[1]
-          }, null, 8, ["catalog-id", "kind", "target"]))), 128)) : (l(), u(N, { key: 2 }, [
-            B($(C.value), 1)
-          ], 64)) : (l(), u(N, { key: 0 }, [
-            B("Not set")
+            kind: v.value,
+            target: g.ref[1]
+          }, null, 8, ["catalog-id", "kind", "target"]))), 128)) : (s(), u(j, { key: 2 }, [
+            W(z(S.value), 1)
+          ], 64)) : (s(), u(j, { key: 0 }, [
+            W("Not set")
           ], 64))
-        ], 2)) : e.attribute.form === "ref" && m.value === "component" && !e.linkTag ? (l(), u("div", {
+        ], 2)) : e.attribute.form === "ref" && v.value === "component" && !e.linkTag ? (s(), u("div", {
           key: 13,
           class: "pim-stack",
           inert: e.disabled || void 0
         }, [
-          W.value.length ? (l(), u("div", fn, [
-            (l(!0), u(N, null, Y(W.value, (a) => (l(), P(c(Ye), {
-              key: a.ref[1],
+          K.value.length ? (s(), u("div", yn, [
+            (s(!0), u(j, null, Q(K.value, (g) => (s(), L(c(at), {
+              key: g.ref[1],
               class: "kx-tag-sm",
               severity: "secondary"
             }, {
-              default: R(() => [
-                me(a.ref[1]) ? (l(), P(c(q), {
+              default: U(() => [
+                h(g.ref[1]) ? (s(), L(c(J), {
                   key: 0,
-                  icon: me(a.ref[1]),
+                  icon: h(g.ref[1]),
                   "aria-hidden": "true"
-                }, null, 8, ["icon"])) : E("", !0),
-                te(a.ref[1]) ? (l(), P(c(H), {
+                }, null, 8, ["icon"])) : T("", !0),
+                R(g.ref[1]) ? (s(), L(c(q), {
                   key: 1,
                   unstyled: "",
                   type: "button",
                   class: "pim-chip-link kx-focus-outline",
-                  onClick: (o) => Ve(a.ref[1])
+                  onClick: (N) => H(g.ref[1])
                 }, {
-                  default: R(() => [
-                    B($(ue(a.ref[1])), 1)
+                  default: U(() => [
+                    W(z(o(g.ref[1])), 1)
                   ]),
                   _: 2
-                }, 1032, ["onClick"])) : (l(), u("span", vn, $(ue(a.ref[1])), 1)),
-                e.disabled ? E("", !0) : (l(), P(c(H), {
+                }, 1032, ["onClick"])) : (s(), u("span", kn, z(o(g.ref[1])), 1)),
+                e.disabled ? T("", !0) : (s(), L(c(q), {
                   key: 3,
                   type: "button",
-                  "aria-label": de.value[a.ref[1]]?.title ? "Remove " + de.value[a.ref[1]].title : "Remove component",
-                  onClick: (o) => He(a.ref[1]),
+                  "aria-label": l.value[g.ref[1]]?.title ? "Remove " + l.value[g.ref[1]].title : "Remove component",
+                  onClick: (N) => Ge(g.ref[1]),
                   text: "",
                   severity: "secondary",
                   size: "small"
                 }, {
-                  default: R(() => [
-                    y(c(q), {
+                  default: U(() => [
+                    k(c(J), {
                       icon: "tabler:x",
                       "aria-hidden": "true"
                     })
@@ -3105,563 +3222,563 @@ const qi = {
               ]),
               _: 2
             }, 1024))), 128))
-          ])) : E("", !0),
-          s.value ? (l(), u("wc-component-picker", {
+          ])) : T("", !0),
+          n.value ? (s(), u("wc-component-picker", {
             key: 1,
-            value: JSON.stringify({ thread_id: w.value ? "" : W.value[0]?.ref[1] ?? "" }),
+            value: JSON.stringify({ thread_id: _.value ? "" : K.value[0]?.ref[1] ?? "" }),
             onChange: p
-          }, null, 40, hn)) : (l(), u("span", gn, "Component picker is loading."))
-        ], 8, mn)) : e.attribute.form === "ref" && e.linkTag ? (l(), P(he(e.linkTag), {
+          }, null, 40, wn)) : (s(), u("span", _n, "Component picker is loading."))
+        ], 8, bn)) : e.attribute.form === "ref" && e.linkTag ? (s(), L(ye(e.linkTag), {
           key: 14,
           "catalog-id": e.catalogId,
-          kind: m.value,
-          value: Ze.value,
+          kind: v.value,
+          value: tt.value,
           context: JSON.stringify(e.context ?? {}),
           cardinality: e.attribute.cardinality,
           label: e.label,
           readonly: e.disabled || void 0,
-          onChange: Ie
-        }, null, 40, ["catalog-id", "kind", "value", "context", "cardinality", "label", "readonly"])) : e.attribute.form === "ref" ? (l(), P(c(Pe), Me({ key: 15 }, ie.value, {
-          id: S.value,
-          value: h.value.join(", "),
+          onChange: X
+        }, null, 40, ["catalog-id", "kind", "value", "context", "cardinality", "label", "readonly"])) : e.attribute.form === "ref" ? (s(), L(c(je), qe({ key: 15 }, pe.value, {
+          id: E.value,
+          value: x.value.join(", "),
           disabled: e.disabled,
-          placeholder: m.value + " id",
-          onInput: v[8] || (v[8] = (a) => Xe(a.target.value)),
+          placeholder: v.value + " id",
+          onInput: f[8] || (f[8] = (g) => ie(g.target.value)),
           class: "mono"
-        }), null, 16, ["id", "value", "disabled", "placeholder"])) : e.attribute.form === "record" ? (l(), P(c(or), Me({ key: 16 }, ie.value, {
-          id: S.value,
+        }), null, 16, ["id", "value", "disabled", "placeholder"])) : e.attribute.form === "record" ? (s(), L(c(sr), qe({ key: 16 }, pe.value, {
+          id: E.value,
           rows: "3",
-          value: xe.value,
+          value: we.value,
           disabled: e.disabled,
-          onInput: v[9] || (v[9] = (a) => Fe(a.target.value)),
+          onInput: f[9] || (f[9] = (g) => Je(g.target.value)),
           class: "mono"
-        }), null, 16, ["id", "value", "disabled"])) : e.attribute.type.endsWith(":rich_text") || e.attribute.type.endsWith(":text") && be.value.length > 80 ? (l(), P(c(or), Me({ key: 17 }, ie.value, {
-          id: S.value,
+        }), null, 16, ["id", "value", "disabled"])) : e.attribute.type.endsWith(":rich_text") || e.attribute.type.endsWith(":text") && _e.value.length > 80 ? (s(), L(c(sr), qe({ key: 17 }, pe.value, {
+          id: E.value,
           rows: "3",
-          value: be.value,
+          value: _e.value,
           disabled: e.disabled,
-          onInput: v[10] || (v[10] = (a) => j(a.target.value))
-        }), null, 16, ["id", "value", "disabled"])) : (l(), P(c(Pe), Me({ key: 18 }, ie.value, {
-          id: S.value,
+          onInput: f[10] || (f[10] = (g) => B(g.target.value))
+        }), null, 16, ["id", "value", "disabled"])) : (s(), L(c(je), qe({ key: 18 }, pe.value, {
+          id: E.value,
           class: { mono: e.attribute.type.endsWith(":identifier") },
           type: "text",
-          value: be.value,
+          value: _e.value,
           disabled: e.disabled,
-          onInput: v[11] || (v[11] = (a) => j(a.target.value))
+          onInput: f[11] || (f[11] = (g) => B(g.target.value))
         }), null, 16, ["id", "class", "value", "disabled"])),
-        L.value ? (l(), u("span", {
+        M.value ? (s(), u("span", {
           key: 19,
-          id: S.value + "-problem",
+          id: E.value + "-problem",
           class: "kx-err inline",
           role: "alert"
-        }, $(L.value), 9, xn)) : E("", !0),
-        e.attribute.form === "ref" && e.detailTag && !e.linkTag && !e.readonly ? (l(!0), u(N, { key: 20 }, Y(c(dt)(e.attribute, e.modelValue), (a) => (l(), P(he(e.detailTag), {
-          key: a.ref[1],
+        }, z(M.value), 9, Cn)) : T("", !0),
+        e.attribute.form === "ref" && e.detailTag && !e.linkTag && !e.readonly ? (s(!0), u(j, { key: 20 }, Q(c(xt)(e.attribute, e.modelValue), (g) => (s(), L(ye(e.detailTag), {
+          key: g.ref[1],
           "catalog-id": e.catalogId,
-          kind: m.value,
-          target: a.ref[1]
-        }, null, 8, ["catalog-id", "kind", "target"]))), 128)) : E("", !0)
+          kind: v.value,
+          target: g.ref[1]
+        }, null, 8, ["catalog-id", "kind", "target"]))), 128)) : T("", !0)
       ], 64);
     };
   }
 });
-function yn(e, t, r) {
+function $n(e, t, r) {
   if (r) return e.length - 1;
-  let i = 0;
-  return e.forEach((s, p) => {
-    s <= t && (i = p);
-  }), i;
+  let a = 0;
+  return e.forEach((n, p) => {
+    n <= t && (a = p);
+  }), a;
 }
-function kn(e, t) {
-  const r = b(""), i = b(!1);
-  let s = !1, p = null;
+function En(e, t) {
+  const r = y(""), a = y(!1);
+  let n = !1, p = null;
   const d = () => Array.from(e.value?.querySelectorAll("[data-aspect]") ?? []);
-  function m() {
-    if (!p || s) return;
-    const _ = d();
-    if (!_.length) return;
-    const z = p.getBoundingClientRect().top + (t.value?.offsetHeight ?? 0) + 24, I = p.scrollTop > 0 && p.scrollTop + p.clientHeight >= p.scrollHeight - 2;
-    r.value = _[yn(_.map((V) => V.getBoundingClientRect().top), z, I)].dataset.aspect ?? "";
+  function v() {
+    if (!p || n) return;
+    const C = d();
+    if (!C.length) return;
+    const V = p.getBoundingClientRect().top + (t.value?.offsetHeight ?? 0) + 24, I = p.scrollTop > 0 && p.scrollTop + p.clientHeight >= p.scrollHeight - 2;
+    r.value = C[$n(C.map((A) => A.getBoundingClientRect().top), V, I)].dataset.aspect ?? "";
   }
-  function h() {
+  function x() {
     if (!p) return;
-    const _ = i.value ? t.value?.offsetHeight ?? 0 : 0;
-    i.value = p.scrollHeight - _ > p.clientHeight + 1, m();
+    const C = a.value ? t.value?.offsetHeight ?? 0 : 0;
+    a.value = p.scrollHeight - C > p.clientHeight + 1, v();
   }
-  function w(_) {
-    const z = d().find((V) => V.dataset.aspect === _);
-    if (!z) return;
-    s = !0, r.value = _;
-    const I = z.ownerDocument.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    z.scrollIntoView({ behavior: I ? "auto" : "smooth", block: "start" });
+  function _(C) {
+    const V = d().find((A) => A.dataset.aspect === C);
+    if (!V) return;
+    n = !0, r.value = C;
+    const I = V.ownerDocument.defaultView?.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    V.scrollIntoView({ behavior: I ? "auto" : "smooth", block: "start" });
   }
-  const T = () => {
-    s = !1;
+  const O = () => {
+    n = !1;
   };
-  let C;
-  const S = ["wheel", "touchmove", "keydown", "pointerdown"];
-  function k() {
-    C?.disconnect(), p?.removeEventListener("scroll", m);
-    for (const _ of S) p?.removeEventListener(_, T);
+  let S;
+  const E = ["wheel", "touchmove", "keydown", "pointerdown"];
+  function w() {
+    S?.disconnect(), p?.removeEventListener("scroll", v);
+    for (const C of E) p?.removeEventListener(C, O);
     p = null;
   }
-  return ce(e, (_) => {
-    if (k(), p = _?.closest(".pim-page") ?? null, !(!_ || !p)) {
-      p.addEventListener("scroll", m, { passive: !0 });
-      for (const z of S) p.addEventListener(z, T, { passive: !0 });
-      C = new ResizeObserver(h), C.observe(p), C.observe(_);
+  return me(e, (C) => {
+    if (w(), p = C?.closest(".pim-page") ?? null, !(!C || !p)) {
+      p.addEventListener("scroll", v, { passive: !0 });
+      for (const V of E) p.addEventListener(V, O, { passive: !0 });
+      S = new ResizeObserver(x), S.observe(p), S.observe(C);
     }
-  }, { flush: "post" }), oa(k), { current: r, scrolls: i, jump: w };
+  }, { flush: "post" }), ua(w), { current: r, scrolls: a, jump: _ };
 }
-const wn = { class: "kx-head pim-head" }, _n = { class: "kx-head-icon" }, Cn = { class: "kx-head-text" }, Sn = { class: "pim-title-line" }, $n = ["title"], zn = { class: "mono" }, En = { class: "kx-head-sub" }, Vn = { class: "kx-head-actions" }, Tn = {
+const zn = { class: "kx-head pim-head" }, Vn = { class: "kx-head-icon" }, Tn = { class: "kx-head-text" }, An = { class: "pim-title-line" }, On = ["title"], In = { class: "mono" }, Pn = { class: "kx-head-sub" }, Rn = { class: "kx-head-actions" }, Ln = {
   key: 1,
   class: "muted small",
   role: "status"
-}, In = { class: "pim-status-value" }, An = ["data-status"], Pn = { class: "small muted" }, On = {
+}, Nn = { class: "pim-status-value" }, jn = ["data-status"], Un = { class: "small muted" }, Mn = {
   key: 1,
   class: "kx-err",
   role: "alert"
-}, Nn = {
+}, Bn = {
   key: 2,
   class: "kx-loading"
-}, Rn = {
+}, Fn = {
   key: 0,
   class: "pim-lineage small muted"
-}, Ln = { key: 0 }, jn = { class: "form pim-product-form" }, Mn = ["data-aspect"], Un = { class: "pim-aspect-head" }, Fn = { class: "pim-fields" }, Bn = { class: "pim-f-label" }, Dn = ["for"], Hn = ["title", "aria-label"], qn = {
+}, Dn = { key: 0 }, Hn = { class: "form pim-product-form" }, qn = ["data-aspect"], Wn = { class: "pim-aspect-head" }, Jn = { class: "pim-fields" }, Kn = { class: "pim-f-label" }, Yn = ["for"], Gn = ["title", "aria-label"], Qn = {
   key: 0,
   class: "pim-f-note on"
-}, Wn = {
+}, Xn = {
   key: 1,
   class: "pim-f-note"
-}, Jn = {
+}, Zn = {
   key: 0,
   class: "pim-extension-panel"
-}, Kn = { class: "pim-stack" }, Yn = { class: "pim-table" }, Gn = { class: "pim-group-head" }, Qn = { class: "pim-card-body pad pim-stack history" }, Xn = {
+}, es = { class: "pim-stack" }, ts = { class: "pim-table" }, rs = { class: "pim-group-head" }, as = { class: "pim-card-body pad pim-stack history" }, os = {
   key: 0,
   class: "kx-err",
   role: "alert"
-}, Zn = {
+}, is = {
   key: 1,
   class: "muted small"
-}, es = {
+}, ns = {
   key: 2,
   class: "muted small",
   role: "status"
-}, ts = ["title"], rs = {
+}, ss = ["title"], ls = {
   key: 0,
   class: "muted small"
-}, as = { class: "muted small pim-history-by" }, os = ["datetime"], is = { class: "pim-table" }, ns = { class: "pim-group-head" }, ss = { class: "pim-card-body pad pim-stack" }, ls = {
+}, cs = { class: "muted small pim-history-by" }, ps = ["datetime"], ds = { class: "pim-table" }, us = { class: "pim-group-head" }, ms = { class: "pim-card-body pad pim-stack" }, fs = {
   key: 0,
   class: "muted small"
-}, cs = {
+}, vs = {
   key: 1,
   class: "muted small"
-}, ps = { class: "muted small" }, ds = {
+}, hs = { class: "muted small" }, gs = {
   key: 2,
   class: "small muted pim-findings"
-}, us = /* @__PURE__ */ Oe({
+}, xs = /* @__PURE__ */ Me({
   __name: "ProductEditor",
   props: {
     catalogId: {},
     productId: {}
   },
   setup(e) {
-    const t = e, r = b(null), i = b(null), s = b(er()), p = b([]), d = b(0), m = b({}), h = b(/* @__PURE__ */ new Map()), w = b(/* @__PURE__ */ new Map()), T = b(""), C = b(!1), S = b(!1), k = b(""), _ = b(""), z = b(null), I = b(null), V = nt(), A = b(/* @__PURE__ */ new Set());
-    let J;
-    function oe() {
+    const t = e, r = y(null), a = y(null), n = y(rr()), p = y([]), d = y(0), v = y({}), x = y(/* @__PURE__ */ new Map()), _ = y(/* @__PURE__ */ new Map()), O = y(""), S = y(!1), E = y(!1), w = y(""), C = y(""), V = y(null), I = y(null), A = ut(), P = y(/* @__PURE__ */ new Set());
+    let Y;
+    function se() {
       return typeof globalThis.crypto?.randomUUID == "function" ? globalThis.crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
     }
-    function ee(a) {
-      if (!a || typeof a != "object") return !1;
-      const o = a;
-      if (o.status === 400 || o.status === 403 || o.status === 404) return !0;
-      const n = typeof o.details?.code == "string" ? o.details.code : "";
-      return ["idempotency_conflict", "schema_generation_conflict", "version_conflict", "invalid_request"].includes(n);
+    function oe(l) {
+      if (!l || typeof l != "object") return !1;
+      const i = l;
+      if (i.status === 400 || i.status === 403 || i.status === 404) return !0;
+      const o = typeof i.details?.code == "string" ? i.details.code : "";
+      return ["idempotency_conflict", "schema_generation_conflict", "version_conflict", "invalid_request"].includes(o);
     }
-    function Q(a, o) {
-      o ? A.value.delete(j(a)) : A.value.add(j(a));
+    function ee(l, i) {
+      i ? P.value.delete(B(l)) : P.value.add(B(l));
     }
-    const L = M(() => i.value?.product), ie = M(() => {
-      const a = i.value?.values["core.name"]?.value;
-      return typeof a == "string" && a.trim() ? a : L.value?.sku || "Untitled product";
-    }), xe = M(() => r.value && L.value ? r.value.families[L.value.family] : void 0), pe = M(() => {
-      if (!r.value || !L.value || !i.value) return [];
-      const a = L.value.product_id, o = i.value.values, n = /* @__PURE__ */ new Map();
-      for (const [O, F] of Object.entries(r.value.attributes)) {
-        if (o[O]?.owner !== a) continue;
-        const ae = O.split(".")[0];
-        n.has(ae) || n.set(ae, []), n.get(ae).push([O, F]);
+    const M = F(() => a.value?.product), pe = F(() => {
+      const l = a.value?.values["core.name"]?.value;
+      return typeof l == "string" && l.trim() ? l : M.value?.sku || "Untitled product";
+    }), we = F(() => r.value && M.value ? r.value.families[M.value.family] : void 0), fe = F(() => {
+      if (!r.value || !M.value || !a.value) return [];
+      const l = M.value.product_id, i = a.value.values, o = /* @__PURE__ */ new Map();
+      for (const [R, H] of Object.entries(r.value.attributes)) {
+        if (i[R]?.owner !== l) continue;
+        const ie = R.split(".")[0];
+        o.has(ie) || o.set(ie, []), o.get(ie).push([R, H]);
       }
-      const f = Wr(r.value);
-      return [...n.entries()].sort(([O], [F]) => f(O, F)).map(([O, F]) => ({ aspect: O, attributes: F.sort(([ae], [K]) => f(ae, K)) }));
-    }), Fe = M(() => r.value?.dimensions ?? []);
-    function j(a) {
-      return Di(a, r.value?.attributes[a]?.scope ?? [], m.value);
+      const h = Qr(r.value);
+      return [...o.entries()].sort(([R], [H]) => h(R, H)).map(([R, H]) => ({ aspect: R, attributes: H.sort(([ie], [G]) => h(ie, G)) }));
+    }), Je = F(() => r.value?.dimensions ?? []);
+    function B(l) {
+      return Gi(l, r.value?.attributes[l]?.scope ?? [], v.value);
     }
-    function be(a) {
-      const o = h.value.get(j(a));
-      return o ? o.clear ? void 0 : o.value : i.value?.values[a]?.value;
+    function _e(l) {
+      const i = x.value.get(B(l));
+      return i ? i.clear ? void 0 : i.value : a.value?.values[l]?.value;
     }
-    function Qe(a) {
-      const o = i.value?.values[a];
-      return !o || h.value.has(j(a)) ? "" : o.state === "inherited" ? "inherited" : o.state === "fallback" ? "falls back" : o.state === "default" ? "default" : o.state === "cleared" ? "intentionally empty" : o.source ? "from " + o.source : "";
+    function it(l) {
+      const i = a.value?.values[l];
+      return !i || x.value.has(B(l)) ? "" : i.state === "inherited" ? "inherited" : i.state === "fallback" ? "falls back" : i.state === "default" ? "default" : i.state === "cleared" ? "intentionally empty" : i.source ? "from " + i.source : "";
     }
-    function $e(a) {
-      const o = i.value?.values[a];
-      return !r.value?.access.write || !!o && o.state === "inherited";
+    function Ae(l) {
+      const i = a.value?.values[l];
+      return !r.value?.access.write || !!i && i.state === "inherited";
     }
-    function Ne(a, o) {
-      w.value.delete(j(a)), I.value = null, h.value.size || (z.value = L.value?.version ?? null), o === void 0 || o === "" ? h.value.set(j(a), { clear: !0 }) : h.value.set(j(a), { value: o }), h.value = new Map(h.value);
+    function Be(l, i) {
+      _.value.delete(B(l)), I.value = null, x.value.size || (V.value = M.value?.version ?? null), i === void 0 || i === "" ? x.value.set(B(l), { clear: !0 }) : x.value.set(B(l), { value: i }), x.value = new Map(x.value);
     }
-    function fe(a) {
-      h.value.delete(j(a)), w.value.delete(j(a)), I.value = null, h.value = new Map(h.value), A.value.delete(j(a)), h.value.size || (z.value = null);
+    function he(l) {
+      x.value.delete(B(l)), _.value.delete(B(l)), I.value = null, x.value = new Map(x.value), P.value.delete(B(l)), x.value.size || (V.value = null);
     }
-    function ze() {
-      h.value = /* @__PURE__ */ new Map(), w.value.clear(), A.value.clear(), z.value = null, I.value = null, ne();
+    function Oe() {
+      x.value = /* @__PURE__ */ new Map(), _.value.clear(), P.value.clear(), V.value = null, I.value = null, de();
     }
-    function ye(a) {
+    function Ce(l) {
       if (!r.value) return [];
-      const o = Qo(xe.value, a), n = Xo(r.value, o);
-      return n.length ? n : o;
+      const i = oi(we.value, l), o = ii(r.value, i);
+      return o.length ? o : i;
     }
-    function Ee(a, o) {
-      const n = [], f = Qe(a);
-      return f && n.push(f), o.cardinality !== "one" && !$e(a) && n.push(o.cardinality === "set" ? "several" : "in order"), o.scope.length && n.push("per " + o.scope.join(" and ")), n.join(" · ");
+    function Ie(l, i) {
+      const o = [], h = it(l);
+      return h && o.push(h), i.cardinality !== "one" && !Ae(l) && o.push(i.cardinality === "set" ? "several" : "in order"), i.scope.length && o.push("per " + i.scope.join(" and ")), o.join(" · ");
     }
-    const W = ["active", "draft", "archived"].map((a) => ({ value: a, label: rt(a) })), ke = {
+    const K = ["active", "draft", "archived"].map((l) => ({ value: l, label: ct(l) })), Se = {
       product_has_variants: "This product has variants. Delete them first.",
       product_referenced: "Other products refer to this one. Remove those references first."
     };
-    async function Be(a) {
-      if (!L.value || C.value || h.value.size) return !1;
-      C.value = !0, T.value = "";
+    async function Ke(l) {
+      if (!M.value || S.value || x.value.size) return !1;
+      S.value = !0, O.value = "";
       try {
-        const n = (await D.apply(t.catalogId, [{ product: { id: L.value.product_id }, expect_version: L.value.version, ...a }])).outcomes[0];
-        if (n?.outcome === "updated" || n?.outcome === "unchanged") return !0;
-        if (n?.outcome === "conflict")
-          return await ne(), T.value = "Someone else changed this product. It is reloaded; try again.", !1;
-        const f = n?.findings?.[0];
-        return T.value = f?.code && ke[f.code] || f?.message || "The catalog did not accept the change.", !1;
-      } catch (o) {
-        return T.value = o instanceof Error ? o.message : "Could not change the product.", !1;
+        const o = (await D.apply(t.catalogId, [{ product: { id: M.value.product_id }, expect_version: M.value.version, ...l }])).outcomes[0];
+        if (o?.outcome === "updated" || o?.outcome === "unchanged") return !0;
+        if (o?.outcome === "conflict")
+          return await de(), O.value = "Someone else changed this product. It is reloaded; try again.", !1;
+        const h = o?.findings?.[0];
+        return O.value = h?.code && Se[h.code] || h?.message || "The catalog did not accept the change.", !1;
+      } catch (i) {
+        return O.value = i instanceof Error ? i.message : "Could not change the product.", !1;
       } finally {
-        C.value = !1;
+        S.value = !1;
       }
     }
-    async function De(a) {
-      a !== L.value?.status && await Be({ status: a }) && await ne();
+    async function Ye(l) {
+      l !== M.value?.status && await Ke({ status: l }) && await de();
     }
-    async function He() {
-      if (!L.value) return;
-      await Pt.confirm({
+    async function Ge() {
+      if (!M.value) return;
+      await jt.confirm({
         header: "Delete product",
-        message: `${L.value.sku} “${ie.value}” goes to the trash with its values and history, and leaves every channel it is published to. An agent can restore it until the catalog empties its trash.`,
+        message: `${M.value.sku} “${pe.value}” goes to the trash with its values and history, and leaves every channel it is published to. An agent can restore it until the catalog empties its trash.`,
         icon: "tabler:alert-triangle",
         acceptLabel: "Delete",
         rejectLabel: "Cancel",
         acceptClass: "p-button-danger"
-      }) && await Be({ delete: !0 }) && Se({ name: "catalog", id: t.catalogId });
+      }) && await Ke({ delete: !0 }) && Te({ name: "catalog", id: t.catalogId });
     }
-    async function st() {
-      if (!L.value || !r.value || A.value.size) return;
-      C.value = !0, T.value = "", k.value = "", w.value.clear(), clearTimeout(J);
-      const a = I.value ?? oe();
-      I.value = a;
+    async function mt() {
+      if (!M.value || !r.value || P.value.size) return;
+      S.value = !0, O.value = "", w.value = "", _.value.clear(), clearTimeout(Y);
+      const l = I.value ?? se();
+      I.value = l;
       try {
-        const o = [], n = [];
-        for (const [ae, K] of h.value) {
-          const [Le, vt] = ae.split("|"), ht = r.value.attributes[Le], G = { attr: Le }, ct = JSON.parse(vt), Je = {};
-          for (const je of ht.scope) ct[je] && (Je[je] = ct[je]);
-          Object.keys(Je).length && (G.ctx = Je), K.clear ? n.push(G) : o.push({ ...G, value: K.value });
+        const i = [], o = [];
+        for (const [ie, G] of x.value) {
+          const [ze, tt] = ie.split("|"), nt = r.value.attributes[ze], X = { attr: ze }, m = JSON.parse(tt), f = {};
+          for (const $ of nt.scope) m[$] && (f[$] = m[$]);
+          Object.keys(f).length && (X.ctx = f), G.clear ? o.push(X) : i.push({ ...X, value: G.value });
         }
-        const f = { product: { id: L.value.product_id }, expect_version: z.value ?? L.value.version };
-        o.length && (f.set = o), n.length && (f.clear = n);
-        const O = await D.apply(t.catalogId, [f], a), F = O.outcomes[0];
-        if (F?.outcome === "conflict")
+        const h = { product: { id: M.value.product_id }, expect_version: V.value ?? M.value.version };
+        i.length && (h.set = i), o.length && (h.clear = o);
+        const R = await D.apply(t.catalogId, [h], l), H = R.outcomes[0];
+        if (H?.outcome === "conflict")
           throw I.value = null, new Error("Someone else changed this product. Your edits keep their original version; discard them to reload or reconcile them before saving.");
-        if (!F || F.outcome !== "updated" && F.outcome !== "unchanged") {
+        if (!H || H.outcome !== "updated" && H.outcome !== "unchanged") {
           I.value = null;
-          const ae = (F?.findings ?? []).filter((K) => !K.attribute || !h.value.has(j(K.attribute)) ? !0 : (w.value.set(j(K.attribute), wr(K, r.value?.attributes[K.attribute], be(K.attribute))), !1));
-          if (w.value.size && !ae.length) return;
-          throw new Error(ae.map((K) => (K.attribute ? Z(K.attribute) + ": " : "") + wr(K)).join("; ") || "The catalog did not accept the changes.");
+          const ie = (H?.findings ?? []).filter((G) => !G.attribute || !x.value.has(B(G.attribute)) ? !0 : (_.value.set(B(G.attribute), Er(G, r.value?.attributes[G.attribute], _e(G.attribute))), !1));
+          if (_.value.size && !ie.length) return;
+          throw new Error(ie.map((G) => (G.attribute ? ae(G.attribute) + ": " : "") + Er(G)).join("; ") || "The catalog did not accept the changes.");
         }
-        if (I.value = null, h.value = /* @__PURE__ */ new Map(), z.value = null, O.projection_pending) {
-          k.value = F.outcome === "unchanged" ? "Nothing changed" : `Saved as version ${F.version} (syncing…)`, await ne(O.token, !0) ? (k.value = F.outcome === "unchanged" ? "Nothing changed" : `Saved as version ${F.version}`, setTimeout(() => {
-            h.value.size === 0 && (k.value = "");
-          }, 4e3)) : J = setTimeout(() => {
-            h.value.size === 0 && ne(O.token, !0);
+        if (I.value = null, x.value = /* @__PURE__ */ new Map(), V.value = null, R.projection_pending) {
+          w.value = H.outcome === "unchanged" ? "Nothing changed" : `Saved as version ${H.version} (syncing…)`, await de(R.token, !0) ? (w.value = H.outcome === "unchanged" ? "Nothing changed" : `Saved as version ${H.version}`, setTimeout(() => {
+            x.value.size === 0 && (w.value = "");
+          }, 4e3)) : Y = setTimeout(() => {
+            x.value.size === 0 && de(R.token, !0);
           }, 1500);
           return;
         }
-        k.value = F.outcome === "unchanged" ? "Nothing changed" : `Saved as version ${F.version}`, setTimeout(() => {
-          h.value.size === 0 && (k.value = "");
-        }, 4e3), await ne(O.token);
-      } catch (o) {
-        ee(o) && (I.value = null), T.value = o instanceof Error ? o.message : "Could not save.";
+        w.value = H.outcome === "unchanged" ? "Nothing changed" : `Saved as version ${H.version}`, setTimeout(() => {
+          x.value.size === 0 && (w.value = "");
+        }, 4e3), await de(R.token);
+      } catch (i) {
+        oe(i) && (I.value = null), O.value = i instanceof Error ? i.message : "Could not save.";
       } finally {
-        C.value = !1;
+        S.value = !1;
       }
     }
-    async function ne(a, o = !1) {
-      const n = V();
-      S.value = !0;
-      const f = { ...m.value };
-      o || (T.value = "");
+    async function de(l, i = !1) {
+      const o = A();
+      E.value = !0;
+      const h = { ...v.value };
+      i || (O.value = "");
       try {
-        const O = await D.schema(t.catalogId);
-        if (!n()) return !1;
-        for (const K of O.dimensions) f[K.name] || (f[K.name] = K.members[0]);
-        const F = await D.product(t.catalogId, { id: t.productId }, Object.keys(f).length ? f : void 0, a);
-        if (!n()) return !1;
-        m.value = f, r.value = O, i.value = F, s.value = Br(O), g(), Ze(), _.value || (_.value = (await D.catalogSummary(t.catalogId)).title);
-        const ae = await Promise.all(Mo(s.value).map(async (K) => await ft(K) ? K : null));
-        return n() ? (p.value = ae.filter((K) => K !== null), !0) : !1;
-      } catch (O) {
-        return n() && (o || (T.value = O instanceof Error ? O.message : "Could not load the product.")), !1;
+        const R = await D.schema(t.catalogId);
+        if (!o()) return !1;
+        for (const G of R.dimensions) h[G.name] || (h[G.name] = G.members[0]);
+        const H = await D.product(t.catalogId, { id: t.productId }, Object.keys(h).length ? h : void 0, l);
+        if (!o()) return !1;
+        v.value = h, r.value = R, a.value = H, n.value = Jr(R), Ze(), ft(), C.value || (C.value = (await D.catalogSummary(t.catalogId)).title);
+        const ie = await Promise.all(Jo(n.value).map(async (G) => await kt(G) ? G : null));
+        return o() ? (p.value = ie.filter((G) => G !== null), !0) : !1;
+      } catch (R) {
+        return o() && (i || (O.value = R instanceof Error ? R.message : "Could not load the product.")), !1;
       } finally {
-        n() && (S.value = !1);
+        o() && (E.value = !1);
       }
     }
-    function se(a) {
-      const o = s.value.editors[a.type];
-      return o && p.value.includes(o) ? o : void 0;
+    function ge(l) {
+      const i = n.value.editors[l.type];
+      return i && p.value.includes(i) ? i : void 0;
     }
-    function re(a) {
-      const o = s.value.links[Tt(a)]?.picker;
-      return o && p.value.includes(o) ? o : void 0;
+    function te(l) {
+      const i = n.value.links[Rt(l)]?.picker;
+      return i && p.value.includes(i) ? i : void 0;
     }
-    function ve(a) {
-      const o = s.value.links[Tt(a)]?.detail;
-      return o && p.value.includes(o) ? o : void 0;
+    function xe(l) {
+      const i = n.value.links[Rt(l)]?.detail;
+      return i && p.value.includes(i) ? i : void 0;
     }
-    function we(a, o) {
-      m.value = { ...m.value, [a]: o }, ne();
+    function be(l, i) {
+      v.value = { ...v.value, [l]: i }, de();
     }
-    const _e = b(null), le = b(null), { current: lt, scrolls: de, jump: qe } = kn(_e, le), ue = M(() => Object.entries(i.value?.readiness ?? {})), me = b([]), te = b({}), Ve = b(""), Xe = b({});
-    async function We() {
-      const a = new Set(me.value.flatMap((n) => n.attribute && r.value?.attributes[n.attribute]?.vocabulary || [])), o = await Promise.all([...a].map(async (n) => [n, (await D.termsPage(t.catalogId, n)).terms]));
-      Xe.value = Object.fromEntries(o);
+    const ue = y(null), ne = y(null), { current: Fe, scrolls: ve, jump: Qe } = En(ue, ne), $e = F(() => Object.entries(a.value?.readiness ?? {})), le = y([]), Z = y({}), Pe = y(""), Ee = y({});
+    async function Xe() {
+      const l = new Set(le.value.flatMap((o) => o.attribute && r.value?.attributes[o.attribute]?.vocabulary || [])), i = await Promise.all([...l].map(async (o) => [o, (await D.termsPage(t.catalogId, o)).terms]));
+      Ee.value = Object.fromEntries(i);
     }
-    const Re = b("");
-    async function Ze() {
-      Ve.value = "", Re.value = "";
+    const De = y("");
+    async function ft() {
+      Pe.value = "", De.value = "";
       try {
-        me.value = (await D.history(t.catalogId, { id: t.productId, limit: 12 })).entries;
-      } catch (a) {
-        Ve.value = a instanceof Error ? a.message : "Could not load history.";
+        le.value = (await D.history(t.catalogId, { id: t.productId, limit: 12 })).entries;
+      } catch (l) {
+        Pe.value = l instanceof Error ? l.message : "Could not load history.";
         return;
       }
       try {
-        await We();
+        await Xe();
       } catch {
       }
       try {
-        te.value = await D.principalLabels(me.value.map((a) => a.actor));
-      } catch (a) {
-        Re.value = a instanceof Error ? a.message : "Could not load names.";
+        Z.value = await D.principalLabels(le.value.map((l) => l.actor));
+      } catch (l) {
+        De.value = l instanceof Error ? l.message : "Could not load names.";
       }
     }
-    function Te(a) {
-      if (a.kind === "value" || a.attribute)
-        return Zo(a.attribute ? Z(a.attribute) : "value", a.before, a.after, a.attribute ? r.value?.attributes[a.attribute] : void 0, Xe.value);
-      switch (a.kind) {
+    function Re(l) {
+      if (l.kind === "value" || l.attribute)
+        return ni(l.attribute ? ae(l.attribute) : "value", l.before, l.after, l.attribute ? r.value?.attributes[l.attribute] : void 0, Ee.value);
+      switch (l.kind) {
         case "created":
           return "Created";
         case "released":
-          return `Released v${String(a.after?.version ?? "")}`;
+          return `Released v${String(l.after?.version ?? "")}`;
         case "withdrawn":
           return "Withdrawn";
         case "status":
-          return `Status: ${rt(String(a.before ?? ""))} → ${rt(String(a.after ?? ""))}`;
+          return `Status: ${ct(String(l.before ?? ""))} → ${ct(String(l.after ?? ""))}`;
         case "moved":
           return "Moved under another parent";
         default:
-          return Z(a.kind);
+          return ae(l.kind);
       }
     }
-    const Ie = b([]);
-    async function g() {
-      const a = [];
-      let o = L.value?.parent_id;
-      for (; o; )
+    const He = y([]);
+    async function Ze() {
+      const l = [];
+      let i = M.value?.parent_id;
+      for (; i; )
         try {
-          const n = await D.product(t.catalogId, { id: o });
-          a.unshift({ product_id: n.product.product_id, sku: n.product.sku }), o = n.product.parent_id;
+          const o = await D.product(t.catalogId, { id: i });
+          l.unshift({ product_id: o.product.product_id, sku: o.product.sku }), i = o.product.parent_id;
         } catch {
           break;
         }
-      Ie.value = a;
+      He.value = l;
     }
-    function v(a) {
-      const o = a.context ? ` for ${a.context.replace(/;/g, ", ").replace(/=/g, " ")}` : "", n = a.attribute ? Z(a.attribute) : "";
-      return a.code === "missing" ? `${n} is missing${o}` : a.code === "not_authored" ? `${n} needs its own value${o}, not a fallback` : a.code === "check_unavailable" ? "A check could not run" : a.message ?? `${a.code ?? "finding"} ${n}${o}`;
+    function vt(l) {
+      const i = l.context ? ` for ${l.context.replace(/;/g, ", ").replace(/=/g, " ")}` : "", o = l.attribute ? ae(l.attribute) : "";
+      return l.code === "missing" ? `${o} is missing${i}` : l.code === "not_authored" ? `${o} needs its own value${i}, not a fallback` : l.code === "check_unavailable" ? "A check could not run" : l.message ?? `${l.code ?? "finding"} ${o}${i}`;
     }
-    const U = At(`component.${t.catalogId}`, () => {
-      D.invalidateTerms(t.catalogId), d.value++, h.value.size === 0 && ne();
+    const et = Nt(`component.${t.catalogId}`, () => {
+      D.invalidateTerms(t.catalogId), d.value++, x.value.size === 0 && de();
     });
-    return Xt(() => ne().then(() => {
-    })), Ge(() => {
-      clearTimeout(J), U(), V();
-    }), (a, o) => (l(), u(N, null, [
-      x("header", wn, [
-        y(c(H), {
+    return er(() => de().then(() => {
+    })), ot(() => {
+      clearTimeout(Y), et(), A();
+    }), (l, i) => (s(), u(j, null, [
+      b("header", zn, [
+        k(c(q), {
           type: "button",
           text: "",
           severity: "secondary",
           size: "small",
-          "aria-label": "Back to " + (_.value || "catalog"),
-          onClick: o[0] || (o[0] = (n) => c(Se)({ name: "catalog", id: e.catalogId }))
+          "aria-label": "Back to " + (C.value || "catalog"),
+          onClick: i[0] || (i[0] = (o) => c(Te)({ name: "catalog", id: e.catalogId }))
         }, {
-          default: R(() => [
-            y(c(q), {
+          default: U(() => [
+            k(c(J), {
               icon: "tabler:arrow-left",
               "aria-hidden": "true"
             })
           ]),
           _: 1
         }, 8, ["aria-label"]),
-        x("div", _n, [
-          y(c(q), {
+        b("div", Vn, [
+          k(c(J), {
             icon: "tabler:package",
             "aria-hidden": "true"
           })
         ]),
-        x("div", Cn, [
-          x("div", Sn, [
-            x("h1", {
+        b("div", Tn, [
+          b("div", An, [
+            b("h1", {
               class: "kx-title pim-one-line",
-              title: ie.value
-            }, $(ie.value), 9, $n),
-            L.value ? (l(), u(N, { key: 0 }, [
-              x("code", zn, $(L.value.sku), 1),
-              y(c(Ye), {
+              title: pe.value
+            }, z(pe.value), 9, On),
+            M.value ? (s(), u(j, { key: 0 }, [
+              b("code", In, z(M.value.sku), 1),
+              k(c(at), {
                 class: "kx-tag-sm",
                 severity: "secondary",
-                value: c(Z)(L.value.family)
+                value: c(ae)(M.value.family)
               }, null, 8, ["value"]),
-              r.value?.access.write ? E("", !0) : (l(), P(c(Ye), {
+              r.value?.access.write ? T("", !0) : (s(), L(c(at), {
                 key: 0,
                 class: "kx-tag-sm",
-                severity: c(qr)(L.value.status),
-                value: c(rt)(L.value.status)
+                severity: c(Gr)(M.value.status),
+                value: c(ct)(M.value.status)
               }, null, 8, ["severity", "value"]))
-            ], 64)) : E("", !0)
+            ], 64)) : T("", !0)
           ]),
-          x("p", En, $([_.value || "Catalog", L.value ? "Version " + L.value.version : ""].filter(Boolean).join(" · ")), 1)
+          b("p", Pn, z([C.value || "Catalog", M.value ? "Version " + M.value.version : ""].filter(Boolean).join(" · ")), 1)
         ]),
-        x("div", Vn, [
-          h.value.size ? (l(), P(c(Ye), {
+        b("div", Rn, [
+          x.value.size ? (s(), L(c(at), {
             key: 0,
             class: "kx-tag-sm pim-unsaved",
             severity: "warn",
             value: "Unsaved changes"
-          })) : k.value ? (l(), u("span", Tn, $(k.value), 1)) : E("", !0),
-          (l(!0), u(N, null, Y(s.value.actions.filter((n) => n.target === "product"), (n) => (l(), u(N, {
-            key: n.tag
+          })) : w.value ? (s(), u("span", Ln, z(w.value), 1)) : T("", !0),
+          (s(!0), u(j, null, Q(n.value.actions.filter((o) => o.target === "product"), (o) => (s(), u(j, {
+            key: o.tag
           }, [
-            L.value && p.value.includes(n.tag) ? (l(), P(he(n.tag), {
+            M.value && p.value.includes(o.tag) ? (s(), L(ye(o.tag), {
               key: 0,
               "catalog-id": e.catalogId,
-              "product-ids": JSON.stringify([L.value.product_id]),
+              "product-ids": JSON.stringify([M.value.product_id]),
               target: "product",
-              onNavigate: c(Wt)
-            }, null, 40, ["catalog-id", "product-ids", "onNavigate"])) : E("", !0)
+              onNavigate: c(Kt)
+            }, null, 40, ["catalog-id", "product-ids", "onNavigate"])) : T("", !0)
           ], 64))), 128)),
-          L.value && r.value?.access.write ? (l(), u(N, { key: 2 }, [
-            y(c(ot), {
+          M.value && r.value?.access.write ? (s(), u(j, { key: 2 }, [
+            k(c(dt), {
               class: "pim-status",
               "aria-label": "Status",
-              "model-value": L.value.status,
-              options: c(W),
+              "model-value": M.value.status,
+              options: c(K),
               "option-label": "label",
               "option-value": "value",
               "append-to": "self",
-              disabled: C.value || S.value || h.value.size > 0,
-              title: h.value.size ? "Save or discard your changes first" : "Status",
-              "onUpdate:modelValue": De
+              disabled: S.value || E.value || x.value.size > 0,
+              title: x.value.size ? "Save or discard your changes first" : "Status",
+              "onUpdate:modelValue": Ye
             }, {
-              value: R(({ value: n }) => [
-                x("span", In, [
-                  x("span", {
+              value: U(({ value: o }) => [
+                b("span", Nn, [
+                  b("span", {
                     class: "pim-dot",
-                    "data-status": n,
+                    "data-status": o,
                     "aria-hidden": "true"
-                  }, null, 8, An),
-                  B($(c(rt)(n)), 1)
+                  }, null, 8, jn),
+                  W(z(c(ct)(o)), 1)
                 ])
               ]),
               _: 1
             }, 8, ["model-value", "options", "disabled", "title"]),
-            y(c(H), {
+            k(c(q), {
               type: "button",
               severity: "secondary",
               text: "",
               "aria-label": "Delete product",
-              title: h.value.size ? "Save or discard your changes first" : "Delete product",
-              disabled: C.value || S.value || h.value.size > 0,
-              onClick: He
+              title: x.value.size ? "Save or discard your changes first" : "Delete product",
+              disabled: S.value || E.value || x.value.size > 0,
+              onClick: Ge
             }, {
-              default: R(() => [
-                y(c(q), {
+              default: U(() => [
+                k(c(J), {
                   icon: "tabler:trash",
                   "aria-hidden": "true"
                 })
               ]),
               _: 1
             }, 8, ["title", "disabled"])
-          ], 64)) : E("", !0),
-          r.value?.access.write ? (l(), P(c(H), {
+          ], 64)) : T("", !0),
+          r.value?.access.write ? (s(), L(c(q), {
             key: 3,
             type: "button",
-            disabled: !h.value.size || C.value,
+            disabled: !x.value.size || S.value,
             class: "pim-discard",
-            onClick: ze,
+            onClick: Oe,
             severity: "secondary",
             outlined: ""
           }, {
-            default: R(() => [
-              y(c(q), {
+            default: U(() => [
+              k(c(J), {
                 icon: "tabler:restore",
                 "aria-hidden": "true"
               }),
-              o[2] || (o[2] = B(" Discard", -1))
+              i[2] || (i[2] = W(" Discard", -1))
             ]),
             _: 1
-          }, 8, ["disabled"])) : E("", !0),
-          r.value?.access.write ? (l(), P(c(H), {
+          }, 8, ["disabled"])) : T("", !0),
+          r.value?.access.write ? (s(), L(c(q), {
             key: 4,
             type: "button",
-            disabled: !h.value.size || C.value || S.value || A.value.size > 0,
+            disabled: !x.value.size || S.value || E.value || P.value.size > 0,
             class: "pim-primary",
-            onClick: st
+            onClick: mt
           }, {
-            default: R(() => [...o[3] || (o[3] = [
-              B("Save", -1)
+            default: U(() => [...i[3] || (i[3] = [
+              W("Save", -1)
             ])]),
             _: 1
-          }, 8, ["disabled"])) : E("", !0)
+          }, 8, ["disabled"])) : T("", !0)
         ])
       ]),
-      L.value && r.value && (c(de) && pe.value.length > 1 || Fe.value.length) ? (l(), u("div", {
+      M.value && r.value && (c(ve) && fe.value.length > 1 || Je.value.length) ? (s(), u("div", {
         key: 0,
         ref_key: "barEl",
-        ref: le,
-        class: ge(["pim-toolbar", { "pim-sections": c(de) }])
+        ref: ne,
+        class: ke(["pim-toolbar", { "pim-sections": c(ve) }])
       }, [
-        c(de) && pe.value.length > 1 ? (l(), P(c(ga), {
+        c(ve) && fe.value.length > 1 ? (s(), L(c(Sa), {
           key: 0,
-          value: c(lt),
-          "onUpdate:value": o[1] || (o[1] = (n) => c(qe)(String(n)))
+          value: c(Fe),
+          "onUpdate:value": i[1] || (i[1] = (o) => c(Qe)(String(o)))
         }, {
-          default: R(() => [
-            y(c(xa), { pt: { tabList: { "aria-label": "Product sections" } } }, {
-              default: R(() => [
-                (l(!0), u(N, null, Y(pe.value, (n) => (l(), P(c(ba), {
-                  key: n.aspect,
-                  value: n.aspect
+          default: U(() => [
+            k(c($a), { pt: { tabList: { "aria-label": "Product sections" } } }, {
+              default: U(() => [
+                (s(!0), u(j, null, Q(fe.value, (o) => (s(), L(c(Ea), {
+                  key: o.aspect,
+                  value: o.aspect
                 }, {
-                  default: R(() => [
-                    B($(c(Z)(n.aspect)), 1)
+                  default: U(() => [
+                    W(z(c(ae)(o.aspect)), 1)
                   ]),
                   _: 2
                 }, 1032, ["value"]))), 128))
@@ -3670,185 +3787,185 @@ const wn = { class: "kx-head pim-head" }, _n = { class: "kx-head-icon" }, Cn = {
             })
           ]),
           _: 1
-        }, 8, ["value"])) : E("", !0),
-        (l(!0), u(N, null, Y(Fe.value, (n) => (l(), u("label", {
-          key: n.name,
+        }, 8, ["value"])) : T("", !0),
+        (s(!0), u(j, null, Q(Je.value, (o) => (s(), u("label", {
+          key: o.name,
           class: "row"
         }, [
-          x("span", Pn, $(c(Z)(n.name)), 1),
-          y(c(ya), {
-            "model-value": m.value[n.name],
-            options: n.members,
+          b("span", Un, z(c(ae)(o.name)), 1),
+          k(c(za), {
+            "model-value": v.value[o.name],
+            options: o.members,
             "allow-empty": !1,
-            "aria-label": n.name,
-            "onUpdate:modelValue": (f) => we(n.name, f)
+            "aria-label": o.name,
+            "onUpdate:modelValue": (h) => be(o.name, h)
           }, null, 8, ["model-value", "options", "aria-label", "onUpdate:modelValue"])
         ]))), 128))
-      ], 2)) : E("", !0),
-      T.value ? (l(), u("div", On, $(T.value), 1)) : E("", !0),
-      !L.value || !r.value ? (l(), u("div", Nn, "Loading…")) : (l(), u(N, { key: 3 }, [
-        Ie.value.length ? (l(), u("div", Rn, [
-          o[4] || (o[4] = B(" Belongs to ", -1)),
-          (l(!0), u(N, null, Y(Ie.value, (n, f) => (l(), u(N, {
-            key: n.product_id
+      ], 2)) : T("", !0),
+      O.value ? (s(), u("div", Mn, z(O.value), 1)) : T("", !0),
+      !M.value || !r.value ? (s(), u("div", Bn, "Loading…")) : (s(), u(j, { key: 3 }, [
+        He.value.length ? (s(), u("div", Fn, [
+          i[4] || (i[4] = W(" Belongs to ", -1)),
+          (s(!0), u(j, null, Q(He.value, (o, h) => (s(), u(j, {
+            key: o.product_id
           }, [
-            y(c(H), {
+            k(c(q), {
               link: "",
               size: "small",
               class: "pim-sku mono",
-              label: n.sku,
-              onClick: (O) => c(Se)({ name: "product", id: e.catalogId, product: n.product_id })
+              label: o.sku,
+              onClick: (R) => c(Te)({ name: "product", id: e.catalogId, product: o.product_id })
             }, null, 8, ["label", "onClick"]),
-            f < Ie.value.length - 1 ? (l(), u("span", Ln, " › ")) : E("", !0)
+            h < He.value.length - 1 ? (s(), u("span", Dn, " › ")) : T("", !0)
           ], 64))), 128))
-        ])) : E("", !0),
-        x("div", {
+        ])) : T("", !0),
+        b("div", {
           ref_key: "editorEl",
-          ref: _e,
+          ref: ue,
           class: "pim-editor"
         }, [
-          x("section", jn, [
-            pe.value.length === 0 ? (l(), P(ut, {
+          b("section", Hn, [
+            fe.value.length === 0 ? (s(), L(bt, {
               key: 0,
               icon: "tabler:forms",
               title: "No fields at this level",
               hint: "The family sets these fields on another level of the product."
-            })) : E("", !0),
-            (l(!0), u(N, null, Y(pe.value, (n) => (l(), u("section", {
-              key: n.aspect,
+            })) : T("", !0),
+            (s(!0), u(j, null, Q(fe.value, (o) => (s(), u("section", {
+              key: o.aspect,
               class: "pim-aspect",
-              "data-aspect": n.aspect
+              "data-aspect": o.aspect
             }, [
-              x("header", Un, [
-                x("h3", null, $(c(Z)(n.aspect)), 1)
+              b("header", Wn, [
+                b("h3", null, z(c(ae)(o.aspect)), 1)
               ]),
-              x("div", Fn, [
-                (l(!0), u(N, null, Y(n.attributes, ([f, O]) => (l(), u("div", {
-                  key: f,
-                  class: ge(["pim-f", ["pim-w-" + O.width, { dirty: h.value.has(j(f)), locked: $e(f), refused: w.value.has(j(f)) }]])
+              b("div", Jn, [
+                (s(!0), u(j, null, Q(o.attributes, ([h, R]) => (s(), u("div", {
+                  key: h,
+                  class: ke(["pim-f", ["pim-w-" + R.width, { dirty: x.value.has(B(h)), locked: Ae(h), refused: _.value.has(B(h)) }]])
                 }, [
-                  x("div", Bn, [
-                    x("label", {
-                      for: "f-" + O.id
+                  b("div", Kn, [
+                    b("label", {
+                      for: "f-" + R.id
                     }, [
-                      B($(c(Z)(f)), 1),
-                      ye(f).length && r.value.access.write ? (l(), u("span", {
+                      W(z(c(ae)(h)), 1),
+                      Ce(h).length && r.value.access.write ? (s(), u("span", {
                         key: 0,
                         class: "pim-req",
-                        title: "Required for " + ye(f).join(", "),
-                        "aria-label": "required for " + ye(f).join(", ")
-                      }, "*", 8, Hn)) : E("", !0)
-                    ], 8, Dn),
-                    h.value.has(j(f)) ? (l(), u("span", qn, "edited")) : Ee(f, O) ? (l(), u("span", Wn, $(Ee(f, O)), 1)) : E("", !0),
-                    h.value.has(j(f)) ? (l(), P(c(H), {
+                        title: "Required for " + Ce(h).join(", "),
+                        "aria-label": "required for " + Ce(h).join(", ")
+                      }, "*", 8, Gn)) : T("", !0)
+                    ], 8, Yn),
+                    x.value.has(B(h)) ? (s(), u("span", Qn, "edited")) : Ie(h, R) ? (s(), u("span", Xn, z(Ie(h, R)), 1)) : T("", !0),
+                    x.value.has(B(h)) ? (s(), L(c(q), {
                       key: 2,
                       type: "button",
-                      "aria-label": "Revert " + c(Z)(f),
+                      "aria-label": "Revert " + c(ae)(h),
                       title: "Revert",
-                      disabled: C.value,
-                      onClick: (F) => fe(f),
+                      disabled: S.value,
+                      onClick: (H) => he(h),
                       class: "revert",
                       text: "",
                       severity: "secondary",
                       size: "small"
                     }, {
-                      default: R(() => [
-                        y(c(q), { icon: "tabler:arrow-back-up" })
+                      default: U(() => [
+                        k(c(J), { icon: "tabler:arrow-back-up" })
                       ]),
                       _: 1
-                    }, 8, ["aria-label", "disabled", "onClick"])) : E("", !0)
+                    }, 8, ["aria-label", "disabled", "onClick"])) : T("", !0)
                   ]),
-                  y(bn, {
+                  k(Sn, {
                     "catalog-id": e.catalogId,
-                    "attribute-code": f,
+                    "attribute-code": h,
                     revision: d.value,
-                    attribute: O,
-                    "model-value": be(f),
-                    "editor-tag": se(O),
-                    "link-tag": re(O),
-                    disabled: C.value || S.value,
-                    readonly: $e(f),
-                    context: m.value,
-                    "detail-tag": ve(O),
-                    label: c(Z)(f),
-                    problem: w.value.get(j(f)),
-                    onValidity: (F) => Q(f, F),
-                    "onUpdate:modelValue": (F) => Ne(f, F)
+                    attribute: R,
+                    "model-value": _e(h),
+                    "editor-tag": ge(R),
+                    "link-tag": te(R),
+                    disabled: S.value || E.value,
+                    readonly: Ae(h),
+                    context: v.value,
+                    "detail-tag": xe(R),
+                    label: c(ae)(h),
+                    problem: _.value.get(B(h)),
+                    onValidity: (H) => ee(h, H),
+                    "onUpdate:modelValue": (H) => Be(h, H)
                   }, null, 8, ["catalog-id", "attribute-code", "revision", "attribute", "model-value", "editor-tag", "link-tag", "disabled", "readonly", "context", "detail-tag", "label", "problem", "onValidity", "onUpdate:modelValue"])
                 ], 2))), 128))
               ])
-            ], 8, Mn))), 128)),
-            (l(!0), u(N, null, Y(s.value.panels, (n) => (l(), u(N, {
-              key: n.tag
+            ], 8, qn))), 128)),
+            (s(!0), u(j, null, Q(n.value.panels, (o) => (s(), u(j, {
+              key: o.tag
             }, [
-              p.value.includes(n.tag) ? (l(), u("section", Jn, [
-                (l(), P(he(n.tag), {
+              p.value.includes(o.tag) ? (s(), u("section", Zn, [
+                (s(), L(ye(o.tag), {
                   "catalog-id": e.catalogId,
-                  "product-id": L.value.product_id,
-                  family: L.value.family,
+                  "product-id": M.value.product_id,
+                  family: M.value.family,
                   readonly: !r.value.access.write || void 0,
-                  onNavigate: c(Wt)
+                  onNavigate: c(Kt)
                 }, null, 40, ["catalog-id", "product-id", "family", "readonly", "onNavigate"]))
-              ])) : E("", !0)
+              ])) : T("", !0)
             ], 64))), 128))
           ]),
-          x("aside", Kn, [
-            x("div", Yn, [
-              x("div", Gn, [
-                y(c(q), { icon: "tabler:history" }),
-                o[5] || (o[5] = x("h3", null, "History", -1))
+          b("aside", es, [
+            b("div", ts, [
+              b("div", rs, [
+                k(c(J), { icon: "tabler:history" }),
+                i[5] || (i[5] = b("h3", null, "History", -1))
               ]),
-              x("div", Qn, [
-                Ve.value ? (l(), u("div", Xn, $(Ve.value), 1)) : me.value.length === 0 ? (l(), u("div", Zn, "No changes recorded yet.")) : E("", !0),
-                Re.value ? (l(), u("div", es, "Names unavailable: " + $(Re.value), 1)) : E("", !0),
-                (l(!0), u(N, null, Y(me.value, (n) => (l(), u("div", {
-                  key: n.seq + ":" + n.n,
+              b("div", as, [
+                Pe.value ? (s(), u("div", os, z(Pe.value), 1)) : le.value.length === 0 ? (s(), u("div", is, "No changes recorded yet.")) : T("", !0),
+                De.value ? (s(), u("div", ns, "Names unavailable: " + z(De.value), 1)) : T("", !0),
+                (s(!0), u(j, null, Q(le.value, (o) => (s(), u("div", {
+                  key: o.seq + ":" + o.n,
                   class: "pim-history-row"
                 }, [
-                  x("div", {
-                    title: Te(n) + (n.ctx ? " · " + n.ctx : "")
+                  b("div", {
+                    title: Re(o) + (o.ctx ? " · " + o.ctx : "")
                   }, [
-                    B($(Te(n)), 1),
-                    n.ctx ? (l(), u("span", rs, " · " + $(n.ctx), 1)) : E("", !0)
-                  ], 8, ts),
-                  x("div", as, [
-                    x("span", null, [
-                      B($(te.value[n.actor] ?? c(tr)(n.actor, "Person")), 1),
-                      n.source ? (l(), u(N, { key: 0 }, [
-                        B(" via " + $(n.source), 1)
-                      ], 64)) : E("", !0)
+                    W(z(Re(o)), 1),
+                    o.ctx ? (s(), u("span", ls, " · " + z(o.ctx), 1)) : T("", !0)
+                  ], 8, ss),
+                  b("div", cs, [
+                    b("span", null, [
+                      W(z(Z.value[o.actor] ?? c(ar)(o.actor, "Person")), 1),
+                      o.source ? (s(), u(j, { key: 0 }, [
+                        W(" via " + z(o.source), 1)
+                      ], 64)) : T("", !0)
                     ]),
-                    x("time", {
-                      datetime: n.at
-                    }, $(c(Hr)(n.at)), 9, os)
+                    b("time", {
+                      datetime: o.at
+                    }, z(c(Yr)(o.at)), 9, ps)
                   ])
                 ]))), 128))
               ])
             ]),
-            x("div", is, [
-              x("div", ns, [
-                y(c(q), { icon: "tabler:circle-check" }),
-                o[6] || (o[6] = x("h3", null, "Readiness", -1))
+            b("div", ds, [
+              b("div", us, [
+                k(c(J), { icon: "tabler:circle-check" }),
+                i[6] || (i[6] = b("h3", null, "Readiness", -1))
               ]),
-              x("div", ss, [
-                L.value.is_item ? ue.value.length === 0 ? (l(), u("div", cs, "No requirement sets.")) : E("", !0) : (l(), u("div", ls, "Readiness is evaluated on items.")),
-                (l(!0), u(N, null, Y(ue.value, ([n, f]) => (l(), u("div", {
-                  key: n,
+              b("div", ms, [
+                M.value.is_item ? $e.value.length === 0 ? (s(), u("div", vs, "No requirement sets.")) : T("", !0) : (s(), u("div", fs, "Readiness is evaluated on items.")),
+                (s(!0), u(j, null, Q($e.value, ([o, h]) => (s(), u("div", {
+                  key: o,
                   class: "row"
                 }, [
-                  x("span", {
-                    class: ge(["pim-dot", f.length ? "bad" : "ok"])
+                  b("span", {
+                    class: ke(["pim-dot", h.length ? "bad" : "ok"])
                   }, null, 2),
-                  x("span", null, $(c(Z)(n)), 1),
-                  x("span", ps, $(f.length ? f.length + " to fix" : "Ready"), 1)
+                  b("span", null, z(c(ae)(o)), 1),
+                  b("span", hs, z(h.length ? h.length + " to fix" : "Ready"), 1)
                 ]))), 128)),
-                ue.value.some(([, n]) => n.length) ? (l(), u("ul", ds, [
-                  (l(!0), u(N, null, Y(ue.value, ([n, f]) => (l(), u(N, { key: n }, [
-                    (l(!0), u(N, null, Y(f, (O, F) => (l(), u("li", {
-                      key: n + F
-                    }, $(v(O)), 1))), 128))
+                $e.value.some(([, o]) => o.length) ? (s(), u("ul", gs, [
+                  (s(!0), u(j, null, Q($e.value, ([o, h]) => (s(), u(j, { key: o }, [
+                    (s(!0), u(j, null, Q(h, (R, H) => (s(), u("li", {
+                      key: o + H
+                    }, z(vt(R)), 1))), 128))
                   ], 64))), 128))
-                ])) : E("", !0)
+                ])) : T("", !0)
               ])
             ])
           ])
@@ -3856,52 +3973,52 @@ const wn = { class: "kx-head pim-head" }, _n = { class: "kx-head-icon" }, Cn = {
       ], 64))
     ], 64));
   }
-}), ms = { class: "pim-page" }, fs = /* @__PURE__ */ Oe({
+}), bs = { class: "pim-page" }, ys = /* @__PURE__ */ Me({
   __name: "PimApp",
   setup(e) {
-    const t = uo(), r = mo();
-    function i(d) {
+    const t = yo(), r = ko();
+    function a(d) {
       return String(d ?? "").replace(/^\/+|\/+$/g, "");
     }
-    ce(() => t.value?.route, (d) => {
-      const m = i(d);
-      qt.view = Ur(m);
+    me(() => t.value?.route, (d) => {
+      const v = a(d);
+      Jt.view = qr(v);
     }, { immediate: !0 });
-    const s = xo((d) => {
+    const n = $o((d) => {
       r("navigate", { route: d });
     });
-    Ge(s);
-    const p = M(() => qt.view);
-    return (d, m) => (l(), u("div", ms, [
-      p.value.name === "catalogs" ? (l(), P(Ro, { key: 0 })) : p.value.name === "catalog" ? (l(), P(Mi, {
+    ot(n);
+    const p = F(() => Jt.view);
+    return (d, v) => (s(), u("div", bs, [
+      p.value.name === "catalogs" ? (s(), L(Ho, { key: 0 })) : p.value.name === "catalog" ? (s(), L(Wi, {
         key: p.value.id,
         "catalog-id": p.value.id
-      }, null, 8, ["catalog-id"])) : (l(), P(us, {
+      }, null, 8, ["catalog-id"])) : (s(), L(xs, {
         key: p.value.id + p.value.product,
         "catalog-id": p.value.id,
         "product-id": p.value.product
       }, null, 8, ["catalog-id", "product-id"]))
     ]));
   }
-}), vs = `:root{--p-form-field-padding-x: .75rem;--p-form-field-padding-y: .5rem;--p-form-field-sm-padding-x: .625rem;--p-form-field-sm-padding-y: .375rem;--p-form-field-lg-padding-x: .875rem;--p-form-field-lg-padding-y: .625rem;--p-form-field-border-radius: .375rem;--p-form-field-transition-duration: .2s;--p-form-field-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), 0 1px 2px 0 rgba(18, 18, 23, .05);--p-focus-ring-width: 1px;--p-focus-ring-style: solid;--p-focus-ring-color: color-mix(in srgb, var(--p-primary-color) 100%, transparent);--p-focus-ring-offset: 2px;--p-toggleswitch-width: 2.5rem;--p-toggleswitch-height: 1.5rem;--p-toggleswitch-border-radius: 30px;--p-toggleswitch-gap: .25rem;--p-toggleswitch-border-width: 1px;--p-toggleswitch-transition-duration: .2s;--p-toggleswitch-slide-duration: .2s;--p-toggleswitch-handle-size: 1rem;--p-toggleswitch-handle-border-radius: 9999px}:root{color-scheme:light dark;--p-primary: rgb(0, 95, 178);--p-primary-50: color-mix(in srgb, var(--p-primary) 5%, white);--p-primary-100: color-mix(in srgb, var(--p-primary) 10%, white);--p-primary-200: color-mix(in srgb, var(--p-primary) 20%, white);--p-primary-300: color-mix(in srgb, var(--p-primary) 30%, white);--p-primary-400: color-mix(in srgb, var(--p-primary) 40%, white);--p-primary-500: var(--p-primary);--p-primary-600: color-mix(in srgb, var(--p-primary) 80%, black);--p-primary-700: color-mix(in srgb, var(--p-primary) 70%, black);--p-primary-800: color-mix(in srgb, var(--p-primary) 60%, black);--p-primary-900: color-mix(in srgb, var(--p-primary) 50%, black);--p-primary-950: color-mix(in srgb, var(--p-primary) 40%, black);--p-secondary: #6f7385;--p-secondary-50: color-mix(in srgb, var(--p-secondary) 5%, white);--p-secondary-100: color-mix(in srgb, var(--p-secondary) 10%, white);--p-secondary-200: color-mix(in srgb, var(--p-secondary) 20%, white);--p-secondary-300: color-mix(in srgb, var(--p-secondary) 35%, white);--p-secondary-400: color-mix(in srgb, var(--p-secondary) 65%, white);--p-secondary-500: var(--p-secondary);--p-secondary-600: color-mix(in srgb, var(--p-secondary) 80%, black);--p-secondary-700: color-mix(in srgb, var(--p-secondary) 65%, black);--p-secondary-800: color-mix(in srgb, var(--p-secondary) 55%, black);--p-secondary-900: color-mix(in srgb, var(--p-secondary) 50%, black);--p-secondary-950: color-mix(in srgb, var(--p-secondary) 30%, black);--p-danger: rgb(239, 68, 68);--p-danger-50: color-mix(in srgb, var(--p-danger) 5%, white);--p-danger-100: color-mix(in srgb, var(--p-danger) 10%, white);--p-danger-200: color-mix(in srgb, var(--p-danger) 20%, white);--p-danger-300: color-mix(in srgb, var(--p-danger) 30%, white);--p-danger-400: color-mix(in srgb, var(--p-danger) 40%, white);--p-danger-500: var(--p-danger);--p-danger-600: color-mix(in srgb, var(--p-danger) 80%, black);--p-danger-700: color-mix(in srgb, var(--p-danger) 70%, black);--p-danger-800: color-mix(in srgb, var(--p-danger) 60%, black);--p-danger-900: color-mix(in srgb, var(--p-danger) 50%, black);--p-danger-950: color-mix(in srgb, var(--p-danger) 40%, black);--p-success: rgb(34, 197, 94);--p-success-50: color-mix(in srgb, var(--p-success) 5%, white);--p-success-100: color-mix(in srgb, var(--p-success) 10%, white);--p-success-200: color-mix(in srgb, var(--p-success) 20%, white);--p-success-300: color-mix(in srgb, var(--p-success) 30%, white);--p-success-400: color-mix(in srgb, var(--p-success) 40%, white);--p-success-500: var(--p-success);--p-success-600: color-mix(in srgb, var(--p-success) 80%, black);--p-success-700: color-mix(in srgb, var(--p-success) 70%, black);--p-success-800: color-mix(in srgb, var(--p-success) 60%, black);--p-success-900: color-mix(in srgb, var(--p-success) 50%, black);--p-success-950: color-mix(in srgb, var(--p-success) 40%, black);--p-warn: rgb(249, 115, 22);--p-warn-50: color-mix(in srgb, var(--p-warn) 5%, white);--p-warn-100: color-mix(in srgb, var(--p-warn) 10%, white);--p-warn-200: color-mix(in srgb, var(--p-warn) 20%, white);--p-warn-300: color-mix(in srgb, var(--p-warn) 30%, white);--p-warn-400: color-mix(in srgb, var(--p-warn) 40%, white);--p-warn-500: var(--p-warn);--p-warn-600: color-mix(in srgb, var(--p-warn) 80%, black);--p-warn-700: color-mix(in srgb, var(--p-warn) 70%, black);--p-warn-800: color-mix(in srgb, var(--p-warn) 60%, black);--p-warn-900: color-mix(in srgb, var(--p-warn) 50%, black);--p-warn-950: color-mix(in srgb, var(--p-warn) 40%, black);--p-info: rgb(14, 165, 233);--p-info-50: color-mix(in srgb, var(--p-info) 5%, white);--p-info-100: color-mix(in srgb, var(--p-info) 10%, white);--p-info-200: color-mix(in srgb, var(--p-info) 20%, white);--p-info-300: color-mix(in srgb, var(--p-info) 30%, white);--p-info-400: color-mix(in srgb, var(--p-info) 40%, white);--p-info-500: var(--p-info);--p-info-600: color-mix(in srgb, var(--p-info) 80%, black);--p-info-700: color-mix(in srgb, var(--p-info) 70%, black);--p-info-800: color-mix(in srgb, var(--p-info) 60%, black);--p-info-900: color-mix(in srgb, var(--p-info) 50%, black);--p-info-950: color-mix(in srgb, var(--p-info) 40%, black);--p-help: rgb(168, 85, 247);--p-help-50: color-mix(in srgb, var(--p-help) 5%, white);--p-help-100: color-mix(in srgb, var(--p-help) 10%, white);--p-help-200: color-mix(in srgb, var(--p-help) 20%, white);--p-help-300: color-mix(in srgb, var(--p-help) 30%, white);--p-help-400: color-mix(in srgb, var(--p-help) 40%, white);--p-help-500: var(--p-help);--p-help-600: color-mix(in srgb, var(--p-help) 80%, black);--p-help-700: color-mix(in srgb, var(--p-help) 70%, black);--p-help-800: color-mix(in srgb, var(--p-help) 60%, black);--p-help-900: color-mix(in srgb, var(--p-help) 50%, black);--p-help-950: color-mix(in srgb, var(--p-help) 40%, black);--p-accent: rgb(20, 184, 166);--p-accent-50: color-mix(in srgb, var(--p-accent) 5%, white);--p-accent-100: color-mix(in srgb, var(--p-accent) 10%, white);--p-accent-200: color-mix(in srgb, var(--p-accent) 20%, white);--p-accent-300: color-mix(in srgb, var(--p-accent) 30%, white);--p-accent-400: color-mix(in srgb, var(--p-accent) 40%, white);--p-accent-500: var(--p-accent);--p-accent-600: color-mix(in srgb, var(--p-accent) 80%, black);--p-accent-700: color-mix(in srgb, var(--p-accent) 70%, black);--p-accent-800: color-mix(in srgb, var(--p-accent) 60%, black);--p-accent-900: color-mix(in srgb, var(--p-accent) 50%, black);--p-accent-950: color-mix(in srgb, var(--p-accent) 40%, black);--p-surface-0: #ffffff;--p-surface-50: #fafafa;--p-surface-100: #f5f5f5;--p-surface-200: #e5e5e5;--p-surface-300: #d4d4d4;--p-surface-400: #a3a3a3;--p-surface-500: #737373;--p-surface-600: #525252;--p-surface-700: #404040;--p-surface-800: #262626;--p-surface-850: color-mix(in srgb, var(--p-surface-800) 50%, var(--p-surface-900));--p-surface-900: #171717;--p-surface-950: #0a0a0a;--p-content-border-radius: 6px;--p-font-heading-family: var(--v-font-family-head, Arial);--p-font-heading-scale: 1;--p-font-heading-line-height: 1.5;--p-font-heading-letter-spacing: normal;--p-font-heading-stretch: normal;--p-font-heading-variation-settings: normal;--p-font-body-scale: 1;--p-font-body-line-height: 1.5;--p-font-body-letter-spacing: normal;--p-font-body-stretch: normal;--p-font-body-variation-settings: normal;--p-font-mono-family: ui-monospace}:root{--p-primary-color: var(--p-primary-500);--p-primary-contrast-color: var(--p-surface-0);--p-primary-hover-color: var(--p-primary-600);--p-primary-active-color: var(--p-primary-700);--p-secondary-color: var(--p-secondary-500);--p-secondary-contrast-color: var(--p-surface-0);--p-secondary-hover-color: var(--p-secondary-600);--p-secondary-active-color: var(--p-secondary-700);--p-danger-color: var(--p-danger-500);--p-danger-contrast-color: var(--p-surface-0);--p-danger-hover-color: var(--p-danger-600);--p-danger-active-color: var(--p-danger-700);--p-success-color: var(--p-success-500);--p-success-contrast-color: var(--p-surface-0);--p-success-hover-color: var(--p-success-600);--p-success-active-color: var(--p-success-700);--p-warn-color: var(--p-warn-500);--p-warn-contrast-color: var(--p-surface-0);--p-warn-hover-color: var(--p-warn-600);--p-warn-active-color: var(--p-warn-700);--p-info-color: var(--p-info-500);--p-info-contrast-color: var(--p-surface-0);--p-info-hover-color: var(--p-info-600);--p-info-active-color: var(--p-info-700);--p-help-color: var(--p-help-500);--p-help-contrast-color: var(--p-surface-0);--p-help-hover-color: var(--p-help-600);--p-help-active-color: var(--p-help-700);--p-accent-color: var(--p-accent-500);--p-accent-contrast-color: var(--p-surface-0);--p-accent-hover-color: var(--p-accent-600);--p-accent-active-color: var(--p-accent-700);--p-content-border-color: var(--p-surface-200);--p-content-hover-background: var(--p-surface-100);--p-content-hover-color: var(--p-surface-800);--p-highlight-background: var(--p-primary-50);--p-highlight-color: var(--p-primary-700);--p-highlight-focus-background: var(--p-primary-100);--p-highlight-focus-color: var(--p-primary-800);--p-content-background: var(--p-surface-0);--p-text-color: var(--p-surface-700);--p-text-hover-color: var(--p-surface-800);--p-text-muted-color: var(--p-surface-500);--p-text-hover-muted-color: var(--p-surface-600)}@media(prefers-color-scheme:dark){:root:not(.w-theme-light){--p-surface-D: #fff;--p-surface-0: #fff;--p-surface-50: #fafafa;--p-surface-100: #f4f4f5;--p-surface-200: #e4e4e7;--p-surface-300: #d4d4d8;--p-surface-400: #a1a1aa;--p-surface-500: #71717a;--p-surface-600: #545250;--p-surface-700: #403e3c;--p-surface-800: #2b2927;--p-surface-850: color-mix(in srgb, var(--p-surface-800) 50%, var(--p-surface-900));--p-surface-900: #1c1a19;--p-surface-950: #0f0e0d;--p-primary: rgb(0, 125, 178);--p-primary-50: color-mix(in srgb, var(--p-primary) 5%, white);--p-primary-100: color-mix(in srgb, var(--p-primary) 10%, white);--p-primary-200: color-mix(in srgb, var(--p-primary) 20%, white);--p-primary-300: color-mix(in srgb, var(--p-primary) 30%, white);--p-primary-400: color-mix(in srgb, var(--p-primary) 40%, white);--p-primary-500: var(--p-primary);--p-primary-600: color-mix(in srgb, var(--p-primary) 80%, black);--p-primary-700: color-mix(in srgb, var(--p-primary) 70%, black);--p-primary-800: color-mix(in srgb, var(--p-primary) 60%, black);--p-primary-900: color-mix(in srgb, var(--p-primary) 50%, black);--p-primary-950: color-mix(in srgb, var(--p-primary) 40%, black);--p-primary-color: var(--p-primary-400);--p-primary-contrast-color: var(--p-surface-900);--p-primary-hover-color: var(--p-primary-300);--p-primary-active-color: var(--p-primary-200);--p-secondary-color: var(--p-secondary-400);--p-secondary-contrast-color: var(--p-surface-900);--p-secondary-hover-color: var(--p-secondary-300);--p-secondary-active-color: var(--p-secondary-200);--p-danger-color: var(--p-danger-400);--p-danger-contrast-color: var(--p-surface-900);--p-danger-hover-color: var(--p-danger-300);--p-danger-active-color: var(--p-danger-200);--p-success-color: var(--p-success-400);--p-success-contrast-color: var(--p-surface-900);--p-success-hover-color: var(--p-success-300);--p-success-active-color: var(--p-success-200);--p-warn-color: var(--p-warn-400);--p-warn-contrast-color: var(--p-surface-900);--p-warn-hover-color: var(--p-warn-300);--p-warn-active-color: var(--p-warn-200);--p-info-color: var(--p-info-400);--p-info-contrast-color: var(--p-surface-900);--p-info-hover-color: var(--p-info-300);--p-info-active-color: var(--p-info-200);--p-help-color: var(--p-help-400);--p-help-contrast-color: var(--p-surface-900);--p-help-hover-color: var(--p-help-300);--p-help-active-color: var(--p-help-200);--p-accent-color: var(--p-accent-400);--p-accent-contrast-color: var(--p-surface-900);--p-accent-hover-color: var(--p-accent-300);--p-accent-active-color: var(--p-accent-200);--p-content-border-color: var(--p-surface-700);--p-content-hover-background: var(--p-surface-800);--p-content-hover-color: var(--p-surface-0);--p-highlight-background: color-mix(in srgb, var(--p-primary-400), transparent 84%);--p-highlight-color: rgba(255, 255, 255, 87%);--p-highlight-focus-background: color-mix(in srgb, var(--p-primary-400), transparent 76%);--p-highlight-focus-color: rgba(255, 255, 255, 87%);--p-content-background: var(--p-surface-900);--p-text-color: var(--p-surface-0);--p-text-hover-color: var(--p-surface-0);--p-text-muted-color: var(--p-surface-400);--p-text-hover-muted-color: var(--p-surface-300)}}:root.w-theme-dark,.w-theme-dark{color-scheme:dark;--p-surface-D: #fff;--p-surface-0: #fff;--p-surface-50: #fafafa;--p-surface-100: #f4f4f5;--p-surface-200: #e4e4e7;--p-surface-300: #d4d4d8;--p-surface-400: #a1a1aa;--p-surface-500: #71717a;--p-surface-600: #545250;--p-surface-700: #403e3c;--p-surface-800: #2b2927;--p-surface-850: color-mix(in srgb, var(--p-surface-800) 50%, var(--p-surface-900));--p-surface-900: #1c1a19;--p-surface-950: #0f0e0d;--p-primary: rgb(0, 125, 178);--p-primary-50: color-mix(in srgb, var(--p-primary) 5%, white);--p-primary-100: color-mix(in srgb, var(--p-primary) 10%, white);--p-primary-200: color-mix(in srgb, var(--p-primary) 20%, white);--p-primary-300: color-mix(in srgb, var(--p-primary) 30%, white);--p-primary-400: color-mix(in srgb, var(--p-primary) 40%, white);--p-primary-500: var(--p-primary);--p-primary-600: color-mix(in srgb, var(--p-primary) 80%, black);--p-primary-700: color-mix(in srgb, var(--p-primary) 70%, black);--p-primary-800: color-mix(in srgb, var(--p-primary) 60%, black);--p-primary-900: color-mix(in srgb, var(--p-primary) 50%, black);--p-primary-950: color-mix(in srgb, var(--p-primary) 40%, black);--p-primary-color: var(--p-primary-400);--p-primary-contrast-color: var(--p-surface-900);--p-primary-hover-color: var(--p-primary-300);--p-primary-active-color: var(--p-primary-200);--p-secondary-color: var(--p-secondary-400);--p-secondary-contrast-color: var(--p-surface-900);--p-secondary-hover-color: var(--p-secondary-300);--p-secondary-active-color: var(--p-secondary-200);--p-danger-color: var(--p-danger-400);--p-danger-contrast-color: var(--p-surface-900);--p-danger-hover-color: var(--p-danger-300);--p-danger-active-color: var(--p-danger-200);--p-success-color: var(--p-success-400);--p-success-contrast-color: var(--p-surface-900);--p-success-hover-color: var(--p-success-300);--p-success-active-color: var(--p-success-200);--p-warn-color: var(--p-warn-400);--p-warn-contrast-color: var(--p-surface-900);--p-warn-hover-color: var(--p-warn-300);--p-warn-active-color: var(--p-warn-200);--p-info-color: var(--p-info-400);--p-info-contrast-color: var(--p-surface-900);--p-info-hover-color: var(--p-info-300);--p-info-active-color: var(--p-info-200);--p-help-color: var(--p-help-400);--p-help-contrast-color: var(--p-surface-900);--p-help-hover-color: var(--p-help-300);--p-help-active-color: var(--p-help-200);--p-accent-color: var(--p-accent-400);--p-accent-contrast-color: var(--p-surface-900);--p-accent-hover-color: var(--p-accent-300);--p-accent-active-color: var(--p-accent-200);--p-content-border-color: var(--p-surface-700);--p-content-hover-background: var(--p-surface-800);--p-content-hover-color: var(--p-surface-0);--p-highlight-background: color-mix(in srgb, var(--p-primary-400), transparent 84%);--p-highlight-color: rgba(255, 255, 255, 87%);--p-highlight-focus-background: color-mix(in srgb, var(--p-primary-400), transparent 76%);--p-highlight-focus-color: rgba(255, 255, 255, 87%);--p-content-background: var(--p-surface-900);--p-text-color: var(--p-surface-0);--p-text-hover-color: var(--p-surface-0);--p-text-muted-color: var(--p-surface-400);--p-text-hover-muted-color: var(--p-surface-300)}:root.w-theme-light,.w-theme-light{color-scheme:light;--p-surface-0: #ffffff;--p-surface-50: #fafafa;--p-surface-100: #f5f5f5;--p-surface-200: #e5e5e5;--p-surface-300: #d4d4d4;--p-surface-400: #a3a3a3;--p-surface-500: #737373;--p-surface-600: #525252;--p-surface-700: #404040;--p-surface-800: #262626;--p-surface-850: color-mix(in srgb, var(--p-surface-800) 50%, var(--p-surface-900));--p-surface-900: #171717;--p-surface-950: #0a0a0a;--p-primary: rgb(0, 95, 178);--p-primary-50: color-mix(in srgb, var(--p-primary) 5%, white);--p-primary-100: color-mix(in srgb, var(--p-primary) 10%, white);--p-primary-200: color-mix(in srgb, var(--p-primary) 20%, white);--p-primary-300: color-mix(in srgb, var(--p-primary) 30%, white);--p-primary-400: color-mix(in srgb, var(--p-primary) 40%, white);--p-primary-500: var(--p-primary);--p-primary-600: color-mix(in srgb, var(--p-primary) 80%, black);--p-primary-700: color-mix(in srgb, var(--p-primary) 70%, black);--p-primary-800: color-mix(in srgb, var(--p-primary) 60%, black);--p-primary-900: color-mix(in srgb, var(--p-primary) 50%, black);--p-primary-950: color-mix(in srgb, var(--p-primary) 40%, black);--p-primary-color: var(--p-primary-500);--p-primary-contrast-color: var(--p-surface-0);--p-primary-hover-color: var(--p-primary-600);--p-primary-active-color: var(--p-primary-700);--p-secondary-color: var(--p-secondary-500);--p-secondary-contrast-color: var(--p-surface-0);--p-secondary-hover-color: var(--p-secondary-600);--p-secondary-active-color: var(--p-secondary-700);--p-danger-color: var(--p-danger-500);--p-danger-contrast-color: var(--p-surface-0);--p-danger-hover-color: var(--p-danger-600);--p-danger-active-color: var(--p-danger-700);--p-success-color: var(--p-success-500);--p-success-contrast-color: var(--p-surface-0);--p-success-hover-color: var(--p-success-600);--p-success-active-color: var(--p-success-700);--p-warn-color: var(--p-warn-500);--p-warn-contrast-color: var(--p-surface-0);--p-warn-hover-color: var(--p-warn-600);--p-warn-active-color: var(--p-warn-700);--p-info-color: var(--p-info-500);--p-info-contrast-color: var(--p-surface-0);--p-info-hover-color: var(--p-info-600);--p-info-active-color: var(--p-info-700);--p-help-color: var(--p-help-500);--p-help-contrast-color: var(--p-surface-0);--p-help-hover-color: var(--p-help-600);--p-help-active-color: var(--p-help-700);--p-accent-color: var(--p-accent-500);--p-accent-contrast-color: var(--p-surface-0);--p-accent-hover-color: var(--p-accent-600);--p-accent-active-color: var(--p-accent-700);--p-content-border-color: var(--p-surface-200);--p-content-hover-background: var(--p-surface-100);--p-content-hover-color: var(--p-surface-800);--p-highlight-background: var(--p-primary-50);--p-highlight-color: var(--p-primary-700);--p-highlight-focus-background: var(--p-primary-100);--p-highlight-focus-color: var(--p-primary-800);--p-content-background: var(--p-surface-0);--p-text-color: var(--p-surface-700);--p-text-hover-color: var(--p-surface-800);--p-text-muted-color: var(--p-surface-500);--p-text-hover-muted-color: var(--p-surface-600)}:host,:root{--kx-surface-1: color-mix(in srgb, var(--p-content-background) 96%, var(--p-text-color) 4%);--kx-surface-2: color-mix(in srgb, var(--p-content-background) 92%, var(--p-text-color) 8%);--kx-surface-3: color-mix(in srgb, var(--p-content-background) 86%, var(--p-text-color) 14%);--kx-surface-4: color-mix(in srgb, var(--p-content-background) 78%, var(--p-text-color) 22%);--kx-border-strong: color-mix(in srgb, var(--p-content-border-color) 60%, var(--p-text-color) 40%);--kx-border-stronger: color-mix(in srgb, var(--p-content-border-color) 30%, var(--p-text-color) 70%);--kx-text-faint: color-mix(in srgb, var(--p-text-muted-color) 70%, var(--p-content-background) 30%);--kx-text-fainter: color-mix(in srgb, var(--p-text-muted-color) 45%, var(--p-content-background) 55%);--kx-wash-primary: color-mix(in srgb, var(--p-primary-color) 12%, var(--p-content-background) 88%);--kx-wash-success: color-mix(in srgb, var(--p-success-500) 12%, var(--p-content-background) 88%);--kx-wash-info: color-mix(in srgb, var(--p-info-500) 12%, var(--p-content-background) 88%);--kx-wash-warn: color-mix(in srgb, var(--p-warn-500) 12%, var(--p-content-background) 88%);--kx-wash-danger: color-mix(in srgb, var(--p-danger-500) 12%, var(--p-content-background) 88%);--kx-wash-help: color-mix(in srgb, var(--p-help-500) 12%, var(--p-content-background) 88%);--kx-ink-end: black;--kx-ink-darkest: 0;--kx-ink-lightest: .43;--kx-ink-danger: color-mix(in srgb, var(--p-danger-500) 40%, var(--kx-ink-end));--kx-ink-warn: color-mix(in srgb, var(--p-warn-500) 40%, var(--kx-ink-end));--kx-ink-success: color-mix(in srgb, var(--p-success-500) 40%, var(--kx-ink-end));--kx-ink-info: color-mix(in srgb, var(--p-info-500) 40%, var(--kx-ink-end));--kx-ink-help: color-mix(in srgb, var(--p-help-500) 40%, var(--kx-ink-end));--kx-font-heading: "Outfit", system-ui, sans-serif;--kx-font-body: "Inter", system-ui, sans-serif;--kx-radius-4: 4px;--kx-radius-6: 6px;--kx-radius-8: 8px;--kx-radius-10: 10px;--kx-radius-14: 14px;--kx-radius-16: 16px;--kx-radius-tag: var(--p-content-border-radius, 6px);--kx-control-height: 34px;--kx-control-height-sm: 30px;--kx-rail-width: 264px;--kx-reading-measure: 880px;--kx-row-height: 32px;--kx-shadow-sm: 0 1px 2px rgba(0, 0, 0, .08);--kx-shadow-md: 0 4px 24px rgba(0, 0, 0, .12);--kx-shadow-lg: 0 16px 60px rgba(0, 0, 0, .18);--kx-overlay-hover: color-mix(in srgb, var(--p-text-color) 7%, transparent);--kx-overlay-subtle: color-mix(in srgb, var(--p-text-color) 4%, transparent)}@supports (color: oklch(from red clamp(0,l,1) c h)){:host,:root{--kx-ink-danger: oklch(from var(--p-danger-500) clamp(var(--kx-ink-darkest), l, var(--kx-ink-lightest)) c h);--kx-ink-warn: oklch(from var(--p-warn-500) clamp(var(--kx-ink-darkest), l, var(--kx-ink-lightest)) c h);--kx-ink-success: oklch(from var(--p-success-500) clamp(var(--kx-ink-darkest), l, var(--kx-ink-lightest)) c h);--kx-ink-info: oklch(from var(--p-info-500) clamp(var(--kx-ink-darkest), l, var(--kx-ink-lightest)) c h);--kx-ink-help: oklch(from var(--p-help-500) clamp(var(--kx-ink-darkest), l, var(--kx-ink-lightest)) c h)}}@media(prefers-color-scheme:dark){:host(:not(.w-theme-light)),:root:not(.w-theme-light){--kx-shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);--kx-shadow-md: 0 4px 24px rgba(0, 0, 0, .45);--kx-shadow-lg: 0 16px 60px rgba(0, 0, 0, .6);--kx-ink-end: white;--kx-ink-darkest: .76;--kx-ink-lightest: 1}}:host(.w-theme-dark),:root.w-theme-dark{--kx-shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);--kx-shadow-md: 0 4px 24px rgba(0, 0, 0, .45);--kx-shadow-lg: 0 16px 60px rgba(0, 0, 0, .6);--kx-ink-end: white;--kx-ink-darkest: .76;--kx-ink-lightest: 1}.kx-focus-halo:focus-visible{border-color:var(--p-focus-ring-color);outline:none;box-shadow:var(--p-focus-ring-shadow)}.kx-focus-outline:focus-visible{outline:var(--p-focus-ring-width) var(--p-focus-ring-style) var(--p-focus-ring-color);outline-offset:var(--p-focus-ring-offset);box-shadow:none}.p-button.kx-focus-halo:focus-visible{border-color:var(--p-focus-ring-color)!important;outline:none!important;box-shadow:var(--p-focus-ring-shadow)!important}.p-button.kx-focus-outline:focus-visible{outline:var(--p-focus-ring-width) var(--p-focus-ring-style) var(--p-focus-ring-color)!important;outline-offset:var(--p-focus-ring-offset)!important;box-shadow:none!important}.kx-head{display:flex;align-items:center;gap:12px;padding:20px 24px 14px;flex-wrap:wrap}.kx-head-icon{width:40px;height:40px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--p-primary-color) 14%,transparent);color:var(--p-primary-color)}.kx-head-icon svg{width:22px;height:22px}.kx-head-text{flex:1 1 12rem;min-width:0}.kx-title{font-size:17px;font-weight:700;color:var(--p-text-color);margin:0}.kx-head-sub{font-size:13px;color:var(--p-text-muted-color);margin:2px 0 0}.kx-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}@media(max-width:767px){.kx-head{padding:12px 16px;gap:8px}.kx-head-icon,.kx-head-text{display:none}.kx-head-actions{flex:1 1 100%;margin-left:0}.kx-head-actions .kx-search{flex:1 1 140px;min-width:0;width:auto;max-width:none}.kx-head-actions .kx-count-muted{display:none}}.kx-shell{flex:1;min-height:0;display:grid;grid-template-columns:var(--kx-rail-width) minmax(0,1fr);background:var(--p-content-background)}.kx-rail{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--p-content-border-color);background:color-mix(in srgb,var(--p-text-color) 2.5%,var(--p-content-background))}.kx-rail-body{flex:1;min-height:0;overflow-y:auto;padding:4px 8px 12px}.kx-main{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}.kx-main-scroll{flex:1;min-height:0;overflow-y:auto;padding:18px 28px 80px 24px;display:flex;flex-direction:column;gap:16px}@media(max-width:760px){.kx-shell{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto minmax(0,1fr)}.kx-rail{max-height:40vh;border-right:none;border-bottom:1px solid var(--p-content-border-color)}.kx-main-scroll{padding:20px 22px 64px}}.kx-railhead{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 10px;border-bottom:1px solid var(--p-content-border-color)}.kx-railhead-title{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--p-text-muted-color)}.kx-railhead-title b{color:var(--p-text-muted-color);margin-left:4px;font-variant-numeric:tabular-nums}.kx-railhead-acts{display:flex;align-items:center;gap:2px}.kx-railsec+.kx-railsec{border-top:1px solid var(--p-content-border-color)}.kx-railsec-h{display:flex;align-items:center;gap:6px;width:100%;padding:9px 12px 7px;background:none;border:none;cursor:pointer;font:inherit;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--p-text-muted-color)}.kx-railsec-h:hover{color:var(--p-text-muted-color)}.kx-railsec-chev{width:13px;height:13px;flex:none;transition:transform .15s ease}.kx-railsec:not(.closed) .kx-railsec-chev{transform:rotate(90deg)}.kx-railsec-ic{width:14px;height:14px;flex:none}.kx-railsec-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kx-railsec-h .count{margin-left:auto;color:var(--p-text-muted-color);font-variant-numeric:tabular-nums}.kx-railsec-b{padding:2px 0 8px}.kx-system-tabs.p-tabs{margin-bottom:0;flex:none;min-width:0;border-bottom:1px solid var(--p-content-border-color)}.kx-system-tabs .p-tablist-tab-list{padding-inline:var(--kickside-system-surface-gutter, 24px)}.kx-system-tab-count{padding-inline:6px;border-radius:999px;font-size:inherit;line-height:inherit;color:var(--p-text-color);background:color-mix(in srgb,var(--p-text-color) 8%,transparent);font-variant-numeric:tabular-nums}.kx-system-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:12px var(--kickside-system-surface-gutter, 24px);color:var(--p-text-muted-color);font-size:12.5px}.kx-system-pane{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:auto}.kx-system-tools{grid-row:1;min-width:0}.kx-system-body{grid-row:2;min-width:0;min-height:0;overflow:auto}.kx-system-pane:has(>.kx-system-body>.kx-empty){grid-template-rows:minmax(120px,auto) minmax(0,1fr)}.kx-rail-nav{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}.kx-rail-item{display:flex;align-items:center;gap:9px;width:100%;min-width:0;height:36px;padding:0 10px;border:1px solid transparent;border-radius:var(--kx-radius-8);cursor:pointer;color:var(--p-text-muted-color);background:transparent;font:inherit;font-size:13px;font-weight:550;text-align:left}.kx-rail-item svg{flex:none;width:17px;height:17px}.kx-rail-item>span{flex:1}.kx-rail-item:hover{color:var(--p-text-color);background:color-mix(in srgb,var(--p-text-color) 5%,transparent)}.kx-rail-item:focus-visible{outline:none;box-shadow:var(--p-focus-ring-shadow)}.kx-rail-item.on{color:var(--p-text-color);border-color:var(--p-content-border-color);background:var(--p-content-background);box-shadow:0 1px 2px color-mix(in srgb,var(--p-text-color) 8%,transparent);font-weight:650}.kx-rail-item.on svg{color:var(--p-primary-color)}.kx-iconbtn{width:28px;height:28px;flex:none;display:grid;place-items:center;cursor:pointer;border:1px solid transparent;border-radius:var(--kx-radius-8);background:transparent;color:var(--p-text-muted-color);transition:color .14s,background .14s,border-color .14s}.kx-iconbtn:hover:not(:disabled){color:var(--p-text-color);background:var(--kx-surface-2)}.kx-iconbtn.on{color:var(--p-primary-color);background:color-mix(in srgb,var(--p-primary-color) 14%,transparent)}.kx-iconbtn:disabled{opacity:.55;cursor:default}.kx-iconbtn svg{width:16px;height:16px}.kx-iconbtn.lg{width:var(--kx-control-height);height:var(--kx-control-height)}.kx-iconbtn.sm{width:var(--kx-control-height-sm);height:var(--kx-control-height-sm)}.kx-iconbtn.bordered{border-color:var(--p-content-border-color);background:var(--kx-surface-1);color:var(--p-text-muted-color)}.kx-iconbtn.bordered:hover:not(:disabled){border-color:color-mix(in srgb,var(--p-text-color) 18%,transparent)}.kx-iconbtn.danger:hover:not(:disabled),.kx-iconbtn.danger.on{background:color-mix(in srgb,var(--p-danger-500) 12%,transparent);color:var(--kx-ink-danger)}.kx-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:var(--kx-control-height);padding:0 14px;border-radius:var(--kx-radius-8);cursor:pointer;font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;border:1px solid transparent;transition:filter .15s,transform .15s,background .14s,border-color .14s,color .14s}.kx-btn svg{width:15px;height:15px}.kx-btn:disabled{opacity:.5;cursor:not-allowed}.kx-btn.sm{height:var(--kx-control-height-sm);padding:0 12px}.kx-btn-primary{background:var(--p-primary-color);color:var(--p-button-primary-color);border-color:var(--p-primary-color)}.kx-btn-primary:hover:not(:disabled){background:var(--p-primary-hover-color);color:var(--p-button-primary-hover-color);border-color:var(--p-primary-hover-color);transform:translateY(-1px)}.kx-btn-primary:active:not(:disabled){background:var(--p-primary-active-color);color:var(--p-button-primary-active-color);border-color:var(--p-primary-active-color);transform:translateY(0)}.kx-btn-ghost{background:transparent;color:var(--p-text-color);border-color:var(--p-content-border-color)}.kx-btn-ghost:hover:not(:disabled){background:var(--kx-surface-2);border-color:color-mix(in srgb,var(--p-text-color) 18%,transparent)}.kx-btn-soft{background:color-mix(in srgb,var(--p-primary-color) 14%,transparent);color:var(--p-primary-color);border-color:color-mix(in srgb,var(--p-primary-color) 30%,transparent)}.kx-btn-soft:hover:not(:disabled){background:color-mix(in srgb,var(--p-primary-color) 18%,transparent)}.kx-btn-danger{background:var(--p-danger-600);color:var(--p-danger-contrast-color);border-color:var(--p-danger-600)}.kx-btn-danger:hover:not(:disabled){background:color-mix(in srgb,var(--p-danger-600) 88%,var(--p-surface-950));border-color:color-mix(in srgb,var(--p-danger-600) 88%,var(--p-surface-950))}.p-button:not(.p-button-icon-only):not(.p-button-sm):not(.p-button-lg){height:var(--kx-control-height)}.p-button.p-button-icon-only:not(.p-button-sm):not(.p-button-lg){height:var(--kx-control-height);width:var(--kx-control-height);padding:0}.p-button.p-button-sm:not(.p-button-icon-only){height:var(--kx-control-height-sm)}.p-button.p-button-icon-only.p-button-sm{height:var(--kx-control-height-sm);width:var(--kx-control-height-sm);padding:0}.kx-search{position:relative;display:flex;align-items:center}.kx-search-ico{position:absolute;left:10px;width:15px;height:15px;color:var(--p-text-muted-color);pointer-events:none}.kx-search-input{width:100%;height:var(--kx-control-height);padding:0 30px 0 31px;font:inherit;font-size:13px;color:var(--p-text-color);background:var(--p-content-background);border:1px solid var(--p-content-border-color);border-radius:var(--kx-radius-8);transition:border-color .14s,box-shadow .14s}.kx-search-input::placeholder{color:var(--p-text-muted-color)}.kx-search-input::-webkit-search-cancel-button{display:none}.kx-search-bar{width:220px;max-width:40vw}@media(max-width:640px){.kx-search-bar{flex:1 1 156px;width:auto;min-width:min(156px,100%);max-width:none}}.kx-search-input:focus{outline:none;border-color:var(--p-focus-ring-color);box-shadow:var(--p-focus-ring-shadow)}.kx-search-clear{position:absolute;right:6px;width:22px;height:22px;border-radius:var(--kx-radius-8);display:grid;place-items:center;cursor:pointer;background:transparent;border:none;color:var(--p-text-muted-color)}.kx-search-clear:hover{color:var(--p-text-color);background:var(--kx-surface-2)}.kx-search-clear svg{width:14px;height:14px}.kx-chip{font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:var(--kx-radius-6);background:var(--kx-surface-2);color:var(--p-text-muted-color);border:1px solid var(--p-content-border-color)}.kx-count{min-width:18px;height:16px;padding:0 5px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--p-primary-color) 14%,transparent);color:color-mix(in srgb,var(--p-primary-color) 75%,var(--p-text-color))}.kx-btn-quiet{background:transparent;color:var(--kx-ink-danger);border-color:transparent}.kx-btn-quiet:hover:not(:disabled){background:color-mix(in srgb,var(--p-danger-500) 12%,transparent);border-color:color-mix(in srgb,var(--p-danger-500) 30%,transparent)}.kx-tabs{display:flex;align-items:stretch;gap:2px;flex-wrap:wrap;width:100%;border-bottom:1px solid var(--p-content-border-color)}.kx-tab{position:relative;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px;margin-bottom:-1px;border:none;border-bottom:2px solid transparent;cursor:pointer;background:transparent;color:var(--p-text-muted-color);font:inherit;font-size:13px;font-weight:600;transition:color .14s,border-color .14s}.kx-tab:hover{color:var(--p-text-color)}.kx-tab.on{color:var(--p-primary-color);border-bottom-color:var(--p-primary-color)}.kx-tab:focus-visible{outline:none;box-shadow:var(--p-focus-ring-shadow);border-radius:var(--kx-radius-8)}.kx-tab svg{width:15px;height:15px}.kx-formfield{min-width:0;display:flex;flex-direction:column;gap:5px}.kx-formfield-label{color:var(--p-text-muted-color);font-size:11.5px;font-weight:680}.kx-formfield-help{color:var(--p-text-muted-color);font-size:11.5px;line-height:1.35}.kx-textinput{width:100%;min-width:0;height:var(--kx-control-height);padding:0 10px;border:1px solid var(--p-content-border-color);border-radius:var(--kx-radius-8);background:var(--p-content-background);color:var(--p-text-color);font:inherit;font-size:13px}.kx-textinput:focus{outline:none;border-color:var(--p-focus-ring-color);box-shadow:var(--p-focus-ring-shadow)}.kx-textinput:read-only{color:var(--p-text-muted-color);background:var(--kx-overlay-subtle)}.kx-textinput:disabled{opacity:.6}.kx-textinput.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}textarea.kx-textinput{height:auto;min-height:120px;padding:9px 10px;line-height:1.45;resize:vertical}.kx-ctx-overlay{position:fixed;inset:0;z-index:1200}.kx-ctx{position:absolute;min-width:168px;padding:4px;display:flex;flex-direction:column;background:var(--p-content-background);border:1px solid var(--p-content-border-color);border-radius:var(--kx-radius-10);box-shadow:0 10px 30px color-mix(in srgb,var(--p-text-color) 20%,transparent)}.kx-ctx-item{height:var(--kx-control-height-sm);padding:0 10px;border:0;border-radius:var(--kx-radius-6);text-align:start;background:transparent;color:var(--p-text-color);font:inherit;font-size:13px;cursor:pointer}.kx-ctx-item:hover:not(:disabled),.kx-ctx-item:focus-visible{background:var(--kx-surface-2);outline:none}.kx-ctx-item:disabled{color:var(--p-text-muted-color);cursor:default}.kx-ctx-item.danger{color:var(--kx-ink-danger)}.kx-seg{display:inline-flex;padding:2px;gap:2px;border-radius:var(--kx-radius-8);background:var(--kx-surface-2);border:1px solid var(--p-content-border-color)}.kx-seg-opt{display:inline-flex;align-items:center;gap:6px;height:calc(var(--kx-control-height) - 8px);padding:0 12px;border:0;border-radius:var(--kx-radius-6);background:transparent;color:var(--p-text-muted-color);font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer}.kx-seg-opt:hover{color:var(--p-text-color)}.kx-seg-opt.on{background:var(--p-content-background);color:var(--p-text-color);box-shadow:0 1px 2px color-mix(in srgb,var(--p-text-color) 14%,transparent)}.kx-seg-opt:focus-visible{outline:none;box-shadow:var(--p-focus-ring-shadow)}.kx-seg-opt svg{width:15px;height:15px}.kx-seg-count{min-width:17px;height:17px;padding:0 4px;border-radius:var(--kx-radius-6);display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:color-mix(in srgb,var(--p-primary-color) 75%,var(--p-text-color));background:color-mix(in srgb,var(--p-primary-color) 16%,transparent)}.kx-nativeselect{appearance:none;height:var(--kx-control-height);padding:0 30px 0 10px;font:inherit;font-size:13px;color:var(--p-text-color);border:1px solid var(--p-content-border-color);border-radius:var(--kx-radius-8);background:var(--p-content-background) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%239aa0a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6 -6'/></svg>") no-repeat right 8px center / 16px}.kx-nativeselect:focus{outline:none;border-color:var(--p-focus-ring-color);box-shadow:var(--p-focus-ring-shadow)}.kx-nativeselect:disabled{opacity:.6}.kx-switch{display:inline-flex;align-items:center;gap:9px;cursor:pointer;user-select:none}.kx-switch.disabled{opacity:.5;cursor:default}.kx-switch-track{position:relative;width:34px;height:20px;padding:0;border:0;border-radius:999px;cursor:inherit;background:color-mix(in srgb,var(--p-text-color) 22%,transparent);transition:background .14s}.kx-switch-track[aria-checked=true]{background:var(--p-primary-color)}.kx-switch-track:focus-visible{outline:none;box-shadow:var(--p-focus-ring-shadow)}.kx-switch-thumb{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--p-content-background);transition:transform .14s}.kx-switch-track[aria-checked=true] .kx-switch-thumb{transform:translate(14px)}.kx-switch-label{font-size:13px;color:var(--p-text-color)}.kx-card{position:relative;display:flex;flex-direction:column;gap:9px;padding:13px;cursor:pointer;border:1px solid var(--p-content-border-color);border-radius:14px;background:var(--p-content-background);transition:border-color .15s,box-shadow .15s,transform .15s}.kx-card:hover{border-color:color-mix(in srgb,var(--p-primary-color) 40%,var(--p-content-border-color));box-shadow:0 6px 20px color-mix(in srgb,var(--p-text-color) 8%,transparent);transform:translateY(-1px)}.kx-card-head{display:flex;align-items:center;gap:10px;min-width:0}.kx-card-id{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.kx-card-name{font-size:14px;font-weight:700;letter-spacing:-.01em;color:var(--p-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kx-card-meta{display:flex;gap:6px}.kx-card-desc{font-size:12px;color:var(--p-text-muted-color);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:17px}.kx-card-actions{position:absolute;top:9px;right:9px;display:flex;gap:3px;opacity:0;transition:opacity .12s;background:var(--p-content-background);border-radius:8px}.kx-card:hover .kx-card-actions,.kx-card:focus-within .kx-card-actions{opacity:1}.kx-card .p-button:not(:disabled):hover{transform:none}.kx-card:focus-visible{border-color:var(--p-focus-ring-color);outline:none;box-shadow:var(--p-focus-ring-shadow)}.kx-panel{display:flex;flex-direction:column;min-width:0;border:1px solid var(--p-content-border-color);border-radius:14px;background:var(--p-content-background)}.kx-panel-head{display:flex;align-items:center;gap:14px;min-height:54px;padding:12px 16px;border-bottom:1px solid var(--p-content-border-color)}.kx-panel-id{min-width:0;flex:1}.kx-panel-title{margin:0;color:var(--p-text-color);font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kx-panel-hint{margin:2px 0 0;color:var(--p-text-muted-color);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kx-panel-acts{display:flex;align-items:center;gap:6px;flex:none}.kx-panel-body{padding:12px 16px 14px;min-width:0}.kx-modal-head-icon{width:38px;height:38px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--p-primary-color) 14%,transparent);color:var(--p-primary-color)}.kx-modal-head-icon svg{width:20px;height:20px}.kx-modal-head-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.kx-modal-head-title{font-size:15.5px;font-weight:700;color:var(--p-text-color);line-height:1.2}.kx-modal-head-sub{font-size:12.5px;font-weight:400;color:var(--p-text-muted-color);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kx-notice{display:flex;align-items:flex-start;gap:9px;padding:11px 14px;border-radius:var(--kx-radius-14);font-size:13px;line-height:1.5;background:var(--kx-surface-2);color:var(--p-text-muted-color)}.kx-notice svg{width:16px;height:16px;flex:none;margin-top:1px}.kx-notice.info svg{color:var(--p-primary-color)}.kx-notice.warn{background:color-mix(in srgb,var(--p-warn-500) 12%,transparent);color:var(--p-text-color);border:1px solid color-mix(in srgb,var(--p-warn-500) 30%,transparent)}.kx-notice.error{background:color-mix(in srgb,var(--p-danger-500) 12%,transparent);color:var(--p-text-color);border:1px solid color-mix(in srgb,var(--p-danger-500) 30%,transparent)}.kx-notice.help{background:color-mix(in srgb,var(--p-help-500) 12%,transparent);color:var(--p-text-color);border:1px solid color-mix(in srgb,var(--p-help-500) 30%,transparent)}.kx-notice.success{background:color-mix(in srgb,var(--p-success-500) 12%,transparent);color:var(--p-text-color);border:1px solid color-mix(in srgb,var(--p-success-500) 30%,transparent)}.kx-notice.success svg{color:var(--p-success-500)}.kx-notice-text{flex:1;min-width:0}.kx-notice.warn svg{color:var(--p-warn-500)}.kx-notice.error svg{color:var(--p-danger-500)}.kx-notice.help svg{color:var(--p-help-500)}.kx-notice-action{margin-left:8px;padding:2px 10px;border-radius:var(--kx-radius-8);font-size:12px;font-weight:600;cursor:pointer;background:transparent;color:inherit;border:1px solid currentColor}.kx-notice-action:hover:not(:disabled){background:color-mix(in srgb,currentColor 10%,transparent)}.kx-notice-action:disabled{opacity:.6;cursor:default}:is(.kx-drawer-mask,.kx-modal-mask):focus{outline:none;box-shadow:none}.kx-drawer-mask{position:fixed;inset:0;z-index:1000;display:flex;justify-content:flex-end;overflow:clip;background:color-mix(in srgb,var(--p-text-color) 32%,transparent);backdrop-filter:blur(2px)}.kx-drawer{width:min(560px,100%);min-width:0;box-sizing:border-box;height:100%;display:flex;flex-direction:column;background:var(--p-content-background);border-left:1px solid var(--p-content-border-color);box-shadow:-16px 0 50px -12px color-mix(in srgb,var(--p-text-color) 40%,transparent)}.kx-drawer-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--p-content-border-color);flex:none}.kx-drawer-title{display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:var(--p-text-color)}.kx-drawer-title svg{width:18px;height:18px;color:var(--p-primary-color)}.kx-drawer-b{flex:1;min-height:0;overflow-y:auto;padding:20px 20px 36px}.kx-drawer-enter-active,.kx-drawer-leave-active{transition:opacity .22s ease}.kx-drawer-enter-active .kx-drawer,.kx-drawer-leave-active .kx-drawer{transition:transform .26s cubic-bezier(.4,0,.2,1)}.kx-drawer-enter-from,.kx-drawer-leave-to{opacity:0}.kx-drawer-enter-from .kx-drawer,.kx-drawer-leave-to .kx-drawer{transform:translate(100%)}.kx-modal-mask{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,var(--p-text-color) 45%,transparent)}.kx-modal{width:min(460px,100%);background:var(--p-content-background);border:1px solid var(--p-content-border-color);border-radius:var(--kx-radius-14);overflow:hidden;box-shadow:0 20px 60px color-mix(in srgb,var(--p-text-color) 28%,transparent)}.kx-modal-h{display:flex;align-items:center;gap:11px;padding:14px 16px 4px}.kx-modal-h-ico{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:var(--kx-radius-14);background:var(--kx-surface-2);color:var(--p-text-muted-color)}.kx-modal.danger .kx-modal-h-ico{background:color-mix(in srgb,var(--p-danger-500) 14%,transparent);color:var(--p-danger-500)}.kx-modal-h-ico svg{width:17px;height:17px}.kx-modal-h-text{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}.kx-modal-h-title{font-size:14px;font-weight:700;color:var(--p-text-color)}.kx-modal-h-sub{font-size:12px;color:var(--p-text-muted-color);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kx-modal-body{padding:8px 16px 14px;font-size:13px;line-height:1.55;color:var(--p-text-muted-color)}.kx-modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--p-content-border-color);background:var(--kx-surface-1)}.kx-modal-enter-active,.kx-modal-leave-active{transition:opacity .18s ease}.kx-modal-enter-from,.kx-modal-leave-to{opacity:0}.kx-drawer.wide{width:min(720px,100%)}.kx-drawer-f{flex:none;display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--p-content-border-color);background:var(--kx-surface-1)}.kx-empty{text-align:center;padding:44px 24px;display:flex;flex-direction:column;align-items:center;gap:8px}.kx-empty-ico{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--p-primary-color) 12%,transparent);color:var(--p-primary-color);margin-bottom:4px}.kx-empty-ico svg{width:28px;height:28px}.kx-empty-title{font-size:15px;font-weight:700;color:var(--p-text-color);margin:0}.kx-empty-sub{font-size:13px;color:var(--p-text-muted-color);max-width:380px;margin:0}.kx-empty>.p-button{margin-top:6px}.kx-empty-actions{display:flex;gap:8px;margin-top:6px}.kx-loading{display:flex;align-items:center;gap:8px;color:var(--p-text-muted-color);font-size:13px;padding:24px}.kx-err{margin:0 20px 8px;padding:9px 12px;border-radius:10px;font-size:13px;background:color-mix(in srgb,var(--p-danger-500) 12%,transparent);color:var(--p-text-color)}.kx-err.inline{margin:12px 0 0}.kx-empty.kx-empty-spacious{padding:60px 24px;gap:9px}.kx-empty-spacious .kx-empty-ico{width:58px;height:58px;margin-bottom:5px}.kx-empty-spacious .kx-empty-ico svg{width:27px;height:27px}.kx-empty-spacious .kx-empty-title{font-size:14.5px}.kx-empty-spacious .kx-empty-sub{font-size:12.5px;max-width:360px;line-height:1.55}.kx-empty-ico.primary{background:color-mix(in srgb,var(--p-primary-color) 14%,transparent);border:1px solid color-mix(in srgb,var(--p-primary-color) 28%,transparent)}.kx-empty-ico.muted{background:var(--kx-surface-2);color:color-mix(in srgb,var(--p-text-color) 45%,transparent);border:1px solid var(--p-content-border-color)}.kx-empty>.kx-empty-cta{margin-top:8px;padding-inline:16px}.kx-loading.kx-loading-centered{flex:1;display:grid;place-items:center;padding:64px 20px}.kx-loading-inner{display:flex;flex-direction:column;align-items:center;gap:12px;font-size:13px}.kx-loading-inner svg{width:24px;height:24px}.kx-empty-ico.error{background:color-mix(in srgb,var(--p-danger-500) 12%,transparent);color:var(--p-danger-500)}.kx-note{padding:10px 12px;color:var(--p-text-muted-color);font-size:12.5px;line-height:1.4}.kx-note.error{color:var(--kx-ink-danger)}.kx-count-muted{font-size:12.5px;color:var(--p-text-muted-color);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.kx-tag-sm,.kx-tag-sm.kx-tag-sm{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:var(--kx-radius-tag, 6px);font-size:10.5px;font-weight:600;line-height:1.5;white-space:nowrap}.kx-tag-sm svg,.kx-tag-sm.kx-tag-sm svg{width:12px;height:12px}.kx-tag-caps,.kx-tag-caps.kx-tag-caps{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:var(--kx-radius-tag, 6px);font-size:9px;font-weight:700;line-height:1.5;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}.kx-tag-caps svg,.kx-tag-caps.kx-tag-caps svg{width:11px;height:11px}.kx-pill{max-width:190px}.kx-pill-dot{width:6px;height:6px;border-radius:50%;background:currentColor}*,:before,:after{--tw-border-spacing-x: 0;--tw-border-spacing-y: 0;--tw-translate-x: 0;--tw-translate-y: 0;--tw-rotate: 0;--tw-skew-x: 0;--tw-skew-y: 0;--tw-scale-x: 1;--tw-scale-y: 1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness: proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width: 0px;--tw-ring-offset-color: #fff;--tw-ring-color: rgb(59 130 246 / .5);--tw-ring-offset-shadow: 0 0 #0000;--tw-ring-shadow: 0 0 #0000;--tw-shadow: 0 0 #0000;--tw-shadow-colored: 0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x: 0;--tw-border-spacing-y: 0;--tw-translate-x: 0;--tw-translate-y: 0;--tw-rotate: 0;--tw-skew-x: 0;--tw-skew-y: 0;--tw-scale-x: 1;--tw-scale-y: 1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness: proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width: 0px;--tw-ring-offset-color: #fff;--tw-ring-color: rgb(59 130 246 / .5);--tw-ring-offset-shadow: 0 0 #0000;--tw-ring-shadow: 0 0 #0000;--tw-shadow: 0 0 #0000;--tw-shadow-colored: 0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }*,:before,:after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}:before,:after{--tw-content: ""}html,:host{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji",Segoe UI Symbol,"Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}ol,ul,menu{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}button,[role=button]{cursor:pointer}:disabled{cursor:default}img,svg,video,canvas,audio,iframe,embed,object{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}@supports (-moz-appearance:none){*{scrollbar-color:initial;scrollbar-width:initial}}:host{display:block;height:100%;min-height:0;container:pim-host / inline-size;color:var(--p-text-color);font-family:var(--kx-font-body);font-size:13px;line-height:1.45;--pim-gutter: var(--kickside-system-surface-gutter, 24px)}*,*:before,*:after{box-sizing:border-box}:host>div{height:100%;min-height:0}.muted{color:var(--p-text-muted-color)}.small{font-size:12px}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px}code.mono{padding:1px 6px;border-radius:6px;background:color-mix(in srgb,var(--p-text-color) 7%,transparent)}.pim-one-line{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pim-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.row{display:flex;align-items:center;gap:10px;min-width:0}.pim-stack{display:grid;gap:14px;min-width:0}.pim-stack.tight{gap:6px}.pim-interactive{appearance:none;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;padding:0}.pim-sku.p-button{max-width:100%;padding:0;--p-button-sm-padding-x: 0;--p-button-sm-padding-y: 0}.pim-sku.mono .p-button-label{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}.pim-sku .p-button-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pim-page{height:100%;overflow-y:auto;padding-bottom:32px}.kx-head-text{flex:1;min-width:0}.kx-head-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kx-head-actions .search{width:200px}.pim-title-line{display:flex;align-items:center;gap:8px;min-width:0}.pim-title-line>.kx-title{flex:0 1 auto}.pim-title-line>code,.pim-title-line>.p-tag{flex:none}.pim-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:0 var(--pim-gutter) 12px}.pim-toolbar .p-select{min-width:150px}.pim-toolbar.pim-sections{position:sticky;top:0;z-index:2;background:var(--p-content-background)}.pim-aspect{scroll-margin-top:56px}.pim-toolbar-end{display:flex;gap:4px;margin-left:auto}.pim-page>.pim-table,.pim-page>.pim-editor,.pim-page>.kx-err,.pim-page>.kx-loading{margin:0 var(--pim-gutter) 20px}.pim-more{display:flex;justify-content:center;padding:0 var(--pim-gutter) 20px}.pim-entity-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;padding:4px var(--pim-gutter) 24px}.pim-entity-card{position:relative;padding:0;min-width:0}.pim-card-open{display:grid;gap:8px;width:100%;min-width:0;padding:16px}.pim-entity-card>.pim-card-settings{position:absolute;right:10px;top:12px}.pim-card-heading{display:flex;align-items:center;gap:12px;padding-right:32px;min-width:0}.pim-card-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;color:var(--p-primary-color);background:var(--kx-wash-primary)}.pim-card-desc,.pim-card-meta{font-size:12px;color:var(--p-text-muted-color)}.pim-grid-empty{grid-column:1 / -1}.pim-table{border:1px solid var(--p-content-border-color);border-radius:14px;overflow:auto;min-width:0}.pim-grid{width:100%;border-collapse:collapse}.pim-grid th{text-align:left;font-size:12px;font-weight:600;color:var(--p-text-muted-color);white-space:nowrap}.pim-grid th,.pim-grid td{height:44px;max-width:280px;padding:0 12px;border-bottom:1px solid var(--p-content-border-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}.pim-grid td{line-height:20px}.pim-grid td>*{vertical-align:middle}.pim-grid td>.p-tag{box-sizing:border-box;height:20px;vertical-align:top}.pim-grid tbody tr:hover{background:var(--kx-overlay-hover)}.pim-grid tr:last-child td{border-bottom:0}.pim-grid .num{text-align:right;font-variant-numeric:tabular-nums}.pim-grid .pim-select-col{width:44px}.pim-table-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px 6px 16px;border-top:1px solid var(--p-content-border-color);color:var(--p-text-muted-color);font-size:12px}.pim-foot-count{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pim-foot-pages{flex:none}.pim-foot-pages .p-button{gap:4px;white-space:nowrap}.pim-selection{display:flex;align-items:center;gap:10px;padding:0 var(--pim-gutter) 12px}.pim-column-group h3{margin:12px 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--p-text-muted-color)}.pim-column-option{display:flex;align-items:center;gap:8px;padding:6px 0}.pim-scope-filters-row{padding:0 var(--pim-gutter) 12px}.pim-scope-filters{padding:16px;margin-bottom:12px}.pim-scope-filters h2{margin:0 0 12px}.pim-filter-clear{justify-self:start}.pim-dialog{width:min(480px,calc(100vw - 32px))}.pim-dialog-actions{display:flex;justify-content:flex-end;gap:8px}.pim-dialog-open>.p-dialog-content{overflow:visible}.kx-err.inline{margin:0}.pim-editor{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}.pim-product-form{border:1px solid var(--p-content-border-color);border-radius:14px;min-width:0}.pim-aspect{padding:14px 20px 18px;border-top:1px solid var(--p-content-border-color)}.pim-aspect:first-child{border-top:0}.pim-aspect-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}.pim-aspect-head h3{margin:0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--p-text-muted-color)}.pim-fields{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px 16px}.pim-f{grid-column:span 6;display:grid;gap:4px;align-content:start;min-width:0;position:relative}.pim-f.pim-w-full{grid-column:1 / -1}.pim-f.pim-w-half{grid-column:span 6}.pim-f.pim-w-third{grid-column:span 4}.pim-f.pim-w-quarter{grid-column:span 3}.pim-f-label{display:flex;align-items:center;gap:8px;min-width:0;min-height:22px;font-size:11.5px;line-height:17px}.pim-f-label label{font-weight:680;color:var(--p-text-muted-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pim-f-label .pim-req{margin-left:2px;color:var(--kx-ink-warn);font-weight:600;cursor:help}.pim-f-note{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:color-mix(in srgb,var(--p-text-muted-color) 80%,transparent)}.pim-f-note.on{color:var(--p-primary-color)}.pim-f .revert.p-button{height:22px;padding-block:0}.pim-f .kx-err.inline{padding:0;border:0;background:none;font-size:12px;line-height:17px;color:var(--kx-ink-danger)}.pim-page .pim-f.refused :is(.p-inputtext,.p-textarea):is(input,textarea){border-color:var(--p-danger-500)}.pim-f.dirty:before{content:"";position:absolute;left:-10px;top:22px;bottom:0;width:2px;border-radius:2px;background:var(--p-primary-color)}.pim-f .p-inputtext,.pim-f .p-textarea,.pim-f .p-select,.pim-f .p-inputnumber,.pim-f .p-autocomplete{width:100%;min-width:0}.pim-quantity{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px}.pim-money{position:relative}.pim-money .p-inputtext{padding-inline-end:52px}.pim-currency{position:absolute;inset-block:0;inset-inline-end:12px;display:grid;place-items:center;font-size:12px;color:var(--p-text-muted-color);pointer-events:none}.pim-read{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-height:34px;margin:0;overflow-wrap:anywhere;white-space:pre-wrap}.pim-media{display:flex;align-items:center;gap:8px;min-height:34px;margin:0}.pim-media svg{flex:none;width:16px;height:16px}.pim-assets{display:grid;gap:8px}.pim-asset-list{display:flex;flex-wrap:wrap;gap:8px}.pim-asset-item{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 6px 4px 8px;border:1px solid var(--p-content-border-color);border-radius:8px;background:var(--p-content-background)}.pim-asset-link{display:inline-flex;align-items:center;gap:8px;min-width:0;color:inherit;text-decoration:none}.pim-asset-link:hover .pim-asset-name{text-decoration:underline}.pim-asset-thumb{flex:none;width:40px;height:40px;border-radius:6px;object-fit:cover;border:1px solid var(--p-content-border-color)}.pim-asset-icon{flex:none;width:18px;height:18px;color:var(--p-text-muted-color)}.pim-asset-meta{display:grid;min-width:0}.pim-asset-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}.pim-asset-upload{display:flex;align-items:center;gap:8px}.pim-chip-link{appearance:none;border:0;padding:0;margin:0;background:transparent;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}.pim-chip-link:hover{color:var(--p-primary-color)}.pim-picker{display:grid;gap:8px}.pim-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.pim-extension-panel{border-top:1px solid var(--p-content-border-color)}.pim-lineage{display:flex;align-items:center;gap:6px;padding:0 var(--pim-gutter) 12px}.pim-card-body{padding:10px 16px}.pim-card-body.pad{padding:14px 16px}.pim-group-head{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--p-content-border-color)}.pim-group-head h3{margin:0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--p-text-muted-color)}.pim-group-head svg{width:16px;height:16px;color:var(--p-text-muted-color)}.pim-findings{margin:0;padding-left:16px}.pim-history-row{display:grid;gap:2px;padding:6px 0;border-bottom:1px solid var(--p-content-border-color);min-width:0}.pim-history-row>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pim-history-row>.pim-history-by{display:flex;gap:.3em}.pim-history-by>span{min-width:0;overflow:hidden;text-overflow:ellipsis}.pim-history-by>time{flex:none}.pim-history-by>time:before{content:"· "}.pim-history-row:last-child{border-bottom:0}.pim-dot{flex:none;width:10px;height:10px;border-radius:999px;background:color-mix(in srgb,var(--p-text-color) 16%,transparent)}.pim-dot[data-status=active]{background:var(--p-success-500)}.pim-dot[data-status=draft]{background:var(--p-warn-500)}.pim-status{min-width:128px}.pim-status-value{display:inline-flex;align-items:center;gap:8px}.pim-sort{display:inline-flex;align-items:center;vertical-align:top;gap:4px;padding:0;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;cursor:pointer}.pim-sort svg{width:14px;height:14px;opacity:0}.pim-sort:is(:hover,:focus-visible) svg{opacity:.55}@media(hover:none){.pim-sort svg{opacity:.55}}.pim-sort:hover,[aria-sort]>.pim-sort{color:var(--p-text-color)}[aria-sort]>.pim-sort svg{opacity:1}.pim-grid .num>.pim-sort{flex-direction:row-reverse}.pim-dot.ok{background:var(--p-success-500)}.pim-dot.bad{background:var(--p-danger-500)}@media(max-width:767px){:host{--pim-gutter: var(--kickside-system-surface-gutter, 16px)}.pim-head .kx-head-icon{display:none}.pim-head .kx-head-text{display:block;flex:1 1 0}.pim-head .kx-head-actions{display:contents}.pim-head:after{content:"";flex-basis:100%}.pim-head:after,.pim-head .pim-primary{order:1}.pim-head .kx-head-actions>:not(.pim-primary){order:2}.pim-head .pim-discard:disabled,.pim-head .pim-unsaved{display:none}.pim-head .kx-head-actions>.search{flex:1 1 0}.pim-toolbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:0}.pim-toolbar>*{flex:none}.pim-toolbar .p-select{min-width:124px}}@container pim-host (max-width: 1100px){.pim-editor{grid-template-columns:minmax(0,1fr)}.pim-f.pim-w-third,.pim-f.pim-w-quarter{grid-column:span 6}}@container pim-host (max-width: 720px){.pim-f,.pim-f.pim-w-half,.pim-f.pim-w-third,.pim-f.pim-w-quarter{grid-column:1 / -1}.kx-head-actions .search{flex:1 1 140px;width:auto;min-width:0}.pim-toolbar-end{margin-left:0}.pim-entity-grid{grid-template-columns:minmax(0,1fr)}.pim-foot-label{display:none}.pim-title-line{flex-wrap:wrap;row-gap:4px}.pim-title-line>.kx-title{flex:1 0 100%}.pim-aspect{padding-inline:14px}}.p-togglebutton:not(:disabled){color:var(--p-text-color)}`, hs = { props: { type: "object", properties: { route: { type: "string", default: "", description: "Address inside the pages: empty for the catalogs, a catalog id, or <catalog>/p/<product> for a product." } } } }, gs = {
-  wippy: hs
+}), ks = `:root{--p-form-field-padding-x: .75rem;--p-form-field-padding-y: .5rem;--p-form-field-sm-padding-x: .625rem;--p-form-field-sm-padding-y: .375rem;--p-form-field-lg-padding-x: .875rem;--p-form-field-lg-padding-y: .625rem;--p-form-field-border-radius: .375rem;--p-form-field-transition-duration: .2s;--p-form-field-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), 0 1px 2px 0 rgba(18, 18, 23, .05);--p-focus-ring-width: 1px;--p-focus-ring-style: solid;--p-focus-ring-color: color-mix(in srgb, var(--p-primary-color) 100%, transparent);--p-focus-ring-offset: 2px;--p-toggleswitch-width: 2.5rem;--p-toggleswitch-height: 1.5rem;--p-toggleswitch-border-radius: 30px;--p-toggleswitch-gap: .25rem;--p-toggleswitch-border-width: 1px;--p-toggleswitch-transition-duration: .2s;--p-toggleswitch-slide-duration: .2s;--p-toggleswitch-handle-size: 1rem;--p-toggleswitch-handle-border-radius: 9999px}:root{color-scheme:light dark;--p-primary: rgb(0, 95, 178);--p-primary-50: color-mix(in srgb, var(--p-primary) 5%, white);--p-primary-100: color-mix(in srgb, var(--p-primary) 10%, white);--p-primary-200: color-mix(in srgb, var(--p-primary) 20%, white);--p-primary-300: color-mix(in srgb, var(--p-primary) 30%, white);--p-primary-400: color-mix(in srgb, var(--p-primary) 40%, white);--p-primary-500: var(--p-primary);--p-primary-600: color-mix(in srgb, var(--p-primary) 80%, black);--p-primary-700: color-mix(in srgb, var(--p-primary) 70%, black);--p-primary-800: color-mix(in srgb, var(--p-primary) 60%, black);--p-primary-900: color-mix(in srgb, var(--p-primary) 50%, black);--p-primary-950: color-mix(in srgb, var(--p-primary) 40%, black);--p-secondary: #6f7385;--p-secondary-50: color-mix(in srgb, var(--p-secondary) 5%, white);--p-secondary-100: color-mix(in srgb, var(--p-secondary) 10%, white);--p-secondary-200: color-mix(in srgb, var(--p-secondary) 20%, white);--p-secondary-300: color-mix(in srgb, var(--p-secondary) 35%, white);--p-secondary-400: color-mix(in srgb, var(--p-secondary) 65%, white);--p-secondary-500: var(--p-secondary);--p-secondary-600: color-mix(in srgb, var(--p-secondary) 80%, black);--p-secondary-700: color-mix(in srgb, var(--p-secondary) 65%, black);--p-secondary-800: color-mix(in srgb, var(--p-secondary) 55%, black);--p-secondary-900: color-mix(in srgb, var(--p-secondary) 50%, black);--p-secondary-950: color-mix(in srgb, var(--p-secondary) 30%, black);--p-danger: rgb(239, 68, 68);--p-danger-50: color-mix(in srgb, var(--p-danger) 5%, white);--p-danger-100: color-mix(in srgb, var(--p-danger) 10%, white);--p-danger-200: color-mix(in srgb, var(--p-danger) 20%, white);--p-danger-300: color-mix(in srgb, var(--p-danger) 30%, white);--p-danger-400: color-mix(in srgb, var(--p-danger) 40%, white);--p-danger-500: var(--p-danger);--p-danger-600: color-mix(in srgb, var(--p-danger) 80%, black);--p-danger-700: color-mix(in srgb, var(--p-danger) 70%, black);--p-danger-800: color-mix(in srgb, var(--p-danger) 60%, black);--p-danger-900: color-mix(in srgb, var(--p-danger) 50%, black);--p-danger-950: color-mix(in srgb, var(--p-danger) 40%, black);--p-success: rgb(34, 197, 94);--p-success-50: color-mix(in srgb, var(--p-success) 5%, white);--p-success-100: color-mix(in srgb, var(--p-success) 10%, white);--p-success-200: color-mix(in srgb, var(--p-success) 20%, white);--p-success-300: color-mix(in srgb, var(--p-success) 30%, white);--p-success-400: color-mix(in srgb, var(--p-success) 40%, white);--p-success-500: var(--p-success);--p-success-600: color-mix(in srgb, var(--p-success) 80%, black);--p-success-700: color-mix(in srgb, var(--p-success) 70%, black);--p-success-800: color-mix(in srgb, var(--p-success) 60%, black);--p-success-900: color-mix(in srgb, var(--p-success) 50%, black);--p-success-950: color-mix(in srgb, var(--p-success) 40%, black);--p-warn: rgb(249, 115, 22);--p-warn-50: color-mix(in srgb, var(--p-warn) 5%, white);--p-warn-100: color-mix(in srgb, var(--p-warn) 10%, white);--p-warn-200: color-mix(in srgb, var(--p-warn) 20%, white);--p-warn-300: color-mix(in srgb, var(--p-warn) 30%, white);--p-warn-400: color-mix(in srgb, var(--p-warn) 40%, white);--p-warn-500: var(--p-warn);--p-warn-600: color-mix(in srgb, var(--p-warn) 80%, black);--p-warn-700: color-mix(in srgb, var(--p-warn) 70%, black);--p-warn-800: color-mix(in srgb, var(--p-warn) 60%, black);--p-warn-900: color-mix(in srgb, var(--p-warn) 50%, black);--p-warn-950: color-mix(in srgb, var(--p-warn) 40%, black);--p-info: rgb(14, 165, 233);--p-info-50: color-mix(in srgb, var(--p-info) 5%, white);--p-info-100: color-mix(in srgb, var(--p-info) 10%, white);--p-info-200: color-mix(in srgb, var(--p-info) 20%, white);--p-info-300: color-mix(in srgb, var(--p-info) 30%, white);--p-info-400: color-mix(in srgb, var(--p-info) 40%, white);--p-info-500: var(--p-info);--p-info-600: color-mix(in srgb, var(--p-info) 80%, black);--p-info-700: color-mix(in srgb, var(--p-info) 70%, black);--p-info-800: color-mix(in srgb, var(--p-info) 60%, black);--p-info-900: color-mix(in srgb, var(--p-info) 50%, black);--p-info-950: color-mix(in srgb, var(--p-info) 40%, black);--p-help: rgb(168, 85, 247);--p-help-50: color-mix(in srgb, var(--p-help) 5%, white);--p-help-100: color-mix(in srgb, var(--p-help) 10%, white);--p-help-200: color-mix(in srgb, var(--p-help) 20%, white);--p-help-300: color-mix(in srgb, var(--p-help) 30%, white);--p-help-400: color-mix(in srgb, var(--p-help) 40%, white);--p-help-500: var(--p-help);--p-help-600: color-mix(in srgb, var(--p-help) 80%, black);--p-help-700: color-mix(in srgb, var(--p-help) 70%, black);--p-help-800: color-mix(in srgb, var(--p-help) 60%, black);--p-help-900: color-mix(in srgb, var(--p-help) 50%, black);--p-help-950: color-mix(in srgb, var(--p-help) 40%, black);--p-accent: rgb(20, 184, 166);--p-accent-50: color-mix(in srgb, var(--p-accent) 5%, white);--p-accent-100: color-mix(in srgb, var(--p-accent) 10%, white);--p-accent-200: color-mix(in srgb, var(--p-accent) 20%, white);--p-accent-300: color-mix(in srgb, var(--p-accent) 30%, white);--p-accent-400: color-mix(in srgb, var(--p-accent) 40%, white);--p-accent-500: var(--p-accent);--p-accent-600: color-mix(in srgb, var(--p-accent) 80%, black);--p-accent-700: color-mix(in srgb, var(--p-accent) 70%, black);--p-accent-800: color-mix(in srgb, var(--p-accent) 60%, black);--p-accent-900: color-mix(in srgb, var(--p-accent) 50%, black);--p-accent-950: color-mix(in srgb, var(--p-accent) 40%, black);--p-surface-0: #ffffff;--p-surface-50: #fafafa;--p-surface-100: #f5f5f5;--p-surface-200: #e5e5e5;--p-surface-300: #d4d4d4;--p-surface-400: #a3a3a3;--p-surface-500: #737373;--p-surface-600: #525252;--p-surface-700: #404040;--p-surface-800: #262626;--p-surface-850: color-mix(in srgb, var(--p-surface-800) 50%, var(--p-surface-900));--p-surface-900: #171717;--p-surface-950: #0a0a0a;--p-content-border-radius: 6px;--p-font-heading-family: var(--v-font-family-head, Arial);--p-font-heading-scale: 1;--p-font-heading-line-height: 1.5;--p-font-heading-letter-spacing: normal;--p-font-heading-stretch: normal;--p-font-heading-variation-settings: normal;--p-font-body-scale: 1;--p-font-body-line-height: 1.5;--p-font-body-letter-spacing: normal;--p-font-body-stretch: normal;--p-font-body-variation-settings: normal;--p-font-mono-family: ui-monospace}:root{--p-primary-color: var(--p-primary-500);--p-primary-contrast-color: var(--p-surface-0);--p-primary-hover-color: var(--p-primary-600);--p-primary-active-color: var(--p-primary-700);--p-secondary-color: var(--p-secondary-500);--p-secondary-contrast-color: var(--p-surface-0);--p-secondary-hover-color: var(--p-secondary-600);--p-secondary-active-color: var(--p-secondary-700);--p-danger-color: var(--p-danger-500);--p-danger-contrast-color: var(--p-surface-0);--p-danger-hover-color: var(--p-danger-600);--p-danger-active-color: var(--p-danger-700);--p-success-color: var(--p-success-500);--p-success-contrast-color: var(--p-surface-0);--p-success-hover-color: var(--p-success-600);--p-success-active-color: var(--p-success-700);--p-warn-color: var(--p-warn-500);--p-warn-contrast-color: var(--p-surface-0);--p-warn-hover-color: var(--p-warn-600);--p-warn-active-color: var(--p-warn-700);--p-info-color: var(--p-info-500);--p-info-contrast-color: var(--p-surface-0);--p-info-hover-color: var(--p-info-600);--p-info-active-color: var(--p-info-700);--p-help-color: var(--p-help-500);--p-help-contrast-color: var(--p-surface-0);--p-help-hover-color: var(--p-help-600);--p-help-active-color: var(--p-help-700);--p-accent-color: var(--p-accent-500);--p-accent-contrast-color: var(--p-surface-0);--p-accent-hover-color: var(--p-accent-600);--p-accent-active-color: var(--p-accent-700);--p-content-border-color: var(--p-surface-200);--p-content-hover-background: var(--p-surface-100);--p-content-hover-color: var(--p-surface-800);--p-highlight-background: var(--p-primary-50);--p-highlight-color: var(--p-primary-700);--p-highlight-focus-background: var(--p-primary-100);--p-highlight-focus-color: var(--p-primary-800);--p-content-background: var(--p-surface-0);--p-text-color: var(--p-surface-700);--p-text-hover-color: var(--p-surface-800);--p-text-muted-color: var(--p-surface-500);--p-text-hover-muted-color: var(--p-surface-600)}@media(prefers-color-scheme:dark){:root:not(.w-theme-light){--p-surface-D: #fff;--p-surface-0: #fff;--p-surface-50: #fafafa;--p-surface-100: #f4f4f5;--p-surface-200: #e4e4e7;--p-surface-300: #d4d4d8;--p-surface-400: #a1a1aa;--p-surface-500: #71717a;--p-surface-600: #545250;--p-surface-700: #403e3c;--p-surface-800: #2b2927;--p-surface-850: color-mix(in srgb, var(--p-surface-800) 50%, var(--p-surface-900));--p-surface-900: #1c1a19;--p-surface-950: #0f0e0d;--p-primary: rgb(0, 125, 178);--p-primary-50: color-mix(in srgb, var(--p-primary) 5%, white);--p-primary-100: color-mix(in srgb, var(--p-primary) 10%, white);--p-primary-200: color-mix(in srgb, var(--p-primary) 20%, white);--p-primary-300: color-mix(in srgb, var(--p-primary) 30%, white);--p-primary-400: color-mix(in srgb, var(--p-primary) 40%, white);--p-primary-500: var(--p-primary);--p-primary-600: color-mix(in srgb, var(--p-primary) 80%, black);--p-primary-700: color-mix(in srgb, var(--p-primary) 70%, black);--p-primary-800: color-mix(in srgb, var(--p-primary) 60%, black);--p-primary-900: color-mix(in srgb, var(--p-primary) 50%, black);--p-primary-950: color-mix(in srgb, var(--p-primary) 40%, black);--p-primary-color: var(--p-primary-400);--p-primary-contrast-color: var(--p-surface-900);--p-primary-hover-color: var(--p-primary-300);--p-primary-active-color: var(--p-primary-200);--p-secondary-color: var(--p-secondary-400);--p-secondary-contrast-color: var(--p-surface-900);--p-secondary-hover-color: var(--p-secondary-300);--p-secondary-active-color: var(--p-secondary-200);--p-danger-color: var(--p-danger-400);--p-danger-contrast-color: var(--p-surface-900);--p-danger-hover-color: var(--p-danger-300);--p-danger-active-color: var(--p-danger-200);--p-success-color: var(--p-success-400);--p-success-contrast-color: var(--p-surface-900);--p-success-hover-color: var(--p-success-300);--p-success-active-color: var(--p-success-200);--p-warn-color: var(--p-warn-400);--p-warn-contrast-color: var(--p-surface-900);--p-warn-hover-color: var(--p-warn-300);--p-warn-active-color: var(--p-warn-200);--p-info-color: var(--p-info-400);--p-info-contrast-color: var(--p-surface-900);--p-info-hover-color: var(--p-info-300);--p-info-active-color: var(--p-info-200);--p-help-color: var(--p-help-400);--p-help-contrast-color: var(--p-surface-900);--p-help-hover-color: var(--p-help-300);--p-help-active-color: var(--p-help-200);--p-accent-color: var(--p-accent-400);--p-accent-contrast-color: var(--p-surface-900);--p-accent-hover-color: var(--p-accent-300);--p-accent-active-color: var(--p-accent-200);--p-content-border-color: var(--p-surface-700);--p-content-hover-background: var(--p-surface-800);--p-content-hover-color: var(--p-surface-0);--p-highlight-background: color-mix(in srgb, var(--p-primary-400), transparent 84%);--p-highlight-color: rgba(255, 255, 255, 87%);--p-highlight-focus-background: color-mix(in srgb, var(--p-primary-400), transparent 76%);--p-highlight-focus-color: rgba(255, 255, 255, 87%);--p-content-background: var(--p-surface-900);--p-text-color: var(--p-surface-0);--p-text-hover-color: var(--p-surface-0);--p-text-muted-color: var(--p-surface-400);--p-text-hover-muted-color: var(--p-surface-300)}}:root.w-theme-dark,.w-theme-dark{color-scheme:dark;--p-surface-D: #fff;--p-surface-0: #fff;--p-surface-50: #fafafa;--p-surface-100: #f4f4f5;--p-surface-200: #e4e4e7;--p-surface-300: #d4d4d8;--p-surface-400: #a1a1aa;--p-surface-500: #71717a;--p-surface-600: #545250;--p-surface-700: #403e3c;--p-surface-800: #2b2927;--p-surface-850: color-mix(in srgb, var(--p-surface-800) 50%, var(--p-surface-900));--p-surface-900: #1c1a19;--p-surface-950: #0f0e0d;--p-primary: rgb(0, 125, 178);--p-primary-50: color-mix(in srgb, var(--p-primary) 5%, white);--p-primary-100: color-mix(in srgb, var(--p-primary) 10%, white);--p-primary-200: color-mix(in srgb, var(--p-primary) 20%, white);--p-primary-300: color-mix(in srgb, var(--p-primary) 30%, white);--p-primary-400: color-mix(in srgb, var(--p-primary) 40%, white);--p-primary-500: var(--p-primary);--p-primary-600: color-mix(in srgb, var(--p-primary) 80%, black);--p-primary-700: color-mix(in srgb, var(--p-primary) 70%, black);--p-primary-800: color-mix(in srgb, var(--p-primary) 60%, black);--p-primary-900: color-mix(in srgb, var(--p-primary) 50%, black);--p-primary-950: color-mix(in srgb, var(--p-primary) 40%, black);--p-primary-color: var(--p-primary-400);--p-primary-contrast-color: var(--p-surface-900);--p-primary-hover-color: var(--p-primary-300);--p-primary-active-color: var(--p-primary-200);--p-secondary-color: var(--p-secondary-400);--p-secondary-contrast-color: var(--p-surface-900);--p-secondary-hover-color: var(--p-secondary-300);--p-secondary-active-color: var(--p-secondary-200);--p-danger-color: var(--p-danger-400);--p-danger-contrast-color: var(--p-surface-900);--p-danger-hover-color: var(--p-danger-300);--p-danger-active-color: var(--p-danger-200);--p-success-color: var(--p-success-400);--p-success-contrast-color: var(--p-surface-900);--p-success-hover-color: var(--p-success-300);--p-success-active-color: var(--p-success-200);--p-warn-color: var(--p-warn-400);--p-warn-contrast-color: var(--p-surface-900);--p-warn-hover-color: var(--p-warn-300);--p-warn-active-color: var(--p-warn-200);--p-info-color: var(--p-info-400);--p-info-contrast-color: var(--p-surface-900);--p-info-hover-color: var(--p-info-300);--p-info-active-color: var(--p-info-200);--p-help-color: var(--p-help-400);--p-help-contrast-color: var(--p-surface-900);--p-help-hover-color: var(--p-help-300);--p-help-active-color: var(--p-help-200);--p-accent-color: var(--p-accent-400);--p-accent-contrast-color: var(--p-surface-900);--p-accent-hover-color: var(--p-accent-300);--p-accent-active-color: var(--p-accent-200);--p-content-border-color: var(--p-surface-700);--p-content-hover-background: var(--p-surface-800);--p-content-hover-color: var(--p-surface-0);--p-highlight-background: color-mix(in srgb, var(--p-primary-400), transparent 84%);--p-highlight-color: rgba(255, 255, 255, 87%);--p-highlight-focus-background: color-mix(in srgb, var(--p-primary-400), transparent 76%);--p-highlight-focus-color: rgba(255, 255, 255, 87%);--p-content-background: var(--p-surface-900);--p-text-color: var(--p-surface-0);--p-text-hover-color: var(--p-surface-0);--p-text-muted-color: var(--p-surface-400);--p-text-hover-muted-color: var(--p-surface-300)}:root.w-theme-light,.w-theme-light{color-scheme:light;--p-surface-0: #ffffff;--p-surface-50: #fafafa;--p-surface-100: #f5f5f5;--p-surface-200: #e5e5e5;--p-surface-300: #d4d4d4;--p-surface-400: #a3a3a3;--p-surface-500: #737373;--p-surface-600: #525252;--p-surface-700: #404040;--p-surface-800: #262626;--p-surface-850: color-mix(in srgb, var(--p-surface-800) 50%, var(--p-surface-900));--p-surface-900: #171717;--p-surface-950: #0a0a0a;--p-primary: rgb(0, 95, 178);--p-primary-50: color-mix(in srgb, var(--p-primary) 5%, white);--p-primary-100: color-mix(in srgb, var(--p-primary) 10%, white);--p-primary-200: color-mix(in srgb, var(--p-primary) 20%, white);--p-primary-300: color-mix(in srgb, var(--p-primary) 30%, white);--p-primary-400: color-mix(in srgb, var(--p-primary) 40%, white);--p-primary-500: var(--p-primary);--p-primary-600: color-mix(in srgb, var(--p-primary) 80%, black);--p-primary-700: color-mix(in srgb, var(--p-primary) 70%, black);--p-primary-800: color-mix(in srgb, var(--p-primary) 60%, black);--p-primary-900: color-mix(in srgb, var(--p-primary) 50%, black);--p-primary-950: color-mix(in srgb, var(--p-primary) 40%, black);--p-primary-color: var(--p-primary-500);--p-primary-contrast-color: var(--p-surface-0);--p-primary-hover-color: var(--p-primary-600);--p-primary-active-color: var(--p-primary-700);--p-secondary-color: var(--p-secondary-500);--p-secondary-contrast-color: var(--p-surface-0);--p-secondary-hover-color: var(--p-secondary-600);--p-secondary-active-color: var(--p-secondary-700);--p-danger-color: var(--p-danger-500);--p-danger-contrast-color: var(--p-surface-0);--p-danger-hover-color: var(--p-danger-600);--p-danger-active-color: var(--p-danger-700);--p-success-color: var(--p-success-500);--p-success-contrast-color: var(--p-surface-0);--p-success-hover-color: var(--p-success-600);--p-success-active-color: var(--p-success-700);--p-warn-color: var(--p-warn-500);--p-warn-contrast-color: var(--p-surface-0);--p-warn-hover-color: var(--p-warn-600);--p-warn-active-color: var(--p-warn-700);--p-info-color: var(--p-info-500);--p-info-contrast-color: var(--p-surface-0);--p-info-hover-color: var(--p-info-600);--p-info-active-color: var(--p-info-700);--p-help-color: var(--p-help-500);--p-help-contrast-color: var(--p-surface-0);--p-help-hover-color: var(--p-help-600);--p-help-active-color: var(--p-help-700);--p-accent-color: var(--p-accent-500);--p-accent-contrast-color: var(--p-surface-0);--p-accent-hover-color: var(--p-accent-600);--p-accent-active-color: var(--p-accent-700);--p-content-border-color: var(--p-surface-200);--p-content-hover-background: var(--p-surface-100);--p-content-hover-color: var(--p-surface-800);--p-highlight-background: var(--p-primary-50);--p-highlight-color: var(--p-primary-700);--p-highlight-focus-background: var(--p-primary-100);--p-highlight-focus-color: var(--p-primary-800);--p-content-background: var(--p-surface-0);--p-text-color: var(--p-surface-700);--p-text-hover-color: var(--p-surface-800);--p-text-muted-color: var(--p-surface-500);--p-text-hover-muted-color: var(--p-surface-600)}:host,:root{--kx-surface-1: color-mix(in srgb, var(--p-content-background) 96%, var(--p-text-color) 4%);--kx-surface-2: color-mix(in srgb, var(--p-content-background) 92%, var(--p-text-color) 8%);--kx-surface-3: color-mix(in srgb, var(--p-content-background) 86%, var(--p-text-color) 14%);--kx-surface-4: color-mix(in srgb, var(--p-content-background) 78%, var(--p-text-color) 22%);--kx-border-strong: color-mix(in srgb, var(--p-content-border-color) 60%, var(--p-text-color) 40%);--kx-border-stronger: color-mix(in srgb, var(--p-content-border-color) 30%, var(--p-text-color) 70%);--kx-text-faint: color-mix(in srgb, var(--p-text-muted-color) 70%, var(--p-content-background) 30%);--kx-text-fainter: color-mix(in srgb, var(--p-text-muted-color) 45%, var(--p-content-background) 55%);--kx-wash-primary: color-mix(in srgb, var(--p-primary-color) 12%, var(--p-content-background) 88%);--kx-wash-success: color-mix(in srgb, var(--p-success-500) 12%, var(--p-content-background) 88%);--kx-wash-info: color-mix(in srgb, var(--p-info-500) 12%, var(--p-content-background) 88%);--kx-wash-warn: color-mix(in srgb, var(--p-warn-500) 12%, var(--p-content-background) 88%);--kx-wash-danger: color-mix(in srgb, var(--p-danger-500) 12%, var(--p-content-background) 88%);--kx-wash-help: color-mix(in srgb, var(--p-help-500) 12%, var(--p-content-background) 88%);--kx-ink-end: black;--kx-ink-darkest: 0;--kx-ink-lightest: .43;--kx-ink-danger: color-mix(in srgb, var(--p-danger-500) 40%, var(--kx-ink-end));--kx-ink-warn: color-mix(in srgb, var(--p-warn-500) 40%, var(--kx-ink-end));--kx-ink-success: color-mix(in srgb, var(--p-success-500) 40%, var(--kx-ink-end));--kx-ink-info: color-mix(in srgb, var(--p-info-500) 40%, var(--kx-ink-end));--kx-ink-help: color-mix(in srgb, var(--p-help-500) 40%, var(--kx-ink-end));--kx-font-heading: "Outfit", system-ui, sans-serif;--kx-font-body: "Inter", system-ui, sans-serif;--kx-radius-4: 4px;--kx-radius-6: 6px;--kx-radius-8: 8px;--kx-radius-10: 10px;--kx-radius-14: 14px;--kx-radius-16: 16px;--kx-radius-tag: var(--p-content-border-radius, 6px);--kx-control-height: 34px;--kx-control-height-sm: 30px;--kx-rail-width: 264px;--kx-reading-measure: 880px;--kx-row-height: 32px;--kx-shadow-sm: 0 1px 2px rgba(0, 0, 0, .08);--kx-shadow-md: 0 4px 24px rgba(0, 0, 0, .12);--kx-shadow-lg: 0 16px 60px rgba(0, 0, 0, .18);--kx-overlay-hover: color-mix(in srgb, var(--p-text-color) 7%, transparent);--kx-overlay-subtle: color-mix(in srgb, var(--p-text-color) 4%, transparent)}@supports (color: oklch(from red clamp(0,l,1) c h)){:host,:root{--kx-ink-danger: oklch(from var(--p-danger-500) clamp(var(--kx-ink-darkest), l, var(--kx-ink-lightest)) c h);--kx-ink-warn: oklch(from var(--p-warn-500) clamp(var(--kx-ink-darkest), l, var(--kx-ink-lightest)) c h);--kx-ink-success: oklch(from var(--p-success-500) clamp(var(--kx-ink-darkest), l, var(--kx-ink-lightest)) c h);--kx-ink-info: oklch(from var(--p-info-500) clamp(var(--kx-ink-darkest), l, var(--kx-ink-lightest)) c h);--kx-ink-help: oklch(from var(--p-help-500) clamp(var(--kx-ink-darkest), l, var(--kx-ink-lightest)) c h)}}@media(prefers-color-scheme:dark){:host(:not(.w-theme-light)),:root:not(.w-theme-light){--kx-shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);--kx-shadow-md: 0 4px 24px rgba(0, 0, 0, .45);--kx-shadow-lg: 0 16px 60px rgba(0, 0, 0, .6);--kx-ink-end: white;--kx-ink-darkest: .76;--kx-ink-lightest: 1}}:host(.w-theme-dark),:root.w-theme-dark{--kx-shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);--kx-shadow-md: 0 4px 24px rgba(0, 0, 0, .45);--kx-shadow-lg: 0 16px 60px rgba(0, 0, 0, .6);--kx-ink-end: white;--kx-ink-darkest: .76;--kx-ink-lightest: 1}.kx-focus-halo:focus-visible{border-color:var(--p-focus-ring-color);outline:none;box-shadow:var(--p-focus-ring-shadow)}.kx-focus-outline:focus-visible{outline:var(--p-focus-ring-width) var(--p-focus-ring-style) var(--p-focus-ring-color);outline-offset:var(--p-focus-ring-offset);box-shadow:none}.p-button.kx-focus-halo:focus-visible{border-color:var(--p-focus-ring-color)!important;outline:none!important;box-shadow:var(--p-focus-ring-shadow)!important}.p-button.kx-focus-outline:focus-visible{outline:var(--p-focus-ring-width) var(--p-focus-ring-style) var(--p-focus-ring-color)!important;outline-offset:var(--p-focus-ring-offset)!important;box-shadow:none!important}.kx-head{display:flex;align-items:center;gap:12px;padding:20px 24px 14px;flex-wrap:wrap}.kx-head-icon{width:40px;height:40px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--p-primary-color) 14%,transparent);color:var(--p-primary-color)}.kx-head-icon svg{width:22px;height:22px}.kx-head-text{flex:1 1 12rem;min-width:0}.kx-title{font-size:17px;font-weight:700;color:var(--p-text-color);margin:0}.kx-head-sub{font-size:13px;color:var(--p-text-muted-color);margin:2px 0 0}.kx-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}@media(max-width:767px){.kx-head{padding:12px 16px;gap:8px}.kx-head-icon,.kx-head-text{display:none}.kx-head-actions{flex:1 1 100%;margin-left:0}.kx-head-actions .kx-search{flex:1 1 140px;min-width:0;width:auto;max-width:none}.kx-head-actions .kx-count-muted{display:none}}.kx-shell{flex:1;min-height:0;display:grid;grid-template-columns:var(--kx-rail-width) minmax(0,1fr);background:var(--p-content-background)}.kx-rail{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--p-content-border-color);background:color-mix(in srgb,var(--p-text-color) 2.5%,var(--p-content-background))}.kx-rail-body{flex:1;min-height:0;overflow-y:auto;padding:4px 8px 12px}.kx-main{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}.kx-main-scroll{flex:1;min-height:0;overflow-y:auto;padding:18px 28px 80px 24px;display:flex;flex-direction:column;gap:16px}@media(max-width:760px){.kx-shell{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto minmax(0,1fr)}.kx-rail{max-height:40vh;border-right:none;border-bottom:1px solid var(--p-content-border-color)}.kx-main-scroll{padding:20px 22px 64px}}.kx-railhead{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 10px;border-bottom:1px solid var(--p-content-border-color)}.kx-railhead-title{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--p-text-muted-color)}.kx-railhead-title b{color:var(--p-text-muted-color);margin-left:4px;font-variant-numeric:tabular-nums}.kx-railhead-acts{display:flex;align-items:center;gap:2px}.kx-railsec+.kx-railsec{border-top:1px solid var(--p-content-border-color)}.kx-railsec-h{display:flex;align-items:center;gap:6px;width:100%;padding:9px 12px 7px;background:none;border:none;cursor:pointer;font:inherit;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--p-text-muted-color)}.kx-railsec-h:hover{color:var(--p-text-muted-color)}.kx-railsec-chev{width:13px;height:13px;flex:none;transition:transform .15s ease}.kx-railsec:not(.closed) .kx-railsec-chev{transform:rotate(90deg)}.kx-railsec-ic{width:14px;height:14px;flex:none}.kx-railsec-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kx-railsec-h .count{margin-left:auto;color:var(--p-text-muted-color);font-variant-numeric:tabular-nums}.kx-railsec-b{padding:2px 0 8px}.kx-system-tabs.p-tabs{margin-bottom:0;flex:none;min-width:0;border-bottom:1px solid var(--p-content-border-color)}.kx-system-tabs .p-tablist-tab-list{padding-inline:var(--kickside-system-surface-gutter, 24px)}.kx-system-tab-count{padding-inline:6px;border-radius:999px;font-size:inherit;line-height:inherit;color:var(--p-text-color);background:color-mix(in srgb,var(--p-text-color) 8%,transparent);font-variant-numeric:tabular-nums}.kx-system-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:12px var(--kickside-system-surface-gutter, 24px);color:var(--p-text-muted-color);font-size:12.5px}.kx-system-pane{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:auto}.kx-system-tools{grid-row:1;min-width:0}.kx-system-body{grid-row:2;min-width:0;min-height:0;overflow:auto}.kx-system-pane:has(>.kx-system-body>.kx-empty){grid-template-rows:minmax(120px,auto) minmax(0,1fr)}.kx-rail-nav{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}.kx-rail-item{display:flex;align-items:center;gap:9px;width:100%;min-width:0;height:36px;padding:0 10px;border:1px solid transparent;border-radius:var(--kx-radius-8);cursor:pointer;color:var(--p-text-muted-color);background:transparent;font:inherit;font-size:13px;font-weight:550;text-align:left}.kx-rail-item svg{flex:none;width:17px;height:17px}.kx-rail-item>span{flex:1}.kx-rail-item:hover{color:var(--p-text-color);background:color-mix(in srgb,var(--p-text-color) 5%,transparent)}.kx-rail-item:focus-visible{outline:none;box-shadow:var(--p-focus-ring-shadow)}.kx-rail-item.on{color:var(--p-text-color);border-color:var(--p-content-border-color);background:var(--p-content-background);box-shadow:0 1px 2px color-mix(in srgb,var(--p-text-color) 8%,transparent);font-weight:650}.kx-rail-item.on svg{color:var(--p-primary-color)}.kx-iconbtn{width:28px;height:28px;flex:none;display:grid;place-items:center;cursor:pointer;border:1px solid transparent;border-radius:var(--kx-radius-8);background:transparent;color:var(--p-text-muted-color);transition:color .14s,background .14s,border-color .14s}.kx-iconbtn:hover:not(:disabled){color:var(--p-text-color);background:var(--kx-surface-2)}.kx-iconbtn.on{color:var(--p-primary-color);background:color-mix(in srgb,var(--p-primary-color) 14%,transparent)}.kx-iconbtn:disabled{opacity:.55;cursor:default}.kx-iconbtn svg{width:16px;height:16px}.kx-iconbtn.lg{width:var(--kx-control-height);height:var(--kx-control-height)}.kx-iconbtn.sm{width:var(--kx-control-height-sm);height:var(--kx-control-height-sm)}.kx-iconbtn.bordered{border-color:var(--p-content-border-color);background:var(--kx-surface-1);color:var(--p-text-muted-color)}.kx-iconbtn.bordered:hover:not(:disabled){border-color:color-mix(in srgb,var(--p-text-color) 18%,transparent)}.kx-iconbtn.danger:hover:not(:disabled),.kx-iconbtn.danger.on{background:color-mix(in srgb,var(--p-danger-500) 12%,transparent);color:var(--kx-ink-danger)}.kx-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:var(--kx-control-height);padding:0 14px;border-radius:var(--kx-radius-8);cursor:pointer;font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;border:1px solid transparent;transition:filter .15s,transform .15s,background .14s,border-color .14s,color .14s}.kx-btn svg{width:15px;height:15px}.kx-btn:disabled{opacity:.5;cursor:not-allowed}.kx-btn.sm{height:var(--kx-control-height-sm);padding:0 12px}.kx-btn-primary{background:var(--p-primary-color);color:var(--p-button-primary-color);border-color:var(--p-primary-color)}.kx-btn-primary:hover:not(:disabled){background:var(--p-primary-hover-color);color:var(--p-button-primary-hover-color);border-color:var(--p-primary-hover-color);transform:translateY(-1px)}.kx-btn-primary:active:not(:disabled){background:var(--p-primary-active-color);color:var(--p-button-primary-active-color);border-color:var(--p-primary-active-color);transform:translateY(0)}.kx-btn-ghost{background:transparent;color:var(--p-text-color);border-color:var(--p-content-border-color)}.kx-btn-ghost:hover:not(:disabled){background:var(--kx-surface-2);border-color:color-mix(in srgb,var(--p-text-color) 18%,transparent)}.kx-btn-soft{background:color-mix(in srgb,var(--p-primary-color) 14%,transparent);color:var(--p-primary-color);border-color:color-mix(in srgb,var(--p-primary-color) 30%,transparent)}.kx-btn-soft:hover:not(:disabled){background:color-mix(in srgb,var(--p-primary-color) 18%,transparent)}.kx-btn-danger{background:var(--p-danger-600);color:var(--p-danger-contrast-color);border-color:var(--p-danger-600)}.kx-btn-danger:hover:not(:disabled){background:color-mix(in srgb,var(--p-danger-600) 88%,var(--p-surface-950));border-color:color-mix(in srgb,var(--p-danger-600) 88%,var(--p-surface-950))}.p-button:not(.p-button-icon-only):not(.p-button-sm):not(.p-button-lg){height:var(--kx-control-height)}.p-button.p-button-icon-only:not(.p-button-sm):not(.p-button-lg){height:var(--kx-control-height);width:var(--kx-control-height);padding:0}.p-button.p-button-sm:not(.p-button-icon-only){height:var(--kx-control-height-sm)}.p-button.p-button-icon-only.p-button-sm{height:var(--kx-control-height-sm);width:var(--kx-control-height-sm);padding:0}.kx-search{position:relative;display:flex;align-items:center}.kx-search-ico{position:absolute;left:10px;width:15px;height:15px;color:var(--p-text-muted-color);pointer-events:none}.kx-search-input{width:100%;height:var(--kx-control-height);padding:0 30px 0 31px;font:inherit;font-size:13px;color:var(--p-text-color);background:var(--p-content-background);border:1px solid var(--p-content-border-color);border-radius:var(--kx-radius-8);transition:border-color .14s,box-shadow .14s}.kx-search-input::placeholder{color:var(--p-text-muted-color)}.kx-search-input::-webkit-search-cancel-button{display:none}.kx-search-bar{width:220px;max-width:40vw}@media(max-width:640px){.kx-search-bar{flex:1 1 156px;width:auto;min-width:min(156px,100%);max-width:none}}.kx-search-input:focus{outline:none;border-color:var(--p-focus-ring-color);box-shadow:var(--p-focus-ring-shadow)}.kx-search-clear{position:absolute;right:6px;width:22px;height:22px;border-radius:var(--kx-radius-8);display:grid;place-items:center;cursor:pointer;background:transparent;border:none;color:var(--p-text-muted-color)}.kx-search-clear:hover{color:var(--p-text-color);background:var(--kx-surface-2)}.kx-search-clear svg{width:14px;height:14px}.kx-chip{font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:var(--kx-radius-6);background:var(--kx-surface-2);color:var(--p-text-muted-color);border:1px solid var(--p-content-border-color)}.kx-count{min-width:18px;height:16px;padding:0 5px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--p-primary-color) 14%,transparent);color:color-mix(in srgb,var(--p-primary-color) 75%,var(--p-text-color))}.kx-btn-quiet{background:transparent;color:var(--kx-ink-danger);border-color:transparent}.kx-btn-quiet:hover:not(:disabled){background:color-mix(in srgb,var(--p-danger-500) 12%,transparent);border-color:color-mix(in srgb,var(--p-danger-500) 30%,transparent)}.kx-tabs{display:flex;align-items:stretch;gap:2px;flex-wrap:wrap;width:100%;border-bottom:1px solid var(--p-content-border-color)}.kx-tab{position:relative;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px;margin-bottom:-1px;border:none;border-bottom:2px solid transparent;cursor:pointer;background:transparent;color:var(--p-text-muted-color);font:inherit;font-size:13px;font-weight:600;transition:color .14s,border-color .14s}.kx-tab:hover{color:var(--p-text-color)}.kx-tab.on{color:var(--p-primary-color);border-bottom-color:var(--p-primary-color)}.kx-tab:focus-visible{outline:none;box-shadow:var(--p-focus-ring-shadow);border-radius:var(--kx-radius-8)}.kx-tab svg{width:15px;height:15px}.kx-formfield{min-width:0;display:flex;flex-direction:column;gap:5px}.kx-formfield-label{color:var(--p-text-muted-color);font-size:11.5px;font-weight:680}.kx-formfield-help{color:var(--p-text-muted-color);font-size:11.5px;line-height:1.35}.kx-textinput{width:100%;min-width:0;height:var(--kx-control-height);padding:0 10px;border:1px solid var(--p-content-border-color);border-radius:var(--kx-radius-8);background:var(--p-content-background);color:var(--p-text-color);font:inherit;font-size:13px}.kx-textinput:focus{outline:none;border-color:var(--p-focus-ring-color);box-shadow:var(--p-focus-ring-shadow)}.kx-textinput:read-only{color:var(--p-text-muted-color);background:var(--kx-overlay-subtle)}.kx-textinput:disabled{opacity:.6}.kx-textinput.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}textarea.kx-textinput{height:auto;min-height:120px;padding:9px 10px;line-height:1.45;resize:vertical}.kx-ctx-overlay{position:fixed;inset:0;z-index:1200}.kx-ctx{position:absolute;min-width:168px;padding:4px;display:flex;flex-direction:column;background:var(--p-content-background);border:1px solid var(--p-content-border-color);border-radius:var(--kx-radius-10);box-shadow:0 10px 30px color-mix(in srgb,var(--p-text-color) 20%,transparent)}.kx-ctx-item{height:var(--kx-control-height-sm);padding:0 10px;border:0;border-radius:var(--kx-radius-6);text-align:start;background:transparent;color:var(--p-text-color);font:inherit;font-size:13px;cursor:pointer}.kx-ctx-item:hover:not(:disabled),.kx-ctx-item:focus-visible{background:var(--kx-surface-2);outline:none}.kx-ctx-item:disabled{color:var(--p-text-muted-color);cursor:default}.kx-ctx-item.danger{color:var(--kx-ink-danger)}.kx-seg{display:inline-flex;padding:2px;gap:2px;border-radius:var(--kx-radius-8);background:var(--kx-surface-2);border:1px solid var(--p-content-border-color)}.kx-seg-opt{display:inline-flex;align-items:center;gap:6px;height:calc(var(--kx-control-height) - 8px);padding:0 12px;border:0;border-radius:var(--kx-radius-6);background:transparent;color:var(--p-text-muted-color);font:inherit;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer}.kx-seg-opt:hover{color:var(--p-text-color)}.kx-seg-opt.on{background:var(--p-content-background);color:var(--p-text-color);box-shadow:0 1px 2px color-mix(in srgb,var(--p-text-color) 14%,transparent)}.kx-seg-opt:focus-visible{outline:none;box-shadow:var(--p-focus-ring-shadow)}.kx-seg-opt svg{width:15px;height:15px}.kx-seg-count{min-width:17px;height:17px;padding:0 4px;border-radius:var(--kx-radius-6);display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:color-mix(in srgb,var(--p-primary-color) 75%,var(--p-text-color));background:color-mix(in srgb,var(--p-primary-color) 16%,transparent)}.kx-nativeselect{appearance:none;height:var(--kx-control-height);padding:0 30px 0 10px;font:inherit;font-size:13px;color:var(--p-text-color);border:1px solid var(--p-content-border-color);border-radius:var(--kx-radius-8);background:var(--p-content-background) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%239aa0a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6 -6'/></svg>") no-repeat right 8px center / 16px}.kx-nativeselect:focus{outline:none;border-color:var(--p-focus-ring-color);box-shadow:var(--p-focus-ring-shadow)}.kx-nativeselect:disabled{opacity:.6}.kx-switch{display:inline-flex;align-items:center;gap:9px;cursor:pointer;user-select:none}.kx-switch.disabled{opacity:.5;cursor:default}.kx-switch-track{position:relative;width:34px;height:20px;padding:0;border:0;border-radius:999px;cursor:inherit;background:color-mix(in srgb,var(--p-text-color) 22%,transparent);transition:background .14s}.kx-switch-track[aria-checked=true]{background:var(--p-primary-color)}.kx-switch-track:focus-visible{outline:none;box-shadow:var(--p-focus-ring-shadow)}.kx-switch-thumb{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--p-content-background);transition:transform .14s}.kx-switch-track[aria-checked=true] .kx-switch-thumb{transform:translate(14px)}.kx-switch-label{font-size:13px;color:var(--p-text-color)}.kx-card{position:relative;display:flex;flex-direction:column;gap:9px;padding:13px;cursor:pointer;border:1px solid var(--p-content-border-color);border-radius:14px;background:var(--p-content-background);transition:border-color .15s,box-shadow .15s,transform .15s}.kx-card:hover{border-color:color-mix(in srgb,var(--p-primary-color) 40%,var(--p-content-border-color));box-shadow:0 6px 20px color-mix(in srgb,var(--p-text-color) 8%,transparent);transform:translateY(-1px)}.kx-card-head{display:flex;align-items:center;gap:10px;min-width:0}.kx-card-id{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.kx-card-name{font-size:14px;font-weight:700;letter-spacing:-.01em;color:var(--p-text-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kx-card-meta{display:flex;gap:6px}.kx-card-desc{font-size:12px;color:var(--p-text-muted-color);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:17px}.kx-card-actions{position:absolute;top:9px;right:9px;display:flex;gap:3px;opacity:0;transition:opacity .12s;background:var(--p-content-background);border-radius:8px}.kx-card:hover .kx-card-actions,.kx-card:focus-within .kx-card-actions{opacity:1}.kx-card .p-button:not(:disabled):hover{transform:none}.kx-card:focus-visible{border-color:var(--p-focus-ring-color);outline:none;box-shadow:var(--p-focus-ring-shadow)}.kx-panel{display:flex;flex-direction:column;min-width:0;border:1px solid var(--p-content-border-color);border-radius:14px;background:var(--p-content-background)}.kx-panel-head{display:flex;align-items:center;gap:14px;min-height:54px;padding:12px 16px;border-bottom:1px solid var(--p-content-border-color)}.kx-panel-id{min-width:0;flex:1}.kx-panel-title{margin:0;color:var(--p-text-color);font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kx-panel-hint{margin:2px 0 0;color:var(--p-text-muted-color);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kx-panel-acts{display:flex;align-items:center;gap:6px;flex:none}.kx-panel-body{padding:12px 16px 14px;min-width:0}.kx-modal-head-icon{width:38px;height:38px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--p-primary-color) 14%,transparent);color:var(--p-primary-color)}.kx-modal-head-icon svg{width:20px;height:20px}.kx-modal-head-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.kx-modal-head-title{font-size:15.5px;font-weight:700;color:var(--p-text-color);line-height:1.2}.kx-modal-head-sub{font-size:12.5px;font-weight:400;color:var(--p-text-muted-color);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kx-notice{display:flex;align-items:flex-start;gap:9px;padding:11px 14px;border-radius:var(--kx-radius-14);font-size:13px;line-height:1.5;background:var(--kx-surface-2);color:var(--p-text-muted-color)}.kx-notice svg{width:16px;height:16px;flex:none;margin-top:1px}.kx-notice.info svg{color:var(--p-primary-color)}.kx-notice.warn{background:color-mix(in srgb,var(--p-warn-500) 12%,transparent);color:var(--p-text-color);border:1px solid color-mix(in srgb,var(--p-warn-500) 30%,transparent)}.kx-notice.error{background:color-mix(in srgb,var(--p-danger-500) 12%,transparent);color:var(--p-text-color);border:1px solid color-mix(in srgb,var(--p-danger-500) 30%,transparent)}.kx-notice.help{background:color-mix(in srgb,var(--p-help-500) 12%,transparent);color:var(--p-text-color);border:1px solid color-mix(in srgb,var(--p-help-500) 30%,transparent)}.kx-notice.success{background:color-mix(in srgb,var(--p-success-500) 12%,transparent);color:var(--p-text-color);border:1px solid color-mix(in srgb,var(--p-success-500) 30%,transparent)}.kx-notice.success svg{color:var(--p-success-500)}.kx-notice-text{flex:1;min-width:0}.kx-notice.warn svg{color:var(--p-warn-500)}.kx-notice.error svg{color:var(--p-danger-500)}.kx-notice.help svg{color:var(--p-help-500)}.kx-notice-action{margin-left:8px;padding:2px 10px;border-radius:var(--kx-radius-8);font-size:12px;font-weight:600;cursor:pointer;background:transparent;color:inherit;border:1px solid currentColor}.kx-notice-action:hover:not(:disabled){background:color-mix(in srgb,currentColor 10%,transparent)}.kx-notice-action:disabled{opacity:.6;cursor:default}:is(.kx-drawer-mask,.kx-modal-mask):focus{outline:none;box-shadow:none}.kx-drawer-mask{position:fixed;inset:0;z-index:1000;display:flex;justify-content:flex-end;overflow:clip;background:color-mix(in srgb,var(--p-text-color) 32%,transparent);backdrop-filter:blur(2px)}.kx-drawer{width:min(560px,100%);min-width:0;box-sizing:border-box;height:100%;display:flex;flex-direction:column;background:var(--p-content-background);border-left:1px solid var(--p-content-border-color);box-shadow:-16px 0 50px -12px color-mix(in srgb,var(--p-text-color) 40%,transparent)}.kx-drawer-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--p-content-border-color);flex:none}.kx-drawer-title{display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:var(--p-text-color)}.kx-drawer-title svg{width:18px;height:18px;color:var(--p-primary-color)}.kx-drawer-b{flex:1;min-height:0;overflow-y:auto;padding:20px 20px 36px}.kx-drawer-enter-active,.kx-drawer-leave-active{transition:opacity .22s ease}.kx-drawer-enter-active .kx-drawer,.kx-drawer-leave-active .kx-drawer{transition:transform .26s cubic-bezier(.4,0,.2,1)}.kx-drawer-enter-from,.kx-drawer-leave-to{opacity:0}.kx-drawer-enter-from .kx-drawer,.kx-drawer-leave-to .kx-drawer{transform:translate(100%)}.kx-modal-mask{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:20px;background:color-mix(in srgb,var(--p-text-color) 45%,transparent)}.kx-modal{width:min(460px,100%);background:var(--p-content-background);border:1px solid var(--p-content-border-color);border-radius:var(--kx-radius-14);overflow:hidden;box-shadow:0 20px 60px color-mix(in srgb,var(--p-text-color) 28%,transparent)}.kx-modal-h{display:flex;align-items:center;gap:11px;padding:14px 16px 4px}.kx-modal-h-ico{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:var(--kx-radius-14);background:var(--kx-surface-2);color:var(--p-text-muted-color)}.kx-modal.danger .kx-modal-h-ico{background:color-mix(in srgb,var(--p-danger-500) 14%,transparent);color:var(--p-danger-500)}.kx-modal-h-ico svg{width:17px;height:17px}.kx-modal-h-text{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}.kx-modal-h-title{font-size:14px;font-weight:700;color:var(--p-text-color)}.kx-modal-h-sub{font-size:12px;color:var(--p-text-muted-color);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kx-modal-body{padding:8px 16px 14px;font-size:13px;line-height:1.55;color:var(--p-text-muted-color)}.kx-modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--p-content-border-color);background:var(--kx-surface-1)}.kx-modal-enter-active,.kx-modal-leave-active{transition:opacity .18s ease}.kx-modal-enter-from,.kx-modal-leave-to{opacity:0}.kx-drawer.wide{width:min(720px,100%)}.kx-drawer-f{flex:none;display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--p-content-border-color);background:var(--kx-surface-1)}.kx-empty{text-align:center;padding:44px 24px;display:flex;flex-direction:column;align-items:center;gap:8px}.kx-empty-ico{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--p-primary-color) 12%,transparent);color:var(--p-primary-color);margin-bottom:4px}.kx-empty-ico svg{width:28px;height:28px}.kx-empty-title{font-size:15px;font-weight:700;color:var(--p-text-color);margin:0}.kx-empty-sub{font-size:13px;color:var(--p-text-muted-color);max-width:380px;margin:0}.kx-empty>.p-button{margin-top:6px}.kx-empty-actions{display:flex;gap:8px;margin-top:6px}.kx-loading{display:flex;align-items:center;gap:8px;color:var(--p-text-muted-color);font-size:13px;padding:24px}.kx-err{margin:0 20px 8px;padding:9px 12px;border-radius:10px;font-size:13px;background:color-mix(in srgb,var(--p-danger-500) 12%,transparent);color:var(--p-text-color)}.kx-err.inline{margin:12px 0 0}.kx-empty.kx-empty-spacious{padding:60px 24px;gap:9px}.kx-empty-spacious .kx-empty-ico{width:58px;height:58px;margin-bottom:5px}.kx-empty-spacious .kx-empty-ico svg{width:27px;height:27px}.kx-empty-spacious .kx-empty-title{font-size:14.5px}.kx-empty-spacious .kx-empty-sub{font-size:12.5px;max-width:360px;line-height:1.55}.kx-empty-ico.primary{background:color-mix(in srgb,var(--p-primary-color) 14%,transparent);border:1px solid color-mix(in srgb,var(--p-primary-color) 28%,transparent)}.kx-empty-ico.muted{background:var(--kx-surface-2);color:color-mix(in srgb,var(--p-text-color) 45%,transparent);border:1px solid var(--p-content-border-color)}.kx-empty>.kx-empty-cta{margin-top:8px;padding-inline:16px}.kx-loading.kx-loading-centered{flex:1;display:grid;place-items:center;padding:64px 20px}.kx-loading-inner{display:flex;flex-direction:column;align-items:center;gap:12px;font-size:13px}.kx-loading-inner svg{width:24px;height:24px}.kx-empty-ico.error{background:color-mix(in srgb,var(--p-danger-500) 12%,transparent);color:var(--p-danger-500)}.kx-note{padding:10px 12px;color:var(--p-text-muted-color);font-size:12.5px;line-height:1.4}.kx-note.error{color:var(--kx-ink-danger)}.kx-count-muted{font-size:12.5px;color:var(--p-text-muted-color);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.kx-tag-sm,.kx-tag-sm.kx-tag-sm{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:var(--kx-radius-tag, 6px);font-size:10.5px;font-weight:600;line-height:1.5;white-space:nowrap}.kx-tag-sm svg,.kx-tag-sm.kx-tag-sm svg{width:12px;height:12px}.kx-tag-caps,.kx-tag-caps.kx-tag-caps{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:var(--kx-radius-tag, 6px);font-size:9px;font-weight:700;line-height:1.5;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}.kx-tag-caps svg,.kx-tag-caps.kx-tag-caps svg{width:11px;height:11px}.kx-pill{max-width:190px}.kx-pill-dot{width:6px;height:6px;border-radius:50%;background:currentColor}*,:before,:after{--tw-border-spacing-x: 0;--tw-border-spacing-y: 0;--tw-translate-x: 0;--tw-translate-y: 0;--tw-rotate: 0;--tw-skew-x: 0;--tw-skew-y: 0;--tw-scale-x: 1;--tw-scale-y: 1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness: proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width: 0px;--tw-ring-offset-color: #fff;--tw-ring-color: rgb(59 130 246 / .5);--tw-ring-offset-shadow: 0 0 #0000;--tw-ring-shadow: 0 0 #0000;--tw-shadow: 0 0 #0000;--tw-shadow-colored: 0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x: 0;--tw-border-spacing-y: 0;--tw-translate-x: 0;--tw-translate-y: 0;--tw-rotate: 0;--tw-skew-x: 0;--tw-skew-y: 0;--tw-scale-x: 1;--tw-scale-y: 1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness: proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width: 0px;--tw-ring-offset-color: #fff;--tw-ring-color: rgb(59 130 246 / .5);--tw-ring-offset-shadow: 0 0 #0000;--tw-ring-shadow: 0 0 #0000;--tw-shadow: 0 0 #0000;--tw-shadow-colored: 0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }*,:before,:after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}:before,:after{--tw-content: ""}html,:host{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji",Segoe UI Symbol,"Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}ol,ul,menu{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}button,[role=button]{cursor:pointer}:disabled{cursor:default}img,svg,video,canvas,audio,iframe,embed,object{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}@supports (-moz-appearance:none){*{scrollbar-color:initial;scrollbar-width:initial}}:host{display:block;height:100%;min-height:0;container:pim-host / inline-size;color:var(--p-text-color);font-family:var(--kx-font-body);font-size:13px;line-height:1.45;--pim-gutter: var(--kickside-system-surface-gutter, 24px)}*,*:before,*:after{box-sizing:border-box}:host>div{height:100%;min-height:0}.muted{color:var(--p-text-muted-color)}.small{font-size:12px}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px}code.mono{padding:1px 6px;border-radius:6px;background:color-mix(in srgb,var(--p-text-color) 7%,transparent)}.pim-one-line{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pim-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.row{display:flex;align-items:center;gap:10px;min-width:0}.pim-stack{display:grid;gap:14px;min-width:0}.pim-stack.tight{gap:6px}.pim-interactive{appearance:none;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;padding:0}.pim-sku.p-button{max-width:100%;padding:0;--p-button-sm-padding-x: 0;--p-button-sm-padding-y: 0}.pim-sku.mono .p-button-label{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}.pim-sku .p-button-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pim-page{height:100%;overflow-y:auto;padding-bottom:32px}.kx-head-text{flex:1;min-width:0}.kx-head-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kx-head-actions .search{width:200px}.pim-title-line{display:flex;align-items:center;gap:8px;min-width:0}.pim-title-line>.kx-title{flex:0 1 auto}.pim-title-line>code,.pim-title-line>.p-tag{flex:none}.pim-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:0 var(--pim-gutter) 12px}.pim-toolbar .p-select{min-width:150px}.pim-toolbar.pim-sections{position:sticky;top:0;z-index:2;background:var(--p-content-background)}.pim-aspect{scroll-margin-top:56px}.pim-toolbar-end{display:flex;gap:4px;margin-left:auto}.pim-page>.pim-table,.pim-page>.pim-editor,.pim-page>.kx-err,.pim-page>.kx-loading{margin:0 var(--pim-gutter) 20px}.pim-more{display:flex;justify-content:center;padding:0 var(--pim-gutter) 20px}.pim-entity-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;padding:4px var(--pim-gutter) 24px}.pim-entity-card{position:relative;padding:0;min-width:0}.pim-card-open{display:grid;gap:8px;width:100%;min-width:0;padding:16px}.pim-entity-card>.pim-card-settings{position:absolute;right:10px;top:12px}.pim-card-heading{display:flex;align-items:center;gap:12px;padding-right:32px;min-width:0}.pim-card-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;color:var(--p-primary-color);background:var(--kx-wash-primary)}.pim-card-desc,.pim-card-meta{font-size:12px;color:var(--p-text-muted-color)}.pim-grid-empty{grid-column:1 / -1}.pim-table{border:1px solid var(--p-content-border-color);border-radius:14px;overflow:auto;min-width:0}.pim-grid{width:100%;border-collapse:collapse}.pim-grid th{text-align:left;font-size:12px;font-weight:600;color:var(--p-text-muted-color);white-space:nowrap}.pim-grid th,.pim-grid td{height:44px;max-width:280px;padding:0 12px;border-bottom:1px solid var(--p-content-border-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}.pim-grid td{line-height:20px}.pim-grid td>*{vertical-align:middle}.pim-grid td>.p-tag{box-sizing:border-box;height:20px;vertical-align:top}.pim-grid tbody tr:hover{background:var(--kx-overlay-hover)}.pim-grid tr:last-child td{border-bottom:0}.pim-grid .num{text-align:right;font-variant-numeric:tabular-nums}.pim-grid .pim-select-col{width:44px}.pim-table-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px 6px 16px;border-top:1px solid var(--p-content-border-color);color:var(--p-text-muted-color);font-size:12px}.pim-foot-count{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pim-foot-pages{flex:none}.pim-foot-pages .p-button{gap:4px;white-space:nowrap}.pim-selection{display:flex;align-items:center;gap:10px;padding:0 var(--pim-gutter) 12px}.pim-column-group h3{margin:12px 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--p-text-muted-color)}.pim-column-option{display:flex;align-items:center;gap:8px;padding:6px 0}.pim-scope-filters-row{padding:0 var(--pim-gutter) 12px}.pim-scope-filters{padding:16px;margin-bottom:12px}.pim-scope-filters h2{margin:0 0 12px}.pim-filter-clear{justify-self:start}.pim-dialog{width:min(480px,calc(100vw - 32px))}.pim-dialog-actions{display:flex;justify-content:flex-end;gap:8px}.pim-dialog-open>.p-dialog-content{overflow:visible}.kx-err.inline{margin:0}.pim-editor{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}.pim-product-form{border:1px solid var(--p-content-border-color);border-radius:14px;min-width:0}.pim-aspect{padding:14px 20px 18px;border-top:1px solid var(--p-content-border-color)}.pim-aspect:first-child{border-top:0}.pim-aspect-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}.pim-aspect-head h3{margin:0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--p-text-muted-color)}.pim-fields{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px 16px}.pim-f{grid-column:span 6;display:grid;gap:4px;align-content:start;min-width:0;position:relative}.pim-f.pim-w-full{grid-column:1 / -1}.pim-f.pim-w-half{grid-column:span 6}.pim-f.pim-w-third{grid-column:span 4}.pim-f.pim-w-quarter{grid-column:span 3}.pim-f-label{display:flex;align-items:center;gap:8px;min-width:0;min-height:22px;font-size:11.5px;line-height:17px}.pim-f-label label{font-weight:680;color:var(--p-text-muted-color);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pim-f-label .pim-req{margin-left:2px;color:var(--kx-ink-warn);font-weight:600;cursor:help}.pim-f-note{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:color-mix(in srgb,var(--p-text-muted-color) 80%,transparent)}.pim-f-note.on{color:var(--p-primary-color)}.pim-f .revert.p-button{height:22px;padding-block:0}.pim-f .kx-err.inline{padding:0;border:0;background:none;font-size:12px;line-height:17px;color:var(--kx-ink-danger)}.pim-page .pim-f.refused :is(.p-inputtext,.p-textarea):is(input,textarea){border-color:var(--p-danger-500)}.pim-f.dirty:before{content:"";position:absolute;left:-10px;top:22px;bottom:0;width:2px;border-radius:2px;background:var(--p-primary-color)}.pim-f .p-inputtext,.pim-f .p-textarea,.pim-f .p-select,.pim-f .p-inputnumber,.pim-f .p-autocomplete{width:100%;min-width:0}.pim-quantity{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px}.pim-money{position:relative}.pim-money .p-inputtext{padding-inline-end:52px}.pim-currency{position:absolute;inset-block:0;inset-inline-end:12px;display:grid;place-items:center;font-size:12px;color:var(--p-text-muted-color);pointer-events:none}.pim-read{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-height:34px;margin:0;overflow-wrap:anywhere;white-space:pre-wrap}.pim-media{display:flex;align-items:center;gap:8px;min-height:34px;margin:0}.pim-media svg{flex:none;width:16px;height:16px}.pim-assets{display:grid;gap:8px}.pim-asset-list{display:flex;flex-wrap:wrap;gap:8px}.pim-asset-item{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 6px 4px 8px;border:1px solid var(--p-content-border-color);border-radius:8px;background:var(--p-content-background)}.pim-asset-link{appearance:none;display:inline-flex;align-items:center;gap:8px;min-width:0;padding:0;margin:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer}.pim-asset-link:hover .pim-asset-name{text-decoration:underline}.pim-asset-thumb{flex:none;width:40px;height:40px;border-radius:6px;object-fit:cover;border:1px solid var(--p-content-border-color)}.pim-asset-icon{flex:none;width:18px;height:18px;color:var(--p-text-muted-color)}.pim-asset-meta{display:grid;min-width:0}.pim-asset-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}.pim-asset-upload{display:flex;align-items:center;gap:8px}.pim-chip-link{appearance:none;border:0;padding:0;margin:0;background:transparent;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}.pim-chip-link:hover{color:var(--p-primary-color)}.pim-picker{display:grid;gap:8px}.pim-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.pim-extension-panel{border-top:1px solid var(--p-content-border-color)}.pim-lineage{display:flex;align-items:center;gap:6px;padding:0 var(--pim-gutter) 12px}.pim-card-body{padding:10px 16px}.pim-card-body.pad{padding:14px 16px}.pim-group-head{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--p-content-border-color)}.pim-group-head h3{margin:0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--p-text-muted-color)}.pim-group-head svg{width:16px;height:16px;color:var(--p-text-muted-color)}.pim-findings{margin:0;padding-left:16px}.pim-history-row{display:grid;gap:2px;padding:6px 0;border-bottom:1px solid var(--p-content-border-color);min-width:0}.pim-history-row>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pim-history-row>.pim-history-by{display:flex;gap:.3em}.pim-history-by>span{min-width:0;overflow:hidden;text-overflow:ellipsis}.pim-history-by>time{flex:none}.pim-history-by>time:before{content:"· "}.pim-history-row:last-child{border-bottom:0}.pim-dot{flex:none;width:10px;height:10px;border-radius:999px;background:color-mix(in srgb,var(--p-text-color) 16%,transparent)}.pim-dot[data-status=active]{background:var(--p-success-500)}.pim-dot[data-status=draft]{background:var(--p-warn-500)}.pim-status{min-width:128px}.pim-status-value{display:inline-flex;align-items:center;gap:8px}.pim-sort{display:inline-flex;align-items:center;vertical-align:top;gap:4px;padding:0;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;cursor:pointer}.pim-sort svg{width:14px;height:14px;opacity:0}.pim-sort:is(:hover,:focus-visible) svg{opacity:.55}@media(hover:none){.pim-sort svg{opacity:.55}}.pim-sort:hover,[aria-sort]>.pim-sort{color:var(--p-text-color)}[aria-sort]>.pim-sort svg{opacity:1}.pim-grid .num>.pim-sort{flex-direction:row-reverse}.pim-dot.ok{background:var(--p-success-500)}.pim-dot.bad{background:var(--p-danger-500)}@media(max-width:767px){:host{--pim-gutter: var(--kickside-system-surface-gutter, 16px)}.pim-head .kx-head-icon{display:none}.pim-head .kx-head-text{display:block;flex:1 1 0}.pim-head .kx-head-actions{display:contents}.pim-head:after{content:"";flex-basis:100%}.pim-head:after,.pim-head .pim-primary{order:1}.pim-head .kx-head-actions>:not(.pim-primary){order:2}.pim-head .pim-discard:disabled,.pim-head .pim-unsaved{display:none}.pim-head .kx-head-actions>.search{flex:1 1 0}.pim-toolbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:0}.pim-toolbar>*{flex:none}.pim-toolbar .p-select{min-width:124px}}@container pim-host (max-width: 1100px){.pim-editor{grid-template-columns:minmax(0,1fr)}.pim-f.pim-w-third,.pim-f.pim-w-quarter{grid-column:span 6}}@container pim-host (max-width: 720px){.pim-f,.pim-f.pim-w-half,.pim-f.pim-w-third,.pim-f.pim-w-quarter{grid-column:1 / -1}.kx-head-actions .search{flex:1 1 140px;width:auto;min-width:0}.pim-toolbar-end{margin-left:0}.pim-entity-grid{grid-template-columns:minmax(0,1fr)}.pim-foot-label{display:none}.pim-title-line{flex-wrap:wrap;row-gap:4px}.pim-title-line>.kx-title{flex:1 0 100%}.pim-aspect{padding-inline:14px}}.p-togglebutton:not(:disabled){color:var(--p-text-color)}`, ws = { props: { type: "object", properties: { route: { type: "string", default: "", description: "Address inside the pages: empty for the catalogs, a catalog id, or <catalog>/p/<product> for a product." } } } }, _s = {
+  wippy: ws
 };
-class Kr extends vo {
+class Zr extends _o {
   static get wippyConfig() {
     return {
-      propsSchema: gs.wippy.props,
+      propsSchema: _s.wippy.props,
       hostCssKeys: ["themeConfigUrl", "primeVueCssUrl"],
-      inlineCss: vs
+      inlineCss: ks
     };
   }
   static get vueConfig() {
-    return { rootComponent: fs, plugins: [ja] };
+    return { rootComponent: ys, plugins: [Wa] };
   }
 }
-async function Ds() {
-  return Kr;
+async function Ys() {
+  return Zr;
 }
-pa(import.meta.url, Kr);
+xa(import.meta.url, Zr);
 export {
-  Ds as webComponent
+  Ys as webComponent
 };

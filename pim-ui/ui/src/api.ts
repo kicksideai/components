@@ -124,6 +124,25 @@ export const pim = {
     }
     return pending
   },
+  assetBlob: async (id: string, assetId: string): Promise<Blob> => {
+    try {
+      const { data } = await api.get<Blob>(assetUrl(id, assetId), { responseType: 'blob' })
+      if (data instanceof Blob) return data
+      throw new ApiError({ kind: 'INTERNAL', message: 'asset: invalid binary response' }, 'asset')
+    } catch (error) {
+      if (error instanceof ApiError) throw error
+      const resp = (error as { response?: { data?: unknown; status?: number } })?.response
+      if (resp?.data instanceof Blob && resp.data.type.includes('application/json')) {
+        try {
+          const body = JSON.parse(await resp.data.text()) as Record<string, unknown>
+          throw failure({ response: { data: body, status: resp.status } }, 'asset')
+        } catch (parsed) {
+          if (parsed instanceof ApiError) throw parsed
+        }
+      }
+      throw failure(error, 'asset')
+    }
+  },
   componentMeta: (id: string): Promise<ComponentMeta> => {
     let pending = componentMetas.get(id)
     if (!pending) {
