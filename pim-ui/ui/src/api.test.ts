@@ -21,6 +21,27 @@ it('passes idempotency namespace and key to apply only when provided', async () 
   })
 })
 
+it('uploads catalog assets with multipart/form-data header and caches metadata', async () => {
+  const uploaded = { asset_id: 'asset-1', filename: 'photo.png', media_type: 'image/png', size: 123 }
+  vi.mocked(api.post).mockResolvedValueOnce({ data: { success: true, data: uploaded } } as never)
+  const file = new File([new Uint8Array([1, 2, 3])], 'photo.png', { type: 'image/png' })
+
+  const result = await pim.uploadAsset('cat/1', file, 'media.photo')
+  expect(result).toEqual(uploaded)
+  expect(api.post).toHaveBeenCalledWith(
+    '/api/v1/pim/catalogs/cat%2F1/assets',
+    expect.any(FormData),
+    { headers: { 'Content-Type': 'multipart/form-data' } },
+  )
+  const form = vi.mocked(api.post).mock.calls[0]?.[1] as FormData
+  expect(form.get('file')).toBeInstanceOf(File)
+  expect((form.get('file') as File).name).toBe('photo.png')
+  expect(form.get('attribute')).toBe('media.photo')
+
+  await expect(pim.assetMeta('cat/1', 'asset-1')).resolves.toEqual(uploaded)
+  expect(api.get).not.toHaveBeenCalled()
+})
+
 it('encodes catalog and asset path segments and validates internal component routes', () => {
   expect(assetUrl('cat/a', 'asset/1?x=2')).toBe('/api/v1/pim/catalogs/cat%2Fa/assets/asset%2F1%3Fx%3D2')
   expect(componentRoute('c1', 'kickside.pim.binding:catalog')).toBe('/pim/c1')

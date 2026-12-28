@@ -101,7 +101,10 @@ export const pim = {
     const form = new FormData()
     form.append('file', file, file.name || 'file')
     if (attribute) form.append('attribute', attribute)
-    const uploaded = await request<UploadAssetResult>(() => api.post(`${catalog(id)}/assets`, form), 'asset upload')
+    const uploaded = await request<UploadAssetResult>(
+      () => api.post(`${catalog(id)}/assets`, form, { headers: { 'Content-Type': 'multipart/form-data' } }),
+      'asset upload',
+    )
     const meta: AssetMeta = {
       asset_id: uploaded.asset_id,
       filename: uploaded.filename,
