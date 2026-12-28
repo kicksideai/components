@@ -1,14 +1,40 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Idempotency keys: replay, conflicts, namespaces and what is stored.
+local channel = require("channel")
 local test = require("test")
+local time = require("time")
 local fixture = require("fixture")
 local steps = require("steps")
 local schema_guard = require("schema_guard")
 
 type Map = { [string]: unknown }
+type Outcome = { result: Map?, err: error? }
 
 local function create(title: string): Map
     return { op = "create", type = "task", values = { title = title } }
+end
+
+local function parallel_outcomes(h: fixture.Handle, requests: { Map }): { Outcome }
+    local pending = {}
+    for i, request in ipairs(requests) do
+        local cmd, err = h.executor:async("app:work_call", { op = "apply", board_id = h.id, request = request })
+        assert(not err, tostring(err))
+        pending[i] = cmd
+    end
+    local out: { Outcome } = {}
+    for i, cmd in ipairs(pending) do
+        local deadline = time.after("120s")
+        local selected = channel.select({ cmd:response():case_receive(), deadline:case_receive() })
+        assert(selected.channel ~= deadline, "writer timed out")
+        local payload, err = cmd:result()
+        if err then
+            out[i] = { err = err }
+        else
+            local result, derr = payload:data()
+            out[i] = { result = result :: Map?, err = derr }
+        end
+    end
+    return out
 end
 
 local function define()
@@ -160,6 +186,157 @@ local function define()
                 test.eq(result.outcomes[1].version, 2)
                 test.not_nil(result.seq)
             end
+            test.eq(steps.version(h, id), 2)
+        end)
+
+        test.it("lets concurrent keyed transitions on distinct items succeed without head contention", function()
+            local h0 = fixture.board()
+            local target = steps.create(h0, "task", { title = "Before" })
+            local other = steps.create(h0, "task", { title = "Other" })
+            schema_guard.arm(h0.id, { method = "apply", request = {
+                ops = { { op = "set", item = other, values = { title = "Disjoint" } } },
+            } })
+            local single, single_err = steps.apply(h0, { { op = "set", item = target, expect_version = 1, values = { title = "After" } } },
+                { key = "cold-shard-no-head-fence" })
+            assert(single, steps.detail(single_err))
+            test.eq(single.outcomes[1].status, "applied")
+            local calls = schema_guard.calls(h0.id)
+            test.eq(#calls, 2, "cold keyed apply must commit in one append without retrying on disjoint board edits")
+            local keyed_writes = calls[2].writes :: { Map }
+            local claim_write = keyed_writes[#keyed_writes]
+            local claim_expect = claim_write.expect :: Map
+            test.is_nil(claim_expect.head, "cold keyed claim must not fence board head")
+            local claim_subjects = claim_expect.subjects :: { Map }
+            test.eq(#claim_subjects, 1)
+            test.eq(claim_subjects[1].version, 0)
+
+            for _, mode in ipairs({ "atomic", "independent" }) do
+                local h = fixture.board({ declaration = fixture.workflow(fixture.fresh_prefix()) })
+                local assignee = { kind = "user", id = h.actor:id() }
+                local ids: { string } = {}
+                for i = 1, 10 do
+                    ids[i] = steps.create(h, "task", { title = "Task " .. i, assignee = assignee })
+                end
+                local requests: { Map } = {}
+                for i, id in ipairs(ids) do
+                    requests[i] = {
+                        key = "start-" .. i,
+                        mode = mode,
+                        ops = { { op = "transition", item = id, transition = "start" } },
+                    }
+                end
+                local results = steps.parallel(h, requests)
+                for i, result in ipairs(results) do
+                    test.is_true(result.applied, mode .. " item " .. i)
+                    test.eq(result.outcomes[1].status, "applied", mode .. " item " .. i)
+                    test.eq(result.outcomes[1].version, 2, mode .. " item " .. i)
+                    test.not_nil(result.seq)
+                end
+                for i, id in ipairs(ids) do
+                    local item = assert(steps.get(h, id)).item :: Map
+                    test.eq(item.state, "doing", mode .. " item " .. i)
+                    test.eq(item.version, 2, mode .. " item " .. i)
+                end
+                -- Replaying all 10 concurrently returns exact receipts with zero duplicate transitions.
+                local replays = steps.parallel(h, requests)
+                for i, replay in ipairs(replays) do
+                    test.is_true(replay.replayed, mode .. " replay " .. i)
+                    test.eq(replay.seq, results[i].seq, mode .. " replay seq " .. i)
+                    test.eq(replay.outcomes[1].status, "applied")
+                    test.eq(replay.outcomes[1].version, 2)
+                end
+                local transitioned = 0
+                for _, event in ipairs(steps.events(h)) do
+                    if event.type == "kickside.work.events:item.transitioned" then transitioned = transitioned + 1 end
+                end
+                test.eq(transitioned, 10)
+            end
+        end)
+
+        test.it("lets concurrent keyed writes sharing a command shard succeed on cold and warm shards", function()
+            -- All six keys hash "apply/<key>" to command:e0.
+            local shard_keys = {
+                "shard-collide-1", "shard-collide-306", "shard-collide-355",
+                "shard-collide-377", "shard-collide-395", "shard-collide-566",
+            }
+            for _, mode in ipairs({ "atomic", "independent" }) do
+                local h = fixture.board()
+                local ids: { string } = {}
+                for i = 1, 6 do ids[i] = steps.create(h, "task", { title = "S" .. i }) end
+                -- Wave 1: cold shard (command:e0 absent in command_versions).
+                local cold: { Map } = {}
+                for i = 1, 3 do
+                    cold[i] = {
+                        key = shard_keys[i], mode = mode,
+                        ops = { { op = "set", item = ids[i], expect_version = 1, values = { title = "Cold " .. i } } },
+                    }
+                end
+                for i, result in ipairs(steps.parallel(h, cold)) do
+                    test.is_true(result.applied, mode .. " cold " .. i)
+                    test.eq(result.outcomes[1].status, "applied", mode .. " cold " .. i)
+                    test.eq(result.outcomes[1].version, 2, mode .. " cold " .. i)
+                end
+                -- Wave 2: warm shard (command:e0 present in command_versions).
+                local warm: { Map } = {}
+                for i = 4, 6 do
+                    warm[i - 3] = {
+                        key = shard_keys[i], mode = mode,
+                        ops = { { op = "set", item = ids[i], expect_version = 1, values = { title = "Warm " .. i } } },
+                    }
+                end
+                for i, result in ipairs(steps.parallel(h, warm)) do
+                    test.is_true(result.applied, mode .. " warm " .. i)
+                    test.eq(result.outcomes[1].status, "applied", mode .. " warm " .. i)
+                    test.eq(result.outcomes[1].version, 2, mode .. " warm " .. i)
+                end
+                for i = 1, 6 do
+                    local expected = i <= 3 and ("Cold " .. i) or ("Warm " .. i)
+                    test.eq((assert(steps.get(h, ids[i])).item :: Map).values.title, expected)
+                end
+            end
+        end)
+
+        test.it("handles concurrent duplicate-key replays and mismatched payloads without duplicating events", function()
+            local h = fixture.board({ declaration = fixture.workflow(fixture.fresh_prefix()) })
+            local assignee = { kind = "user", id = h.actor:id() }
+            local id = steps.create(h, "task", { title = "Original", assignee = assignee })
+            local matching: Map = {
+                key = "dup-race-key",
+                ops = { { op = "transition", item = id, transition = "start", values = { title = "Started" } } },
+            }
+            local mismatched: Map = {
+                key = "dup-race-key",
+                ops = { { op = "transition", item = id, transition = "start", values = { title = "Different" } } },
+            }
+            local outcomes = parallel_outcomes(h, { matching, matching, matching, matching, mismatched, mismatched })
+            local succeeded: { Map } = {}
+            local conflicts = 0
+            for _, entry in ipairs(outcomes) do
+                if entry.err then
+                    test.eq(entry.err:kind(), errors.CONFLICT, steps.detail(entry.err))
+                    test.eq((entry.err:details() or {}).code, "idempotency_conflict", steps.detail(entry.err))
+                    conflicts = conflicts + 1
+                else
+                    local res = assert(entry.result)
+                    test.is_true(res.applied)
+                    test.eq(res.outcomes[1].status, "applied")
+                    test.eq(res.outcomes[1].version, 2)
+                    succeeded[#succeeded + 1] = res
+                end
+            end
+            local final_title = steps.values(h, id).title :: string
+            local expected_winners = ({ Started = 4, Different = 2 })[final_title]
+            test.not_nil(expected_winners, "unexpected winning title: " .. tostring(final_title))
+            test.eq(#succeeded, expected_winners)
+            test.eq(conflicts, 6 - (expected_winners :: integer))
+            for i = 2, #succeeded do
+                test.eq(succeeded[i].seq, succeeded[1].seq)
+            end
+            local transitioned = 0
+            for _, event in ipairs(steps.events(h)) do
+                if event.type == "kickside.work.events:item.transitioned" then transitioned = transitioned + 1 end
+            end
+            test.eq(transitioned, 1)
             test.eq(steps.version(h, id), 2)
         end)
     end)

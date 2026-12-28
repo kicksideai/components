@@ -67,7 +67,8 @@ M.install = test.run_cases(function()
             local owner = scoped.admin()
             local board = scoped.board(owner)
             assert(board.call("update", { title = BOARD_TITLE, description = owner.id }))
-            local first = assert(steps.apply(board, { { op = "create", type = "task", values = { title = "Before upgrade" } } }))
+            local first = assert(steps.apply(board, { { op = "create", type = "task", values = { title = "Before upgrade" } } },
+                { key = "shard-collide-1" }))
             test.is_true(first.applied)
             local result = migrations.setup("app:db"):rollback({
                 count = 4,
@@ -143,7 +144,17 @@ M.upgrade = test.run_cases(function()
             local prefix = held[1].key_prefix :: string
             test.eq(assert(call("get", { item = { key = prefix .. "-1" } })).item.key, prefix .. "-1")
             test.eq(assert(call("get", { item = { key = prefix .. "B-1" } })).item.key, prefix .. "-1")
-            assert(call("apply", { ops = { { op = "create", type = "task", values = { title = "After upgrade" } } } }))
+            local upgraded_keyed = assert(call("apply", {
+                key = "shard-collide-306",
+                ops = { { op = "create", type = "task", values = { title = "After upgrade" } } },
+            }))
+            test.is_true(upgraded_keyed.applied)
+            local upgraded_replay = assert(call("apply", {
+                key = "shard-collide-306",
+                ops = { { op = "create", type = "task", values = { title = "After upgrade" } } },
+            }))
+            test.is_true(upgraded_replay.replayed)
+            test.eq(upgraded_replay.seq, upgraded_keyed.seq)
             test.eq(assert(call("count", {})).total, 2)
             test.eq(assert(call("get", { item = { key = prefix .. "-2" } })).item.key, prefix .. "-2")
 
