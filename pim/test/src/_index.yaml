@@ -4136,6 +4136,18 @@ entries:
       method: POST
       path: /pim/catalogs
       access: CREATE
+    - operation: list_packs
+      method: GET
+      path: /pim/packs
+      access: READ
+    - operation: pack_plan
+      method: POST
+      path: /pim/catalogs/{id}/packs/plan
+      access: ADMIN
+    - operation: pack_apply
+      method: POST
+      path: /pim/catalogs/{id}/packs/apply
+      access: ADMIN
     - operation: update
       method: POST
       path: /pim/catalogs/{id}/settings

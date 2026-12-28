@@ -12,6 +12,9 @@ local SECURITY = "kickside.pim.security:"
 local ENDPOINTS = {
     ["kickside.pim.api:configure_plugin.endpoint"] = true,
     ["kickside.pim.api:list.endpoint"] = true,
+    ["kickside.pim.api:list_packs.endpoint"] = true,
+    ["kickside.pim.api:pack_plan.endpoint"] = true,
+    ["kickside.pim.api:pack_apply.endpoint"] = true,
     ["kickside.pim.api:get_catalog.endpoint"] = true,
     ["kickside.pim.api:create.endpoint"] = true,
     ["kickside.pim.api:update.endpoint"] = true,
@@ -40,7 +43,7 @@ local ENDPOINTS = {
 }
 
 local ADMIN_METHODS = { create = true, update = true, plan_schema = true, apply_schema = true,
-    configure_plugin = true, policy_defaults = true, rebuild = true }
+    pack_plan = true, pack_apply = true, configure_plugin = true, policy_defaults = true, rebuild = true }
 local ADMIN_TOOLS = { pim_admin = true, create_catalog = true }
 
 local function define()
@@ -94,7 +97,7 @@ local function define()
                     test.eq(policy:evaluate(actor, "funcs.call", id), "undefined", id)
                 end
             end
-            test.eq(found, 54)
+            test.eq(found, 55)
         end)
 
         test.it("dispatches the catalog contract without authorizing direct calls to its methods", function()
@@ -114,7 +117,7 @@ local function define()
                 test.eq(admin:evaluate(actor, "funcs.call", id), "undefined", id)
                 test.eq(policy:evaluate(actor, "funcs.call", id), "undefined", id)
             end
-            test.eq(count, 32, tostring(catalog.id))
+            test.eq(count, 35, tostring(catalog.id))
             for _, id in ipairs({ "kickside.pim.persist:catalog_repo", "kickside.pim.events:product.checked",
                 "kickside.pim.api:apply.endpoint", "kickside.pim:family_check" }) do
                 for _, action in ipairs({ "registry.get", "registry.find", "contract.get", "contract.call", "funcs.call" }) do
@@ -206,8 +209,8 @@ local function define()
             local admin_declaration = assert(registry.get(admin_id))
             test.eq(admin_declaration.meta.intent, "module_management")
             test.eq(admin_declaration.meta.includes[1], SECURITY .. "admin_runtime")
-            test.eq(#declaration.data.policy.resources, 21)
-            test.eq(#admin_declaration.data.policy.resources, 6)
+            test.eq(#declaration.data.policy.resources, 22)
+            test.eq(#admin_declaration.data.policy.resources, 8)
             local listed = {}
             for _, policy_entry in ipairs({ declaration, admin_declaration }) do
                 for _, id in ipairs(policy_entry.data.policy.resources) do

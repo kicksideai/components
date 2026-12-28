@@ -10,6 +10,8 @@ local plugin_reads = require("plugin_reads")
 local schema = require("schema")
 local type_entries = require("type_entries")
 local plugins = require("plugins")
+local ui_apps_catalog = require("ui_apps")
+local packs_catalog = require("packs")
 local term_repo = require("term_repo")
 local types = require("types")
 
@@ -87,8 +89,6 @@ function M.schema_options(catalog_id: string, _request: types.SchemaOptionsReque
     if discovery_err or not seams then return nil, discovery_err end
     local checks: { types.CheckOption } = {}
     local scope_list: { types.ScopeOption } = {}
-    local ui_apps: { types.UIApp } = {}
-    local packs: { types.Pack } = {}
     for id, claim in pairs(seams.claims) do
         if not claim.conflicting then
             local attribute, check = claim.attribute, claim.check
@@ -98,15 +98,15 @@ function M.schema_options(catalog_id: string, _request: types.SchemaOptionsReque
             end
             if check then checks[#checks + 1] = { id = id, title = check.title, plugin = claim.owner } end
             if claim.scope then scope_list[#scope_list + 1] = claim.scope end
-            if claim.app then ui_apps[#ui_apps + 1] = claim.app end
-            if claim.pack then packs[#packs + 1] = claim.pack end
         end
     end
+    local ui_apps, uerr = ui_apps_catalog.list(seams)
+    if uerr or not ui_apps then return nil, uerr end
+    local packs, pkerr = packs_catalog.list(seams, false)
+    if pkerr or not packs then return nil, pkerr end
     table.sort(types_list, function(a: types.TypeOption, b: types.TypeOption): boolean return a.id < b.id end)
     table.sort(checks, function(a: types.CheckOption, b: types.CheckOption): boolean return a.id < b.id end)
     table.sort(scope_list, function(a, b) return a.id < b.id end)
-    table.sort(ui_apps, function(a, b) return a.id < b.id end)
-    table.sort(packs, function(a, b) return a.id < b.id end)
     local plugin_list, perr = plugin_reads.list(catalog_id, catalog.plugin_state, catalog.compiled, seams.plugins)
     if perr or not plugin_list then return nil, perr end
     return { types = types_list, checks = checks, scopes = scope_list, plugins = plugin_list,

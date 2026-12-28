@@ -331,7 +331,7 @@ local function define()
                 n = n + 1
             end
             test.is_true(seen["kickside.pim.traits:adopt_asset"])
-            test.eq(n, 29)
+            test.eq(n, 32)
         end)
         test.it("covers contracts with matching schemas and exact tool policies", function()
             conformance.check()
@@ -361,27 +361,27 @@ local function define()
             local reads = assert(registry.get("kickside.pim.traits:pim_readonly"))
             local working = assert(registry.get("kickside.pim.traits:pim_trait"))
             local admin = assert(registry.get("kickside.pim.traits:pim_admin"))
-            test.eq(#reads.data.tools, 16)
-            test.eq(#working.data.tools, 22)
-            test.eq(#admin.data.tools, 10)
+            test.eq(#reads.data.tools, 17)
+            test.eq(#working.data.tools, 23)
+            test.eq(#admin.data.tools, 13)
             test.eq(reads.data.build_func_id, "kickside.pim.binding:trait_build_reads")
             test.eq(working.data.build_func_id, "kickside.pim.binding:trait_build")
             test.is_nil(admin.data.build_func_id)
             local reads_set: Map = {}
-            for _, method in ipairs({ "list_catalogs", "get_schema", "schema_options", "list_terms", "query", "get", "explain", "list_history", "list_links", "list_proposals", "list_releases", "get_release", "get_model_release", "wait_for_product", "list_publications", "list_changes" }) do
+            for _, method in ipairs({ "list_catalogs", "list_packs", "get_schema", "schema_options", "list_terms", "query", "get", "explain", "list_history", "list_links", "list_proposals", "list_releases", "get_release", "get_model_release", "wait_for_product", "list_publications", "list_changes" }) do
                 reads_set["kickside.pim.traits:" .. method] = true
             end
             local working_set: Map = {}
             for id in pairs(reads_set) do working_set[id] = true end
             for _, method in ipairs({ "adopt_asset", "apply", "propose", "decide", "release", "withdraw" }) do working_set["kickside.pim.traits:" .. method] = true end
             local admin_set: Map = {}
-            for _, method in ipairs({ "create_catalog", "update", "plan_schema", "apply_schema", "configure_plugin", "rebuild", "list_catalogs", "get_schema", "schema_options", "policy_defaults" }) do admin_set["kickside.pim.traits:" .. method] = true end
+            for _, method in ipairs({ "create_catalog", "update", "plan_schema", "apply_schema", "pack_plan", "pack_apply", "configure_plugin", "rebuild", "list_catalogs", "list_packs", "get_schema", "schema_options", "policy_defaults" }) do admin_set["kickside.pim.traits:" .. method] = true end
             for _, role in ipairs({ { entry = reads, expected = reads_set }, { entry = working, expected = working_set }, { entry = admin, expected = admin_set } }) do
                 local actual: Map = {}
                 for _, id in ipairs(role.entry.data.tools) do
                     test.is_nil(actual[id], id)
                     actual[id] = true
-                    local read = reads_set[id] or id == "kickside.pim.traits:plan_schema" or id == "kickside.pim.traits:policy_defaults"
+                    local read = reads_set[id] or id == "kickside.pim.traits:plan_schema" or id == "kickside.pim.traits:pack_plan" or id == "kickside.pim.traits:policy_defaults"
                     test.eq(assert(registry.get(id)).meta.mcp.required_scopes[1], read and "state.read" or "state.write")
                 end
                 conformance.equal(actual, role.expected, "role tools")
@@ -409,7 +409,7 @@ local function define()
             local created, cerr = executor:call("kickside.pim.traits:create_catalog", { idempotency_key = "context", title = "Context catalog" })
             test.is_nil(cerr, tostring(cerr))
             test.not_nil(created.catalog_id)
-            for _, name in ipairs({ "list_catalogs", "create_catalog" }) do
+            for _, name in ipairs({ "list_catalogs", "list_packs", "create_catalog" }) do
                 local entry = assert(registry.get("kickside.pim.traits:" .. name))
                 local shape = assert(json.decode(entry.meta.input_schema))
                 test.is_nil(shape.properties.catalog_id)

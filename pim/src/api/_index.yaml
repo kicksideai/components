@@ -33,6 +33,52 @@ entries:
     func: list
     path: /pim/catalogs
 
+  - name: list_packs
+    kind: function.lua
+    meta: { comment: "GET /pim/packs - caller-visible catalog packs and UI apps." }
+    source: file://list_packs.lua
+    modules: [security]
+    method: handler
+    imports: *catalog_endpoint_imports
+
+  - name: list_packs.endpoint
+    kind: http.endpoint
+    meta:
+      comment: Catalog pack discovery endpoint behind the authenticated API router.
+    method: GET
+    func: list_packs
+    path: /pim/packs
+
+  - name: pack_plan
+    kind: function.lua
+    meta: { comment: "POST /pim/catalogs/{id}/packs/plan - classify a catalog pack without applying it." }
+    source: file://pack_plan.lua
+    method: handler
+    imports: *catalog_endpoint_imports
+
+  - name: pack_plan.endpoint
+    kind: http.endpoint
+    meta:
+      comment: Catalog pack plan endpoint behind the authenticated API router.
+    method: POST
+    func: pack_plan
+    path: /pim/catalogs/{id}/packs/plan
+
+  - name: pack_apply
+    kind: function.lua
+    meta: { comment: "POST /pim/catalogs/{id}/packs/apply - apply a catalog pack onto an existing catalog." }
+    source: file://pack_apply.lua
+    method: handler
+    imports: *catalog_endpoint_imports
+
+  - name: pack_apply.endpoint
+    kind: http.endpoint
+    meta:
+      comment: Catalog pack apply endpoint behind the authenticated API router.
+    method: POST
+    func: pack_apply
+    path: /pim/catalogs/{id}/packs/apply
+
   - name: get_catalog
     kind: function.lua
     meta: { comment: "GET /pim/catalogs/{id}/summary - exact actor-scoped catalog summary." }

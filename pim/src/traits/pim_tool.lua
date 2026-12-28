@@ -21,6 +21,9 @@ local function tool(select_method: (types.Catalog) -> unknown, addressed: boolea
 end
 
 M.list_catalogs = tool(function(catalog: types.Catalog) return catalog.list end, false)
+M.list_packs = tool(function(catalog: types.Catalog) return catalog.list_packs end, false)
+M.pack_plan = tool(function(catalog: types.Catalog) return catalog.pack_plan end)
+M.pack_apply = tool(function(catalog: types.Catalog) return catalog.pack_apply end)
 M.get_schema = tool(function(catalog: types.Catalog) return catalog.get_schema end)
 M.policy_defaults = tool(function(catalog: types.Catalog) return catalog.policy_defaults end)
 M.schema_options = tool(function(catalog: types.Catalog) return catalog.schema_options end)

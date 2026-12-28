@@ -1,5 +1,5 @@
 import { W as i, l as o } from "./wc-runtime-BpDdIfjm.js";
-import { s as n } from "./styles-B-3hK3Se.js";
+import { s as n } from "./styles-DHL_h-rz.js";
 import { define as s } from "@wippy-fe/proxy";
 const r = { type: "object", properties: { route: { type: "string", default: "" } } };
 class e extends i {
@@ -7,7 +7,7 @@ class e extends i {
     return { propsSchema: r, containerClasses: ["pim-mount"], hostCssKeys: ["themeConfigUrl", "primeVueCssUrl"], inlineCss: n };
   }
   static get vueConfig() {
-    return o(() => import("./admin-config-DSuurDb0.js").then((t) => t.config), { surface: "page", loading: "Loading…", failed: "Could not load Catalogs administration. Reload the page to try again.", timeout: 3e4 });
+    return o(() => import("./admin-config-fNZ_3MLV.js").then((t) => t.config), { surface: "page", loading: "Loading…", failed: "Could not load Catalogs administration. Reload the page to try again.", timeout: 3e4 });
   }
 }
 async function u() {

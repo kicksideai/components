@@ -85,6 +85,33 @@ entries:
       plugins: kickside.pim.plugins:catalog
       types: kickside.pim:types
 
+  - name: ui_apps
+    kind: library.lua
+    meta:
+      comment: Discovers catalog UI apps from admitted plugins and standalone kickside.pim.ui.app entries.
+    source: file://ui_apps.lua
+    modules: [contract, registry]
+    imports:
+      plugins_types: kickside.pim.plugins:types
+      plugins: kickside.pim.plugins:catalog
+      plugin_shape: kickside.pim.domain:plugin_shape
+      failure: kickside.pim.domain:failure
+      types: kickside.pim:types
+
+  - name: packs
+    kind: library.lua
+    meta:
+      comment: Discovers catalog packs from admitted plugins and standalone kickside.pim.pack entries.
+    source: file://packs.lua
+    modules: [contract, registry, hash]
+    imports:
+      plugins_types: kickside.pim.plugins:types
+      plugins: kickside.pim.plugins:catalog
+      pack_shape: kickside.pim.domain:pack_shape
+      failure: kickside.pim.domain:failure
+      values: kickside.pim.domain:values
+      types: kickside.pim:types
+
   - name: handles
     kind: library.lua
     source: file://handles.lua

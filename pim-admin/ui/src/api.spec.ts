@@ -58,7 +58,7 @@ it('rejects a projection reply without its declared status', async () => {
   })
 })
 it('exposes schema administration and term calls without consumer APIs', () => {
-  expect(Object.keys(pim).sort()).toEqual(['history', 'catalogSummary', 'listCatalogs', 'createCatalog', 'schema', 'applySchema', 'planSchema', 'configurePlugin', 'resumePluginProjection', 'updateCatalogApp', 'schemaOptions', 'apply', 'termsPage', 'invalidateTerms'].sort())
+  expect(Object.keys(pim).sort()).toEqual(['history', 'catalogSummary', 'listCatalogs', 'listPacks', 'createCatalog', 'schema', 'applySchema', 'planSchema', 'configurePlugin', 'resumePluginProjection', 'updateCatalogApp', 'updateCatalogSettings', 'schemaOptions', 'apply', 'termsPage', 'invalidateTerms'].sort())
 })
 
 it('uses the existing history endpoint with an encoded catalog and cursor query', async () => {
