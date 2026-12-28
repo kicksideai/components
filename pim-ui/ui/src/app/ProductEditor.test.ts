@@ -15,7 +15,7 @@ vi.mock('../api', async () => {
     pim: {
       schema: vi.fn(), product: vi.fn(), listCatalogs: vi.fn(), catalogSummary: vi.fn(),
       history: vi.fn(), principalLabels: vi.fn(), termsPage: vi.fn(), invalidateTerms: vi.fn(),
-      apply: vi.fn(), uploadAsset: vi.fn(), assetMeta: vi.fn(), componentMeta: vi.fn(), productMeta: vi.fn(),
+      apply: vi.fn(), uploadAsset: vi.fn(), assetMeta: vi.fn(), assetBlob: vi.fn(), componentMeta: vi.fn(), productMeta: vi.fn(),
     },
   }
 })

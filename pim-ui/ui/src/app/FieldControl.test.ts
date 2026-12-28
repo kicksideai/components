@@ -1,16 +1,19 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
-import { beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import FileUpload from 'primevue/fileupload'
 import { api, host } from '@wippy-fe/proxy'
 import FieldControl from './FieldControl.vue'
 import { bind } from './route'
-import { attribute } from '../test/fixtures'
+import { attribute, deferred } from '../test/fixtures'
 
 beforeEach(() => {
   vi.mocked(api.get).mockReset()
   vi.mocked(api.post).mockReset()
   vi.mocked(host.navigate).mockReset()
+})
+afterEach(() => {
+  vi.restoreAllMocks()
 })
 
 it('emits an object for a valid record and reports invalid JSON (M7)', async () => {
@@ -91,12 +94,23 @@ it('resolves component titles and navigates on click in editable and readonly mo
   w.unmount()
 })
 
-it('uploads, previews raster thumbnails, and removes single and multi assets cleanly', async () => {
+it('uploads, previews raster thumbnails via authenticated blob URLs, downloads non-images, and revokes blob URLs', async () => {
   const pngId = 'aaaaaaaa-1111-2222-3333-444444444444'
   const svgId = 'bbbbbbbb-1111-2222-3333-444444444444'
+  const pngBlob = new Blob([new Uint8Array([137, 80, 78, 71])], { type: 'image/png' })
+  const svgBlob = new Blob(['<svg></svg>'], { type: 'image/svg+xml' })
+  let nextBlob = 0
+  const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockImplementation(() => `blob:pim-${++nextBlob}`)
+  const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+  const anchorClicks: { href: string; download: string }[] = []
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    anchorClicks.push({ href: this.href, download: this.download })
+  })
+
   vi.mocked(api.post).mockResolvedValueOnce({
     data: { success: true, data: { asset_id: pngId, filename: 'hero.png', media_type: 'image/png', size: 2048 } },
   } as never)
+  vi.mocked(api.get).mockResolvedValueOnce({ data: pngBlob } as never)
 
   const single = mount(FieldControl, {
     props: {
@@ -118,16 +132,31 @@ it('uploads, previews raster thumbnails, and removes single and multi assets cle
 
   await single.setProps({ modelValue: { ref: ['asset', pngId] } })
   await flushPromises()
-  expect(single.get('img.pim-asset-thumb').attributes('src')).toBe(`/api/v1/pim/catalogs/cat%2F1/assets/${pngId}`)
+  expect(api.get).toHaveBeenCalledWith(
+    `/api/v1/pim/catalogs/cat%2F1/assets/${pngId}`,
+    { responseType: 'blob' },
+  )
+  expect(createObjectURL).toHaveBeenCalledWith(pngBlob)
+  const thumbSrc = single.get('img.pim-asset-thumb').attributes('src')
+  expect(thumbSrc).toBe('blob:pim-1')
+  expect(thumbSrc).not.toContain('/api/v1/')
+  expect(single.find('a.pim-asset-link').exists()).toBe(false)
   expect(single.text()).toContain('hero.png')
+
+  // Removing the asset revokes its blob URL once the prop updates.
   await single.get('[aria-label="Remove hero.png"]').trigger('click')
   expect(single.emitted('update:modelValue')?.at(-1)?.[0]).toBeUndefined()
+  await single.setProps({ modelValue: undefined })
+  await flushPromises()
+  expect(revokeObjectURL).toHaveBeenCalledWith('blob:pim-1')
   single.unmount()
 
-  // Multi cardinality with non-raster SVG renders file chip without <img>, and readonly hides controls.
-  vi.mocked(api.get).mockResolvedValueOnce({
-    data: { success: true, data: { asset_id: svgId, filename: 'diagram.svg', media_type: 'image/svg+xml', size: 512 } },
-  } as never)
+  // Multi cardinality with non-raster SVG renders file chip without <img> or raw <a href>, and downloads via authenticated blob.
+  vi.mocked(api.get)
+    .mockResolvedValueOnce({
+      data: { success: true, data: { asset_id: svgId, filename: 'diagram.svg', media_type: 'image/svg+xml', size: 512 } },
+    } as never)
+    .mockResolvedValueOnce({ data: svgBlob } as never)
   const multi = mount(FieldControl, {
     props: {
       catalogId: 'cat',
@@ -139,10 +168,66 @@ it('uploads, previews raster thumbnails, and removes single and multi assets cle
   await flushPromises()
   expect(multi.text()).toContain('diagram.svg')
   expect(multi.find('img').exists()).toBe(false)
-  expect(multi.get('a.pim-asset-link').attributes('href')).toBe(`/api/v1/pim/catalogs/cat/assets/${svgId}`)
+  expect(multi.find('a[href*="/api/v1/"]').exists()).toBe(false)
   expect(multi.findComponent(FileUpload).exists()).toBe(false)
   expect(multi.find('[aria-label^="Remove"]').exists()).toBe(false)
+
+  await multi.get('button.pim-asset-link').trigger('click')
+  await flushPromises()
+  expect(api.get).toHaveBeenLastCalledWith(
+    `/api/v1/pim/catalogs/cat/assets/${svgId}`,
+    { responseType: 'blob' },
+  )
+  expect(anchorClicks).toEqual([{ href: 'blob:pim-2', download: 'diagram.svg' }])
   multi.unmount()
+  expect(revokeObjectURL).toHaveBeenCalledWith('blob:pim-2')
+})
+
+it('revokes raster thumbnail blob URLs on unmount and ignores stale blob responses', async () => {
+  const savedId = 'cccccccc-1111-2222-3333-444444444444'
+  const staleId = 'dddddddd-1111-2222-3333-444444444444'
+  const pngBlob = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' })
+  const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:saved-thumb')
+  const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+
+  vi.mocked(api.get)
+    .mockResolvedValueOnce({
+      data: { success: true, data: { asset_id: savedId, filename: 'saved.png', media_type: 'image/png', size: 128 } },
+    } as never)
+    .mockResolvedValueOnce({ data: pngBlob } as never)
+
+  const reloaded = mount(FieldControl, {
+    props: {
+      catalogId: 'cat-reload',
+      attribute: { ...attribute, form: 'ref', cardinality: 'one', config: { target: 'asset' } },
+      modelValue: { ref: ['asset', savedId] },
+    },
+  })
+  await flushPromises()
+  expect(reloaded.get('img.pim-asset-thumb').attributes('src')).toBe('blob:saved-thumb')
+  reloaded.unmount()
+  expect(revokeObjectURL).toHaveBeenCalledWith('blob:saved-thumb')
+
+  // If the component unmounts while a thumbnail blob request is still in flight, never create or leak an object URL.
+  createObjectURL.mockClear()
+  const pendingBlob = deferred<{ data: Blob }>()
+  vi.mocked(api.get)
+    .mockResolvedValueOnce({
+      data: { success: true, data: { asset_id: staleId, filename: 'slow.png', media_type: 'image/png', size: 128 } },
+    } as never)
+    .mockReturnValueOnce(pendingBlob.promise as never)
+  const slow = mount(FieldControl, {
+    props: {
+      catalogId: 'cat-slow',
+      attribute: { ...attribute, form: 'ref', cardinality: 'one', config: { target: 'asset' } },
+      modelValue: { ref: ['asset', staleId] },
+    },
+  })
+  await flushPromises()
+  slow.unmount()
+  pendingBlob.resolve({ data: pngBlob })
+  await flushPromises()
+  expect(createObjectURL).not.toHaveBeenCalled()
 })
 
 it('shows product SKU with title and navigates to the linked product on click', async () => {
