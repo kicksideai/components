@@ -2365,6 +2365,7 @@ entries:
     imports:
       component: kickside.component:component
       database: app:database
+      faults: app:thread_faults_lib
       jobs: kickside.core.jobs:jobs
       job_wait: app:job_wait
       scoped: app:scoped

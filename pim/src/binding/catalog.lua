@@ -128,7 +128,7 @@ M.get_asset = with_catalog("get_asset", function(id: string, request: types.GetA
             size = meta.size,
         }, nil
     end
-    local asset, err = assets_read.get(id, request.asset_id, { encoding = "base64" })
+    local asset, err = assets_read.get(id, request.asset_id)
     if err or not asset then return nil, err end
     return {
         asset_id = asset.asset_id,

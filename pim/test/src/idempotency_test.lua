@@ -328,7 +328,16 @@ local function define()
             test.eq((stored.receipt.result :: types.ApplyResult).outcomes[2].product_id, first.outcomes[2].product_id)
             test.is_nil((stored.receipt.result :: { [string]: unknown }).projection_pending)
 
-            -- Reusing the same idempotency key for a different payload conflicts immediately even before the fold catches up.
+            -- Same-payload replay while the projection is still paused hits the finalized receipt and returns retryable projection_behind without appending duplicate events.
+            faults.arm(h.id, "await_pending")
+            local paused_replay, paused_err = apply(h, items, "test", "pending-receipt")
+            test.is_nil(paused_replay)
+            test.eq(assert(paused_err):kind(), errors.UNAVAILABLE)
+            test.eq(paused_err:retryable(), true)
+            test.eq(paused_err:details().code, "projection_behind")
+            test.eq(#fixture.events(h), 3)
+
+            -- Reusing the same idempotency key for a different payload conflicts on request_hash before waiting on the projection.
             local conflict_out, conflict_err = apply(h, { create("DIFFERENT") }, "test", "pending-receipt")
             test.is_nil(conflict_out)
             test.eq(assert(conflict_err):kind(), errors.CONFLICT)

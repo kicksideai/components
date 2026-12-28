@@ -3,7 +3,9 @@
 local contract = require("contract")
 local http = require("http")
 local json = require("json")
+local logger = require("logger")
 local security = require("security")
+local uuid = require("uuid")
 local catalog_client = require("catalog_client")
 local http_errors = require("http_errors")
 local types = require("types")
@@ -11,18 +13,78 @@ local api_types = require("api_types")
 local upload_lib = require("upload_lib")
 local upload_mime = require("upload_mime")
 
-type UploadResult = { uuid: string, mime_type: string?, size: integer? }
+local log = logger:named("pim.api.upload_asset")
+
+type UploadResult = { uuid: string, mime_type: string?, size: integer?, deduped: boolean? }
 type UploadStore = {
     store_file: (string, unknown, string, integer, string?) -> (UploadResult?, error?),
     delete_upload: (string) -> (unknown, error?),
 }
 type UploadMime = {
-    get_mime_type_from_extension: (string) -> string,
+    get_mime_type_from_extension: (string) -> (string?, unknown?),
 }
 type MediaRules = { max_bytes: integer?, media_types: { string }? }
-type PreMeta = { media_type: string?, size: integer? }
 
 local MULTIPART_HEADROOM = 65536
+local SNIFF_BYTES = 512
+
+local PNG_SIG = string.char(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)
+local JPEG_SIG = string.char(0xff, 0xd8, 0xff)
+local TIFF_LE_SIG = string.char(0x49, 0x49, 0x2a, 0x00)
+local TIFF_BE_SIG = string.char(0x4d, 0x4d, 0x00, 0x2a)
+local ICO_SIG = string.char(0x00, 0x00, 0x01, 0x00)
+local ZIP_SIG_1 = string.char(0x50, 0x4b, 0x03, 0x04)
+local ZIP_SIG_2 = string.char(0x50, 0x4b, 0x05, 0x06)
+local ZIP_SIG_3 = string.char(0x50, 0x4b, 0x07, 0x08)
+local GZIP_SIG = string.char(0x1f, 0x8b, 0x08)
+local EBML_SIG = string.char(0x1a, 0x45, 0xdf, 0xa3)
+local UTF8_BOM = string.char(0xef, 0xbb, 0xbf)
+
+local BMP_DIB_SIZES: { [integer]: boolean } = {
+    [12] = true,
+    [40] = true,
+    [52] = true,
+    [56] = true,
+    [108] = true,
+    [124] = true,
+}
+
+local SIGNATURE_EXACT: { [string]: boolean } = {
+    ["image/png"] = true,
+    ["image/jpeg"] = true,
+    ["image/gif"] = true,
+    ["image/webp"] = true,
+    ["image/bmp"] = true,
+    ["image/tiff"] = true,
+    ["image/x-icon"] = true,
+    ["image/avif"] = true,
+    ["image/heic"] = true,
+    ["image/heif"] = true,
+    ["image/svg+xml"] = true,
+    ["application/pdf"] = true,
+    ["audio/wav"] = true,
+    ["audio/ogg"] = true,
+    ["audio/flac"] = true,
+    ["audio/mpeg"] = true,
+    ["video/webm"] = true,
+    ["video/x-matroska"] = true,
+    ["video/quicktime"] = true,
+    ["application/gzip"] = true,
+}
+
+local HTML_PREFIXES: { string } = {
+    "<!doctype html",
+    "<html",
+    "<head",
+    "<script",
+    "<iframe",
+    "<body",
+    "<style",
+    "<title",
+    "<div",
+    "<h1",
+    "<table",
+}
 
 local function respond(res: http.Response, status: number, body: api_types.Envelope)
     res:set_content_type(http.CONTENT.JSON)
@@ -32,7 +94,7 @@ local function respond(res: http.Response, status: number, body: api_types.Envel
 end
 
 local function reject(res: http.Response, err: error)
-    respond(res, http_errors.classify(err), http_errors.response(err) :: api_types.Envelope)
+    respond(res, http_errors.classify(err) :: number, http_errors.response(err) :: api_types.Envelope)
 end
 
 local function invalid(message: string, code: string): error
@@ -49,15 +111,161 @@ local function normalize_mime(raw: string?): string?
     return nil
 end
 
-local function form_value(values: unknown, key: string): string?
-    if type(values) ~= "table" then return nil end
-    local raw = (values :: { [string]: unknown })[key]
-    if type(raw) == "string" then return raw end
-    if type(raw) == "table" then
-        local first = (raw :: { unknown })[1]
-        if type(first) == "string" then return first end
+local function canonical_mime(mime: string): string
+    if mime == "image/vnd.microsoft.icon" then return "image/x-icon" end
+    if mime == "image/jpg" then return "image/jpeg" end
+    return mime
+end
+
+local function is_zip_container(mime: string): boolean
+    return mime == "application/zip"
+        or mime == "application/x-zip-compressed"
+        or mime:sub(1, 45) == "application/vnd.openxmlformats-officedocument"
+        or mime:sub(1, 30) == "application/vnd.oasis.opendocu"
+end
+
+local function is_mp4_container(mime: string): boolean
+    return mime == "video/mp4" or mime == "audio/mp4"
+end
+
+local function has_media_restriction(rules: MediaRules?): boolean
+    return rules ~= nil and rules.media_types ~= nil and #(rules.media_types :: { string }) > 0
+end
+
+local function has_tag_boundary(text: string, pos: integer): boolean
+    if pos > #text then return true end
+    local ch = text:sub(pos, pos)
+    return ch == " " or ch == "\t" or ch == "\r" or ch == "\n" or ch == ">" or ch == "/"
+end
+
+local function sniff_iso_bmff(bytes: string): string
+    local major = bytes:sub(9, 12)
+    local function brand_mime(brand: string): string?
+        if brand == "avif" or brand == "avis" then return "image/avif" end
+        if brand == "heic" or brand == "heix" or brand == "hevc" or brand == "hevx" or brand == "mif1" then
+            return "image/heic"
+        end
+        if brand == "heif" or brand == "msf1" then return "image/heif" end
+        if brand == "qt  " then return "video/quicktime" end
+        if brand == "M4A " then return "audio/mp4" end
+        return nil
     end
+    local resolved = brand_mime(major)
+    if resolved then return resolved end
+    local limit = math.min(#bytes, 64)
+    local pos = 17
+    while pos + 3 <= limit do
+        resolved = brand_mime(bytes:sub(pos, pos + 3))
+        if resolved then return resolved end
+        pos = pos + 4
+    end
+    return "video/mp4"
+end
+
+local function sniff_text_markup(bytes: string): string?
+    local text = bytes
+    if text:sub(1, 3) == UTF8_BOM then text = text:sub(4) end
+    local lower = text:lower()
+    local pos = 1
+    local function skip_ws()
+        local _, ws_end = lower:find("^[ \t\r\n]+", pos)
+        if ws_end then pos = ws_end + 1 end
+    end
+    skip_ws()
+    if pos > #lower then return nil end
+
+    local saw_xml = false
+    for _ = 1, 8 do
+        if lower:sub(pos, pos + 13) == "<!doctype html" and has_tag_boundary(lower, pos + 14) then
+            return "text/html"
+        end
+        if lower:sub(pos, pos + 4) == "<?xml" then
+            saw_xml = true
+            local _, pi_end = lower:find("?>", pos + 5, true)
+            if not pi_end then return "application/xml" end
+            pos = pi_end + 1
+            skip_ws()
+        elseif lower:sub(pos, pos + 3) == "<!--" then
+            local _, comment_end = lower:find("-->", pos + 4, true)
+            if not comment_end then break end
+            pos = comment_end + 1
+            skip_ws()
+        elseif lower:sub(pos, pos + 8) == "<!doctype" then
+            local _, doc_end = lower:find(">", pos + 9, true)
+            if not doc_end then break end
+            pos = doc_end + 1
+            skip_ws()
+        else
+            break
+        end
+    end
+
+    if lower:sub(pos, pos + 3) == "<svg" and has_tag_boundary(lower, pos + 4) then
+        return "image/svg+xml"
+    end
+    for _, prefix in ipairs(HTML_PREFIXES) do
+        local end_pos = pos + #prefix - 1
+        if lower:sub(pos, end_pos) == prefix and has_tag_boundary(lower, end_pos + 1) then
+            return "text/html"
+        end
+    end
+    if saw_xml then return "application/xml" end
     return nil
+end
+
+local function sniff_mime(bytes: string): string?
+    local n = #bytes
+    if n == 0 then return nil end
+    if n >= 8 and bytes:sub(1, 8) == PNG_SIG then return "image/png" end
+    if n >= 3 and bytes:sub(1, 3) == JPEG_SIG then return "image/jpeg" end
+    if n >= 6 and (bytes:sub(1, 6) == "GIF87a" or bytes:sub(1, 6) == "GIF89a") then return "image/gif" end
+    if n >= 12 and bytes:sub(1, 4) == "RIFF" then
+        local tag = bytes:sub(9, 12)
+        if tag == "WEBP" then return "image/webp" end
+        if tag == "WAVE" then return "audio/wav" end
+    end
+    if n >= 18 and bytes:sub(1, 2) == "BM" then
+        local b1, b2, b3, b4 = bytes:byte(15), bytes:byte(16), bytes:byte(17), bytes:byte(18)
+        if b1 and b2 and b3 and b4 then
+            local dib_size = b1 + b2 * 256 + b3 * 65536 + b4 * 16777216
+            if BMP_DIB_SIZES[dib_size] then return "image/bmp" end
+        end
+    end
+    if n >= 4 then
+        local head4 = bytes:sub(1, 4)
+        if head4 == TIFF_LE_SIG or head4 == TIFF_BE_SIG then return "image/tiff" end
+        if head4 == ICO_SIG then return "image/x-icon" end
+        if head4 == ZIP_SIG_1 or head4 == ZIP_SIG_2 or head4 == ZIP_SIG_3 then return "application/zip" end
+        if head4 == EBML_SIG then
+            return bytes:find("webm", 1, true) and "video/webm" or "video/x-matroska"
+        end
+        if head4 == "OggS" then return "audio/ogg" end
+        if head4 == "fLaC" then return "audio/flac" end
+    end
+    if n >= 12 and bytes:sub(5, 8) == "ftyp" then return sniff_iso_bmff(bytes) end
+    if n >= 5 and bytes:sub(1, 5) == "%PDF-" then return "application/pdf" end
+    if n >= 3 and bytes:sub(1, 3) == GZIP_SIG then return "application/gzip" end
+    if (n >= 3 and bytes:sub(1, 3) == "ID3")
+        or (n >= 2 and bytes:byte(1) == 0xff and (bytes:byte(2) & 0xe0) == 0xe0) then
+        return "audio/mpeg"
+    end
+    return sniff_text_markup(bytes)
+end
+
+local function form_value(values: unknown, key: string): (string?, error?)
+    if type(values) ~= "table" then return nil, nil end
+    local raw = (values :: { [string]: unknown })[key]
+    if raw == nil then return nil, nil end
+    if type(raw) == "string" then return raw, nil end
+    if type(raw) == "table" then
+        local list = raw :: { unknown }
+        if #list == 0 then return nil, nil end
+        if #list > 1 or type(list[1]) ~= "string" then
+            return nil, invalid(key .. " must be a single string", "invalid_asset_attribute")
+        end
+        return list[1] :: string, nil
+    end
+    return nil, invalid(key .. " must be a string", "invalid_asset_attribute")
 end
 
 local function media_allowed(mime: string, patterns: { string }): boolean
@@ -87,15 +295,39 @@ local function check_media(size: integer, media_type: string?, rules: MediaRules
     end
     if size < 1 then return invalid("file must not be empty", "empty_file") end
     if size > max_bytes then return invalid("asset exceeds maximum allowed size", "asset_too_large") end
-    if media_type and rules and rules.media_types and #rules.media_types > 0 then
-        if not media_allowed(media_type, rules.media_types) then
+    if media_type and has_media_restriction(rules) then
+        if not media_allowed(media_type, (rules :: MediaRules).media_types :: { string }) then
             return invalid("media type is not allowed for this attribute", "asset_media_type")
         end
     end
     return nil
 end
 
-local function inspect_upload(upload_id: string): (types.ContentInfo?, error?)
+local function check_content_bytes(prefix: string, effective_mime: string, rules: MediaRules?): error?
+    if not has_media_restriction(rules) then return nil end
+    local patterns = (rules :: MediaRules).media_types :: { string }
+    local expected = canonical_mime(effective_mime)
+    local sniffed = sniff_mime(prefix)
+    if sniffed then
+        local actual = canonical_mime(sniffed)
+        local zip_ok = actual == "application/zip" and is_zip_container(expected) and media_allowed(effective_mime, patterns)
+        local mp4_ok = is_mp4_container(actual) and is_mp4_container(expected) and media_allowed(effective_mime, patterns)
+        if not zip_ok and not mp4_ok and not media_allowed(sniffed, patterns) and not media_allowed(actual, patterns) then
+            return invalid("file content does not match allowed media types", "asset_media_type")
+        end
+        if SIGNATURE_EXACT[expected] and actual ~= expected then
+            return invalid("file content does not match declared media type", "asset_media_type")
+        end
+        return nil
+    end
+    if SIGNATURE_EXACT[expected] or is_zip_container(expected) or is_mp4_container(expected)
+        or expected:sub(1, 6) == "image/" then
+        return invalid("file content does not match declared media type", "asset_media_type")
+    end
+    return nil
+end
+
+local function open_upload_provider(upload_id: string): (types.ContentProvider?, error?)
     local def, def_err = contract.get("kickside.contract:content_provider")
     if def_err or not def then
         return nil, def_err or errors.new({ kind = errors.UNAVAILABLE, message = "content provider contract unavailable" })
@@ -104,39 +336,36 @@ local function inspect_upload(upload_id: string): (types.ContentInfo?, error?)
     if open_err or not provider then
         return nil, open_err or errors.new({ kind = errors.UNAVAILABLE, message = "upload content provider unavailable" })
     end
-    return (provider :: types.ContentProvider):get_info({ format = "raw" })
+    return provider :: types.ContentProvider, nil
 end
 
 local function cleanup_stored(upload_id: string)
     local uploader = upload_lib :: UploadStore
-    local _ = uploader.delete_upload(upload_id)
+    local _, del_err = uploader.delete_upload(upload_id)
+    if del_err and not errors.is(del_err, errors.NOT_FOUND) then
+        log:warn("failed to delete temporary upload", { upload_id = upload_id, error = tostring(del_err) })
+    end
+end
+
+local function peek_part_prefix(file_part: http.MultipartFile): (string?, error?)
+    local stream, stream_err = file_part:stream()
+    if stream_err or not stream then
+        return nil, stream_err or errors.new({ kind = errors.INTERNAL, message = "failed to read upload stream" })
+    end
+    local prefix, read_err = stream:read(SNIFF_BYTES)
+    local _, close_err = stream:close()
+    if read_err and not errors.is(read_err, errors.NOT_FOUND) then
+        return nil, read_err
+    end
+    if close_err then return nil, close_err end
+    return type(prefix) == "string" and prefix or "", nil
 end
 
 local function adopt_and_respond(res: http.Response, catalog: types.Catalog, catalog_id: string,
-    upload_id: string, rules: MediaRules?, cleanup_upload: boolean?, pre_meta: PreMeta?)
-    local pre_media_type: string
-    local pre_size: integer
-    if pre_meta then
-        pre_media_type = normalize_mime(pre_meta.media_type) or "application/octet-stream"
-        pre_size = math.tointeger(pre_meta.size or 0) or 0
-    else
-        local info, info_err = inspect_upload(upload_id)
-        if info_err or not info then
-            if cleanup_upload then cleanup_stored(upload_id) end
-            return reject(res, info_err or errors.new({ kind = errors.NOT_FOUND, message = "upload not found",
-                details = { code = "upload_not_found" } }))
-        end
-        pre_media_type = normalize_mime(info.content_type) or "application/octet-stream"
-        pre_size = math.tointeger(info.size or 0) or 0
-    end
-    local pre_err = check_media(pre_size, pre_media_type, rules)
-    if pre_err then
-        if cleanup_upload then cleanup_stored(upload_id) end
-        return reject(res, pre_err)
-    end
+    upload_id: string, rules: MediaRules?, cleanup_upload: boolean?)
     local adopted, adopt_err = catalog:adopt_asset({ catalog_id = catalog_id, upload_id = upload_id })
+    if cleanup_upload then cleanup_stored(upload_id) end
     if adopt_err or not adopted then
-        if cleanup_upload then cleanup_stored(upload_id) end
         return reject(res, adopt_err or errors.new({ kind = errors.INTERNAL, message = "asset adoption returned no result" }))
     end
     local asset_id = adopted.asset.ref[2]
@@ -145,6 +374,8 @@ local function adopt_and_respond(res: http.Response, catalog: types.Catalog, cat
         return reject(res, meta_err or errors.new({ kind = errors.INTERNAL, message = "adopted asset metadata unavailable" }))
     end
     local media_type = normalize_mime(meta.media_type) or "application/octet-stream"
+    local post_err = check_media(meta.size, media_type, rules)
+    if post_err then return reject(res, post_err) end
     respond(res, http.STATUS.OK, {
         success = true,
         data = {
@@ -169,7 +400,7 @@ local function handler()
         res:write_json({ success = false, error = "Authentication required" })
         return
     end
-    local catalog_id = tostring(req:param("id") or "")
+    local catalog_id = tostring(req:param("id") or ""):match("^%s*(.-)%s*$") or ""
     if catalog_id == "" then return reject(res, invalid("catalog_id required", "invalid_request")) end
     local catalog, open_err = catalog_client.open()
     if open_err or not catalog then
@@ -190,12 +421,16 @@ local function handler()
             return reject(res, invalid("failed to parse multipart upload", "invalid_multipart_upload"))
         end
         local files = form.files
+        if files and files.attribute then
+            return reject(res, invalid("attribute must be a string", "invalid_asset_attribute"))
+        end
         local file_list = files and files.file or nil
         local file_part = file_list and file_list[1] or nil
         if not file_part then
             return reject(res, invalid("missing 'file' field in multipart upload", "file_required"))
         end
-        local attribute_code = form_value(form.values, "attribute")
+        local attribute_code, attr_err = form_value(form.values, "attribute")
+        if attr_err then return reject(res, attr_err) end
         local rules, rules_err = attribute_rules(schema, attribute_code)
         if rules_err then return reject(res, rules_err) end
 
@@ -207,14 +442,33 @@ local function handler()
         end
         local file_size = math.tointeger(file_part:size() or 0) or 0
         -- Resolve generic application/octet-stream through uploads' extension classifier
-        -- before writing any blob so spoofed disallowed files are rejected with zero side effects.
+        -- before writing any blob so disallowed files are rejected with zero side effects.
         local effective_mime = declared_mime
         if effective_mime == "application/octet-stream" then
-            effective_mime = normalize_mime((upload_mime :: UploadMime).get_mime_type_from_extension(filename))
-                or "application/octet-stream"
+            local ext_mime, mime_err = (upload_mime :: UploadMime).get_mime_type_from_extension(filename)
+            if mime_err then
+                if type(mime_err) == "userdata" then
+                    return reject(res, mime_err :: error)
+                end
+                return reject(res, errors.new({
+                    kind = errors.UNAVAILABLE,
+                    message = "failed to resolve file media type: " .. tostring(mime_err),
+                    details = { code = "media_type_resolution_failed" },
+                }))
+            end
+            effective_mime = normalize_mime(ext_mime) or "application/octet-stream"
         end
         local pre_err = check_media(file_size, effective_mime, rules)
         if pre_err then return reject(res, pre_err) end
+
+        if has_media_restriction(rules) then
+            local prefix, peek_err = peek_part_prefix(file_part)
+            if peek_err or not prefix then
+                return reject(res, peek_err or errors.new({ kind = errors.INTERNAL, message = "failed to inspect upload bytes" }))
+            end
+            local content_err = check_content_bytes(prefix, effective_mime, rules)
+            if content_err then return reject(res, content_err) end
+        end
 
         local stream, stream_err = file_part:stream()
         if stream_err or not stream then
@@ -225,10 +479,15 @@ local function handler()
         if store_err or not stored or type(stored.uuid) ~= "string" then
             return reject(res, store_err or errors.new({ kind = errors.INTERNAL, message = "failed to store upload" }))
         end
-        return adopt_and_respond(res, catalog, catalog_id, stored.uuid, rules, true, {
-            media_type = stored.mime_type or effective_mime,
-            size = stored.size or file_size,
-        })
+        local cleanup_upload = stored.deduped ~= true
+        local stored_mime = normalize_mime(stored.mime_type) or effective_mime
+        local stored_size = math.tointeger(stored.size or file_size) or file_size
+        local stored_err = check_media(stored_size, stored_mime, rules)
+        if stored_err then
+            if cleanup_upload then cleanup_stored(stored.uuid) end
+            return reject(res, stored_err)
+        end
+        return adopt_and_respond(res, catalog, catalog_id, stored.uuid, rules, cleanup_upload)
     end
 
     local raw, read_err = req:body()
@@ -246,10 +505,54 @@ local function handler()
     if type(upload_id) ~= "string" or upload_id == "" then
         return reject(res, invalid("upload_id is required", "upload_id_required"))
     end
-    local attribute_code = type(body.attribute) == "string" and body.attribute or nil
+    if not uuid.validate(upload_id) then
+        return reject(res, invalid("upload_id must be a valid UUID", "invalid_upload_id"))
+    end
+    local attribute_code: string? = nil
+    if body.attribute ~= nil then
+        if type(body.attribute) ~= "string" then
+            return reject(res, invalid("attribute must be a string", "invalid_asset_attribute"))
+        end
+        attribute_code = body.attribute :: string
+    end
     local rules, rules_err = attribute_rules(schema, attribute_code)
     if rules_err then return reject(res, rules_err) end
-    return adopt_and_respond(res, catalog, catalog_id, upload_id, rules)
+
+    local provider, provider_err = open_upload_provider(upload_id)
+    if provider_err or not provider then
+        return reject(res, provider_err or errors.new({ kind = errors.UNAVAILABLE, message = "upload content provider unavailable" }))
+    end
+    local info, info_err = provider:get_info({ format = "raw" })
+    if info_err or not info then
+        return reject(res, info_err or errors.new({ kind = errors.NOT_FOUND, message = "upload not found",
+            details = { code = "upload_not_found" } }))
+    end
+    -- Component-owned uploads cannot be adopted by users; reject before checking attribute
+    -- rules so callers with READ on another component's asset cannot probe its MIME/size.
+    -- (get_info already enforces READ access on the uploader's uploads component; personal
+    -- upload actor_id ownership is additionally enforced inside adopt_component_upload.)
+    if info.source_ref and info.source_ref.component_id ~= nil then
+        return reject(res, errors.new({
+            kind = errors.PERMISSION_DENIED,
+            message = "only the uploading actor may adopt an upload",
+            details = { code = "asset_adoption_denied" },
+        }))
+    end
+    local pre_media_type = normalize_mime(info.content_type) or "application/octet-stream"
+    local pre_size = math.tointeger(info.size or 0) or 0
+    local pre_err = check_media(pre_size, pre_media_type, rules)
+    if pre_err then return reject(res, pre_err) end
+    if has_media_restriction(rules) then
+        local sample, sample_err = provider:get_content({ format = "raw", max_size = SNIFF_BYTES })
+        if sample_err or not sample or not sample.success or type(sample.content) ~= "string" then
+            return reject(res, sample_err or (sample and sample.error)
+                or errors.new({ kind = errors.UNAVAILABLE, message = "upload content unavailable",
+                    details = { code = "asset_content_unavailable" } }))
+        end
+        local content_err = check_content_bytes(sample.content :: string, pre_media_type, rules)
+        if content_err then return reject(res, content_err) end
+    end
+    return adopt_and_respond(res, catalog, catalog_id, upload_id, rules, false)
 end
 
 return { handler = handler }

@@ -647,7 +647,7 @@ type ContentProvider = {
     get_content: (ContentProvider, { format: string, max_size: integer? }) -> (ContentData?, error?),
 }
 type AssetMeta = { asset_id: string, filename: string, media_type: string, size: integer, checksum: string? }
-type AssetContent = AssetMeta & { bytes: string?, bytes_base64: string? }
+type AssetContent = AssetMeta & { bytes_base64: string }
 
 type FoldStep = { seq: integer, type: string, body: unknown, trace_context: TraceContext? }
 type Counters = { products: integer, items: integer, trashed: integer }
