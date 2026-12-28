@@ -466,6 +466,46 @@ entries:
     func: configure_plugin
     path: /pim/catalogs/{id}/plugins/configure
 
+  - name: upload_asset
+    kind: function.lua
+    meta: { comment: "POST /pim/catalogs/{id}/assets - upload or adopt a catalog-owned media asset." }
+    source: file://upload_asset.lua
+    modules: [http, json, security]
+    method: handler
+    imports:
+      api_types: kickside.pim.api:types
+      catalog_client: kickside.pim:client
+      http_errors: kickside.contract:http_errors
+      types: kickside.pim:types
+      upload_lib: kickside.uploads:uploads
+
+  - name: upload_asset.endpoint
+    kind: http.endpoint
+    meta:
+      comment: Catalog endpoint behind the authenticated API router.
+    method: POST
+    func: upload_asset
+    path: /pim/catalogs/{id}/assets
+
+  - name: get_asset
+    kind: function.lua
+    meta: { comment: "GET /pim/catalogs/{id}/assets/{asset_id} - serve one catalog-owned asset or its metadata." }
+    source: file://get_asset.lua
+    modules: [base64, http, security]
+    method: handler
+    imports:
+      api_types: kickside.pim.api:types
+      catalog_client: kickside.pim:client
+      http_errors: kickside.contract:http_errors
+
+  - name: get_asset.endpoint
+    kind: http.endpoint
+    meta:
+      comment: Catalog endpoint behind the authenticated API router.
+    method: GET
+    func: get_asset
+    path: /pim/catalogs/{id}/assets/{asset_id}
+
   - name: types
     kind: library.lua
     meta: {private: true}

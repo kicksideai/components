@@ -57,7 +57,8 @@ function M.propose(catalog_id: string, request: types.ProposeRequest): (types.Pr
         end, nil, request.source)
     if err or not out then return nil, err end
     local recorded = out :: types.ProposeResult
-    return { proposal_id = recorded.proposal_id, status = recorded.status, token = recorded.token }, nil
+    return { proposal_id = recorded.proposal_id, status = recorded.status, token = recorded.token,
+        projection_pending = recorded.projection_pending }, nil
 end
 
 local function get_proposal(db: persist_types.Executor, catalog_id: string, id: string, days: integer):
@@ -177,7 +178,7 @@ function M.decide(catalog_id: string, request: types.DecideRequest): (types.Deci
             end)
     end
     if err or not out then return nil, err end
-    if out.seq then
+    if out.seq and not out.projection_pending then
         local recorded, read_err = database.with_db(function(db)
             local proposal, _, perr = get_proposal(db, catalog_id, id, days :: integer)
             return proposal, perr
@@ -188,7 +189,8 @@ function M.decide(catalog_id: string, request: types.DecideRequest): (types.Deci
         return result, nil
     end
     local recorded = out :: types.DecideResult
-    return { proposal_id = id, status = recorded.status, result = recorded.result }, nil
+    return { proposal_id = id, status = recorded.status, result = recorded.result, token = recorded.token,
+        projection_pending = recorded.projection_pending }, nil
 end
 
 return M

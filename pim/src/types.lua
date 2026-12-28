@@ -374,9 +374,9 @@ type Idempotency = { namespace: string, key: string }
 type ApplyRequest = { items: { ApplyItem }, mode: string?, source: string?, expected_generation: integer?, origin: Origin?, provenance: JsonObject?, approval_item_id: string?, idempotency: Idempotency?,
     import: boolean?, trace_context: TraceContext? }
 type RecordedApplyResult = { outcomes: { Outcome }, applied: boolean, seq: integer?, as_of: integer?, replayed: boolean? }
-type ApplyResult = RecordedApplyResult & { token: string? }
+type ApplyResult = RecordedApplyResult & { token: string?, projection_pending: boolean? }
 type SchemaRequest = { plugin_configs: { [string]: JsonObject }?, declaration: Declaration, expected_generation: integer?, idempotency: Idempotency?, trace_context: TraceContext? }
-type SchemaResult = { generation: integer, class: string, changes: { SchemaChange }, seq: integer?, as_of: integer?, replayed: boolean?, token: string? }
+type SchemaResult = { generation: integer, class: string, changes: { SchemaChange }, seq: integer?, as_of: integer?, replayed: boolean?, token: string?, projection_pending: boolean? }
 type SchemaPlanResult = { generation: integer, class: string, changes: { SchemaChange }, refused: { SchemaChange }, migration: string? }
 type ReleaseItem = { product: ProductRef, expect_version: integer?, channels: { string }? }
 type ReleaseRequest = { items: { ReleaseItem }, idempotency: Idempotency?, trace_context: TraceContext? }
@@ -390,9 +390,9 @@ type Proposal = {
     generation: integer,
     status: ProposalStatus, result: RecordedApplyResult?, created_by: string, created_at: string, decided_by: string?, decided_at: string?,
 }
-type ProposeResult = { proposal_id: string, status: "pending", token: string? }
+type ProposeResult = { proposal_id: string, status: "pending", token: string?, projection_pending: boolean? }
 type DecideRequest = { proposal_id: string, decision: string, trace_context: TraceContext? }
-type DecideResult = { proposal_id: string, status: DecisionStatus, result: RecordedApplyResult?, token: string? }
+type DecideResult = { proposal_id: string, status: DecisionStatus, result: RecordedApplyResult?, token: string?, projection_pending: boolean? }
 type RebuildResult = { rebuilding: boolean }
 -- Read contracts (spec 7). Every read result carries the projection position it
 -- describes.
@@ -544,11 +544,14 @@ type ListRequest = { limit: integer?, after: integer?, text: string?, admin_only
 type ListResult = { catalogs: { CatalogSummary },after:integer? }
 
 type AdoptAssetResult = { asset: Ref, token: string? }
+type GetAssetRequest = { asset_id: string, meta_only: boolean? }
+type GetAssetResult = { asset_id: string, filename: string, media_type: string, size: integer, bytes_base64: string? }
 type CatalogRequest<T> = T & { catalog_id: string? }
 type CatalogRef = { catalog_id: string }
 type CatalogMethod<Request, Result> = (Catalog, Request) -> (Result?, error?)
 type Catalog = {
     adopt_asset: CatalogMethod<CatalogRequest<{ upload_id: string }>, AdoptAssetResult>,
+    get_asset: CatalogMethod<CatalogRequest<GetAssetRequest>, GetAssetResult>,
     create: CatalogMethod<CreateRequest, CreateResult>,
     list: CatalogMethod<ListRequest, ListResult>,
     list_packs: CatalogMethod<{}, ListPacksResult>,
@@ -634,7 +637,17 @@ type ContentInfo = {
     filename: string, content_type: string, size: integer, checksum: string?,
     source_ref: { component_id: string?, upload_id: string },
 }
-type ContentProvider = { get_info: (ContentProvider, { format: string }) -> (ContentInfo?, error?) }
+type ContentData = {
+    success: boolean, content: string?, content_type: string?, size: integer?,
+    truncated: boolean?, checksum: string?, error: error?,
+    source_ref: { component_id: string?, upload_id: string }?,
+}
+type ContentProvider = {
+    get_info: (ContentProvider, { format: string }) -> (ContentInfo?, error?),
+    get_content: (ContentProvider, { format: string, max_size: integer? }) -> (ContentData?, error?),
+}
+type AssetMeta = { asset_id: string, filename: string, media_type: string, size: integer, checksum: string? }
+type AssetContent = AssetMeta & { bytes: string, bytes_base64: string }
 
 type FoldStep = { seq: integer, type: string, body: unknown, trace_context: TraceContext? }
 type Counters = { products: integer, items: integer, trashed: integer }
@@ -707,7 +720,7 @@ type TypeFinding = { code: string?, message: string }
 type TypeFunctionRequest = { config: JsonObject, values: { unknown } }
 type NormalizeResult = { results: { Normalized } }
 type ValidateResult = { results: { { findings: { TypeFinding } } } }
-type CommandResult = ApplyResult | SchemaResult | ProposeResult | DecideResult | { seq: integer?, as_of: integer?, replayed: boolean?, token: string? }
+type CommandResult = ApplyResult | SchemaResult | ProposeResult | DecideResult | { seq: integer?, as_of: integer?, replayed: boolean?, token: string?, projection_pending: boolean? }
 type Plan = { result: CommandResult, events: { Event }, receipt_after_fold: boolean?,
     subjects: SubjectVersions?, required_subject: SubjectVersion?, head_guard: boolean?, pinned: SubjectVersions? }
 
@@ -744,6 +757,7 @@ return {
     ValueEntry = ValueEntry, CreateSpec = CreateSpec, TermRef = TermRef, ExpectVersion = ExpectVersion,
     ApplyItem = ApplyItem, Idempotency = Idempotency, ApplyRequest = ApplyRequest, ApplyResult = ApplyResult,
     RecordedApplyResult = RecordedApplyResult, AdoptAssetResult = AdoptAssetResult,
+    GetAssetRequest = GetAssetRequest, GetAssetResult = GetAssetResult,
     SchemaRequest = SchemaRequest, SchemaResult = SchemaResult, SchemaPlanResult = SchemaPlanResult,
     ReleaseItem = ReleaseItem, ReleaseRequest = ReleaseRequest, ProposeItem = ProposeItem, CapturedProposalItem = CapturedProposalItem,
     ProposeRequest = ProposeRequest, Proposal = Proposal,
@@ -783,7 +797,8 @@ return {
     PortableResult = PortableResult, ProjectionRange = ProjectionRange,
     ImportPosition = ImportPosition, ImportMapping = ImportMapping, FrozenImport = FrozenImport, ImportWork = ImportWork,
     Job = Job, Lease = Lease, Completion = Completion, SelfCompleted = SelfCompleted, JobInput = JobInput, JobBatchResult = JobBatchResult,
-    SettingsClient = SettingsClient, ContentInfo = ContentInfo, ContentProvider = ContentProvider,
+    SettingsClient = SettingsClient, ContentInfo = ContentInfo, ContentData = ContentData, ContentProvider = ContentProvider,
+    AssetMeta = AssetMeta, AssetContent = AssetContent,
     ProjectionBody = ProjectionBody, ProjectionInput = ProjectionInput, CommandResult = CommandResult, Plan = Plan,
     ThreadsClient = ThreadsClient, ThreadExpect = ThreadExpect, SubjectVersion = SubjectVersion, SubjectVersions = SubjectVersions, ThreadHead = ThreadHead,
     ProjectionAddress = ProjectionAddress, ProjectionCursor = ProjectionCursor, ProjectionPage = ProjectionPage,

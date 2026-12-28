@@ -228,12 +228,12 @@ entries:
     key: command_deadline_ms
     value_type: int
     default: 5000
-    schema: { type: integer, minimum: 100, maximum: 5000 }
+    schema: { type: integer, minimum: 100, maximum: 60000 }
     validate_func: kickside.pim.settings:validate
     title: Command execution budget (ms)
     category: Products
     order: 120
-    description: "Allowed range 100–5000; deployment default 5000."
+    description: "Allowed range 100–60000; deployment default 5000."
     scope: global
     editable: true
     visible: true

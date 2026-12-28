@@ -2,7 +2,28 @@
 // Value formatting and parsing per attribute form, and the words the pages
 // use for schema codes. Canonical values are what the engine stores; edit
 // values are what a person types or picks.
-import type { AttributeView, Family, Finding, SchemaView } from './types'
+import type { AttributeView, Family, Finding, ProductLabel, ResolvedRefs, SchemaView } from './types'
+
+export const SAFE_PREVIEW_IMAGE_TYPES = new Set([
+  'image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/avif',
+])
+
+export function isSafePreviewImage(mediaType?: string): boolean {
+  if (!mediaType) return false
+  return SAFE_PREVIEW_IMAGE_TYPES.has(mediaType.split(';')[0].trim().toLowerCase())
+}
+
+export function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return ''
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+export function productLabelText(label: ProductLabel | undefined): string {
+  if (!label) return ''
+  return label.title && label.title !== label.sku ? `${label.sku} · ${label.title}` : label.sku
+}
 
 export type Dec = { m: number; e: number }
 export type Quantity = { v: Dec; u: string }
@@ -138,19 +159,45 @@ export function members(a: AttributeView, v: unknown): unknown[] {
 }
 
 // display renders a canonical value for a cell or a history row, in the form its attribute declares.
-export function display(v: unknown, terms?: Record<string, { code: string; labels: Record<string, string> }[]>, attribute?: AttributeView): string {
+export function display(
+  v: unknown,
+  terms?: Record<string, { code: string; labels: Record<string, string> }[]>,
+  attribute?: AttributeView,
+  resolved?: ResolvedRefs,
+): string {
   if (v === null || v === undefined) return ''
+  const isAssetRef = (x: unknown): x is Ref =>
+    !!x && typeof x === 'object' && 'ref' in (x as Ref) && Array.isArray((x as Ref).ref) && (x as Ref).ref[0] === 'asset'
+  if (Array.isArray(v) && v.length > 0 && v.every(isAssetRef)) {
+    const names = v.map(r => resolved?.assets?.[r.ref[1]]?.filename).filter((name): name is string => !!name)
+    if (names.length === v.length) return names.join(', ')
+    if (names.length > 0) return `${names.join(', ')} (+${v.length - names.length})`
+    return v.length === 1 ? '1 file' : `${v.length} files`
+  }
   const one = (x: unknown): string => {
     if (x === null || x === undefined) return ''
     if (typeof x === 'object' && 'ref' in (x as Ref)) {
       const r = x as Ref
-      if (r.ref[0] === 'term') {
+      const [kind, id] = r.ref
+      if (kind === 'term') {
         const code = termCode(r)
-        const vocabulary = r.ref[1].slice(0, r.ref[1].indexOf(':'))
+        const vocabulary = id.slice(0, id.indexOf(':'))
         const t = terms?.[vocabulary]?.find((t) => t.code === code)
         return t ? termLabel(t) : code
       }
-      return 'Linked ' + humanize(r.ref[0]).toLocaleLowerCase()
+      if (kind === 'asset') {
+        const filename = resolved?.assets?.[id]?.filename
+        return filename || '1 file'
+      }
+      if (kind === 'product') {
+        const label = productLabelText(resolved?.products?.[id])
+        return label || 'Linked product'
+      }
+      if (kind === 'component') {
+        const title = resolved?.components?.[id]?.title
+        return title || 'Linked component'
+      }
+      return 'Linked ' + humanize(kind).toLocaleLowerCase()
     }
     if (typeof x === 'object' && 'v' in (x as Quantity)) { const q = x as Quantity; return decimalText(q.v) + ' ' + q.u }
     if (typeof x === 'object' && 'm' in (x as Dec)) return decimalValue(x as Dec, attribute)

@@ -1,0 +1,196 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+local base64 = require("base64")
+local component = require("component")
+local http_client = require("http_client")
+local jobs = require("jobs")
+local job_wait = require("job_wait")
+local json = require("json")
+local scoped = require("scoped")
+local test = require("test")
+local uuid = require("uuid")
+
+type Map = { [string]: unknown }
+
+local PNG = assert(base64.decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jk9sAAAAASUVORK5CYII="))
+local SVG = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'
+local HTML = '<!doctype html><html><body><script>alert(1)</script></body></html>'
+
+local function header_of(headers: { [string]: string }?, name: string): string?
+    if not headers then return nil end
+    local target = name:lower()
+    for k, v in pairs(headers) do
+        if k:lower() == target then return v end
+    end
+    return nil
+end
+
+local function multipart_body(boundary: string, filename: string, mime: string, bytes: string, extra: { [string]: string }?): string
+    local parts: { string } = {}
+    for k, v in pairs(extra or {}) do
+        parts[#parts + 1] = "--" .. boundary .. '\r\nContent-Disposition: form-data; name="' .. k .. '"\r\n\r\n' .. v .. "\r\n"
+    end
+    parts[#parts + 1] = "--" .. boundary .. '\r\nContent-Disposition: form-data; name="file"; filename="' .. filename .. '"'
+        .. "\r\nContent-Type: " .. mime .. "\r\n\r\n" .. bytes .. "\r\n--" .. boundary .. "--\r\n"
+    return table.concat(parts)
+end
+
+local function post_multipart(session: scoped.Session?, path: string, filename: string, mime: string, bytes: string, extra: { [string]: string }?)
+    local boundary = "pim-asset-" .. uuid.v4()
+    local headers: { [string]: string } = { ["Content-Type"] = "multipart/form-data; boundary=" .. boundary }
+    if session then headers.Authorization = "Bearer " .. session.token end
+    return assert(http_client.request("POST", scoped.base_url() .. path, {
+        body = multipart_body(boundary, filename, mime, bytes, extra),
+        headers = headers,
+    }))
+end
+
+local function get_raw(session: scoped.Session?, path: string)
+    local headers: { [string]: string } = {}
+    if session then headers.Authorization = "Bearer " .. session.token end
+    return assert(http_client.request("GET", scoped.base_url() .. path, { headers = headers }))
+end
+
+local function upload_personal(session: scoped.Session, filename: string, mime: string, bytes: string): string
+    local boundary = "pim-personal-" .. uuid.v4()
+    local res = assert(http_client.request("POST", scoped.api_url() .. "/uploads", {
+        body = multipart_body(boundary, filename, mime, bytes),
+        headers = {
+            Authorization = "Bearer " .. session.token,
+            ["Content-Type"] = "multipart/form-data; boundary=" .. boundary,
+        },
+    }))
+    test.is_true(res.status_code >= 200 and res.status_code < 300, res.body)
+    local id = (assert(json.decode(res.body)) :: { uuid: string }).uuid
+    local queued = assert(jobs.list_owner_jobs({ kind = "user", id = session.id },
+        { job_type = "kickside.uploads.service:process_job_proc" }, 1))
+    local job = job_wait.settled(assert(queued[1]).id, 10)
+    test.eq(job.status, "done", tostring(job.last_error))
+    return id
+end
+
+local function define()
+    test.describe("catalog asset HTTP endpoints", function()
+        test.it("uploads multipart assets, adopts personal uploads, enforces ACLs and cross-catalog isolation, and serves safe headers", function()
+            local owner = scoped.admin()
+            local reader = scoped.member()
+            local other_owner = scoped.admin()
+            local cat_a = scoped.catalog(owner, true)
+            local cat_b = scoped.catalog(owner, true)
+            local foreign = scoped.catalog(other_owner, true)
+
+            -- Configure an image asset attribute with media_types and max_bytes on cat_a.
+            local schema_res = owner.invoke(cat_a.id, "apply_schema", {
+                declaration = {
+                    aspects = {
+                        {
+                            namespace = "media",
+                            attributes = {
+                                { code = "photo", type = "kickside.pim.types:asset", config = { media_types = { "image/*" }, max_bytes = 256 } },
+                                { code = "doc", type = "kickside.pim.types:asset" },
+                            },
+                        },
+                    },
+                },
+            })
+            test.eq(schema_res.status, 200, json.encode(schema_res.body))
+
+            -- Grant READ-only access on cat_a to reader.
+            local _, grant_err = cat_a.call("grant", { subject_id = reader.id, mask = component.ACCESS.READ })
+            test.is_nil(grant_err)
+
+            -- Unauthenticated callers are refused with 401 on both POST and GET.
+            local unauth_post = post_multipart(nil, "/" .. cat_a.id .. "/assets", "pixel.png", "image/png", PNG)
+            test.eq(unauth_post.status_code, 401)
+            local unauth_get = get_raw(nil, "/" .. cat_a.id .. "/assets/" .. uuid.v4())
+            test.eq(unauth_get.status_code, 401)
+
+            -- READ-only member is refused WRITE on POST (403).
+            local reader_post = post_multipart(reader, "/" .. cat_a.id .. "/assets", "pixel.png", "image/png", PNG)
+            test.eq(reader_post.status_code, 403, reader_post.body)
+
+            -- Direct multipart upload of a raster image succeeds and returns metadata.
+            local uploaded = post_multipart(owner, "/" .. cat_a.id .. "/assets", "pixel.png", "image/png", PNG, { attribute = "media.photo" })
+            test.eq(uploaded.status_code, 200, uploaded.body)
+            local png_data = (assert(json.decode(uploaded.body)) :: { success: boolean, data: Map }).data
+            local png_id = png_data.asset_id :: string
+            test.is_true(uuid.validate(png_id))
+            test.eq(png_data.filename, "pixel.png")
+            test.eq(png_data.media_type, "image/png")
+            test.eq(png_data.size, #PNG)
+
+            -- Attribute media_types and max_bytes validation rejects non-image and oversized uploads.
+            local bad_type = post_multipart(owner, "/" .. cat_a.id .. "/assets", "notes.txt", "text/plain", "hello", { attribute = "media.photo" })
+            test.eq(bad_type.status_code, 400, bad_type.body)
+            test.eq((assert(json.decode(bad_type.body)) :: { details: Map }).details.code, "asset_media_type")
+            local too_big = post_multipart(owner, "/" .. cat_a.id .. "/assets", "big.png", "image/png", string.rep("x", 300), { attribute = "media.photo" })
+            test.eq(too_big.status_code, 400, too_big.body)
+            test.eq((assert(json.decode(too_big.body)) :: { details: Map }).details.code, "asset_too_large")
+
+            -- Authorized READ-only member can fetch both ?meta=true and raw bytes of the catalog asset.
+            local meta_res = get_raw(reader, "/" .. cat_a.id .. "/assets/" .. png_id .. "?meta=true")
+            test.eq(meta_res.status_code, 200, meta_res.body)
+            local meta_body = (assert(json.decode(meta_res.body)) :: { success: boolean, data: Map }).data
+            test.eq(meta_body.asset_id, png_id)
+            test.eq(meta_body.filename, "pixel.png")
+            test.eq(meta_body.media_type, "image/png")
+            test.eq(meta_body.size, #PNG)
+
+            local png_res = get_raw(reader, "/" .. cat_a.id .. "/assets/" .. png_id)
+            test.eq(png_res.status_code, 200)
+            test.eq(png_res.body, PNG)
+            test.eq(header_of(png_res.headers, "Content-Type"), "image/png")
+            test.eq(header_of(png_res.headers, "X-Content-Type-Options"), "nosniff")
+            test.is_true((header_of(png_res.headers, "Content-Disposition") or ""):find("^inline;") ~= nil,
+                tostring(header_of(png_res.headers, "Content-Disposition")))
+
+            -- Strict cross-catalog isolation: same owner cannot read cat_a's asset through cat_b!
+            local cross_owner = get_raw(owner, "/" .. cat_b.id .. "/assets/" .. png_id)
+            test.eq(cross_owner.status_code, 404, cross_owner.body)
+            local cross_meta = get_raw(owner, "/" .. cat_b.id .. "/assets/" .. png_id .. "?meta=true")
+            test.eq(cross_meta.status_code, 404, cross_meta.body)
+
+            -- Unrelated user without READ on cat_a is refused (403/404).
+            local outsider_get = get_raw(other_owner, "/" .. cat_a.id .. "/assets/" .. png_id)
+            test.is_true(outsider_get.status_code == 403 or outsider_get.status_code == 404, tostring(outsider_get.status_code))
+            local foreign_cross = get_raw(other_owner, "/" .. foreign.id .. "/assets/" .. png_id)
+            test.eq(foreign_cross.status_code, 404)
+
+            -- SVG and HTML uploads MUST be served with Content-Disposition: attachment + nosniff (zero stored XSS!).
+            local svg_up = post_multipart(owner, "/" .. cat_a.id .. "/assets", "icon.svg", "image/svg+xml", SVG)
+            test.eq(svg_up.status_code, 200, svg_up.body)
+            local svg_id = (assert(json.decode(svg_up.body)) :: { data: Map }).data.asset_id :: string
+            local svg_res = get_raw(reader, "/" .. cat_a.id .. "/assets/" .. svg_id)
+            test.eq(svg_res.status_code, 200)
+            test.eq(svg_res.body, SVG)
+            test.eq(header_of(svg_res.headers, "X-Content-Type-Options"), "nosniff")
+            test.is_true((header_of(svg_res.headers, "Content-Disposition") or ""):find("^attachment;") ~= nil,
+                "SVG must be served as attachment: " .. tostring(header_of(svg_res.headers, "Content-Disposition")))
+
+            local html_up = post_multipart(owner, "/" .. cat_a.id .. "/assets", "page.html", "text/html", HTML)
+            test.eq(html_up.status_code, 200, html_up.body)
+            local html_id = (assert(json.decode(html_up.body)) :: { data: Map }).data.asset_id :: string
+            local html_res = get_raw(reader, "/" .. cat_a.id .. "/assets/" .. html_id)
+            test.eq(html_res.status_code, 200)
+            test.eq(header_of(html_res.headers, "X-Content-Type-Options"), "nosniff")
+            test.is_true((header_of(html_res.headers, "Content-Disposition") or ""):find("^attachment;") ~= nil,
+                "HTML must be served as attachment: " .. tostring(header_of(html_res.headers, "Content-Disposition")))
+
+            -- JSON upload adoption flow: upload to /uploads then adopt via POST /pim/catalogs/{id}/assets.
+            local personal_id = upload_personal(owner, "manual.txt", "text/plain", "Manual contents")
+            local adopted = owner.http("POST", "/" .. cat_a.id .. "/assets", { upload_id = personal_id })
+            test.eq(adopted.status, 200, json.encode(adopted.body))
+            local adopted_data = adopted.body.data :: Map
+            local adopted_id = adopted_data.asset_id :: string
+            test.is_true(uuid.validate(adopted_id) and adopted_id ~= personal_id)
+            test.eq(adopted_data.filename, "manual.txt")
+            test.eq(adopted_data.media_type, "text/plain")
+            test.eq(adopted_data.size, #"Manual contents")
+            local adopted_get = get_raw(reader, "/" .. cat_a.id .. "/assets/" .. adopted_id)
+            test.eq(adopted_get.status_code, 200)
+            test.eq(adopted_get.body, "Manual contents")
+            test.is_true((header_of(adopted_get.headers, "Content-Disposition") or ""):find("^attachment;") ~= nil)
+        end)
+    end)
+end
+
+return { run = test.run_cases(define) }

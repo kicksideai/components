@@ -2352,6 +2352,20 @@ entries:
     method: run
     modules: [json]
     imports:
+      faults: app:thread_faults_lib
+      scoped: app:scoped
+      test: wippy.test:test
+
+  - name: asset_http_test
+    kind: function.lua
+    meta: { type: test, suite: kickside_pim, timeout: 600s, comment: "HTTP catalog asset upload, adoption, ACLs, cross-catalog isolation and safe headers." }
+    source: file://asset_http_test.lua
+    method: run
+    modules: [base64, http_client, json, uuid]
+    imports:
+      component: kickside.component:component
+      jobs: kickside.core.jobs:jobs
+      job_wait: app:job_wait
       scoped: app:scoped
       test: wippy.test:test
 
@@ -4239,6 +4253,14 @@ entries:
     - operation: list_publications
       method: GET
       path: /pim/catalogs/{id}/publications
+      access: READ
+    - operation: upload_asset
+      method: POST
+      path: /pim/catalogs/{id}/assets
+      access: WRITE
+    - operation: get_asset
+      method: GET
+      path: /pim/catalogs/{id}/assets/{asset_id}
       access: READ
 
   - name: subject_retirement_test

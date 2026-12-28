@@ -7,7 +7,18 @@ import { createSchema, product, schema, deferred, withPlacements } from '../test
 import { visibility } from '../test/setup'
 import { bind } from './route'
 
-vi.mock('../api', () => ({ pim: { schema: vi.fn(), product: vi.fn(), listCatalogs: vi.fn(), catalogSummary: vi.fn(), history: vi.fn(), principalLabels: vi.fn(), termsPage: vi.fn(), invalidateTerms: vi.fn(), apply: vi.fn() } }))
+vi.mock('../api', async () => {
+  const actual = await vi.importActual<typeof import('../api')>('../api')
+  return {
+    ApiError: actual.ApiError,
+    assetUrl: actual.assetUrl,
+    pim: {
+      schema: vi.fn(), product: vi.fn(), listCatalogs: vi.fn(), catalogSummary: vi.fn(),
+      history: vi.fn(), principalLabels: vi.fn(), termsPage: vi.fn(), invalidateTerms: vi.fn(),
+      apply: vi.fn(), uploadAsset: vi.fn(), assetMeta: vi.fn(), componentMeta: vi.fn(), productMeta: vi.fn(),
+    },
+  }
+})
 beforeEach(() => {
   vi.mocked(pim.schema).mockResolvedValue(structuredClone(schema))
   vi.mocked(pim.product).mockResolvedValue(structuredClone(product))
@@ -146,5 +157,64 @@ it('asks for a number when letters stand in a number field', async () => {
   expect(await save(w, 'eighty')).toBe('Enter a number.')
   refuse('core.name: value is outside the field range')
   expect(await save(w, '-80')).toBe('Value is outside the field range')
+  w.unmount()
+})
+
+it('reuses the same idempotency key across save retries and resets it on draft edit or success', async () => {
+  const w = await editor()
+  await w.get('input[type=text]').setValue('First draft')
+  vi.mocked(pim.apply).mockRejectedValueOnce(new Error('Request timed out'))
+  await w.findAll('button').find(b => b.text() === 'Save')!.trigger('click')
+  await flushPromises()
+  const firstKey = vi.mocked(pim.apply).mock.lastCall?.[2]
+  expect(typeof firstKey).toBe('string')
+  expect(firstKey!.length).toBeGreaterThan(0)
+  expect(w.text()).toContain('Request timed out')
+
+  // Retrying without changing the draft reuses the exact same idempotency key.
+  vi.mocked(pim.apply).mockResolvedValueOnce({ applied: true, seq: 2, outcomes: [{ outcome: 'updated', version: 2 }] })
+  await w.findAll('button').find(b => b.text() === 'Save')!.trigger('click')
+  await flushPromises()
+  const retryKey = vi.mocked(pim.apply).mock.lastCall?.[2]
+  expect(retryKey).toBe(firstKey)
+
+  // Editing again after a successful save mints a brand-new idempotency key.
+  await w.get('input[type=text]').setValue('Second draft')
+  vi.mocked(pim.apply).mockRejectedValueOnce(new Error('Network glitch'))
+  await w.findAll('button').find(b => b.text() === 'Save')!.trigger('click')
+  await flushPromises()
+  const secondKey = vi.mocked(pim.apply).mock.lastCall?.[2]
+  expect(typeof secondKey).toBe('string')
+  expect(secondKey).not.toBe(firstKey)
+
+  // Modifying the draft after a failed attempt resets the key before the next save.
+  await w.get('input[type=text]').setValue('Second draft revised')
+  vi.mocked(pim.apply).mockResolvedValueOnce({ applied: true, seq: 3, outcomes: [{ outcome: 'updated', version: 3 }] })
+  await w.findAll('button').find(b => b.text() === 'Save')!.trigger('click')
+  await flushPromises()
+  const revisedKey = vi.mocked(pim.apply).mock.lastCall?.[2]
+  expect(typeof revisedKey).toBe('string')
+  expect(revisedKey).not.toBe(secondKey)
+  w.unmount()
+})
+
+it('handles projection_pending writes cleanly without marking the save failed or keeping dirty state', async () => {
+  const w = await editor()
+  await w.get('input[type=text]').setValue('Committed value')
+  vi.mocked(pim.apply).mockResolvedValueOnce({
+    applied: true,
+    seq: 9,
+    token: 'tok-9',
+    projection_pending: true,
+    outcomes: [{ outcome: 'updated', version: 2 }],
+  })
+  // Simulate immediate post-save read timing out while projection catches up.
+  vi.mocked(pim.product).mockRejectedValueOnce(new Error('projection behind'))
+  await w.findAll('button').find(b => b.text() === 'Save')!.trigger('click')
+  await flushPromises()
+  expect(vi.mocked(pim.product).mock.lastCall?.[3]).toBe('tok-9')
+  expect(w.find('.pim-unsaved').exists()).toBe(false)
+  expect(w.find('.kx-err[role=alert]').exists()).toBe(false)
+  expect(w.get('[role=status]').text()).toContain('Saved as version 2')
   w.unmount()
 })

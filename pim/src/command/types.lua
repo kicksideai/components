@@ -28,7 +28,7 @@ type Attempt = { result: types.JsonObject, events: { types.Event }, expect: type
 type PipelineBuild = (integer, types.Deadline) -> (Attempt?, error?)
 type Command = Callbacks & {
     client: types.ThreadsClient, thread: Thread, actor: string, deadline_ms: integer, deadline: types.Deadline?, fingerprint: unknown,
-    idempotency: types.Idempotency?, trace_context: types.TraceContext?, build: PipelineBuild,
+    idempotency: types.Idempotency?, trace_context: types.TraceContext?, build: PipelineBuild, require_cover: boolean?,
 }
 type Revisions = { [string]: integer }
 type Rebuild = (string, string, integer, boolean, Revisions?) -> (types.CommandResult?, error?)

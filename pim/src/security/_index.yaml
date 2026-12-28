@@ -140,6 +140,7 @@ entries:
         - query
         - list_history
         - adopt_asset
+        - get_asset
         - apply
         - propose
         - decide
@@ -246,6 +247,8 @@ entries:
         - kickside.pim.api:list_releases.endpoint
         - kickside.pim.api:list_terms.endpoint
         - kickside.pim.api:schema_options.endpoint
+        - kickside.pim.api:upload_asset.endpoint
+        - kickside.pim.api:get_asset.endpoint
       actions: access
       effect: allow
 
@@ -611,6 +614,14 @@ entries:
     meta: { private: true, service_only: true }
     policy:
       resources: [kickside.contract:content_provider, kickside.uploads:content_provider, get_info]
+      actions: [contract.get, contract.open, contract.call]
+      effect: allow
+
+  - name: uploads_asset_read
+    kind: security.policy
+    meta: { private: true, service_only: true }
+    policy:
+      resources: [kickside.contract:content_provider, kickside.uploads:content_provider, get_info, get_content]
       actions: [contract.get, contract.open, contract.call]
       effect: allow
 

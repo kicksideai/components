@@ -178,7 +178,46 @@ export interface Outcome {
   version?: number
   findings?: Finding[]
 }
-export interface ApplyResult { outcomes: Outcome[]; applied: boolean }
+export interface ApplyResult {
+  outcomes: Outcome[]
+  applied: boolean
+  seq?: number
+  as_of?: number
+  replayed?: boolean
+  token?: string
+  projection_pending?: boolean
+}
+
+export interface AssetMeta {
+  asset_id: string
+  filename: string
+  media_type: string
+  size: number
+}
+
+export interface UploadAssetResult extends AssetMeta {
+  asset?: { ref: ['asset', string] }
+  token?: string
+}
+
+export interface ComponentMeta {
+  component_id: string
+  title?: string
+  icon?: string
+  impl_id?: string
+  route?: string
+}
+
+export interface ProductLabel {
+  sku: string
+  title?: string
+}
+
+export interface ResolvedRefs {
+  assets?: Record<string, AssetMeta>
+  products?: Record<string, ProductLabel>
+  components?: Record<string, ComponentMeta>
+}
 
 // Slots are the placements of a catalog's active plugins this reader may see,
 // grouped the way the pages mount them.

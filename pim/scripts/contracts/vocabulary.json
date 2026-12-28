@@ -133,6 +133,7 @@
     },
     "read_write_token": {"type": "string", "minLength": 1, "description": "Opaque write token returned by a command in this catalog. The read waits for the projection to cover it."},
     "write_token": {"type": "string", "minLength": 1, "description": "Opaque Core token for the last catalog write in this command. Omitted when the command writes no events."},
+    "projection_pending": {"type": "boolean", "description": "True when the write durably committed before the read projection caught up; pass token to subsequent reads."},
     "query_token": {"type": "string", "minLength": 1, "description": "Opaque PIMQuery continuation to pass unchanged as after with the same query."},
     "discovery_cursor": {"type": "integer", "minimum": 0},
     "page": {
@@ -335,6 +336,31 @@
       "output": {
         "type":"object","required":["asset"],"additionalProperties":false,
         "properties":{"asset":{"type":"object","description":"Catalog-owned reference to write to a media field.","required":["ref"],"properties":{"ref":{"type":"array","description":"Two entries containing the asset kind and immutable upload version ID.","minItems":2,"maxItems":2,"items":{"type":"string"}}}}, "token": {"$pim_ref": "write_token"}}
+      }
+    },
+    "get_asset": {
+      "description": "Read metadata and optional raw bytes of one active catalog-owned asset.",
+      "input": {
+        "type": "object",
+        "required": ["asset_id"],
+        "additionalProperties": false,
+        "properties": {
+          "catalog_id": {"$pim_ref": "catalog_id"},
+          "asset_id": {"type": "string", "minLength": 1, "description": "Catalog asset UUID."},
+          "meta_only": {"type": "boolean", "description": "When true, return metadata without loading asset bytes."}
+        }
+      },
+      "output": {
+        "type": "object",
+        "required": ["asset_id", "filename", "media_type", "size"],
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {"type": "string"},
+          "filename": {"type": "string"},
+          "media_type": {"type": "string"},
+          "size": {"type": "integer"},
+          "bytes_base64": {"type": "string"}
+        }
       }
     },
     "create": {
@@ -715,7 +741,8 @@
           "seq": {"type": "integer", "description": "Sequence at which this command completes."},
           "as_of": {"type": "integer", "description": "Applied catalog sequence represented by this answer."},
           "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."},
-          "token": {"$pim_ref": "write_token"}
+          "token": {"$pim_ref": "write_token"},
+          "projection_pending": {"$pim_ref": "projection_pending"}
         }
       }
     },
@@ -736,7 +763,8 @@
         "properties": {
           "seq": {"type": "integer", "description": "Sequence of the configuration or reset event."},
           "as_of": {"type": "integer", "description": "Applied catalog sequence represented by this answer."},
-          "token": {"$pim_ref": "write_token"}
+          "token": {"$pim_ref": "write_token"},
+          "projection_pending": {"$pim_ref": "projection_pending"}
         }
       }
     },
@@ -1172,7 +1200,7 @@
       },
       "output": {
         "$pim_ref": "recorded_apply_result",
-        "properties": {"$pim_ref": "apply_result_properties", "token": {"$pim_ref": "write_token"}}
+        "properties": {"$pim_ref": "apply_result_properties", "token": {"$pim_ref": "write_token"}, "projection_pending": {"$pim_ref": "projection_pending"}}
       }
     },
     "propose": {
@@ -1263,7 +1291,8 @@
         "properties": {
           "proposal_id": {"type": "string", "description": "Stored proposal id to pass to PIMDecide."},
           "status": {"type": "string", "description": "Status when the proposal was submitted. PIMProposals returns the current status.", "enum": ["pending"]},
-          "token": {"$pim_ref": "write_token"}
+          "token": {"$pim_ref": "write_token"},
+          "projection_pending": {"$pim_ref": "projection_pending"}
         }
       }
     },
@@ -1291,7 +1320,8 @@
           "proposal_id": {"type": "string", "description": "Stored proposal id to pass to PIMDecide."},
           "status": {"type": "string", "description": "Current proposal status.", "enum": ["accepted", "rejected", "conflict", "failed"]},
           "result": {"$pim_ref": "recorded_apply_result", "description": "Per-item application result, present when acceptance was attempted."},
-          "token": {"$pim_ref": "write_token"}
+          "token": {"$pim_ref": "write_token"},
+          "projection_pending": {"$pim_ref": "projection_pending"}
         }
       }
     },
@@ -1376,7 +1406,8 @@
           "seq": {"type": "integer", "description": "Sequence at which this command completes."},
           "as_of": {"type": "integer", "description": "Applied catalog sequence represented by this answer."},
           "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."},
-          "token": {"$pim_ref": "write_token"}
+          "token": {"$pim_ref": "write_token"},
+          "projection_pending": {"$pim_ref": "projection_pending"}
         }
       }
     },
@@ -1416,7 +1447,8 @@
           "seq": {"type": "integer", "description": "Sequence at which this command completes."},
           "as_of": {"type": "integer", "description": "Applied catalog sequence represented by this answer."},
           "replayed": {"type": "boolean", "description": "Whether this result reuses a previously completed command."},
-          "token": {"$pim_ref": "write_token"}
+          "token": {"$pim_ref": "write_token"},
+          "projection_pending": {"$pim_ref": "projection_pending"}
         }
       }
     },

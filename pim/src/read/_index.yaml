@@ -219,8 +219,9 @@ entries:
   - name: assets
     kind: library.lua
     source: file://assets.lua
-    modules: [uuid]
+    modules: [base64, uuid]
     imports:
+      access: kickside.pim.read:access
       handles: kickside.pim.read:handles
       failure: kickside.pim.domain:failure
       asset_repo: kickside.pim.persist:asset_repo

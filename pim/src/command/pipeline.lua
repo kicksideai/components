@@ -55,18 +55,25 @@ local function contention(err: error, attempt: command_types.Attempt): error
 end
 
 function M.run(c: command_types.Command): (types.JsonObject?, error?)
-    local until_at = clock.deadline(c.deadline_ms)
-    if c.deadline and c.deadline.ns < until_at.ns then until_at = c.deadline end
+    local function fresh_deadline(): types.Deadline
+        local budget = clock.deadline(c.deadline_ms)
+        if c.deadline and c.deadline.ns < budget.ns then return c.deadline end
+        return budget
+    end
+    local plan_deadline = fresh_deadline()
     local key, kerr = receipts.key(c.idempotency, c.actor, c.fingerprint)
     if kerr then return nil, kerr end
-    local function cover(target: integer): (integer?, error?)
-        return covered(c, until_at, target)
+    local function cover_with(deadline: types.Deadline): command_types.Cover
+        return function(target: integer): (integer?, error?)
+            return covered(c, deadline, target)
+        end
     end
+    local cover = cover_with(plan_deadline)
     if key and not c.receipt_requires_head then
         local replayed, rerr = receipts.replay(key, c.receipt, nil, cover)
         if rerr or replayed then return replayed, rerr end
     end
-    local last_seq, cerr, head_token = covered(c, until_at)
+    local last_seq, cerr, head_token = covered(c, plan_deadline)
     if cerr or not last_seq or not head_token then return nil, cerr end
     if key then
         local replayed, rerr = receipts.replay(key, c.receipt, last_seq, cover)
@@ -77,7 +84,7 @@ function M.run(c: command_types.Command): (types.JsonObject?, error?)
             return replayed, nil
         end
     end
-    local attempt, berr = c.build(last_seq, until_at)
+    local attempt, berr = c.build(last_seq, plan_deadline)
     local verify_err = threads.verify_head(c.client, c.thread.id, head_token)
     if verify_err then return nil, verify_err end
     if berr or not attempt then
@@ -123,32 +130,36 @@ function M.run(c: command_types.Command): (types.JsonObject?, error?)
     end
     local max_seq, aerr, token, duplicate = threads.append(c.client, c.thread.id, events, attempt.expect, before_append)
     if key and (duplicate or (not max_seq and not aerr)) then
+        local cover_deadline = fresh_deadline()
+        local post_cover = cover_with(cover_deadline)
         local as_of: integer?
         if max_seq then
-            local cerr: error?
+            local dup_cerr: error?
             if token then
-                cerr = threads.cover(c.client, c.thread.id, token, until_at)
+                dup_cerr = threads.cover(c.client, c.thread.id, token, cover_deadline)
                 as_of = max_seq
             else
-                as_of, cerr = cover(max_seq)
+                as_of, dup_cerr = post_cover(max_seq)
             end
-            if cerr then return nil, cerr end
+            if dup_cerr then return nil, dup_cerr end
         end
-        local winner, werr = receipts.replay(key, c.receipt, as_of, cover)
+        local winner, werr = receipts.replay(key, c.receipt, as_of, post_cover)
         if werr or winner then return winner, werr end
         return nil, failure.corrupt("committed command receipt is missing")
     end
     if aerr then
         local details = aerr:details() or {}
         if key and type(details.token) == "string" then
-            local cover_err = threads.cover(c.client, c.thread.id, details.token, until_at)
+            local cover_deadline = fresh_deadline()
+            local cover_err = threads.cover(c.client, c.thread.id, details.token, cover_deadline)
             if cover_err then return nil, cover_err end
-            local winner, werr = receipts.replay(key, c.receipt, details.head :: integer?, cover)
+            local winner, werr = receipts.replay(key, c.receipt, details.head :: integer?, cover_with(cover_deadline))
             if werr or winner then return winner, werr end
         elseif key and details.reason == "event_subject_mismatch" then
-            local head, cover_err = covered(c, until_at)
+            local cover_deadline = fresh_deadline()
+            local head, cover_err = covered(c, cover_deadline)
             if cover_err then return nil, cover_err end
-            local winner, werr = receipts.replay(key, c.receipt, head, cover)
+            local winner, werr = receipts.replay(key, c.receipt, head, cover_with(cover_deadline))
             if werr or winner then return winner, werr end
         end
         if not failure.commit_contention(aerr) then return nil, errors.wrap(aerr, "append failed") end
@@ -156,9 +167,20 @@ function M.run(c: command_types.Command): (types.JsonObject?, error?)
     end
     local as_of = max_seq
     if not token then return nil, failure.corrupt("command append returned no write token") end
-    local cover_err = threads.cover(c.client, c.thread.id, token, until_at)
-    if cover_err or not as_of then return nil, cover_err end
-    local result, err = receipts.finish(key, c.receipt, attempt.result, max_seq, as_of, attempt.receipt_after_fold, cover)
+    local cover_deadline = fresh_deadline()
+    local cover_err = threads.cover(c.client, c.thread.id, token, cover_deadline)
+    if cover_err then
+        if not c.require_cover and not attempt.receipt_after_fold
+            and (cover_err:details() or {}).code == "projection_behind" then
+            local result = receipts.stamp(attempt.result, max_seq, attempt.as_of, nil)
+            result.token = token
+            result.projection_pending = true
+            return result, nil
+        end
+        return nil, cover_err
+    end
+    if not as_of then return nil, failure.corrupt("command append returned no sequence") end
+    local result, err = receipts.finish(key, c.receipt, attempt.result, max_seq, as_of, attempt.receipt_after_fold, cover_with(cover_deadline))
     if result then result.token = token end
     return result, err
 end
