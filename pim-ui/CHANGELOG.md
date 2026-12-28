@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/kicksideai/components/compare/pim-ui-v0.1.1...pim-ui-v0.1.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **pim-ui:** send multipart/form-data header on catalog asset uploads ([#742](https://github.com/kicksideai/components/issues/742)) ([9cf2770](https://github.com/kicksideai/components/commit/9cf2770866d58bcc09ccd2806469136a9eabcb30))
+
 ## [0.1.1](https://github.com/kicksideai/components/compare/pim-ui-v0.1.0...pim-ui-v0.1.1) (2026-12-28)
 
 
