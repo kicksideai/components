@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { Icon } from '@iconify/vue'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
@@ -33,6 +33,7 @@ const period = ref(30)
 const query = ref(''), search = ref('')
 let searchTimer: ReturnType<typeof setTimeout> | undefined
 watch(query, value => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { search.value = value.trim() }, 250) })
+onUnmounted(() => { clearTimeout(searchTimer) })
 watch(() => props.template, value => { if (value !== undefined) template.value = value })
 
 const statuses: { label: string; value: StatusFilter }[] = [

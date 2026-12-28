@@ -92,6 +92,25 @@ describe('Upload image', () => {
     wrapper.unmount()
   })
 
+  it('aborts an active upload subscription when unmounted while still visible', async () => {
+    serve([
+      get('/api/v1/uploads/up-10', () => Promise.resolve({ data: { success: true, component_id: 'uploads-10', upload: { uuid: 'up-10', status: 'processing' } } })),
+    ])
+    vi.mocked((await import('@wippy-fe/proxy')).api.post).mockImplementation(((path: string) => path === '/api/v1/uploads'
+      ? Promise.resolve({ data: { success: true, uuid: 'up-10' } })
+      : refuse(409, { error: 'Upload is still processing', kind: 'CONFLICT', details: { code: 'upload_still_processing', status: 'processing', upload_id: 'up-10' } })) as never)
+    const { wrapper, props } = mountWithMail(UploadAsset, { visible: false })
+    props.visible = true
+    await flushPromises()
+    await choose(wrapper, png(2048), 'Brand mark')
+    document.body.querySelector<HTMLFormElement>('#mail-upload')!.dispatchEvent(new Event('submit'))
+    await flushPromises()
+    expect(subscriptions.has('component.uploads-10')).toBe(true)
+    wrapper.unmount()
+    await flushPromises()
+    expect(subscriptions.has('component.uploads-10')).toBe(false)
+  })
+
   it('says the image could not be processed when the platform fails the upload, and adds nothing', async () => {
     serve([
       get('/api/v1/mail/library', () => ok({ items: [] })),

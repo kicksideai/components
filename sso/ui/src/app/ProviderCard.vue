@@ -236,9 +236,10 @@ async function save() {
 
           <template v-if="scopesField">
             <label :for="fieldId(scopesField, 'input')" class="ap-blabel">{{ titleOf(scopesField) }}</label>
-            <InputText :id="fieldId(scopesField, 'input')" :aria-describedby="describedBy(scopesField)" fluid placeholder="space or comma separated (optional)"
+            <InputText :id="fieldId(scopesField, 'input')" :aria-describedby="describedBy(scopesField)" fluid :invalid="!!errs['scopes']" placeholder="space or comma separated (optional)"
               :model-value="String(drafts['scopes'] ?? '')" @update:model-value="drafts['scopes'] = $event" />
             <p v-if="hintOf(scopesField)" :id="fieldId(scopesField, 'hint')" class="ap-hint">{{ hintOf(scopesField) }}</p>
+            <p v-if="errs['scopes']" class="ap-hint ap-hint-err">{{ errs['scopes'] }}</p>
           </template>
         </section>
       </div>

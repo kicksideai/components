@@ -126,6 +126,7 @@ const deleted = ref(false)
 const shareHost = ref<HTMLElement | null>(null)
 const cancelButton = ref<HTMLButtonElement | null>(null)
 let actionsToken = 0
+let shareToken = 0
 let pollTimer: ReturnType<typeof setInterval> | undefined
 
 type Answer = { status: number; data: any }
@@ -182,6 +183,9 @@ async function loadActions() {
 }
 watch(viewPageId, () => {
   stopPolling()
+  shareToken++
+  sharing.value = false
+  if (shareHost.value) shareHost.value.innerHTML = ''
   missingInRow = 0
   actions.value = null
   panel.value = null
@@ -201,13 +205,25 @@ function closePanel() { panel.value = null }
 async function startShare() {
   const id = viewPageId.value
   if (!id || sharing.value || !shareHost.value) return
+  const token = ++shareToken
   panel.value = null
   notice.value = ''
   sharing.value = true
   const answer = await call('post', pageApi(id, '/share'))
+  if (token !== shareToken || id !== viewPageId.value) return
   if (answer.status === 200 && answer.data?.success && answer.data.component_id && shareHost.value) {
     let element: HTMLElement | null = null
-    try { element = await mountShare(shareHost.value, answer.data.component_id, title.value, onShareClosed) } catch { element = null }
+    try {
+      element = await mountShare(shareHost.value, answer.data.component_id, title.value, () => {
+        if (token !== shareToken) return
+        onShareClosed()
+      })
+    } catch { element = null }
+    if (token !== shareToken || id !== viewPageId.value) {
+      element?.remove()
+      if (shareHost.value) shareHost.value.innerHTML = ''
+      return
+    }
     if (!element) {
       // The widget did not load, so no close event will come. Release the button.
       sharing.value = false
@@ -269,7 +285,15 @@ onMounted(() => {
 })
 useHostVisibilityRefresh(load)
 watch(() => [props.value.path, props.value.basePath, props.value.route], load)
-onUnmounted(() => { unsubscribe?.(); lookup.dispose(); stopPolling(); actionsToken++ })
+onUnmounted(() => {
+  unsubscribe?.()
+  lookup.dispose()
+  stopPolling()
+  actionsToken++
+  shareToken++
+  sharing.value = false
+  if (shareHost.value) shareHost.value.innerHTML = ''
+})
 </script>
 
 <template>

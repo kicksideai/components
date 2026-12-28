@@ -16,6 +16,8 @@ vi.mock('@wippy-fe/webcomponent-vue', () => ({ useProps: () => ref({ config: con
 const NS = 'kickside.sso'
 const setting = (key: string, value_type: string, extra: object = {}) => ({ namespace: NS, key, value_type, ...extra })
 const settings = {
+  [`${NS}|enabled`]: setting('enabled', 'bool', { title: 'Enable single sign-on', value: false }),
+  [`${NS}|auto_provision`]: setting('auto_provision', 'bool', { title: 'Auto-provision users', value: false }),
   [`${NS}|group_mapping`]: setting('group_mapping', 'json', { title: 'Group mapping', value: { Engineering: 'app:user' }, schema: { kind: 'mapping' } }),
   [`${NS}|post_login_redirect_allowlist`]: setting('post_login_redirect_allowlist', 'json', { title: 'Allowed return addresses', value: [], schema: { kind: 'string_list' } }),
 }
@@ -78,4 +80,47 @@ it('draws every text field with the shared control', async () => {
   })
   expect(page.findAllComponents(InputText)).toHaveLength(page.findAll('input:not([role="combobox"])').length)
   expect(card.findAllComponents(InputText)).toHaveLength(4)
+})
+
+it('renders save errors for master enabled and boolean group toggles in admin', async () => {
+  put.mockImplementation(async (_url: string, body: { key: string }) => {
+    if (body.key === 'enabled') return { data: { success: false, error: 'enable rejected' } }
+    if (body.key === 'auto_provision') return { data: { success: false, error: 'auto-provision rejected' } }
+    return { data: { success: true } }
+  })
+  const page = show(Admin, { scope: 'global' })
+  await flushPromises()
+  const switches = page.findAll('button[role="switch"]')
+  await switches[0].trigger('click')
+  await switches[1].trigger('click')
+  await page.findAll('button').find(button => button.text() === 'Save')!.trigger('click')
+  await flushPromises()
+  const errors = page.findAll('.ap-hint-err').map(node => node.text())
+  expect(errors).toEqual(['enable rejected', 'auto-provision rejected'])
+})
+
+it('surfaces refetchSettings failures after save without an unhandled rejection', async () => {
+  const page = show(Admin, { scope: 'global' })
+  await flushPromises()
+  get.mockRejectedValueOnce(new Error('settings refresh unavailable'))
+  const switches = page.findAll('button[role="switch"]')
+  await switches[0].trigger('click')
+  await page.findAll('button').find(button => button.text() === 'Save')!.trigger('click')
+  await flushPromises()
+  expect(page.get('.ap-err').text()).toBe('settings refresh unavailable')
+})
+
+it('marks scopes invalid and shows its save error on ProviderCard', async () => {
+  put.mockResolvedValueOnce({ data: { success: false, message: 'openid scope is required' } })
+  const card = show(ProviderCard, {
+    namespace: `${NS}.providers.oidc`, label: 'OpenID Connect', engine: 'oidc',
+    fields: [{ key: 'scopes', value_type: 'string', value: 'openid', title: 'Scopes' }],
+  })
+  const input = card.getComponent(InputText)
+  input.vm.$emit('update:modelValue', 'profile')
+  await flushPromises()
+  await card.findAll('button').find(button => button.text() === 'Save')!.trigger('click')
+  await flushPromises()
+  expect(input.props('invalid')).toBe(true)
+  expect(card.get('p.ap-hint-err').text()).toBe('openid scope is required')
 })

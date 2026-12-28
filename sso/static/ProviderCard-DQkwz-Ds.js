@@ -1,4 +1,4 @@
-import { defineComponent as ee, computed as v, useId as te, reactive as J, ref as P, watch as ae, openBlock as n, createElementBlock as i, createElementVNode as l, createVNode as m, unref as o, createTextVNode as g, toDisplayString as c, createCommentVNode as p, normalizeClass as F, Fragment as x, renderList as se, createBlock as z } from "vue";
+import { defineComponent as ee, computed as v, useId as te, reactive as J, ref as P, watch as ae, openBlock as l, createElementBlock as i, createElementVNode as n, createVNode as m, unref as o, createTextVNode as g, toDisplayString as r, createCommentVNode as u, normalizeClass as F, Fragment as x, renderList as se, createBlock as z } from "vue";
 import { Icon as B } from "@iconify/vue";
 import { t as j, h as _, a as I } from "./setting-text-C01xGNxv.js";
 import { api as le } from "@wippy-fe/proxy";
@@ -24,9 +24,12 @@ const ie = {
 }, Ve = ["aria-labelledby", "aria-describedby", "aria-checked", "title", "onClick"], De = ["for"], Ne = ["id"], Ee = {
   key: 3,
   class: "ap-hint ap-hint-err"
-}, Oe = ["id"], Ue = ["for"], $e = ["id"], He = /* @__PURE__ */ ee({
+}, Oe = ["id"], Ue = ["for"], $e = ["id"], Fe = {
+  key: 1,
+  class: "ap-hint ap-hint-err"
+}, Je = /* @__PURE__ */ ee({
   __name: "ProviderCard",
-  setup(Fe) {
+  setup(Ie) {
     const K = ne(), q = oe(), k = v(() => K.value.config || null), f = v(() => k.value?.ui || {}), V = v(() => k.value?.namespace || ""), w = v(() => k.value?.fields || []), G = v(() => {
       const e = {};
       for (const a of w.value) e[a.key] = a;
@@ -35,7 +38,7 @@ const ie = {
     function D(e) {
       return G.value[e];
     }
-    const M = te(), r = (e, a) => `${M}-${e.key}-${a}`, C = (e) => [_(e) && r(e, "hint"), O(e) && r(e, "notice")].filter(Boolean).join(" ") || void 0, N = v(() => D("enabled") ?? { key: "enabled", value_type: "bool" });
+    const M = te(), c = (e, a) => `${M}-${e.key}-${a}`, C = (e) => [_(e) && c(e, "hint"), O(e) && c(e, "notice")].filter(Boolean).join(" ") || void 0, N = v(() => D("enabled") ?? { key: "enabled", value_type: "bool" });
     function h(e) {
       return e.value_type === "bool" ? "bool" : e.value_type === "secret" ? "secret" : e.schema?.kind === "string_list" || e.value_type === "json" ? "list" : "text";
     }
@@ -116,44 +119,44 @@ const ie = {
     async function Z() {
       if (!V.value || y.value) return;
       y.value = !0;
-      const e = [...w.value].sort((t, u) => (t.key === "enabled" ? 1 : 0) - (u.key === "enabled" ? 1 : 0));
+      const e = [...w.value].sort((t, p) => (t.key === "enabled" ? 1 : 0) - (p.key === "enabled" ? 1 : 0));
       let a = !1;
       for (const t of e)
         if (L(t)) {
           delete d[t.key];
           try {
-            const { data: u } = await le.put("/api/v1/settings", { namespace: V.value, key: t.key, value: $(t) });
-            u?.success ? (a = !0, h(t) === "secret" ? t.has_value = !0 : t.value = $(t)) : d[t.key] = H(u) || "save failed";
-          } catch (u) {
-            d[t.key] = Y(u);
+            const { data: p } = await le.put("/api/v1/settings", { namespace: V.value, key: t.key, value: $(t) });
+            p?.success ? (a = !0, h(t) === "secret" ? t.has_value = !0 : t.value = $(t)) : d[t.key] = H(p) || "save failed";
+          } catch (p) {
+            d[t.key] = Y(p);
           }
         }
       y.value = !1, a && (U(), E.value = !0, setTimeout(() => {
         E.value = !1;
       }, 2e3), q("config-changed", { namespace: V.value, enabled: !!s.enabled, configured: X() }));
     }
-    return (e, a) => k.value ? (n(), i("div", ie, [
-      l("div", re, [
-        l("header", ce, [
-          d.enabled ? (n(), i("span", de, [
+    return (e, a) => k.value ? (l(), i("div", ie, [
+      n("div", re, [
+        n("header", ce, [
+          d.enabled ? (l(), i("span", de, [
             m(o(B), {
               icon: "tabler:alert-triangle",
               "aria-hidden": "true"
             }),
-            g(" " + c(d.enabled), 1)
-          ])) : E.value ? (n(), i("span", ue, [
+            g(" " + r(d.enabled), 1)
+          ])) : E.value ? (l(), i("span", ue, [
             m(o(B), {
               icon: "tabler:check",
               "aria-hidden": "true"
             }),
             a[2] || (a[2] = g(" Saved", -1))
-          ])) : p("", !0),
-          l("button", {
+          ])) : u("", !0),
+          n("button", {
             class: "ap-btn ap-btn-ghost",
             disabled: !A.value || y.value,
             onClick: U
           }, "Discard", 8, pe),
-          l("button", {
+          n("button", {
             class: "ap-btn ap-btn-primary",
             disabled: !A.value || y.value,
             onClick: Z
@@ -163,90 +166,90 @@ const ie = {
               class: F(y.value && "spin"),
               "aria-hidden": "true"
             }, null, 8, ["icon", "class"]),
-            g(" " + c(y.value ? "Saving…" : "Save"), 1)
+            g(" " + r(y.value ? "Saving…" : "Save"), 1)
           ], 8, ve)
         ]),
-        l("div", ye, [
-          l("section", be, [
-            l("header", ke, [
+        n("div", ye, [
+          n("section", be, [
+            n("header", ke, [
               m(o(B), {
                 icon: k.value.icon || "tabler:plug",
                 "aria-hidden": "true"
               }, null, 8, ["icon"]),
-              g(" " + c(k.value.label), 1)
+              g(" " + r(k.value.label), 1)
             ]),
-            f.value.intro ? (n(), i("p", he, [
-              g(c(f.value.intro) + " ", 1),
-              f.value.docs_url ? (n(), i("a", {
+            f.value.intro ? (l(), i("p", he, [
+              g(r(f.value.intro) + " ", 1),
+              f.value.docs_url ? (l(), i("a", {
                 key: 0,
                 href: f.value.docs_url,
                 target: "_blank",
                 rel: "noopener",
                 class: "ap-link"
               }, [
-                g(c(f.value.docs_label || "Docs") + " ", 1),
+                g(r(f.value.docs_label || "Docs") + " ", 1),
                 m(o(B), {
                   icon: "tabler:external-link",
                   "aria-hidden": "true"
                 })
-              ], 8, _e)) : p("", !0)
-            ])) : p("", !0),
-            l("div", me, [
-              l("div", ge, [
-                l("span", {
-                  id: r(N.value, "title"),
+              ], 8, _e)) : u("", !0)
+            ])) : u("", !0),
+            n("div", me, [
+              n("div", ge, [
+                n("span", {
+                  id: c(N.value, "title"),
                   class: "ap-toggle-name"
-                }, c(o(j)(N.value)), 9, fe),
-                a[3] || (a[3] = l("span", { class: "ap-toggle-desc" }, "Turn on once the details below are set.", -1))
+                }, r(o(j)(N.value)), 9, fe),
+                a[3] || (a[3] = n("span", { class: "ap-toggle-desc" }, "Turn on once the details below are set.", -1))
               ]),
-              l("button", {
+              n("button", {
                 type: "button",
                 class: F(["ks-switch", { on: S.value }]),
                 role: "switch",
-                "aria-labelledby": r(N.value, "title"),
+                "aria-labelledby": c(N.value, "title"),
                 "aria-checked": S.value,
                 title: S.value ? "Enabled" : "Disabled",
                 onClick: a[0] || (a[0] = (t) => S.value = !S.value)
               }, [...a[4] || (a[4] = [
-                l("span", { class: "ks-switch-knob" }, null, -1)
+                n("span", { class: "ks-switch-knob" }, null, -1)
               ])], 10, we)
             ]),
-            (n(!0), i(x, null, se(W.value, (t) => (n(), i(x, {
+            (l(!0), i(x, null, se(W.value, (t) => (l(), i(x, {
               key: t.key
             }, [
-              h(t) === "bool" ? (n(), i("div", Se, [
-                l("div", Be, [
-                  l("span", {
-                    id: r(t, "title"),
+              h(t) === "bool" ? (l(), i("div", Se, [
+                n("div", Be, [
+                  n("span", {
+                    id: c(t, "title"),
                     class: "ap-toggle-name"
-                  }, c(o(j)(t)), 9, Ce),
-                  o(_)(t) ? (n(), i("span", {
+                  }, r(o(j)(t)), 9, Ce),
+                  o(_)(t) ? (l(), i("span", {
                     key: 0,
-                    id: r(t, "hint"),
+                    id: c(t, "hint"),
                     class: "ap-toggle-desc"
-                  }, c(o(_)(t)), 9, xe)) : p("", !0),
-                  d[t.key] ? (n(), i("span", je, c(d[t.key]), 1)) : p("", !0)
+                  }, r(o(_)(t)), 9, xe)) : u("", !0),
+                  d[t.key] ? (l(), i("span", je, r(d[t.key]), 1)) : u("", !0)
                 ]),
-                l("button", {
+                n("button", {
                   type: "button",
                   class: F(["ks-switch", { on: !!s[t.key] }]),
                   role: "switch",
-                  "aria-labelledby": r(t, "title"),
+                  "aria-labelledby": c(t, "title"),
                   "aria-describedby": C(t),
                   "aria-checked": !!s[t.key],
                   title: s[t.key] ? "Enabled" : "Disabled",
-                  onClick: (u) => s[t.key] = !s[t.key]
+                  onClick: (p) => s[t.key] = !s[t.key]
                 }, [...a[5] || (a[5] = [
-                  l("span", { class: "ks-switch-knob" }, null, -1)
+                  n("span", { class: "ks-switch-knob" }, null, -1)
                 ])], 10, Ve)
-              ])) : (n(), i(x, { key: 1 }, [
-                l("label", {
-                  for: r(t, "input"),
+              ])) : (l(), i(x, { key: 1 }, [
+                n("label", {
+                  for: c(t, "input"),
                   class: "ap-blabel"
-                }, c(o(j)(t)), 9, De),
-                h(t) === "secret" ? (n(), z(o(I), {
+                }, r(o(j)(t)), 9, De),
+                h(t) === "secret" ? (l(), z(o(I), {
                   key: 0,
-                  id: r(t, "input"),
+                  id: c(t, "input"),
                   "aria-describedby": C(t),
                   type: "password",
                   autocomplete: "off",
@@ -254,58 +257,60 @@ const ie = {
                   invalid: !!d[t.key],
                   placeholder: t.has_value ? "•••••••• set — leave blank to keep" : "Not set",
                   "model-value": String(s[t.key] ?? ""),
-                  "onUpdate:modelValue": (u) => s[t.key] = u
-                }, null, 8, ["id", "aria-describedby", "invalid", "placeholder", "model-value", "onUpdate:modelValue"])) : (n(), z(o(I), {
+                  "onUpdate:modelValue": (p) => s[t.key] = p
+                }, null, 8, ["id", "aria-describedby", "invalid", "placeholder", "model-value", "onUpdate:modelValue"])) : (l(), z(o(I), {
                   key: 1,
-                  id: r(t, "input"),
+                  id: c(t, "input"),
                   "aria-describedby": C(t),
                   fluid: "",
                   invalid: !!d[t.key],
                   type: t.key === "issuer" ? "url" : "text",
                   placeholder: t.key === "issuer" ? "https://issuer.example.com" : "",
                   "model-value": String(s[t.key] ?? ""),
-                  "onUpdate:modelValue": (u) => s[t.key] = u
+                  "onUpdate:modelValue": (p) => s[t.key] = p
                 }, null, 8, ["id", "aria-describedby", "invalid", "type", "placeholder", "model-value", "onUpdate:modelValue"])),
-                o(_)(t) ? (n(), i("p", {
+                o(_)(t) ? (l(), i("p", {
                   key: 2,
-                  id: r(t, "hint"),
+                  id: c(t, "hint"),
                   class: "ap-hint"
-                }, c(o(_)(t)), 9, Ne)) : p("", !0),
-                d[t.key] ? (n(), i("p", Ee, c(d[t.key]), 1)) : p("", !0)
+                }, r(o(_)(t)), 9, Ne)) : u("", !0),
+                d[t.key] ? (l(), i("p", Ee, r(d[t.key]), 1)) : u("", !0)
               ], 64)),
-              O(t) ? (n(), i("p", {
+              O(t) ? (l(), i("p", {
                 key: 2,
-                id: r(t, "notice"),
+                id: c(t, "notice"),
                 class: "ap-note",
                 role: "status"
-              }, c(O(t)), 9, Oe)) : p("", !0)
+              }, r(O(t)), 9, Oe)) : u("", !0)
             ], 64))), 128)),
-            b.value ? (n(), i(x, { key: 1 }, [
-              l("label", {
-                for: r(b.value, "input"),
+            b.value ? (l(), i(x, { key: 1 }, [
+              n("label", {
+                for: c(b.value, "input"),
                 class: "ap-blabel"
-              }, c(o(j)(b.value)), 9, Ue),
+              }, r(o(j)(b.value)), 9, Ue),
               m(o(I), {
-                id: r(b.value, "input"),
+                id: c(b.value, "input"),
                 "aria-describedby": C(b.value),
                 fluid: "",
+                invalid: !!d.scopes,
                 placeholder: "space or comma separated (optional)",
                 "model-value": String(s.scopes ?? ""),
                 "onUpdate:modelValue": a[1] || (a[1] = (t) => s.scopes = t)
-              }, null, 8, ["id", "aria-describedby", "model-value"]),
-              o(_)(b.value) ? (n(), i("p", {
+              }, null, 8, ["id", "aria-describedby", "invalid", "model-value"]),
+              o(_)(b.value) ? (l(), i("p", {
                 key: 0,
-                id: r(b.value, "hint"),
+                id: c(b.value, "hint"),
                 class: "ap-hint"
-              }, c(o(_)(b.value)), 9, $e)) : p("", !0)
-            ], 64)) : p("", !0)
+              }, r(o(_)(b.value)), 9, $e)) : u("", !0),
+              d.scopes ? (l(), i("p", Fe, r(d.scopes), 1)) : u("", !0)
+            ], 64)) : u("", !0)
           ])
         ])
       ])
-    ])) : p("", !0);
+    ])) : u("", !0);
   }
 });
 export {
-  He as default
+  Je as default
 };
-//# sourceMappingURL=ProviderCard-DGXEd8Fy.js.map
+//# sourceMappingURL=ProviderCard-DQkwz-Ds.js.map

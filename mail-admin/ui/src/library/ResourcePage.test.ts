@@ -4,7 +4,7 @@ import { api, host } from '@wippy-fe/proxy'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import MailAdmin from '../app/MailAdmin.vue'
 import { hostVisible, notify } from '../test/setup'
-import { calls, dana, get, ok, post, put, refuse, remove, resource, revision, row, serve } from '../test/fixtures'
+import { calls, dana, get, ok, post, put, refuse, remove, resource, revision, row, serve, tabsRoute } from '../test/fixtures'
 import type { Resource } from '../types'
 
 const standard = resource('base', 'standard', { title: 'Standard', state: 'customized', revision: 7, author: 'user-1', author_label: dana, origin_label: 'Mail', updated_at: Date.UTC(2026, 10, 20, 9) })
@@ -177,6 +177,7 @@ describe('Library resource editor', () => {
 
   it('holds Send test while delivery is not set up and says why in the page', async () => {
     serve([
+      tabsRoute('mail', 'settings'),
       editorCapabilities,
       get('/api/v1/mail/library', () => ok({ items: library })),
       get('/api/v1/mail/delivery', () => ok({ configured: false, reason: 'Choose a delivery service for Mail.' })),
@@ -377,6 +378,22 @@ describe('Library resource editor', () => {
     expect(reads('/api/v1/mail/library/message/welcome/history')).toBe(before.history + 1)
     expect(((await body(wrapper)).element as HTMLTextAreaElement).value).toBe('mine')
     expect(wrapper.text()).toContain('Marco Ruiz saved Customer welcome while you were editing.')
+    wrapper.unmount()
+  })
+
+  it('hides Open delivery settings when the settings tab is absent from system tabs', async () => {
+    serve([
+      tabsRoute('mail'),
+      editorCapabilities,
+      get('/api/v1/mail/library', () => ok({ items: library })),
+      get('/api/v1/mail/delivery', () => ok({ configured: false, reason: 'Choose a delivery service for Mail.' })),
+      get('/api/v1/mail/library/message/notice', () => ok(notice)),
+      get('/api/v1/mail/library/message/notice/history', () => ok({ items: [] })),
+      post('/api/v1/mail/library/preview', () => ok({ subject: 'Hello', html: '<p>x</p>', text: 'x' })),
+    ])
+    const wrapper = await open('messages/notice/content')
+    await flushPromises()
+    expect(control(wrapper, 'Open delivery settings')).toBeUndefined()
     wrapper.unmount()
   })
 })

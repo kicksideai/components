@@ -16,11 +16,13 @@ import { activity, delivery as deliveryApi, isDenied } from '../api'
 import { deliveryFailure, describe } from '../copy'
 import { useMailInvalidation } from '../realtime'
 import { navigate } from '../navigation'
+import { useSystemTab } from '../systemTabs'
 import type { DeliveryStatus, LogMessage, TransportStatus } from '../types'
 import { chooseService, isConflict } from './api'
 import SettingsProvider, { type ProviderConfig } from './SettingsProvider.vue'
 
 const loading = ref(true), denied = ref(false)
+const hasMailTab = useSystemTab('mail')
 const error = ref('')
 const status = shallowRef<DeliveryStatus>()
 const root = ref<HTMLElement>()
@@ -147,7 +149,7 @@ const testBlocked = computed(() => selected.value ? '' : 'Choose a service to se
 <template>
   <section ref="root" class="mail-delivery" aria-label="Mail delivery settings">
     <SettingsSectionHead title="Mail" description="How email leaves this workspace. Templates and their look are in System → Mail.">
-      <template #actions>
+      <template v-if="hasMailTab && !denied" #actions>
         <Button label="Templates" severity="secondary" outlined @click="openMail()">
           <template #icon><Icon icon="tabler:template" aria-hidden="true" /></template>
         </Button>
@@ -220,7 +222,7 @@ const testBlocked = computed(() => selected.value ? '' : 'Choose a service to se
             <div class="mail-failure-body">
               <strong>{{ testFailure.lead }}</strong>
               <span>{{ testFailure.next }}</span>
-              <Button link size="small" class="mail-inline-link" label="Open it in Activity" @click="openMail('/activity/' + encodeURIComponent(test.message_id))" />
+              <Button v-if="hasMailTab" link size="small" class="mail-inline-link" label="Open it in Activity" @click="openMail('/activity/' + encodeURIComponent(test.message_id))" />
             </div>
           </div>
           <p v-if="outcomeError" class="kx-notice warn mail-block" role="alert">{{ outcomeError }}</p>

@@ -7,7 +7,7 @@ class e extends o {
     return { propsSchema: i, containerClasses: ["work-defaults-mount"], hostCssKeys: ["themeConfigUrl", "primeVueCssUrl", "iframeCssUrl"], inlineCss: r };
   }
   static get vueConfig() {
-    return s(() => import("./defaults-config-BnspApSP.js").then((t) => t.config), { surface: "compact", loading: "Loading Work settings…", failed: "Could not load the Work settings. Reload the page to try again.", delay: 200, timeout: 3e4 });
+    return s(() => import("./defaults-config-mFLk37AN.js").then((t) => t.config), { surface: "compact", loading: "Loading Work settings…", failed: "Could not load the Work settings. Reload the page to try again.", delay: 200, timeout: 3e4 });
   }
 }
 async function f() {

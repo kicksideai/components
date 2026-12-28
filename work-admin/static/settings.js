@@ -15,7 +15,7 @@ class e extends i {
     return { propsSchema: r, containerClasses: ["work-page-mount"], hostCssKeys: ["themeConfigUrl", "primeVueCssUrl", "iframeCssUrl"], inlineCss: s };
   }
   static get vueConfig() {
-    return o(() => import("./settings-config-I37wYiUs.js").then((t) => t.config), { surface: "page", loading: "Loading board settings…", failed: "Could not load the board settings. Reload the page to try again.", timeout: 3e4 });
+    return o(() => import("./settings-config-Bqh4NS82.js").then((t) => t.config), { surface: "page", loading: "Loading board settings…", failed: "Could not load the board settings. Reload the page to try again.", timeout: 3e4 });
   }
 }
 async function c() {

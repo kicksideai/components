@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { api } from '@wippy-fe/proxy'
 import { vi } from 'vitest'
+import { resetSystemTabs } from '../systemTabs'
 import type { LibraryRow, LogMessage, Resource, ResourceKind, Revision } from '../types'
 
 export function resource(kind: ResourceKind, name: string, extra: Partial<Resource> = {}): Resource {
@@ -47,6 +48,7 @@ type Route = { method: 'get' | 'post' | 'delete' | 'put'; match: (path: string) 
 
 // Routes the mocked host API by method and path; unrouted calls fail the request.
 export function serve(routes: Route[]) {
+  resetSystemTabs()
   const answer = (method: Route['method']) => (path: string, second?: unknown) => {
     const route = routes.find(candidate => candidate.method === method && candidate.match(path))
     return route ? route.reply(path, second) : refuse(404, { error: 'unrouted ' + method + ' ' + path })
@@ -58,6 +60,7 @@ export function serve(routes: Route[]) {
 }
 
 export const get = (path: string, reply: Route['reply']): Route => ({ method: 'get', match: candidate => candidate === path, reply })
+export const tabsRoute = (...keys: string[]): Route => get('/api/v1/settings/tabs', () => Promise.resolve({ data: { success: true, tabs: keys.map(key => ({ key })) } }))
 export const post = (path: string, reply: Route['reply']): Route => ({ method: 'post', match: candidate => candidate === path, reply })
 export const remove = (path: string, reply: Route['reply']): Route => ({ method: 'delete', match: candidate => candidate === path, reply })
 export const put = (path: string, reply: Route['reply']): Route => ({ method: 'put', match: candidate => candidate === path, reply })
