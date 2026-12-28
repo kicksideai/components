@@ -15,6 +15,11 @@ type Map = { [string]: unknown }
 
 local PNG = assert(base64.decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jk9sAAAAASUVORK5CYII="))
 local LARGE_PNG = PNG .. string.rep("\0", 1024)
+local AVIF_MIF1 = "\0\0\0\24ftypmif1\0\0\0\0mif1avif"
+local AVIF_MSF1 = "\0\0\0\24ftypmsf1\0\0\0\0msf1avis"
+local UTF16LE_TEXT = "\xff\xfeH\0e\0l\0l\0o\0"
+local UTF16LE_HTML = "\xff\xfe<\0h\0t\0m\0l\0>\0"
+local VALID_MP3 = "\xff\xfb\x90\0" .. string.rep("\0", 16)
 local SVG = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'
 local HTML = '<!doctype html><html><body><script>alert(1)</script></body></html>'
 
@@ -232,6 +237,9 @@ local function define()
                             namespace = "media",
                             attributes = {
                                 { code = "photo", type = "kickside.pim.types:asset", config = { media_types = { "image/*" }, max_bytes = 256 } },
+                                { code = "avif", type = "kickside.pim.types:asset", config = { media_types = { "image/avif" }, max_bytes = 256 } },
+                                { code = "audio", type = "kickside.pim.types:asset", config = { media_types = { "audio/mpeg" }, max_bytes = 256 } },
+                                { code = "text", type = "kickside.pim.types:asset", config = { media_types = { "text/plain" }, max_bytes = 256 } },
                                 { code = "doc", type = "kickside.pim.types:asset" },
                             },
                         },
@@ -285,6 +293,35 @@ local function define()
             local allowed_data = (assert(json.decode(allowed_octet.body)) :: { data: Map }).data
             test.eq(allowed_data.media_type, "image/png")
             test.eq(catalog_asset_count(cat_multi.id), 1)
+            test.eq(owner_upload_count(owner.id), initial_uploads)
+
+            -- ISO BMFF AVIF files using mif1/msf1 major brands with avif/avis compatible brands are accepted as image/avif.
+            for _, avif_case in ipairs({
+                { name = "still.avif", bytes = AVIF_MIF1 },
+                { name = "seq.avif", bytes = AVIF_MSF1 },
+            }) do
+                local avif_res = post_multipart(owner, "/" .. cat_multi.id .. "/assets", avif_case.name, "image/avif", avif_case.bytes, { attribute = "media.avif" })
+                test.eq(avif_res.status_code, 200, avif_case.name .. ": " .. avif_res.body)
+                local avif_data = (assert(json.decode(avif_res.body)) :: { data: Map }).data
+                test.eq(avif_data.media_type, "image/avif")
+            end
+            test.eq(catalog_asset_count(cat_multi.id), 3)
+            test.eq(owner_upload_count(owner.id), initial_uploads)
+
+            -- UTF-16LE BOM (0xFF 0xFE) and 0xFF 0xFF are NOT misidentified as audio/mpeg:
+            -- accepted when uploaded as text/plain, rejected when disguised as audio/mpeg.
+            local utf16_txt = post_multipart(owner, "/" .. cat_multi.id .. "/assets", "utf16.txt", "text/plain", UTF16LE_TEXT, { attribute = "media.text" })
+            test.eq(utf16_txt.status_code, 200, utf16_txt.body)
+            test.eq(catalog_asset_count(cat_multi.id), 4)
+            for _, spoof_audio in ipairs({ UTF16LE_TEXT, UTF16LE_HTML, "\xff\xff\x90\0" }) do
+                local bad_mp3 = post_multipart(owner, "/" .. cat_multi.id .. "/assets", "evil.mp3", "audio/mpeg", spoof_audio, { attribute = "media.audio" })
+                test.eq(bad_mp3.status_code, 400, bad_mp3.body)
+                test.eq((assert(json.decode(bad_mp3.body)) :: { details: Map }).details.code, "asset_media_type")
+            end
+            test.eq(catalog_asset_count(cat_multi.id), 4)
+            local valid_mp3 = post_multipart(owner, "/" .. cat_multi.id .. "/assets", "clip.mp3", "audio/mpeg", VALID_MP3, { attribute = "media.audio" })
+            test.eq(valid_mp3.status_code, 200, valid_mp3.body)
+            test.eq(catalog_asset_count(cat_multi.id), 5)
             test.eq(owner_upload_count(owner.id), initial_uploads)
 
             -- Failure after store_file exercises cleanup_stored: temporary upload is deleted and 0 catalog assets remain.

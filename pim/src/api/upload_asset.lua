@@ -139,27 +139,56 @@ local function has_tag_boundary(text: string, pos: integer): boolean
 end
 
 local function sniff_iso_bmff(bytes: string): string
-    local major = bytes:sub(9, 12)
-    local function brand_mime(brand: string): string?
+    local function specific_brand_mime(brand: string): string?
         if brand == "avif" or brand == "avis" then return "image/avif" end
-        if brand == "heic" or brand == "heix" or brand == "hevc" or brand == "hevx" or brand == "mif1" then
+        if brand == "heic" or brand == "heix" or brand == "hevc" or brand == "hevx" then
             return "image/heic"
         end
-        if brand == "heif" or brand == "msf1" then return "image/heif" end
+        if brand == "heif" then return "image/heif" end
         if brand == "qt  " then return "video/quicktime" end
         if brand == "M4A " then return "audio/mp4" end
         return nil
     end
-    local resolved = brand_mime(major)
-    if resolved then return resolved end
+    local function generic_brand_mime(brand: string): string?
+        if brand == "mif1" then return "image/heic" end
+        if brand == "msf1" then return "image/heif" end
+        return nil
+    end
+
+    local major = bytes:sub(9, 12)
+    local specific = specific_brand_mime(major)
+    if specific then return specific end
+    local fallback = generic_brand_mime(major)
+
     local limit = math.min(#bytes, 64)
+    local b1, b2, b3, b4 = bytes:byte(1), bytes:byte(2), bytes:byte(3), bytes:byte(4)
+    if b1 and b2 and b3 and b4 then
+        local box_size = b1 * 16777216 + b2 * 65536 + b3 * 256 + b4
+        if box_size >= 16 and box_size < limit then limit = box_size end
+    end
     local pos = 17
     while pos + 3 <= limit do
-        resolved = brand_mime(bytes:sub(pos, pos + 3))
-        if resolved then return resolved end
+        local brand = bytes:sub(pos, pos + 3)
+        specific = specific_brand_mime(brand)
+        if specific then return specific end
+        if not fallback then fallback = generic_brand_mime(brand) end
         pos = pos + 4
     end
-    return "video/mp4"
+    return fallback or "video/mp4"
+end
+
+local function is_mpeg_audio_frame(bytes: string): boolean
+    if #bytes < 4 then return false end
+    local b1, b2, b3 = bytes:byte(1), bytes:byte(2), bytes:byte(3)
+    if not b1 or not b2 or not b3 then return false end
+    if b1 ~= 0xff or (b2 & 0xe0) ~= 0xe0 then return false end
+    -- Exclude UTF-16LE BOM (0xFF 0xFE) and all-ones padding (0xFF 0xFF).
+    if b2 == 0xfe or b2 == 0xff then return false end
+    local version = (b2 >> 3) & 0x03
+    local layer = (b2 >> 1) & 0x03
+    local bitrate = (b3 >> 4) & 0x0f
+    local sample_rate = (b3 >> 2) & 0x03
+    return version ~= 1 and layer ~= 0 and bitrate ~= 0 and bitrate ~= 15 and sample_rate ~= 3
 end
 
 local function sniff_text_markup(bytes: string): string?
@@ -245,8 +274,7 @@ local function sniff_mime(bytes: string): string?
     if n >= 12 and bytes:sub(5, 8) == "ftyp" then return sniff_iso_bmff(bytes) end
     if n >= 5 and bytes:sub(1, 5) == "%PDF-" then return "application/pdf" end
     if n >= 3 and bytes:sub(1, 3) == GZIP_SIG then return "application/gzip" end
-    if (n >= 3 and bytes:sub(1, 3) == "ID3")
-        or (n >= 2 and bytes:byte(1) == 0xff and (bytes:byte(2) & 0xe0) == 0xe0) then
+    if (n >= 3 and bytes:sub(1, 3) == "ID3") or is_mpeg_audio_frame(bytes) then
         return "audio/mpeg"
     end
     return sniff_text_markup(bytes)
