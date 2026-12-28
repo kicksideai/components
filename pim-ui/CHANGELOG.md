@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/kicksideai/components/compare/pim-ui-v0.1.2...pim-ui-v0.1.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* **pim-ui:** load catalog asset thumbnails and downloads via authenticated blob requests ([#744](https://github.com/kicksideai/components/issues/744)) ([9f99811](https://github.com/kicksideai/components/commit/9f99811a10bc2b5a87262c672747693bde0d11d5))
+
 ## [0.1.2](https://github.com/kicksideai/components/compare/pim-ui-v0.1.1...pim-ui-v0.1.2) (2026-12-28)
 
 
