@@ -27,6 +27,9 @@ function M.adopt(catalog_id: string, upload_id: string): (string?, error?, strin
     local lease = clock.offset(15 * 60)
     local reserved, reserve_err = M.reserve(catalog_id, version, lease)
     if reserve_err or not reserved then return nil, reserve_err end
+    if reserved.projection_pending then
+        return nil, failure.projection_behind("the projection has not covered the asset reservation")
+    end
     -- Confirm the live reservation before copying bytes outside the catalog transaction.
     local pending, pending_err = database.with_db(function(db: persist_types.Executor)
         return asset_repo.require_reservation(db, catalog_id, version, lease)

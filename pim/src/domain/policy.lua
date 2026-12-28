@@ -19,7 +19,7 @@ M.KEYS = {
     pending_creation_days = { kind = "int", min = 1, max = 3650 },
     proposal_count = { kind = "int", min = 1, max = 1000 },
     proposal_bytes = { kind = "int", min = 1024, max = 262144 },
-    command_deadline_ms = { kind = "int", min = 100, max = 5000 },
+    command_deadline_ms = { kind = "int", min = 100, max = 60000 },
     maintenance_rows = { kind = "int", min = 20, max = 500 },
     maintenance_catalogs = { kind = "int", min = 1, max = 10 },
     rebuild_rows = { kind = "int", min = 1, max = 500 },

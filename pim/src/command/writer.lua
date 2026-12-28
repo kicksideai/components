@@ -179,6 +179,7 @@ function M.commit_initial_schema(client: types.ThreadsClient, catalog_id: string
     if err or not operating then return nil, err end
     local result, commit_err = pipeline.run({
         client = client, actor = M.actor_id(), deadline_ms = operating.command_deadline_ms, deadline = deadline,
+        require_cover = true,
         thread = { id = catalog_id, kind = consts.PROJECTION_KIND, source = consts.EXTERNAL_SOURCE },
         build = function(head: integer): (command_types.Attempt?, error?)
             if head ~= 0 then return nil, failure.projection_behind("the catalog is still being prepared") end

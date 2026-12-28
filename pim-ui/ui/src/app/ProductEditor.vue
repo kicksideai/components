@@ -40,8 +40,22 @@ const loading = ref(false)
 const saved = ref('')
 const catalogTitle = ref('')
 const baseVersion = ref<number | null>(null)
+const pendingSaveKey = ref<string | null>(null)
 const begin = latestRequest()
 const invalid = ref(new Set<string>())
+let pendingSyncTimer: ReturnType<typeof setTimeout> | undefined
+function newIdempotencyKey(): string {
+  return typeof globalThis.crypto?.randomUUID === 'function'
+    ? globalThis.crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+}
+function isDefinitiveSaveFailure(e: unknown): boolean {
+  if (!e || typeof e !== 'object') return false
+  const err = e as { status?: unknown; details?: { code?: unknown } }
+  if (err.status === 400 || err.status === 403 || err.status === 404) return true
+  const code = typeof err.details?.code === 'string' ? err.details.code : ''
+  return ['idempotency_conflict', 'schema_generation_conflict', 'version_conflict', 'invalid_request'].includes(code)
+}
 function validity(code: string, valid: boolean) {
   if (valid) invalid.value.delete(key(code))
   else invalid.value.add(key(code))
@@ -101,6 +115,7 @@ function readonly(code: string): boolean {
 
 function edit(code: string, value: unknown) {
   refused.value.delete(key(code))
+  pendingSaveKey.value = null
   if (!dirty.value.size) baseVersion.value = product.value?.version ?? null
   if (value === undefined || value === '') dirty.value.set(key(code), { clear: true })
   else dirty.value.set(key(code), { value })
@@ -110,6 +125,7 @@ function edit(code: string, value: unknown) {
 function revert(code: string) {
   dirty.value.delete(key(code))
   refused.value.delete(key(code))
+  pendingSaveKey.value = null
   dirty.value = new Map(dirty.value)
   invalid.value.delete(key(code))
   if (!dirty.value.size) baseVersion.value = null
@@ -120,6 +136,7 @@ function discard() {
   refused.value.clear()
   invalid.value.clear()
   baseVersion.value = null
+  pendingSaveKey.value = null
   void load()
 }
 
@@ -190,6 +207,9 @@ async function save() {
   error.value = ''
   saved.value = ''
   refused.value.clear()
+  clearTimeout(pendingSyncTimer)
+  const attemptKey = pendingSaveKey.value ?? newIdempotencyKey()
+  pendingSaveKey.value = attemptKey
   try {
     const set: ValueEntry[] = []
     const clearList: ValueCoordinate[] = []
@@ -207,12 +227,14 @@ async function save() {
     const item: ApplyItem = { product: { id: product.value.product_id }, expect_version: baseVersion.value ?? product.value.version }
     if (set.length) item.set = set
     if (clearList.length) item.clear = clearList
-    const out = await pim.apply(props.catalogId, [item])
+    const out = await pim.apply(props.catalogId, [item], attemptKey)
     const first = out.outcomes[0]
     if (first?.outcome === 'conflict') {
+      pendingSaveKey.value = null
       throw new Error('Someone else changed this product. Your edits keep their original version; discard them to reload or reconcile them before saving.')
     }
     if (!first || (first.outcome !== 'updated' && first.outcome !== 'unchanged')) {
+      pendingSaveKey.value = null
       // A reason about an edited field stands at that field; the others name theirs above the form.
       const others = (first?.findings ?? []).filter(f => {
         if (!f.attribute || !dirty.value.has(key(f.attribute))) return true
@@ -222,12 +244,25 @@ async function save() {
       if (refused.value.size && !others.length) return
       throw new Error(others.map(f => (f.attribute ? humanize(f.attribute) + ': ' : '') + refusal(f)).join('; ') || 'The catalog did not accept the changes.')
     }
+    pendingSaveKey.value = null
     dirty.value = new Map()
     baseVersion.value = null
+    if (out.projection_pending) {
+      saved.value = first.outcome === 'unchanged' ? 'Nothing changed' : `Saved as version ${first.version} (syncing…)`
+      const refreshed = await load(out.token, true)
+      if (refreshed) {
+        saved.value = first.outcome === 'unchanged' ? 'Nothing changed' : `Saved as version ${first.version}`
+        setTimeout(() => { if (dirty.value.size === 0) saved.value = '' }, 4000)
+      } else {
+        pendingSyncTimer = setTimeout(() => { if (dirty.value.size === 0) void load(out.token, true) }, 1500)
+      }
+      return
+    }
     saved.value = first.outcome === 'unchanged' ? 'Nothing changed' : `Saved as version ${first.version}`
     setTimeout(() => { if (dirty.value.size === 0) saved.value = '' }, 4000)
-    await load()
+    await load(out.token)
   } catch (e) {
+    if (isDefinitiveSaveFailure(e)) pendingSaveKey.value = null
     error.value = e instanceof Error ? e.message : 'Could not save.'
   } finally {
     busy.value = false
@@ -235,19 +270,19 @@ async function save() {
 }
 
 
-async function load() {
+async function load(token?: string, soft = false): Promise<boolean> {
   const current = begin()
   loading.value = true
   const requestedContext = { ...context.value }
-  error.value = ''
+  if (!soft) error.value = ''
   try {
     // The schema names the dimensions; the product is read in a full context
     // from the start, so scoped values resolve on the first paint.
     const view = await pim.schema(props.catalogId)
-    if (!current()) return
+    if (!current()) return false
     for (const d of view.dimensions) if (!requestedContext[d.name]) requestedContext[d.name] = d.members[0]
-    const got = await pim.product(props.catalogId, { id: props.productId }, Object.keys(requestedContext).length ? requestedContext : undefined)
-    if (!current()) return
+    const got = await pim.product(props.catalogId, { id: props.productId }, Object.keys(requestedContext).length ? requestedContext : undefined, token)
+    if (!current()) return false
     context.value = requestedContext
     schema.value = view
     result.value = got
@@ -256,11 +291,13 @@ async function load() {
     void loadHistory()
     if (!catalogTitle.value) catalogTitle.value = (await pim.catalogSummary(props.catalogId)).title
     const ok = await Promise.all(slotTags(slots.value).map(async (t) => ((await ensureTag(t)) ? t : null)))
-    if (!current()) return
+    if (!current()) return false
     mounted.value = ok.filter((t): t is string => t !== null)
+    return true
   } catch (e) {
-    if (!current()) return
-    error.value = e instanceof Error ? e.message : 'Could not load the product.'
+    if (!current()) return false
+    if (!soft) error.value = e instanceof Error ? e.message : 'Could not load the product.'
+    return false
   } finally { if (current()) loading.value = false }
 }
 
@@ -354,8 +391,8 @@ function explain(f: Finding): string {
 }
 
 const unsubscribe = on(`component.${props.catalogId}`, () => { pim.invalidateTerms(props.catalogId); termRevision.value++; if (dirty.value.size === 0) void load() })
-useHostVisibilityRefresh(load)
-onUnmounted(() => { unsubscribe(); begin() })
+useHostVisibilityRefresh(() => load().then(() => undefined))
+onUnmounted(() => { clearTimeout(pendingSyncTimer); unsubscribe(); begin() })
 </script>
 
 <template>
@@ -410,7 +447,7 @@ onUnmounted(() => { unsubscribe(); begin() })
                 <span v-else-if="note(code, a)" class="pim-f-note">{{ note(code, a) }}</span>
                 <Button v-if="dirty.has(key(code))" type="button" :aria-label="'Revert ' + humanize(code)" title="Revert" :disabled="busy" @click="revert(code)" class="revert" text severity="secondary" size="small"><Icon icon="tabler:arrow-back-up" /></Button>
               </div>
-              <FieldControl :catalog-id="catalogId" :revision="termRevision" :attribute="a" :model-value="current(code)" :editor-tag="editorFor(a)" :link-tag="linkFor(a)" :disabled="busy || loading" :readonly="readonly(code)" :context="context" :detail-tag="detailFor(a)" :label="humanize(code)" :problem="refused.get(key(code))" @validity="validity(code, $event)" @update:model-value="edit(code, $event)" />
+              <FieldControl :catalog-id="catalogId" :attribute-code="code" :revision="termRevision" :attribute="a" :model-value="current(code)" :editor-tag="editorFor(a)" :link-tag="linkFor(a)" :disabled="busy || loading" :readonly="readonly(code)" :context="context" :detail-tag="detailFor(a)" :label="humanize(code)" :problem="refused.get(key(code))" @validity="validity(code, $event)" @update:model-value="edit(code, $event)" />
             </div>
           </div>
         </section>

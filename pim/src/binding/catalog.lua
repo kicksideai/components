@@ -22,6 +22,7 @@ local types = require("types")
 local wait = require("wait")
 local ui_app = require("ui_app")
 local assets = require("assets")
+local assets_read = require("assets_read")
 
 local M = {}
 
@@ -115,6 +116,27 @@ M.adopt_asset = with_catalog("adopt_asset", function(id: string, request: { uplo
     local version, err, token = assets.adopt(id, request.upload_id)
     if err or not version then return nil, err end
     return { asset = { ref = { "asset", version } }, token = token }, nil
+end)
+M.get_asset = with_catalog("get_asset", function(id: string, request: types.GetAssetRequest): (types.GetAssetResult?, error?)
+    if request.meta_only then
+        local meta, err = assets_read.info(id, request.asset_id)
+        if err or not meta then return nil, err end
+        return {
+            asset_id = meta.asset_id,
+            filename = meta.filename,
+            media_type = meta.media_type,
+            size = meta.size,
+        }, nil
+    end
+    local asset, err = assets_read.get(id, request.asset_id)
+    if err or not asset then return nil, err end
+    return {
+        asset_id = asset.asset_id,
+        filename = asset.filename,
+        media_type = asset.media_type,
+        size = asset.size,
+        bytes_base64 = asset.bytes_base64,
+    }, nil
 end)
 
 return M

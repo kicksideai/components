@@ -165,6 +165,7 @@ entries:
           query: kickside.pim.binding:query
           list_history: kickside.pim.binding:list_history
           adopt_asset: kickside.pim.binding:adopt_asset
+          get_asset: kickside.pim.binding:get_asset
           apply: kickside.pim.binding:apply
           propose: kickside.pim.binding:propose
           decide: kickside.pim.binding:decide
@@ -235,7 +236,17 @@ entries:
       requests: kickside.pim.binding:requests
       plugin_feed: kickside.pim.read:plugin_feed
       assets: kickside.pim.command:assets
+      assets_read: kickside.pim.read:assets
       ui_app: kickside.pim.command:ui_app
+
+  - name: get_asset
+    kind: function.lua
+    meta: { comment: "kickside.pim:catalog get_asset." }
+    source: file://catalog.lua
+    method: get_asset
+    security:
+      policies: [kickside.pim.security:catalog_registry, kickside.pim.security:uploads_asset_read]
+    imports: *catalog_imports
 
   - name: create
     kind: function.lua

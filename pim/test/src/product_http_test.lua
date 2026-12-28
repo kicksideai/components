@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local test = require("test")
 local json = require("json")
+local faults = require("faults")
 local scoped = require("scoped")
 
 type Map = { [string]: unknown }
@@ -85,6 +86,29 @@ local function define()
             local reply = owner.invoke(h.id, "query", { published = { channel = "not-a-channel" } })
             test.eq(reply.status, 400, json.encode(reply.body))
             test.eq(reply.body.details.code, "unknown_channel")
+        end)
+
+        test.it("returns HTTP 200 with projection_pending instead of 503 when post-append cover times out", function()
+            local owner = scoped.member()
+            local h = scoped.catalog(owner)
+            faults.arm(h.id, "acknowledgement")
+            local request: Map = {
+                idempotency = { namespace = "pim-ui", key = "http-pending-save" },
+                items = { { product = { sku = "HTTP-PENDING" }, create = {} } },
+            }
+            local reply = owner.invoke(h.id, "apply", request)
+            test.eq(reply.status, 200, json.encode(reply.body))
+            local committed = reply.body.data :: Map
+            test.is_true(committed.applied)
+            test.is_true(committed.projection_pending)
+            test.not_nil(committed.seq)
+            test.not_nil(committed.token)
+            test.eq((committed.outcomes :: { Map })[1].outcome, "created")
+
+            -- Retrying the same idempotent request replays the exact committed result.
+            local replayed = data(owner.invoke(h.id, "apply", request))
+            test.is_true(replayed.replayed)
+            test.eq(replayed.seq, committed.seq)
         end)
     end)
 end

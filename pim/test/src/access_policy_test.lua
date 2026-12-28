@@ -40,6 +40,8 @@ local ENDPOINTS = {
     ["kickside.pim.api:list_releases.endpoint"] = true,
     ["kickside.pim.api:list_terms.endpoint"] = true,
     ["kickside.pim.api:schema_options.endpoint"] = true,
+    ["kickside.pim.api:upload_asset.endpoint"] = true,
+    ["kickside.pim.api:get_asset.endpoint"] = true,
 }
 
 local ADMIN_METHODS = { create = true, update = true, plan_schema = true, apply_schema = true,
@@ -117,7 +119,7 @@ local function define()
                 test.eq(admin:evaluate(actor, "funcs.call", id), "undefined", id)
                 test.eq(policy:evaluate(actor, "funcs.call", id), "undefined", id)
             end
-            test.eq(count, 35, tostring(catalog.id))
+            test.eq(count, 36, tostring(catalog.id))
             for _, id in ipairs({ "kickside.pim.persist:catalog_repo", "kickside.pim.events:product.checked",
                 "kickside.pim.api:apply.endpoint", "kickside.pim:family_check" }) do
                 for _, action in ipairs({ "registry.get", "registry.find", "contract.get", "contract.call", "funcs.call" }) do
@@ -150,6 +152,12 @@ local function define()
             test.eq(policy:evaluate(actor, "funcs.call", handler), "undefined")
             test.eq(policy:evaluate(actor, "registry.get", handler), "undefined")
             test.eq(policy:evaluate(actor, "contract.call", handler), "undefined")
+
+            local asset_read = assert(security.policy(SECURITY .. "uploads_asset_read"))
+            test.eq(asset_read:evaluate(actor, "contract.get", "kickside.contract:content_provider"), "allow")
+            test.eq(asset_read:evaluate(actor, "contract.open", "kickside.uploads:content_provider"), "allow")
+            test.eq(asset_read:evaluate(actor, "contract.call", "get_info"), "allow")
+            test.eq(asset_read:evaluate(actor, "contract.call", "get_content"), "allow")
         end)
 
         test.it("separates member job discovery from platform dispatch", function()
@@ -209,7 +217,7 @@ local function define()
             local admin_declaration = assert(registry.get(admin_id))
             test.eq(admin_declaration.meta.intent, "module_management")
             test.eq(admin_declaration.meta.includes[1], SECURITY .. "admin_runtime")
-            test.eq(#declaration.data.policy.resources, 22)
+            test.eq(#declaration.data.policy.resources, 24)
             test.eq(#admin_declaration.data.policy.resources, 8)
             local listed = {}
             for _, policy_entry in ipairs({ declaration, admin_declaration }) do
@@ -348,7 +356,9 @@ local function define()
 
         test.it("refuses unauthenticated HTTP calls on every endpoint", function()
             local base = gateway.url("/api/pim/catalogs")
-            local cases = { { "GET", base }, { "POST", base }, { "POST", base .. "/00000000-0000-0000-0000-000000000000/query" } }
+            local cases = { { "GET", base }, { "POST", base }, { "POST", base .. "/00000000-0000-0000-0000-000000000000/query" },
+                { "POST", base .. "/00000000-0000-0000-0000-000000000000/assets" },
+                { "GET", base .. "/00000000-0000-0000-0000-000000000000/assets/00000000-0000-0000-0000-000000000000" } }
             for _, c in ipairs(cases) do
                 local res, err = http_client.request(c[1], c[2], { body = "{}", headers = { ["Content-Type"] = "application/json" } })
                 test.is_nil(err, c[2])

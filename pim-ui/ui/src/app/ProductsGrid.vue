@@ -14,8 +14,8 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import ScopeFilterForm from './ScopeFilterForm.vue'
 import { Icon } from '@iconify/vue'
 import { pim } from '../api'
-import type { Cursor, ProductRow, QueryRequest, SchemaView, ScopeOption, Slots, TermRow } from '../types'
-import { declaredOrder, display, humanize, isNumeric, readable, statusLabel, statusTone } from '../forms'
+import type { AssetMeta, ComponentMeta, Cursor, ProductLabel, ProductRow, QueryRequest, ResolvedRefs, SchemaView, ScopeOption, Slots, TermRow } from '../types'
+import { declaredOrder, display, humanize, isNumeric, members, readable, statusLabel, statusTone, type Ref } from '../forms'
 import { administrationReachable, go, openSettings } from './route'
 import { ensureTag } from './mount'
 
@@ -113,6 +113,7 @@ const columnsChosen = ref<string[]>(stored?.filter(c => c !== versionColumn) ?? 
 const versionShown = ref(!!stored?.includes(versionColumn))
 const choosing = ref(false)
 const terms = ref<Record<string, TermRow[]>>({})
+const resolvedRefs = ref<ResolvedRefs>({ assets: {}, products: {}, components: {} })
 function toggleColumn(code: string, on: boolean) {
   const next = columnsChosen.value.filter((c) => c !== code)
   if (on) next.push(code)
@@ -147,7 +148,51 @@ function sortContext(code: string) {
   return scope.length ? { ctx: Object.fromEntries(scope.map(name => [name, context.value[name]])) } : {}
 }
 function cell(p: ProductRow, code: string): string {
-  return display(p.values?.[code], terms.value, props.schema.attributes[code])
+  return display(p.values?.[code], terms.value, props.schema.attributes[code], resolvedRefs.value)
+}
+async function resolveVisibleRefs(rows: ProductRow[], current: () => boolean) {
+  const assetIds = new Set<string>()
+  const productIds = new Set<string>()
+  const componentIds = new Set<string>()
+  for (const row of rows) {
+    for (const code of columnsChosen.value) {
+      const attr = props.schema.attributes[code]
+      if (!attr || attr.form !== 'ref') continue
+      for (const item of members(attr, row.values?.[code])) {
+        if (!item || typeof item !== 'object' || !('ref' in (item as Ref))) continue
+        const [kind, id] = (item as Ref).ref
+        if (kind === 'asset' && !resolvedRefs.value.assets?.[id]) assetIds.add(id)
+        else if (kind === 'product' && !resolvedRefs.value.products?.[id]) productIds.add(id)
+        else if (kind === 'component' && !resolvedRefs.value.components?.[id]) componentIds.add(id)
+      }
+    }
+  }
+  if (!assetIds.size && !productIds.size && !componentIds.size) return
+  const [assets, products, components] = await Promise.all([
+    typeof pim.assetMeta === 'function'
+      ? Promise.all([...assetIds].map(async id => {
+          try { return [id, await pim.assetMeta(props.catalogId, id)] as const } catch { return null }
+        }))
+      : Promise.resolve([]),
+    typeof pim.productMeta === 'function'
+      ? Promise.all([...productIds].map(async id => {
+          try { return [id, await pim.productMeta(props.catalogId, id)] as const } catch { return null }
+        }))
+      : Promise.resolve([]),
+    typeof pim.componentMeta === 'function'
+      ? Promise.all([...componentIds].map(async id => {
+          try { return [id, await pim.componentMeta(id)] as const } catch { return null }
+        }))
+      : Promise.resolve([]),
+  ])
+  if (!current()) return
+  const nextAssets: Record<string, AssetMeta> = { ...(resolvedRefs.value.assets ?? {}) }
+  for (const entry of assets) if (entry) nextAssets[entry[0]] = entry[1]
+  const nextProducts: Record<string, ProductLabel> = { ...(resolvedRefs.value.products ?? {}) }
+  for (const entry of products) if (entry) nextProducts[entry[0]] = entry[1]
+  const nextComponents: Record<string, ComponentMeta> = { ...(resolvedRefs.value.components ?? {}) }
+  for (const entry of components) if (entry) nextComponents[entry[0]] = entry[1]
+  resolvedRefs.value = { assets: nextAssets, products: nextProducts, components: nextComponents }
 }
 async function loadTerms() {
   const wanted = new Set<string>()
@@ -176,6 +221,7 @@ async function load() {
     nextCursor.value = out.after
     revision.value++
     total.value = out.total
+    void resolveVisibleRefs(out.items, current)
   } catch (e) {
     if (current()) error.value = e instanceof Error ? e.message : 'Could not load products.'
   } finally {

@@ -52,9 +52,11 @@ it('a field with one choice keeps a term no loaded page holds and clears to noth
 it('a media field shows what it holds and never asks for an id', async () => {
   const media = { ...attribute, form: 'ref', config: { target: 'asset' } }
   const w = mount(FieldControl, { props: { catalogId: 'media', attribute: media, modelValue: { ref: ['asset', 'a-1'] } } })
-  expect(w.text()).toBe('1 file. Agents and imports set it; it cannot be changed here.')
-  expect(w.find('input').exists()).toBe(false)
-  await w.setProps({ modelValue: undefined })
-  expect(w.text()).toContain('No file.')
+  expect(w.text()).toContain('Attached file')
+  expect(w.text()).not.toContain('a-1')
+  expect(w.get('a.pim-asset-link').attributes('href')).toBe('/api/v1/pim/catalogs/media/assets/a-1')
+  expect(w.find('input[type=text]').exists()).toBe(false)
+  await w.setProps({ modelValue: undefined, readonly: true })
+  expect(w.text()).toContain('Not set')
   w.unmount()
 })
