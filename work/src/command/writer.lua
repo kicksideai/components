@@ -181,6 +181,31 @@ local function groups_of(keys: { string }, indices: { integer }): ({ string }, {
     return order, groups
 end
 
+-- claim_retry decides whether a keyed append conflict came from the command shard
+-- rather than a caller's item/schema/head guard. Returns (retry, use_head_fallback).
+local function claim_retry(key: string, err: error, prev_version: integer?, next_version: integer?,
+    used_head_fallback: boolean, allow_head_fallback: boolean): (boolean, boolean)
+    local subject = (err:details() or {}).subject
+    local claim_subject = receipts.subject(key)
+    if next_version ~= nil and next_version ~= prev_version then
+        -- Another concurrent command advanced this command shard in the covered projection.
+        if threads.mismatch(err, "version_mismatch") and (subject == nil or subject == claim_subject) then
+            return true, false
+        end
+    end
+    if threads.mismatch(err, "version_mismatch") and not used_head_fallback and prev_version == nil
+        and next_version == nil and allow_head_fallback then
+        -- A board upgraded from before 02_command_versions may already hold a shard version > 0
+        -- in Core while command_versions still omits it. Fall back once to a head-fenced claim so
+        -- the fold records the shard version; a genuine item conflict will still fail and stop.
+        if subject == nil or subject == claim_subject then return true, true end
+    end
+    if used_head_fallback and allow_head_fallback and threads.mismatch(err, "head_mismatch") then
+        return true, next_version == nil
+    end
+    return false, false
+end
+
 local function run_atomic(ctx: types.ApplyContext, plan: (types.PlanContext) -> (types.WritePlan?, error?)): (domain.ApplyResult?, error?)
     local expected_head = ctx.command.expected_head
     if clock.passed(ctx.until_at, time.now()) then return nil, failure.busy() end
@@ -223,23 +248,33 @@ local function run_atomic(ctx: types.ApplyContext, plan: (types.PlanContext) -> 
         stamp(w, ctx, selected.audit)
     end
     local aerr: error
+    ctx.claim_head_fallback = false
     while true do
-        local bootstrap = ctx.base ~= nil and ctx.claim_version == nil
+        local prev_version = ctx.claim_version
+        local used_head_fallback = ctx.claim_head_fallback == true
         receipts.seal_atomic(ctx, writes, outcomes)
         local max_seq, err, token = threads.append(ctx.c, ctx.board_id, writes)
-        if not err then return finish(ctx, outcomes, true, max_seq, nil, token) end
+        if not err then
+            ctx.claim_head_fallback = false
+            return finish(ctx, outcomes, true, max_seq, nil, token)
+        end
         aerr = err
         if not ctx.base or not threads.mismatch(err) or not (err:details() or {}).token then break end
         local wait_err = receipts.after_conflict(ctx.board_id, ctx.until_at, err)
         if wait_err then return nil, wait_err end
-        local retry = bootstrap and expected_head == nil and threads.mismatch(err, "head_mismatch")
-        if retry and fenced then return run_atomic(ctx, plan) end
         local replay, read_err = receipts.atomic_apply(ctx)
         if read_err then return nil, read_err end
         if replay then return finish(ctx, receipts.apply_outcomes(replay), true, replay.seq, true) end
+        if fenced and expected_head == nil and not selected.fence_head and threads.mismatch(err, "head_mismatch") then
+            if clock.passed(ctx.until_at, time.now()) then return nil, failure.busy() end
+            return run_atomic(ctx, plan)
+        end
+        local retry, next_fallback = claim_retry(ctx.base, err, prev_version, ctx.claim_version,
+            used_head_fallback, expected_head == nil and not fenced)
         if not retry then break end
         if clock.passed(ctx.until_at, time.now()) then return nil, failure.busy() end
-        -- Only the bootstrap claim depends on the board head. Keep the prepared subject guards.
+        ctx.claim_head_fallback = next_fallback
+        -- Only the command claim depends on the shard version. Keep the prepared subject guards.
         table.remove(writes)
     end
     if threads.mismatch(aerr, "head_mismatch") then return nil, failure.head_changed() end
@@ -329,25 +364,39 @@ local function run_independent(ctx: types.ApplyContext, plan: (types.PlanContext
             claim_token = nil
         end
         local max_seq, aerr, token
+        ctx.claim_head_fallback = false
         while not hit do
-            local bootstrap = ctx.claim_version == nil
+            local prev_version = ctx.claim_version
+            local used_head_fallback = ctx.claim_head_fallback == true
             local batch, claimed = receipts.seal_group(ctx, w, w_outcomes, w.group == plan_rules.FREE)
             max_seq, aerr, token = threads.append(ctx.c, ctx.board_id, batch)
-            if not aerr and token then
-                last_token = token
-                if claimed then claim_token = token end
+            if not aerr then
+                ctx.claim_head_fallback = false
+                if token then
+                    last_token = token
+                    if claimed then claim_token = token end
+                end
             end
             if not aerr or not ctx.base or not threads.mismatch(aerr) or not (aerr:details() or {}).token then break end
             local err = receipts.after_conflict(ctx.board_id, ctx.until_at, aerr)
             if err then return nil, err end
-            local retry = claimed and bootstrap and threads.mismatch(aerr, "head_mismatch")
-            if retry and w.expect_head ~= nil then return run_independent(ctx, plan, keys) end
             local found, read_err = receipts.group_receipts(ctx, { w.group })
             if read_err then return nil, read_err end
             hit = found and found[w.group]
             claim_token = nil
+            if hit then break end
+            if w.expect_head ~= nil and threads.mismatch(aerr, "head_mismatch") then
+                if clock.passed(ctx.until_at, time.now()) then return nil, failure.busy() end
+                return run_independent(ctx, plan, keys)
+            end
+            local retry, next_fallback = false, false
+            if claimed then
+                retry, next_fallback = claim_retry(ctx.base, aerr, prev_version, ctx.claim_version,
+                    used_head_fallback, w.expect_head == nil)
+            end
             if not retry then break end
-            if not hit and clock.passed(ctx.until_at, time.now()) then return nil, failure.busy() end
+            if clock.passed(ctx.until_at, time.now()) then return nil, failure.busy() end
+            ctx.claim_head_fallback = next_fallback
         end
         local committed = not hit and not aerr
         if hit then
@@ -425,13 +474,6 @@ function M.system(board_id: string, key: string?, writes: { domain.Write }, resu
     local until_at, deadline_err = limits.deadline("command_deadline_ms")
     if deadline_err or not until_at then return nil, deadline_err end
     if boundary and boundary.ns < until_at.ns then until_at = boundary end
-    if key then
-        local hit, err, head, version = receipts.keyed(board_id, key, until_at)
-        if err then return nil, err end
-        if hit then return hit.receipt.result, nil end
-        local claim = receipts.claim(key, receipts.request_hash(result), result, not version and head or nil, version)
-        table.insert(writes, 1, claim)
-    end
     for _, write in ipairs(writes) do
         for _, event in ipairs(write.events) do
             receipts.decorate(event, M.actor_id(), M.stamp_now(), event.body.source or "work", nil, event.trace_context)
@@ -439,17 +481,41 @@ function M.system(board_id: string, key: string?, writes: { domain.Write }, resu
     end
     local c, err = read_threads.open()
     if err or not c then return nil, err end
-    local seq, _, aerr = M.commit(c, board_id, writes, until_at)
-    if aerr then
-        if seq or not key then return nil, aerr end
+    if not key then
+        local _, _, aerr = M.commit(c, board_id, writes, until_at)
+        if aerr then return nil, aerr end
+        return result, nil
+    end
+    local hashed = receipts.request_hash(result)
+    local fenced = false
+    for _, write in ipairs(writes) do
+        if write.expect_head ~= nil then fenced = true end
+    end
+    local hit, kerr, head, version = receipts.keyed(board_id, key, until_at)
+    if kerr then return nil, kerr end
+    if hit then return hit.receipt.result, nil end
+    local head_fallback = false
+    while true do
+        local prev_version = version
+        local used_head_fallback = head_fallback
+        local use_head = head_fallback and version == nil
+        local claim = receipts.claim(key, hashed, result, use_head and head or nil, not use_head and (version or 0) or nil)
+        receipts.decorate(claim.events[1], M.actor_id(), M.stamp_now(), "work", nil, nil)
+        table.insert(writes, 1, claim)
+        local seq, _, aerr = M.commit(c, board_id, writes, until_at)
+        if not aerr then return result, nil end
+        table.remove(writes, 1)
+        if seq then return nil, aerr end
         local wait_err = receipts.after_conflict(board_id, until_at, aerr)
         if wait_err then return nil, wait_err end
-        local replayed, rerr = receipts.replay(board_id, key)
-        if rerr then return nil, rerr end
-        if replayed then return replayed.receipt.result, nil end
-        return nil, job_types.error_with_retryable(aerr, true)
+        hit, kerr, head, version = receipts.keyed(board_id, key, until_at)
+        if kerr then return nil, kerr end
+        if hit then return hit.receipt.result, nil end
+        local retry, next_fallback = claim_retry(key, aerr, prev_version, version, used_head_fallback, not fenced)
+        if not retry then return nil, job_types.error_with_retryable(aerr, true) end
+        if clock.passed(until_at, time.now()) then return nil, failure.busy() end
+        head_fallback = next_fallback
     end
-    return result, nil
 end
 
 function M.progress(board_id: string, id: string, kind: string, processed: integer, total: integer, status: string, counts: { [string]: integer }, boundary: domain.Deadline?): error?

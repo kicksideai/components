@@ -53,7 +53,7 @@ end
 function M.claim(key: string, hashed: string, result: domain.JsonObject, head: integer?, version: integer?): domain.Write
     return { group = "command", events = { { type = consts.EVENTS.COMMAND_RECORDED,
         subject = M.subject(key), body = { command_key = key, receipt = { request_hash = hashed, result = result } } } },
-        ops = {}, expect_head = head, expect_subject = version and M.subject(key) or nil, expect_version = version }
+        ops = {}, expect_head = head, expect_subject = version ~= nil and M.subject(key) or nil, expect_version = version }
 end
 
 function M.request_hash(value: unknown): string
@@ -160,7 +160,9 @@ function M.group_receipts(ctx: types.ApplyContext, groups: { string }): ({ [stri
 end
 
 local function claim_write(ctx: types.ApplyContext, result: domain.JsonObject): domain.Write
-    local write = M.claim(ctx.base :: string, ctx.command.fingerprint :: string, result, not ctx.claim_version and ctx.head or nil, ctx.claim_version)
+    local use_head = ctx.claim_head_fallback == true and ctx.claim_version == nil
+    local write = M.claim(ctx.base :: string, ctx.command.fingerprint :: string, result,
+        use_head and ctx.head or nil, not use_head and (ctx.claim_version or 0) or nil)
     M.decorate(write.events[1], ctx.actor, ctx.at, ctx.command.source, ctx.command.origin, ctx.command.trace_context)
     return write
 end

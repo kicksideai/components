@@ -223,6 +223,7 @@ entries:
     comment: "Idempotency keys: replay, conflict and scope."
   source: file://../idempotency_test.lua
   method: run
+  modules: [channel, time]
   imports:
     test: wippy.test:test
     fixture: app:fixture
