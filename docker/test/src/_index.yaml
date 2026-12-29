@@ -24,6 +24,7 @@ entries:
     kind: function.lua
     meta: {type: test, suite: docker}
     method: run
+    modules: [json]
     source: file://docker_test.lua
     imports:
       test: wippy.test:test

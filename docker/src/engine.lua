@@ -40,12 +40,16 @@ local function format_container(c)
     }
 end
 local function snapshot(client)
-    local info = client:system_info()
-    local containers = client:list_containers()
-    local images = client:list_images()
-    local volumes = client:list_volumes()
-    local networks = client:list_networks()
-    if not info or not containers or not images or not networks or not volumes then return nil end
+    local info, info_err = client:system_info()
+    if not info then return nil, info_err end
+    local containers, containers_err = client:list_containers()
+    if not containers then return nil, containers_err end
+    local images, images_err = client:list_images()
+    if not images then return nil, images_err end
+    local volumes, volumes_err = client:list_volumes()
+    if not volumes then return nil, volumes_err end
+    local networks, networks_err = client:list_networks()
+    if not networks then return nil, networks_err end
     local data = {
         info = {Engine = info.ServerVersion, System = info.OperatingSystem, Architecture = info.Architecture,
             Storage = info.Driver, CPUs = info.NCPU, Memory = info.MemTotal},
@@ -66,8 +70,8 @@ local function snapshot(client)
     return data
 end
 local function stats(c, id)
-    local v = c:container_stats(id)
-    if not v then return nil end
+    local v, err = c:container_stats(id)
+    if not v then return nil, err end
     local cpu, prev = v.cpu_stats or {}, v.precpu_stats or {}
     local elapsed = (cpu.system_cpu_usage or 0) - (prev.system_cpu_usage or 0)
     local used = ((cpu.cpu_usage or {}).total_usage or 0) - ((prev.cpu_usage or {}).total_usage or 0)
@@ -77,8 +81,8 @@ local function stats(c, id)
     return {cpu = cpu_percent, mem = mem.usage, limit = mem.limit}
 end
 local function log_tail(c, id)
-    local raw = c:get_logs(id, {tail="200", timestamps=true})
-    if not raw then return nil end
+    local raw, err = c:get_logs(id, {tail="200", timestamps=true})
+    if not raw then return nil, err end
     local lines = {}
     if raw:sub(2,4) == "\0\0\0" then
         for _, entry in ipairs(docker.parse_logs(raw)) do table.insert(lines, entry.line) end
@@ -86,6 +90,48 @@ local function log_tail(c, id)
     end
     return {text = raw:sub(-131072)}
 end
+-- Inspect is visible to viewers. Build a new document instead of forwarding daemon metadata.
+function M.inspection(raw)
+    local state, host, config = raw.State or {}, raw.HostConfig or {}, raw.Config or {}
+    return {
+        id=raw.Id, name=raw.Name, created=raw.Created, image=config.Image, imageId=raw.Image,
+        platform=raw.Platform, restartCount=raw.RestartCount,
+        state={status=state.Status, health=(state.Health or {}).Status, exitCode=state.ExitCode,
+            started=state.StartedAt, finished=state.FinishedAt, outOfMemory=state.OOMKilled},
+        resources={memoryLimitBytes=host.Memory, nanoCPUs=host.NanoCpus, cpuShares=host.CpuShares,
+            readOnlyRoot=host.ReadonlyRootfs, restartPolicy=(host.RestartPolicy or {}).Name},
+    }
+end
+
+-- The client may append private daemon text after the status. Only return fixed messages.
+function M.failure(err, action)
+    local code = tostring(err):match("^HTTP (%d%d%d)")
+    if err == "cleanup" then
+        return 502, {message="Deployment failed and cleanup was incomplete. Check containers and networks before retrying."}
+    elseif err == "network_exists" then
+        return 409, {message="A network already exists for that stack name. Choose a different name."}
+    elseif err == "registry" then
+        return 502, {message="The registry rejected the pull. Check the image name, tag and access."}
+    elseif err == "invalid" or code == "400" then
+        return 400, {message="Invalid Docker request. Check the names, options and port mappings."}
+    elseif code == "409" then
+        return 409, {message="The name is taken or the resource is in use. Refresh inventory before retrying."}
+    elseif code == "404" then
+        if action == "create" or action == "compose" then
+            return 404, {message="An image or network is missing. Pull the required images and check the network."}
+        end
+        return 404, {message="Docker could not find this resource. Check the name or refresh inventory."}
+    end
+    local reason = tostring(err):lower()
+    if reason:find("address already in use", 1, true) or reason:find("port is already allocated", 1, true) then
+        return 409, {message="This host port is in use. Choose another port and retry."}
+    end
+    if reason:find("timeout", 1, true) or reason:find("deadline", 1, true) or reason:find("timed out", 1, true) then
+        return 504, {message="The engine timed out. Check the resulting state before retrying."}
+    end
+    return 502, {message="Docker could not complete " .. action .. ". Refresh inventory and check the engine."}
+end
+
 local function operate(c, b)
     local a, id = b.action, b.id
     if a == "inventory" then return snapshot(c) end
@@ -99,11 +145,16 @@ local function operate(c, b)
     end
     if not valid_id(id) then return nil, "invalid" end
     if a == "removeNetwork" then return c:remove_network(id) end
+    if a == "inspect" then
+        local raw, err = c:inspect_container(id)
+        if not raw then return nil, err end
+        return M.inspection(raw)
+    end
     if a == "stats" then return stats(c, id) end
     if a == "logs" then return log_tail(c, id) end
     if a == "exec" and type(b.command) == "string" and #b.command > 0 and #b.command <= 4096 then
-        local out = c:exec_container(id, b.command, {timeout="20s"})
-        if not out then return nil end
+        local out, err = c:exec_container(id, b.command, {timeout="20s"})
+        if not out then return nil, err end
         return {text = (out.stdout .. "\n" .. out.stderr):sub(1, 65536), code = out.exit_code}
     end
     if a == "Start" then return c:start_container(id) end
@@ -118,7 +169,7 @@ function M.dispatch(b, rights, config)
     local key = permissions[b.action]
     if key then
         if rights[key] ~= true then return 403, {message="Missing Docker permission: " .. key} end
-    elseif b.action ~= "hosts" and b.action ~= "inventory" and b.action ~= "stats" then
+    elseif b.action ~= "hosts" and b.action ~= "inventory" and b.action ~= "stats" and b.action ~= "inspect" then
         return 400, {message="Unknown Docker operation"}
     end
     local hosts = json.decode(config or "{}")
@@ -138,10 +189,7 @@ function M.dispatch(b, rights, config)
     local client = docker.new(hosts[b.host])
     if not client then return 503, {message="Cannot reach the selected Docker Engine"} end
     local result, err = operate(client, b)
-    if err == "invalid" then return 400, {message="Invalid Docker request"} end
-    if not result then
-        return 502, {message = "Docker could not complete " .. b.action .. ". Refresh inventory and check the engine."}
-    end
+    if not result then return M.failure(err, b.action) end
     if key == "manage" or key == "operate" then return 200, {success=true} end
     return 200, result
 end

@@ -4,6 +4,7 @@
 @import "@kickside/ui-kit/focus.css";
 @import "@kickside/ui-kit/kx-head.css";
 @import "@kickside/ui-kit/kx-controls.css";
+@import "@kickside/ui-kit/kx-overlay.css";
 :host,
 .docker-mount,
 wippy-loading,
@@ -241,26 +242,7 @@ article {
   font-weight: 440;
   letter-spacing: 0;
 }
-.spark {
-  position: relative;
-  height: 55px;
-  margin: 4px -20px -2px;
-}
-.spark svg {
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.spark small {
-  background: var(--p-text-color);
-  color: var(--p-content-background);
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
-  padding: 4px 7px;
-  border-radius: 4px;
-  pointer-events: none;
-}
+
 .tools {
   padding: 0 18px;
   min-height: 69px;
@@ -295,17 +277,7 @@ article {
   background: var(--kx-wash-primary);
   color: var(--p-primary-color);
 }
-.search {
-  position: relative;
-  color: var(--p-text-muted-color);
-}
-.search svg {
-  position: absolute;
-  top: 10px;
-  left: 11px;
-  width: 16px;
-}
-input:not([type="checkbox"]),
+input:not([type="checkbox"], .kx-search-input),
 select,
 textarea {
   border: 1px solid var(--p-content-border-color);
@@ -316,8 +288,7 @@ textarea {
   width: 100%;
   min-width: 0;
 }
-.search input[type="search"] {
-  padding-left: 35px;
+.kx-search.search {
   width: 220px;
   height: 36px;
 }
@@ -396,6 +367,7 @@ tr:not(.plain) {
   width: 35px;
   height: 35px;
   flex: none;
+  /* Brand marks need a neutral backing in both themes. */
   background: #fff;
   display: grid;
   place-items: center;
@@ -433,7 +405,6 @@ tr:not(.plain) {
   text-overflow: ellipsis;
   overflow: hidden;
 }
-.ports,
 .link {
   color: var(--p-primary-color);
   font-weight: 500;
@@ -467,9 +438,7 @@ tr:not(.plain) {
 .right {
   right: 0;
 }
-.context {
-  position: absolute;
-}
+
 footer,
 .bulk {
   color: var(--p-text-muted-color);
@@ -491,31 +460,13 @@ footer,
   padding: 36px;
   color: var(--p-text-muted-color);
 }
-.shade {
-  position: absolute;
-  inset: 0;
-  background: #10152d55;
-  z-index: 10;
-  display: flex;
-  justify-content: flex-end;
-}
-.center {
-  justify-content: center;
-  align-items: center;
-  z-index: 12;
-}
-.drawer,
 .dialog {
   padding: 25px;
   background: var(--p-content-background);
   overflow: auto;
-  width: min(560px, 100%);
-  box-shadow: -5px 0 36px #0001;
-}
-.dialog {
+
   width: min(490px, 96%);
   border-radius: 15px;
-  max-height: 95%;
 }
 .dialog .title {
   margin: 0;
@@ -527,7 +478,7 @@ footer,
   font-weight: 570;
   min-width: 0;
 }
-.dialog label > * {
+.dialog label > :is(input, select, textarea) {
   font-weight: 430;
 }
 .dialog .two {
@@ -568,13 +519,10 @@ footer,
   margin-bottom: 20px;
   overflow: auto;
 }
-.mini,
 .two {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.mini h2 {
-  margin: 8px 0;
-}
+
 pre,
 textarea,
 .console input {
@@ -587,6 +535,7 @@ pre,
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   padding: 18px;
+  /* Pair terminal foreground and background in both themes. */
   background: #151a27;
   color: #ddf6ee;
   border-radius: 9px;
@@ -611,7 +560,7 @@ pre,
   color: var(--p-content-background);
   padding: 12px 18px;
   border-radius: 10px;
-  z-index: 15;
+  z-index: 1400;
 }
 @container docker (max-width: 1230px) {
   .tabs {
@@ -620,7 +569,7 @@ pre,
   .tools {
     padding: 8px 12px;
   }
-  .search input[type="search"] {
+  .kx-search.search {
     width: 185px;
   }
   td,
@@ -691,9 +640,7 @@ pre,
   .numbers small {
     display: none;
   }
-  .spark {
-    height: 36px;
-  }
+
   .tools {
     padding: 6px 10px 12px;
   }
@@ -713,7 +660,7 @@ pre,
     flex: 1;
     min-width: 100px;
   }
-  .search input[type="search"] {
+  .kx-search.search {
     width: 100%;
   }
   .two {
@@ -895,4 +842,110 @@ h3 {
   .containers .name button.text {
     max-width: 30cqw;
   }
+}
+.host {
+  min-width: 0;
+  max-width: min(40cqw, 320px);
+}
+.host > button {
+  max-width: 100%;
+}
+.host > button span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.host .popup {
+  width: max-content;
+  max-width: min(360px, 88cqw);
+  max-height: 45vh;
+  overflow: auto;
+}
+.host .popup button,
+.kx-modal-body,
+.kx-drawer-title,
+.dialog p,
+.empty,
+.toast {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.host .popup button {
+  text-align: left;
+}
+.kx-drawer-title {
+  min-width: 0;
+}
+.drawer .bar:first-child {
+  margin-top: 0;
+}
+.drawer .tabs {
+  overflow-x: auto;
+}
+.empty {
+  gap: 10px;
+  text-align: center;
+}
+.empty strong {
+  color: var(--p-text-color);
+  font-size: 15px;
+}
+.kx-modal-mask {
+  z-index: 1100;
+}
+.dialog {
+  max-height: 100%;
+  box-shadow: 0 14px 56px
+    color-mix(in srgb, var(--p-text-color) 15%, transparent);
+}
+.ports {
+  font-variant-numeric: tabular-nums;
+}
+@container docker (max-width:720px) {
+  .host {
+    max-width: 40cqw;
+  }
+  .kx-search.search {
+    width: auto;
+  }
+  .dialog .two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.log-options,
+.log-options label,
+.console label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.log-options {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: var(--p-text-muted-color);
+  font-size: 12px;
+}
+.log-options input {
+  margin: 0;
+}
+.plan {
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+.failure-list {
+  white-space: pre-wrap;
+}
+.console input:not([type="checkbox"]) {
+  min-width: 0;
+  flex: 1;
+}
+.console label:focus-within {
+  outline: 1px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.console button {
+  border: 1px solid currentColor;
 }

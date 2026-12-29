@@ -1,5 +1,11 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 <script setup lang="ts">
+import KxOverlay from "@kickside/ui-kit/KxOverlay.vue";
+import KxDrawer from "@kickside/ui-kit/KxDrawer.vue";
+import KxConfirm from "@kickside/ui-kit/KxConfirm.vue";
+import KxContextMenu from "@kickside/ui-kit/KxContextMenu.vue";
+import KxSearchField from "@kickside/ui-kit/KxSearchField.vue";
+import KxFormField from "@kickside/ui-kit/KxFormField.vue";
 import { ref, computed, watch, h, onUnmounted } from "vue";
 import {
   Box,
@@ -12,17 +18,11 @@ import {
   ChevronsUpDown,
   ChevronRight,
   Plus,
-  Search,
   ArrowUpDown,
   SlidersHorizontal,
   Ellipsis,
   Terminal,
   ScrollText,
-  Play,
-  Pause,
-  Square,
-  RotateCw,
-  Trash2,
   X,
   Check,
   Cpu,
@@ -82,7 +82,7 @@ function Logo({ image }: { image: string }) {
     "minio",
     "alpine",
     "elasticsearch",
-  ].indexOf(image.split(/[:/]/)[0]);
+  ].indexOf(image.split("/").pop()?.split(/[:@]/)[0] ?? "");
   const l = logos[i];
   return h(
     "span",
@@ -152,6 +152,7 @@ const loading = ref(true),
   waiting = ref(false);
 const output = ref(""),
   stats = ref<Stats>({});
+const autoRefresh = ref(false);
 const tabs = computed(() => [
   "Overview",
   ...(rights.value.logs ? ["Logs"] : []),
@@ -214,27 +215,47 @@ async function refresh(selectedHost = host.value) {
 async function detail() {
   const row = drawer.value;
   const version = ++detailVersion;
-  output.value = "";
+  if (tab.value !== "Logs") output.value = "";
   stats.value = {};
+  inspection.value = null;
   detailError.value = "";
   waiting.value = false;
   if (!row?.image) return;
   const readLogs = tab.value === "Logs";
-  if (!readLogs && (tab.value !== "Overview" || row.state !== "Running"))
+  const inspect = tab.value === "Inspect";
+  if (
+    !inspect &&
+    !readLogs &&
+    (tab.value !== "Overview" || row.state !== "Running")
+  )
     return;
   waiting.value = true;
   try {
-    const result = await request<Stats & { text: string }>(
-      readLogs ? "logs" : "stats",
-      host.value,
-      { id: row.id },
-    );
-    if (detailVersion === version) {
-      if (readLogs) output.value = result.text;
-      else stats.value = result;
+    const fields = { id: row.id };
+    if (inspect) {
+      const result = await request<Record<string, unknown>>(
+        "inspect",
+        host.value,
+        fields,
+      );
+      if (detailVersion === version) inspection.value = result;
+    } else if (readLogs) {
+      const result = await request<{ text: string }>(
+        "logs",
+        host.value,
+        fields,
+      );
+      if (detailVersion === version) output.value = result.text;
+    } else {
+      const result = await request<Stats>("stats", host.value, fields);
+      if (detailVersion === version) stats.value = result;
     }
   } catch (e) {
-    if (version === detailVersion) detailError.value = message(e);
+    if (version === detailVersion) {
+      autoRefresh.value = false;
+      output.value = "";
+      detailError.value = message(e);
+    }
   } finally {
     if (version === detailVersion) waiting.value = false;
   }
@@ -263,20 +284,36 @@ const page = ref<Resource>("Containers"),
   term = ref<string[]>([]),
   input = ref(""),
   pending = ref({ label: "", description: "", run: () => {} }),
-  anchor = ref({});
-const surface = ref<HTMLElement | null>(null);
-watch(
-  [drawer, modal],
-  () => {
-    surface.value
-      ?.querySelector<HTMLElement>(
-        ".center .dialog button, .drawer:not([inert]) button",
-      )
-      ?.focus();
-  },
-  { flush: "post" },
-);
-watch([drawer, tab], detail);
+  context = ref<{ x: number; y: number; row: Row } | null>(null);
+const progress = ref("");
+const inspection = ref<Record<string, unknown> | null>(null);
+watch(drawer, (row) => {
+  if (!row) {
+    term.value = [];
+    input.value = "";
+    logq.value = "";
+  }
+});
+watch([drawer, tab], () => {
+  autoRefresh.value = false;
+  output.value = "";
+  void detail();
+});
+watch(autoRefresh, (enabled, _, cleanup) => {
+  if (!enabled) return;
+  const handle = window.setInterval(() => {
+    if (
+      !document.hidden &&
+      !waiting.value &&
+      !busy.value &&
+      !modal.value &&
+      tab.value === "Logs" &&
+      drawer.value
+    )
+      void detail();
+  }, 5000);
+  cleanup(() => window.clearInterval(handle));
+});
 onUnmounted(() => {
   generation++;
   detailVersion++;
@@ -311,16 +348,10 @@ function toggle(n: string) {
   menu.value = menu.value === n ? "" : n;
 }
 function more(e: MouseEvent, r: Row) {
-  if (!surface.value || !(e.currentTarget instanceof HTMLElement)) return;
-  const host = surface.value.getBoundingClientRect(),
-    row = e.currentTarget.getBoundingClientRect();
-  anchor.value = {
-    right: Math.max(4, host.right - row.right) + "px",
-    top:
-      Math.max(4, Math.min(host.height - 245, row.bottom - host.top + 4)) +
-      "px",
-  };
-  toggle(r.id);
+  const button = e.currentTarget as HTMLElement;
+  const rect = button.getBoundingClientRect();
+  menu.value = "";
+  context.value = { x: rect.left, y: rect.bottom, row: r };
 }
 const stacks = computed(() =>
   [
@@ -368,21 +399,28 @@ function order(k: string) {
 const chosen = computed(() =>
   visible.value.filter((r) => selected.value.includes(r.id)),
 );
-const linked = (r: Row) =>
-  rows.value.filter((x) => {
-    switch (page.value) {
-      case "Images":
-        return x.imageID === r.id;
-      case "Networks":
-        return asArray(x.networks || []).includes(r.name);
-      case "Volumes":
-        return asArray(x.volumes || []).includes(r.name);
-      case "Stacks":
-        return x.stack === r.name;
-      default:
-        return false;
-    }
-  });
+const connections = computed(() => {
+  const index = new Map<string, Row[]>();
+  for (const row of rows.value) {
+    const keys =
+      page.value === "Images"
+        ? [row.imageID]
+        : page.value === "Stacks"
+          ? [row.stack]
+          : page.value === "Networks"
+            ? asArray(row.networks ?? [])
+            : asArray(row.volumes ?? []);
+    for (const key of keys)
+      if (key) {
+        const group = index.get(key);
+        if (group) group.push(row);
+        else index.set(key, [row]);
+      }
+  }
+  return index;
+});
+const linked = (row: Row) =>
+  connections.value.get(page.value === "Images" ? row.id : row.name) ?? [];
 const metrics = computed(() => [
   {
     label: "Containers running",
@@ -424,6 +462,18 @@ const allowedActions = computed(() => [
     : []),
   ...(rights.value.manage ? ["Remove"] : []),
 ]);
+const eligible = (items: Row[]) =>
+  allowedActions.value.filter((a) => items.some((r) => available(a, r)));
+const contextItems = computed(() => {
+  const row = context.value?.row;
+  return row
+    ? eligible([row]).map((label) => ({
+        label,
+        danger: label === "Remove",
+        action: () => act(label, [row]),
+      }))
+    : [];
+});
 const hasRowActions = computed(
   () =>
     rights.value.logs || rights.value.exec || allowedActions.value.length > 0,
@@ -432,22 +482,23 @@ async function perform(action: string, items: { name: string; id: string }[]) {
   if (busy.value) return;
   busy.value = true;
   const failed: string[] = [];
-  let reason = "";
+
   try {
-    for (const r of items) {
+    for (const [index, r] of items.entries()) {
+      progress.value = action + " · " + (index + 1) + " of " + items.length;
       try {
         await request(action, host.value, { id: r.id });
         record(r.name, action);
       } catch (e) {
-        failed.push(r.name);
-        reason = message(e);
+        failed.push(r.name + " — " + message(e));
         record(r.name, action + " failed");
       }
     }
+    progress.value = "";
     await refresh();
     if (failed.length) {
       modal.value = "Operation failed";
-      err.value = reason + " Affected: " + failed.join(", ");
+      err.value = failed.join("\n");
     } else notify(action + " completed · " + items.length);
   } finally {
     busy.value = false;
@@ -459,15 +510,17 @@ function act(action: string, targets: Row[]) {
   if (!group.length) return notify("No eligible containers");
   confirmAction(
     action,
-    action +
-      " " +
-      group.length +
-      " of " +
-      targets.length +
-      " selected containers on " +
-      host.value +
-      "? " +
-      group.map((r) => r.name).join(", "),
+    targets.length === 1
+      ? action + " " + group[0].name + " on " + host.value + "?"
+      : action +
+          " " +
+          group.length +
+          " of " +
+          targets.length +
+          " containers on " +
+          host.value +
+          "? " +
+          group.map((r) => r.name).join(", "),
     () => perform(action, group),
   );
 }
@@ -503,6 +556,30 @@ function create(image = "") {
   form.value = emptyForm(image);
   modal.value = actions[page.value];
 }
+const plan = computed(() => {
+  if (page.value !== "Stacks" || modal.value !== actions.Stacks) return null;
+  try {
+    const items = services(form.value.yaml || "");
+    const local = new Set(
+      db.value.Images.flatMap((image) => [
+        image.name,
+        ...asArray(image.tags ?? []),
+      ]),
+    );
+    const missing = [
+      ...new Set(
+        items
+          .map((item) => item.image)
+          .filter(
+            (image) => !local.has(image) && !local.has(image + ":latest"),
+          ),
+      ),
+    ];
+    return { items, missing, error: "" };
+  } catch (e) {
+    return { items: [], missing: [], error: message(e) };
+  }
+});
 async function submit() {
   if (busy.value) return;
   const f = form.value;
@@ -541,6 +618,7 @@ async function command() {
   if (!cmd || !r || busy.value) return;
   busy.value = true;
   input.value = "";
+  detailError.value = "";
   try {
     const out = await request<{ text: string; code: number }>(
       "exec",
@@ -584,13 +662,12 @@ void refresh();
 </script>
 <template>
   <div
-    ref="surface"
     class="shell"
     :aria-busy="busy || loading"
     @click="menu = ''"
     @keydown.esc.stop="escape"
   >
-    <main @scroll="menu = ''" :inert="busy || !!drawer || !!modal">
+    <main @scroll="menu = ''" :inert="busy && !drawer && !modal">
       <div class="kx-head">
         <div class="kx-head-icon"><Boxes /></div>
         <div class="kx-head-text">
@@ -613,11 +690,12 @@ void refresh();
           <div v-if="hosts.length" class="rel host">
             <button
               class="kx-btn kx-btn-ghost"
-              title="Switch host"
+              :title="'Switch engine · ' + host"
               :aria-expanded="menu === 'host'"
               @click.stop="toggle('host')"
             >
-              <Server />{{ host }}<ChevronsUpDown />
+              <Server /><span>{{ host }}</span
+              ><ChevronsUpDown />
             </button>
             <div class="popup" v-if="menu === 'host'">
               <button
@@ -674,8 +752,8 @@ void refresh();
         {{ failure }}<button class="link" @click="refresh()">Retry</button>
       </div>
       <div class="empty" v-else-if="!host">
-        No Docker engines configured. Ask your administrator to configure
-        KICKSIDE_DOCKER_HOSTS.
+        <Server /><strong>No Docker engines configured</strong>Ask your
+        administrator to connect an engine.
       </div>
       <template v-else>
         <div class="resources" aria-label="Docker resources">
@@ -716,14 +794,12 @@ void refresh();
                 </button>
               </div>
               <div class="spacer" />
-              <div class="search">
-                <Search /><input
-                  type="search"
-                  :placeholder="'Search ' + page.toLowerCase() + '…'"
-                  v-model="query"
-                  @input="selected = []"
-                />
-              </div>
+              <KxSearchField
+                class="search"
+                v-model="query"
+                :placeholder="'Search ' + page.toLowerCase() + '…'"
+                @update:model-value="selected = []"
+              />
               <div class="rel" v-if="page === 'Containers'">
                 <button
                   class="kx-btn kx-btn-ghost"
@@ -748,7 +824,7 @@ void refresh();
             </div>
             <div v-if="chosen.length" class="bulk">
               <b>{{ chosen.length }} selected</b
-              ><button v-for="a in allowedActions" @click="act(a, chosen)">
+              ><button v-for="a in eligible(chosen)" @click="act(a, chosen)">
                 {{ a }}</button
               ><button @click="selected = []" title="Clear selection">
                 <X />
@@ -823,7 +899,8 @@ void refresh();
                       <div class="name">
                         <Logo :image="r.image ?? r.name" />
                         <div>
-                          <button class="text">{{ r.name }}</button><code>{{
+                          <button class="text" :title="r.name">
+                            {{ r.name }}</button><code>{{
                             r.id.slice(0, 12)
                           }}</code>
                         </div>
@@ -870,27 +947,6 @@ void refresh();
                         >
                           <Ellipsis />
                         </button>
-                        <div
-                          class="popup context"
-                          :style="anchor"
-                          v-if="menu === r.id"
-                        >
-                          <button
-                            v-for="(ico, a) in {
-                              Start: Play,
-                              Resume: Play,
-                              Pause: Pause,
-                              Stop: Square,
-                              Restart: RotateCw,
-                              Remove: Trash2,
-                            }"
-                            v-show="available(a, r)"
-                            :class="{ danger: a === 'Remove' }"
-                            @click="act(a, [r])"
-                          >
-                            <component :is="ico" />{{ a }}
-                          </button>
-                        </div>
                       </div>
                     </td>
                   </tr>
@@ -948,8 +1004,24 @@ void refresh();
               </table>
             </div>
             <div class="empty" v-if="!visible.length">
-              No matching {{ page.toLowerCase()
-              }}<button class="link" @click="go(page)">Clear filters</button>
+              <template v-if="list.length"
+                >No matching {{ page.toLowerCase()
+                }}<button class="link" @click="go(page)">
+                  Clear filters
+                </button></template
+              >
+              <template v-else
+                ><component :is="nav[page]" /><strong
+                  >No {{ page.toLowerCase() }} on {{ host }}</strong
+                >
+                <button
+                  v-if="rights.manage"
+                  class="kx-btn kx-btn-ghost"
+                  @click="create()"
+                >
+                  {{ actions[page] }}
+                </button></template
+              >
             </div>
             <footer>
               Showing {{ visible.length }} of {{ list.length }}
@@ -959,24 +1031,27 @@ void refresh();
         </section></template
       >
     </main>
-    <div v-if="drawer" class="shade" @click.self="!busy && (drawer = null)">
-      <div
-        class="drawer"
-        :inert="busy || !!modal"
-        role="dialog"
-        aria-label="Details"
-      >
-        <div class="title">
-          <Logo v-if="drawer.image" :image="drawer.image" />
-          <h2>{{ drawer.name }}</h2>
-          <div class="spacer" />
-          <button title="Close" @click="drawer = null"><X /></button>
-        </div>
+    <KxContextMenu
+      v-if="context"
+      :x="context.x"
+      :y="context.y"
+      :items="contextItems"
+      @close="context = null"
+    />
+    <KxDrawer
+      :open="!!drawer"
+      :title="drawer?.name ?? ''"
+      @close="!busy && (drawer = null)"
+    >
+      <div v-if="drawer" class="drawer" :inert="busy">
         <template v-if="drawer.image">
           <div class="bar">
             <span class="badge" :class="drawer.state"
               ><i />{{ drawer.state }}</span
-            >{{ drawer.age }}
+            ><span
+              v-if="drawer.age?.toLowerCase() !== drawer.state?.toLowerCase()"
+              >{{ drawer.age }}</span
+            >
             <div class="spacer" />
             <template v-for="a in allowedActions"
               ><button
@@ -991,7 +1066,7 @@ void refresh();
           <p v-if="detailError" role="alert" class="danger">
             {{ detailError }}
           </p>
-          <p v-if="waiting">Loading…</p>
+          <p v-if="waiting && !output" role="status">Loading…</p>
           <div class="tabs">
             <button
               v-for="n in tabs"
@@ -1026,27 +1101,39 @@ void refresh();
           <template v-if="tab === 'Logs'"
             ><div class="bar">
               <input
+                aria-label="Filter logs"
                 v-model="logq"
                 placeholder="Filter logs…"
                 type="search"
               /><button
                 class="kx-btn kx-btn-ghost"
                 title="Refresh logs"
+                :disabled="waiting"
                 @click="detail"
               >
                 <RefreshCw /></button
               ><button
                 title="Download logs"
+                :disabled="!logs"
                 @click="download(logs, drawer.name + '.log')"
               >
                 <Download />
               </button>
             </div>
-            <pre>{{ logs || "No matching lines" }}</pre>
+            <div class="log-options">
+              <span>Last 200 lines</span
+              ><label
+                ><input type="checkbox" v-model="autoRefresh" /> Refresh every 5
+                seconds</label
+              >
+            </div>
+            <pre v-if="!detailError && (!waiting || output)">{{
+              logs || (output ? "No matching lines" : "No log output")
+            }}</pre>
           </template>
           <template v-if="tab === 'Terminal'"
             ><p v-if="drawer.state !== 'Running'">
-              Start the container to open a command session.
+              Start the container to run commands.
             </p>
             <template v-else
               ><p>
@@ -1062,18 +1149,29 @@ void refresh();
                     maxlength="4096"
                     autocomplete="off"
                     v-model="input"
-                /></label></form></template
-          ></template>
-          <template v-if="tab === 'Inspect'"
-            ><button
-              class="link"
-              @click="
-                download(JSON.stringify(drawer, null, 2), drawer.name + '.json')
-              "
-            >
-              <Download />Download inventory JSON
-            </button>
-            <pre>{{ JSON.stringify(drawer, null, 2) }}</pre>
+                  /><button type="submit" :disabled="!input.trim()">
+                    Run
+                  </button></label
+                >
+              </form></template
+            ></template
+          >
+          <template v-if="tab === 'Inspect' && inspection">
+            <div class="bar">
+              <span>Engine details · sensitive fields omitted</span
+              ><button
+                class="link"
+                @click="
+                  download(
+                    JSON.stringify(inspection, null, 2),
+                    drawer.name + '.json',
+                  )
+                "
+              >
+                <Download />Export
+              </button>
+            </div>
+            <pre>{{ JSON.stringify(inspection, null, 2) }}</pre>
           </template>
         </template>
         <template v-else>
@@ -1083,7 +1181,7 @@ void refresh();
           <div class="bar" v-if="page === 'Stacks'">
             <button
               class="kx-btn kx-btn-ghost"
-              v-for="a in allowedActions"
+              v-for="a in eligible(linked(drawer))"
               @click="act(a, linked(drawer))"
             >
               {{ a }}
@@ -1123,13 +1221,36 @@ void refresh();
             <div class="spacer" />
             {{ r.state }}<ChevronRight />
           </button>
-        </template>
-      </div>
-    </div>
-    <div class="shade center" v-if="modal" @click.self="!busy && (modal = '')">
-      <div class="dialog" :inert="busy" role="dialog" :aria-label="modal">
+        </template></div
+    ></KxDrawer>
+    <KxConfirm
+      :open="modal === 'Confirm'"
+      :title="pending.label"
+      :confirm-label="pending.label"
+      :danger="pending.label === 'Remove'"
+      :busy="busy"
+      @cancel="modal = ''"
+      @confirm="
+        modal = '';
+        pending.run();
+      "
+      >{{ pending.description }}</KxConfirm
+    >
+    <KxOverlay
+      :open="!!modal && modal !== 'Confirm'"
+      kind="dialog"
+      :dismissible="!busy"
+      @close="modal = ''"
+    >
+      <div
+        class="dialog"
+        :inert="busy"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="modal"
+      >
         <div class="title">
-          <h2>{{ modal === "Confirm" ? pending.label : modal }}</h2>
+          <h2>{{ modal }}</h2>
           <div class="spacer" />
           <button title="Close dialog" @click="modal = ''"><X /></button>
         </div>
@@ -1139,7 +1260,7 @@ void refresh();
           </div></template
         >
         <template v-else-if="modal === 'Operation failed'"
-          ><p role="alert">{{ err }}</p></template
+          ><p class="failure-list" role="alert">{{ err }}</p></template
         ><template v-else-if="modal === 'Activity'"
           ><div class="bar">
             <b>{{ host }}</b>
@@ -1153,25 +1274,15 @@ void refresh();
               <Download />Export
             </button>
           </div>
-          <p>Operations from this session only.</p>
+          <p>
+            {{
+              db.Activity.length
+                ? "Operations from this session only."
+                : "No operations in this session."
+            }}
+          </p>
           <div v-for="a in db.Activity" :key="a.id" class="pair">
             <b>{{ a.name }}</b>{{ a.action }} · {{ a.time }}
-          </div></template
-        >
-        <template v-else-if="modal === 'Confirm'"
-          ><p>{{ pending.description }}</p>
-          <div class="end">
-            <button class="kx-btn kx-btn-ghost" @click="modal = ''">
-              Cancel</button
-            ><button
-              class="kx-btn kx-btn-primary"
-              @click="
-                modal = '';
-                pending.run();
-              "
-            >
-              {{ pending.label }}
-            </button>
           </div></template
         >
         <form v-else @submit.prevent="submit">
@@ -1180,6 +1291,7 @@ void refresh();
             >{{ page === "Images" ? "Image reference" : "Name"
             }}<input
               required
+              data-overlay-initial
               v-model.trim="form.name"
               :pattern="
                 page === 'Images' ? '[a-zA-Z0-9._/:\\-]+' : '[a-zA-Z0-9._\\-]+'
@@ -1198,11 +1310,11 @@ void refresh();
                 <option v-for="r in db.Images">{{ r.name }}</option>
               </datalist></label
             >
-            <label
-              >Port mappings (loopback TCP)<input
-                v-model.trim="form.ports"
-                placeholder="8088:80, 8443:443"
-            /></label>
+            <KxFormField
+              label="Port mappings"
+              help="Local TCP only. Enter host:container pairs separated by commas."
+              ><input v-model.trim="form.ports" placeholder="8088:80, 8443:443"
+            /></KxFormField>
             <div class="two">
               <label
                 >Network<select v-model="form.network">
@@ -1255,6 +1367,22 @@ void refresh();
               required
             ></textarea>
           </label>
+          <template v-if="plan"
+            ><p v-if="plan.error" class="danger">{{ plan.error }}</p>
+            <div v-else class="plan">
+              <strong>Deployment preview</strong>
+              <div v-for="item in plan.items" :key="item.name" class="pair">
+                {{ item.name
+                }}<b
+                  >{{ item.image }}{{ item.ports ? " · " + item.ports : "" }}</b
+                >
+              </div>
+              <p v-if="plan.missing.length" class="kx-notice warn">
+                Check local images before deploying. Pull any missing images in
+                Images. Unmatched references · {{ plan.missing.join(", ") }}
+              </p>
+            </div>
+          </template>
           <p v-if="page === 'Networks'">
             Creates a bridge network with an engine-assigned subnet.
           </p>
@@ -1267,12 +1395,16 @@ void refresh();
               @click="modal = ''"
             >
               Cancel</button
-            ><button class="kx-btn kx-btn-primary">{{ modal }}</button>
+            ><button class="kx-btn kx-btn-primary" :disabled="!!plan?.error">
+              {{ modal }}
+            </button>
           </div>
         </form>
       </div>
+    </KxOverlay>
+    <div class="toast" role="status" v-if="busy">
+      {{ progress || "Waiting for the engine…" }}
     </div>
-    <div class="toast" role="status" v-if="busy">Waiting for the engine…</div>
     <div v-else-if="toast" class="toast" role="status">{{ toast }}</div>
   </div>
 </template>

@@ -20,12 +20,6 @@ const hostImportMap = JSON.parse(
   ),
 ) as { imports: Record<string, string> };
 
-// The Host requests an entry with a ?declare-tag= query. A lazy chunk that imports the
-// entry back has no query, so it would load a second copy of the wrapper. Keeping the
-// wrapper in its own chunk leaves the entry with nothing a lazy chunk needs.
-const wcRuntimeChunk = (id: string) =>
-  id.includes("/@wippy-fe/webcomponent-") ? "wc-runtime" : undefined;
-
 export default defineConfig({
   plugins: [
     vue({
@@ -53,7 +47,6 @@ export default defineConfig({
       input: { index: resolve(moduleRoot, "src/index.ts") },
       external: Object.keys(hostImportMap.imports),
       output: {
-        manualChunks: wcRuntimeChunk,
         entryFileNames: "[name].js",
         chunkFileNames: "[name]-[hash].js",
         assetFileNames: "[name]-[hash][extname]",

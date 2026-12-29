@@ -58,7 +58,7 @@ export async function request<T>(
   fields: Record<string, unknown> = {},
 ): Promise<T> {
   try {
-    if (["hosts", "inventory", "stats"].includes(action)) {
+    if (["hosts", "inventory", "stats", "inspect"].includes(action)) {
       const params = new URLSearchParams({
         action,
         host,

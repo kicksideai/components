@@ -1,4 +1,5 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+local json = require("json")
 local test = require("test")
 local engine = require("engine")
 local deploy = require("deploy")
@@ -42,6 +43,32 @@ local function define()
             end
         end)
     end)
+    test.describe("Engine responses", function()
+        test.it("exposes health without private configuration, paths or process output", function()
+            local info = engine.inspection({Config={Image="api",Env={"SECRET"},Cmd={"SECRET"}},
+                HostConfig={Binds={"SECRET"}},Mounts={{Source="SECRET"}},
+                State={Health={Status="healthy",Log={"SECRET"}},Error="SECRET"}})
+            test.eq(info.state.health, "healthy")
+            test.eq(info.image, "api")
+            test.is_nil(json.encode(info):find("SECRET", 1, true))
+        end)
+        test.it("classifies failures without leaking daemon details", function()
+            for reason, code in pairs({["HTTP 409"]=409,["HTTP 404"]=404,["HTTP 400"]=400,
+                    ["HTTP 500: bind: address already in use"]=409,["deadline exceeded"]=504,["other"]=502}) do
+                local status, data = engine.failure(reason .. ": PRIVATE", "create")
+                test.eq(status, code)
+                test.is_nil(data.message:find("PRIVATE", 1, true))
+            end
+        end)
+        test.it("reports incomplete cleanup after a failed start", function()
+            local client = {}
+            function client:create_container() return {Id="new"} end
+            function client:start_container() return nil, "HTTP 409" end
+            function client:remove_container() return nil, "error" end
+            local _, err = deploy.run(client,{action="create",name="api",image="app:v1"})
+            test.eq(err,"cleanup")
+        end)
+    end)
     test.describe("Docker deployments", function()
         test.it("validates the entire plan before creating resources", function()
             local result, err = deploy.run({}, {action="compose", name="site", services={
@@ -54,6 +81,7 @@ local function define()
             local client = {}
             function client:create_container(spec, opts)
                 test.eq(opts.name, "api")
+                test.eq(json.encode(spec.ExposedPorts), [[{"80/tcp":{}}]])
                 test.eq(spec.HostConfig.PortBindings["80/tcp"][1].HostIp, "127.0.0.1")
                 test.eq(spec.HostConfig.PortBindings["80/tcp"][1].HostPort, "8080")
                 test.is_nil(spec.HostConfig.Extra)
@@ -71,7 +99,7 @@ local function define()
             test.eq(err, "invalid")
             request.services = {{name="api",image="app:v1"}}
             _, err = deploy.run(client, request)
-            test.eq(err, "invalid")
+            test.eq(err, "network_exists")
         end)
         test.it("rolls back only newly created IDs on start failure", function()
             local removed, client = {}, {}

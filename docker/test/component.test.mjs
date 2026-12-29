@@ -30,7 +30,10 @@ test("one Docker entry and one lazy component served by the embedded bundle", ()
   assert.match(entry, /as webComponent/);
   assert.match(entry, /import\.meta\.url/);
   assert.match(entry, /from "@wippy-fe\/proxy"/);
-  assert.match(entry, /import\("\.\/App-/);
+  const lazy = entry.match(/import\("\.\/(App-[^"]+\.js)"\)/);
+  assert.ok(lazy);
+  assert.doesNotMatch(entry, /from ["']\.\//);
+  assert.doesNotMatch(read("static/" + lazy[1]), /["']\.\/index\.js/);
 });
 
 test("Member composition cannot discover Docker without explicit View Docker", () => {

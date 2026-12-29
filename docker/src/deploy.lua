@@ -1,6 +1,13 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Construct an allowlisted Engine request. Never forward caller-supplied HostConfig.
 local M = {}
+-- Docker requires an empty object. Match userspace/docker lib/spec.lua.
+local function empty_object()
+    local obj = {}
+    obj.placeholder = true
+    obj.placeholder = nil
+    return obj
+end
 local function image_ref(value)
     return type(value) == "string" and #value <= 255 and value:match("^[%w][%w_./:@-]*$") and not value:find("..", 1, true)
 end
@@ -10,10 +17,10 @@ end
 function M.pull(client, image)
     if not image_ref(image) or image:find("@", 1, true) then return nil, "invalid" end
     local repo, tag = image:match("^(.+):([^/:]+)$")
-    local events = client:pull_image(repo or image, tag or "latest")
-    if not events or #events == 0 then return nil end
+    local events, err = client:pull_image(repo or image, tag or "latest")
+    if not events or #events == 0 then return nil, err end
     for _, event in ipairs(events) do
-        if event.error or event.errorDetail then return nil end
+        if event.error or event.errorDetail then return nil, "registry" end
     end
     return true
 end
@@ -52,7 +59,7 @@ local function spec(s, stack)
             if not x or not y or x < 1 or y < 1 or x > 65535 or y > 65535 then return nil end
             local target = tostring(y) .. "/tcp"
             if bindings[target] then return nil end
-            exposed[target] = {}
+            exposed[target] = empty_object()
             bindings[target] = {{HostIp="127.0.0.1", HostPort=tostring(x)}}
         end
         config.ExposedPorts, host.PortBindings = exposed, bindings
@@ -75,30 +82,40 @@ function M.run(client, body)
     end
     local created, network = {}, nil
     if project then
-        local networks = client:list_networks()
-        if not networks then return nil end
+        local networks, err = client:list_networks()
+        if not networks then return nil, err end
         for _, existing in ipairs(networks) do
-            if existing.Name == body.name .. "-net" then return nil, "invalid" end
+            if existing.Name == body.name .. "-net" then return nil, "network_exists" end
         end
-        local net = client:create_network(body.name .. "-net", "bridge")
-        if not net or not net.Id then return nil end
+        local net, net_err = client:create_network(body.name .. "-net", "bridge")
+        if not net or not net.Id then return nil, net_err end
         network = net.Id
     end
-    local function rollback()
-        for i = #created, 1, -1 do client:remove_container(created[i], true) end
-        if network then client:remove_network(network) end
+    local function rollback(cause)
+        local complete = true
+        for i = #created, 1, -1 do
+            local ok, removed = pcall(client.remove_container, client, created[i], true)
+            if not ok or not removed then complete = false end
+        end
+        if network then
+            local ok, removed = pcall(client.remove_network, client, network)
+            if not ok or not removed then complete = false end
+        end
+        if not complete then return nil, "cleanup" end
+        return nil, cause
     end
     for _, plan in ipairs(plans) do
         if network then
             plan.config.HostConfig.NetworkMode = network
             plan.config.NetworkingConfig = {EndpointsConfig={[network]={Aliases={plan.alias}}}}
         end
-        local result = client:create_container(plan.config, {name=plan.name})
-        if not result or not result.Id then rollback(); return nil end
+        local ok, result, err = pcall(client.create_container, client, plan.config, {name=plan.name})
+        if not ok or not result or not result.Id then return rollback(err) end
         table.insert(created, result.Id)
     end
     for _, id in ipairs(created) do
-        if not client:start_container(id) then rollback(); return nil end
+        local ok, started, err = pcall(client.start_container, client, id)
+        if not ok or not started then return rollback(err) end
     end
     return true
 end

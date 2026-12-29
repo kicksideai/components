@@ -48,7 +48,7 @@ local function handle(group)
         -- Request bodies, environment variables, socket paths, logs and commands are never audit fields.
         audit:info("Docker operation", {
             actor_id = actor:id(), operation = body.action, status = status,
-            engine = engine.name(body.host) and body.host or "", target = engine.name(body.id) and body.id or "",
+            engine = engine.name(body.host) and body.host or "", target = engine.name(body.id) and body.id or (engine.name(body.name) and body.name or ""),
         })
     end
     send(status, data)
