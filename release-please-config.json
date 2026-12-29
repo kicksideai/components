@@ -250,6 +250,15 @@
         "pim-inventory/ui/node_modules",
         "pim-inventory/ui/coverage"
       ]
+    },
+    "docker": {
+      "component": "docker",
+      "changelog-path": "CHANGELOG.md",
+      "initial-version": "0.1.0",
+      "exclude-paths": [
+        "docker/test",
+        "docker/ui/build-inputs"
+      ]
     }
   }
 }

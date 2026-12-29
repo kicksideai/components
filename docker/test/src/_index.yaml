@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: '1.0'
+namespace: app
+entries:
+  - name: gateway
+    kind: http.service
+    addr: 127.0.0.1:0
+  - name: api
+    kind: http.router
+    meta: {server: gateway}
+    prefix: /api/v1
+  - name: docker
+    kind: ns.dependency
+    component: kickside/docker
+    version: '*'
+    parameters:
+      - {name: 'kickside.docker:api_router', value: 'app:api'}
+      - {name: 'kickside.docker:ui_server', value: 'app:gateway'}
+  - name: test
+    kind: ns.dependency
+    component: wippy/test
+    version: '*'
+  - name: docker_test
+    kind: function.lua
+    meta: {type: test, suite: docker}
+    method: run
+    source: file://docker_test.lua
+    imports:
+      test: wippy.test:test
+      engine: kickside.docker:engine
+      deploy: kickside.docker:deploy

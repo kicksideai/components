@@ -58,6 +58,8 @@ jobs:
         run: make -C pim-inventory ui-kit
       - name: Materialize locked Work admin UI Kit for license provenance
         run: make -C work-admin ui-kit
+      - name: Materialize locked Docker UI Kit for license provenance
+        run: make -C docker ui-kit
       - name: Materialize locked Work Kanban UI Kit for license provenance
         run: make -C work-kanban ui-kit
       - name: Materialize locked Work Planning UI Kit for license provenance

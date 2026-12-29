@@ -1,0 +1,15 @@
+directories:
+    modules: .wippy
+    src: ./src
+modules:
+    - name: kickside/docker
+      version: 0.0.0
+    - name: userspace/docker-client
+      version: 0.1.1
+      hash: bf7401454fac0c7381170535bee7267bdd4e69bc38d90695ff1db98d4f2b12ce
+    - name: wippy/terminal
+      version: 0.4.6
+      hash: aa0c92b85c0dc2c96f00119a7eaa1ced569a2ac8899514d432aef0c910e73e63
+    - name: wippy/test
+      version: 0.4.25
+      hash: 7f173a9347ae2bc24ac01f9247696124cac6350b6c499e1d8a78950b49e45bae
