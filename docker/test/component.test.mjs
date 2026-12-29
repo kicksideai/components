@@ -36,16 +36,17 @@ test("one Docker entry and one lazy component served by the embedded bundle", ()
 test("Member composition cannot discover Docker without explicit View Docker", () => {
   const publicPolicies = policies.filter((p) => !p.meta.private);
   assert.deepEqual(publicPolicies.map((p) => p.name).sort(), [
-    "exec",
-    "logs",
-    "manage",
     "module_access",
-    "operate",
+    "operation_exec",
+    "operation_logs",
+    "operation_manage",
+    "operation_operate",
   ]);
   for (const p of publicPolicies) {
     assert.equal(p.meta.intent, "module_management");
     assert.deepEqual(p.groups, []);
     assert.ok(p.meta.title);
+    assert.ok(p.meta.comment);
   }
   assert.deepEqual(policy("module_access").meta.includes, [
     "kickside.docker.security:page_access",
@@ -69,7 +70,8 @@ test("distinct grants protect all writes, commands and log reads on the authenti
       ),
     );
     assert.equal(e.method, e.func === "inventory" ? "GET" : "POST");
-    if (e.func !== "inventory") assert.deepEqual(ids(e.func), [id]);
+    if (e.func !== "inventory")
+      assert.deepEqual(ids("operation_" + e.func), [id]);
     assert.equal(byName(e.func).method, e.func);
   }
   for (const p of policies)

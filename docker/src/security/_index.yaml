@@ -7,6 +7,7 @@ entries:
     kind: security.policy
     meta:
       title: View Docker
+      comment: Show Docker and inspect inventory and resource usage on all configured engines.
       intent: module_management
       surface: kickside.docker
       includes: [kickside.docker.security:page_access]
@@ -30,10 +31,11 @@ entries:
       actions: [env.get]
       resources: [kickside.docker:engines]
       effect: allow
-  - name: logs
+  - name: operation_logs
     kind: security.policy
     meta:
       title: Read Docker logs
+      comment: Read recent container output, which can include secrets. Requires View Docker.
       surface: kickside.docker
       intent: module_management
     groups: []
@@ -41,10 +43,11 @@ entries:
       actions: [access]
       resources: [kickside.docker:logs.endpoint]
       effect: allow
-  - name: operate
+  - name: operation_operate
     kind: security.policy
     meta:
       title: Operate Docker containers
+      comment: Start, stop, restart, pause and resume containers. Requires View Docker.
       surface: kickside.docker
       intent: module_management
     groups: []
@@ -52,10 +55,11 @@ entries:
       actions: [access]
       resources: [kickside.docker:operate.endpoint]
       effect: allow
-  - name: manage
+  - name: operation_manage
     kind: security.policy
     meta:
       title: Manage Docker resources
+      comment: Deploy and remove workloads, images, volumes and networks. Requires View Docker.
       surface: kickside.docker
       intent: module_management
     groups: []
@@ -63,10 +67,11 @@ entries:
       actions: [access]
       resources: [kickside.docker:manage.endpoint]
       effect: allow
-  - name: exec
+  - name: operation_exec
     kind: security.policy
     meta:
       title: Execute Docker commands
+      comment: Run shell commands inside containers. Reserve for trusted administrators. Requires View Docker.
       surface: kickside.docker
       intent: module_management
     groups: []
