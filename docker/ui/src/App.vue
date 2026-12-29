@@ -424,6 +424,10 @@ const allowedActions = computed(() => [
     : []),
   ...(rights.value.manage ? ["Remove"] : []),
 ]);
+const hasRowActions = computed(
+  () =>
+    rights.value.logs || rights.value.exec || allowedActions.value.length > 0,
+);
 async function perform(action: string, items: { name: string; id: string }[]) {
   if (busy.value) return;
   busy.value = true;
@@ -754,7 +758,7 @@ void refresh();
               <table class="containers" v-if="page === 'Containers'">
                 <thead>
                   <tr>
-                    <th>
+                    <th v-show="allowedActions.length">
                       <input
                         v-if="allowedActions.length"
                         aria-label="Select all"
@@ -796,7 +800,7 @@ void refresh();
                         />
                       </button>
                     </th>
-                    <th>Actions</th>
+                    <th>{{ hasRowActions ? "Actions" : "" }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -806,7 +810,7 @@ void refresh();
                     @click="open(r)"
                     :class="{ picked: selected.includes(r.id) }"
                   >
-                    <td @click.stop>
+                    <td v-show="allowedActions.length" @click.stop>
                       <input
                         type="checkbox"
                         v-if="allowedActions.length"
@@ -844,7 +848,8 @@ void refresh();
                     <td>{{ r.stack || "—" }}</td>
                     <td>{{ r.age }}</td>
                     <td>
-                      <div class="icons" @click.stop>
+                      <ChevronRight v-if="!hasRowActions" aria-hidden="true" />
+                      <div v-else class="icons" @click.stop>
                         <button
                           v-if="rights.logs"
                           title="Logs"

@@ -14,7 +14,7 @@ class r extends a {
   }
   static get vueConfig() {
     return e(
-      () => import("./App-DdeMpLad.js").then(({ default: o }) => ({
+      () => import("./App-a8QvkURL.js").then(({ default: o }) => ({
         rootComponent: o
       })),
       {
