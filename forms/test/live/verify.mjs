@@ -142,13 +142,25 @@ try {
   await d.locator('.rows button').filter({ hasText: title }).click()
   for (const width of [390, 1024, 1440]) {
     await p.setViewportSize({ width, height: 960 })
-    await p.waitForTimeout(250)
+    const palette = d.locator('.toolbox')
+    if (width === 390) {
+      const toggle = d.getByRole('button', { name: 'Insert a field' })
+      await toggle.waitFor()
+      assert.equal(await palette.isVisible(), false)
+      await toggle.click()
+      await palette.waitFor()
+      await d.getByRole('button', { name: 'Hide field types' }).click()
+      await palette.waitFor({ state: 'hidden' })
+    } else {
+      await palette.waitFor()
+    }
     assert.ok(
       await d.locator('.workspace').evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
       'Editor overflow at ' + width,
     )
   }
   await d.getByRole('button', { name: 'Publish', exact: true }).click()
+  assert.equal(await d.getByRole('button', { name: 'Publish revision' }).count(), 1)
   await d.getByRole('button', { name: 'Choose workflow' }).click()
   await d.getByText('Create automation').waitFor()
   const flow = process.env.FORMS_TEST_WORKFLOW

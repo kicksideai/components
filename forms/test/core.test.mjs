@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { EditSession, projectAnswers, problem } from '../static/core.js'
+import { EditSession, initial, projectAnswers, problem } from '../static/core.js'
 const definition = {
   sections: ['tax', 'ownership', 'mortgage'].map((id) => ({
     id,
@@ -201,7 +201,38 @@ test('adapter preserves unowned values, false and null and removes listeners', a
     widget.dispatchEvent(new CustomEvent('config-changed', { detail: { value } }))
     assert.deepEqual(s.draft.tax[0].values, { unowned: 'stay', value })
   }
+  widget.dispatchEvent(new CustomEvent("config-changed", { detail: {} }))
+  assert.deepEqual(s.draft.tax[0].values, { unowned: "stay" })
+  widget.dispatchEvent(new CustomEvent("config-changed", { detail: { value: "0" } }))
   dispose()
   widget.dispatchEvent(new CustomEvent('config-changed', { detail: {} }))
   assert.equal(s.draft.tax[0].values.value, '0')
+})
+test('initial rows have independent keys and validation follows section order and participation', () => {
+  const rows = initial(definition)
+  const ids = Object.values(rows).map(([row]) => row.id)
+  assert.equal(new Set(ids).size, 3)
+  const s = session()
+  const [tax, ownership] = definition.sections
+  assert.equal(s.validate([ownership, tax]).section, 'ownership')
+  assert.equal(s.validate(undefined, p => ({ participates: p.section !== 'tax' })).section, 'ownership')
+  assert.equal(s.validate(undefined, () => ({ required: false })), undefined)
+  edit(s, 'tax', '42')
+  assert.equal(s.validate([tax]), undefined)
+})
+
+test('a lost command reply retains the exact pending intent for reconciliation', async () => {
+  const s = session()
+  edit(s, 'tax', '42')
+  let dispatched
+  await assert.rejects(s.run([{ name: 'save', command: true }], {
+    execute(intent) {
+      dispatched = intent
+      throw Error('Connection lost')
+    },
+  }), /Connection lost/)
+  assert.deepEqual(s.pending, dispatched)
+  assert.equal(s.trace.at(-1).phase, 'unknown')
+  assert.equal(s.acknowledge(saved(dispatched)), true)
+  assert.equal(s.dirty.length, 0)
 })

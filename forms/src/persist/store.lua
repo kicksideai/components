@@ -307,12 +307,28 @@ end
 
 function M.pull(req)
     local config=req.config or {}
-    if not identifier(config.form_id) then return {success=false,error={code="invalid",message="Select a form."}} end
+    local function invalid(message)
+        return {success=false,error={code="invalid",message=message}}
+    end
+    if type(config) ~= "table" or not identifier(config.form_id) then return invalid("Select a form.") end
+    local start = nil
+    if config.after_seq ~= nil and config.after_seq ~= "" then
+        if type(config.after_seq) ~= "string" or not config.after_seq:match("^%d+$") or #config.after_seq > 15 then
+            return invalid("Start after must be a nonnegative response number.")
+        end
+        start = tonumber(config.after_seq)
+    end
+    local since = ""
+    if config.backfill_since ~= nil and config.backfill_since ~= "" then
+        if type(config.backfill_since) ~= "string" then return invalid("Expected an RFC3339 timestamp.") end
+        local parsed, parse_err = time.parse(time.RFC3339, config.backfill_since)
+        if parse_err or not parsed then return invalid("Expected an RFC3339 timestamp.") end
+        since = parsed:utc():format(time.RFC3339)
+    end
     local status,result=transaction(function(tx, _origin)
         local cursor=req.cursor or {}
-        local start=tonumber(config.after_seq)
         local after=math.max(tonumber(cursor.seq) or 0,start or 0)
-        if cursor.phase=="live" and not cursor.seq and not start and not config.backfill_since then
+        if cursor.phase=="live" and not cursor.seq and not start and since == "" then
             local row, row_err = first(tx,"SELECT seq FROM kickside_forms_catalog WHERE id=$1",{config.form_id})
             if row_err then return unavailable() end
             after=row and row.seq or 0
@@ -320,7 +336,7 @@ function M.pull(req)
         local limit=math.min(200,math.max(1,math.floor(tonumber(req.limit) or 100)))
         local rows, rows_err = query(tx,[[SELECT id,seq,created,revision,placement,answers FROM kickside_forms_responses
             WHERE form_id=$1 AND seq>$2 AND ($3='' OR placement=$3) AND created>=$5 ORDER BY seq LIMIT $4]],
-            {config.form_id,after,config.placement or "",limit,config.backfill_since or ""})
+            {config.form_id,after,config.placement or "",limit,since})
         if rows_err then return unavailable() end
         local items={}
         for _,r in ipairs(rows) do

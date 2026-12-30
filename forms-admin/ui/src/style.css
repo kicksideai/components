@@ -586,7 +586,21 @@ dt {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+.kx-btn.toggle-tools {
+  display: none;
+}
+summary {
+  cursor: pointer;
+  padding-block: 10px;
+}
 @container forms (max-width:760px) {
+  .tool-heading,
+  .toolbox:not(.expanded) {
+    display: none;
+  }
+  .kx-btn.toggle-tools {
+    display: inline-flex;
+  }
   .builder {
     display: flex;
     flex-direction: column;

@@ -48,6 +48,7 @@ const listing = ref<Summary[]>([]),
   error = ref(''),
   notice = ref('')
 const tabs = ['Design', 'Preview', 'Publish', 'Responses'] as const
+const showTools = ref(false)
 const tab = ref<(typeof tabs)[number]>('Design'),
   editing = ref(false),
   compact = ref(false)
@@ -141,6 +142,7 @@ function select(s: number, f = -1) {
   fi.value = f
 }
 function setDoc(d: Definition, r?: FormData) {
+  showTools.value = false
   previous = JSON.stringify(d)
   doc.value = d
   baseline.value = r ? previous : ''
@@ -230,6 +232,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => window.removeEventListener('beforeunload', guard))
 function add(type: Kind) {
+  showTools.value = false
   section.value.fields.push(field(type))
   fi.value = section.value.fields.length - 1
 }
@@ -478,13 +481,6 @@ async function download(file: { id: string; label: string }) {
         >
           Save draft
         </button>
-        <button
-          class="kx-btn kx-btn-primary"
-          :disabled="busy"
-          @click="tab === 'Publish' ? attempt(() => save('publish')) : switchTab('Publish')"
-        >
-          {{ tab === 'Publish' ? 'Publish revision' : 'Continue →' }}
-        </button>
       </header>
       <div v-if="tab === 'Design'" class="builder">
         <aside>
@@ -503,8 +499,11 @@ async function download(file: { id: string; label: string }) {
             >{{ s.title }}<small>{{ s.fields.length }}</small>
           </button>
           <hr />
-          <h3>Insert a field</h3>
-          <div class="toolbox">
+          <h3 class="tool-heading">Insert a field</h3>
+          <button class="kx-btn kx-btn-ghost toggle-tools" :aria-expanded="showTools" @click="showTools = !showTools">
+            <Plus v-if="!showTools" />{{ showTools ? 'Hide field types' : 'Insert a field' }}
+          </button>
+          <div class="toolbox" :class="{ expanded: showTools }">
             <button v-for="(tool, key) in tools" :key="key" @click="add(key)">
               <component :is="tool[1]" />{{ tool[0] }}
             </button>
@@ -523,11 +522,12 @@ async function download(file: { id: string; label: string }) {
               class="kx-iconbtn"
               :class="{ on: !compact }"
               aria-label="Desktop"
+              :aria-pressed="!compact"
               @click="compact = false"
             >
               <Monitor />
             </button>
-            <button class="kx-iconbtn" :class="{ on: compact }" aria-label="Phone" @click="compact = true">
+            <button class="kx-iconbtn" :class="{ on: compact }" aria-label="Phone" :aria-pressed="compact" @click="compact = true">
               <Smartphone />
             </button>
           </div>
@@ -778,9 +778,10 @@ async function download(file: { id: string; label: string }) {
           <template v-else-if="doc.audience === 'open'">
             <a :href="url" target="_blank" rel="noopener noreferrer">{{ url }} <ExternalLink /></a>
             <button class="kx-btn kx-btn-ghost" @click="attempt(() => copy(url))"><Copy />Copy link</button>
-            <label v-if="doc.frame">Web Component<textarea rows="4" readonly :value="embed" /></label>
-            <label v-if="doc.frame"
-              >Embed code<textarea
+            <details v-if="doc.frame">
+              <summary>Embed on a website</summary>
+              <label>Web Component<textarea rows="4" readonly :value="embed" /></label>
+              <label>Iframe<textarea
                 rows="4"
                 readonly
                 :value="
@@ -789,7 +790,8 @@ async function download(file: { id: string; label: string }) {
                   '&quot; title=&quot;Form&quot; width=&quot;100%&quot; height=&quot;720&quot;></iframe>'
                 "
               />
-            </label>
+              </label>
+            </details>
           </template>
           <template v-else-if="doc.audience === 'invite'">
             <p>Each invitation allows one response within 24 hours.</p>
