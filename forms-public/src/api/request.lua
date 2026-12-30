@@ -22,7 +22,7 @@ local function handle()
         b={action="shell"}
     else
         local content=req:header("Content-Type") or ""
-        if not content:lower():match("^application/json") then return send(415,{message="Expected JSON."}) end
+        if (content:lower() .. ";"):match("^%s*([^;]-)%s*;") ~= "application/json" then return send(415,{message="Expected JSON."}) end
         local raw,err=req:body()
         if err or not raw or #raw>1450000 then return send(413,{message="Request too large."}) end
         b=json.decode(raw)

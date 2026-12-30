@@ -24,6 +24,14 @@ local function status(req,expected)
 end
 local function define()
     test.describe("Forms",function()
+        test.it("uses one origin policy for hosted pages and embedding",function()
+            test.eq(schema.origin("https://Forms.Example.org:443"),"https://forms.example.org")
+            test.eq(schema.origin(origin),origin)
+            test.eq(schema.origin("https://pages.example.org:8443"),"https://pages.example.org:8443")
+            for _,value in ipairs({"disabled","http://forms.example.org","https://pages.example.org/path","https://pages.example.org:65536"}) do
+                test.is_nil(schema.origin(value))
+            end
+        end)
         test.it("rejects unknown attributes, controls and duplicate IDs",function()
             local d=document()
             local f=d.sections[1].fields[1]
@@ -166,6 +174,43 @@ local function define()
             status(b,201)
             local _,download=repository.admin({action="download",id=f.id,file=attached.file},"owner")
             test.eq(download.content,file.content)
+            local code,page=repository.admin({action="responses",id=f.id},"owner")
+            test.eq(code,200)
+            local metadata=page.responses[1].files[1]
+            test.eq(metadata.id,attached.file)
+            test.eq(metadata.label,file.label)
+            test.eq(metadata.content,nil)
+            test.eq(metadata.receipt,nil)
+        end)
+        test.it("pages responses with the labels of only the revisions in range",function()
+            local f=publish()
+            local other=publish()
+            status(answer(other),201)
+            for _=1,99 do status(answer(f),201) end
+            local d=document()
+            d.sections[1].fields[1].label="Updated name"
+            local code,updated=repository.admin({action="publish",id=f.id,version=1,definition=d},"owner")
+            test.eq(code,200)
+            status(answer(updated),201)
+            local last=status(answer(updated),201)
+            local request={id=f.id,action="responses"}
+            local _,page=repository.admin(request,"owner")
+            test.eq(page.count,101)
+            test.eq(#page.responses,100)
+            test.eq(page.labels["1"].name,"Name")
+            test.eq(page.labels["2"].name,"Updated name")
+            request.after=page.responses[100].seq
+            local _,tail=repository.admin(request,"owner")
+            test.eq(#tail.responses,1)
+            test.eq(tail.responses[1].id,last.receipt)
+            test.eq(tail.labels["1"],nil)
+            test.eq(tail.labels["2"].name,"Updated name")
+            request.after=101
+            local _,empty=repository.admin(request,"owner")
+            test.eq(#empty.responses,0)
+            request.after=-1
+            local invalid=repository.admin(request,"owner")
+            test.eq(invalid,400)
         end)
         test.it("rejects invalid workflow boundaries instead of replaying history",function()
             local f = publish()

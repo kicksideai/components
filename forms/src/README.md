@@ -60,6 +60,8 @@ For workspace-only installations omit the public origin. It defaults to `disable
 
 Keep the listener private behind a TLS proxy. Route only the dedicated Forms origin to it and preserve Origin. Use a host outside the scope of workspace cookies. Set body and traffic limits at the proxy. No authenticated API is mounted on this listener.
 
+Set the public origin to `disabled` to pause external delivery. Existing public pages become unavailable and editors cannot create new invitations. This preserves published records and unexpired invitations. Withdraw a form or revoke its invitations for permanent removal of access. Use an HTTPS origin without a path. HTTP is limited to localhost and 127.0.0.1 for development.
+
 Grant **Answer workspace forms** to participants. **Manage forms and responses** covers all forms, response downloads and the automation source in this installation. Treat it as an administrative permission. Grant provider access only to trusted editors. The source reads accepted records including their field values. Check destination access and data retention before connecting a workflow.
 
 ## Definition contract

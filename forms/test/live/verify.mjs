@@ -36,6 +36,13 @@ const definition = {
 const f = await cmd({ action: 'publish', definition })
 const { url } = await cmd({ action: 'invite', id: f.id })
 const u = new URL(url)
+const invitationPage = await fetch(u)
+assert.equal(invitationPage.status, 200)
+assert.equal(invitationPage.headers.get('cache-control'), 'no-store')
+assert.equal(invitationPage.headers.get('referrer-policy'), 'no-referrer')
+assert.equal(invitationPage.headers.get('x-content-type-options'), 'nosniff')
+assert.match(invitationPage.headers.get('content-security-policy'), /frame-ancestors 'none'/)
+await invitationPage.text()
 const inviteToken = new URLSearchParams(u.hash.slice(1)).get('invite')
 const submit = async (request) => {
   const r = await fetch(url, {
@@ -111,6 +118,9 @@ try {
       definition: { ...definition, audience: 'open', template: 'split', frame },
     })
   ).id
+  const page = await fetch(u.origin + '/f/' + openId)
+  assert.equal(page.headers.get('content-security-policy').split('frame-ancestors ')[1], frame)
+  await page.text()
   await mobile.goto(frame)
   const panel = mobile.frameLocator('kickside-public-form iframe')
   await panel.locator('aside').waitFor()

@@ -42,6 +42,22 @@ local function scalar(f, v)
     if f.type == "file" then return #v == 36 and v:match("^[%da-f%-]+$") end
     return true
 end
+-- Match the browser's serialized Origin. Only loopback development listeners
+-- may use plain HTTP. The same rule applies to the optional embedding host.
+function M.origin(value)
+    if not text(value,255) then return nil end
+    local address = value:lower()
+    local scheme, host, rest = address:match("^(https?)://([%w%.%-]+)(.*)$")
+    if not scheme or not host or not rest then return nil end
+    if scheme == "http" and host ~= "localhost" and host ~= "127.0.0.1" then return nil end
+    if host:match("^%.") or host:match("%.$") or host:find("..",1,true) then return nil end
+    if rest == "" then return address end
+    local port = tonumber(rest:match("^:(%d+)$") or "0") or 0
+    if port < 1 or port > 65535 then return nil end
+    local base = scheme .. "://" .. host
+    if port == (scheme == "https" and 443 or 80) then return base end
+    return base .. ":" .. tostring(port)
+end
 function M.check(d)
     if not only(d,{title=true, description=true, layout=true, theme=true, template=true, sections=true, audience=true,
         placement=true, frame=true, submit=true, thanks=true}) or not text(d.title,120)
@@ -54,8 +70,7 @@ function M.check(d)
         if d[name] ~= nil and (type(d[name]) ~= "string" or #d[name]>1000) then return "Invalid form text." end
     end
     if d.placement and d.placement ~= "" and not key(d.placement) then return "Use a placement ID starting with a letter." end
-    if d.frame and d.frame ~= "" and (not text(d.frame,255) or
-        not (d.frame:match("^https://[%w%.%-]+:?%d*$") or d.frame:match("^http://127%.0%.0%.1:%d+$") or d.frame:match("^http://localhost:%d+$"))) then
+    if d.frame ~= nil and d.frame ~= "" and not M.origin(d.frame) then
         return "Enter an exact HTTPS embedding origin without a path."
     end
     local ids = {}
