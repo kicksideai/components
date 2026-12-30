@@ -38,7 +38,7 @@ local function file(req: http.Request): (Body?, error?)
     local _, close_err = stream:close()
     if read_err or close_err then return nil, read_err or close_err end
     return {action = "upload", id = single(form.values, "id"), request = single(form.values, "request"),
-        revision = tonumber(single(form.values, "revision")), field = single(form.values, "field"), token = single(form.values, "token"),
+        revision = single(form.values, "revision"), field = single(form.values, "field"), token = single(form.values, "token"),
         label = part:name(), mime_type = part:header("Content-Type"), content = table.concat(chunks)}
 end
 
@@ -50,7 +50,10 @@ function M.read(req: http.Request): (Body?, error?)
     if err or not raw then return nil, invalid("The request could not be read.") end
     local body = json.decode(raw)
     if type(body) ~= "table" or body.action == "shell" or body.action == "upload" then return nil, invalid("Invalid request.") end
-    return body
+    -- The size that the limit of a request applies to.
+    local request = body :: Body
+    request.size = #raw
+    return request
 end
 
 function M.guard(res: http.Response)

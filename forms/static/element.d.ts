@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import type { Definition, Draft, Context, EditSession, Flags, Issue, Path } from './core.js'
 export function registerControl(key: string, tag: string): void
-// An attachment arrives as FormData with request, field and file. The host adds
-// the form and its revision.
+// The element builds the whole request, and send transmits it unchanged. An
+// attachment arrives as FormData.
 export type Send = (
   body: { action: 'submit'; request: string; answers: Draft } | FormData,
 ) => Promise<{
@@ -23,6 +23,8 @@ export class FormElement extends HTMLElement {
     options: {
       values?: Draft
       request?: string
+      // What names the form to its server: its id, its revision, an invitation.
+      body?: Record<string, string | number>
       initialSection?: string
       step?: (id: string) => void
       context?: Context

@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- One transaction per call. An error from the work rolls it back.
-local json = require("json")
 local registry = require("registry")
 local sql = require("sql")
+local component = require("component")
 local failure = require("failure")
 local schema = require("schema")
 local types = require("types")
@@ -39,13 +39,6 @@ function M.write(tx: Tx, statement: string, args: {unknown}?): (integer?, error?
     return result.rows_affected
 end
 
-function M.decode(text: unknown, what: string): (unknown?, error?)
-    if type(text) ~= "string" then return nil, failure.unreadable(what) end
-    local value, err = json.decode(text)
-    if err or type(value) ~= "table" then return nil, failure.unreadable(what) end
-    return value
-end
-
 function M.transaction<T>(work: (Tx, types.Config) -> (T?, error?)): (T?, error?)
     local config, config_err = M.config()
     if config_err or not config then return nil, config_err end
@@ -63,6 +56,16 @@ function M.transaction<T>(work: (Tx, types.Config) -> (T?, error?)): (T?, error?
     if err then return nil, err end
     if end_err or release_err then return nil, failure.storage(end_err or release_err) end
     return value
+end
+
+-- changing writes to one form. A form that is gone or being deleted takes no more writes.
+function M.changing<T>(id: string, work: (Tx, types.Config) -> (T?, error?)): (T?, error?)
+    return M.transaction(function(tx, config): (T?, error?)
+        local fenced = component.fence(tx, id, config.db_id)
+        if fenced and errors.is(fenced, errors.NOT_FOUND) then return nil, failure.absent() end
+        if fenced then return nil, fenced end
+        return work(tx, config)
+    end)
 end
 
 return M

@@ -12,6 +12,10 @@ entries:
     kind: ns.dependency
     component: kickside/contract
     version: ">=0.3.20"
+  - name: dep.core
+    kind: ns.dependency
+    component: kickside/core
+    version: ">=0.3.7"
   - name: dep.component
     kind: ns.dependency
     component: kickside/component

@@ -5,16 +5,18 @@ entries:
   - name: database
     kind: library.lua
     source: file://database.lua
-    modules: [json, registry, sql]
+    modules: [registry, sql]
     imports:
+      component: kickside.component:component
       failure: kickside.forms.domain:failure
       schema: kickside.forms.domain:schema
       types: kickside.forms:types
   - name: forms
     kind: library.lua
     source: file://forms.lua
-    modules: [json]
     imports:
+      canonical_json: kickside.contract:canonical_json
+      persisted_json: kickside.contract:persisted_json
       database: kickside.forms.persist:database
       failure: kickside.forms.domain:failure
       types: kickside.forms:types
@@ -36,8 +38,10 @@ entries:
   - name: responses
     kind: library.lua
     source: file://responses.lua
-    modules: [json, time, uuid]
+    modules: [time, uuid]
     imports:
+      canonical_json: kickside.contract:canonical_json
+      persisted_json: kickside.contract:persisted_json
       database: kickside.forms.persist:database
       files: kickside.forms.persist:files
       types: kickside.forms:types

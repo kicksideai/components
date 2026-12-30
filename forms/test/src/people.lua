@@ -7,21 +7,20 @@ local json = require("json")
 local process = require("process")
 local security = require("security")
 local system = require("system")
-local time = require("time")
 local uuid = require("uuid")
 local identity = require("identity")
 local reconcile = require("reconcile")
+local waiting = require("waiting")
 local M = {MEMBERS = "kickside.security.groups:members"}
 local PROJECTOR = "kickside.security.service:scope_projection.service"
 local projected = false
 
 local function project()
     if projected then return end
-    local deadline = time.now():add(30 * time.SECOND)
-    while not process.registry.lookup(PROJECTOR) do
-        assert(time.now():before(deadline), "scope projection service did not register")
-        time.sleep("50ms")
-    end
+    -- The service logs its start once it is registered.
+    waiting.until_true("logs", "logs.entry", "scope projection service did not register", function()
+        return process.registry.lookup(PROJECTOR) ~= nil
+    end)
     assert(reconcile.trigger())
     projected = true
 end

@@ -12,4 +12,5 @@ entries:
   - name: request
     kind: library.lua
     source: file://request.lua
-    modules: [hash, json]
+    imports:
+      canonical_json: kickside.contract:canonical_json

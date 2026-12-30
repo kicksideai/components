@@ -3,8 +3,8 @@ local forms = require("forms_client")
 local people = require("people")
 local security = require("security")
 local test = require("test")
-local time = require("time")
 local uuid = require("uuid")
+local waiting = require("waiting")
 local READ, WRITE = 1, 3
 
 local function share(owner, form, person, mask)
@@ -19,12 +19,11 @@ local function titles(person, search)
     return found
 end
 
+-- Core reports the finished deletion job to every retention owner.
 local function gone(form)
-    local deadline = time.now():add(60 * time.SECOND)
-    while #forms.rows("SELECT component_id FROM kickside_components WHERE component_id=$1", {form.id}) > 0 do
-        assert(time.now():before(deadline), "form deletion did not finish")
-        time.sleep("50ms")
-    end
+    waiting.until_true("forms-test", "retention", "form deletion did not finish", function()
+        return #forms.rows("SELECT component_id FROM kickside_components WHERE component_id=$1", {form.id}) == 0
+    end)
 end
 
 local function define()
@@ -64,6 +63,12 @@ local function define()
                 forms.admin(editor, {action = "save", id = form.id, version = 0, definition = second}, 409)
             end
             test.eq(titles(owner)[form.id].title, "Accepted title")
+            local _, code = forms.without("kickside_forms_revisions", function()
+                return forms.admin(owner, {action = "publish", id = form.id, version = 2, definition = second})
+            end)
+            test.eq(code, 503)
+            test.eq(titles(owner)[form.id].title, "Accepted title")
+            test.eq(forms.admin(owner, {action = "get", id = form.id}, 200).definition.title, "Accepted title")
         end)
         test.it("shows status and counts in the public component meta", function()
             local owner = people.person()
@@ -122,12 +127,24 @@ local function define()
             local page = assert(forms.pull(owner, {config = {form_id = form.id}}))
             test.eq(page.error.code, "permission_denied")
         end)
+        test.it("opens the designer in System for a role that holds only its policy", function()
+            local tab, wanted = "kickside.forms.admin:settings_tab", {type = "ui.settings_tab"}
+            local designer = people.person({"app:form_designers"})
+            test.is_true(assert(designer.call("app:find", wanted, "app:probe_calls"))[tab])
+            test.is_nil(assert(people.person().call("app:find", wanted, "app:probe_calls"))[tab])
+        end)
         test.it("belongs to the member role as one capability", function()
             local member, outsider = people.scope({people.MEMBERS}), people.scope({"app:signed_in"})
             for _, id in ipairs({"kickside.forms:admin.endpoint", "kickside.forms:respond.endpoint"}) do
                 local actor = people.person().actor
                 test.eq(member:evaluate(actor, "access", id), "allow")
                 test.is_true(outsider:evaluate(actor, "access", id) ~= "allow")
+            end
+            local designer = people.scope({"app:form_designers"})
+            for _, id in ipairs({"kickside.forms.admin:page", "kickside.forms.admin:ui_static"}) do
+                local actor = people.person().actor
+                test.eq(designer:evaluate(actor, "access", id), "allow")
+                test.is_true(member:evaluate(actor, "access", id) ~= "allow")
             end
             local granting = assert(security.named_scope("kickside.forms:visitors"))
             test.is_true(granting:evaluate(people.person().actor, "access", "kickside.forms:respond.endpoint") ~= "allow")

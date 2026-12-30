@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Drafts, published revisions and the response counter of a form.
-local json = require("json")
+local canonical_json = require("canonical_json")
+local persisted_json = require("persisted_json")
 local database = require("database")
 local failure = require("failure")
 local types = require("types")
@@ -14,9 +15,14 @@ function M.get(tx: database.Tx, id: string): (types.FormRow?, error?)
     return row :: types.FormRow
 end
 
--- lock serializes changes of one form: publication, acceptance and the order of its responses.
-function M.lock(tx: database.Tx, id: string): (types.FormRow?, error?)
+-- hold serializes changes of one form: publication, acceptance and the order of its responses.
+function M.hold(tx: database.Tx, id: string): error?
     local _, err = database.write(tx, "UPDATE kickside_forms_catalog SET seq=seq WHERE id=$1", {id})
+    return err
+end
+
+function M.lock(tx: database.Tx, id: string): (types.FormRow?, error?)
+    local err = M.hold(tx, id)
     if err then return nil, err end
     return M.get(tx, id)
 end
@@ -53,7 +59,7 @@ function M.revision(tx: database.Tx, id: string, revision: integer): (types.Defi
     local row, err = database.first(tx, "SELECT body FROM kickside_forms_revisions WHERE form_id=$1 AND revision=$2", {id, revision})
     if err then return nil, err end
     if not row then return nil, failure.absent("Form revision unavailable.") end
-    local body, decode_err = database.decode(row.body, "form revision")
+    local body, decode_err = persisted_json.decode_table(row.body, "form revision")
     if decode_err then return nil, decode_err end
     return body :: types.Definition
 end
@@ -67,26 +73,30 @@ function M.history(tx: database.Tx, id: string, offset: integer): ({types.Row}?,
     return rows, nil, more
 end
 
--- remove deletes the form itself once its files and responses are gone.
-function M.remove(tx: database.Tx, id: string): error?
-    for _, statement in ipairs({
-        "DELETE FROM kickside_forms_activity WHERE form_id=$1",
-        "DELETE FROM kickside_forms_revisions WHERE form_id=$1",
-        "DELETE FROM kickside_forms_catalog WHERE id=$1",
-    }) do
-        local _, err = database.write(tx, statement, {id})
-        if err then return err end
+-- clear deletes one batch of a form's rows, and the form itself once none is left.
+function M.clear(tx: database.Tx, id: string, limit: integer): (boolean?, error?)
+    local left = limit
+    for _, rows in ipairs({{"responses", "id"}, {"invitations", "id"}, {"activity", "revision,event"}, {"revisions", "revision"}}) do
+        local name, key = "kickside_forms_" .. rows[1], rows[2]
+        local removed, err = database.write(tx, "DELETE FROM " .. name .. " WHERE form_id=$1 AND (" .. key .. ") IN (SELECT " .. key
+            .. " FROM " .. name .. " WHERE form_id=$1 LIMIT $2)", {id, left})
+        if err or not removed then return nil, err end
+        left = left - removed
+        if left == 0 then return false end
     end
-    return nil
+    local _, err = database.write(tx, "DELETE FROM kickside_forms_catalog WHERE id=$1", {id})
+    if err then return nil, err end
+    return true
 end
 
+-- close takes the form off line. A form that is being deleted stays closed.
 function M.close(tx: database.Tx, id: string): error?
     local _, err = database.write(tx, "UPDATE kickside_forms_catalog SET live=0 WHERE id=$1", {id})
     return err
 end
 
-function M.encode(definition: types.Definition): string
-    return json.encode(definition) :: string
+function M.encode(definition: types.Definition): (string?, error?)
+    return canonical_json.encode(definition)
 end
 
 return M

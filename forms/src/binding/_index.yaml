@@ -38,12 +38,16 @@ entries:
       policies: [kickside.forms.security:storage]
   - name: request_form
     kind: function.lua
+    meta:
+      uses:
+        - {function: "kickside.inbox.sink:inbox_write", optional: true}
     source: file://request.lua
     method: run
     modules: [contract, security, uuid]
     imports:
       answering: kickside.forms.command:answering
       requests: kickside.forms.domain:request
+      schema: kickside.forms.domain:schema
     security:
       policies: [kickside.forms.security:storage]
   - name: form

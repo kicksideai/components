@@ -16,7 +16,7 @@ function M.get_status(): (Status?, error?)
 end
 
 function M.delete(): {success: boolean, error: error?}
-    local err = removal.delete(ctx.get("component_id") :: string)
+    local err = removal.delete(ctx.get("component_id") :: string, time.now():unix())
     return {success = err == nil, error = err}
 end
 

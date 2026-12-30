@@ -7,8 +7,8 @@ const own = (obj, key) => Object.hasOwn(obj, key)
 export const answer = (values, field) => (own(values, field) ? values[field] : undefined)
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 const rowAt = (state, p) => state[p.section]?.find((row) => row.id === p.rowId)
-// One request, as Data Sync and Workflows accept it. The reserve covers what surrounds the answers.
-const LIMIT = 1048576 - 4096
+// One request, as large as an item of Data Sync or an input of Workflows may be.
+const LIMIT = 1048576
 const bytes = (value) => new TextEncoder().encode(JSON.stringify(value)).length
 const equalPath = (a, b) => a.section === b.section && a.rowId === b.rowId && a.field === b.field
 export function initial(definition) {
@@ -111,12 +111,12 @@ export function validate(
   }
 }
 // oversized names the longest answer of a request above the limit.
-export function oversized(definition, answers) {
-  if (bytes(answers) <= LIMIT) return
+export function oversized(definition, request) {
+  if (bytes(request) <= LIMIT) return
   let longest
   let size = 0
   for (const s of definition.sections) {
-    for (const row of answers[s.id] ?? []) {
+    for (const row of request.answers[s.id] ?? []) {
       for (const f of s.fields) {
         const length = own(row.values, f.id) ? bytes(row.values[f.id]) : 0
         if (length <= size) continue

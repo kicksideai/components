@@ -323,8 +323,8 @@ test('answers above one request name the longest field', () => {
   const answers = (a, b) => ({
     log: [{ id: 'first', values: { Transcript: 'a'.repeat(a), Notes: 'ž'.repeat(b) } }],
   })
-  assert.equal(oversized(d, answers(500000, 260000)), undefined)
-  assert.deepEqual(oversized(d, answers(500000, 300000)), {
+  assert.equal(oversized(d, { answers: answers(500000, 260000) }), undefined)
+  assert.deepEqual(oversized(d, { answers: answers(500000, 300000) }), {
     section: 'log',
     rowId: 'first',
     field: 'Notes',

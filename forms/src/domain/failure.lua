@@ -18,9 +18,6 @@ end
 function M.conflict(message: string, code: string): error
     return make(errors.CONFLICT, message, code)
 end
-function M.unreadable(what: string): error
-    return make(errors.INTERNAL, "Stored " .. what .. " cannot be read", "stored_value_unreadable")
-end
 function M.storage(cause: unknown): error
     return errors.new({kind = errors.UNAVAILABLE, retryable = true, message = "Forms storage failed: " .. tostring(cause),
         details = {code = "storage_unavailable"}}) :: error

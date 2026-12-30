@@ -4,6 +4,7 @@ local answering = require("answering")
 local contract = require("contract")
 local security = require("security")
 local requests = require("requests")
+local schema = require("schema")
 local uuid = require("uuid")
 type Opened = {definition: {title: string}}
 
@@ -22,10 +23,9 @@ local function run(args)
     local config=args.config
     local input=args.input
     local id=config.form_id
-    local revision=config.revision
+    local revision=schema.revision(config.revision)
     local request=input.request_id
-    if type(id)~="string" or type(revision)~="number"
-        or revision<1 or revision%1~=0 then return invalid("Choose a published form and revision.") end
+    if type(id)~="string" or not revision then return invalid("Choose a published form and revision.") end
     if type(request)~="string" or not uuid.validate(request) then
         return invalid("Name this request by a UUID and keep it on a retry.")
     end
@@ -36,7 +36,8 @@ local function run(args)
     if not sink or not contract.is(sink,"kickside.data:writable") then
         return invalid("Install Inbox to request a form.")
     end
-    local item=requests.reference(actor:id(),id,revision,request)
+    local item,reference_err=requests.reference(actor:id(),id,revision,request)
+    if reference_err then return nil,reference_err end
     local title=(opened :: Opened).definition.title
     local receipt,write_err=sink:write({
         origin="kickside.forms:request_form",config={},sink_op="upsert",

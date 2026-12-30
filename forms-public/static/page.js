@@ -3,24 +3,24 @@ import '../runtime/element.js'
 import { progress, forget } from './progress.js'
 const form = document.querySelector('kickside-form')
 const token = new URLSearchParams(location.hash.slice(1)).get('invite')
+const invited = token ? { token } : {}
 history.replaceState(null, '', location.pathname)
 async function call(body) {
   const upload = body instanceof FormData
-  if (upload && token) body.set('token', token)
   const response = await fetch(location.pathname, {
     method: 'POST',
     credentials: 'omit',
     headers: upload ? {} : { 'Content-Type': 'application/json' },
-    body: upload ? body : JSON.stringify({ ...body, token }),
+    body: upload ? body : JSON.stringify(body),
   })
   if (response.status >= 500) throw Error('No confirmation')
-  if (!token && [403, 404].includes(response.status)) forget()
+  if (!token && !upload && [403, 404].includes(response.status)) forget()
   return response.json()
 }
 async function load() {
   form.message('Opening form…')
   try {
-    const result = await call({ action: 'open' })
+    const result = await call({ ...invited, action: 'open' })
     if (!result.definition) return form.message(result.receipt ? 'Response received.' : (result.error ?? 'Form unavailable.'))
     const { definition, revision } = result
     const events = new Set()
@@ -42,11 +42,8 @@ async function load() {
           if (definition.layout === 'steps') count('step.' + id)
           persist?.()
         },
-        send(body) {
-          if (!(body instanceof FormData)) return call({ ...body, revision })
-          body.set('revision', revision)
-          return call(body)
-        },
+        body: { ...invited, revision },
+        send: call,
       })
     if (token) mount()
     else progress(form, definition, revision, mount)

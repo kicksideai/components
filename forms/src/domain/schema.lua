@@ -2,10 +2,8 @@
 -- Only declarative operations have a client projection. No command names or provider bindings.
 local json = require("json")
 local M = {}
--- Data Sync refuses an item above 1 MiB and Workflows an input above it. The
--- reserve covers what surrounds the answers in such an item.
+-- One request, as large as an item of Data Sync or an input of Workflows may be.
 M.LIMIT = 1048576
-local RESERVE = 4096
 -- The browser counts whole numbers exactly up to this one.
 local EXACT = 9007199254740991
 local measured = {text=true, email=true, textarea=true, decimal=true}
@@ -21,6 +19,16 @@ local function length(v)
 end
 local function whole(v)
     return type(v) == "number" and v % 1 == 0 and v >= -EXACT and v <= EXACT
+end
+-- count reads a whole number from JSON or from its one decimal spelling.
+function M.count(v)
+    if type(v) == "string" and (v == "0" or v:match("^[1-9]%d*$")) then v = tonumber(v) end
+    if not whole(v) or v < 0 then return nil end
+    return math.floor(v)
+end
+function M.revision(v)
+    local number = M.count(v)
+    return number ~= 0 and number or nil
 end
 local function key(v)
     return text(v) and v:match("^[a-zA-Z][a-zA-Z0-9_%-]*$") ~= nil
@@ -191,23 +199,23 @@ local function validate_section(s,rows,observed,files)
     end
 end
 -- oversized names the longest answer of a request above the limit.
-local function oversized(d, answers)
-    if #json.encode(answers) + #(d.placement or "") + RESERVE <= M.LIMIT then return nil end
-    local longest, size
+local function oversized(d, answers, size)
+    if size <= M.LIMIT then return nil end
+    local longest, most
     for _,s in ipairs(d.sections) do
         for _,row in ipairs(answers[s.id] or {}) do
             for _,f in ipairs(s.fields) do
                 local v = row.values[f.id]
                 local bytes = v ~= nil and #json.encode(v) or 0
-                if bytes > (size or 0) then
-                    longest, size = issue(s,row.id,f,"Your answers are too long to send. Shorten "..f.label.." first."), bytes
+                if bytes > (most or 0) then
+                    longest, most = issue(s,row.id,f,"Your answers are too long to send. Shorten "..f.label.." first."), bytes
                 end
             end
         end
     end
     return longest
 end
-function M.validate(d, answers)
+function M.validate(d, answers, size)
     if type(answers)~="table" then return {message="Expected answers."} end
     local known,files,observed={},{},{}
     for _,s in ipairs(d.sections) do
@@ -218,7 +226,7 @@ function M.validate(d, answers)
         end
     end
     if not only(answers,known) then return {message="Unexpected section."} end
-    return oversized(d,answers),files
+    return oversized(d,answers,size),files
 end
 -- Only validated, active answers reach this calculation.
 function M.outcome(d, answers)

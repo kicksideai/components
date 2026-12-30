@@ -4,6 +4,7 @@ local time = require("time")
 local access = require("access")
 local database = require("database")
 local failure = require("failure")
+local persisted_json = require("persisted_json")
 local requests = require("requests")
 local responses = require("responses")
 local types = require("types")
@@ -36,12 +37,14 @@ local function since(boundary: unknown): (string?, error?)
 end
 
 local function item(form_id: string, row: types.Row): (Item?, error?)
-    local fields, err = database.decode(row.answers, "response")
+    local fields, err = persisted_json.decode_table(row.answers, "response")
     if err then return nil, err end
+    local reference, reference_err = requests.reference(row.actor_id, form_id, row.revision, row.request_id)
+    if reference_err then return nil, reference_err end
     local id = row.id :: string
     return {item_key = id, dedup_key = id, op = "upsert", occurred_at = row.created :: string, payload = {
         form_id = form_id, revision = row.revision, submission_id = id, score = row.score, placement = row.placement, fields = fields,
-        request_ref = requests.reference(row.actor_id, form_id, row.revision, row.request_id)}}
+        request_ref = reference}}
 end
 
 function M.pull(req: Pull): Page

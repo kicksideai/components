@@ -31,7 +31,7 @@ local ddl = {
     [[CREATE INDEX kickside_forms_responses_age ON kickside_forms_responses(created,id)]],
     [[CREATE INDEX kickside_forms_files_due ON kickside_forms_files(due,version_id) WHERE due IS NOT NULL]],
     [[CREATE INDEX kickside_forms_files_response ON kickside_forms_files(response_id) WHERE response_id<>'']],
-    [[CREATE INDEX kickside_forms_files_form ON kickside_forms_files(form_id)]]
+    [[CREATE INDEX kickside_forms_files_form ON kickside_forms_files(form_id,version_id)]]
 }
 local TABLES = {"activity", "files", "responses", "invitations", "revisions", "catalog"}
 

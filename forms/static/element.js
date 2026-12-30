@@ -214,6 +214,7 @@ export class FormElement extends HTMLElement {
         if (file.size > FILE_BYTES) return rejectFile('Choose a file up to 25 MiB.')
         const current = this.session
         const upload = new FormData()
+        for (const [name, value] of Object.entries(this.options.body ?? {})) upload.set(name, value)
         upload.set('request', this.request)
         upload.set('field', f.id)
         upload.set('file', file, file.name)
@@ -434,10 +435,15 @@ export class FormElement extends HTMLElement {
     }
     const current = this.session
     try {
-      const answers = this.retry?.answers ?? projectAnswers(d, current.draft, this.options.flags)
-      const excess = oversized(d, answers)
+      const request = this.retry ?? {
+        ...this.options.body,
+        action: 'submit',
+        request: this.request,
+        answers: projectAnswers(d, current.draft, this.options.flags),
+      }
+      const excess = oversized(d, request)
       if (excess) return this.issue(excess)
-      this.retry ??= { action: 'submit', request: this.request, answers }
+      this.retry = request
     } catch (error) {
       this.alert.textContent = error.message
       return

@@ -1,14 +1,15 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Accepted responses. The form counts their positions, so a deleted response leaves no row.
-local json = require("json")
 local time = require("time")
 local uuid = require("uuid")
+local canonical_json = require("canonical_json")
 local database = require("database")
 local files = require("files")
+local persisted_json = require("persisted_json")
 local types = require("types")
 local M = {}
 local PAGE = 100
-type Accepted = {id: string, fingerprint: string}
+type Accepted = {id: string, fingerprint: string, revision: integer}
 type New = {form_id: string, revision: integer, seq: integer, request: string, actor: string, fingerprint: string,
     answers: types.Answers, placement: string, score: integer}
 type Page = {responses: {types.Row}, labels: {[string]: {[string]: string}}, more: boolean}
@@ -18,9 +19,11 @@ local function stamp(seconds: integer): string
     return time.unix(seconds, 0):utc():format(time.RFC3339) :: string
 end
 
-function M.find(tx: database.Tx, form_id: string, actor: string, request: string): (Accepted?, error?)
-    local row, err = database.first(tx, "SELECT id,fingerprint FROM kickside_forms_responses WHERE form_id=$1 AND actor_id=$2 AND request_id=$3",
-        {form_id, actor, request})
+-- find looks a request up by the two names its respondent can have: the account
+-- or "visitor", and the holder of an invitation.
+function M.find(tx: database.Tx, form_id: string, person: string, holder: string, request: string): (Accepted?, error?)
+    local row, err = database.first(tx, [[SELECT id,fingerprint,revision FROM kickside_forms_responses
+        WHERE form_id=$1 AND actor_id IN ($2,$3) AND request_id=$4]], {form_id, person, holder, request})
     return row :: Accepted?, err
 end
 
@@ -39,11 +42,13 @@ end
 
 function M.add(tx: database.Tx, response: New, now: integer): (string?, error?)
     local id = uuid.v4()
+    local answers, encode_err = canonical_json.encode(response.answers)
+    if encode_err then return nil, encode_err end
     local _, count_err = database.write(tx, "UPDATE kickside_forms_catalog SET seq=seq+1,responses=responses+1 WHERE id=$1", {response.form_id})
     if count_err then return nil, count_err end
     local _, err = database.write(tx, [[INSERT INTO kickside_forms_responses(id,form_id,revision,seq,request_id,actor_id,fingerprint,answers,placement,created,score)
         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)]], {id, response.form_id, response.revision, response.seq, response.request, response.actor,
-        response.fingerprint, json.encode(response.answers), response.placement, stamp(now), response.score})
+        response.fingerprint, answers, response.placement, stamp(now), response.score})
     if err then return nil, err end
     return id
 end
@@ -63,9 +68,13 @@ function M.older(tx: database.Tx, now: integer, days: integer, limit: integer): 
     return rows :: {{id: string, form_id: string}}?, err
 end
 
-function M.clear(tx: database.Tx, form_id: string, limit: integer): (integer?, error?)
-    return database.write(tx, [[DELETE FROM kickside_forms_responses WHERE id IN (
-        SELECT id FROM kickside_forms_responses WHERE form_id=$1 LIMIT $2)]], {form_id, limit})
+-- oldest answers with the time of the first response, in seconds.
+function M.oldest(tx: database.Tx): (integer?, error?)
+    local row, err = database.first(tx, "SELECT MIN(created) AS created FROM kickside_forms_responses")
+    if err or not row or row.created == nil then return nil, err end
+    local at, parse_err = time.parse(time.RFC3339, row.created :: string)
+    if parse_err or not at then return nil, parse_err end
+    return at:unix()
 end
 
 -- page reads answers together with the labels of the revisions they were given in.
@@ -82,7 +91,7 @@ function M.page(tx: database.Tx, form_id: string, after: integer): (Page?, error
     if revision_err or not revisions then return nil, revision_err end
     local scored: {[string]: boolean} = {}
     for _, item in ipairs(revisions) do
-        local body, decode_err = database.decode(item.body, "form revision")
+        local body, decode_err = persisted_json.decode_table(item.body, "form revision")
         if decode_err then return nil, decode_err end
         local names: {[string]: string}, key = {}, tostring(item.revision)
         for _, section in ipairs((body :: types.Definition).sections) do
@@ -104,7 +113,7 @@ function M.page(tx: database.Tx, form_id: string, after: integer): (Page?, error
         table.insert(by_response[owner], {id = file.version_id, label = file.label, size = file.size})
     end
     for _, row in ipairs(rows) do
-        local answers, decode_err = database.decode(row.answers, "response")
+        local answers, decode_err = persisted_json.decode_table(row.answers, "response")
         if decode_err then return nil, decode_err end
         row.answers = answers
         if not scored[tostring(row.revision)] then row.score = nil end

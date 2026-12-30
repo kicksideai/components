@@ -99,19 +99,15 @@ class RequestElement extends WippyElement<Props> {
         node.append(finish)
         return
       }
-      if (!definition) return form.message(data.error || 'This form is unavailable.')
+      if (!definition || !revision) return form.message(data.error || 'This form is unavailable.')
       if (p.itemId)
         form.addEventListener('completed', (event) => {
           if (this.generation === current) this.resolve((event as CustomEvent).detail.receipt)
         })
       form.mount(definition, {
         request: String(request),
-        send(body) {
-          if (!(body instanceof FormData)) return post({ ...body, id, revision })
-          body.set('id', String(id))
-          body.set('revision', String(revision))
-          return post(body)
-        },
+        body: { id: String(id), revision },
+        send: post,
       })
     } catch {
       if (this.generation === current) node.textContent = 'This form is unavailable.'

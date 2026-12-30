@@ -2,15 +2,14 @@
 -- A respondent's file becomes a version the form owns. Uploads stores bytes for
 -- a person, so the form's stored execution identity writes and hands them over.
 local component = require("component")
+local error_envelope = require("error_envelope")
 local execution_identity = require("execution_identity")
 local funcs = require("funcs")
 local security = require("security")
-local time = require("time")
 local uploads = require("uploads")
 local M = {}
-local LEASE = 5 * time.MINUTE
 
-type Attachment = {form_id: string, version_id: string, filename: string, mime_type: string, content: string}
+type Attachment = {form_id: string, version_id: string, filename: string, mime_type: string, content: string, lease_until: string}
 
 -- place runs in the respondent's frame. Its caller has admitted the file.
 function M.place(input: Attachment): (boolean?, error?)
@@ -32,11 +31,11 @@ function M.store(input: Attachment): (boolean?, error?)
     if store_err or not personal then return nil, store_err end
     local _, adopt_err = funcs.call("kickside.uploads:adopt_component_upload", {
         upload_id = personal.uuid, component_id = input.form_id, version_id = input.version_id,
-        lease_until = time.now():utc():add(LEASE):format(time.RFC3339),
+        lease_until = input.lease_until,
     })
-    local _, delete_err = uploads.delete_upload(personal.uuid)
-    if adopt_err then return nil, adopt_err end
-    if delete_err then return nil, delete_err end
+    local err = error_envelope.cleanup(function(): (any, error?) return uploads.delete_upload(personal.uuid) end,
+        adopt_err, "delete the personal copy of an attachment")
+    if err then return nil, err end
     return true, nil
 end
 

@@ -4,7 +4,9 @@
 local database = require("database")
 local types = require("types")
 local M = {}
-type File = {version_id: string, form_id: string}
+-- A file waits a day for its answer. Uploads may write its bytes during the first minutes of it.
+M.STAGED, M.LEASE = 86400, 300
+type File = {version_id: string, form_id: string, due: integer?}
 type Staged = {
     version_id: string, form_id: string, revision: integer, actor: string, request: string, field: string,
     label: string, size: integer, due: integer,
@@ -27,20 +29,34 @@ function M.accept(tx: database.Tx, response_id: string, file: Staged, now: integ
 end
 
 function M.release(tx: database.Tx, response_id: string, now: integer): ({File}?, error?)
-    local rows, err = database.rows(tx, "SELECT version_id,form_id FROM kickside_forms_files WHERE response_id=$1", {response_id})
+    local rows, err = database.rows(tx, "SELECT version_id,form_id,due FROM kickside_forms_files WHERE response_id=$1", {response_id})
     if err or not rows then return nil, err end
     local _, update_err = database.write(tx, "UPDATE kickside_forms_files SET response_id='',due=$2 WHERE response_id=$1", {response_id, now})
     if update_err then return nil, update_err end
     return rows :: {File}
 end
 
-function M.due(tx: database.Tx, now: integer, limit: integer): ({File}?, error?)
-    local rows, err = database.rows(tx, "SELECT version_id,form_id FROM kickside_forms_files WHERE due<=$1 ORDER BY due,version_id LIMIT $2", {now, limit})
+-- lease_end is when Uploads stops writing a file. The bytes of an accepted one are stored.
+function M.lease_end(file: File): integer
+    return file.due and file.due - M.STAGED + M.LEASE or 0
+end
+
+function M.next_due(tx: database.Tx, now: integer): (integer?, error?)
+    local row, err = database.first(tx, "SELECT MIN(due) AS due FROM kickside_forms_files WHERE due>$1", {now})
+    if err or not row then return nil, err end
+    return row.due :: integer?
+end
+
+function M.due(tx: database.Tx, now: integer, after: File?, limit: integer): ({File}?, error?)
+    local rows, err = database.rows(tx, [[SELECT version_id,form_id,due FROM kickside_forms_files
+        WHERE due<=$1 AND (due>$2 OR (due=$2 AND version_id>$3)) ORDER BY due,version_id LIMIT $4]],
+        {now, after and after.due or 0, after and after.version_id or "", limit})
     return rows :: {File}?, err
 end
 
-function M.of_form(tx: database.Tx, form_id: string, limit: integer): ({File}?, error?)
-    local rows, err = database.rows(tx, "SELECT version_id,form_id FROM kickside_forms_files WHERE form_id=$1 LIMIT $2", {form_id, limit})
+function M.of_form(tx: database.Tx, form_id: string, after: File?, limit: integer): ({File}?, error?)
+    local rows, err = database.rows(tx, [[SELECT version_id,form_id,due FROM kickside_forms_files
+        WHERE form_id=$1 AND version_id>$2 ORDER BY version_id LIMIT $3]], {form_id, after and after.version_id or "", limit})
     return rows :: {File}?, err
 end
 

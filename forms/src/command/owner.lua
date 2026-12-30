@@ -2,8 +2,8 @@
 local time = require("time")
 local removal = require("removal")
 
-local function run(): removal.Report
-    return removal.retire(time.now():unix())
+local function run(input: {change: removal.Change?}?): removal.Report
+    return removal.retire(time.now():unix(), input and input.change)
 end
 
 return {run = run}

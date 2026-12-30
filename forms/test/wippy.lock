@@ -19,6 +19,8 @@ modules:
       hash: 3a90f96b47ff4f4a14f892b4dcbe476cfabdf307bd4ec60b1e098f4f36e46884
     - name: kickside/forms
       version: 0.0.0
+    - name: kickside/forms-admin
+      version: 0.0.0
     - name: kickside/forms-public
       version: 0.0.0
     - name: kickside/jobs

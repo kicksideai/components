@@ -94,6 +94,26 @@ test('answers above one request stay in the form and name the longest field', as
   expect(input('transcript').value.length).toBe(900000)
 })
 
+test('a request is sent up to exactly one mebibyte with all the host adds', async () => {
+  const send = vi.fn<Send>(async () => ({ receipt: 'accepted' }))
+  const host = { id: 'form', revision: 12, token: 't'.repeat(100) }
+  const mounted = (story: string) =>
+    form.mount(definition({ id: 'story', label: 'Story', type: 'textarea' }), {
+      values: rows({ story }),
+      request: 'one',
+      body: host,
+      send,
+    })
+  const surrounding = { ...host, action: 'submit', request: 'one', answers: rows({ story: '' }) }
+  const room = 1048576 - JSON.stringify(surrounding).length
+  mounted('a'.repeat(room + 1))
+  await form.submit()
+  expect(send).not.toHaveBeenCalled()
+  mounted('a'.repeat(room))
+  await form.submit()
+  expect(JSON.stringify(send.mock.calls[0]![0]).length).toBe(1048576)
+})
+
 test('a refused answer is shown at its field', async () => {
   const issue = { section: 'visit', rowId: 'first', field: 'name', message: 'Check Name.' }
   form.mount(definition({ id: 'name', label: 'Name', type: 'text' }), {

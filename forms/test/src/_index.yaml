@@ -242,8 +242,9 @@ entries:
   - name: people
     kind: library.lua
     source: file://people.lua
-    modules: [contract, funcs, http_client, json, process, security, system, time, uuid]
+    modules: [contract, funcs, http_client, json, process, security, system, uuid]
     imports:
+      waiting: app:waiting
       identity: kickside.execution:execution_identity
       reconcile: kickside.security:trigger_reconcile
   - name: files_test
@@ -279,15 +280,19 @@ entries:
     meta: {type: test, suite: forms_sharing, timeout: 120s}
     source: file://sharing_test.lua
     method: run
-    modules: [json, security, time, uuid]
+    modules: [json, security, uuid]
     imports:
       test: wippy.test:test
       people: app:people
       forms_client: app:forms_client
+      waiting: app:waiting
+  - name: definition
+    kind: ns.definition
+    meta: {title: Forms harness}
   - name: probe_calls
     kind: security.policy
     policy:
-      resources: [app:item_type, kickside.forms.command:retire]
+      resources: [app:item_type, app:find, app:retire_at, app:delete_at, kickside.forms.command:retire]
       actions: [funcs.call]
       effect: allow
   # Finds an Inbox item type under the caller's own scope, as Inbox does.
@@ -309,3 +314,85 @@ entries:
     method: GET
     path: /{id}/rights
     func: app:visitor_rights
+  - name: find
+    kind: function.lua
+    source: file://probe.lua
+    method: find
+    modules: &probe_modules [events, registry]
+    imports: &probe_imports {removal: "kickside.forms.command:removal"}
+  - name: observe
+    kind: function.lua
+    meta: {private: true, type: kickside.retention.owner}
+    source: file://probe.lua
+    method: observe
+    modules: *probe_modules
+    imports: *probe_imports
+    security:
+      policies: [app:observation]
+  - name: observation
+    kind: security.policy
+    policy:
+      resources: [forms-test]
+      actions: [events.send]
+      effect: allow
+  # Retention and deletion of Forms with the time the caller gives.
+  - name: retire_at
+    kind: function.lua
+    source: file://probe.lua
+    method: retire
+    modules: *probe_modules
+    imports: *probe_imports
+    security: &cleaner
+      policies:
+        - kickside.forms.security:storage
+        - kickside.forms.security:component_config
+        - kickside.forms.security:summary_dispatch
+        - kickside.forms.security:attachment_reap_call
+        - kickside.forms.security:attachment_reap
+  - name: delete_at
+    kind: function.lua
+    source: file://probe.lua
+    method: delete
+    modules: *probe_modules
+    imports: *probe_imports
+    security: *cleaner
+  - name: forms_admin
+    kind: ns.dependency
+    component: kickside/forms-admin
+    version: "*"
+    parameters:
+      - {name: "kickside.forms.admin:ui_server", value: "app:gateway"}
+  # A role that holds the designer's own policy and nothing else.
+  - name: form_designers
+    kind: security.scope
+  - name: form_designers_composition
+    kind: registry.entry
+    meta: {type: kickside.security.group_composition}
+    group_id: app:form_designers
+    policies: [kickside.forms.admin:designer]
+  - name: waiting
+    kind: library.lua
+    source: file://waiting.lua
+    modules: [events, time]
+  - name: answering_test
+    kind: function.lua
+    meta: {type: test, suite: forms_answering, timeout: 120s}
+    source: file://answering_test.lua
+    method: run
+    modules: [json, uuid]
+    imports:
+      test: wippy.test:test
+      people: app:people
+      forms_client: app:forms_client
+  - name: removal_test
+    kind: function.lua
+    meta: {type: test, suite: forms_removal, timeout: 180s}
+    source: file://removal_test.lua
+    method: run
+    modules: [sql, time, uuid]
+    imports:
+      test: wippy.test:test
+      people: app:people
+      forms_client: app:forms_client
+      waiting: app:waiting
+      expiry: kickside.forms.command:expiry

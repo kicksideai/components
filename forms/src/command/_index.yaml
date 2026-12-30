@@ -31,6 +31,7 @@ entries:
       failure: kickside.forms.domain:failure
       forms: kickside.forms.persist:forms
       invitations: kickside.forms.persist:invitations
+      persisted_json: kickside.contract:persisted_json
       release: kickside.forms.command:release
       responses: kickside.forms.persist:responses
       schema: kickside.forms.domain:schema
@@ -38,10 +39,12 @@ entries:
   - name: answering
     kind: library.lua
     source: file://answering.lua
-    modules: [funcs, hash, json, logger, time, uuid]
+    modules: [funcs, logger, time, uuid]
     imports:
       activity: kickside.forms.persist:activity
+      canonical_json: kickside.contract:canonical_json
       database: kickside.forms.persist:database
+      expiry: kickside.forms.command:expiry
       failure: kickside.forms.domain:failure
       files: kickside.forms.persist:files
       forms: kickside.forms.persist:forms
@@ -57,15 +60,30 @@ entries:
       access: kickside.forms.command:access
       database: kickside.forms.persist:database
       failure: kickside.forms.domain:failure
+      persisted_json: kickside.contract:persisted_json
       requests: kickside.forms.domain:request
+      responses: kickside.forms.persist:responses
+      types: kickside.forms:types
+  - name: expiry
+    kind: library.lua
+    source: file://expiry.lua
+    modules: [logger]
+    imports:
+      database: kickside.forms.persist:database
+      files: kickside.forms.persist:files
+      notifier: kickside.core.retention:notifier
       responses: kickside.forms.persist:responses
       types: kickside.forms:types
   - name: release
     kind: library.lua
+    meta:
+      uses:
+        - function: kickside.uploads:reap_component_upload
     source: file://release.lua
     modules: [funcs, logger]
     imports:
       database: kickside.forms.persist:database
+      expiry: kickside.forms.command:expiry
       files: kickside.forms.persist:files
   - name: removal
     kind: library.lua
@@ -75,10 +93,10 @@ entries:
       component: kickside.component:component
       database: kickside.forms.persist:database
       execution_identity: kickside.execution:execution_identity
+      expiry: kickside.forms.command:expiry
       failure: kickside.forms.domain:failure
       files: kickside.forms.persist:files
       forms: kickside.forms.persist:forms
-      invitations: kickside.forms.persist:invitations
       release: kickside.forms.command:release
       responses: kickside.forms.persist:responses
       summary: kickside.forms.command:summary
@@ -121,6 +139,8 @@ entries:
     security:
       policies:
         - kickside.forms.security:storage
+        - kickside.forms.security:component_config
+        - kickside.core.retention:notify_access
         - kickside.forms.security:summary_dispatch
         - kickside.forms.security:attachment_reap_call
         - kickside.forms.security:attachment_reap
@@ -134,6 +154,8 @@ entries:
     security: &answer_security
       policies:
         - kickside.forms.security:storage
+        - kickside.forms.security:component_config
+        - kickside.core.retention:notify_access
         - kickside.forms.security:summary_dispatch
         - kickside.forms.security:attachment_dispatch
   - name: visit
@@ -165,9 +187,10 @@ entries:
     meta: {private: true}
     source: file://attachments.lua
     method: place
-    modules: &attachment_modules [funcs, security, time]
+    modules: &attachment_modules [funcs, security]
     imports: &attachment_imports
       component: kickside.component:component
+      error_envelope: kickside.contract:error_envelope
       execution_identity: kickside.execution:execution_identity
       uploads: kickside.uploads:uploads
     security:
@@ -181,7 +204,10 @@ entries:
         - kickside.forms.security:attachment_store
   - name: store_attachment
     kind: function.lua
-    meta: {private: true}
+    meta:
+      private: true
+      uses:
+        - function: kickside.uploads:adopt_component_upload
     source: file://attachments.lua
     method: store
     modules: *attachment_modules
