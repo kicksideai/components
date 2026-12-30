@@ -68,8 +68,9 @@ function M.batch(owner: work_types.OperationRow): (boolean?, error?)
             key = "bulk/" .. owner.operation_id .. "/" .. owner.processed .. "/" .. first }, owner.deadline)
         if err or not result then return nil, err end
         if unavailable then return nil, unavailable end
-        if result.token and not result.as_of then
-            local cover_err = read_threads.cover(owner.board_id, result.token, (owner.deadline :: work_types.Deadline).at)
+        local until_at = owner.deadline
+        if until_at and result.token and not result.as_of then
+            local cover_err = read_threads.cover(owner.board_id, result.token, until_at.at)
             if cover_err then return nil, cover_err end
         end
         for _, outcome in ipairs(result.outcomes) do
