@@ -69,8 +69,8 @@ function M.configure_plugin(request: domain.ConfigureRequest): (domain.Configure
         seq, err, token = threads.append(client, request.board_id, { { group = event.subject, events = { event }, ops = {}, expect_subject = "schema", expect_version = snapshot.schema_version } })
     end
     if err then return nil, err end
-    local as_of, perr = receipts.position(request.board_id, deadline, token)
-    if perr then return nil, perr end
+    -- The commit is acknowledged; as_of is absent until the projection covers it.
+    local as_of = receipts.position(request.board_id, deadline, token)
     return { attachment_id = selected.attachment_id, as_of = as_of, seq = seq, token = token }, nil
 end
 return M

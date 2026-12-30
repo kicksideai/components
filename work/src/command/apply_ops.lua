@@ -15,7 +15,8 @@ local values = require("values")
 
 local M = {}
 
-function M.apply(request: domain.ApplyRequest, boundary: domain.Deadline?, namespace: string?): (domain.ApplyResult?, error?)
+-- The third result is the error that left an independent group uncommitted after another group's commit.
+function M.apply(request: domain.ApplyRequest, boundary: domain.Deadline?, namespace: string?): (domain.ApplyResult?, error?, error?)
     local mode = request.mode or "atomic"
     if mode ~= "atomic" and mode ~= "independent" then return nil, failure.invalid("mode must be atomic or independent") end
     if request.expected_head ~= nil and (mode ~= "atomic" or math.tointeger(request.expected_head) == nil or request.expected_head < 0) then

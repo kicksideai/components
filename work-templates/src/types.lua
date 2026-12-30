@@ -19,7 +19,7 @@ type Write = {
     config: Pinned?, input: ActionInput?, sink_op: string?, identity_key: string?, idempotency_key: string?,
     origin: string?, automation_ref: Map?, trace_context: domain.TraceContext?,
 }
-type WriteSuccess = { success: boolean, result: "created" | "updated", dest_ref: { id: string } }
+type WriteSuccess = { success: boolean, result: "created" | "updated", dest_ref: { id: string }? }
 type WriteFailure = {
     success: boolean,
     error: { code: string, message: string, retriable: boolean, scope: string, kind: string?, details: unknown },

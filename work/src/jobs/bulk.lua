@@ -5,6 +5,7 @@ local operation_commands = require("operation_commands")
 local events = require("events")
 local limits = require("limits")
 local outcomes = require("outcomes")
+local read_threads = require("read_threads")
 local threads = require("threads")
 local job_types = require("job_types")
 local M = {}
@@ -63,9 +64,15 @@ function M.batch(owner: work_types.OperationRow): (boolean?, error?)
                 ops[#ops + 1] = op :: work_types.Op
             end
         end
-        local result, err = apply_ops.apply({ board_id = owner.board_id, ops = ops, mode = "independent", source = "bulk",
+        local result, err, unavailable = apply_ops.apply({ board_id = owner.board_id, ops = ops, mode = "independent", source = "bulk",
             key = "bulk/" .. owner.operation_id .. "/" .. owner.processed .. "/" .. first }, owner.deadline)
         if err or not result then return nil, err end
+        if unavailable then return nil, unavailable end
+        local until_at = owner.deadline
+        if until_at and result.token and not result.as_of then
+            local cover_err = read_threads.cover(owner.board_id, result.token, until_at.at)
+            if cover_err then return nil, cover_err end
+        end
         for _, outcome in ipairs(result.outcomes) do
             if outcome.status == "conflict" then
                 local refusal = outcomes.error(outcome.status, outcome.findings, outcome.error)

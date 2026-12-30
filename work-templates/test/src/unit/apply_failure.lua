@@ -3,6 +3,7 @@ local board = require("board")
 
 local function instantiate(req)
     local catalog = require("catalog")
+    if req.late then return board.late_apply(function() return catalog.instantiate(req.value, "request") end) end
     local function run()
         return board.fail_apply(function() return catalog.instantiate(req.value, "request") end, req.after_commit)
     end

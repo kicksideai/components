@@ -20,6 +20,7 @@ local schema_repo = require("schema_repo")
 local principals = require("principals")
 local writer = require("writer")
 local threads = require("threads")
+local read_threads = require("read_threads")
 local consts = require("consts")
 local values = require("values")
 local M = {}
@@ -33,7 +34,7 @@ end
 
 local function batch(input: types.ProcessRequest, timer: boolean): (types.ProcessResult?, error?)
     local until_at, derr = deadline.bound(input.deadline)
-    if derr then return nil, derr end
+    if derr or not until_at then return nil, derr end
     local op: domain.Op = { op = timer and "timer" or "advance", item = input.item, state = input.state, visit = input.visit,
         timer = input.timer, attempt = input.attempt, scheduled_at = input.scheduled_at }
     local current, ierr = database.with_db(function(db)
@@ -62,6 +63,10 @@ local function batch(input: types.ProcessRequest, timer: boolean): (types.Proces
                 return nil, job_types.error_with_retryable(refusal, true)
             end
             if refusal then return nil, refusal end
+        end
+        if result.token and not result.as_of then
+            local cover_err = read_threads.cover(input.board_id, result.token, until_at.at)
+            if cover_err then return nil, cover_err end
         end
     end
     if not timer then

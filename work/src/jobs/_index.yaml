@@ -218,6 +218,7 @@ entries:
     principals: kickside.work.read:principals
     writer: kickside.work.command:writer
     threads: kickside.work.command:threads
+    read_threads: kickside.work.read:threads
     consts: kickside.work.domain:consts
     values: kickside.work.domain:values
     database: kickside.work.persist:db
@@ -282,6 +283,7 @@ entries:
     job_types: kickside.core.jobs:types
     outcomes: kickside.work.domain:outcomes
     threads: kickside.work.command:threads
+    read_threads: kickside.work.read:threads
     work_types: kickside.work:types
     limits: kickside.work.settings:limits
     apply_ops: kickside.work.command:apply_ops

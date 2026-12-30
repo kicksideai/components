@@ -60,6 +60,8 @@ const declaredFixtures = new Set([
   'work/test/src/flow_binding.yaml: private platform reference: kickside.sync:sync_prepare_install',
   // Frozen-plan fixture reads the schema command the held install replays.
   'work/test/src/flow_binding.yaml: private Work reference: kickside.work.command:schema_commands',
+  // Deadline fixture runs one command with an expired deadline; a public command sets its own.
+  'work/test/src/suites/_index.yaml: private Work reference: kickside.work.command:apply_ops',
   // Threads fixture holds rebuild jobs by their job type.
   'work/test/src/reindex_threads.lua: private Work reference: kickside.work.jobs:reindex',
   'work/test/src/reindex_threads.lua: private Work reference: kickside.work.jobs:recompute',

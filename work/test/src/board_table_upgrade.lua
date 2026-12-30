@@ -109,8 +109,23 @@ function M.prepare()
         { op = "transition", item = items[2], transition = "cancel" },
         { op = "delete", item = items[3] },
     }) do
-        local _, err = boards[CHANGED].call("apply", { ops = { op } })
-        test.not_nil(err)
+        local result, err = boards[CHANGED].call("apply", { ops = { op } })
+        if op.op == "delete" then
+            test.is_nil(result)
+            test.eq(assert(err):kind(), errors.CONFLICT)
+            test.eq(err:details().code, "head_changed")
+        else
+            assert(result, steps.detail(err))
+            test.is_true(result.applied)
+            test.not_nil(result.seq)
+            test.eq(type(result.token), "string")
+            test.is_nil(result.as_of)
+            local outcome = result.outcomes[1]
+            test.eq(outcome.status, "applied")
+            test.is_nil(outcome.item)
+            test.is_nil(outcome.key)
+            test.is_nil(outcome.version)
+        end
     end
     test.eq(waiting(boards[CHANGED]), 3)
 end

@@ -35,4 +35,24 @@ function M.release(client: ProjectionControl, board: string): error?
     return err
 end
 
+-- cover_late answers projection waits of a board as uncovered until cover_now.
+function M.cover_late(board: string)
+    local db = assert(sql.get("app:db"))
+    assert(db:execute("INSERT INTO work_coverage_gate (board_id) VALUES ($1)", { board }))
+    db:release()
+end
+
+function M.cover_now(board: string)
+    local db = assert(sql.get("app:db"))
+    assert(db:execute("DELETE FROM work_coverage_gate WHERE board_id = $1", { board }))
+    db:release()
+end
+
+function M.late(board: string): boolean
+    local db = assert(sql.get("app:db"))
+    local rows = assert(db:query("SELECT board_id FROM work_coverage_gate WHERE board_id = $1", { board }))
+    db:release()
+    return rows[1] ~= nil
+end
+
 return M
