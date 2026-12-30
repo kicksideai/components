@@ -265,6 +265,25 @@ local function define()
             b.request=uuid.v4()
             status(b,409)
         end)
+        test.it("names the questions of an answered revision in the order of its form",function()
+            local owner=people.person()
+            local d=document()
+            d.sections={{id="visit",title="Visit",fields={{id="zone",type="text",label="Zone"},{id="arrival",type="text",label="Arrival"}}},
+                {id="contact",title="Contact",fields={{id="name",type="text",label="Name"}}}}
+            local form=publish(owner,d)
+            local sent=answer(form)
+            sent.answers={visit={{id="a",values={arrival="Noon",zone="North"}}},contact={{id="a",values={name="Mira"}}}}
+            status(sent,201)
+            d.sections={d.sections[2],d.sections[1]}
+            admin(owner,{action="publish",id=form.id,version=1,definition=d},200)
+            local page=admin(owner,{id=form.id,action="responses"},200)
+            local order={}
+            for _,section in ipairs(page.sections["1"]) do
+                table.insert(order,section.id..":"..section.title)
+                for _,field in ipairs(section.fields) do table.insert(order,field.id..":"..field.label) end
+            end
+            test.eq(table.concat(order," "),"visit:Visit zone:Zone arrival:Arrival contact:Contact name:Name")
+        end)
         test.it("pages responses with the labels of only the revisions in range",function()
             local owner=people.person()
             local f=publish(owner)
@@ -280,15 +299,15 @@ local function define()
             test.eq(page.count,101)
             test.eq(#page.responses,100)
             test.is_true(page.more)
-            test.eq(page.labels["1"].name,"Name")
-            test.eq(page.labels["2"].name,"Updated name")
+            test.eq(page.sections["1"][1].fields[1].label,"Name")
+            test.eq(page.sections["2"][1].fields[1].label,"Updated name")
             request.after=page.responses[100].seq
             local tail=admin(owner,request,200)
             test.eq(#tail.responses,1)
             test.is_false(tail.more)
             test.eq(tail.responses[1].id,last.receipt)
-            test.eq(tail.labels["1"],nil)
-            test.eq(tail.labels["2"].name,"Updated name")
+            test.eq(tail.sections["1"],nil)
+            test.eq(tail.sections["2"][1].fields[1].label,"Updated name")
             request.after=101
             test.eq(#admin(owner,request,200).responses,0)
             request.after=-1

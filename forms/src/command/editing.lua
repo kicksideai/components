@@ -128,7 +128,7 @@ local function read(b: types.Command): (unknown?, error?)
         if counts_err then return nil, counts_err end
         local page, page_err = responses.page(tx, form.id, after)
         if page_err or not page then return nil, page_err end
-        return {responses = page.responses, labels = page.labels, more = page.more, count = form.responses, counts = counts, live = form.live}
+        return {responses = page.responses, sections = page.sections, more = page.more, count = form.responses, counts = counts, live = form.live}
     end)
 end
 

@@ -54,7 +54,7 @@ beforeEach(() => {
   answers = {
     list: () => ({ origin: 'https://forms.example', forms: [row()], more: false }),
     get: () => record(),
-    responses: () => ({ responses: [], labels: {}, counts: {}, count: 0, live: 2, more: false }),
+    responses: () => ({ responses: [], sections: {}, counts: {}, count: 0, live: 2, more: false }),
     delete: () => ({ job_id: 'job' }),
   }
   bridge.post.mockImplementation(async (_url: string, body: Body) => ({ data: await answers[body.action]!(body) }))
@@ -213,6 +213,33 @@ test('a change by another editor is announced and keeps the draft', async () => 
   await notify(3)
   expect(view.text()).toContain('Another editor changed this form.')
   expect(view.get('h1').text()).toBe('My title')
+})
+
+test('answers follow the order of the revision they were given in', async () => {
+  const field = (id: string, label: string) => ({ id, label, type: 'text' })
+  answers.responses = () => ({
+    responses: [
+      {
+        id: 'r1', seq: 1, created: '2026-12-30T10:00:00Z', revision: 1, files: [],
+        answers: {
+          contact: [{ id: 'a', values: { name: 'Mira' } }],
+          visit: [{ id: 'a', values: { arrival: 'Noon', zone: 'North' } }],
+        },
+      },
+    ],
+    sections: {
+      1: [
+        { id: 'visit', title: 'Visit', fields: [field('zone', 'Zone'), field('note', 'Note'), field('arrival', 'Arrival')] },
+        { id: 'extra', title: 'Extra', fields: [field('more', 'More')] },
+        { id: 'contact', title: 'Contact', fields: [field('name', 'Name')] },
+      ],
+    },
+    counts: {}, count: 1, live: 2, more: false,
+  })
+  const view = await openForm('Responses')
+  expect(view.findAll('.response h3, .response dt, .response dd').map((e) => e.text())).toEqual([
+    'Visit', 'Zone', 'North', 'Arrival', 'Noon', 'Contact', 'Name', 'Mira',
+  ])
 })
 
 test('responses are read again when their number changes', async () => {

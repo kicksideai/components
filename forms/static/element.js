@@ -63,8 +63,12 @@ export class FormElement extends HTMLElement {
     this.busy = false
     this.draw()
   }
-  message(text) {
+  message(text, action) {
     this.root.replaceChildren(el('p', 'notice', text))
+    if (!action) return
+    const bar = el('footer')
+    bar.append(button(action.label, action.run, 'primary'))
+    this.root.append(bar)
   }
   get canClose() {
     return !this.retry && !this.busy && this.session?.canClose

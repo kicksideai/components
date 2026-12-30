@@ -64,12 +64,5 @@ async function load() {
     form.message('Unable to open the form. Please try again.')
   }
 }
-if (token) {
-  const confirm = document.createElement('button')
-  confirm.textContent = 'Open invitation'
-  confirm.onclick = () => {
-    confirm.remove()
-    load()
-  }
-  form.before(confirm)
-} else load()
+if (token) form.message('You were invited to answer a form.', { label: 'Open invitation', run: load })
+else load()

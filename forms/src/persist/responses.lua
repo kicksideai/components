@@ -12,7 +12,7 @@ local PAGE = 100
 type Accepted = {id: string, fingerprint: string, revision: integer}
 type New = {form_id: string, revision: integer, seq: integer, request: string, actor: string, fingerprint: string,
     answers: types.Answers, placement: string, score: integer}
-type Page = {responses: {types.Row}, labels: {[string]: {[string]: string}}, more: boolean}
+type Page = {responses: {types.Row}, sections: {[string]: {types.Section}}, more: boolean}
 type Reach = {form_id: string, after: integer, placement: string, since: string, limit: integer}
 
 local function stamp(seconds: integer): string
@@ -77,12 +77,12 @@ function M.oldest(tx: database.Tx): (integer?, error?)
     return at:unix()
 end
 
--- page reads answers together with the labels of the revisions they were given in.
+-- page reads answers together with the questions of the revisions they were given in.
 function M.page(tx: database.Tx, form_id: string, after: integer): (Page?, error?)
     local rows, err = database.rows(tx, [[SELECT id,seq,revision,created,answers,placement,score FROM kickside_forms_responses
         WHERE form_id=$1 AND seq>$2 ORDER BY seq LIMIT $3]], {form_id, after, PAGE + 1})
     if err or not rows then return nil, err end
-    local page: Page = {responses = rows, labels = {}, more = #rows > PAGE}
+    local page: Page = {responses = rows, sections = {}, more = #rows > PAGE}
     rows[PAGE + 1] = nil
     if #rows == 0 then return page end
     local bounds = {form_id, rows[1].seq, rows[#rows].seq}
@@ -93,15 +93,13 @@ function M.page(tx: database.Tx, form_id: string, after: integer): (Page?, error
     for _, item in ipairs(revisions) do
         local body, decode_err = persisted_json.decode_table(item.body, "form revision")
         if decode_err then return nil, decode_err end
-        local names: {[string]: string}, key = {}, tostring(item.revision)
-        for _, section in ipairs((body :: types.Definition).sections) do
-            names[section.id] = section.title
+        local sections, key = (body :: types.Definition).sections, tostring(item.revision)
+        for _, section in ipairs(sections) do
             for _, field in ipairs(section.fields) do
-                names[field.id] = field.label
                 if field.points then scored[key] = true end
             end
         end
-        page.labels[key] = names
+        page.sections[key] = sections
     end
     local attached, files_err = database.rows(tx, [[SELECT version_id,label,size,response_id FROM kickside_forms_files WHERE response_id IN (
         SELECT id FROM kickside_forms_responses WHERE form_id=$1 AND seq>=$2 AND seq<=$3) ORDER BY version_id]], bounds)

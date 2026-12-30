@@ -17,7 +17,7 @@ const props = defineProps<{
 }>()
 interface Answers {
   responses: ResponseRow[]
-  labels: Record<string, Record<string, string>>
+  sections: Record<string, Section[]>
   counts: Record<string, number>
   count: number
   live: number
@@ -46,6 +46,8 @@ watch([() => props.received, busy], ([received, reading]) => {
   }
 })
 
+// The questions that were answered, in the order of the revision they belong to.
+const answered = (row: ResponseRow) => data.value!.sections[row.revision]!.filter((section) => row.answers[section.id])
 function shown(row: ResponseRow, value: unknown) {
   if (Array.isArray(value)) return value.join(', ')
   if (typeof value === 'boolean') return value ? 'Yes' : 'No'
@@ -89,12 +91,12 @@ async function erase(row: ResponseRow) {
         #{{ r.seq }} · {{ moment(r.created) }} · revision {{ r.revision
         }}<template v-if="r.score != null"> · Score {{ r.score }}</template>
       </summary>
-      <section v-for="(rows, key) in r.answers" :key="key">
-        <h3>{{ data?.labels[r.revision]?.[key] ?? key }}</h3>
-        <dl v-for="row in rows" :key="row.id">
-          <template v-for="(v, k) in row.values" :key="k">
-            <dt>{{ data?.labels[r.revision]?.[k] ?? k }}</dt>
-            <dd>{{ shown(r, v) }}</dd>
+      <section v-for="section in answered(r)" :key="section.id">
+        <h3>{{ section.title }}</h3>
+        <dl v-for="row in r.answers[section.id]" :key="row.id">
+          <template v-for="field in section.fields.filter((f) => f.id in row.values)" :key="field.id">
+            <dt>{{ field.label }}</dt>
+            <dd>{{ shown(r, row.values[field.id]) }}</dd>
           </template>
         </dl>
       </section>

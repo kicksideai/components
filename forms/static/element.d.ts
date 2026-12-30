@@ -40,7 +40,7 @@ export class FormElement extends HTMLElement {
   focusPath(path: Path): void
   draw(): void
   submit(): Promise<void>
-  message(text: string): void
+  message(text: string, action?: { label: string; run: () => void }): void
 }
 declare global {
   interface HTMLElementTagNameMap {

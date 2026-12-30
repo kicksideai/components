@@ -102,6 +102,8 @@ try {
   })
   const invitation = await cmd({ action: 'invite', id: upload.id })
   await mobile.goto(invitation.url)
+  assert.equal(await mobile.title(), 'Invitation')
+  await mobile.getByText('You were invited to answer a form.').waitFor()
   await mobile.getByText('Open invitation').click()
   assert.equal(new URL(mobile.url()).hash, '')
   await mobile
@@ -146,7 +148,7 @@ try {
   const updated = structuredClone(definition)
   updated.sections[0].fields[0].label = 'Updated'
   await cmd({ action: 'publish', id: openId, version: 1, definition: updated })
-  assert.equal((await cmd({ action: 'responses', id: openId })).labels['1'].notes, 'Notes')
+  assert.equal((await cmd({ action: 'responses', id: openId })).sections['1'][0].fields[0].label, 'Notes')
   assert.equal((await cmd({ action: 'withdraw', id: openId, version: 2 })).version, 3)
   assert.equal((await fetch(u.origin + '/f/' + openId)).status, 404)
   console.log('Cross-origin embed, version labels and withdrawal passed')
