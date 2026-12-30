@@ -63,9 +63,10 @@ function M.batch(owner: work_types.OperationRow): (boolean?, error?)
                 ops[#ops + 1] = op :: work_types.Op
             end
         end
-        local result, err = apply_ops.apply({ board_id = owner.board_id, ops = ops, mode = "independent", source = "bulk",
+        local result, err, unavailable = apply_ops.apply({ board_id = owner.board_id, ops = ops, mode = "independent", source = "bulk",
             key = "bulk/" .. owner.operation_id .. "/" .. owner.processed .. "/" .. first }, owner.deadline)
         if err or not result then return nil, err end
+        if unavailable then return nil, unavailable end
         for _, outcome in ipairs(result.outcomes) do
             if outcome.status == "conflict" then
                 local refusal = outcomes.error(outcome.status, outcome.findings, outcome.error)

@@ -39,6 +39,11 @@ function M.batch(owner: work_types.OperationRow): (boolean?, error?)
                 source = "pack", plugin_configs = plan.plugin_configs, trace_context = owner.data.trace_context, pack = { id = plan.pack, version = plan.version, digest = plan.digest, base = plan.base } } :: work_types.SchemaRequest, plan.prepared, owner.deadline)
             if aerr or not applied then return nil, aerr end
             token = applied.token
+            if not applied.as_of then
+                -- Later steps read this schema. The next run replays the step, which waits for the projection.
+                owner.data.token = token
+                return false, operation_commands.update(owner, "running", nil, true)
+            end
         elseif step <= #plan.views then
             local entry = plan.views[step]
             local id, ierr = identifiers.resource(owner.board_id, "view", entry.id)

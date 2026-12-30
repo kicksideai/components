@@ -218,6 +218,7 @@ entries:
     principals: kickside.work.read:principals
     writer: kickside.work.command:writer
     threads: kickside.work.command:threads
+    read_threads: kickside.work.read:threads
     consts: kickside.work.domain:consts
     values: kickside.work.domain:values
     database: kickside.work.persist:db
