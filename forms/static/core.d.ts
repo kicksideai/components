@@ -99,6 +99,8 @@ export function validate(
   sections?: Section[],
   flags?: Flags,
 ): Issue | undefined
+export function oversized(definition: Definition, answers: Draft): Issue | undefined
+export function answer(values: Record<string, Value>, field: string): Value | undefined
 export function changes(base: Draft, draft: Draft): Change[]
 export function problem(field: Field, value: Value | undefined): string
 export class EditSession {

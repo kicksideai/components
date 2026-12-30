@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { WippyElement, define, type WippyElementConfig } from '@wippy-fe/webcomponent-core'
-import { api } from '@wippy-fe/proxy'
+import { api, loadByTagName } from '@wippy-fe/proxy'
+import type { Definition } from '../../static/core.js'
+import type { Send } from '../../static/element.js'
 import pkg from '../package.json'
 
 interface Props {
@@ -11,20 +13,31 @@ interface Props {
   revision?: string
   status?: string
 }
-interface Reply {
-  message?: string
-  receipt?: string
-  definition?: object
-  revision?: number
+type Reply = Awaited<ReturnType<Send>> & { definition?: Definition; revision?: number }
+const TAG = 'kickside-form'
+
+// The server explains a refusal in its body. Without such a body the outcome is unknown.
+async function post(body: object): Promise<Reply> {
+  try {
+    return (await api.post<Reply>('/api/v1/forms/respond', body)).data
+  } catch (e) {
+    const response = (e as { response?: { data?: Reply; status: number } }).response
+    if (!response?.data || response.status >= 500) throw e
+    return response.data
+  }
 }
-type Body = { action: string; request?: string }
-type Runner = HTMLElement & { mount(d: object, options: { send: (body: Body) => Promise<Reply> }): void }
+
 class RequestElement extends WippyElement<Props> {
   static get wippyConfig(): WippyElementConfig {
     return {
       propsSchema: pkg.wippy.props as WippyElementConfig['propsSchema'],
       hostCssKeys: [],
-      inlineCss: ':host{display:block;overflow:auto;min-width:0}kickside-form{max-width:760px;margin:auto}',
+      inlineCss:
+        ':host{display:block;min-width:0}kickside-form{max-width:760px;margin:auto}' +
+        'button{display:block;margin:12px auto 0;height:34px;padding:0 14px;border-radius:8px;cursor:pointer;' +
+        'font:600 13px/1 inherit;border:1px solid var(--p-content-border-color);' +
+        'background:var(--p-content-background);color:var(--p-text-color)}' +
+        'button:focus-visible{outline:none;border-color:var(--p-focus-ring-color);box-shadow:var(--p-focus-ring-shadow)}',
     }
   }
   private target?: HTMLElement
@@ -42,6 +55,15 @@ class RequestElement extends WippyElement<Props> {
     this.identity = ''
     this.generation++
   }
+  private resolve(receipt: string) {
+    this.dispatchEvent(
+      new CustomEvent('inbox-resolve', {
+        detail: { action: 'submitted', form: { receipt } },
+        bubbles: true,
+        composed: true,
+      }),
+    )
+  }
   private async load(p: Props) {
     const node = this.target
     if (!node) return
@@ -49,73 +71,48 @@ class RequestElement extends WippyElement<Props> {
     if (this.identity === identity) return
     this.identity = identity
     const current = ++this.generation
-    node.textContent = 'Loading form…'
     try {
-      const meta: unknown = p.dataMeta ? JSON.parse(p.dataMeta) : {}
-      if (!meta || typeof meta !== 'object') throw Error('Invalid form metadata.')
-      const metadata: Record<string, unknown> = { ...meta }
-      const id = p.formId || (typeof metadata.form_id === 'string' ? metadata.form_id : undefined)
-      const request =
-        p.requestId ||
-        (typeof metadata.request_id === 'string' ? metadata.request_id : undefined) ||
-        p.itemId
-      const revision = Number(p.revision || metadata.revision || 0)
-      if (!id) throw Error('Missing form ID.')
-      if (request && !/^[a-zA-Z0-9_-]{24,96}$/.test(request)) throw Error('Invalid request ID.')
-      if ((p.revision || metadata.revision != null) && (!Number.isSafeInteger(revision) || revision < 1))
-        throw Error('Invalid revision.')
-      if (p.status === 'resolved') {
-        node.textContent = 'Response received.'
-        return
-      }
-      const send = async (body: Body): Promise<Reply> => {
-        try {
-          return (
-            await api.post<Reply>('/api/v1/forms/respond', {
-              ...body,
-              id,
-              request: request || body.request,
-            })
-          ).data
-        } catch (e) {
-          const response = (e as { response?: { data?: Reply; status: number } }).response
-          if (!response || response.status >= 500) throw e
-          const message = response.data
-          if (message) return message
-          throw e
-        }
-      }
-      const [data] = await Promise.all([send({ action: 'open' }), import('/kickside-forms/element.js')])
+      await loadByTagName(TAG)
       if (this.generation !== current) return
-      const complete = (receipt: string) => {
-        if (this.generation !== current) return
-        if (p.itemId)
-          this.dispatchEvent(
-            new CustomEvent('inbox-resolve', {
-              detail: { action: 'submitted', form: { receipt } },
-              bubbles: true,
-              composed: true,
-            }),
-          )
-      }
-      if (data.receipt) {
-        node.textContent = 'Response received.'
-        if (p.itemId) {
-          const retry = document.createElement('button')
-          retry.textContent = 'Finish Inbox item'
-          retry.onclick = () => complete(data.receipt!)
-          node.append(retry)
-        }
+      const form = document.createElement(TAG)
+      node.replaceChildren(form)
+      if (p.status === 'resolved') return form.message('Response received.')
+      form.message('Loading form…')
+      const meta: Record<string, unknown> = p.dataMeta ? JSON.parse(p.dataMeta) : {}
+      const id = p.formId || meta.form_id
+      const request = p.requestId || meta.request_id || p.itemId || crypto.randomUUID()
+      const wanted = p.revision || meta.revision
+      const data = await post({
+        action: 'open',
+        id,
+        request,
+        ...(wanted ? { revision: Number(wanted) } : {}),
+      })
+      if (this.generation !== current) return
+      const { definition, receipt, revision } = data
+      if (receipt) {
+        form.message('Response received.')
+        if (!p.itemId) return
+        const finish = document.createElement('button')
+        finish.textContent = 'Finish Inbox item'
+        finish.onclick = () => this.resolve(receipt)
+        node.append(finish)
         return
       }
-      if (!data.definition || (revision && revision !== data.revision)) {
-        node.textContent = data.message || 'This form revision is unavailable.'
-        return
-      }
-      const runner = document.createElement('kickside-form') as Runner
-      runner.addEventListener('completed', (event) => complete((event as CustomEvent).detail.receipt))
-      runner.mount(data.definition, { send: (body) => send({ ...body, revision: data.revision } as Body) })
-      node.replaceChildren(runner)
+      if (!definition) return form.message(data.error || 'This form is unavailable.')
+      if (p.itemId)
+        form.addEventListener('completed', (event) => {
+          if (this.generation === current) this.resolve((event as CustomEvent).detail.receipt)
+        })
+      form.mount(definition, {
+        request: String(request),
+        send(body) {
+          if (!(body instanceof FormData)) return post({ ...body, id, revision })
+          body.set('id', String(id))
+          body.set('revision', String(revision))
+          return post(body)
+        },
+      })
     } catch {
       if (this.generation === current) node.textContent = 'This form is unavailable.'
     }

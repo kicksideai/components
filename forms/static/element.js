@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
-import { EditSession, activeFields, activeSections, projectAnswers } from './core.js'
+import { EditSession, activeFields, activeSections, answer, oversized, projectAnswers } from './core.js'
 
 function el(tag, cls, text) {
   const node = document.createElement(tag)
@@ -32,6 +32,8 @@ export function registerControl(key, tag) {
   if (controls.has(key) || !customElements.get(tag)) throw Error('Register a unique, installed control')
   controls.set(key, tag)
 }
+// Uploads stores up to this many bytes for a file that a form owns.
+const FILE_BYTES = 25 * 1024 * 1024
 const rowKey = () => 'r' + crypto.randomUUID()
 export class FormElement extends HTMLElement {
   constructor() {
@@ -100,10 +102,12 @@ export class FormElement extends HTMLElement {
     this.draw()
     const id = error.field + ':' + error.rowId
     const input = this.shadowRoot.getElementById(id)
-    if (input) {
-      input.setAttribute('aria-invalid', 'true')
-      this.shadowRoot.getElementById(id + '-error').textContent = error.message
-    } else this.alert.textContent = error.message
+    if (!input) {
+      this.alert.textContent = error.message
+      return this.alert.focus()
+    }
+    input.setAttribute('aria-invalid', 'true')
+    this.shadowRoot.getElementById(id + '-error').textContent = error.message
     this.focusPath(error)
   }
   field(s, row, f) {
@@ -117,10 +121,10 @@ export class FormElement extends HTMLElement {
     label.htmlFor = id
     wrap.append(label)
     if (state.visible === false) wrap.hidden = true
-    const value = row.values[f.id]
+    const value = answer(row.values, f.id)
     const edit = (v) => {
       if (state.disabled || state.readOnly || this.busy) return
-      this.change({ op: 'set', path, value: v })
+      this.change(v === undefined ? { op: 'unset', path } : { op: 'set', path, value: v })
       this.shadowRoot.getElementById(id + '-error').textContent = ''
       input.removeAttribute('aria-invalid')
       if (this.definition.layout === 'steps') this.updateSteps()
@@ -146,14 +150,9 @@ export class FormElement extends HTMLElement {
         choice.type = 'checkbox'
         choice.checked = value?.includes(option) ?? false
         choice.onchange = () => {
-          const ordered = rowAt(this.session.draft, path).values[f.id] ?? []
+          const ordered = answer(rowAt(this.session.draft, path).values, f.id) ?? []
           const selected = choice.checked ? [...ordered, option] : ordered.filter((x) => x !== option)
-          if (selected.length) edit(selected)
-          else {
-            this.change({ op: 'unset', path })
-            input.removeAttribute('aria-invalid')
-            this.shadowRoot.getElementById(id + '-error').textContent = ''
-          }
+          edit(selected.length ? selected : undefined)
           paint(selected)
         }
         const caption = el('span')
@@ -178,23 +177,27 @@ export class FormElement extends HTMLElement {
       input.inert = Boolean(state.disabled || state.readOnly)
     } else if (f.type === 'choice' || f.type === 'toggle') {
       input = el('select')
-      input.append(new Option('Select…', ''))
-      for (const v of f.options ?? ['Yes', 'No']) input.append(new Option(v, v))
+      const none = el('option', '', 'Select…')
+      none.value = ''
+      input.append(none, ...(f.options ?? ['Yes', 'No']).map((v) => el('option', '', v)))
       input.value =
         f.type === 'toggle' && typeof value === 'boolean' ? (value ? 'Yes' : 'No') : (value ?? '')
-      input.onchange = () => edit(f.type === 'toggle' && input.value ? input.value === 'Yes' : input.value)
+      input.onchange = () =>
+        edit(f.type !== 'toggle' ? input.value : input.value ? input.value === 'Yes' : undefined)
     } else if (f.type === 'file') {
       input = el('input')
       input.type = 'file'
-      input.accept = '.pdf,.txt,.jpg,.jpeg,.png'
+      const fixed = Boolean(state.disabled || state.readOnly)
       const discard = () => {
         this.failedUploads.delete(id)
+        this.uploads.delete(value)
         this.change({ op: 'unset', path })
         this.draw()
         this.focusPath(path)
       }
-      if (this.uploads.has(value)) wrap.append(el('small', '', 'Attached: ' + this.uploads.get(value)))
-      if (value || this.failedUploads.has(id))
+      const name = this.uploads.get(value)
+      if (value) wrap.append(el('small', '', name ? 'Attached: ' + name : 'File attached'))
+      if (!fixed && (value || this.failedUploads.has(id)))
         wrap.append(button(value ? 'Remove attachment' : 'Clear failed upload', discard))
       const rejectFile = (message) => {
         this.failedUploads.set(id, { ...path, message })
@@ -207,36 +210,28 @@ export class FormElement extends HTMLElement {
           this.uploads.delete(value)
           this.change({ op: 'unset', path })
         }
-        if (file.size > 1048576 || !file.size) return rejectFile('Choose a file up to 1 MiB.')
+        if (!file.size) return rejectFile('This file is empty. Choose another one.')
+        if (file.size > FILE_BYTES) return rejectFile('Choose a file up to 25 MiB.')
         const current = this.session
+        const upload = new FormData()
+        upload.set('request', this.request)
+        upload.set('field', f.id)
+        upload.set('file', file, file.name)
         this.lock(true)
         try {
-          const content = await new Promise((resolve, reject) => {
-            const reader = new FileReader()
-            reader.onload = () => resolve(reader.result.split(',')[1])
-            reader.onerror = reject
-            reader.readAsDataURL(file)
-          })
-          const response = await this.options.send({
-            action: 'upload',
-            field: f.id,
-            content,
-            label: file.name,
-            request: this.request,
-          })
+          const response = await this.options.send(upload)
           if (current !== this.session) return
           this.lock(false)
-          if (!response.file) throw Error(response.message)
+          if (!response.file) return rejectFile(response.error || 'Upload failed.')
           this.failedUploads.delete(id)
           this.uploads.set(response.file, file.name)
           edit(response.file)
           this.draw()
           this.focusPath(path)
-        } catch (e) {
-          if (current === this.session) {
-            this.lock(false)
-            rejectFile(e.message || 'Upload failed.')
-          }
+        } catch {
+          if (current !== this.session) return
+          this.lock(false)
+          rejectFile('Upload failed. Choose the file again.')
         }
       }
     } else {
@@ -246,7 +241,7 @@ export class FormElement extends HTMLElement {
       if (f.type === 'lookup') {
         const list = el('datalist')
         list.id = id + '-options'
-        for (const option of f.options) list.append(new Option(option, option))
+        list.append(...f.options.map((option) => el('option', '', option)))
         wrap.append(list)
         input.setAttribute('list', list.id)
       }
@@ -295,7 +290,9 @@ export class FormElement extends HTMLElement {
     head.append(el('h1', '', d.title))
     if (d.description) head.append(el('p', '', d.description))
     if (steps) head.append(el('small', 'progress'))
-    form.append(head)
+    const progress = el('slot')
+    progress.name = 'progress'
+    form.append(head, progress)
     for (const s of steps || single ? [d.sections[this.index]] : d.sections) {
       const section = el('fieldset')
       section.append(el('legend', '', s.title))
@@ -320,6 +317,7 @@ export class FormElement extends HTMLElement {
           if (rows.length > 1)
             toolbar.append(
               button('Remove', () => {
+                for (const f of s.fields) this.uploads.delete(answer(row.values, f.id))
                 this.change({ op: 'remove', path: { section: s.id, rowId: row.id } })
                 this.draw()
               }),
@@ -334,7 +332,7 @@ export class FormElement extends HTMLElement {
         }
         section.append(group)
       })
-      if (s.repeated && rows.length < 50)
+      if (s.repeated)
         section.append(
           button('+ Add item', () => {
             const rowId = rowKey()
@@ -436,11 +434,10 @@ export class FormElement extends HTMLElement {
     }
     const current = this.session
     try {
-      this.retry ??= {
-        action: 'submit',
-        request: this.request,
-        answers: projectAnswers(d, current.draft, this.options.flags),
-      }
+      const answers = this.retry?.answers ?? projectAnswers(d, current.draft, this.options.flags)
+      const excess = oversized(d, answers)
+      if (excess) return this.issue(excess)
+      this.retry ??= { action: 'submit', request: this.request, answers }
     } catch (error) {
       this.alert.textContent = error.message
       return
@@ -453,17 +450,17 @@ export class FormElement extends HTMLElement {
       this.retry = null
       if (!result.receipt) {
         this.lock(false)
-        return this.issue(result.issue ?? { message: result.message || 'Unable to submit.' })
+        return this.issue(result.details?.issue ?? { message: result.error || 'Unable to submit.' })
       }
       this.lock(false)
       this.finished = true
       current.baseline = structuredClone(current.draft)
+      current.trace = []
       this.dispatchEvent(
         new CustomEvent('dirty-change', { detail: { dirty: false }, bubbles: true, composed: true }),
       )
       this.root.replaceChildren(
         el('h2', '', result.ending || d.thanks || 'Thank you. Your response was received.'),
-        el('p', '', 'Receipt · ' + result.receipt),
       )
       const confirmation = this.root.querySelector('h2')
       confirmation.tabIndex = -1

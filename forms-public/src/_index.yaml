@@ -20,6 +20,8 @@ entries:
     targets:
       - entry: kickside.forms.public:assets
         path: .meta.server
+      - entry: kickside.forms.public:runtime
+        path: .meta.server
   - name: public_router
     kind: ns.requirement
     meta:
@@ -35,6 +37,16 @@ entries:
     meta: {}
     path: /assets
     fs: kickside.forms.public:ui_fs
+    options:
+      mime_types:
+        .js: application/javascript
+        .css: text/css
+  # The page loads the same form runtime as the workspace, from the module that owns it.
+  - name: runtime
+    kind: http.static
+    meta: {}
+    path: /runtime
+    fs: kickside.forms:ui_fs
     options:
       mime_types:
         .js: application/javascript

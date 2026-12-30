@@ -17,12 +17,15 @@
   "devDependencies": {
     "@wippy-fe/proxy": "0.0.71",
     "@wippy-fe/vite-plugin": "0.0.71",
+    "happy-dom": "20.14.6",
     "typescript": "5",
-    "vite": "6.4.5"
+    "vite": "6.4.5",
+    "vitest": "4.1.12"
   },
   "scripts": {
     "build": "vite build --outDir ../static",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "test": "vitest run"
   },
   "wippy": {
     "type": "component",

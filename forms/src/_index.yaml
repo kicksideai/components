@@ -175,10 +175,7 @@ entries:
         required: true
       placement:
         type: string
-        title: Placement ID
-      after_seq:
-        type: string
-        title: Start after response number
+        title: Placement
     output_schema:
       type: object
       properties:
@@ -207,6 +204,31 @@ entries:
       - contract: kickside.data:pullable
         methods:
           pull: kickside.forms.binding:pull
+  # The form itself, for a host that mounts a definition: the request view and the designer's preview.
+  - name: form_element
+    kind: registry.entry
+    meta:
+      type: view.component
+      title: Form
+      description: Form runtime for a host element that calls mount with a definition and its options. Use Form request to show a published form.
+      announced: true
+      auto_register: false
+      tag_name: kickside-form
+      base_path: kickside-forms
+      entry_point: element.js
+      icon: tabler:forms
+    props: {type: object, properties: {}}
+    events:
+      completed:
+        type: object
+        properties:
+          receipt: {type: string}
+        required: [receipt]
+      dirty-change:
+        type: object
+        properties:
+          dirty: {type: boolean}
+        required: [dirty]
   - name: request
     kind: registry.entry
     meta:

@@ -1,20 +1,17 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import type { Definition, Draft, Context, EditSession, Flags, Issue, Path } from './core.js'
 export function registerControl(key: string, tag: string): void
-export type Send = (body: {
-  action: 'upload' | 'submit'
-  request: string
-  field?: string
-  content?: string
-  label?: string
-  answers?: Draft
-}) => Promise<{
-  message?: string
+// An attachment arrives as FormData with request, field and file. The host adds
+// the form and its revision.
+export type Send = (
+  body: { action: 'submit'; request: string; answers: Draft } | FormData,
+) => Promise<{
+  error?: string
+  details?: { issue?: Issue }
   receipt?: string
   ending?: string
   score?: number
   file?: string
-  issue?: Issue
   uncertain?: boolean
 }>
 export class FormElement extends HTMLElement {

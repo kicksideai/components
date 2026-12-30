@@ -8,6 +8,6 @@ export default defineConfig({
     emptyOutDir: false,
     target: 'esnext',
     lib: { entry: 'src/index.ts', formats: ['es'], fileName: () => 'index.js' },
-    rollupOptions: { preserveEntrySignatures: 'strict', external: ["/kickside-forms/element.js", '@wippy-fe/proxy'] },
+    rollupOptions: { preserveEntrySignatures: 'strict', external: ['@wippy-fe/proxy'] },
   },
 })

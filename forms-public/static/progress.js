@@ -1,127 +1,75 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
-// A respondent explicitly opts in on each device. Neither invitation secrets
-// nor staged file identifiers belong in a persistent draft.
+// A respondent opts in on each device. Invitation secrets and attached files stay out of the draft.
 const key = 'kickside.forms.draft.' + location.pathname
 export function forget() {
   try {
     localStorage.removeItem(key)
   } catch {
-    /* Storage may be blocked inside a frame. */
+    /* A frame may have no storage. */
   }
 }
-function snapshotValid(saved, definition, revision) {
-  if (
-    !saved ||
-    saved.expires <= Date.now() ||
-    !Number.isFinite(saved.expires) ||
-    saved.revision !== revision ||
-    !saved.values ||
-    typeof saved.request !== 'string' ||
-    !/^[a-f0-9-]{36}$/.test(saved.request)
-  )
-    return false
-  if (Object.keys(saved.values).length !== definition.sections.length) return false
-  return definition.sections.every((s) => {
-    const rows = saved.values[s.id]
-    if (!Array.isArray(rows) || !rows.length || rows.length > (s.repeated ? 50 : 1)) return false
-    const ids = new Set()
-    return rows.every((r) => {
-      if (
-        !r?.values ||
-        typeof r.values !== 'object' ||
-        Array.isArray(r.values) ||
-        typeof r.id !== 'string' ||
-        ids.has(r.id)
-      )
-        return false
-      ids.add(r.id)
-      return Object.entries(r.values).every(([key, value]) => {
-        const field = s.fields.find((f) => f.id === key)
-        if (!field || field.type === 'file') return false
-        if (field.type === 'toggle') return typeof value === 'boolean'
-        if (['multi', 'ranking'].includes(field.type))
-          return Array.isArray(value) && value.every((v) => field.options.includes(v))
-        return typeof value === 'string'
-      })
-    })
-  })
-}
-export function progress(form, definition, revision, mount) {
-  const bar = document.createElement('div')
-  bar.className = 'progress'
-  form.before(bar)
-  if (!definition.resume) {
-    forget()
-    bar.remove()
-    return mount()
-  }
-  let saved
+// A published revision never changes, so a draft of the same revision fits its questions.
+export function restore(revision) {
   try {
-    saved = JSON.parse(localStorage.getItem(key) ?? 'null')
-    if (saved && !snapshotValid(saved, definition, revision)) {
-      forget()
-      saved = null
-    }
+    const saved = JSON.parse(localStorage.getItem(key))
+    if (saved?.revision === revision) return saved
+  } catch {
+    /* A frame may have no storage. */
+  }
+  forget()
+}
+export function keep(revision, definition, form) {
+  const values = structuredClone(form.session.draft)
+  for (const s of definition.sections)
+    for (const row of values[s.id])
+      for (const f of s.fields) if (f.type === 'file') delete row.values[f.id]
+  try {
+    const section = definition.sections[form.index].id
+    localStorage.setItem(key, JSON.stringify({ revision, request: form.request, values, section }))
+    return true
   } catch {
     forget()
-    bar.remove()
+    return false
+  }
+}
+export function progress(form, definition, revision, mount) {
+  if (!definition.resume) {
+    forget()
     return mount()
   }
-  function begin(snapshot) {
-    const label = document.createElement('label')
-    const opt = document.createElement('input')
-    opt.type = 'checkbox'
-    opt.checked = Boolean(snapshot)
-    label.append(
-      opt,
-      ' Remember answers on this device for 24 hours. Excludes files. Avoid shared devices.',
-    )
-    bar.replaceChildren(label)
-    const persist = () => {
-      if (!opt.checked || form.finished) return
-      const values = structuredClone(form.session.draft)
-      for (const s of definition.sections)
-        for (const row of values[s.id])
-          for (const f of s.fields) if (f.type === 'file') delete row.values[f.id]
-      try {
-        localStorage.setItem(
-          key,
-          JSON.stringify({
-            revision,
-            request: form.request,
-            expires: Date.now() + 86400000,
-            values,
-            section: definition.sections[form.index].id,
-          }),
-        )
-      } catch {
-        forget()
-        opt.checked = false
-        bar.textContent = 'This browser cannot save progress. Keep this tab open.'
-      }
-    }
-    opt.onchange = () => (opt.checked ? persist() : forget())
-    form.addEventListener('dirty-change', persist)
-    form.addEventListener(
-      'completed',
-      () => {
-        forget()
-        bar.remove()
-      },
-      { once: true },
-    )
-    mount(snapshot, persist)
+  const saved = restore(revision)
+  const bar = document.createElement('div')
+  bar.slot = 'progress'
+  bar.className = 'progress'
+  const label = document.createElement('label')
+  const choice = document.createElement('input')
+  choice.type = 'checkbox'
+  choice.checked = Boolean(saved)
+  label.append(choice, 'Remember answers on this device')
+  const note = document.createElement('p')
+  note.textContent = 'Files are not kept. Leave this off on a shared device.'
+  bar.append(label, note)
+  form.append(bar)
+  const persist = () => {
+    if (!choice.checked || form.finished || keep(revision, definition, form)) return
+    choice.checked = false
+    note.textContent = 'This browser cannot keep answers. Leave this page open until you send them.'
   }
-  if (!saved) return begin()
-  const resume = document.createElement('button')
+  choice.onchange = () => (choice.checked ? persist() : forget())
+  form.addEventListener('dirty-change', persist)
+  form.addEventListener('completed', forget, { once: true })
+  mount(saved, persist)
+  if (!saved) return
+  const files = definition.sections.some((s) => s.fields.some((f) => f.type === 'file'))
+  note.textContent = 'Your answers are back.' + (files ? ' Attach your files again.' : '')
   const reset = document.createElement('button')
-  resume.textContent = 'Resume saved answers'
-  reset.textContent = 'Delete draft and start again'
-  resume.onclick = () => begin(saved)
+  reset.type = 'button'
+  reset.textContent = 'Start again'
   reset.onclick = () => {
     forget()
-    begin()
+    reset.remove()
+    note.textContent = 'Files are not kept. Leave this off on a shared device.'
+    mount(undefined, persist)
   }
-  bar.append(resume, reset)
-  form.message('Saved on this device. Attachments need to be selected again.')
+  bar.append(reset)
 }

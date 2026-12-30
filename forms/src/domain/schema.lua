@@ -14,6 +14,11 @@ local types = {text=true, email=true, textarea=true, decimal=true, date=true, to
 local function text(v)
     return type(v) == "string" and v:find("%S") ~= nil
 end
+-- length counts characters. A UTF-8 character has one byte outside the continuation range.
+local function length(v)
+    local _, continued = v:gsub("[\128-\191]", "")
+    return #v - continued
+end
 local function whole(v)
     return type(v) == "number" and v % 1 == 0 and v >= -EXACT and v <= EXACT
 end
@@ -54,7 +59,7 @@ local function scalar(f, v)
         end
         return true
     end
-    if not text(v) or (f.max and #v > f.max) then return false end
+    if not text(v) or (f.max and length(v) > f.max) then return false end
     if f.options then return includes(f.options, v) end
     if f.type == "email" then return v:match("^[^%s@]+@[^%s@]+%.[^%s@]+$") ~= nil end
     if f.type == "decimal" then return v:match("^%-?%d+$") or v:match("^%-?%d+%.%d+$") end
@@ -88,7 +93,7 @@ function M.check(d)
     for _, name in ipairs({"description","thanks","submit"}) do
         if d[name] ~= nil and type(d[name]) ~= "string" then return "Invalid form text." end
     end
-    if d.placement and d.placement ~= "" and not key(d.placement) then return "Use a placement ID starting with a letter." end
+    if d.placement and d.placement ~= "" and not key(d.placement) then return "A placement starts with a letter and holds letters, digits, - and _." end
     if d.frame ~= nil and d.frame ~= "" and not M.origin(d.frame) then
         return "Enter an exact HTTPS embedding origin without a path."
     end

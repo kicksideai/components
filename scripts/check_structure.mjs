@@ -56,8 +56,12 @@ const MODULE_RULES = {
   // The cases every mailbox driver passes, imported by the tests of drivers.
   'kickside.mailbox': { layers: { testing: 'domain' }, public_libraries: new Set(['kickside.mailbox.testing:driver_suite']) },
   'kickside.pim': { layers: { plugins: 'persist' }, folders: new Set(['types']) },
-  // The public listener reads and answers requests exactly as the workspace endpoint does.
-  'kickside.forms': { public_libraries: new Set(['kickside.forms.api:request']) },
+  // The public listener reads and answers requests exactly as the workspace endpoint does,
+  // and serves the same form runtime.
+  'kickside.forms': {
+    public_libraries: new Set(['kickside.forms.api:request']),
+    public_files: new Set(['kickside.forms:ui_fs']),
+  },
 }
 
 const LAYOUT_FOLDERS = new Set(['events', 'security', 'ui'])
@@ -1900,6 +1904,7 @@ export function foreignPrivate(m, ref, peers, key = null) {
       const meta = yget(entry.data, 'meta')
       if (!(meta instanceof YMap) || !yget(meta, 'private')) return null
     }
+    if (MODULE_RULES[owner.rootNs]?.public_files?.has(ref) && entry && entry.kind === 'fs.directory') return null
     if (ns === owner.rootNs) {
       if (PUBLIC_NAMES.has(name) || (entry && entry.kind === 'contract.definition') || bindable(entry)) {
         return null

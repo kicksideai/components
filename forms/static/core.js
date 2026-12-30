@@ -3,8 +3,13 @@
 const copy = structuredClone
 const id = () => 'r' + crypto.randomUUID()
 const own = (obj, key) => Object.hasOwn(obj, key)
+// Field ids are free text, so an answer is read as an own property.
+export const answer = (values, field) => (own(values, field) ? values[field] : undefined)
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 const rowAt = (state, p) => state[p.section]?.find((row) => row.id === p.rowId)
+// One request, as Data Sync and Workflows accept it. The reserve covers what surrounds the answers.
+const LIMIT = 1048576 - 4096
+const bytes = (value) => new TextEncoder().encode(JSON.stringify(value)).length
 const equalPath = (a, b) => a.section === b.section && a.rowId === b.rowId && a.field === b.field
 export function initial(definition) {
   return Object.fromEntries(definition.sections.map((s) => [s.id, [{ id: id(), values: {} }]]))
@@ -12,7 +17,7 @@ export function initial(definition) {
 export function activeFields(section, values) {
   const present = new Set()
   return section.fields.filter((f) => {
-    if (f.when && (!present.has(f.when.field) || values[f.when.field] !== f.when.equals)) return false
+    if (f.when && (!present.has(f.when.field) || answer(values, f.when.field) !== f.when.equals)) return false
     present.add(f.id)
     return true
   })
@@ -23,7 +28,7 @@ export function activeSections(definition, draft) {
     if (section.when && observed.get(section.when.field) !== section.when.equals) return false
     if (!section.repeated) {
       const values = draft[section.id][0].values
-      for (const field of activeFields(section, values)) observed.set(field.id, values[field.id])
+      for (const field of activeFields(section, values)) observed.set(field.id, answer(values, field.id))
     }
     return true
   })
@@ -72,8 +77,7 @@ export function problem(field, value) {
   }
   if (field.type === 'toggle') return typeof value === 'boolean' ? '' : 'Choose yes or no.'
   if (typeof value !== 'string' || !value.trim()) return 'Check ' + field.label + '.'
-  if (new TextEncoder().encode(value).length > (field.max ?? 4096))
-    return 'Use at most ' + (field.max ?? 4096) + ' bytes.'
+  if (field.max && [...value].length > field.max) return 'Use at most ' + field.max + ' characters.'
   if (field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
     return 'Enter a valid email address.'
   if (field.type === 'decimal' && !/^-?\d+(\.\d+)?$/.test(value)) return 'Enter a decimal number.'
@@ -100,16 +104,38 @@ export function validate(
         const path = { section: s.id, rowId: row.id, field: f.id }
         const state = flags(path) ?? {}
         if (state.participates === false) continue
-        const message = problem({ ...f, required: state.required ?? f.required }, row.values[f.id])
+        const message = problem({ ...f, required: state.required ?? f.required }, answer(row.values, f.id))
         if (message) return { ...path, message }
       }
     }
   }
 }
+// oversized names the longest answer of a request above the limit.
+export function oversized(definition, answers) {
+  if (bytes(answers) <= LIMIT) return
+  let longest
+  let size = 0
+  for (const s of definition.sections) {
+    for (const row of answers[s.id] ?? []) {
+      for (const f of s.fields) {
+        const length = own(row.values, f.id) ? bytes(row.values[f.id]) : 0
+        if (length <= size) continue
+        size = length
+        longest = {
+          section: s.id,
+          rowId: row.id,
+          field: f.id,
+          message: 'Your answers are too long to send. Shorten ' + f.label + ' first.',
+        }
+      }
+    }
+  }
+  return longest
+}
 export function changes(base, draft) {
   const out = []
   for (const [section, rows] of Object.entries(draft)) {
-    const before = base[section] ?? []
+    const before = own(base, section) ? base[section] : []
     const order = before.map((r) => r.id).filter((k) => rows.some((r) => r.id === k))
     for (const r of before)
       if (!order.includes(r.id)) out.push({ op: 'remove', path: { section, rowId: r.id } })
@@ -157,6 +183,22 @@ function apply(state, c) {
   if (index < 0) throw Error('Missing row anchor')
   list.splice(index, 0, row ?? { id: rowId, values: {} })
 }
+// accepted applies the acknowledged part of an intent. A row whose neighbour is not
+// accepted takes the place before the next row that the baseline holds.
+function accepted(state, intent, paths) {
+  const next = copy(state)
+  const anchor = (section, rowId) => {
+    if (!rowId || rowAt(next, { section, rowId })) return rowId
+    const neighbour = intent.changes.find(
+      (c) => c.op === 'insert' && c.path.section === section && c.path.rowId === rowId,
+    )
+    return anchor(section, neighbour?.beforeRowId)
+  }
+  for (const c of intent.changes)
+    if (paths.some((p) => equalPath(c.path, p)))
+      apply(next, { ...c, beforeRowId: anchor(c.path.section, c.beforeRowId) })
+  return next
+}
 export class EditSession {
   constructor(definition, values = initial(definition), context = {}) {
     this.definition = copy(definition)
@@ -191,6 +233,7 @@ export class EditSession {
     this.draft = copy(this.baseline)
     this.revision++
     this.issue = null
+    this.trace = []
   }
   validate(sections, flags) {
     return validate(this.definition, this.draft, sections, flags)
@@ -200,9 +243,7 @@ export class EditSession {
     if (!intent || result.requestId !== intent.requestId) return false
     if (result.outcome === 'unknown') return false
     if (result.outcome === 'saved') {
-      const next = copy(this.baseline)
-      for (const c of intent.changes) if (result.accepted.some((p) => equalPath(c.path, p))) apply(next, c)
-      this.baseline = next
+      this.baseline = accepted(this.baseline, intent, result.accepted)
       this.context.expectedVersion = result.version
     }
     this.pending = null

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { EditSession, initial, projectAnswers, problem } from '../static/core.js'
+import { EditSession, initial, oversized, projectAnswers, problem, validate } from '../static/core.js'
 const definition = {
   sections: ['tax', 'ownership', 'mortgage'].map((id) => ({
     id,
@@ -273,4 +273,68 @@ test('ranking requires a permutation while multiple choice accepts a subset', ()
     assert.ok(problem(field, ['C']))
     assert.equal(problem(field, ['A']), type === 'ranking' ? 'Rank every option.' : '')
   }
+})
+test('a row accepted before its unaccepted neighbour keeps its place', () => {
+  const rows = (...ids) => ({ tax: ids.map((id) => ({ id, values: {} })) })
+  const s = new EditSession({ sections: [definition.sections[0]] }, rows('a', 'd'))
+  for (const [rowId, beforeRowId] of [['c', 'd'], ['b', 'c']])
+    s.patch({ op: 'insert', path: { section: 'tax', rowId }, beforeRowId })
+  s.pending = { requestId: 'one', changes: s.dirty }
+  assert.equal(
+    s.acknowledge({ requestId: 'one', outcome: 'saved', version: 2, accepted: [{ section: 'tax', rowId: 'b' }] }),
+    true,
+  )
+  assert.deepEqual(s.baseline.tax.map((r) => r.id), ['a', 'b', 'd'])
+  assert.deepEqual(s.draft.tax.map((r) => r.id), ['a', 'b', 'c', 'd'])
+  assert.deepEqual(
+    s.dirty.map((c) => [c.op, c.path.rowId, c.beforeRowId]),
+    [['insert', 'c', 'd']],
+  )
+})
+test('an untouched field named like an object member is empty', () => {
+  const d = {
+    sections: [
+      {
+        id: 'constructor',
+        fields: ['toString', 'valueOf'].map((id) => ({ id, label: id, type: 'text' })),
+      },
+    ],
+  }
+  const draft = initial(d)
+  assert.equal(validate(d, draft), undefined)
+  assert.deepEqual(projectAnswers(d, draft).constructor[0].values, {})
+  d.sections[0].fields[0].required = true
+  assert.equal(validate(d, draft).field, 'toString')
+})
+test('an answer has only the maximum its author sets, counted in characters', () => {
+  assert.equal(problem({ type: 'textarea', label: 'Notes' }, 'a'.repeat(200000)), '')
+  assert.equal(problem({ type: 'text', label: 'Name', max: 3 }, 'žļō'), '')
+  assert.equal(problem({ type: 'text', label: 'Name', max: 3 }, 'žļōa'), 'Use at most 3 characters.')
+})
+test('answers above one request name the longest field', () => {
+  const d = {
+    sections: [
+      {
+        id: 'log',
+        fields: ['Transcript', 'Notes'].map((label) => ({ id: label, label, type: 'textarea' })),
+      },
+    ],
+  }
+  const answers = (a, b) => ({
+    log: [{ id: 'first', values: { Transcript: 'a'.repeat(a), Notes: 'ž'.repeat(b) } }],
+  })
+  assert.equal(oversized(d, answers(500000, 260000)), undefined)
+  assert.deepEqual(oversized(d, answers(500000, 300000)), {
+    section: 'log',
+    rowId: 'first',
+    field: 'Notes',
+    message: 'Your answers are too long to send. Shorten Notes first.',
+  })
+})
+test('a reset starts an empty trace', async () => {
+  const s = session()
+  await s.run([{ name: 'tax' }], { check: () => undefined })
+  assert.ok(s.trace.length)
+  s.reset()
+  assert.deepEqual(s.trace, [])
 })

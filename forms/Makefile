@@ -28,6 +28,7 @@ lint:
 test:
 	cd test && $(WIPPY) install && WIPPY_TEST_REQUIRE_CASES=1 $(WIPPY) test
 	node --test test/*.test.mjs
+	npm --prefix ui test
 test-pg:
 	cd test && $(WIPPY) install && WIPPY_TEST_REQUIRE_CASES=1 $(WIPPY) test --profile postgres $(WIPPY_ARGS)
 pack:
