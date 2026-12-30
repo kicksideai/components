@@ -206,6 +206,10 @@ footer {
 .error {
   color: var(--problem);
 }
+/* Clears the focus ring of the field above. */
+.field .error {
+  margin-top: 6px;
+}
 form > .error {
   margin: 0 6%;
 }
