@@ -5,8 +5,11 @@ type: plugin
 description: Isolated public delivery of published forms.
 license: LicenseRef-KickSide-Community-1.0
 keywords: [kickside, forms]
+exclude_meta:
+  type: [test, test_helper, test_support]
 exclude:
   - wippy.lock
   - test/**
+  - test:**
   - .local/**
 embed: [kickside.forms.public:ui_fs]
