@@ -1,0 +1,220 @@
+// SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import PrimeVue from 'primevue/config'
+
+const bridge = vi.hoisted(() => ({
+  post: vi.fn(),
+  get: vi.fn(),
+  confirm: vi.fn(async () => true),
+  load: vi.fn(async () => undefined),
+  handlers: [] as { topic: string; handler: (message: unknown) => void }[],
+}))
+vi.mock('@wippy-fe/proxy', () => ({
+  api: { post: bridge.post, get: bridge.get },
+  host: { confirm: bridge.confirm },
+  loadByTagName: bridge.load,
+  on: (topic: string, handler: (message: unknown) => void) => {
+    const entry = { topic, handler }
+    bridge.handlers.push(entry)
+    return () => bridge.handlers.splice(bridge.handlers.indexOf(entry), 1)
+  },
+}))
+vi.mock('@wippy-fe/webcomponent-vue', async () => {
+  const { onMounted } = await import('vue')
+  return { useEvents: () => () => {}, useHostVisibilityRefresh: (load: () => void) => onMounted(load) }
+})
+
+import App from '../src/App.vue'
+import type { FormData, Summary } from '../src/model'
+
+const ID = '0a0dcd6e-6c43-4f0a-9d0e-0f2f3b1f7a11',
+  INVITE = '7c1f6f9e-0a55-4c0e-8f7e-55ab0f5f1c22'
+const definition = () => ({
+  title: 'Visit',
+  description: '',
+  layout: 'grid',
+  audience: 'invite',
+  sections: [{ id: 'visit', title: 'Visit', fields: [{ id: 'name', label: 'Name', type: 'text' as const }] }],
+})
+const row = (values: Partial<Summary> = {}): Summary => ({
+  id: ID, title: 'Visit', access: 15, version: 2, live: 2, responses: 0, changed: '2026-12-30T10:00:00Z', ...values,
+})
+const record = (values: Partial<FormData> = {}): FormData => ({
+  id: ID, access: 15, version: 2, live: 2, audience: 'invite', definition: definition(),
+  revisions: [{ revision: 2, created: 1798620000 }], invitations: [{ id: INVITE, created: 1798620000 }], ...values,
+})
+type Body = { action: string; [key: string]: unknown }
+let answers: Record<string, (body: Body) => unknown>
+const calls = (action: string) => bridge.post.mock.calls.map((c) => c[1] as Body).filter((b) => b.action === action)
+
+enableAutoUnmount(afterEach)
+beforeEach(() => {
+  vi.clearAllMocks()
+  answers = {
+    list: () => ({ origin: 'https://forms.example', forms: [row()], more: false }),
+    get: () => record(),
+    responses: () => ({ responses: [], labels: {}, counts: {}, count: 0, live: 2, more: false }),
+    delete: () => ({ job_id: 'job' }),
+  }
+  bridge.post.mockImplementation(async (_url: string, body: Body) => ({ data: await answers[body.action]!(body) }))
+})
+async function start() {
+  const view = mount(App, { global: { plugins: [PrimeVue] }, attachTo: document.body })
+  await flushPromises()
+  return view
+}
+const button = (view: VueWrapper, name: string) =>
+  view.findAll('button').find((b) => b.text() === name || b.attributes('aria-label') === name)!
+async function press(view: VueWrapper, name: string) {
+  await button(view, name).trigger('click')
+  await flushPromises()
+}
+async function openForm(tab?: string) {
+  const view = await start()
+  await view.get('.row .name').trigger('click')
+  await flushPromises()
+  if (tab) await press(view, tab)
+  return view
+}
+async function notify(version: number, responses = 0) {
+  const meta = { title: 'Visit', version: String(version), live_revision: '2', response_count: String(responses) }
+  for (const { topic, handler } of [...bridge.handlers])
+    handler({ topic: topic === '@message' ? 'component.' + ID : topic, data: { event: 'component.meta.changed', component_id: ID, meta, deleted: [] } })
+  await flushPromises()
+}
+
+test('a new form keeps one id until its first save arrives', async () => {
+  const view = await start()
+  await press(view, 'New form')
+  expect(view.get('header [role=status]').text()).toBe('New form')
+  answers.save = () => Promise.reject(new Error('The connection was lost.'))
+  await press(view, 'Save draft')
+  expect(view.text()).toContain('The connection was lost.')
+  answers.save = () => ({ version: 1 })
+  answers.get = () => record({ version: 1, live: 0, invitations: [], revisions: [] })
+  await press(view, 'Save draft')
+  const [first, second] = calls('save')
+  expect(first!.id).toMatch(/^[0-9a-f-]{36}$/)
+  expect(second).toEqual(first)
+  expect(first!.version).toBe(0)
+  expect(view.get('header [role=status]').text()).toBe('Draft saved')
+  await press(view, 'Back to forms')
+  await press(view, 'New form')
+  await press(view, 'Save draft')
+  expect(calls('save')[2]!.id).not.toBe(first!.id)
+})
+
+test('an untouched form has nothing to save and closes without a question', async () => {
+  const view = await openForm()
+  expect(button(view, 'Save draft').attributes('disabled')).toBeDefined()
+  await press(view, 'Back to forms')
+  expect(bridge.confirm).not.toHaveBeenCalled()
+  expect(view.find('.rows').exists()).toBe(true)
+})
+
+test('an invitation can be revoked while a newer draft exists', async () => {
+  answers.get = () => record({ version: 3 })
+  answers.revoke = () => ({})
+  const view = await openForm('Publish')
+  await press(view, 'Revoke')
+  expect(calls('revoke')).toEqual([{ action: 'revoke', id: ID, invitation: INVITE }])
+})
+
+test('the publish page names no internal id outside a link', async () => {
+  answers.invite = () => ({ url: `https://forms.example/f/${ID}#invite=${INVITE}` })
+  const view = await openForm('Publish')
+  await press(view, 'Create invitation')
+  const link = view.get<HTMLInputElement>('.copy input').element
+  expect(link.type).toBe('text')
+  expect(link.value).toContain(INVITE)
+  expect(view.text()).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}|\bID\b|byte/i)
+})
+
+test('a deletion is confirmed, then shown as running', async () => {
+  const view = await start()
+  bridge.confirm.mockResolvedValueOnce(false)
+  await press(view, 'Delete Visit')
+  expect(calls('delete')).toEqual([])
+  await press(view, 'Delete Visit')
+  expect(calls('delete')).toEqual([{ action: 'delete', id: ID }])
+  expect(view.get('.row').text()).toMatch(/Deleting/)
+  expect(view.get('.row .name').attributes('disabled')).toBeDefined()
+})
+
+test('share and delete follow the rights of the person', async () => {
+  answers.list = () => ({ origin: 'disabled', forms: [row({ access: 1 })], more: false })
+  answers.get = () => record({ access: 1 })
+  const view = await start()
+  expect(view.findAll('.row button')).toHaveLength(1)
+  await view.get('.row .name').trigger('click')
+  await flushPromises()
+  expect(view.findAll('nav button').map((b) => b.text())).toEqual(['Preview', 'Responses'])
+  expect(button(view, 'Save draft')).toBeUndefined()
+})
+
+test('sharing opens the platform dialog for the form', async () => {
+  const view = await start()
+  await press(view, 'Share Visit')
+  const dialog = view.element.parentElement!.querySelector('kickside-share')!
+  expect(JSON.parse(dialog.getAttribute('config')!)).toMatchObject({
+    resource_id: ID, title: 'Visit', access_url: '/api/v1/component-access/grants/' + ID,
+  })
+  dialog.dispatchEvent(new CustomEvent('close'))
+  await flushPromises()
+  expect(view.element.parentElement!.querySelector('kickside-share')).toBeNull()
+})
+
+test('an automation starts with the next response of the form', async () => {
+  const view = await openForm('Publish')
+  await press(view, 'Connect responses')
+  const setup = view.get('kickside-sync-create').element
+  expect(JSON.parse(setup.getAttribute('input')!)).toEqual({
+    title: 'Visit',
+    trigger: { v: 2, source: 'kickside.forms:submissions', config: { form_id: ID }, backfill: 'none' },
+  })
+  await press(view, 'Create automation')
+  expect(setup.getAttribute('submit-nonce')).toBe('1')
+  setup.dispatchEvent(new CustomEvent('created'))
+  await flushPromises()
+  expect(view.text()).toContain('Connected. Manage it in Automations.')
+})
+
+test('the list follows component notifications', async () => {
+  const view = await start()
+  await notify(3, 1)
+  expect(view.get('.row').text()).toContain('1 response')
+  expect(calls('list')).toHaveLength(1)
+})
+
+test('a change by another editor is announced and keeps the draft', async () => {
+  const view = await openForm()
+  await view.get('input[aria-label="Form title"]').setValue('My title')
+  await notify(3)
+  expect(view.text()).toContain('Another editor changed this form.')
+  expect(view.get('h1').text()).toBe('My title')
+})
+
+test('responses are read again when their number changes', async () => {
+  const view = await openForm('Responses')
+  expect(calls('responses')).toHaveLength(1)
+  await notify(2, 1)
+  expect(calls('responses')).toHaveLength(2)
+  await notify(2, 1)
+  expect(calls('responses')).toHaveLength(2)
+  expect(view.text()).toContain('Responses · 0')
+})
+
+test('a question stays behind the question it depends on', async () => {
+  const conditional = definition()
+  conditional.sections[0]!.fields = [
+    { id: 'use', label: 'Use', type: 'toggle' },
+    { id: 'company', label: 'Company', type: 'text', when: { field: 'use', equals: true } },
+  ] as never
+  answers.get = () => record({ definition: conditional })
+  const view = await openForm()
+  await view.findAll('.cell')[1]!.trigger('click')
+  await press(view, 'Move field up')
+  expect(view.text()).toContain('Move the controlling question first.')
+  expect(view.findAll('.cell strong').map((c) => c.text())).toEqual(['Use', 'Company'])
+})

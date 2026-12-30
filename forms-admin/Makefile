@@ -30,6 +30,7 @@ lint:
 	$(WIPPY) lint --strict-any --ns kickside.forms.admin --ns 'kickside.forms.admin.*'
 	node ../scripts/check_structure.mjs . --greenfield $(MODULE)
 test:
+	npm --prefix ui test
 	node --test test/*.test.mjs
 pack:
 	$(WIPPY) pack --module kickside/forms-admin --embed kickside.forms.admin:ui_fs .wippy/forms-admin.wapp

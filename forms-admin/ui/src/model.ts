@@ -1,32 +1,22 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
-import { api } from '@wippy-fe/proxy'
-import {
-  Type,
-  Star,
-  ListOrdered,
-  ListTodo,
-  AtSign,
-  AlignLeft,
-  CalendarDays,
-  Hash,
-  Paperclip,
-  CheckSquare2,
-  ListChecks,
-  Search,
-} from 'lucide-vue-next'
+import { ref } from 'vue'
+import { api, host } from '@wippy-fe/proxy'
+import type { ComponentDeletionState } from '@kickside/ui-kit/useComponentDeletion'
+import { errMsg } from '@kickside/ui-kit/errMsg'
+
 export const tools = {
-  text: ['Short text', Type],
-  email: ['Email', AtSign],
-  textarea: ['Long text', AlignLeft],
-  date: ['Date', CalendarDays],
-  decimal: ['Decimal', Hash],
-  toggle: ['Yes or no', CheckSquare2],
-  choice: ['Choice', ListChecks],
-  multi: ['Multiple answers', ListTodo],
-  rating: ['Rating', Star],
-  ranking: ['Ranking', ListOrdered],
-  lookup: ['Lookup', Search],
-  file: ['Attachment', Paperclip],
+  text: ['Short text', 'tabler:letter-t'],
+  email: ['Email', 'tabler:at'],
+  textarea: ['Long text', 'tabler:align-left'],
+  date: ['Date', 'tabler:calendar'],
+  decimal: ['Decimal', 'tabler:decimal'],
+  toggle: ['Yes or no', 'tabler:toggle-left'],
+  choice: ['Choice', 'tabler:circle-dot'],
+  multi: ['Multiple answers', 'tabler:list-check'],
+  rating: ['Rating', 'tabler:star'],
+  ranking: ['Ranking', 'tabler:list-numbers'],
+  lookup: ['Lookup', 'tabler:search'],
+  file: ['Attachment', 'tabler:paperclip'],
 } as const
 export type Kind = keyof typeof tools
 export interface Field {
@@ -65,46 +55,73 @@ export interface Definition {
   resume?: boolean
   insights?: boolean
 }
-export interface Summary {
+// The rights a person holds on a form, as the component module counts them.
+export const EDIT = 2, DELETE = 4, SHARE = 8
+export interface Summary extends ComponentDeletionState {
   id: string
   title: string
+  access: number
   version: number
   live: number
-  changed: number
-  seq: number
+  responses: number
+  changed: string
 }
 export interface FormData {
   id: string
+  access: number
   version: number
   live: number
+  audience: string
   definition: Definition
   older?: boolean
   more?: boolean
   revisions: { revision: number; created: number }[]
-  invitations: { id: string; expires: number; state: string }[]
+  invitations: { id: string; created: number }[]
 }
 export interface ResponseRow {
   score?: number
-  erased: number
   id: string
   seq: number
   created: string
   revision: number
   answers: Record<string, { id: string; values: Record<string, unknown> }[]>
-  files: { id: string; label: string }[]
+  files: { id: string; label: string; size: number }[]
 }
+// The public component meta of a form carries text on the realtime path.
+export const META = { version: 'integer', live_revision: 'integer', response_count: 'integer' }
+
 export async function command<T>(action: string, payload: object = {}): Promise<T> {
-  try {
-    return (await api.post<T>('/api/v1/forms/admin', { ...payload, action })).data
-  } catch (error) {
-    const r = (error as { response?: { status: number; data?: { message: string } } }).response
-    throw Error(
-      r?.data?.message ??
-        (r?.status === 403
-          ? 'Manage Forms permission required.'
-          : 'Unable to reach Forms. Your draft is unchanged.'),
-    )
+  return (await api.post<T>('/api/v1/forms/admin', { ...payload, action })).data
+}
+export const copyOf = <T>(value: T): T => JSON.parse(JSON.stringify(value))
+export const day = (at: string | number) => new Date(at).toLocaleDateString()
+export const moment = (at: string | number) => new Date(at).toLocaleString()
+export const agree = (header: string, message: string, accept: string, reject = 'Cancel') =>
+  host.confirm({
+    header,
+    message,
+    acceptLabel: accept,
+    rejectLabel: reject,
+    acceptProps: { severity: 'danger' },
+    rejectProps: { severity: 'secondary', outlined: true },
+  })
+// One operation at a time, with its failure in words.
+export function useAction() {
+  const busy = ref(false),
+    error = ref('')
+  async function run(work: () => Promise<void>) {
+    if (busy.value) return
+    busy.value = true
+    error.value = ''
+    try {
+      await work()
+    } catch (e) {
+      error.value = errMsg(e, 'Forms cannot be reached.')
+    } finally {
+      busy.value = false
+    }
   }
+  return { busy, error, run }
 }
 export const uid = () => 'f' + crypto.randomUUID().slice(0, 8)
 export function field(type: Kind): Field {
@@ -183,3 +200,7 @@ export function starter(type: string): Definition {
   } else if (type === 'blank') doc.sections = [{ id: 'details', title: 'Details', fields: [field('text')] }]
   return doc
 }
+export const WIDTHS = [
+  { value: 'desktop', label: 'Desktop', icon: 'tabler:device-desktop' },
+  { value: 'phone', label: 'Phone', icon: 'tabler:device-mobile' },
+]

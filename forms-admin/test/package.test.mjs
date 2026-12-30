@@ -6,7 +6,7 @@ test('admin package uses the registered element and ships the lazy entry', () =>
   const read = (path) => fs.readFileSync(new URL('../' + path, import.meta.url), 'utf8')
   const { wippy } = JSON.parse(read('ui/package.json'))
   assert.ok(read('src/_index.yaml').includes('component_tag: ' + wippy.tagName))
-  const lazy = read('static/index.js').match(/App-[\w-]+\.js/)?.[0]
+  const lazy = read('static/index.js').match(/lazy-mount-[\w-]+\.js/)?.[0]
   assert.ok(lazy)
   assert.match(read('static/' + lazy), /\/api\/v1\/forms\/admin/)
 })

@@ -7,11 +7,10 @@
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "strict": true,
-    "paths": {"/kickside-forms/element.js": ["../../forms/static/element.d.ts"]},
     "types": ["vite/client", "@wippy-fe/proxy"],
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "isolatedModules": true,
     "noEmit": true
   },
-  "include": ["src/**/*"]
+  "include": ["src/**/*", "test/**/*"]
 }

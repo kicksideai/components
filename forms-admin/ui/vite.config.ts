@@ -45,7 +45,7 @@ export default defineConfig({
     },
     rollupOptions: {
       input: { index: resolve(moduleRoot, "src/index.ts") },
-      external: ["/kickside-forms/element.js", "@wippy-fe/proxy", ...Object.keys(hostImportMap.imports)],
+      external: ["@wippy-fe/proxy", ...Object.keys(hostImportMap.imports)],
       output: {
         // The lazy root and entry must share Vue injection keys.
         manualChunks(id) {
