@@ -217,11 +217,21 @@ function M.wait_for_job(id: string, settled: (Map) -> boolean, budget: string?):
     error("job " .. id .. " did not settle: " .. json.encode(job), 0)
 end
 
+-- An idle slot is settled together with the operation it serves. An accepted move keeps its job idle
+-- until the board has projected the preparation.
+function M.slot_settled(job: Map): boolean
+    local idle = job.status == "done" or job.status == "dead" or job.status == "cancelled"
+        or (job.status == "pending" and job.scheduled_at == nil)
+    if not idle then return false end
+    local db = assert(sql.get("app:db"))
+    local open = assert(db:query([[SELECT operation_id FROM kickside_work_operation
+        WHERE job_id = $1 AND status NOT IN ('done','failed','cancelled')]], { job.id }))
+    db:release()
+    return open[1] == nil
+end
+
 function M.wait_for_slot(id: string)
-    M.wait_for_job(id, function(job): boolean
-        return job.status == "done" or job.status == "dead" or job.status == "cancelled"
-            or (job.status == "pending" and job.scheduled_at == nil)
-    end)
+    M.wait_for_job(id, M.slot_settled)
 end
 
 function M.board_job(board: string | { kind: string, id: string }, job_type: string): string

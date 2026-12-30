@@ -492,11 +492,8 @@ local function define()
             local reparent = steps.one(a, { op = "parent", item = parent, parent = new_parent })
             test.eq(reparent.findings[1].code, "item_move_pending")
             gate(a, true)
-            local status: Map = {}
-            steps.wait_for("source finalization", function(): boolean
-                status = call(a, "move_status", { move_id = started.move_id })
-                return status.status == "done"
-            end)
+            steps.wait_for_slot(started.job_id :: string)
+            test.eq(call(a, "move_status", { move_id = started.move_id }).status, "done")
             test.eq(call(b, "count", {}).total, 1)
             test.eq(call(b, "query", {}).items[1].id, before.id)
             test.eq(call(a, "count", {}).total, 2)

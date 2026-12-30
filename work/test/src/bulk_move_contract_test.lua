@@ -14,6 +14,11 @@ type Map = { [string]: unknown }
 local call, grant, gate = operations.call, operations.grant, operations.gate
 local moved, request = operations.moved, operations.move_request
 
+local function projection(h: fixture.Handle, method: string)
+    call(h, "contract_request", { contract = "kickside.core:threads", method = method,
+        value = { thread_id = h.id, kind = "kickside.work:board_model" } })
+end
+
 local function define()
     test.describe("bulk and move declared boundaries", function()
         test.after_each(operations.cleanup)
@@ -308,34 +313,47 @@ local function define()
         test.it("counts a committed page once its projection covers it", function()
             local h = operations.board()
             gate(h, true)
-            local item = steps.create(h, "task", { estimate = 1 })
+            for _ = 1, 3 do steps.create(h, "task", { estimate = 1 }) end
+            local edited = { where = { field = "estimate", op = "eq", value = 2 } }
+            projection(h, "pause_projection")
             receipt_probe.cover_late(h.id)
             local started = operations.bulk(h, "late-page")
             steps.wait_for_job(started.job_id, function(job): boolean return job.last_error ~= nil end)
             local waiting = call(h, "bulk_status", { bulk_id = started.bulk_id })
+            local visible = call(h, "count", edited).total
+            projection(h, "resume_projection")
             receipt_probe.cover_now(h.id)
+            test.eq(visible, 0)
             test.eq(waiting.status, "running")
-            test.eq(waiting.processed, 0)
-            steps.wait_for("the bulk to finish", function(): boolean
-                return call(h, "bulk_status", { bulk_id = started.bulk_id }).status == "done"
-            end)
+            test.eq(waiting.processed, visible)
+            steps.wait_for_slot(started.job_id)
             local result = call(h, "bulk_status", { bulk_id = started.bulk_id })
-            test.eq(result.processed, 1)
-            test.eq(result.applied, 1)
-            test.eq(steps.version(h, item), 2)
+            test.eq(result.status, "done")
+            test.eq(result.processed, 3)
+            test.eq(result.applied, 3)
+            test.eq(call(h, "count", edited).total, 3)
         end)
-        test.it("accepts a move whose committed preparation waits for its projection", function()
+        test.it("runs an accepted move once its committed preparation is projected", function()
             local source, target = operations.board(), operations.board()
             grant(source, target)
             local item = steps.create(source, "task", { estimate = 1 })
+            projection(source, "pause_projection")
             receipt_probe.cover_late(source.id)
             local started, err = source.call("move", request(target, item, "late-preparation"))
+            local held = started and jobs.get_job(started.job_id :: string)
+            local settled = held and steps.slot_settled(held :: Map)
+            local waiting = started and source.call("move_status", { move_id = started.move_id })
             receipt_probe.cover_now(source.id)
+            projection(source, "resume_projection")
             assert(started, steps.detail(err))
-            local id = started.move_id
-            steps.wait_for("the move to finish", function(): boolean
-                return call(source, "move_status", { move_id = id }).status == "done"
-            end)
+            test.eq(started.status, "pending")
+            test.eq(assert(waiting).status, "pending")
+            test.eq(assert(held).status, "pending")
+            test.is_nil(held.scheduled_at)
+            test.eq(held.execution_seq, 0)
+            test.is_false(settled, "a move that waits for its projection is unfinished")
+            steps.wait_for_slot(started.job_id :: string)
+            test.eq(call(source, "move_status", { move_id = started.move_id }).status, "done")
             test.eq(#call(target, "query", {}).items, 1)
         end)
         test.it("replays accepted chunks after an interrupted page without duplicate mutations or counts", function()

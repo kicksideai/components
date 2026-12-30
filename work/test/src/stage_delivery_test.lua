@@ -68,7 +68,10 @@ local function setup(opts)
     if opts.projection_lag then
         assert(actor(h, { op = "probe", mode = "pause_before_stage_entry" }))
         local result, err = steps.apply(h, { { op = "transition", item = item, transition = "start" } })
-        assert(not result and err, "projection pause did not block command catch-up")
+        assert(result, steps.detail(err))
+        test.is_true(result.applied)
+        test.not_nil(result.seq)
+        test.is_nil(result.as_of, "projection pause did not hold the committed stage entry")
     else
         local result = steps.one(h,{op="transition",item=item,transition="start"})
         test.eq(result.status, "applied")
