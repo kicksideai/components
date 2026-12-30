@@ -229,6 +229,25 @@ entries:
     fixture: app:fixture
     steps: app:steps
     schema_guard: app:schema_guard_probe
+    receipt_probe: app:receipt_probe
+- name: bounded_apply
+  kind: function.lua
+  source: file://../bounded_apply.lua
+  method: run
+  modules: [time]
+  imports:
+    apply_ops: kickside.work.command:apply_ops
+    clock: kickside.work.domain:clock
+    commands: kickside.work:types
+  security:
+    policies: [kickside.work.security:database_config]
+- name: bounded_apply_call
+  kind: security.policy
+  groups: [app.security:work_admin]
+  policy:
+    resources: ['app:bounded_apply']
+    actions: funcs.call
+    effect: allow
 - name: history_test
   kind: function.lua
   meta:
@@ -540,6 +559,8 @@ entries:
     scoped: app:scoped
     fixture: app:fixture
     probe: app:pack_pause_fixture
+    receipt_probe: app:receipt_probe
+    steps: app:steps
 
 - name: stage_runs_test
   kind: function.lua

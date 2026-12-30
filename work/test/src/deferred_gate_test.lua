@@ -14,6 +14,9 @@ local function define()
             assert(db:execute("UPDATE work_deferred_gate SET stop_after = 1 WHERE board_id = $1", { h.id }))
             db:release()
             operations.page_gate(h, true)
+            db = assert(sql.get("app:db"))
+            assert(db:execute("UPDATE work_bulk_page_gate SET interrupt = 3 WHERE board_id = $1", { h.id }))
+            db:release()
             local population: { steps.Map } = {}
             for i = 1, 201 do population[i] = { op = "create", type = "task", values = { estimate = 1 } } end
             steps.apply_batches(h, population)

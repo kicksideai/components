@@ -410,11 +410,21 @@ local function define()
                 { op = "report", item = second, visit = 2, attempt = 1, outcome = "passed" },
             } }
             local out, err = h.call("apply", input)
-            test.is_nil(out)
-            test.eq(assert(err):kind(), errors.CONFLICT)
-            test.eq(err:details().reason, "cursor_inactive")
+            assert(out, steps.detail(err))
             local events = steps.events(h)
             local top = events[#events].seq
+            test.is_true(out.applied)
+            test.is_nil(out.replayed)
+            test.eq(out.seq, top)
+            test.is_nil(out.as_of)
+            local _, uncovered = h.call("get", { item = { id = first }, token = assert(out.token) })
+            test.eq(assert(uncovered):kind(), errors.CONFLICT)
+            test.eq(uncovered:details().reason, "cursor_inactive")
+            test.eq(#out.outcomes, 2)
+            for i, outcome in ipairs(out.outcomes) do
+                test.eq(outcome.op, i)
+                test.eq(outcome.status, "applied")
+            end
             local cursor = steps.call(h, "contract_request", { contract = "kickside.core:threads", method = "get_projection_cursor",
                 value = { thread_id = h.id, kind = "kickside.work:board_model" } }).cursor
             test.eq(cursor.status, "paused")

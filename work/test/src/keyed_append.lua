@@ -41,7 +41,7 @@ function M.append_events(input: domain.ThreadRequest): (unknown, error?)
     local board_id: string? = nil
     local schema = false
     local bulk_progress: domain.Event? = nil
-    local bulk_chunk = false
+    local bulk_chunk: string? = nil
     local pack_schema = false
     local migration = false
     local move_phase: string? = nil
@@ -51,7 +51,10 @@ function M.append_events(input: domain.ThreadRequest): (unknown, error?)
             board_id = board_id or write.thread_id
             for _, event in ipairs(write.events) do
                 if event.type == "kickside.work.events:bulk.progress" then bulk_progress = event end
-                if event.body and event.body.source == "bulk" then bulk_chunk = true end
+                if event.body and event.body.source == "bulk" and event.type ~= "kickside.work.events:command.recorded" then
+                    local key = event.body.command_key :: string?
+                    bulk_chunk = key and key:match("^(.*)/[^/]+/[^/]+$") or bulk_chunk
+                end
                 if event.type == "kickside.work.events:schema.applied" and event.body.source == "pack" then pack_schema = true end
                 if event.type == "kickside.work.events:item.move_prepared" or event.type == "kickside.work.events:item.moved_out" then
                     move_phase = event.type
@@ -68,6 +71,10 @@ function M.append_events(input: domain.ThreadRequest): (unknown, error?)
         local out, err = client:append_events(input)
         if out and not err then bulk.after_progress(board_id, bulk_progress) end
         return out, err
+    end
+    if bulk_chunk then
+        local refused = bulk.before_chunk(board_id, bulk_chunk)
+        if refused then return nil, refused end
     end
     if move_phase then
         local refused = move.before_append(board_id, move_phase)
@@ -97,11 +104,7 @@ function M.append_events(input: domain.ThreadRequest): (unknown, error?)
     end
     if not append_err and out then
         if migration then authorization.arm_migration_failure(board_id) end
-        local top, token = 0, nil :: string?
-        for _, result in ipairs((out :: {writes: {{thread_id: string, max_seq: integer, token: string?}}}).writes) do
-            if result.thread_id == board_id and result.max_seq > top then top, token = result.max_seq, result.token end
-        end
-        if bulk_chunk and token then bulk.record_page_token(board_id, token) end
+        if bulk_chunk then bulk.accepted(board_id, bulk_chunk) end
     end
     return out, append_err
 end
@@ -110,13 +113,11 @@ function M.await_projection(input: domain.ThreadRequest): (unknown, error?)
     local client, err = real()
     if not client then return nil, err end
     local board_id = input.thread_id :: string
-    local token = input.token :: string
+    if receipt.late(board_id) then return { covered = false }, nil end
     local out, await_err = client:await_projection(input)
     if await_err or not out or not out.covered then return out, await_err end
     local wait_err = reindex.wait(board_id)
     if wait_err then return nil, wait_err end
-    local bulk_err = bulk.after_cover(board_id, token)
-    if bulk_err then return nil, bulk_err end
     return out, nil
 end
 

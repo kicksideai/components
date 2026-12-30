@@ -5,6 +5,8 @@ local fixture = require("fixture")
 local identifiers = require("identifiers")
 local probe = require("probe")
 local registry = require("registry")
+local receipt_probe = require("receipt_probe")
+local steps = require("steps")
 
 local PACK = "app.pack_catalog:kanban_pack"
 local NEXT = "app.pack_catalog:kanban_next_pack"
@@ -45,6 +47,22 @@ local function define()
             local _, denied = installer.call("pack_apply", request)
             test.eq(assert(denied):kind(), errors.PERMISSION_DENIED)
             test.eq(assert(owner.call("get_schema", {}, id)).generation, 1)
+        end)
+
+        test.it("continues a pack upgrade whose schema projection is late", function()
+            local admin = scoped.admin()
+            local id = install(admin)
+            local request = { board_id = id, pack = NEXT, expected_generation = 1, key = "late-schema" }
+            receipt_probe.cover_late(id)
+            local started, err = admin.call("pack_apply", request)
+            receipt_probe.cover_now(id)
+            assert(started, steps.detail(err))
+            test.eq(started.generation, 2)
+            steps.wait_for_slot(started.job_id :: string)
+            local finished = assert(admin.call("pack_apply", request))
+            test.eq(finished.operation_id, started.operation_id)
+            test.eq(finished.status, "done")
+            test.eq(assert(admin.call("get_schema", {}, id)).generation, 2)
         end)
 
         test.it("preserves a managed view changed while a pack upgrade is held", function()

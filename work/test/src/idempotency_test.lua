@@ -6,6 +6,7 @@ local time = require("time")
 local fixture = require("fixture")
 local steps = require("steps")
 local schema_guard = require("schema_guard")
+local receipt_probe = require("receipt_probe")
 
 type Map = { [string]: unknown }
 type Outcome = { result: Map?, err: error? }
@@ -338,6 +339,114 @@ local function define()
             end
             test.eq(transitioned, 1)
             test.eq(steps.version(h, id), 2)
+        end)
+    end)
+
+    test.describe("write acknowledgement", function()
+        local late: fixture.Handle? = nil
+        local function cover_now()
+            if late then receipt_probe.cover_now(late.id) end
+            late = nil
+        end
+        local function cover_late(h: fixture.Handle)
+            receipt_probe.cover_late(h.id)
+            late = h
+        end
+        local function commits(h: fixture.Handle): integer
+            return #steps.events(h)
+        end
+        test.after_each(cover_now)
+
+        test.it("acknowledges a committed item while its projection is late", function()
+            local h = fixture.board()
+            local ops = { create("Saved") }
+            cover_late(h)
+            local saved, err = steps.apply(h, ops, { key = "late" })
+            assert(saved, steps.detail(err))
+            local events = steps.events(h)
+            test.is_true(saved.applied)
+            test.is_nil(saved.replayed)
+            test.eq(saved.seq, events[#events].seq)
+            test.is_nil(saved.as_of)
+            test.eq(#saved.outcomes, 1)
+            test.eq(saved.outcomes[1].status, "applied")
+            test.is_nil(saved.outcomes[1].item)
+            test.is_nil(saved.outcomes[1].key)
+            local token = assert(saved.token)
+            local _, pending = h.call("query", { token = token })
+            test.eq(assert(pending):details().code, "projection_pending")
+            cover_now()
+
+            local items = assert(h.call("query", { token = token })).items
+            test.eq(#items, 1)
+            test.eq(items[1].key, h.prefix .. "-1")
+            test.eq(items[1].values.title, "Saved")
+            local replay = assert(steps.apply(h, ops, { key = "late" }))
+            test.is_true(replay.replayed)
+            test.eq(replay.seq, saved.seq)
+            test.eq(replay.outcomes[1].status, "applied")
+            test.eq(replay.outcomes[1].item, items[1].id)
+            test.eq(replay.outcomes[1].key, items[1].key)
+            test.eq(steps.call(h, "count", {}).total, 1)
+        end)
+
+        test.it("keeps committed groups when a later group cannot reach its append", function()
+            local h = fixture.board()
+            local item = steps.create(h, "task", { title = "Before" })
+            local ops = { { op = "set", item = item, values = { title = "After" } }, create("Second") }
+            cover_late(h)
+            local partial, err = steps.apply(h, ops, { key = "late-group", mode = "independent" })
+            assert(partial, steps.detail(err))
+            test.is_true(partial.applied)
+            test.not_nil(partial.seq)
+            test.not_nil(partial.token)
+            test.eq(partial.outcomes[1].status, "applied")
+            test.eq(partial.outcomes[2].status, "unavailable")
+            test.eq(partial.outcomes[2].error.details.code, "projection_pending")
+            test.is_true(partial.outcomes[2].error.retryable)
+            cover_now()
+
+            local resumed = assert(steps.apply(h, ops, { key = "late-group", mode = "independent" }))
+            test.eq(resumed.outcomes[1].item, item)
+            test.eq(resumed.outcomes[2].status, "applied")
+            test.eq(steps.version(h, item), 2)
+            test.eq(steps.call(h, "count", {}).total, 2)
+        end)
+
+        test.it("acknowledges committed board and schema changes while their projection is late", function()
+            local h = fixture.board()
+            local before = steps.call(h, "get_schema", {}).generation :: integer
+            local declaration = fixture.declaration(h.prefix)
+            declaration.fields[#declaration.fields + 1] = { code = "extra", form = "text" }
+            cover_late(h)
+            local renamed, update_err = h.call("update", { title = "Renamed" })
+            assert(renamed, steps.detail(update_err))
+            test.eq(renamed.status, "updated")
+            test.not_nil(renamed.token)
+            cover_now()
+            assert(h.call("get_schema", { token = renamed.token }))
+
+            cover_late(h)
+            local applied, schema_err = h.call("apply_schema", { declaration = declaration, key = "late-schema" })
+            assert(applied, steps.detail(schema_err))
+            test.eq(applied.generation, before + 1)
+            test.not_nil(applied.seq)
+            test.is_nil(applied.as_of)
+            cover_now()
+            test.eq(assert(h.call("get_schema", { token = assert(applied.token) })).generation, before + 1)
+        end)
+
+        test.it("commits nothing when the deadline passes before the append", function()
+            local h = fixture.board()
+            local before = commits(h)
+            for _, mode in ipairs({ "atomic", "independent" }) do
+                local out, err = h.call("direct", { target = "app:bounded_apply", input = { offset_ms = -1, request = {
+                    board_id = h.id, mode = mode, ops = { create("Too late") } } } })
+                test.is_nil(out)
+                test.eq(assert(err):kind(), errors.TIMEOUT, steps.detail(err))
+            end
+            test.eq(commits(h), before)
+            test.eq(steps.call(h, "count", {}).total, 0)
         end)
     end)
 

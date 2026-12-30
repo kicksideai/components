@@ -57,6 +57,20 @@ return { run = test.run_cases(function()
             end
         end)
 
+        test.it("acknowledges a committed item before Work can name it", function()
+            local req = delivery("test-board", uuid.v4(), "occurrence", 0)
+            local instantiate = catalog_writer.instantiate
+            catalog_writer.instantiate = function()
+                return { applied = true, seq = 7, token = "committed", outcomes = { { op = 1, status = "applied" } } }, nil
+            end
+            local ok, reply = pcall(action.write, req)
+            catalog_writer.instantiate = instantiate
+            test.is_true(ok)
+            test.is_true(reply.success)
+            test.eq(reply.result, "created")
+            test.is_nil(reply.dest_ref)
+        end)
+
         test.it("returns a structured action failure when delivery hashing returns no key", function()
             local req = delivery("test-board", uuid.v4(), "occurrence", 0)
             local hash_delivery = canonical.hash
