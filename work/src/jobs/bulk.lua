@@ -5,6 +5,7 @@ local operation_commands = require("operation_commands")
 local events = require("events")
 local limits = require("limits")
 local outcomes = require("outcomes")
+local read_threads = require("read_threads")
 local threads = require("threads")
 local job_types = require("job_types")
 local M = {}
@@ -67,6 +68,10 @@ function M.batch(owner: work_types.OperationRow): (boolean?, error?)
             key = "bulk/" .. owner.operation_id .. "/" .. owner.processed .. "/" .. first }, owner.deadline)
         if err or not result then return nil, err end
         if unavailable then return nil, unavailable end
+        if result.token and not result.as_of then
+            local cover_err = read_threads.cover(owner.board_id, result.token, (owner.deadline :: work_types.Deadline).at)
+            if cover_err then return nil, cover_err end
+        end
         for _, outcome in ipairs(result.outcomes) do
             if outcome.status == "conflict" then
                 local refusal = outcomes.error(outcome.status, outcome.findings, outcome.error)

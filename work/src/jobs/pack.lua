@@ -33,17 +33,14 @@ function M.batch(owner: work_types.OperationRow): (boolean?, error?)
         local step = owner.processed
         local err: error? = nil
         local token: string?
+        local covered = true
         if step == 0 then
             local applied, aerr = schema_commands.apply_schema({ board_id = owner.board_id, declaration = plan.declaration,
                 expected_generation = owner.data.expected_generation :: integer, key = "pack/" .. owner.operation_id,
                 source = "pack", plugin_configs = plan.plugin_configs, trace_context = owner.data.trace_context, pack = { id = plan.pack, version = plan.version, digest = plan.digest, base = plan.base } } :: work_types.SchemaRequest, plan.prepared, owner.deadline)
             if aerr or not applied then return nil, aerr end
             token = applied.token
-            if not applied.as_of then
-                -- Later steps read this schema. The next run replays the step, which waits for the projection.
-                owner.data.token = token
-                return false, operation_commands.update(owner, "running", nil, true)
-            end
+            covered = applied.as_of ~= nil
         elseif step <= #plan.views then
             local entry = plan.views[step]
             local id, ierr = identifiers.resource(owner.board_id, "view", entry.id)
@@ -101,11 +98,16 @@ function M.batch(owner: work_types.OperationRow): (boolean?, error?)
                     return nil, errors.new({ kind = errors.INVALID, message = "pack starter items are refused", details = { code = "pack_starter_refused", outcomes = applied.outcomes } })
                 end
                 token = applied.token
+                covered = applied.as_of ~= nil
             end
         end
         if err then return nil, err end
-        owner.processed = step + 1
         if token then owner.data.token = token end
+        if not covered then
+            -- A step is processed once its projection covers it. The next run replays the step, which waits for it.
+            return false, operation_commands.update(owner, "running", nil, true)
+        end
+        owner.processed = step + 1
         local uerr = operation_commands.update(owner, owner.processed == total and "done" or "running", nil, token ~= nil)
         if uerr then return nil, uerr end
     end

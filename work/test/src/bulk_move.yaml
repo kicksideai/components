@@ -90,6 +90,7 @@ entries:
     operation_repo: kickside.work.persist:operation_repo
     jobs: kickside.core.jobs:jobs
     reindex: app:reindex_threads
+    receipt_probe: app:receipt_probe
 - name: bulk_threads_fixture
   kind: library.lua
   source: file://bulk_threads_fixture.lua
