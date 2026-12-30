@@ -64,7 +64,9 @@ console.log(statuses)
 assert.equal(statuses.filter((s) => s === 201).length, 1)
 assert.equal((await cmd({ action: 'responses', id: f.id })).count, 1)
 const updates = await Promise.allSettled(
-  Array.from({ length: 4 }, () => cmd({ action: 'save', id: f.id, version: 1, definition })),
+  Array.from({ length: 4 }, (_, i) =>
+    cmd({ action: 'save', id: f.id, version: 1, definition: { ...definition, title: 'Editor ' + i } }),
+  ),
 )
 assert.equal(updates.filter((x) => x.status === 'fulfilled').length, 1)
 console.log(updates.map((x) => (x.status === 'fulfilled' ? 200 : x.reason.message.slice(0, 3))))
@@ -109,7 +111,7 @@ try {
   await mobile
     .locator('[type=file]')
     .setInputFiles({ name: 'empty.txt', mimeType: 'text/plain', buffer: Buffer.alloc(0) })
-  await mobile.getByText('Choose a file up to 1 MiB.').first().waitFor()
+  await mobile.getByText('This file is empty. Choose another one.').first().waitFor()
   await mobile.locator('button.primary').click()
   assert.equal((await cmd({ action: 'responses', id: upload.id })).count, 0)
   await mobile
@@ -117,10 +119,12 @@ try {
     .setInputFiles({ name: 'correct.txt', mimeType: 'text/plain', buffer: Buffer.from('correct') })
   await mobile.getByText('Attached: correct.txt').waitFor()
   await mobile.locator('button.primary').click()
-  await mobile.getByText(/Receipt ·/).waitFor()
+  await mobile.getByText('Thank you. Your response was received.').waitFor()
   const submission = (await cmd({ action: 'responses', id: upload.id })).responses[0]
-  const file = await cmd({ action: 'download', id: upload.id, file: submission.files[0].id })
-  assert.equal(Buffer.from(file.content, 'base64').toString(), 'correct')
+  const file = await fetch(base + '/api/v1/uploads/' + submission.files[0].id + '/raw', {
+    headers: { Authorization: 'Bearer ' + token },
+  })
+  assert.equal(await file.text(), 'correct')
   console.log('Invitation and private attachment passed')
   await new Promise((resolve) => landing.listen(0, '127.0.0.1', resolve))
   const frame = 'http://127.0.0.1:' + landing.address().port
@@ -138,7 +142,7 @@ try {
   await panel.locator('aside').waitFor()
   await panel.locator('[data-testid=notes]').fill('from landing')
   await panel.locator('button.primary').click()
-  await panel.getByText(/Receipt ·/).waitFor()
+  await panel.getByText('Thank you. Your response was received.').waitFor()
   const updated = structuredClone(definition)
   updated.sections[0].fields[0].label = 'Updated'
   await cmd({ action: 'publish', id: openId, version: 1, definition: updated })
@@ -181,16 +185,15 @@ try {
       'Editor overflow at ' + width,
     )
   }
-  await d.getByRole('button', { name: 'Publish', exact: true }).click()
+  await d.getByRole('tab', { name: 'Publish', exact: true }).click()
   assert.equal(await d.getByRole('button', { name: 'Publish revision' }).count(), 1)
-  await d.getByRole('button', { name: 'Choose workflow' }).click()
+  await d.getByRole('button', { name: 'Connect responses' }).click()
   await d.getByText('Create automation').waitFor()
   const flow = process.env.FORMS_TEST_WORKFLOW
   let automation
   if (flow) {
-    const flows = (await other('workflows/published')).items
-    const index = flows.findIndex((x) => x.flow_ref.id === flow)
-    assert.ok(index >= 0)
+    const target = (await other('workflows/published')).items.find((x) => x.flow_ref.id === flow)
+    assert.ok(target)
     const previous = await cmd(
       {
         action: 'submit',
@@ -202,14 +205,19 @@ try {
       'respond',
     )
     assert.ok(previous.receipt)
-    await d.getByLabel('Workflow').selectOption(String(index))
-    await d.getByLabel('Check for new responses').selectOption('15s')
+    const sync = d.locator('kickside-sync-create')
+    await sync.getByText('Pick a destination').click()
+    await sync.getByText('Run Workflow').first().click()
+    await sync.getByPlaceholder('Search published Workflows').fill(target.title)
+    await sync.locator('button').filter({ hasText: target.title }).first().click()
+    await sync.getByLabel('Interval count').fill('1')
+    const known = new Set((await other('automations')).automations.map((x) => x.id))
     await d.getByText('Create automation').click()
-    const confirmation = d.getByText(/Created automation /)
-    await confirmation.waitFor()
-    automation = (await confirmation.innerText()).match(/automation ([a-f0-9-]+)/)[1]
+    await d.getByText('Connected. Manage it in Automations.').waitFor()
+    automation = (await other('automations')).automations.find((x) => !known.has(x.id)).id
     console.log('Connected workflow via automation', automation)
   }
+  if (!flow) await d.getByRole('button', { name: 'Cancel', exact: true }).click()
   await d.getByText('Add to my Inbox').click()
   await d.getByText('Request added to your Inbox.').waitFor()
   const item = await wait(async () =>
@@ -235,7 +243,7 @@ try {
       (await other('workflows/' + flow + '/runs')).runs.filter(
         (run) => run.automation_ref?.id === automation,
       )
-    for (let i = 0; i < 45 && !(await runs()).length; i++) await sleep(1000)
+    for (let i = 0; i < 180 && !(await runs()).length; i++) await sleep(1000)
     const delivered = await runs()
     assert.equal(delivered.length, 1)
     assert.ok(delivered[0].dedup_key.includes(responses[1].id))
@@ -243,19 +251,20 @@ try {
   }
   console.log('Responsive editor, workflow discovery and Inbox acceptance passed')
   await p.goto(base + '/system/forms')
+  const tab = async (name) => d.getByRole('tab', { name, exact: true }).click()
   const click = async (name) => d.getByRole('button', { name, exact: true }).first().click()
   await click('Property review')
-  await click('Preview')
+  await tab('Preview')
   await p.waitForTimeout(800)
-  await click('Publish')
-  await click('Anyone with the link')
+  await tab('Publish')
+  await d.getByRole('radio', { name: 'Anyone with the link' }).click()
   await click('Publish revision')
-  await d.locator('a[target]').waitFor()
-  const link = await d.locator('a[target]').getAttribute('href')
+  await d.getByLabel('Public link').waitFor()
+  const link = await d.getByLabel('Public link').inputValue()
   const q = await browser.newPage()
   q.setDefaultTimeout(5000)
   q.on('pageerror', (e) => console.log(e.message))
-  await click('Responses')
+  await tab('Responses')
   await d.getByText('Responses · 0').waitFor()
   await q.goto(link)
   await q.locator('[data-testid=name]').fill('Test User')
@@ -266,10 +275,10 @@ try {
   await q.getByText('Complete Company name.').waitFor()
   await q.locator('[data-testid=company]').fill('Example')
   await q.locator('button.primary').click()
-  await q.getByText(/Receipt ·/).waitFor()
+  await q.getByText('Thank you. Your response was received.').waitFor()
   await q.close()
   await d.getByText('Responses · 1').waitFor()
-  await d.locator('summary').click()
+  await d.locator('summary').filter({ hasText: '#1' }).click()
   await d.getByText('TX-123').waitFor()
   console.log('Constructor, preview, publication, conditional submission and response review passed')
   await journey(mobile, cmd, u.origin)

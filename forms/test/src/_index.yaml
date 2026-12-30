@@ -280,7 +280,7 @@ entries:
     meta: {type: test, suite: forms_sharing, timeout: 120s}
     source: file://sharing_test.lua
     method: run
-    modules: [json, security, uuid]
+    modules: [funcs, json, security, uuid]
     imports:
       test: wippy.test:test
       people: app:people

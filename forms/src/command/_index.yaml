@@ -119,6 +119,7 @@ entries:
     imports: *summary_imports
     security:
       actor: {id: "system:kickside.forms.summary"}
+      groups: [kickside.component.security:consumer, kickside.core.jobs.security:consumer]
       policies:
         - kickside.forms.security:storage
         - kickside.forms.security:component_config

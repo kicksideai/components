@@ -5,7 +5,6 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Record editor</title>
-    <link rel="stylesheet" href="../../static/page.css" />
     <script type="module" src="editor.js"></script>
   </head>
   <body>
@@ -17,12 +16,12 @@
       </p>
       <nav id="tabs"></nav>
       <p role="status"></p>
-      <kickside-form id="full"></kickside-form>
+      <kickside-form id="full" branded></kickside-form>
       <details>
         <summary>Event order</summary>
         <ol></ol>
       </details>
-      <dialog><button id="close">Close</button><kickside-form id="tax"></kickside-form></dialog>
+      <dialog><button id="close">Close</button><kickside-form id="tax" branded></kickside-form></dialog>
     </main>
   </body>
 </html>

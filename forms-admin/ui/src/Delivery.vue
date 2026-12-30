@@ -29,7 +29,13 @@ const connect = () =>
       'input',
       JSON.stringify({
         title: props.title,
-        trigger: { v: 2, source: 'kickside.forms:submissions', config: { form_id: props.record.id }, backfill: 'none' },
+        trigger: {
+          v: 2,
+          source: 'kickside.forms:submissions',
+          config: { form_id: props.record.id },
+          schedule: { type: 'ticker', expression: '1m' },
+          backfill: 'none',
+        },
       }),
     )
     setup.addEventListener('submit-state', (e) => (saving.value = (e as CustomEvent).detail.saving))

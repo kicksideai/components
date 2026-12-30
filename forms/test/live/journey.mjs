@@ -50,7 +50,7 @@ export async function journey(page, cmd, origin) {
     await page.evaluate(() => {
       const key = 'kickside.forms.draft.' + location.pathname
       const value = JSON.parse(localStorage.getItem(key))
-      localStorage.setItem(key, JSON.stringify({ ...value, expires: Date.now() - 1 }))
+      localStorage.setItem(key, JSON.stringify({ ...value, revision: value.revision + 1 }))
     })
     await page.reload()
     const remember = page.getByRole('checkbox', { name: /Remember answers/ })
@@ -67,7 +67,7 @@ export async function journey(page, cmd, origin) {
     await page.getByText('Rank every option.').waitFor()
     await page.getByText('First', { exact: true }).click()
     await page.reload()
-    await page.getByText('Resume saved answers').click()
+    await page.getByText(/Your answers are back/).waitFor()
     assert.equal(await page.locator('kickside-form').evaluate((el) => el.request), request)
     await page.getByText('1. Second', { exact: true }).waitFor()
     await next()

@@ -178,8 +178,8 @@ try {
   await page.goto(base + '/system/forms')
   const d = app.locator('kickside-forms-admin')
   await d.locator('.rows button').filter({ hasText: title }).first().click()
-  await d.getByRole('button', { name: 'Responses', exact: true }).click()
-  await d.locator('summary').first().click()
+  await d.getByRole('tab', { name: 'Responses', exact: true }).click()
+  await d.locator('summary').filter({ hasText: '#1' }).click()
   await d.getByText('Morgan', { exact: true }).waitFor()
   await shot('record')
 

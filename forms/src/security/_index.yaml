@@ -101,13 +101,8 @@ entries:
     kind: security.policy
     meta: {private: true, service_only: true}
     policy:
-      resources:
-        - kickside.component:component_service
-        - kickside.component.binding:component_service_impl
-        - kickside.forms.binding:form
-        - security
-        - set_meta
-      actions: [contract.get, contract.open, contract.call, contract.security, registry.get]
+      resources: [kickside.forms.binding:form, security, set_meta]
+      actions: [contract.call, contract.security, registry.get]
       effect: allow
   # Counts and status of a form are published on its component after each change.
   - name: summary

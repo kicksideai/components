@@ -72,8 +72,10 @@ watch(query, (_, __, cleanup) => {
 const { acceptDeletion } = useComponentDeletion(forms, (form) => form.id, undefined, reload)
 const off = on('@message', (message: unknown) => {
   const event = componentMetaEvent(message, undefined, META)
-  const form = event && forms.value.find((item) => item.id === event.component_id)
-  if (!form) return
+  if (!event) return
+  const form = forms.value.find((item) => item.id === event.component_id)
+  // The form that changed last leads the list, so the first page shows it.
+  if (!form) return void ('live_revision' in event.meta && !page.value && !query.value && reload())
   const { title, version, live_revision, response_count } = event.meta as Record<string, never>
   Object.assign(form, { title, version, live: live_revision, responses: response_count })
 })

@@ -77,8 +77,8 @@ async function openForm(tab?: string) {
   if (tab) await press(view, tab)
   return view
 }
-async function notify(version: number, responses = 0) {
-  const meta = { title: 'Visit', version: String(version), live_revision: '2', response_count: String(responses) }
+async function notify(version: number, responses = 0, other?: Record<string, string>) {
+  const meta = other ?? { title: 'Visit', version: String(version), live_revision: '2', response_count: String(responses) }
   for (const { topic, handler } of [...bridge.handlers])
     handler({ topic: topic === '@message' ? 'component.' + ID : topic, data: { event: 'component.meta.changed', component_id: ID, meta, deleted: [] } })
   await flushPromises()
@@ -131,6 +131,20 @@ test('the publish page names no internal id outside a link', async () => {
   expect(view.text()).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}|\bID\b|byte/i)
 })
 
+test('a form created elsewhere appears in the open list', async () => {
+  answers.list = () => ({ origin: '', forms: [], more: false })
+  const view = await start()
+  expect(view.findAll('.row')).toHaveLength(0)
+  answers.list = () => ({ origin: '', forms: [row()], more: false })
+  await notify(1, 0, { title: 'A workspace', status: 'ready' })
+  expect(calls('list')).toHaveLength(1)
+  await notify(1)
+  expect(view.get('.row').text()).toMatch(/Visit/)
+  const read = calls('list').length
+  await notify(2)
+  expect(calls('list')).toHaveLength(read)
+})
+
 test('a deletion is confirmed, then shown as running', async () => {
   const view = await start()
   bridge.confirm.mockResolvedValueOnce(false)
@@ -171,7 +185,13 @@ test('an automation starts with the next response of the form', async () => {
   const setup = view.get('kickside-sync-create').element
   expect(JSON.parse(setup.getAttribute('input')!)).toEqual({
     title: 'Visit',
-    trigger: { v: 2, source: 'kickside.forms:submissions', config: { form_id: ID }, backfill: 'none' },
+    trigger: {
+      v: 2,
+      source: 'kickside.forms:submissions',
+      config: { form_id: ID },
+      schedule: { type: 'ticker', expression: '1m' },
+      backfill: 'none',
+    },
   })
   await press(view, 'Create automation')
   expect(setup.getAttribute('submit-nonce')).toBe('1')

@@ -24,14 +24,14 @@ try {
   const save = async ({ root }, name) => {
     await root.getByLabel('Form title').fill(name)
     await root.getByText('Save draft', { exact: true }).click()
-    await root.getByText('Draft saved.', { exact: true }).waitFor()
+    await root.locator('header [role=status], .who small').getByText('Draft saved').first().waitFor()
   }
   await a.root.getByText('New form', { exact: true }).click()
   await save(a, title)
   await b.root.locator('.rows button').filter({ hasText: title }).click()
   await b.root.getByLabel('Form title').fill('Mine')
   await save(a, title + ' updated')
-  await b.root.getByText(/Another editor saved a revision/).waitFor()
+  await b.root.getByText(/Another editor/).waitFor()
   assert.equal(await b.root.getByLabel('Form title').inputValue(), 'Mine')
   await b.app.getByText('Appearance', { exact: true }).first().click()
   await b.page.getByText('Keep editing', { exact: true }).first().click()
