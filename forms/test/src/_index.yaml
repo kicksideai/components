@@ -251,7 +251,7 @@ entries:
     meta: {type: test, suite: forms_files, timeout: 120s}
     source: file://files_test.lua
     method: run
-    modules: [json, time, uuid]
+    modules: [json, sql, time, uuid]
     imports:
       test: wippy.test:test
       people: app:people

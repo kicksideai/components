@@ -2,6 +2,7 @@
 local forms = require("forms_client")
 local people = require("people")
 local json = require("json")
+local sql = require("sql")
 local test = require("test")
 local time = require("time")
 local uuid = require("uuid")
@@ -96,6 +97,37 @@ local function define()
             end
             test.eq((forms.raw(owner, waiting)), 200)
             test.eq(#forms.rows("SELECT version_id FROM kickside_forms_files WHERE form_id=$1", {form.id}), 2)
+        end)
+        test.it("lets retention and the deletion of a response take their locks in one order", function()
+            local db = assert(sql.get("app:db"))
+            if assert(db:type()) ~= sql.type.POSTGRES then
+                -- SQLite has one writer, so two row locks cannot exist at the same time.
+                db:release()
+                return
+            end
+            local owner = people.person()
+            local form = forms.publish(owner)
+            local receipt = forms.visit(forms.answer(form), 201).receipt
+            forms.sql("UPDATE kickside_forms_responses SET created='2000-01-01T00:00:00Z' WHERE id=$1", {receipt})
+            local tx = assert(db:begin())
+            assert(tx:execute("UPDATE kickside_forms_catalog SET seq=seq WHERE id=$1", {form.id}))
+            local finished = channel.new(1)
+            coroutine.spawn(function()
+                finished:send(owner.call("kickside.forms.command:retire", nil, "app:probe_calls") or false)
+            end)
+            local deadline = time.now():add(30 * time.SECOND)
+            while #forms.rows([[SELECT pid FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock'
+                AND query LIKE '%kickside_forms_%']]) == 0 do
+                assert(time.now():before(deadline), "retention did not wait for the form")
+                time.sleep("10ms")
+            end
+            local _, blocked = tx:execute("SELECT id FROM kickside_forms_responses WHERE id=$1 FOR UPDATE NOWAIT", {receipt})
+            tx:rollback()
+            db:release()
+            local report = finished:receive()
+            test.is_nil(blocked)
+            test.is_true(report and report.success)
+            test.eq(#forms.rows("SELECT id FROM kickside_forms_responses WHERE id=$1", {receipt}), 0)
         end)
         test.it("deletes the files of a deleted response", function()
             local owner = people.person()

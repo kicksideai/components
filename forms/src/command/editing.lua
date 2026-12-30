@@ -2,6 +2,7 @@
 -- What a person who works on a form can do with it.
 local uuid = require("uuid")
 local time = require("time")
+local logger = require("logger"):named("kickside.forms")
 local access = require("access")
 local activity = require("activity")
 local database = require("database")
@@ -51,26 +52,18 @@ local function list(b: types.Command): (unknown?, error?)
     end)
 end
 
--- admit registers a new form as a component of its author, or checks that the
--- draft an existing form is saved from is the current one. The title follows it.
-local function admit(id: string, known: boolean, version: integer, title: string): error?
-    if version == 0 then
-        if known then
-            local _, held_err = access.require(id, access.ACCESS.WRITE)
-            if not held_err then return access.rename(id, title) end
-            if not errors.is(held_err, errors.NOT_FOUND) and not errors.is(held_err, errors.PERMISSION_DENIED) then return held_err end
-        end
-        return access.register(id, title)
+-- admit registers a new form as a component of its author, or checks the right to change an
+-- existing one. It tells whether it registered the form, which then carries its title already.
+local function admit(id: string, known: boolean, version: integer, title: string): (boolean?, error?)
+    if known or version > 0 then
+        local _, denied = access.require(id, access.ACCESS.WRITE)
+        if not denied then return false end
+        local unknown = errors.is(denied, errors.NOT_FOUND) or errors.is(denied, errors.PERMISSION_DENIED)
+        if version > 0 or not unknown then return nil, denied end
     end
-    local _, denied = access.require(id, access.ACCESS.WRITE)
-    if denied then return denied end
-    local _, err = database.transaction(function(tx): (boolean?, error?)
-        local form, read_err = forms.get(tx, id)
-        if read_err or not form then return nil, read_err end
-        if form.version ~= version then return nil, stale() end
-        return true
-    end)
-    return err or access.rename(id, title)
+    local err = access.register(id, title)
+    if err then return nil, err end
+    return true
 end
 
 local function save(b: types.Command): (unknown?, error?)
@@ -87,9 +80,9 @@ local function save(b: types.Command): (unknown?, error?)
         if config_err or not config then return nil, config_err end
         if not config.origin then return nil, failure.conflict("Configure Forms Public before publishing external forms.", "public_disabled") end
     end
-    local refused = admit(id, known, math.floor(version), definition.title)
+    local registered, refused = admit(id, known, math.floor(version), definition.title)
     if refused then return nil, refused end
-    return database.transaction(function(tx): (unknown?, error?)
+    local saved, err = database.transaction(function(tx): (unknown?, error?)
         local at, draft = now(), forms.encode(definition)
         local saved, err
         if version == 0 then saved, err = forms.create(tx, id, draft, at)
@@ -103,6 +96,12 @@ local function save(b: types.Command): (unknown?, error?)
         end
         return {id = id, version = current}
     end)
+    if err then return nil, err end
+    if not registered then
+        local title_err = access.rename(id, definition.title)
+        if title_err then logger:error("Form title was not updated", {form_id = id, error = tostring(title_err)}) end
+    end
+    return saved
 end
 
 local function get(b: types.Command, held: integer): (unknown?, error?)

@@ -22,7 +22,7 @@ entries:
   - name: editing
     kind: library.lua
     source: file://editing.lua
-    modules: [time, uuid]
+    modules: [logger, time, uuid]
     imports:
       access: kickside.forms.command:access
       activity: kickside.forms.persist:activity

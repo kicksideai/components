@@ -52,6 +52,19 @@ local function define()
             test.eq(titles(owner)[form.id].title, "Changed by an editor")
             forms.admin(editor, {action = "delete", id = form.id}, 403)
         end)
+        test.it("keeps the title of the editor whose save is accepted", function()
+            local owner, editor = people.person(), people.person()
+            local form = forms.publish(owner)
+            share(owner, form, editor, WRITE)
+            local first, second = forms.document(), forms.document()
+            first.title, second.title = "Accepted title", "Refused title"
+            forms.admin(owner, {action = "save", id = form.id, version = 1, definition = first}, 200)
+            for _ = 1, 2 do
+                forms.admin(editor, {action = "save", id = form.id, version = 1, definition = second}, 409)
+                forms.admin(editor, {action = "save", id = form.id, version = 0, definition = second}, 409)
+            end
+            test.eq(titles(owner)[form.id].title, "Accepted title")
+        end)
         test.it("creates a form once for a repeated first save", function()
             local owner = people.person()
             local request = {action = "save", id = uuid.v4(), definition = forms.document()}
