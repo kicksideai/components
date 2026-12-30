@@ -1,0 +1,508 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.forms
+entries:
+  - name: definition
+    kind: ns.definition
+    readme: file://README.md
+    meta:
+      title: Forms
+      description: Versioned forms and response collection.
+  - name: dep.contract
+    kind: ns.dependency
+    component: kickside/contract
+    version: ">=0.3.20"
+  - name: dep.migration
+    kind: ns.dependency
+    component: wippy/migration
+    version: "*"
+  - name: target_db
+    kind: ns.requirement
+    meta:
+      value_kind: db.sql
+      comment: Database for this installation.
+    targets:
+      - entry: kickside.forms:config
+        path: .meta.db_id
+      - entry: kickside.forms.migrations:migrate
+        path: .meta.target_db
+      - entry: kickside.forms:storage
+        path: .policy.resources
+  - name: api_router
+    kind: ns.requirement
+    meta:
+      value_kind: http.router
+      comment: Authenticated router with endpoint firewall.
+    targets:
+      - entry: kickside.forms:admin.endpoint
+        path: .meta.router
+      - entry: kickside.forms:respond.endpoint
+        path: .meta.router
+  - name: ui_server
+    kind: ns.requirement
+    meta:
+      value_kind: http.service
+      comment: Workspace asset server.
+    targets:
+      - entry: kickside.forms:ui_static
+        path: .meta.server
+  - name: public_origin
+    kind: ns.requirement
+    default: disabled
+    meta:
+      value_type: string
+      comment: External origin without trailing slash.
+    targets:
+      - entry: kickside.forms:config
+        path: .meta.origin
+  - name: config
+    kind: registry.entry
+    meta:
+      private: true
+  - name: storage
+    kind: security.policy
+    meta:
+      private: true
+      service_only: true
+    policy:
+      actions:
+        - db.get
+      resources: []
+      effect: allow
+  - name: config_read
+    kind: security.policy
+    meta:
+      private: true
+      service_only: true
+    policy:
+      actions:
+        - registry.get
+      resources:
+        - kickside.forms:config
+      effect: allow
+  - name: manage
+    kind: security.policy
+    meta:
+      title: Manage forms and responses
+      surface: kickside.forms
+      intent: module_management
+    groups: []
+    policy:
+      actions:
+        - access
+      resources:
+        - kickside.forms:admin.endpoint
+        - kickside.forms:source
+      effect: allow
+  - name: inbox_callback
+    kind: security.policy
+    meta:
+      private: true
+    groups: []
+    policy:
+      actions:
+        - funcs.call
+        - funcs.security
+      resources:
+        - kickside.forms.binding:validate_receipt
+      effect: allow
+  - name: participate
+    kind: security.policy
+    meta:
+      title: Answer workspace forms
+      surface: kickside.forms
+      intent: module_access
+      includes:
+        - kickside.forms:inbox_callback
+    groups: []
+    policy:
+      actions:
+        - access
+      resources:
+        - kickside.forms:respond.endpoint
+      effect: allow
+  - name: admin.endpoint
+    kind: http.endpoint
+    method: POST
+    path: /forms/admin
+    func: kickside.forms.api:admin
+  - name: respond.endpoint
+    kind: http.endpoint
+    method: POST
+    path: /forms/respond
+    func: kickside.forms.api:respond
+  - name: ui_fs
+    kind: fs.directory
+    directory: ./static
+    auto_init: true
+  - name: ui_static
+    kind: http.static
+    meta: {}
+    path: /kickside-forms
+    fs: kickside.forms:ui_fs
+    options:
+      mime_types:
+        .js: application/javascript
+        .css: text/css
+  - name: definition_provider
+    kind: contract.definition
+    meta:
+      title: Form definition provider
+    methods:
+      - name: resolve
+        description: Resolve an exact named revision into a portable form.
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type":"object","properties":{"id":{"type":"string"},"revision":{"type":"string"}},"required":["id","revision"]}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type":"object","required":["id","revision","definition"]}'
+  - name: registry_provider
+    kind: contract.binding
+    contracts:
+      - contract: kickside.forms:definition_provider
+        methods:
+          resolve: kickside.forms.binding:resolve_registry
+  - name: database_provider
+    kind: contract.binding
+    contracts:
+      - contract: kickside.forms:definition_provider
+        methods:
+          resolve: kickside.forms.binding:resolve_database
+  - name: contact
+    kind: registry.entry
+    meta:
+      type: kickside.forms:form
+      title: Contact
+      revision: "1"
+    definition:
+      title: Contact us
+      sections:
+        - id: contact
+          title: Your details
+          fields:
+            - id: email
+              type: email
+              label: Email
+              required: true
+            - id: message
+              type: textarea
+              label: Message
+              required: true
+  - name: submissions
+    kind: registry.entry
+    meta:
+      type: kickside.automation.port
+      title: Form submissions
+      icon: tabler:forms
+      comment: Accepted responses for a specific form.
+    binding: kickside.forms:source
+    config_schema:
+      form_id:
+        type: string
+        title: Form ID
+        required: true
+      placement:
+        type: string
+        title: Placement ID
+      after_seq:
+        type: string
+        title: Start after response number
+    output_schema:
+      type: object
+      properties:
+        submission_id:
+          type: string
+        form_id:
+          type: string
+        revision:
+          type: integer
+        placement:
+          type: string
+        fields:
+          type: object
+  - name: source
+    kind: contract.binding
+    meta:
+      title: Form submissions
+      group: Forms
+      icon: tabler:forms
+    contracts:
+      - contract: kickside.data:pullable
+        methods:
+          pull: kickside.forms.binding:pull
+  - name: request
+    kind: registry.entry
+    meta:
+      type: view.component
+      title: Form request
+      description: Load a published workspace form under the current viewer and return an opaque receipt after acceptance. Use
+        form-id for a standalone form or item metadata for Inbox.
+      announced: true
+      auto_register: true
+      tag_name: kickside-form-request
+      base_path: kickside-forms
+      entry_point: index.js
+      icon: tabler:forms
+    props:
+      type: object
+      properties:
+        form-id:
+          type: string
+          description: Published workspace form ID.
+        request-id:
+          type: string
+          description: Stable key shared by authorized views of one request.
+        revision:
+          type: string
+          description: Expected published revision.
+        item-id:
+          type: string
+          description: Inbox item ID.
+        data-meta:
+          type: string
+          description: Inbox metadata with form_id and revision.
+        status:
+          type: string
+          description: Inbox resolution state.
+  - name: inbox_request
+    kind: registry.entry
+    meta:
+      type: inbox.item_type
+      value: form_request
+      actions:
+        - submitted
+      action_owner: component
+      title: Form request
+      icon: tabler:forms
+      component_tag: kickside-form-request
+      component_base_path: kickside-forms
+      on_validate: kickside.forms.binding:validate_receipt
+  - name: client
+    kind: library.lua
+    source: file://client.lua
+    modules:
+      - contract
+  - name: operations
+    kind: contract.definition
+    meta:
+      private: true
+    methods:
+      - name: admin
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type":"object"}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type":"object"}'
+      - name: respond
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type":"object"}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type":"object"}'
+      - name: public
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type":"object"}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type":"object"}'
+      - name: stored
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type":"object"}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type":"object"}'
+      - name: pull
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type":"object"}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type":"object"}'
+      - name: accepted
+        input_schemas:
+          - format: application/schema+json
+            definition: '{"type":"object"}'
+        output_schemas:
+          - format: application/schema+json
+            definition: '{"type":"object"}'
+  - name: service
+    kind: contract.binding
+    meta:
+      private: true
+    contracts:
+      - contract: kickside.forms:operations
+        methods:
+          admin: kickside.forms.command:admin
+          respond: kickside.forms.command:respond
+          public: kickside.forms.command:public
+          stored: kickside.forms.command:stored
+          pull: kickside.forms.command:pull
+          accepted: kickside.forms.command:accepted
+  - name: open_service
+    kind: security.policy
+    meta:
+      private: true
+      service_only: true
+    policy:
+      actions:
+        - contract.open
+      resources:
+        - kickside.forms:service
+      effect: allow
+  - name: invoke_admin
+    kind: security.policy
+    meta:
+      private: true
+      service_only: true
+    policy:
+      actions:
+        - contract.call
+      resources:
+        - admin
+      effect: allow
+  - name: execute_admin
+    kind: security.policy
+    meta:
+      private: true
+      service_only: true
+    policy:
+      actions:
+        - funcs.call
+        - funcs.security
+      resources:
+        - kickside.forms.command:admin
+      effect: allow
+  - name: invoke_respond
+    kind: security.policy
+    meta:
+      private: true
+      service_only: true
+    policy:
+      actions:
+        - contract.call
+      resources:
+        - respond
+      effect: allow
+  - name: execute_respond
+    kind: security.policy
+    meta:
+      private: true
+      service_only: true
+    policy:
+      actions:
+        - funcs.call
+        - funcs.security
+      resources:
+        - kickside.forms.command:respond
+      effect: allow
+  - name: invoke_public
+    kind: security.policy
+    meta:
+      private: true
+    policy:
+      actions:
+        - contract.call
+      resources:
+        - public
+      effect: allow
+    groups:
+      - kickside.forms:visitors
+  - name: execute_public
+    kind: security.policy
+    meta:
+      private: true
+    policy:
+      actions:
+        - funcs.call
+        - funcs.security
+      resources:
+        - kickside.forms.command:public
+      effect: allow
+    groups:
+      - kickside.forms:visitors
+  - name: invoke_stored
+    kind: security.policy
+    meta:
+      private: true
+      service_only: true
+    policy:
+      actions:
+        - contract.call
+      resources:
+        - stored
+      effect: allow
+  - name: execute_stored
+    kind: security.policy
+    meta:
+      private: true
+      service_only: true
+    policy:
+      actions:
+        - funcs.call
+        - funcs.security
+      resources:
+        - kickside.forms.command:stored
+      effect: allow
+  - name: invoke_pull
+    kind: security.policy
+    meta:
+      private: true
+      service_only: true
+    policy:
+      actions:
+        - contract.call
+      resources:
+        - pull
+      effect: allow
+  - name: execute_pull
+    kind: security.policy
+    meta:
+      private: true
+      service_only: true
+    policy:
+      actions:
+        - funcs.call
+        - funcs.security
+      resources:
+        - kickside.forms.command:pull
+      effect: allow
+  - name: invoke_accepted
+    kind: security.policy
+    meta:
+      private: true
+      service_only: true
+    policy:
+      actions:
+        - contract.call
+      resources:
+        - accepted
+      effect: allow
+  - name: execute_accepted
+    kind: security.policy
+    meta:
+      private: true
+      service_only: true
+    policy:
+      actions:
+        - funcs.call
+        - funcs.security
+      resources:
+        - kickside.forms.command:accepted
+      effect: allow
+  - name: public_service
+    kind: security.policy
+    meta:
+      private: true
+    groups:
+      - kickside.forms:visitors
+    policy:
+      actions:
+        - contract.open
+      resources:
+        - kickside.forms:service
+      effect: allow

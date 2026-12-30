@@ -1,0 +1,120 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: app
+entries:
+  - name: db
+    kind: db.sql.sqlite
+    file: ./.wippy/forms-suite.db
+    pool:
+      max_open: 1
+      max_idle: 1
+  - name: gateway
+    kind: http.service
+    addr: 127.0.0.1:0
+  - name: api
+    kind: http.router
+    meta:
+      server: gateway
+    prefix: /api/v1
+  - name: forms
+    kind: ns.dependency
+    component: kickside/forms
+    version: "*"
+    parameters:
+      - name: kickside.forms:target_db
+        value: app:db
+      - name: kickside.forms:api_router
+        value: app:api
+      - name: kickside.forms:ui_server
+        value: app:gateway
+      - name: kickside.forms:public_origin
+        value: http://127.0.0.1:8097
+  - name: migration
+    kind: ns.dependency
+    component: wippy/migration
+    version: "*"
+    parameters:
+      - name: wippy.migration:app_db
+        value: app:db
+  - name: test
+    kind: ns.dependency
+    component: wippy/test
+    version: "*"
+  - name: forms_test
+    kind: function.lua
+    meta:
+      type: test
+      suite: forms
+    method: run
+    modules:
+      - uuid
+    source: file://forms_test.lua
+    imports:
+      test: wippy.test:test
+      repository: kickside.forms.persist:store
+      schema: kickside.forms.domain:schema
+      definitions: kickside.forms.command:definitions
+  - name: env_storage
+    kind: env.storage.file
+    meta:
+      type: envstorage
+    file_path: ./.wippy/test.env
+    auto_create: true
+  - name: processes
+    kind: process.host
+    lifecycle:
+      auto_start: true
+  - name: dep.bootloader
+    kind: ns.dependency
+    component: wippy/bootloader
+    version: "*"
+    parameters:
+      - name: wippy.bootloader:application_host
+        value: app:processes
+      - name: wippy.bootloader:env_storage
+        value: app:env_storage
+  - name: custom_provider
+    kind: contract.binding
+    contracts:
+      - contract: kickside.forms:definition_provider
+        methods:
+          resolve: app:custom_resolve
+  - name: custom_resolve
+    kind: function.lua
+    method: resolve
+    source: file://fixture.lua
+  - name: forms_public
+    kind: http.service
+    addr: 127.0.0.1:0
+    lifecycle:
+      auto_start: true
+      security:
+        actor:
+          id: system:forms-public
+          meta:
+            system: true
+        groups:
+          - kickside.forms:visitors
+          - kickside.forms.public:visitors
+        policies:
+          - kickside.forms.public:public_read
+  - name: forms_router
+    kind: http.router
+    meta:
+      server: app:forms_public
+    prefix: /f
+    middleware:
+      - ratelimit
+    options:
+      ratelimit.key: ip
+      ratelimit.requests: "120"
+      ratelimit.window: 1m
+  - name: public_forms
+    kind: ns.dependency
+    component: kickside/forms-public
+    version: "*"
+    parameters:
+      - name: kickside.forms.public:public_server
+        value: app:forms_public
+      - name: kickside.forms.public:public_router
+        value: app:forms_router

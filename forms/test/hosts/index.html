@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Record editor</title>
+    <link rel="stylesheet" href="../../static/page.css" />
+    <script type="module" src="editor.js"></script>
+  </head>
+  <body>
+    <main>
+      <nav><button id="dialog">Tax only</button> <button id="change">Simulate competing save</button></nav>
+      <p>
+        <label><input type="checkbox" id="disabled" /> Lock ownership</label>
+        <label><input type="checkbox" id="include" /> Validate locked fields</label>
+      </p>
+      <nav id="tabs"></nav>
+      <p role="status"></p>
+      <kickside-form id="full"></kickside-form>
+      <details>
+        <summary>Event order</summary>
+        <ol></ol>
+      </details>
+      <dialog><button id="close">Close</button><kickside-form id="tax"></kickside-form></dialog>
+    </main>
+  </body>
+</html>

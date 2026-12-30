@@ -250,6 +250,36 @@
         "pim-inventory/ui/node_modules",
         "pim-inventory/ui/coverage"
       ]
+    },
+    "forms": {
+      "component": "forms",
+      "changelog-path": "CHANGELOG.md",
+      "initial-version": "0.1.0",
+      "exclude-paths": [
+        "forms/test",
+        "forms/.wippy",
+        "forms/wippy.lock"
+      ]
+    },
+    "forms-admin": {
+      "component": "forms-admin",
+      "changelog-path": "CHANGELOG.md",
+      "initial-version": "0.1.0",
+      "exclude-paths": [
+        "forms-admin/test",
+        "forms-admin/.wippy",
+        "forms-admin/wippy.lock"
+      ]
+    },
+    "forms-public": {
+      "component": "forms-public",
+      "changelog-path": "CHANGELOG.md",
+      "initial-version": "0.1.0",
+      "exclude-paths": [
+        "forms-public/test",
+        "forms-public/.wippy",
+        "forms-public/wippy.lock"
+      ]
     }
   }
 }

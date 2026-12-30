@@ -1,0 +1,242 @@
+// SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+// For a disposable installation with Workflows, Inbox, and a published workflow.
+import assert from 'node:assert/strict'
+import { setTimeout as sleep } from 'node:timers/promises'
+import { createServer } from 'node:http'
+const { FORMS_HOST: base, FORMS_EMAIL: email, FORMS_PASSWORD: password } = process.env
+assert.ok(base && email && password, 'Set FORMS_HOST, FORMS_EMAIL and FORMS_PASSWORD')
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
+const post = async (path, body, token) => {
+  const r = await fetch(base + '/api/' + path, {
+    method: body ? 'POST' : 'GET',
+    headers: { ...(token ? { Authorization: 'Bearer ' + token } : {}), 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  const data = await r.json()
+  if (!r.ok) throw Error(r.status + ' ' + JSON.stringify(data).slice(0, 250))
+  return data
+}
+const { token } = await post('public/user/token', { email, password })
+assert.ok(token)
+const other = (path, body) => post('v1/' + path, body, token)
+const cmd = (body, endpoint = 'admin') => other('forms/' + endpoint, body)
+const wait = async (read) => {
+  for (let i = 0; i < 40; i++) {
+    const value = await read()
+    if (value) return value
+    await sleep(250)
+  }
+  throw Error('Expected state did not arrive')
+}
+const definition = {
+  title: 'Review request',
+  audience: 'invite',
+  sections: [{ id: 'review', title: 'Review', fields: [{ id: 'notes', label: 'Notes', type: 'text' }] }],
+}
+const f = await cmd({ action: 'publish', definition })
+const { url } = await cmd({ action: 'invite', id: f.id })
+const u = new URL(url)
+const inviteToken = new URLSearchParams(u.hash.slice(1)).get('invite')
+const submit = async (request) => {
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { Origin: u.origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'submit',
+      token: inviteToken,
+      revision: 1,
+      request,
+      answers: { review: [{ id: 'a', values: { notes: 'test' } }] },
+    }),
+  })
+  return r.status
+}
+const statuses = await Promise.all(Array.from({ length: 8 }, () => submit(crypto.randomUUID())))
+console.log(statuses)
+assert.equal(statuses.filter((s) => s === 201).length, 1)
+assert.equal((await cmd({ action: 'responses', id: f.id })).count, 1)
+const updates = await Promise.allSettled(
+  Array.from({ length: 4 }, () => cmd({ action: 'save', id: f.id, version: 1, definition })),
+)
+assert.equal(updates.filter((x) => x.status === 'fulfilled').length, 1)
+console.log(updates.map((x) => (x.status === 'fulfilled' ? 200 : x.reason.message.slice(0, 3))))
+assert.equal(statuses.filter((s) => s === 409).length, 7)
+assert.ok(updates.filter((x) => x.status === 'rejected').every((x) => x.reason.message.startsWith('409')))
+const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN })
+const landing = createServer((req, res) => {
+  res.setHeader('Content-Type', 'text/html')
+  res.end(
+    '<script defer src="' +
+      u.origin +
+      '/assets/embed.js"></script><kickside-public-form form-id="' +
+      openId +
+      '"></kickside-public-form>',
+  )
+})
+let openId
+try {
+  const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  mobile.setDefaultTimeout(10000)
+  const upload = await cmd({
+    action: 'publish',
+    definition: {
+      ...definition,
+      sections: [
+        {
+          id: 'review',
+          title: 'Review',
+          fields: [{ id: 'attachment', type: 'file', label: 'Attachment', required: true }],
+        },
+      ],
+    },
+  })
+  const invitation = await cmd({ action: 'invite', id: upload.id })
+  await mobile.goto(invitation.url)
+  await mobile.getByText('Open invitation').click()
+  assert.equal(new URL(mobile.url()).hash, '')
+  await mobile
+    .locator('[type=file]')
+    .setInputFiles({ name: 'evidence.txt', mimeType: 'text/plain', buffer: Buffer.from('proof') })
+  await mobile.locator('button.primary').click()
+  await mobile.getByText(/Receipt ·/).waitFor()
+  const submission = (await cmd({ action: 'responses', id: upload.id })).responses[0]
+  const file = await cmd({ action: 'download', id: upload.id, file: submission.files[0].id })
+  assert.equal(Buffer.from(file.content, 'base64').toString(), 'proof')
+  console.log('Invitation and private attachment passed')
+  await new Promise((resolve) => landing.listen(0, '127.0.0.1', resolve))
+  const frame = 'http://127.0.0.1:' + landing.address().port
+  openId = (
+    await cmd({
+      action: 'publish',
+      definition: { ...definition, audience: 'open', template: 'split', frame },
+    })
+  ).id
+  await mobile.goto(frame)
+  const panel = mobile.frameLocator('kickside-public-form iframe')
+  await panel.locator('aside').waitFor()
+  await panel.locator('[data-testid=notes]').fill('from landing')
+  await panel.locator('button.primary').click()
+  await panel.getByText(/Receipt ·/).waitFor()
+  const updated = structuredClone(definition)
+  updated.sections[0].fields[0].label = 'Updated'
+  await cmd({ action: 'publish', id: openId, version: 1, definition: updated })
+  assert.equal((await cmd({ action: 'responses', id: openId })).labels['1'].notes, 'Notes')
+  assert.equal((await cmd({ action: 'withdraw', id: openId, version: 2 })).version, 3)
+  assert.equal((await fetch(u.origin + '/f/' + openId)).status, 404)
+  console.log('Cross-origin embed, version labels and withdrawal passed')
+  const title = 'Workspace ' + crypto.randomUUID().slice(0, 8)
+  const internal = await cmd({
+    action: 'publish',
+    definition: { ...definition, title, audience: 'internal' },
+  })
+  assert.equal((await fetch(u.origin + '/f/' + internal.id)).status, 404)
+  const p = await browser.newPage({ viewport: { width: 1440, height: 960 } })
+  p.setDefaultTimeout(15000)
+  await p.goto(base + '/forms')
+  await p.fill('#email', email)
+  await p.fill('#password', password)
+  await p.locator('#submit-btn').click()
+  await p.locator('#login-form').waitFor({ state: 'detached' })
+  await p.goto(base + '/forms')
+  const d = p.frameLocator('iframe').first().locator('kickside-forms-admin')
+  await d.locator('.rows button').filter({ hasText: title }).click()
+  for (const width of [390, 1024, 1440]) {
+    await p.setViewportSize({ width, height: 960 })
+    await p.waitForTimeout(250)
+    assert.ok(
+      await d.locator('.workspace').evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+      'Editor overflow at ' + width,
+    )
+  }
+  await d.getByRole('button', { name: 'Publish', exact: true }).click()
+  await d.getByRole('button', { name: 'Choose workflow' }).click()
+  await d.getByText('Create automation').waitFor()
+  const flow = process.env.FORMS_TEST_WORKFLOW
+  let automation
+  if (flow) {
+    const flows = (await other('workflows/published')).items
+    const index = flows.findIndex((x) => x.flow_ref.id === flow)
+    assert.ok(index >= 0)
+    const previous = await cmd(
+      {
+        action: 'submit',
+        id: internal.id,
+        request: crypto.randomUUID(),
+        revision: 1,
+        answers: { review: [{ id: 'a', values: { notes: 'Historical' } }] },
+      },
+      'respond',
+    )
+    assert.ok(previous.receipt)
+    await d.getByLabel('Workflow').selectOption(String(index))
+    await d.getByLabel('Check for new responses').selectOption('15s')
+    await d.getByText('Create automation').click()
+    const confirmation = d.getByText(/Created automation /)
+    await confirmation.waitFor()
+    automation = (await confirmation.innerText()).match(/automation ([a-f0-9-]+)/)[1]
+    console.log('Connected workflow via automation', automation)
+  }
+  await d.getByText('Add to my Inbox').click()
+  await d.getByText('Request added to your Inbox.').waitFor()
+  const item = await wait(async () =>
+    (await other('inbox')).items.find((x) => x.metadata?.form_id === internal.id),
+  )
+  await assert.rejects(
+    other('inbox/' + item.id + '/submitted', { form: { receipt: crypto.randomUUID() } }),
+    /submission_required|Complete this form/,
+  )
+  await p.goto(base + '/inbox')
+  const host = p.frameLocator('iframe').first().locator('kickside-inbox')
+  await host.getByText(title, { exact: true }).first().click()
+  const el = host.locator('kickside-form-request')
+  await el.locator('[data-testid=notes]').fill('Verified through Inbox')
+  await el.locator('button.primary').click()
+  await wait(async () =>
+    (await other('inbox?status=resolved')).items.find((x) => x.id === item.id && x.action === 'submitted'),
+  )
+  if (flow) {
+    const { responses } = await cmd({ action: 'responses', id: internal.id })
+    assert.equal(responses.length, 2)
+    const runs = async () =>
+      (await other('workflows/' + flow + '/runs')).runs.filter(
+        (run) => run.automation_ref?.id === automation,
+      )
+    for (let i = 0; i < 45 && !(await runs()).length; i++) await sleep(1000)
+    const delivered = await runs()
+    assert.equal(delivered.length, 1)
+    assert.ok(delivered[0].dedup_key.includes(responses[1].id))
+    console.log('New response delivered exactly once, history excluded')
+  }
+  console.log('Responsive editor, workflow discovery and Inbox acceptance passed')
+  await p.goto(base + '/forms')
+  const click = async (name) => d.getByRole('button', { name, exact: true }).first().click()
+  await click('Property review')
+  await click('Preview')
+  await p.waitForTimeout(800)
+  await click('Publish')
+  await click('Anyone with the link')
+  await click('Publish revision')
+  await d.locator('a[target]').waitFor()
+  const link = await d.locator('a[target]').getAttribute('href')
+  const q = await browser.newPage()
+  q.setDefaultTimeout(5000)
+  q.on('pageerror', (e) => console.log(e.message))
+  await q.goto(link)
+  await q.locator('[data-testid=name]').fill('Test User')
+  await q.locator('[data-testid=email]').fill('user@example.com')
+  await q.locator('[data-testid=parcel]').fill('TX-123')
+  await q.getByText('Commercial').click()
+  await q.locator('button.primary').click()
+  await q.getByText('Complete Company name.').waitFor()
+  await q.locator('[data-testid=company]').fill('Example')
+  await q.locator('button.primary').click()
+  await q.getByText(/Receipt ·/).waitFor()
+  await q.close()
+  await click('Responses')
+  await d.locator('summary').click()
+  await d.getByText('TX-123').waitFor()
+  console.log('Constructor, preview, publication, conditional submission and response review passed')
+} finally {
+  landing.close()
+  await browser.close()
+}

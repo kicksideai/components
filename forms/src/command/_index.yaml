@@ -1,0 +1,101 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.forms.command
+entries:
+  - name: definitions
+    kind: library.lua
+    source: file://definitions.lua
+    modules:
+      - contract
+    imports:
+      schema: kickside.forms.domain:schema
+  - name: admin
+    kind: function.lua
+    method: admin
+    source: file://operations.lua
+    meta:
+      private: true
+    modules:
+      - security
+    imports:
+      repository: kickside.forms.persist:store
+      definitions: kickside.forms.command:definitions
+    security:
+      policies:
+        - kickside.forms:storage
+        - kickside.forms:config_read
+  - name: respond
+    kind: function.lua
+    method: respond
+    source: file://operations.lua
+    meta:
+      private: true
+    modules:
+      - security
+    imports:
+      repository: kickside.forms.persist:store
+      definitions: kickside.forms.command:definitions
+    security:
+      policies:
+        - kickside.forms:storage
+        - kickside.forms:config_read
+  - name: public
+    kind: function.lua
+    method: public
+    source: file://operations.lua
+    meta:
+      private: true
+    modules:
+      - security
+    imports:
+      repository: kickside.forms.persist:store
+      definitions: kickside.forms.command:definitions
+    security:
+      policies:
+        - kickside.forms:storage
+        - kickside.forms:config_read
+  - name: stored
+    kind: function.lua
+    method: stored
+    source: file://operations.lua
+    meta:
+      private: true
+    modules:
+      - security
+    imports:
+      repository: kickside.forms.persist:store
+      definitions: kickside.forms.command:definitions
+    security:
+      policies:
+        - kickside.forms:storage
+        - kickside.forms:config_read
+  - name: pull
+    kind: function.lua
+    method: pull
+    source: file://operations.lua
+    meta:
+      private: true
+    modules:
+      - security
+    imports:
+      repository: kickside.forms.persist:store
+      definitions: kickside.forms.command:definitions
+    security:
+      policies:
+        - kickside.forms:storage
+        - kickside.forms:config_read
+  - name: accepted
+    kind: function.lua
+    method: accepted
+    source: file://operations.lua
+    meta:
+      private: true
+    modules:
+      - security
+    imports:
+      repository: kickside.forms.persist:store
+      definitions: kickside.forms.command:definitions
+    security:
+      policies:
+        - kickside.forms:storage
+        - kickside.forms:config_read

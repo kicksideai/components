@@ -262,6 +262,26 @@
       "module": "dashboards",
       "engine": "postgres",
       "commands": "set -euo pipefail\nexport TMPDIR=\"$PWD/.scratch\"\nmkdir -p \"$TMPDIR\"\nmake -C dashboards ui-setup build typecheck test-ui check setup lint\ndatabase=\"ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_dashboards\"\ncreatedb \"$database\"\ntrap 'dropdb \"$database\"' EXIT\nmake -C dashboards test-pg WIPPY_ARGS=\"--set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT\"\nversion=$(jq -er '.\"dashboards\" // \"0.1.0\"' .release-please-manifest.json)\nwippy publish --config dashboards --version \"$version\" --dry-run --create --module-visibility public --module-type plugin --embed kickside.dashboards:ui_fs --embed kickside.dashboards:tile_helper_fs\n"
+    },
+    {
+      "module": "forms",
+      "engine": "sqlite",
+      "commands": "set -euo pipefail\nmake -C forms verify\nversion=$(jq -er '.[\"forms\"] // \"0.1.0\"' .release-please-manifest.json)\nwippy publish --config forms --version \"$version\" --dry-run --create --module-visibility public --module-type plugin --embed kickside.forms:ui_fs\n"
+    },
+    {
+      "module": "forms",
+      "engine": "postgres",
+      "commands": "set -euo pipefail\nexport TMPDIR=\"$PWD/forms/test/.wippy/tmp\"\nmkdir -p \"$TMPDIR\"\ndatabase=\"ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_forms\"\ncreatedb \"$database\"\ntrap 'dropdb \"$database\"' EXIT\ndb_args=\"--set vars.pg_host=$PGHOST --set vars.pg_port=$PGPORT --set vars.pg_database=$database\"\nmake -C forms lockrefresh\nmake -C forms test-pg WIPPY_ARGS=\"$db_args\"\n"
+    },
+    {
+      "module": "forms-admin",
+      "engine": "sqlite",
+      "commands": "set -euo pipefail\nmake -C forms-admin verify\nversion=$(jq -er '.[\"forms-admin\"] // \"0.1.0\"' .release-please-manifest.json)\nwippy publish --config forms-admin --version \"$version\" --dry-run --create --module-visibility public --module-type plugin --embed kickside.forms.admin:ui_fs\n"
+    },
+    {
+      "module": "forms-public",
+      "engine": "sqlite",
+      "commands": "set -euo pipefail\nmake -C forms-public verify\nversion=$(jq -er '.[\"forms-public\"] // \"0.1.0\"' .release-please-manifest.json)\nwippy publish --config forms-public --version \"$version\" --dry-run --create --module-visibility public --module-type plugin --embed kickside.forms.public:ui_fs\n"
     }
   ]
 }

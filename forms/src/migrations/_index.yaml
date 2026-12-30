@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.forms.migrations
+entries:
+  - name: migrate
+    kind: function.lua
+    meta:
+      type: migration
+      timestamp: 2026-12-29T00:00:01Z
+    source: file://migration.lua
+    method: migrate
+    imports:
+      migration: wippy.migration:migration

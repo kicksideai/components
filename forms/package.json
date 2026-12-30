@@ -1,0 +1,10 @@
+{
+  "name": "@kickside/forms",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./static/core.js",
+    "./widget": "./static/widget.js",
+    "./element": "./static/element.js"
+  }
+}

@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+organization: kickside
+module: forms-public
+type: plugin
+description: Isolated public delivery of published forms.
+license: LicenseRef-KickSide-Community-1.0
+keywords: [kickside, forms]
+exclude:
+  - wippy.lock
+  - test/**
+  - .local/**
+embed: [kickside.forms.public:ui_fs]

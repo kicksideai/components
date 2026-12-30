@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: '1.0'
+namespace: kickside.forms.admin
+entries:
+  - name: definition
+    kind: ns.definition
+    readme: file://README.md
+    meta: {title: Forms Admin, description: "Design, publish and review forms."}
+  - name: forms
+    kind: ns.dependency
+    component: kickside/forms
+    version: '*'
+  - name: ui_server
+    kind: ns.requirement
+    meta: {value_kind: http.service, comment: Workspace asset server.}
+    targets:
+      - {entry: 'kickside.forms.admin:ui_static', path: .meta.server}
+  - name: ui_fs
+    kind: fs.directory
+    directory: ./static
+    auto_init: true
+  - name: ui_static
+    kind: http.static
+    meta: {}
+    path: /kickside-forms-admin
+    fs: kickside.forms.admin:ui_fs
+    options:
+      cache: no-cache
+      mime_types: { .js: application/javascript, .css: text/css, .json: application/json }
+  - name: page
+    kind: registry.entry
+    meta:
+      type: view.component
+      title: Forms
+      description: Build reusable forms, publish revisions, manage invitations and review submissions. Opens the Forms workspace with no required properties.
+      announced: true
+      auto_register: true
+      tag_name: kickside-forms-admin
+      base_path: kickside-forms-admin
+      entry_point: index.js
+      icon: tabler:forms
+      props: {type: object, properties: {}}
+  - name: nav
+    kind: registry.entry
+    access: kickside.forms:admin.endpoint
+    meta:
+      type: ui.nav_item
+      section: ''
+      path: /forms
+      route_name: forms
+      title: Forms
+      comment: Design forms and review responses.
+      icon: tabler:forms
+      order: 79
+      render: component
+      component_tag: kickside-forms-admin
