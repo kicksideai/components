@@ -1,6 +1,6 @@
 import { u as Le, a as Ye, P as ze } from "./wc-runtime-KZy793Ly.js";
-import { defineComponent as F, computed as J, openBlock as i, createElementBlock as u, normalizeClass as G, createVNode as k, unref as v, createElementVNode as t, renderSlot as ae, Fragment as P, renderList as T, createBlock as L, createCommentVNode as w, createTextVNode as K, toDisplayString as x, withKeys as xe, withCtx as E, withDirectives as I, vModelSelect as je, ref as R, useModel as Te, watch as se, vModelText as Y, isRef as Me, withModifiers as de, mergeModels as Ue, onMounted as Ce, nextTick as Ge, onBeforeUnmount as Ve, vShow as Qe, shallowRef as Xe } from "vue";
-import { Icon as q } from "@iconify/vue";
+import { defineComponent as F, computed as H, openBlock as i, createElementBlock as u, normalizeClass as Q, createVNode as y, unref as v, createElementVNode as t, renderSlot as oe, Fragment as R, renderList as T, createBlock as O, createCommentVNode as $, createTextVNode as I, toDisplayString as w, withKeys as xe, withCtx as P, withDirectives as W, vModelSelect as je, ref as A, useModel as Te, watch as le, vModelText as z, isRef as Me, withModifiers as de, mergeModels as Ue, onMounted as Ce, nextTick as Ge, onBeforeUnmount as Ve, vShow as Qe, shallowRef as Xe } from "vue";
+import { Icon as N } from "@iconify/vue";
 import { on as Pe, api as Ee, host as Ze, loadByTagName as Ne } from "@wippy-fe/proxy";
 import et from "primevue/button";
 import tt from "primevue/progressspinner";
@@ -12,19 +12,19 @@ const it = { class: "kx-notice-text" }, qe = /* @__PURE__ */ F({
   },
   emits: ["dismiss"],
   setup(e, { emit: n }) {
-    const l = e, o = n, r = J(() => l.severity === "danger" ? "error" : l.severity), s = J(
+    const l = e, o = n, r = H(() => l.severity === "danger" ? "error" : l.severity), s = H(
       () => l.severity === "danger" ? "tabler:alert-triangle" : l.severity === "success" ? "tabler:circle-check" : "tabler:info-circle"
     );
     return (d, m) => (i(), u("div", {
-      class: G(["kx-notice", r.value]),
+      class: Q(["kx-notice", r.value]),
       role: "status"
     }, [
-      k(v(q), {
+      y(v(N), {
         icon: s.value,
         "aria-hidden": "true"
       }, null, 8, ["icon"]),
       t("span", it, [
-        ae(d.$slots, "default")
+        oe(d.$slots, "default")
       ]),
       t("button", {
         type: "button",
@@ -32,7 +32,7 @@ const it = { class: "kx-notice-text" }, qe = /* @__PURE__ */ F({
         "aria-label": "Dismiss",
         onClick: m[0] || (m[0] = (p) => o("dismiss"))
       }, [
-        k(v(q), {
+        y(v(N), {
           icon: "tabler:x",
           "aria-hidden": "true"
         })
@@ -58,27 +58,27 @@ const it = { class: "kx-notice-text" }, qe = /* @__PURE__ */ F({
       const m = s.key === "ArrowRight" ? 1 : s.key === "ArrowLeft" ? -1 : 0;
       if (!m && s.key !== "Home" && s.key !== "End") return;
       s.preventDefault();
-      const p = l.tabs.length, b = s.key === "Home" ? 0 : s.key === "End" ? p - 1 : (d + m + p) % p, g = l.tabs[b];
-      o("select", g.id), s.currentTarget.parentElement?.children[b]?.focus();
+      const p = l.tabs.length, b = s.key === "Home" ? 0 : s.key === "End" ? p - 1 : (d + m + p) % p, x = l.tabs[b];
+      o("select", x.id), s.currentTarget.parentElement?.children[b]?.focus();
     }
     return (s, d) => (i(), u("div", lt, [
-      (i(!0), u(P, null, T(e.tabs, (m, p) => (i(), u("button", {
+      (i(!0), u(R, null, T(e.tabs, (m, p) => (i(), u("button", {
         key: m.id,
         type: "button",
-        class: G(["kx-tab", { on: e.active === m.id }]),
+        class: Q(["kx-tab", { on: e.active === m.id }]),
         role: "tab",
         "aria-selected": e.active === m.id,
         tabindex: e.active === m.id ? 0 : -1,
         onClick: (b) => o("select", m.id),
         onKeydown: (b) => r(b, p)
       }, [
-        m.icon ? (i(), L(v(q), {
+        m.icon ? (i(), O(v(N), {
           key: 0,
           icon: m.icon,
           "aria-hidden": "true"
-        }, null, 8, ["icon"])) : w("", !0),
-        K(" " + x(m.label) + " ", 1),
-        m.count !== void 0 ? (i(), u("span", ot, x(m.count), 1)) : w("", !0)
+        }, null, 8, ["icon"])) : $("", !0),
+        I(" " + w(m.label) + " ", 1),
+        m.count !== void 0 ? (i(), u("span", ot, w(m.count), 1)) : $("", !0)
       ], 42, st))), 128))
     ]));
   }
@@ -172,9 +172,9 @@ const vt = { class: "kx-formfield" }, bt = { class: "kx-formfield-label" }, pt =
   },
   setup(e) {
     return (n, l) => (i(), u("label", vt, [
-      t("span", bt, x(e.label), 1),
-      ae(n.$slots, "default"),
-      e.help ? (i(), u("small", pt, x(e.help), 1)) : w("", !0)
+      t("span", bt, w(e.label), 1),
+      oe(n.$slots, "default"),
+      e.help ? (i(), u("small", pt, w(e.help), 1)) : $("", !0)
     ]));
   }
 }), mt = ["aria-label"], ft = ["aria-checked", "tabindex", "onClick"], kt = {
@@ -199,11 +199,11 @@ const vt = { class: "kx-formfield" }, bt = { class: "kx-formfield-label" }, pt =
       role: "radiogroup",
       "aria-label": e.label
     }, [
-      (i(!0), u(P, null, T(e.options, (m) => (i(), u("button", {
+      (i(!0), u(R, null, T(e.options, (m) => (i(), u("button", {
         key: m.value,
         type: "button",
         role: "radio",
-        class: G(["kx-seg-opt", { on: m.value === e.modelValue }]),
+        class: Q(["kx-seg-opt", { on: m.value === e.modelValue }]),
         "aria-checked": m.value === e.modelValue,
         tabindex: m.value === e.modelValue ? 0 : -1,
         onClick: (p) => o("update:modelValue", m.value),
@@ -214,13 +214,13 @@ const vt = { class: "kx-formfield" }, bt = { class: "kx-formfield-label" }, pt =
           d[3] || (d[3] = xe((p) => r(-1, p), ["up"]))
         ]
       }, [
-        m.icon ? (i(), L(v(q), {
+        m.icon ? (i(), O(v(N), {
           key: 0,
           icon: m.icon,
           "aria-hidden": "true"
-        }, null, 8, ["icon"])) : w("", !0),
-        K(x(m.label), 1),
-        m.count ? (i(), u("span", kt, x(m.count), 1)) : w("", !0)
+        }, null, 8, ["icon"])) : $("", !0),
+        I(w(m.label), 1),
+        m.count ? (i(), u("span", kt, w(m.count), 1)) : $("", !0)
       ], 42, ft))), 128))
     ], 8, mt));
   }
@@ -238,7 +238,7 @@ const vt = { class: "kx-formfield" }, bt = { class: "kx-formfield-label" }, pt =
   setup(e, { emit: n }) {
     const l = n;
     return (o, r) => (i(), u("label", {
-      class: G(["kx-switch", { disabled: e.disabled }])
+      class: Q(["kx-switch", { disabled: e.disabled }])
     }, [
       t("button", {
         type: "button",
@@ -251,7 +251,7 @@ const vt = { class: "kx-formfield" }, bt = { class: "kx-formfield-label" }, pt =
       }, [...r[1] || (r[1] = [
         t("span", { class: "kx-switch-thumb" }, null, -1)
       ])], 8, yt),
-      e.label ? (i(), u("span", ht, x(e.label), 1)) : w("", !0)
+      e.label ? (i(), u("span", ht, w(e.label), 1)) : $("", !0)
     ], 2));
   }
 }), gt = ["value"], xt = ["value"], wt = ["value"], Oe = /* @__PURE__ */ F({
@@ -268,43 +268,43 @@ const vt = { class: "kx-formfield" }, bt = { class: "kx-formfield-label" }, pt =
       s ? n.subject.when = { field: s.id, equals: s.type === "toggle" ? !0 : s.options?.[0] ?? "" } : delete n.subject.when;
     }
     const o = () => n.sources.find((r) => r.id === n.subject.when?.field)?.options ?? [!0, !1];
-    return (r, s) => e.subject.when || e.sources.length ? (i(), u(P, { key: 0 }, [
-      k(B, { label: e.label }, {
-        default: E(() => [
+    return (r, s) => e.subject.when || e.sources.length ? (i(), u(R, { key: 0 }, [
+      y(B, { label: e.label }, {
+        default: P(() => [
           t("select", {
             class: "kx-nativeselect",
             value: e.subject.when?.field ?? "",
             onChange: l
           }, [
             s[1] || (s[1] = t("option", { value: "" }, "Always", -1)),
-            (i(!0), u(P, null, T(e.sources, (d) => (i(), u("option", {
+            (i(!0), u(R, null, T(e.sources, (d) => (i(), u("option", {
               key: d.id,
               value: d.id
-            }, x(d.label), 9, xt))), 128))
+            }, w(d.label), 9, xt))), 128))
           ], 40, gt)
         ]),
         _: 1
       }, 8, ["label"]),
-      e.subject.when ? (i(), L(B, {
+      e.subject.when ? (i(), O(B, {
         key: 0,
         label: "Equals"
       }, {
-        default: E(() => [
-          I(t("select", {
+        default: P(() => [
+          W(t("select", {
             "onUpdate:modelValue": s[0] || (s[0] = (d) => e.subject.when.equals = d),
             class: "kx-nativeselect"
           }, [
-            (i(!0), u(P, null, T(o(), (d) => (i(), u("option", {
+            (i(!0), u(R, null, T(o(), (d) => (i(), u("option", {
               key: String(d),
               value: d
-            }, x(d === !0 ? "Yes" : d === !1 ? "No" : d), 9, wt))), 128))
+            }, w(d === !0 ? "Yes" : d === !1 ? "No" : d), 9, wt))), 128))
           ], 512), [
             [je, e.subject.when.equals]
           ])
         ]),
         _: 1
-      })) : w("", !0)
-    ], 64)) : w("", !0);
+      })) : $("", !0)
+    ], 64)) : $("", !0);
   }
 });
 function $t(e, n) {
@@ -343,7 +343,7 @@ const he = (e) => JSON.parse(JSON.stringify(e)), We = (e) => new Date(e).toLocal
   rejectProps: { severity: "secondary", outlined: !0 }
 });
 function Se() {
-  const e = R(!1), n = R("");
+  const e = A(!1), n = A("");
   async function l(o) {
     if (!e.value) {
       e.value = !0, n.value = "";
@@ -438,105 +438,105 @@ const He = [
   },
   emits: /* @__PURE__ */ Ue(["refused"], ["update:modelValue"]),
   setup(e, { emit: n }) {
-    const l = n, o = Te(e, "modelValue"), r = R(0), s = R(-1), d = R("desktop"), m = R(!1), p = J(() => o.value.sections[r.value]), b = J(() => p.value.fields[s.value]);
-    function g(h, a = -1) {
-      r.value = h, s.value = a;
+    const l = n, o = Te(e, "modelValue"), r = A(0), s = A(-1), d = A("desktop"), m = A(!1), p = H(() => o.value.sections[r.value]), b = H(() => p.value.fields[s.value]);
+    function x(g, a = -1) {
+      r.value = g, s.value = a;
     }
-    const V = R([]), y = R([]);
+    const V = A([]), h = A([]);
     let D = JSON.stringify(o.value);
-    se(
+    le(
       () => JSON.stringify(o.value),
-      (h) => {
-        D !== h && (V.value = [...V.value.slice(-49), D], y.value = [], D = h, p.value || g(0));
+      (g) => {
+        D !== g && (V.value = [...V.value.slice(-49), D], h.value = [], D = g, p.value || x(0));
       },
       { flush: "sync" }
     );
-    function U(h, a) {
-      const c = h.pop();
-      c && (a.push(D), D = c, g(0), o.value = JSON.parse(c));
+    function L(g, a) {
+      const c = g.pop();
+      c && (a.push(D), D = c, x(0), o.value = JSON.parse(c));
     }
-    const $ = (h) => (a) => h.includes(a.type), f = J(
-      () => p.value.fields.slice(0, s.value).filter($(["choice", "rating", "toggle", "lookup"]))
-    ), _ = J(
-      () => o.value.layout === "steps" ? o.value.sections.slice(0, r.value).filter((h) => !h.repeated).flatMap((h) => h.fields.filter($(["choice", "rating", "toggle"]))) : []
-    ), H = J(() => o.value.sections.some((h) => h.when)), le = (h) => o.value.sections.some((a) => a.when?.field === h || a.fields.some((c) => c.when?.field === h));
-    function Q(h, a = r.value) {
+    const _ = (g) => (a) => g.includes(a.type), k = H(
+      () => p.value.fields.slice(0, s.value).filter(_(["choice", "rating", "toggle", "lookup"]))
+    ), f = H(
+      () => o.value.layout === "steps" ? o.value.sections.slice(0, r.value).filter((g) => !g.repeated).flatMap((g) => g.fields.filter(_(["choice", "rating", "toggle"]))) : []
+    ), K = H(() => o.value.sections.some((g) => g.when)), Z = (g) => o.value.sections.some((a) => a.when?.field === g || a.fields.some((c) => c.when?.field === g));
+    function Y(g, a = r.value) {
       m.value = !1;
       const c = o.value.sections[a].fields;
-      c.push(Re(h)), g(a, c.length - 1);
+      c.push(Re(g)), x(a, c.length - 1);
     }
-    function Z() {
-      o.value.sections.push({ id: Ae(), title: "New section", fields: [Re("text")] }), g(o.value.sections.length - 1);
+    function ae() {
+      o.value.sections.push({ id: Ae(), title: "New section", fields: [Re("text")] }), x(o.value.sections.length - 1);
     }
-    function te(h, a, c) {
-      const A = h.slice();
-      return A.splice(c, 0, ...A.splice(a, 1)), A;
+    function te(g, a, c) {
+      const U = g.slice();
+      return U.splice(c, 0, ...U.splice(a, 1)), U;
     }
-    function ne(h, a) {
-      if (h < 0 || !p.value.fields[a]) return;
-      const c = te(p.value.fields, h, a);
-      if (c.some((A, N) => A.when && !c.slice(0, N).some((ee) => ee.id === A.when.field)))
+    function ne(g, a) {
+      if (g < 0 || !p.value.fields[a]) return;
+      const c = te(p.value.fields, g, a);
+      if (c.some((U, E) => U.when && !c.slice(0, E).some((ee) => ee.id === U.when.field)))
         return l("refused", "Move the controlling question first.");
       p.value.fields = c, s.value = a;
     }
-    function ie(h) {
-      if (!o.value.sections[h]) return;
-      const a = te(o.value.sections, r.value, h);
-      if (a.some((c, A) => c.when && !a.slice(0, A).some((N) => N.fields.some((ee) => ee.id === c.when.field))))
+    function ie(g) {
+      if (!o.value.sections[g]) return;
+      const a = te(o.value.sections, r.value, g);
+      if (a.some((c, U) => c.when && !a.slice(0, U).some((E) => E.fields.some((ee) => ee.id === c.when.field))))
         return l("refused", "Move the controlling section first.");
-      o.value.sections = a, g(h);
+      o.value.sections = a, x(g);
     }
-    let M = -1;
-    function S(h, a) {
-      h === r.value && ne(M, a), M = -1;
+    let q = -1;
+    function S(g, a) {
+      g === r.value && ne(q, a), q = -1;
     }
     function C() {
-      if (le(b.value.id)) return l("refused", "Remove the rule that depends on this question first.");
+      if (Z(b.value.id)) return l("refused", "Remove the rule that depends on this question first.");
       p.value.fields.splice(s.value, 1), s.value = -1;
     }
-    function z() {
-      const h = o.value.sections.filter((a) => a !== p.value);
-      if (h.some((a) => p.value.fields.some((c) => c.id === a.when?.field)))
+    function G() {
+      const g = o.value.sections.filter((a) => a !== p.value);
+      if (g.some((a) => p.value.fields.some((c) => c.id === a.when?.field)))
         return l("refused", "Remove the step rule that depends on this section first.");
-      o.value.sections = h, g(0);
+      o.value.sections = g, x(0);
     }
-    function oe() {
-      const h = { ...he(b.value), id: Ae(), label: b.value.label + " copy" };
-      p.value.fields.splice(++s.value, 0, h);
+    function se() {
+      const g = { ...he(b.value), id: Ae(), label: b.value.label + " copy" };
+      p.value.fields.splice(++s.value, 0, g);
     }
-    function ce(h, a) {
+    function ce(g, a) {
       const c = a.target.valueAsNumber;
-      Number.isNaN(c) ? delete h.max : h.max = Math.max(1, Math.trunc(c));
+      Number.isNaN(c) ? delete g.max : g.max = Math.max(1, Math.trunc(c));
     }
-    function ve(h, a) {
-      const c = h.options ?? [], A = h.points;
-      h.options = [
+    function ve(g, a) {
+      const c = g.options ?? [], U = g.points;
+      g.options = [
         ...new Set(
           a.target.value.split(`
-`).map((N) => N.trim()).filter(Boolean)
+`).map((E) => E.trim()).filter(Boolean)
         )
-      ], A && (h.points = h.options.map((N) => A[c.indexOf(N)] ?? 0));
+      ], U && (g.points = g.options.map((E) => U[c.indexOf(E)] ?? 0));
     }
-    function be(h, a) {
-      a ? h.points = h.options?.map((c, A) => A + 1) : delete h.points;
+    function be(g, a) {
+      a ? g.points = g.options?.map((c, U) => U + 1) : delete g.points;
     }
-    function j(h) {
-      h.options = Array.from({ length: 11 }, (a, c) => String(c)), h.points = h.options.map(Number), h.wide = !0;
+    function j(g) {
+      g.options = Array.from({ length: 11 }, (a, c) => String(c)), g.points = g.options.map(Number), g.wide = !0;
     }
-    function O(h, a) {
-      a.target.value ? h.control = "cards" : delete h.control;
+    function M(g, a) {
+      a.target.value ? g.control = "cards" : delete g.control;
     }
-    function W(h, a) {
-      a ? h.repeated = !0 : delete h.repeated;
+    function J(g, a) {
+      a ? g.repeated = !0 : delete g.repeated;
     }
     function pe() {
-      const h = o.value.outcomes ??= [];
-      h.push({ minimum: (h.at(-1)?.minimum ?? 0) + 1, message: "" });
+      const g = o.value.outcomes ??= [];
+      g.push({ minimum: (g.at(-1)?.minimum ?? 0) + 1, message: "" });
     }
-    function me(h) {
-      o.value.outcomes.splice(h, 1), o.value.outcomes.length || delete o.value.outcomes;
+    function me(g) {
+      o.value.outcomes.splice(g, 1), o.value.outcomes.length || delete o.value.outcomes;
     }
-    return (h, a) => (i(), u("div", Dt, [
+    return (g, a) => (i(), u("div", Dt, [
       t("aside", jt, [
         t("div", Ut, [
           a[28] || (a[28] = t("h2", null, "Sections", -1)),
@@ -544,22 +544,22 @@ const He = [
             class: "kx-iconbtn",
             "aria-label": "Add section",
             title: "Add section",
-            onClick: Z
+            onClick: ae
           }, [
-            k(v(q), {
+            y(v(N), {
               icon: "tabler:plus",
               "aria-hidden": "true"
             })
           ])
         ]),
         t("div", At, [
-          (i(!0), u(P, null, T(o.value.sections, (c, A) => (i(), u("button", {
+          (i(!0), u(R, null, T(o.value.sections, (c, U) => (i(), u("button", {
             key: c.id,
-            class: G({ chosen: r.value === A }),
-            onClick: (N) => g(A)
+            class: Q({ chosen: r.value === U }),
+            onClick: (E) => x(U)
           }, [
-            t("span", null, x(A + 1) + ". " + x(c.title), 1),
-            t("small", null, x(c.fields.length), 1)
+            t("span", null, w(U + 1) + ". " + w(c.title), 1),
+            t("small", null, w(c.fields.length), 1)
           ], 10, Rt))), 128))
         ]),
         a[29] || (a[29] = t("h2", { class: "wide-only" }, "Insert a field", -1)),
@@ -568,24 +568,24 @@ const He = [
           "aria-expanded": m.value,
           onClick: a[0] || (a[0] = (c) => m.value = !m.value)
         }, [
-          k(v(q), {
+          y(v(N), {
             icon: "tabler:plus",
             "aria-hidden": "true"
           }),
-          K(x(m.value ? "Hide field types" : "Insert a field"), 1)
+          I(w(m.value ? "Hide field types" : "Insert a field"), 1)
         ], 8, Pt),
         t("div", {
-          class: G(["toolbox", { expanded: m.value }])
+          class: Q(["toolbox", { expanded: m.value }])
         }, [
-          (i(!0), u(P, null, T(v(ye), (c, A) => (i(), u("button", {
-            key: A,
-            onClick: (N) => Q(A)
+          (i(!0), u(R, null, T(v(ye), (c, U) => (i(), u("button", {
+            key: U,
+            onClick: (E) => Y(U)
           }, [
-            k(v(q), {
+            y(v(N), {
               icon: c[1],
               "aria-hidden": "true"
             }, null, 8, ["icon"]),
-            K(x(c[0]), 1)
+            I(w(c[0]), 1)
           ], 8, Et))), 128))
         ], 2)
       ]),
@@ -597,27 +597,27 @@ const He = [
               disabled: !V.value.length,
               "aria-label": "Undo",
               title: "Undo",
-              onClick: a[1] || (a[1] = (c) => U(V.value, y.value))
+              onClick: a[1] || (a[1] = (c) => L(V.value, h.value))
             }, [
-              k(v(q), {
+              y(v(N), {
                 icon: "tabler:arrow-back-up",
                 "aria-hidden": "true"
               })
             ], 8, Ot),
             t("button", {
               class: "kx-iconbtn lg",
-              disabled: !y.value.length,
+              disabled: !h.value.length,
               "aria-label": "Redo",
               title: "Redo",
-              onClick: a[2] || (a[2] = (c) => U(y.value, V.value))
+              onClick: a[2] || (a[2] = (c) => L(h.value, V.value))
             }, [
-              k(v(q), {
+              y(v(N), {
                 icon: "tabler:arrow-forward-up",
                 "aria-hidden": "true"
               })
             ], 8, Lt)
           ]),
-          k(Ke, {
+          y(Ke, {
             modelValue: d.value,
             "onUpdate:modelValue": a[3] || (a[3] = (c) => d.value = c),
             label: "Canvas width",
@@ -625,124 +625,124 @@ const He = [
           }, null, 8, ["modelValue", "options"])
         ]),
         t("div", {
-          class: G(["sheet", { compact: d.value === "phone" }])
+          class: Q(["sheet", { compact: d.value === "phone" }])
         }, [
           t("div", Tt, [
-            I(t("input", {
+            W(t("input", {
               "onUpdate:modelValue": a[4] || (a[4] = (c) => o.value.title = c),
               "aria-label": "Form title",
               placeholder: "Form title"
             }, null, 512), [
-              [Y, o.value.title]
+              [z, o.value.title]
             ]),
-            I(t("textarea", {
+            W(t("textarea", {
               "onUpdate:modelValue": a[5] || (a[5] = (c) => o.value.description = c),
               "aria-label": "Description",
               rows: "2",
               placeholder: "Add a description…"
             }, null, 512), [
-              [Y, o.value.description]
+              [z, o.value.description]
             ])
           ]),
-          (i(!0), u(P, null, T(o.value.sections, (c, A) => (i(), u("article", {
+          (i(!0), u(R, null, T(o.value.sections, (c, U) => (i(), u("article", {
             key: c.id,
-            class: G({ current: r.value === A })
+            class: Q({ current: r.value === U })
           }, [
             t("button", {
               class: "sectionTitle",
-              onClick: (N) => g(A)
+              onClick: (E) => x(U)
             }, [
-              K(x(c.title || "Section"), 1),
-              c.when ? (i(), u("small", Bt, "Conditional")) : w("", !0),
-              c.repeated ? (i(), u("small", Kt, "Repeating")) : w("", !0)
+              I(w(c.title || "Section"), 1),
+              c.when ? (i(), u("small", Bt, "Conditional")) : $("", !0),
+              c.repeated ? (i(), u("small", Kt, "Repeating")) : $("", !0)
             ], 8, Ft),
             t("div", {
-              class: G(["cells", { grid: o.value.layout === "grid" }])
+              class: Q(["cells", { grid: o.value.layout === "grid" }])
             }, [
-              (i(!0), u(P, null, T(c.fields, (N, ee) => (i(), u("button", {
-                key: N.id,
-                class: G(["cell", { full: N.wide || N.type === "textarea", picked: r.value === A && s.value === ee }]),
+              (i(!0), u(R, null, T(c.fields, (E, ee) => (i(), u("button", {
+                key: E.id,
+                class: Q(["cell", { full: E.wide || E.type === "textarea", picked: r.value === U && s.value === ee }]),
                 draggable: "true",
-                onDragstart: (re) => (g(A, ee), Me(M) ? M.value = ee : M = ee),
+                onDragstart: (re) => (x(U, ee), Me(q) ? q.value = ee : q = ee),
                 onDragover: a[6] || (a[6] = de(() => {
                 }, ["prevent"])),
-                onDrop: de((re) => S(A, ee), ["prevent"]),
-                onDragend: a[7] || (a[7] = (re) => Me(M) ? M.value = -1 : M = -1),
-                onClick: (re) => g(A, ee)
+                onDrop: de((re) => S(U, ee), ["prevent"]),
+                onDragend: a[7] || (a[7] = (re) => Me(q) ? q.value = -1 : q = -1),
+                onClick: (re) => x(U, ee)
               }, [
-                t("strong", null, x(N.label || "Question") + x(N.required ? " *" : ""), 1),
-                N.control ? (i(), u("span", Wt, [
-                  (i(!0), u(P, null, T(N.options, (re) => (i(), u("span", { key: re }, x(re), 1))), 128))
+                t("strong", null, w(E.label || "Question") + w(E.required ? " *" : ""), 1),
+                E.control ? (i(), u("span", Wt, [
+                  (i(!0), u(R, null, T(E.options, (re) => (i(), u("span", { key: re }, w(re), 1))), 128))
                 ])) : (i(), u("span", {
                   key: 1,
-                  class: G(["mock", { tall: N.type === "textarea" }])
+                  class: Q(["mock", { tall: E.type === "textarea" }])
                 }, [
-                  k(v(q), {
-                    icon: v(ye)[N.type][1],
+                  y(v(N), {
+                    icon: v(ye)[E.type][1],
                     "aria-hidden": "true"
                   }, null, 8, ["icon"]),
-                  K(x(v(ye)[N.type][0]), 1)
+                  I(w(v(ye)[E.type][0]), 1)
                 ], 2)),
-                N.help || N.when ? (i(), u("small", Jt, x([N.help, N.when && "Conditional"].filter(Boolean).join(" · ")), 1)) : w("", !0)
+                E.help || E.when ? (i(), u("small", Jt, w([E.help, E.when && "Conditional"].filter(Boolean).join(" · ")), 1)) : $("", !0)
               ], 42, It))), 128))
             ], 2),
             t("button", {
               class: "kx-btn kx-btn-ghost sm add",
-              onClick: (N) => Q("text", A)
+              onClick: (E) => Y("text", U)
             }, [
-              k(v(q), {
+              y(v(N), {
                 icon: "tabler:plus",
                 "aria-hidden": "true"
               }),
-              a[30] || (a[30] = K("Add question ", -1))
+              a[30] || (a[30] = I("Add question ", -1))
             ], 8, Ht)
           ], 2))), 128))
         ], 2)
       ]),
       t("aside", Yt, [
-        b.value ? (i(), u(P, { key: 0 }, [
+        b.value ? (i(), u(R, { key: 0 }, [
           t("div", zt, [
-            t("h2", null, x(v(ye)[b.value.type][0]), 1),
+            t("h2", null, w(v(ye)[b.value.type][0]), 1),
             t("button", {
               class: "kx-iconbtn",
               "aria-label": "Done editing field",
               title: "Done",
               onClick: a[8] || (a[8] = (c) => s.value = -1)
             }, [
-              k(v(q), {
+              y(v(N), {
                 icon: "tabler:check",
                 "aria-hidden": "true"
               })
             ])
           ]),
-          k(B, { label: "Label" }, {
-            default: E(() => [
-              I(t("input", {
+          y(B, { label: "Label" }, {
+            default: P(() => [
+              W(t("input", {
                 "onUpdate:modelValue": a[9] || (a[9] = (c) => b.value.label = c),
                 class: "kx-textinput"
               }, null, 512), [
-                [Y, b.value.label]
+                [z, b.value.label]
               ])
             ]),
             _: 1
           }),
-          k(B, { label: "Help text" }, {
-            default: E(() => [
-              I(t("textarea", {
+          y(B, { label: "Help text" }, {
+            default: P(() => [
+              W(t("textarea", {
                 "onUpdate:modelValue": a[10] || (a[10] = (c) => b.value.help = c),
                 class: "kx-textinput",
                 rows: "2"
               }, null, 512), [
-                [Y, b.value.help]
+                [z, b.value.help]
               ])
             ]),
             _: 1
           }),
-          b.value.options ? (i(), L(B, {
+          b.value.options ? (i(), O(B, {
             key: 0,
             label: "Choices, one per line"
           }, {
-            default: E(() => [
+            default: P(() => [
               t("textarea", {
                 class: "kx-textinput",
                 rows: "4",
@@ -752,76 +752,76 @@ const He = [
               }, null, 40, Gt)
             ]),
             _: 1
-          })) : w("", !0),
+          })) : $("", !0),
           b.value.type === "rating" ? (i(), u("button", {
             key: 1,
             class: "kx-btn kx-btn-ghost",
             onClick: a[12] || (a[12] = (c) => j(b.value))
-          }, "Use 0–10 scale")) : w("", !0),
-          b.value.type === "choice" ? (i(), L(B, {
+          }, "Use 0–10 scale")) : $("", !0),
+          b.value.type === "choice" ? (i(), O(B, {
             key: 2,
             label: "Display"
           }, {
-            default: E(() => [
+            default: P(() => [
               t("select", {
                 class: "kx-nativeselect",
                 value: b.value.control ?? "",
-                onChange: a[13] || (a[13] = (c) => O(b.value, c))
+                onChange: a[13] || (a[13] = (c) => M(b.value, c))
               }, [...a[31] || (a[31] = [
                 t("option", { value: "" }, "Menu", -1),
                 t("option", { value: "cards" }, "Choice cards", -1)
               ])], 40, Qt)
             ]),
             _: 1
-          })) : w("", !0),
-          ["choice", "rating"].includes(b.value.type) ? (i(), u(P, { key: 3 }, [
-            k(ue, {
+          })) : $("", !0),
+          ["choice", "rating"].includes(b.value.type) ? (i(), u(R, { key: 3 }, [
+            y(ue, {
               "model-value": !!b.value.points,
               label: "Assign points",
               "onUpdate:modelValue": a[14] || (a[14] = (c) => be(b.value, c))
             }, null, 8, ["model-value"]),
-            b.value.points ? (i(!0), u(P, { key: 0 }, T(b.value.options, (c, A) => (i(), L(B, {
-              key: A,
+            b.value.points ? (i(!0), u(R, { key: 0 }, T(b.value.options, (c, U) => (i(), O(B, {
+              key: U,
               label: "Points for " + c
             }, {
-              default: E(() => [
-                I(t("input", {
-                  "onUpdate:modelValue": (N) => b.value.points[A] = N,
+              default: P(() => [
+                W(t("input", {
+                  "onUpdate:modelValue": (E) => b.value.points[U] = E,
                   class: "kx-textinput",
                   type: "number"
                 }, null, 8, Xt), [
                   [
-                    Y,
-                    b.value.points[A],
+                    z,
+                    b.value.points[U],
                     void 0,
                     { number: !0 }
                   ]
                 ])
               ]),
               _: 2
-            }, 1032, ["label"]))), 128)) : w("", !0)
-          ], 64)) : w("", !0),
-          k(ue, {
+            }, 1032, ["label"]))), 128)) : $("", !0)
+          ], 64)) : $("", !0),
+          y(ue, {
             "model-value": !!b.value.required,
             label: "Required",
             "onUpdate:modelValue": a[15] || (a[15] = (c) => b.value.required = c)
           }, null, 8, ["model-value"]),
-          k(ue, {
+          y(ue, {
             "model-value": !!b.value.wide,
             label: "Full width",
             "onUpdate:modelValue": a[16] || (a[16] = (c) => b.value.wide = c)
           }, null, 8, ["model-value"]),
-          k(Oe, {
+          y(Oe, {
             label: "Show when",
             subject: b.value,
-            sources: f.value
+            sources: k.value
           }, null, 8, ["subject", "sources"]),
-          ["text", "textarea", "email"].includes(b.value.type) ? (i(), L(B, {
+          ["text", "textarea", "email"].includes(b.value.type) ? (i(), O(B, {
             key: 4,
             label: "Maximum length",
             help: "Characters. Leave empty for any length."
           }, {
-            default: E(() => [
+            default: P(() => [
               t("input", {
                 class: "kx-textinput",
                 type: "number",
@@ -831,15 +831,15 @@ const He = [
               }, null, 40, Zt)
             ]),
             _: 1
-          })) : w("", !0),
+          })) : $("", !0),
           t("div", en, [
             t("button", {
               class: "kx-iconbtn lg",
               "aria-label": "Duplicate field",
               title: "Duplicate",
-              onClick: oe
+              onClick: se
             }, [
-              k(v(q), {
+              y(v(N), {
                 icon: "tabler:copy",
                 "aria-hidden": "true"
               })
@@ -851,7 +851,7 @@ const He = [
               disabled: s.value === 0,
               onClick: a[18] || (a[18] = (c) => ne(s.value, s.value - 1))
             }, [
-              k(v(q), {
+              y(v(N), {
                 icon: "tabler:chevron-up",
                 "aria-hidden": "true"
               })
@@ -863,7 +863,7 @@ const He = [
               disabled: s.value === p.value.fields.length - 1,
               onClick: a[19] || (a[19] = (c) => ne(s.value, s.value + 1))
             }, [
-              k(v(q), {
+              y(v(N), {
                 icon: "tabler:chevron-down",
                 "aria-hidden": "true"
               })
@@ -873,36 +873,36 @@ const He = [
               disabled: p.value.fields.length === 1,
               onClick: C
             }, [
-              k(v(q), {
+              y(v(N), {
                 icon: "tabler:trash",
                 "aria-hidden": "true"
               }),
-              a[32] || (a[32] = K("Remove ", -1))
+              a[32] || (a[32] = I("Remove ", -1))
             ], 8, ln)
           ])
-        ], 64)) : (i(), u(P, { key: 1 }, [
-          t("h2", null, "Section " + x(r.value + 1), 1),
-          k(B, { label: "Title" }, {
-            default: E(() => [
-              I(t("input", {
+        ], 64)) : (i(), u(R, { key: 1 }, [
+          t("h2", null, "Section " + w(r.value + 1), 1),
+          y(B, { label: "Title" }, {
+            default: P(() => [
+              W(t("input", {
                 "onUpdate:modelValue": a[20] || (a[20] = (c) => p.value.title = c),
                 class: "kx-textinput"
               }, null, 512), [
-                [Y, p.value.title]
+                [z, p.value.title]
               ])
             ]),
             _: 1
           }),
-          k(Oe, {
+          y(Oe, {
             label: "Show step when",
             subject: p.value,
-            sources: _.value
+            sources: f.value
           }, null, 8, ["subject", "sources"]),
-          k(ue, {
+          y(ue, {
             "model-value": !!p.value.repeated,
             label: "Allow repeated rows",
-            disabled: p.value.fields.some((c) => o.value.sections.some((A) => A.when?.field === c.id)),
-            "onUpdate:modelValue": a[21] || (a[21] = (c) => W(p.value, c))
+            disabled: p.value.fields.some((c) => o.value.sections.some((U) => U.when?.field === c.id)),
+            "onUpdate:modelValue": a[21] || (a[21] = (c) => J(p.value, c))
           }, null, 8, ["model-value", "disabled"]),
           t("div", sn, [
             t("button", {
@@ -912,7 +912,7 @@ const He = [
               disabled: r.value === 0,
               onClick: a[22] || (a[22] = (c) => ie(r.value - 1))
             }, [
-              k(v(q), {
+              y(v(N), {
                 icon: "tabler:chevron-up",
                 "aria-hidden": "true"
               })
@@ -924,7 +924,7 @@ const He = [
               disabled: r.value === o.value.sections.length - 1,
               onClick: a[23] || (a[23] = (c) => ie(r.value + 1))
             }, [
-              k(v(q), {
+              y(v(N), {
                 icon: "tabler:chevron-down",
                 "aria-hidden": "true"
               })
@@ -932,28 +932,28 @@ const He = [
             t("button", {
               class: "kx-btn kx-btn-quiet",
               disabled: o.value.sections.length === 1,
-              onClick: z
+              onClick: G
             }, [
-              k(v(q), {
+              y(v(N), {
                 icon: "tabler:trash",
                 "aria-hidden": "true"
               }),
-              a[33] || (a[33] = K("Remove ", -1))
+              a[33] || (a[33] = I("Remove ", -1))
             ], 8, rn)
           ]),
           a[37] || (a[37] = t("h2", null, "Form", -1)),
-          k(B, { label: "Layout" }, {
-            default: E(() => [
-              I(t("select", {
+          y(B, { label: "Layout" }, {
+            default: P(() => [
+              W(t("select", {
                 "onUpdate:modelValue": a[24] || (a[24] = (c) => o.value.layout = c),
                 class: "kx-nativeselect"
               }, [
                 t("option", {
-                  disabled: H.value,
+                  disabled: K.value,
                   value: "grid"
                 }, "Two columns", 8, un),
                 t("option", {
-                  disabled: H.value,
+                  disabled: K.value,
                   value: "stack"
                 }, "Stacked", 8, dn),
                 a[34] || (a[34] = t("option", { value: "steps" }, "Guided steps", -1))
@@ -963,9 +963,9 @@ const He = [
             ]),
             _: 1
           }),
-          k(B, { label: "Public page theme" }, {
-            default: E(() => [
-              I(t("select", {
+          y(B, { label: "Public page theme" }, {
+            default: P(() => [
+              W(t("select", {
                 "onUpdate:modelValue": a[25] || (a[25] = (c) => o.value.theme = c),
                 class: "kx-nativeselect"
               }, [...a[35] || (a[35] = [
@@ -978,47 +978,47 @@ const He = [
             ]),
             _: 1
           }),
-          k(B, { label: "Submit button" }, {
-            default: E(() => [
-              I(t("input", {
+          y(B, { label: "Submit button" }, {
+            default: P(() => [
+              W(t("input", {
                 "onUpdate:modelValue": a[26] || (a[26] = (c) => o.value.submit = c),
                 class: "kx-textinput",
                 placeholder: "Submit"
               }, null, 512), [
-                [Y, o.value.submit]
+                [z, o.value.submit]
               ])
             ]),
             _: 1
           }),
-          k(B, { label: "Confirmation" }, {
-            default: E(() => [
-              I(t("textarea", {
+          y(B, { label: "Confirmation" }, {
+            default: P(() => [
+              W(t("textarea", {
                 "onUpdate:modelValue": a[27] || (a[27] = (c) => o.value.thanks = c),
                 class: "kx-textinput",
                 rows: "2",
                 placeholder: "Thank you…"
               }, null, 512), [
-                [Y, o.value.thanks]
+                [z, o.value.thanks]
               ])
             ]),
             _: 1
           }),
           t("details", null, [
-            t("summary", null, "Score endings (" + x(o.value.outcomes?.length ?? 0) + ")", 1),
+            t("summary", null, "Score endings (" + w(o.value.outcomes?.length ?? 0) + ")", 1),
             a[36] || (a[36] = t("small", null, "Assign points to choices or ratings. The highest score reached sets the confirmation.", -1)),
-            (i(!0), u(P, null, T(o.value.outcomes, (c, A) => (i(), u("div", {
-              key: A,
+            (i(!0), u(R, null, T(o.value.outcomes, (c, U) => (i(), u("div", {
+              key: U,
               class: "ending"
             }, [
-              k(B, { label: "From score" }, {
-                default: E(() => [
-                  I(t("input", {
-                    "onUpdate:modelValue": (N) => c.minimum = N,
+              y(B, { label: "From score" }, {
+                default: P(() => [
+                  W(t("input", {
+                    "onUpdate:modelValue": (E) => c.minimum = E,
                     class: "kx-textinput",
                     type: "number"
                   }, null, 8, cn), [
                     [
-                      Y,
+                      z,
                       c.minimum,
                       void 0,
                       { number: !0 }
@@ -1027,21 +1027,21 @@ const He = [
                 ]),
                 _: 2
               }, 1024),
-              k(B, { label: "Confirmation" }, {
-                default: E(() => [
-                  I(t("textarea", {
-                    "onUpdate:modelValue": (N) => c.message = N,
+              y(B, { label: "Confirmation" }, {
+                default: P(() => [
+                  W(t("textarea", {
+                    "onUpdate:modelValue": (E) => c.message = E,
                     class: "kx-textinput",
                     rows: "2"
                   }, null, 8, vn), [
-                    [Y, c.message]
+                    [z, c.message]
                   ])
                 ]),
                 _: 2
               }, 1024),
               t("button", {
                 class: "kx-btn kx-btn-quiet",
-                onClick: (N) => me(A)
+                onClick: (E) => me(U)
               }, "Remove ending", 8, bn)
             ]))), 128)),
             t("button", {
@@ -1060,19 +1060,19 @@ const He = [
   },
   emits: ["failed"],
   setup(e, { emit: n }) {
-    const l = e, o = n, r = R("desktop"), s = R();
+    const l = e, o = n, r = A("desktop"), s = A();
     function d(p, b) {
-      let g = 0;
-      for (const y of p.sections)
-        for (const D of b[y.id] ?? [])
-          for (const U of y.fields) g += U.points?.[U.options?.indexOf(String(D.values[U.id])) ?? -1] ?? 0;
-      const V = p.outcomes?.filter((y) => g >= y.minimum).at(-1);
-      return { score: g, ending: V?.message, receipt: "preview" };
+      let x = 0;
+      for (const h of p.sections)
+        for (const D of b[h.id] ?? [])
+          for (const L of h.fields) x += L.points?.[L.options?.indexOf(String(D.values[L.id])) ?? -1] ?? 0;
+      const V = p.outcomes?.filter((h) => x >= h.minimum).at(-1);
+      return { score: x, ending: V?.message, receipt: "preview" };
     }
     function m() {
       const p = he(l.definition), b = document.createElement("kickside-form");
       b.toggleAttribute("branded", (p.audience ?? "internal") !== "internal"), s.value?.replaceChildren(b), b.mount(p, {
-        send: async (g) => g.action === "submit" ? d(p, g.answers ?? {}) : { file: crypto.randomUUID() }
+        send: async (x) => x.action === "submit" ? d(p, x.answers ?? {}) : { file: crypto.randomUUID() }
       });
     }
     return Ce(async () => {
@@ -1084,9 +1084,9 @@ const He = [
     }), (p, b) => (i(), u("section", mn, [
       t("div", fn, [
         b[1] || (b[1] = t("p", null, "Preview only. Nothing is submitted or uploaded.", -1)),
-        k(Ke, {
+        y(Ke, {
           modelValue: r.value,
-          "onUpdate:modelValue": b[0] || (b[0] = (g) => r.value = g),
+          "onUpdate:modelValue": b[0] || (b[0] = (x) => r.value = x),
           label: "Preview width",
           options: v(He)
         }, null, 8, ["modelValue", "options"]),
@@ -1098,7 +1098,7 @@ const He = [
       t("div", {
         ref_key: "stage",
         ref: s,
-        class: G({ compact: r.value === "phone" })
+        class: Q({ compact: r.value === "phone" })
       }, null, 2)
     ]));
   }
@@ -1118,19 +1118,19 @@ const He = [
           t("h2", {
             class: "kx-panel-title",
             title: e.title
-          }, x(e.title), 9, xn),
+          }, w(e.title), 9, xn),
           e.hint ? (i(), u("p", {
             key: 0,
             class: "kx-panel-hint",
             title: e.hint
-          }, x(e.hint), 9, wn)) : w("", !0)
+          }, w(e.hint), 9, wn)) : $("", !0)
         ]),
         n.$slots.actions ? (i(), u("div", $n, [
-          ae(n.$slots, "actions")
-        ])) : w("", !0)
+          oe(n.$slots, "actions")
+        ])) : $("", !0)
       ]),
       t("div", _n, [
-        ae(n.$slots, "default")
+        oe(n.$slots, "default")
       ])
     ]));
   }
@@ -1141,8 +1141,8 @@ const He = [
     value: {}
   },
   setup(e) {
-    const n = e, l = R(!1);
-    se(
+    const n = e, l = A(!1);
+    le(
       () => n.value,
       () => l.value = !1
     );
@@ -1150,8 +1150,8 @@ const He = [
       await navigator.clipboard.writeText(n.value), l.value = !0;
     }
     return (r, s) => (i(), u("div", Cn, [
-      k(B, { label: e.label }, {
-        default: E(() => [
+      y(B, { label: e.label }, {
+        default: P(() => [
           t("input", {
             class: "kx-textinput",
             readonly: "",
@@ -1166,13 +1166,13 @@ const He = [
         class: "kx-btn kx-btn-ghost",
         onClick: o
       }, [
-        k(v(q), {
+        y(v(N), {
           icon: l.value ? "tabler:check" : "tabler:copy",
           "aria-hidden": "true"
         }, null, 8, ["icon"]),
-        K(x(l.value ? "Copied" : "Copy"), 1)
+        I(w(l.value ? "Copied" : "Copy"), 1)
       ]),
-      ae(r.$slots, "default")
+      oe(r.$slots, "default")
     ]));
   }
 }), Sn = { class: "line" }, Dn = ["disabled"], jn = ["disabled"], Un = {
@@ -1192,15 +1192,15 @@ const He = [
     title: {}
   },
   setup(e) {
-    const n = e, l = R(), o = R(!1), r = R(!1), s = R(""), d = R(!1), { busy: m, error: p, run: b } = Se();
-    let g;
+    const n = e, l = A(), o = A(!1), r = A(!1), s = A(""), d = A(!1), { busy: m, error: p, run: b } = Se();
+    let x;
     const V = () => b(async () => {
       try {
         await Ne("kickside-sync-create", { timeoutMs: 8e3 });
       } catch {
         throw Error("Install Data Sync to send responses on.");
       }
-      o.value = !0, await Ge(), g = document.createElement("kickside-sync-create"), g.setAttribute(
+      o.value = !0, await Ge(), x = document.createElement("kickside-sync-create"), x.setAttribute(
         "input",
         JSON.stringify({
           title: n.title,
@@ -1212,22 +1212,22 @@ const He = [
             backfill: "none"
           }
         })
-      ), g.addEventListener("submit-state", ($) => r.value = $.detail.saving), g.addEventListener("created", () => {
+      ), x.addEventListener("submit-state", (_) => r.value = _.detail.saving), x.addEventListener("created", () => {
         o.value = !1, s.value = "Connected. Manage it in Automations.";
-      }), l.value?.replaceChildren(g);
+      }), l.value?.replaceChildren(x);
     });
-    let y = 0;
-    const D = () => g?.setAttribute("submit-nonce", String(++y)), U = () => b(async () => {
+    let h = 0;
+    const D = () => x?.setAttribute("submit-nonce", String(++h)), L = () => b(async () => {
       await Ee.post("/api/v1/inbox", {
         item_type: "form_request",
         title: n.title,
         metadata: { form_id: n.record.id, revision: n.record.live, request_id: crypto.randomUUID() }
       }), d.value = !0, s.value = "Request added to your Inbox.";
     });
-    return ($, f) => (i(), L(ge, { title: "After submission" }, {
-      default: E(() => [
-        f[1] || (f[1] = t("p", null, "Start a workflow for each new response, or send it to another destination.", -1)),
-        o.value ? (i(), u(P, { key: 0 }, [
+    return (_, k) => (i(), O(ge, { title: "After submission" }, {
+      default: P(() => [
+        k[1] || (k[1] = t("p", null, "Start a workflow for each new response, or send it to another destination.", -1)),
+        o.value ? (i(), u(R, { key: 0 }, [
           t("div", {
             ref_key: "sync",
             ref: l,
@@ -1242,7 +1242,7 @@ const He = [
             t("button", {
               class: "kx-btn kx-btn-ghost",
               disabled: r.value,
-              onClick: f[0] || (f[0] = (_) => o.value = !1)
+              onClick: k[0] || (k[0] = (f) => o.value = !1)
             }, "Cancel", 8, jn)
           ])
         ], 64)) : (i(), u("div", Un, [
@@ -1255,11 +1255,11 @@ const He = [
             key: 0,
             class: "kx-btn kx-btn-ghost",
             disabled: v(m) || d.value,
-            onClick: U
-          }, " Add to my Inbox ", 8, Rn)) : w("", !0)
+            onClick: L
+          }, " Add to my Inbox ", 8, Rn)) : $("", !0)
         ])),
-        s.value ? (i(), u("p", Pn, x(s.value), 1)) : w("", !0),
-        v(p) ? (i(), u("p", En, x(v(p)), 1)) : w("", !0)
+        s.value ? (i(), u("p", Pn, w(s.value), 1)) : $("", !0),
+        v(p) ? (i(), u("p", En, w(v(p)), 1)) : $("", !0)
       ]),
       _: 1
     }));
@@ -1284,13 +1284,13 @@ const He = [
         disabled: e.busy || !e.page,
         onClick: l[0] || (l[0] = (o) => n.$emit("change", e.page - 1))
       }, " Previous ", 8, Mn),
-      t("small", null, "Page " + x(e.page + 1), 1),
+      t("small", null, "Page " + w(e.page + 1), 1),
       t("button", {
         class: "kx-btn kx-btn-ghost sm",
         disabled: e.busy || !e.more,
         onClick: l[1] || (l[1] = (o) => n.$emit("change", e.page + 1))
       }, " Next ", 8, On)
-    ], 8, qn)) : w("", !0);
+    ], 8, qn)) : $("", !0);
   }
 }), Ln = { class: "settings" }, Tn = { key: 0 }, Fn = {
   role: "radiogroup",
@@ -1314,73 +1314,73 @@ const He = [
       { key: "internal", label: "Workspace members", icon: "tabler:lock" },
       { key: "invite", label: "Invitation only", icon: "tabler:link" },
       { key: "open", label: "Anyone with the link", icon: "tabler:world" }
-    ], d = J(() => r.value.audience ?? "internal"), m = J(() => l.origin !== "disabled"), p = J(() => l.origin + "/f/" + l.record?.id), b = J(
+    ], d = H(() => r.value.audience ?? "internal"), m = H(() => l.origin !== "disabled"), p = H(() => l.origin + "/f/" + l.record?.id), b = H(
       () => `<script defer src="${l.origin}/assets/embed.js"><\/script>
 <kickside-public-form form-id="${l.record?.id}"></kickside-public-form>`
-    ), g = J(() => `<iframe src="${p.value}" title="Form" width="100%" height="720"></iframe>`), V = R("");
-    se(
+    ), x = H(() => `<iframe src="${p.value}" title="Form" width="100%" height="720"></iframe>`), V = A("");
+    le(
       () => l.record?.live,
       () => V.value = ""
     );
-    const y = () => o("page", { ...l.pages, invitations: 0 });
+    const h = () => o("page", { ...l.pages, invitations: 0 });
     async function D() {
       await l.run(async () => {
         V.value = (await X("invite", { id: l.record?.id })).url;
-      }), V.value && y();
+      }), V.value && h();
     }
-    async function U($) {
+    async function L(_) {
       await l.run(async () => {
-        await X("revoke", { id: l.record?.id, invitation: $ }), V.value.includes($) && (V.value = "");
+        await X("revoke", { id: l.record?.id, invitation: _ }), V.value.includes(_) && (V.value = "");
       }), o("page", l.pages);
     }
-    return ($, f) => (i(), u("main", Ln, [
-      k(ge, { title: "Who can respond?" }, {
-        default: E(() => [
-          m.value ? w("", !0) : (i(), u("p", Tn, "Install and configure Forms Public to accept external responses.")),
+    return (_, k) => (i(), u("main", Ln, [
+      y(ge, { title: "Who can respond?" }, {
+        default: P(() => [
+          m.value ? $("", !0) : (i(), u("p", Tn, "Install and configure Forms Public to accept external responses.")),
           t("div", Fn, [
-            (i(), u(P, null, T(s, (_) => t("button", {
-              key: _.key,
-              class: G(["access", { chosen: d.value === _.key }]),
+            (i(), u(R, null, T(s, (f) => t("button", {
+              key: f.key,
+              class: Q(["access", { chosen: d.value === f.key }]),
               role: "radio",
-              "aria-checked": d.value === _.key,
-              disabled: _.key !== "internal" && !m.value,
-              onClick: (H) => r.value.audience = _.key
+              "aria-checked": d.value === f.key,
+              disabled: f.key !== "internal" && !m.value,
+              onClick: (K) => r.value.audience = f.key
             }, [
-              k(v(q), {
-                icon: _.icon,
+              y(v(N), {
+                icon: f.icon,
                 "aria-hidden": "true"
               }, null, 8, ["icon"]),
-              t("span", null, x(_.label), 1),
-              d.value === _.key ? (i(), L(v(q), {
+              t("span", null, w(f.label), 1),
+              d.value === f.key ? (i(), O(v(N), {
                 key: 0,
                 icon: "tabler:check",
                 "aria-hidden": "true"
-              })) : w("", !0)
+              })) : $("", !0)
             ], 10, Bn)), 64))
           ]),
-          d.value === "open" ? (i(), u(P, { key: 1 }, [
-            k(B, { label: "Public page" }, {
-              default: E(() => [
+          d.value === "open" ? (i(), u(R, { key: 1 }, [
+            y(B, { label: "Public page" }, {
+              default: P(() => [
                 t("select", {
                   class: "kx-nativeselect",
                   value: r.value.template ?? "shell",
-                  onChange: f[0] || (f[0] = (_) => r.value.template = _.target.value)
-                }, [...f[9] || (f[9] = [
+                  onChange: k[0] || (k[0] = (f) => r.value.template = f.target.value)
+                }, [...k[9] || (k[9] = [
                   t("option", { value: "shell" }, "Centered", -1),
                   t("option", { value: "split" }, "Split cover", -1)
                 ])], 40, Kn)
               ]),
               _: 1
             }),
-            k(B, { label: "Website that may embed this form" }, {
-              default: E(() => [
-                I(t("input", {
-                  "onUpdate:modelValue": f[1] || (f[1] = (_) => r.value.frame = _),
+            y(B, { label: "Website that may embed this form" }, {
+              default: P(() => [
+                W(t("input", {
+                  "onUpdate:modelValue": k[1] || (k[1] = (f) => r.value.frame = f),
                   class: "kx-textinput",
                   placeholder: "https://pages.example.com"
                 }, null, 512), [
                   [
-                    Y,
+                    z,
                     r.value.frame,
                     void 0,
                     { trim: !0 }
@@ -1389,29 +1389,29 @@ const He = [
               ]),
               _: 1
             }),
-            k(ue, {
+            y(ue, {
               "model-value": !!r.value.resume,
               label: "Let people keep unfinished answers on their device",
-              "onUpdate:modelValue": f[2] || (f[2] = (_) => r.value.resume = _)
+              "onUpdate:modelValue": k[2] || (k[2] = (f) => r.value.resume = f)
             }, null, 8, ["model-value"]),
-            k(ue, {
+            y(ue, {
               "model-value": !!r.value.insights,
               label: "Count anonymous starts and step visits",
-              "onUpdate:modelValue": f[3] || (f[3] = (_) => r.value.insights = _)
+              "onUpdate:modelValue": k[3] || (k[3] = (f) => r.value.insights = f)
             }, null, 8, ["model-value"])
-          ], 64)) : w("", !0),
-          k(B, {
+          ], 64)) : $("", !0),
+          y(B, {
             label: "Placement",
             help: "Optional. Each response carries it, so one workflow can tell places apart."
           }, {
-            default: E(() => [
-              I(t("input", {
-                "onUpdate:modelValue": f[4] || (f[4] = (_) => r.value.placement = _),
+            default: P(() => [
+              W(t("input", {
+                "onUpdate:modelValue": k[4] || (k[4] = (f) => r.value.placement = f),
                 class: "kx-textinput",
                 placeholder: "contact-page"
               }, null, 512), [
                 [
-                  Y,
+                  z,
                   r.value.placement,
                   void 0,
                   { trim: !0 }
@@ -1420,127 +1420,127 @@ const He = [
             ]),
             _: 1
           }),
-          e.record?.live ? (i(), u("p", In, "Publishing replaces the live revision.")) : w("", !0),
+          e.record?.live ? (i(), u("p", In, "Publishing replaces the live revision.")) : $("", !0),
           t("button", {
             class: "kx-btn kx-btn-primary",
             disabled: e.busy,
-            onClick: f[5] || (f[5] = (_) => $.$emit("publish"))
+            onClick: k[5] || (k[5] = (f) => _.$emit("publish"))
           }, "Publish revision", 8, Wn)
         ]),
         _: 1
       }),
-      e.record?.live ? (i(), L(ge, {
+      e.record?.live ? (i(), O(ge, {
         key: 0,
         title: "Live · revision " + e.record.live
       }, {
-        actions: E(() => [
+        actions: P(() => [
           t("button", {
             class: "kx-btn kx-btn-ghost sm",
             disabled: e.busy || e.dirty,
-            onClick: f[6] || (f[6] = (_) => $.$emit("withdraw"))
+            onClick: k[6] || (k[6] = (f) => _.$emit("withdraw"))
           }, " Withdraw publication ", 8, Jn)
         ]),
-        default: E(() => [
-          e.dirty || e.record.live !== e.record.version ? (i(), u("p", Hn, "Your draft differs from the published revision.")) : w("", !0),
-          e.record.audience === "internal" ? (i(), u("p", Yn, "Workspace members answer this form from a request in their Inbox.")) : w("", !0),
-          e.record.audience === "open" ? (i(), u(P, { key: 2 }, [
-            k(we, {
+        default: P(() => [
+          e.dirty || e.record.live !== e.record.version ? (i(), u("p", Hn, "Your draft differs from the published revision.")) : $("", !0),
+          e.record.audience === "internal" ? (i(), u("p", Yn, "Workspace members answer this form from a request in their Inbox.")) : $("", !0),
+          e.record.audience === "open" ? (i(), u(R, { key: 2 }, [
+            y(we, {
               label: "Public link",
               value: p.value
             }, {
-              default: E(() => [
+              default: P(() => [
                 t("a", {
                   class: "kx-btn kx-btn-ghost",
                   href: p.value,
                   target: "_blank",
                   rel: "noopener noreferrer"
                 }, [
-                  k(v(q), {
+                  y(v(N), {
                     icon: "tabler:external-link",
                     "aria-hidden": "true"
                   }),
-                  f[10] || (f[10] = K("Open ", -1))
+                  k[10] || (k[10] = I("Open ", -1))
                 ], 8, zn)
               ]),
               _: 1
             }, 8, ["value"]),
             r.value.frame ? (i(), u("details", Gn, [
-              f[11] || (f[11] = t("summary", null, "Embed on a website", -1)),
-              k(we, {
+              k[11] || (k[11] = t("summary", null, "Embed on a website", -1)),
+              y(we, {
                 label: "As a page element",
                 value: b.value
               }, null, 8, ["value"]),
-              k(we, {
+              y(we, {
                 label: "As a frame",
-                value: g.value
+                value: x.value
               }, null, 8, ["value"])
-            ])) : w("", !0)
-          ], 64)) : w("", !0),
-          e.record.audience === "invite" ? (i(), u(P, { key: 3 }, [
-            f[12] || (f[12] = t("p", null, "Each invitation allows one response. It works until it is used or revoked, or until you withdraw the form.", -1)),
+            ])) : $("", !0)
+          ], 64)) : $("", !0),
+          e.record.audience === "invite" ? (i(), u(R, { key: 3 }, [
+            k[12] || (k[12] = t("p", null, "Each invitation allows one response. It works until it is used or revoked, or until you withdraw the form.", -1)),
             t("button", {
               class: "kx-btn kx-btn-ghost",
               disabled: e.busy,
               onClick: D
             }, "Create invitation", 8, Qn),
-            V.value ? (i(), L(we, {
+            V.value ? (i(), O(we, {
               key: 0,
               label: "Private link",
               value: V.value
-            }, null, 8, ["value"])) : w("", !0)
-          ], 64)) : w("", !0),
-          (i(!0), u(P, null, T(e.record.invitations, (_) => (i(), u("div", {
-            key: _.id,
+            }, null, 8, ["value"])) : $("", !0)
+          ], 64)) : $("", !0),
+          (i(!0), u(R, null, T(e.record.invitations, (f) => (i(), u("div", {
+            key: f.id,
             class: "line spread entry"
           }, [
-            t("span", null, "Invitation from " + x(v(Je)(_.created * 1e3)), 1),
+            t("span", null, "Invitation from " + w(v(Je)(f.created * 1e3)), 1),
             t("button", {
               class: "kx-btn kx-btn-ghost sm",
               disabled: e.busy,
-              onClick: (H) => U(_.id)
+              onClick: (K) => L(f.id)
             }, "Revoke", 8, Xn)
           ]))), 128)),
-          k(_e, {
+          y(_e, {
             label: "Invitations",
             page: e.pages.invitations,
             busy: e.busy,
             more: e.record.more,
-            onChange: f[7] || (f[7] = (_) => $.$emit("page", { ...e.pages, invitations: _ }))
+            onChange: k[7] || (k[7] = (f) => _.$emit("page", { ...e.pages, invitations: f }))
           }, null, 8, ["page", "busy", "more"])
         ]),
         _: 1
-      }, 8, ["title"])) : w("", !0),
-      e.record?.live ? (i(), L(Nn, {
+      }, 8, ["title"])) : $("", !0),
+      e.record?.live ? (i(), O(Nn, {
         key: e.record.id + e.record.live,
         record: e.record,
         title: r.value.title
-      }, null, 8, ["record", "title"])) : w("", !0),
-      e.record?.revisions.length ? (i(), L(ge, {
+      }, null, 8, ["record", "title"])) : $("", !0),
+      e.record?.revisions.length ? (i(), O(ge, {
         key: 2,
         title: "Version history"
       }, {
-        default: E(() => [
-          (i(!0), u(P, null, T(e.record.revisions, (_) => (i(), u("div", {
-            key: _.revision,
+        default: P(() => [
+          (i(!0), u(R, null, T(e.record.revisions, (f) => (i(), u("div", {
+            key: f.revision,
             class: "line spread entry"
           }, [
-            t("span", null, "Revision " + x(_.revision) + " · " + x(v(We)(_.created * 1e3)), 1),
+            t("span", null, "Revision " + w(f.revision) + " · " + w(v(We)(f.created * 1e3)), 1),
             t("button", {
               class: "kx-btn kx-btn-ghost sm",
               disabled: e.busy,
-              onClick: (H) => $.$emit("reuse", _.revision)
+              onClick: (K) => _.$emit("reuse", f.revision)
             }, "Use as draft", 8, Zn)
           ]))), 128)),
-          k(_e, {
+          y(_e, {
             label: "Version history",
             page: e.pages.revisions,
             busy: e.busy,
             more: e.record.older,
-            onChange: f[8] || (f[8] = (_) => $.$emit("page", { ...e.pages, revisions: _ }))
+            onChange: k[8] || (k[8] = (f) => _.$emit("page", { ...e.pages, revisions: f }))
           }, null, 8, ["page", "busy", "more"])
         ]),
         _: 1
-      })) : w("", !0)
+      })) : $("", !0)
     ]));
   }
 }), ti = { class: "metrics" }, ni = { key: 0 }, ii = ["max", "value"], li = /* @__PURE__ */ F({
@@ -1555,36 +1555,36 @@ const He = [
       ["view", "Views"],
       ["start", "Starts"],
       ["completed", "Submitted"]
-    ], o = J(
+    ], o = H(
       () => n.sections.map((r) => ({ id: r.id, title: r.title, count: n.counts["step." + r.id] ?? 0 })).filter((r) => r.count)
     );
-    return (r, s) => e.counts.view ? (i(), L(ge, {
+    return (r, s) => e.counts.view ? (i(), O(ge, {
       key: 0,
       title: "Public page · revision " + e.revision
     }, {
-      default: E(() => [
+      default: P(() => [
         t("dl", ti, [
-          (i(), u(P, null, T(l, ([d, m]) => t("div", { key: d }, [
-            t("dt", null, x(m), 1),
-            t("dd", null, x(e.counts[d] ?? 0), 1)
+          (i(), u(R, null, T(l, ([d, m]) => t("div", { key: d }, [
+            t("dt", null, w(m), 1),
+            t("dd", null, w(e.counts[d] ?? 0), 1)
           ])), 64))
         ]),
         o.value.length ? (i(), u("details", ni, [
           s[0] || (s[0] = t("summary", null, "Step visits", -1)),
-          (i(!0), u(P, null, T(o.value, (d) => (i(), u("label", {
+          (i(!0), u(R, null, T(o.value, (d) => (i(), u("label", {
             key: d.id
           }, [
-            K(x(d.title) + " · " + x(d.count) + " ", 1),
+            I(w(d.title) + " · " + w(d.count) + " ", 1),
             t("progress", {
               max: Math.max(e.counts.view, d.count),
               value: d.count
             }, null, 8, ii)
           ]))), 128))
-        ])) : w("", !0),
+        ])) : $("", !0),
         s[1] || (s[1] = t("small", null, "Views and first edits count once per page load. A branch can skip a step.", -1))
       ]),
       _: 1
-    }, 8, ["title"])) : w("", !0);
+    }, 8, ["title"])) : $("", !0);
   }
 }), si = { class: "settings" }, oi = { class: "line spread" }, ai = { "aria-live": "polite" }, ri = ["disabled"], ui = { key: 2 }, di = { key: 0 }, ci = { class: "line" }, vi = ["disabled", "onClick"], bi = ["disabled", "onClick"], pi = /* @__PURE__ */ F({
   __name: "Responses",
@@ -1596,109 +1596,114 @@ const He = [
     received: {}
   },
   setup(e) {
-    const n = e, l = R(), o = R(0), r = [0], { busy: s, error: d, run: m } = Se();
-    async function p(U = o.value) {
+    const n = e, l = A(), o = A(0), r = [0], { busy: s, error: d, run: m } = Se();
+    async function p(_ = o.value) {
       if (!n.saved) return;
-      const $ = await X("responses", { id: n.id, after: r[U] });
-      r[U + 1] = $.responses.at(-1)?.seq ?? r[U], o.value = U, l.value = $;
+      const k = await X("responses", { id: n.id, after: r[_] });
+      r[_ + 1] = k.responses.at(-1)?.seq ?? r[_], o.value = _, l.value = k;
     }
     const b = () => m(() => p());
     Ce(b);
-    let g = n.received;
-    se([() => n.received, s], ([U, $]) => {
-      !$ && !d.value && l.value && U !== g && (g = U, b());
+    let x = n.received;
+    le([() => n.received, s], ([_, k]) => {
+      !k && !d.value && l.value && _ !== x && (x = _, b());
     });
-    function V(U, $) {
-      return Array.isArray($) ? $.join(", ") : typeof $ == "boolean" ? $ ? "Yes" : "No" : U.files.find((f) => f.id === $)?.label ?? $;
+    const V = (_) => l.value.sections[_.revision].filter((k) => _.answers[k.id]);
+    function h(_, k) {
+      return Array.isArray(k) ? k.join(", ") : typeof k == "boolean" ? k ? "Yes" : "No" : _.files.find((f) => f.id === k)?.label ?? k;
     }
-    const y = (U) => m(async () => {
-      const { data: $ } = await Ee.get(`/api/v1/uploads/${U.id}/raw`, { responseType: "blob" }), f = document.createElement("a");
-      f.href = URL.createObjectURL($), f.download = U.label, f.click(), setTimeout(() => URL.revokeObjectURL(f.href), 1e4);
+    const D = (_) => m(async () => {
+      const { data: k } = await Ee.get(`/api/v1/uploads/${_.id}/raw`, { responseType: "blob" }), f = document.createElement("a");
+      f.href = URL.createObjectURL(k), f.download = _.label, f.click(), setTimeout(() => URL.revokeObjectURL(f.href), 1e4);
     });
-    async function D(U) {
+    async function L(_) {
       await $e(
-        `Erase response #${U.seq}?`,
+        `Erase response #${_.seq}?`,
         "This permanently deletes the answers and attached files. Copies in workflows stay.",
         "Erase response"
       ) && await m(async () => {
-        await X("erase", { id: n.id, receipt: U.id }), await p();
+        await X("erase", { id: n.id, receipt: _.id }), await p();
       });
     }
-    return (U, $) => (i(), u("main", si, [
+    return (_, k) => (i(), u("main", si, [
       t("div", oi, [
-        t("h2", ai, "Responses · " + x(l.value?.count ?? 0), 1),
+        t("h2", ai, "Responses · " + w(l.value?.count ?? 0), 1),
         t("button", {
           class: "kx-btn kx-btn-ghost",
           disabled: v(s),
           onClick: b
         }, "Refresh", 8, ri)
       ]),
-      v(d) ? (i(), L(qe, {
+      v(d) ? (i(), O(qe, {
         key: 0,
         severity: "danger",
-        onDismiss: $[0] || ($[0] = (f) => d.value = "")
+        onDismiss: k[0] || (k[0] = (f) => d.value = "")
       }, {
-        default: E(() => [
-          K(x(v(d)), 1)
+        default: P(() => [
+          I(w(v(d)), 1)
         ]),
         _: 1
-      })) : w("", !0),
-      l.value ? (i(), L(li, {
+      })) : $("", !0),
+      l.value ? (i(), O(li, {
         key: 1,
         counts: l.value.counts,
         revision: l.value.live,
         sections: e.sections
-      }, null, 8, ["counts", "revision", "sections"])) : w("", !0),
-      l.value?.responses.length ? w("", !0) : (i(), u("p", ui, x(v(s) ? "Loading responses…" : "Responses appear here after the first submission."), 1)),
-      (i(!0), u(P, null, T(l.value?.responses, (f) => (i(), u("details", {
+      }, null, 8, ["counts", "revision", "sections"])) : $("", !0),
+      l.value?.responses.length ? $("", !0) : (i(), u("p", ui, w(v(s) ? "Loading responses…" : "Responses appear here after the first submission."), 1)),
+      (i(!0), u(R, null, T(l.value?.responses, (f) => (i(), u("details", {
         key: f.id,
         class: "kx-panel response"
       }, [
         t("summary", null, [
-          K(" #" + x(f.seq) + " · " + x(v(Je)(f.created)) + " · revision " + x(f.revision), 1),
-          f.score != null ? (i(), u(P, { key: 0 }, [
-            K(" · Score " + x(f.score), 1)
-          ], 64)) : w("", !0)
+          I(" #" + w(f.seq) + " · " + w(v(Je)(f.created)) + " · revision " + w(f.revision), 1),
+          f.score != null ? (i(), u(R, { key: 0 }, [
+            I(" · Score " + w(f.score), 1)
+          ], 64)) : $("", !0)
         ]),
-        (i(!0), u(P, null, T(f.answers, (_, H) => (i(), u("section", { key: H }, [
-          t("h3", null, x(l.value?.labels[f.revision]?.[H] ?? H), 1),
-          (i(!0), u(P, null, T(_, (le) => (i(), u("dl", {
-            key: le.id
+        (i(!0), u(R, null, T(V(f), (K) => (i(), u("section", {
+          key: K.id
+        }, [
+          t("h3", null, w(K.title), 1),
+          (i(!0), u(R, null, T(f.answers[K.id], (Z) => (i(), u("dl", {
+            key: Z.id
           }, [
-            (i(!0), u(P, null, T(le.values, (Q, Z) => (i(), u(P, { key: Z }, [
-              t("dt", null, x(l.value?.labels[f.revision]?.[Z] ?? Z), 1),
-              t("dd", null, x(V(f, Q)), 1)
+            (i(!0), u(R, null, T(K.fields.filter((Y) => Y.id in Z.values), (Y) => (i(), u(R, {
+              key: Y.id
+            }, [
+              t("dt", null, w(Y.label), 1),
+              t("dd", null, w(h(f, Z.values[Y.id])), 1)
             ], 64))), 128))
           ]))), 128))
         ]))), 128)),
-        f.files.length ? (i(), u("p", di, "Attachments come from the respondent. Scan them before you open them.")) : w("", !0),
+        f.files.length ? (i(), u("p", di, "Attachments come from the respondent. Scan them before you open them.")) : $("", !0),
         t("div", ci, [
-          (i(!0), u(P, null, T(f.files, (_) => (i(), u("button", {
-            key: _.id,
+          (i(!0), u(R, null, T(f.files, (K) => (i(), u("button", {
+            key: K.id,
             class: "kx-btn kx-btn-ghost file",
             disabled: v(s),
-            onClick: (H) => y(_)
+            onClick: (Z) => D(K)
           }, [
-            k(v(q), {
+            y(v(N), {
               icon: "tabler:download",
               "aria-hidden": "true"
             }),
-            t("span", null, x(_.label), 1)
+            t("span", null, w(K.label), 1)
           ], 8, vi))), 128)),
           e.editable ? (i(), u("button", {
             key: 0,
             class: "kx-btn kx-btn-quiet",
             disabled: v(s),
-            onClick: (_) => D(f)
-          }, "Erase response", 8, bi)) : w("", !0)
+            onClick: (K) => L(f)
+          }, "Erase response", 8, bi)) : $("", !0)
         ])
       ]))), 128)),
-      k(_e, {
+      y(_e, {
         label: "Responses",
         page: o.value,
         busy: v(s),
         more: l.value?.more,
-        onChange: $[1] || ($[1] = (f) => v(m)(() => p(f)))
+        onChange: k[1] || (k[1] = (f) => v(m)(() => p(f)))
       }, null, 8, ["page", "busy", "more"])
     ]));
   }
@@ -1714,69 +1719,69 @@ const He = [
   },
   emits: ["close", "dirty"],
   setup(e, { emit: n }) {
-    const l = e, o = n, r = l.opened.record?.id ?? crypto.randomUUID(), s = R(he(l.opened.definition)), d = R(l.opened.record), m = R(JSON.stringify(s.value)), p = R(""), b = R({ version: d.value?.version ?? 0, responses: 0 }), { busy: g, error: V, run: y } = Se(), D = !d.value || (d.value.access & _t) !== 0, U = ["Design", "Preview", "Publish", "Responses"].filter((j) => D || j === "Preview" || j === "Responses").map((j) => ({ id: j, label: j })), $ = R(U[0].id), f = J(() => m.value !== JSON.stringify(s.value));
-    se(f, (j) => o("dirty", j), { flush: "sync" }), se(f, (j) => j && (p.value = ""));
-    const _ = J(() => {
-      if (!d.value) return f.value ? "Not saved yet" : "New form";
-      if (f.value) return "Unsaved changes";
+    const l = e, o = n, r = l.opened.record?.id ?? crypto.randomUUID(), s = A(he(l.opened.definition)), d = A(l.opened.record), m = A(JSON.stringify(s.value)), p = A(""), b = A({ version: d.value?.version ?? 0, responses: 0 }), { busy: x, error: V, run: h } = Se(), D = !d.value || (d.value.access & _t) !== 0, L = ["Design", "Preview", "Publish", "Responses"].filter((j) => D || j === "Preview" || j === "Responses").map((j) => ({ id: j, label: j })), _ = A(L[0].id), k = H(() => m.value !== JSON.stringify(s.value));
+    le(k, (j) => o("dirty", j), { flush: "sync" }), le(k, (j) => j && (p.value = ""));
+    const f = H(() => {
+      if (!d.value) return k.value ? "Not saved yet" : "New form";
+      if (k.value) return "Unsaved changes";
       if (p.value) return p.value;
-      const { live: j, version: O } = d.value;
-      return j === O ? "Published" : j ? `Draft, revision ${j} is live` : "Draft";
-    }), H = J(() => !g.value && b.value.version > (d.value?.version ?? 0)), le = ct(
+      const { live: j, version: M } = d.value;
+      return j === M ? "Published" : j ? `Draft, revision ${j} is live` : "Draft";
+    }), K = H(() => !x.value && b.value.version > (d.value?.version ?? 0)), Z = ct(
       r,
       ({ meta: j }) => b.value = { version: Number(j.version), responses: Number(j.response_count) },
       Ie
-    ), Q = R({ revisions: 0, invitations: 0 }), Z = (j = Q.value) => X("get", { id: r, revisionsOffset: j.revisions * 50, invitesOffset: j.invitations * 50 });
-    async function te(j = Q.value) {
-      const O = await Z(j);
-      b.value.version = O.version, O.version === d.value?.version && (Q.value = j, d.value = O);
+    ), Y = A({ revisions: 0, invitations: 0 }), ae = (j = Y.value) => X("get", { id: r, revisionsOffset: j.revisions * 50, invitesOffset: j.invitations * 50 });
+    async function te(j = Y.value) {
+      const M = await ae(j);
+      b.value.version = M.version, M.version === d.value?.version && (Y.value = j, d.value = M);
     }
     let ne = !1;
     Le(async () => {
-      ne && d.value && await y(te), ne = !0;
+      ne && d.value && await h(te), ne = !0;
     });
-    async function ie(j, O) {
-      const W = he(s.value), pe = d.value, { version: me } = await X(j, { id: r, version: pe?.version ?? 0, definition: W });
-      m.value = JSON.stringify(W), d.value = {
+    async function ie(j, M) {
+      const J = he(s.value), pe = d.value, { version: me } = await X(j, { id: r, version: pe?.version ?? 0, definition: J });
+      m.value = JSON.stringify(J), d.value = {
         ...pe ?? { id: r, access: 15, audience: "internal", revisions: [], invitations: [] },
-        definition: W,
+        definition: J,
         version: me,
         live: j === "publish" ? me : j === "withdraw" ? 0 : pe?.live ?? 0
-      }, p.value = O(me), await te({ revisions: 0, invitations: 0 });
+      }, p.value = M(me), await te({ revisions: 0, invitations: 0 });
     }
-    const M = () => y(() => ie("save", () => "Draft saved")), S = () => y(() => ie("publish", (j) => "Published revision " + j)), C = () => y(() => ie("withdraw", () => "Publication withdrawn")), z = () => $e("Discard unsaved changes?", "Your edits will be lost.", "Discard", "Keep editing");
-    async function oe() {
-      f.value && !await z() || (o("dirty", !1), o("close"));
+    const q = () => h(() => ie("save", () => "Draft saved")), S = () => h(() => ie("publish", (j) => "Published revision " + j)), C = () => h(() => ie("withdraw", () => "Publication withdrawn")), G = () => $e("Discard unsaved changes?", "Your edits will be lost.", "Discard", "Keep editing");
+    async function se() {
+      k.value && !await G() || (o("dirty", !1), o("close"));
     }
-    const ce = () => y(async () => {
-      if (f.value && !await z()) return;
-      const j = await Z();
+    const ce = () => h(async () => {
+      if (k.value && !await G()) return;
+      const j = await ae();
       d.value = j, s.value = he(j.definition), m.value = JSON.stringify(s.value);
-    }), ve = (j) => y(async () => {
-      if (f.value && !await $e("Replace your draft?", `Revision ${j} replaces your unsaved edits.`, "Use revision", "Keep editing"))
+    }), ve = (j) => h(async () => {
+      if (k.value && !await $e("Replace your draft?", `Revision ${j} replaces your unsaved edits.`, "Use revision", "Keep editing"))
         return;
-      const { definition: O } = await X("resolve", {
+      const { definition: M } = await X("resolve", {
         ref: { provider: "kickside.forms:database_provider", id: r, revision: String(j) }
       });
-      s.value = O, $.value = "Design";
+      s.value = M, _.value = "Design";
     });
     function be(j) {
-      !(j.ctrlKey || j.metaKey) || j.key.toLowerCase() !== "s" || !D || (j.preventDefault(), (f.value || !d.value) && M());
+      !(j.ctrlKey || j.metaKey) || j.key.toLowerCase() !== "s" || !D || (j.preventDefault(), (k.value || !d.value) && q());
     }
-    return Ve(() => le?.()), (j, O) => (i(), u("div", {
+    return Ve(() => Z?.()), (j, M) => (i(), u("div", {
       class: "workspace",
       "data-form-id": v(r),
-      "aria-busy": v(g),
+      "aria-busy": v(x),
       onKeydown: be
     }, [
       t("header", fi, [
         t("button", {
           class: "kx-iconbtn lg",
           "aria-label": "Back to forms",
-          disabled: v(g),
-          onClick: oe
+          disabled: v(x),
+          onClick: se
         }, [
-          k(v(q), {
+          y(v(N), {
             icon: "tabler:arrow-left",
             "aria-hidden": "true"
           })
@@ -1784,75 +1789,75 @@ const He = [
         t("div", yi, [
           t("h1", {
             title: s.value.title
-          }, x(s.value.title || "Untitled form"), 9, hi),
-          t("small", gi, x(_.value), 1)
+          }, w(s.value.title || "Untitled form"), 9, hi),
+          t("small", gi, w(f.value), 1)
         ]),
         v(D) ? (i(), u("button", {
           key: 0,
           class: "kx-btn kx-btn-ghost",
           "aria-keyshortcuts": "Control+S Meta+S",
-          disabled: v(g) || !f.value && !!d.value,
-          onClick: M
-        }, " Save draft ", 8, xi)) : w("", !0)
+          disabled: v(x) || !k.value && !!d.value,
+          onClick: q
+        }, " Save draft ", 8, xi)) : $("", !0)
       ]),
       t("nav", wi, [
-        k(at, {
-          tabs: v(U),
-          active: $.value,
-          onSelect: O[0] || (O[0] = (W) => $.value = W)
+        y(at, {
+          tabs: v(L),
+          active: _.value,
+          onSelect: M[0] || (M[0] = (J) => _.value = J)
         }, null, 8, ["tabs", "active"])
       ]),
-      v(V) ? (i(), L(qe, {
+      v(V) ? (i(), O(qe, {
         key: 0,
         severity: "danger",
-        onDismiss: O[1] || (O[1] = (W) => V.value = "")
+        onDismiss: M[1] || (M[1] = (J) => V.value = "")
       }, {
-        default: E(() => [
-          K(x(v(V)), 1)
+        default: P(() => [
+          I(w(v(V)), 1)
         ]),
         _: 1
-      })) : w("", !0),
-      H.value ? (i(), u("p", $i, [
-        O[7] || (O[7] = t("span", { class: "kx-notice-text" }, "Another editor changed this form. Your draft is unchanged.", -1)),
+      })) : $("", !0),
+      K.value ? (i(), u("p", $i, [
+        M[7] || (M[7] = t("span", { class: "kx-notice-text" }, "Another editor changed this form. Your draft is unchanged.", -1)),
         t("button", {
           class: "kx-btn kx-btn-ghost sm",
           onClick: ce
         }, "Reopen")
-      ])) : w("", !0),
-      v(D) ? I((i(), L(pn, {
+      ])) : $("", !0),
+      v(D) ? W((i(), O(pn, {
         key: 2,
         modelValue: s.value,
-        "onUpdate:modelValue": O[2] || (O[2] = (W) => s.value = W),
-        onRefused: O[3] || (O[3] = (W) => V.value = W)
+        "onUpdate:modelValue": M[2] || (M[2] = (J) => s.value = J),
+        onRefused: M[3] || (M[3] = (J) => V.value = J)
       }, null, 8, ["modelValue"])), [
-        [Qe, $.value === "Design"]
-      ]) : w("", !0),
-      $.value === "Preview" ? (i(), L(kn, {
+        [Qe, _.value === "Design"]
+      ]) : $("", !0),
+      _.value === "Preview" ? (i(), O(kn, {
         key: 3,
         definition: s.value,
-        onFailed: O[4] || (O[4] = (W) => V.value = W)
-      }, null, 8, ["definition"])) : $.value === "Publish" ? (i(), L(ei, {
+        onFailed: M[4] || (M[4] = (J) => V.value = J)
+      }, null, 8, ["definition"])) : _.value === "Publish" ? (i(), O(ei, {
         key: 4,
         modelValue: s.value,
-        "onUpdate:modelValue": O[5] || (O[5] = (W) => s.value = W),
+        "onUpdate:modelValue": M[5] || (M[5] = (J) => s.value = J),
         record: d.value,
         origin: e.origin,
-        dirty: f.value,
-        busy: v(g),
-        pages: Q.value,
-        run: v(y),
+        dirty: k.value,
+        busy: v(x),
+        pages: Y.value,
+        run: v(h),
         onPublish: S,
         onWithdraw: C,
         onReuse: ve,
-        onPage: O[6] || (O[6] = (W) => v(y)(() => te(W)))
-      }, null, 8, ["modelValue", "record", "origin", "dirty", "busy", "pages", "run"])) : $.value === "Responses" ? (i(), L(pi, {
+        onPage: M[6] || (M[6] = (J) => v(h)(() => te(J)))
+      }, null, 8, ["modelValue", "record", "origin", "dirty", "busy", "pages", "run"])) : _.value === "Responses" ? (i(), O(pi, {
         key: 5,
         id: v(r),
         saved: !!d.value,
         editable: v(D),
         sections: s.value.sections,
         received: b.value.responses
-      }, null, 8, ["id", "saved", "editable", "sections", "received"])) : w("", !0)
+      }, null, 8, ["id", "saved", "editable", "sections", "received"])) : $("", !0)
     ], 40, mi));
   }
 }), Ci = { key: 0 }, Vi = /* @__PURE__ */ F({
@@ -1862,7 +1867,7 @@ const He = [
   },
   emits: ["retry"],
   setup(e) {
-    const n = e, l = J(() => n.state.deletion_job === null || ["dead", "cancelled"].includes(n.state.deletion_job?.status || ""));
+    const n = e, l = H(() => n.state.deletion_job === null || ["dead", "cancelled"].includes(n.state.deletion_job?.status || ""));
     return (o, r) => e.state.deleting_at ? (i(), u("span", {
       key: 0,
       class: "component-deletion",
@@ -1872,26 +1877,26 @@ const He = [
       onKeydown: r[2] || (r[2] = de(() => {
       }, ["stop"]))
     }, [
-      l.value ? (i(), u(P, { key: 0 }, [
+      l.value ? (i(), u(R, { key: 0 }, [
         t("span", null, [
-          r[3] || (r[3] = K("Deletion failed", -1)),
-          e.state.deletion_job?.last_error ? (i(), u("span", Ci, ": " + x(e.state.deletion_job.last_error), 1)) : w("", !0)
+          r[3] || (r[3] = I("Deletion failed", -1)),
+          e.state.deletion_job?.last_error ? (i(), u("span", Ci, ": " + w(e.state.deletion_job.last_error), 1)) : $("", !0)
         ]),
-        k(v(et), {
+        y(v(et), {
           label: "Retry deletion",
           severity: "secondary",
           size: "small",
           outlined: "",
           onClick: r[0] || (r[0] = de((s) => o.$emit("retry"), ["stop"]))
         })
-      ], 64)) : (i(), u(P, { key: 1 }, [
-        k(v(tt), {
+      ], 64)) : (i(), u(R, { key: 1 }, [
+        y(v(tt), {
           class: "component-deletion-spinner",
           "aria-label": "Deletion in progress"
         }),
         r[4] || (r[4] = t("span", null, "Deleting…", -1))
       ], 64))
-    ], 32)) : w("", !0);
+    ], 32)) : $("", !0);
   }
 }), ke = "data-kx-cut-title";
 function Si(e) {
@@ -1930,17 +1935,17 @@ const Di = {
     icon: {}
   },
   setup(e) {
-    return (n, l) => I((i(), L(v(nt), {
+    return (n, l) => W((i(), O(v(nt), {
       severity: e.severity || void 0,
       class: "kx-pill kx-tag-sm kx-cut"
     }, {
-      default: E(() => [
-        e.dot ? (i(), u("span", ji)) : e.icon ? (i(), L(v(q), {
+      default: P(() => [
+        e.dot ? (i(), u("span", ji)) : e.icon ? (i(), O(v(N), {
           key: 1,
           icon: e.icon,
           "aria-hidden": "true"
-        }, null, 8, ["icon"])) : w("", !0),
-        ae(n.$slots, "default")
+        }, null, 8, ["icon"])) : $("", !0),
+        oe(n.$slots, "default")
       ]),
       _: 3
     }, 8, ["severity"])), [
@@ -1957,7 +1962,7 @@ const Di = {
   setup(e, { emit: n }) {
     const l = n;
     return (o, r) => (i(), u("div", Ai, [
-      k(v(q), {
+      y(v(N), {
         icon: "tabler:search",
         class: "kx-search-ico",
         "aria-hidden": "true"
@@ -1977,11 +1982,11 @@ const Di = {
         "aria-label": "Clear search",
         onClick: r[1] || (r[1] = (s) => l("update:modelValue", ""))
       }, [
-        k(v(q), {
+        y(v(N), {
           icon: "tabler:x",
           "aria-hidden": "true"
         })
-      ])) : w("", !0)
+      ])) : $("", !0)
     ]));
   }
 }), Ei = { class: "system-section-head" }, Ni = { class: "system-section-head-text" }, qi = {
@@ -1996,12 +2001,12 @@ const Di = {
   setup(e) {
     return (n, l) => (i(), u("header", Ei, [
       t("div", Ni, [
-        t("h1", null, x(e.title), 1),
-        t("p", null, x(e.description), 1)
+        t("h1", null, w(e.title), 1),
+        t("p", null, w(e.description), 1)
       ]),
       n.$slots.actions ? (i(), u("div", qi, [
-        ae(n.$slots, "actions")
-      ])) : w("", !0)
+        oe(n.$slots, "actions")
+      ])) : $("", !0)
     ]));
   }
 });
@@ -2014,40 +2019,40 @@ function Oi() {
 }
 function Li(e, n, l, o) {
   const r = /* @__PURE__ */ new Set(), s = /* @__PURE__ */ new Map();
-  function d(b, g) {
-    const V = e.value.find((_) => n(_) === b), y = s.get(b), D = g?.job_id || y?.state.deletion_job_id || V?.deletion_job_id, U = y ? y.state.deletion_job_id : V?.deleting_at ? V.deletion_job_id : void 0;
-    if ((y || V?.deleting_at) && D === U || D && y?.superseded.has(D)) return;
-    const $ = {
-      deleting_at: y?.state.deleting_at || V?.deleting_at || (/* @__PURE__ */ new Date()).toISOString(),
+  function d(b, x) {
+    const V = e.value.find((f) => n(f) === b), h = s.get(b), D = x?.job_id || h?.state.deletion_job_id || V?.deletion_job_id, L = h ? h.state.deletion_job_id : V?.deleting_at ? V.deletion_job_id : void 0;
+    if ((h || V?.deleting_at) && D === L || D && h?.superseded.has(D)) return;
+    const _ = {
+      deleting_at: h?.state.deleting_at || V?.deleting_at || (/* @__PURE__ */ new Date()).toISOString(),
       deletion_job_id: D
-    }, f = new Set(y?.superseded);
-    for (const _ of [y?.state.deletion_job_id, V?.deletion_job_id])
-      _ && _ !== D && f.add(_);
-    s.set(b, { state: $, superseded: f }), V && (Object.assign(V, $), V.deletion_job = void 0);
+    }, k = new Set(h?.superseded);
+    for (const f of [h?.state.deletion_job_id, V?.deletion_job_id])
+      f && f !== D && k.add(f);
+    s.set(b, { state: _, superseded: k }), V && (Object.assign(V, _), V.deletion_job = void 0);
   }
-  const m = se(() => e.value, (b, g = []) => {
-    const V = b.filter((y) => !r.has(n(y)));
-    for (const y of g)
-      r.has(n(y)) || V.some((D) => n(D) === n(y)) || y.deleting_at && o?.(n(y));
+  const m = le(() => e.value, (b, x = []) => {
+    const V = b.filter((h) => !r.has(n(h)));
+    for (const h of x)
+      r.has(n(h)) || V.some((D) => n(D) === n(h)) || h.deleting_at && o?.(n(h));
     if (V.length !== b.length) {
       e.value = V;
       return;
     }
-    for (const y of b) {
-      y.deleting_at && y.deletion_job === void 0 && !g.includes(y) && (y.deletion_job = null);
-      const D = s.get(n(y));
+    for (const h of b) {
+      h.deleting_at && h.deletion_job === void 0 && !x.includes(h) && (h.deletion_job = null);
+      const D = s.get(n(h));
       if (D) {
-        const $ = y.deletion_job_id;
-        y.deleting_at && $ && $ !== D.state.deletion_job_id && !D.superseded.has($) && (D.state.deletion_job_id && D.superseded.add(D.state.deletion_job_id), D.state.deletion_job_id = $), $ !== D.state.deletion_job_id && (y.deletion_job = void 0), Object.assign(y, D.state);
+        const _ = h.deletion_job_id;
+        h.deleting_at && _ && _ !== D.state.deletion_job_id && !D.superseded.has(_) && (D.state.deletion_job_id && D.superseded.add(D.state.deletion_job_id), D.state.deletion_job_id = _), _ !== D.state.deletion_job_id && (h.deletion_job = void 0), Object.assign(h, D.state);
       }
-      const U = g.find(($) => n($) === n(y));
-      y.deletion_job === void 0 && U?.deletion_job_id === y.deletion_job_id && (y.deletion_job = U?.deletion_job);
+      const L = x.find((_) => n(_) === n(h));
+      h.deletion_job === void 0 && L?.deletion_job_id === h.deletion_job_id && (h.deletion_job = L?.deletion_job);
     }
   }, { immediate: !0 }), p = Pe("@message", (b) => {
-    const g = dt(b);
-    if (!g) return;
-    const V = e.value.find((y) => n(y) === g.component_id);
-    g.event === "component.deleted" ? (V && !r.has(g.component_id) && o?.(g.component_id), r.add(g.component_id), s.delete(g.component_id), e.value = e.value.filter((y) => n(y) !== g.component_id)) : V && d(g.component_id, { job_id: g.deletion_job_id });
+    const x = dt(b);
+    if (!x) return;
+    const V = e.value.find((h) => n(h) === x.component_id);
+    x.event === "component.deleted" ? (V && !r.has(x.component_id) && o?.(x.component_id), r.add(x.component_id), s.delete(x.component_id), e.value = e.value.filter((h) => n(h) !== x.component_id)) : V && d(x.component_id, { job_id: x.deletion_job_id });
   });
   return Ve(() => {
     m(), typeof p == "function" && p();
@@ -2061,7 +2066,7 @@ const Ti = /* @__PURE__ */ F({
   },
   emits: ["close", "failed"],
   setup(e, { emit: n }) {
-    const l = e, o = n, r = R();
+    const l = e, o = n, r = A();
     return Ce(async () => {
       try {
         await Ne("kickside-share", { timeoutMs: 8e3 });
@@ -2093,97 +2098,97 @@ const Ti = /* @__PURE__ */ F({
       { name: "Contact us", key: "contact", icon: "tabler:mail" },
       { name: "Property review", key: "review", icon: "tabler:building" },
       { name: "Feedback", key: "feedback", icon: "tabler:message" }
-    ], r = { provider: "kickside.forms:registry_provider", id: "kickside.forms:contact", revision: "1" }, s = R([]), d = R(!1), m = R(""), p = R(0), b = R(!1), g = R(), V = R(!1), y = R({ ...r }), { busy: D, error: U, run: $ } = Se(), f = Oi();
-    async function _(M = p.value) {
-      const S = f(), C = await X("list", {
-        offset: M * el,
+    ], r = { provider: "kickside.forms:registry_provider", id: "kickside.forms:contact", revision: "1" }, s = A([]), d = A(!1), m = A(""), p = A(0), b = A(!1), x = A(), V = A(!1), h = A({ ...r }), { busy: D, error: L, run: _ } = Se(), k = Oi();
+    async function f(q = p.value) {
+      const S = k(), C = await X("list", {
+        offset: q * el,
         search: m.value
       });
-      S() && (p.value = M, b.value = C.more, s.value = C.forms, d.value = !0, l("origin", C.origin));
+      S() && (p.value = q, b.value = C.more, s.value = C.forms, d.value = !0, l("origin", C.origin));
     }
-    const H = () => $(() => _());
-    Le(H), se(m, (M, S, C) => {
-      const z = window.setTimeout(() => void _(0).catch((oe) => U.value = oe.message), 250);
-      C(() => window.clearTimeout(z));
+    const K = () => _(() => f());
+    Le(K), le(m, (q, S, C) => {
+      const G = window.setTimeout(() => void f(0).catch((se) => L.value = se.message), 250);
+      C(() => window.clearTimeout(G));
     });
-    const { acceptDeletion: le } = Li(s, (M) => M.id, void 0, H), Q = Pe("@message", (M) => {
-      const S = Be(M, void 0, Ie);
+    const { acceptDeletion: Z } = Li(s, (q) => q.id, void 0, K), Y = Pe("@message", (q) => {
+      const S = Be(q, void 0, Ie);
       if (!S) return;
       const C = s.value.find((be) => be.id === S.component_id);
-      if (!C) return void ("live_revision" in S.meta && !p.value && !m.value && H());
-      const { title: z, version: oe, live_revision: ce, response_count: ve } = S.meta;
-      Object.assign(C, { title: z, version: oe, live: ce, responses: ve });
+      if (!C) return void ("live_revision" in S.meta && !p.value && !m.value && K());
+      const { title: G, version: se, live_revision: ce, response_count: ve } = S.meta;
+      Object.assign(C, { title: G, version: se, live: ce, responses: ve });
     });
-    Ve(() => Q());
-    const Z = (M) => $(async () => {
-      const S = await X("get", { id: M });
+    Ve(() => Y());
+    const ae = (q) => _(async () => {
+      const S = await X("get", { id: q });
       l("open", { definition: S.definition, record: S });
-    }), te = (M) => $(async () => {
-      const { definition: S } = await X("resolve", { ref: M });
+    }), te = (q) => _(async () => {
+      const { definition: S } = await X("resolve", { ref: q });
       l("open", { definition: { ...S, audience: "internal" } });
-    }), ne = (M) => M === "contact" ? te(r) : l("open", { definition: St(M) });
-    async function ie(M) {
-      await $e("Delete form", `Delete “${M.title}” with all its responses and files? This can't be undone.`, "Delete") && await $(async () => le(M.id, await X("delete", { id: M.id })));
+    }), ne = (q) => q === "contact" ? te(r) : l("open", { definition: St(q) });
+    async function ie(q) {
+      await $e("Delete form", `Delete “${q.title}” with all its responses and files? This can't be undone.`, "Delete") && await _(async () => Z(q.id, await X("delete", { id: q.id })));
     }
-    return (M, S) => (i(), u("main", {
+    return (q, S) => (i(), u("main", {
       class: "workspace library",
       "aria-busy": v(D)
     }, [
-      k(Mi, {
+      y(Mi, {
         title: "Forms",
         description: "Build a form, publish it and review the responses."
       }, {
-        actions: E(() => [
+        actions: P(() => [
           t("button", {
             class: "kx-btn kx-btn-ghost",
             "aria-expanded": V.value,
             onClick: S[0] || (S[0] = (C) => V.value = !V.value)
           }, [
-            k(v(q), {
+            y(v(N), {
               icon: "tabler:stack-2",
               "aria-hidden": "true"
             }),
-            S[11] || (S[11] = K("From provider ", -1))
+            S[11] || (S[11] = I("From provider ", -1))
           ], 8, Bi),
           t("button", {
             class: "kx-btn kx-btn-primary",
             disabled: v(D),
             onClick: S[1] || (S[1] = (C) => ne("blank"))
           }, [
-            k(v(q), {
+            y(v(N), {
               icon: "tabler:plus",
               "aria-hidden": "true"
             }),
-            S[12] || (S[12] = K("New form ", -1))
+            S[12] || (S[12] = I("New form ", -1))
           ], 8, Ki)
         ]),
         _: 1
       }),
-      v(U) ? (i(), L(qe, {
+      v(L) ? (i(), O(qe, {
         key: 0,
         severity: "danger",
-        onDismiss: S[2] || (S[2] = (C) => U.value = "")
+        onDismiss: S[2] || (S[2] = (C) => L.value = "")
       }, {
-        default: E(() => [
-          K(x(v(U)), 1)
+        default: P(() => [
+          I(w(v(L)), 1)
         ]),
         _: 1
-      })) : w("", !0),
+      })) : $("", !0),
       V.value ? (i(), u("form", {
         key: 1,
         class: "import",
-        onSubmit: S[6] || (S[6] = de((C) => te(y.value), ["prevent"]))
+        onSubmit: S[6] || (S[6] = de((C) => te(h.value), ["prevent"]))
       }, [
-        k(B, { label: "Provider binding" }, {
-          default: E(() => [
-            I(t("input", {
-              "onUpdate:modelValue": S[3] || (S[3] = (C) => y.value.provider = C),
+        y(B, { label: "Provider binding" }, {
+          default: P(() => [
+            W(t("input", {
+              "onUpdate:modelValue": S[3] || (S[3] = (C) => h.value.provider = C),
               class: "kx-textinput",
               required: ""
             }, null, 512), [
               [
-                Y,
-                y.value.provider,
+                z,
+                h.value.provider,
                 void 0,
                 { trim: !0 }
               ]
@@ -2191,16 +2196,16 @@ const Ti = /* @__PURE__ */ F({
           ]),
           _: 1
         }),
-        k(B, { label: "Definition ID" }, {
-          default: E(() => [
-            I(t("input", {
-              "onUpdate:modelValue": S[4] || (S[4] = (C) => y.value.id = C),
+        y(B, { label: "Definition ID" }, {
+          default: P(() => [
+            W(t("input", {
+              "onUpdate:modelValue": S[4] || (S[4] = (C) => h.value.id = C),
               class: "kx-textinput",
               required: ""
             }, null, 512), [
               [
-                Y,
-                y.value.id,
+                z,
+                h.value.id,
                 void 0,
                 { trim: !0 }
               ]
@@ -2208,16 +2213,16 @@ const Ti = /* @__PURE__ */ F({
           ]),
           _: 1
         }),
-        k(B, { label: "Revision" }, {
-          default: E(() => [
-            I(t("input", {
-              "onUpdate:modelValue": S[5] || (S[5] = (C) => y.value.revision = C),
+        y(B, { label: "Revision" }, {
+          default: P(() => [
+            W(t("input", {
+              "onUpdate:modelValue": S[5] || (S[5] = (C) => h.value.revision = C),
               class: "kx-textinput",
               required: ""
             }, null, 512), [
               [
-                Y,
-                y.value.revision,
+                z,
+                h.value.revision,
                 void 0,
                 { trim: !0 }
               ]
@@ -2229,25 +2234,25 @@ const Ti = /* @__PURE__ */ F({
           class: "kx-btn kx-btn-primary",
           disabled: v(D)
         }, "Use definition", 8, Ii)
-      ], 32)) : w("", !0),
+      ], 32)) : $("", !0),
       S[14] || (S[14] = t("h2", null, "Start with a template", -1)),
       t("div", Wi, [
-        (i(), u(P, null, T(o, (C) => t("button", {
+        (i(), u(R, null, T(o, (C) => t("button", {
           key: C.key,
           class: "tile",
           disabled: v(D),
-          onClick: (z) => ne(C.key)
+          onClick: (G) => ne(C.key)
         }, [
-          k(v(q), {
+          y(v(N), {
             icon: C.icon,
             "aria-hidden": "true"
           }, null, 8, ["icon"]),
-          t("strong", null, x(C.name), 1)
+          t("strong", null, w(C.name), 1)
         ], 8, Ji)), 64))
       ]),
       t("div", Hi, [
         S[13] || (S[13] = t("h2", null, "Your forms", -1)),
-        k(Pi, {
+        y(Pi, {
           modelValue: m.value,
           "onUpdate:modelValue": S[7] || (S[7] = (C) => m.value = C),
           class: "kx-search-bar",
@@ -2255,98 +2260,98 @@ const Ti = /* @__PURE__ */ F({
         }, null, 8, ["modelValue"])
       ]),
       t("div", Yi, [
-        (i(!0), u(P, null, T(s.value, (C) => (i(), u("div", {
+        (i(!0), u(R, null, T(s.value, (C) => (i(), u("div", {
           key: C.id,
           class: "row"
         }, [
           t("button", {
             class: "name",
             disabled: v(D) || !!C.deleting_at,
-            onClick: (z) => Z(C.id)
+            onClick: (G) => ae(C.id)
           }, [
-            t("strong", null, x(C.title), 1),
+            t("strong", null, w(C.title), 1),
             t("span", Gi, [
-              k(Ui, {
+              y(Ui, {
                 severity: C.live ? "success" : "secondary"
               }, {
-                default: E(() => [
-                  K(x(C.live ? "Live · v" + C.live : "Draft"), 1)
+                default: P(() => [
+                  I(w(C.live ? "Live · v" + C.live : "Draft"), 1)
                 ]),
                 _: 2
               }, 1032, ["severity"]),
-              t("span", null, x(C.responses) + " " + x(C.responses === 1 ? "response" : "responses"), 1),
-              t("span", null, "Changed " + x(v(We)(C.changed)), 1)
+              t("span", null, w(C.responses) + " " + w(C.responses === 1 ? "response" : "responses"), 1),
+              t("span", null, "Changed " + w(v(We)(C.changed)), 1)
             ])
           ], 8, zi),
-          C.deleting_at ? (i(), L(Vi, {
+          C.deleting_at ? (i(), O(Vi, {
             key: 0,
             state: C,
-            onRetry: (z) => ie(C)
-          }, null, 8, ["state", "onRetry"])) : (i(), u(P, { key: 1 }, [
+            onRetry: (G) => ie(C)
+          }, null, 8, ["state", "onRetry"])) : (i(), u(R, { key: 1 }, [
             C.access & v(Vt) ? (i(), u("button", {
               key: 0,
               class: "kx-iconbtn lg",
               title: "Share",
               "aria-label": "Share " + C.title,
-              onClick: (z) => g.value = C
+              onClick: (G) => x.value = C
             }, [
-              k(v(q), {
+              y(v(N), {
                 icon: "tabler:share",
                 "aria-hidden": "true"
               })
-            ], 8, Qi)) : w("", !0),
+            ], 8, Qi)) : $("", !0),
             C.access & v(Ct) ? (i(), u("button", {
               key: 1,
               class: "kx-iconbtn lg danger",
               title: "Delete",
               "aria-label": "Delete " + C.title,
               disabled: v(D),
-              onClick: (z) => ie(C)
+              onClick: (G) => ie(C)
             }, [
-              k(v(q), {
+              y(v(N), {
                 icon: "tabler:trash",
                 "aria-hidden": "true"
               })
-            ], 8, Xi)) : w("", !0)
+            ], 8, Xi)) : $("", !0)
           ], 64))
         ]))), 128)),
-        s.value.length ? w("", !0) : (i(), u("p", Zi, x(d.value ? m.value ? "No matching forms." : "Forms you create or that are shared with you appear here." : "Loading forms…"), 1))
+        s.value.length ? $("", !0) : (i(), u("p", Zi, w(d.value ? m.value ? "No matching forms." : "Forms you create or that are shared with you appear here." : "Loading forms…"), 1))
       ]),
-      k(_e, {
+      y(_e, {
         label: "Forms",
         page: p.value,
         busy: v(D),
         more: b.value,
-        onChange: S[8] || (S[8] = (C) => v($)(() => _(C)))
+        onChange: S[8] || (S[8] = (C) => v(_)(() => f(C)))
       }, null, 8, ["page", "busy", "more"]),
-      g.value ? (i(), L(Ti, {
-        id: g.value.id,
-        key: g.value.id,
-        title: g.value.title,
-        onClose: S[9] || (S[9] = (C) => g.value = void 0),
+      x.value ? (i(), O(Ti, {
+        id: x.value.id,
+        key: x.value.id,
+        title: x.value.title,
+        onClose: S[9] || (S[9] = (C) => x.value = void 0),
         onFailed: S[10] || (S[10] = (C) => {
-          g.value = void 0, U.value = C;
+          x.value = void 0, L.value = C;
         })
-      }, null, 8, ["id", "title"])) : w("", !0)
+      }, null, 8, ["id", "title"])) : $("", !0)
     ], 8, Fi));
   }
 }), nl = /* @__PURE__ */ F({
   __name: "App",
   setup(e) {
-    const n = Xe(), l = R(""), o = R(!1), r = Ye();
+    const n = Xe(), l = A(""), o = A(!1), r = Ye();
     function s(m) {
       o.value = m, r("dirty-change", { dirty: m });
     }
     function d(m) {
       o.value && m.preventDefault();
     }
-    return Ce(() => window.addEventListener("beforeunload", d)), Ve(() => window.removeEventListener("beforeunload", d)), (m, p) => n.value ? (i(), L(_i, {
+    return Ce(() => window.addEventListener("beforeunload", d)), Ve(() => window.removeEventListener("beforeunload", d)), (m, p) => n.value ? (i(), O(_i, {
       key: 0,
       opened: n.value,
       origin: l.value,
       onDirty: s,
       onClose: p[0] || (p[0] = (b) => n.value = void 0)
-    }, null, 8, ["opened", "origin"])) : (i(), L(tl, {
+    }, null, 8, ["opened", "origin"])) : (i(), O(tl, {
       key: 1,
       onOpen: p[1] || (p[1] = (b) => n.value = b),
       onOrigin: p[2] || (p[2] = (b) => l.value = b)

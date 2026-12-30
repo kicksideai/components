@@ -13,7 +13,7 @@ class r extends a {
     };
   }
   static get vueConfig() {
-    return e(() => import("./lazy-mount-BFulgBZf.js").then((o) => o.mountConfig), {
+    return e(() => import("./lazy-mount-liq-CpvG.js").then((o) => o.mountConfig), {
       surface: "page",
       loading: "Loading Forms…",
       failed: "Could not load Forms. Reload to try again.",
