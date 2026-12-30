@@ -21,8 +21,11 @@ type FileAnswer = {id: string, field: string}
 type Row = {[string]: unknown}
 type Config = {db_id: string, origin: string?, retention_days: integer}
 
-type FormRow = {id: string, version: integer, live: integer, seq: integer, responses: integer, changed: integer, draft: string}
-type Summary = {id: string, version: integer, live: integer, responses: integer, changed: integer}
+type FormRow = {
+    id: string, title: string, version: integer, live: integer, seq: integer, responses: integer, changed: integer, draft: string,
+}
+-- What the public component meta of a form shows.
+type Summary = {title: string, status: string, version: integer, live_revision: integer, response_count: integer}
 
 -- The person or visitor behind a request. A visitor has no actor and names the page origin.
 type Respondent = {actor: string?, origin: string?}

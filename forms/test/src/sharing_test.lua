@@ -65,12 +65,39 @@ local function define()
             end
             test.eq(titles(owner)[form.id].title, "Accepted title")
         end)
+        test.it("shows status and counts in the public component meta", function()
+            local owner = people.person()
+            local form = forms.publish(owner)
+            local function shown()
+                local meta = {}
+                for _, row in ipairs(forms.rows("SELECT key,value FROM kickside_component_meta WHERE component_id=$1", {form.id})) do
+                    meta[row.key] = row.value
+                end
+                return table.concat({meta.title, meta.status, meta.version, meta.live_revision, meta.response_count}, "|")
+            end
+            test.eq(shown(), "Intake|live|1|1|0")
+            local receipt = forms.visit(forms.answer(form), 201).receipt
+            forms.visit(forms.answer(form), 201)
+            test.eq(shown(), "Intake|live|1|1|2")
+            local listed = titles(owner)[form.id]
+            test.eq(listed.live .. "|" .. listed.version .. "|" .. listed.responses, "1|1|2")
+            forms.admin(owner, {action = "erase", id = form.id, receipt = receipt}, 200)
+            test.eq(shown(), "Intake|live|1|1|1")
+            forms.admin(owner, {action = "withdraw", id = form.id, version = 1}, 200)
+            test.eq(shown(), "Intake|draft|2|0|1")
+        end)
         test.it("creates a form once for a repeated first save", function()
             local owner = people.person()
             local request = {action = "save", id = uuid.v4(), definition = forms.document()}
             forms.admin(owner, request, 200)
-            forms.admin(owner, request, 409)
+            test.eq(forms.admin(owner, request, 200).version, 1)
             forms.admin(people.person(), request, 409)
+            local next_save = {action = "publish", id = request.id, version = 1, definition = forms.document()}
+            next_save.definition.title = "Renamed"
+            forms.admin(owner, next_save, 200)
+            test.eq(forms.admin(owner, next_save, 200).version, 2)
+            next_save.definition.title = "Other content"
+            forms.admin(owner, next_save, 409)
         end)
         test.it("deletes a form with everything it holds", function()
             local owner, member = people.person(), people.person()

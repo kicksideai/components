@@ -8,7 +8,7 @@ local M = {}
 local PAGE = 50
 
 function M.get(tx: database.Tx, id: string): (types.FormRow?, error?)
-    local row, err = database.first(tx, "SELECT id,version,live,seq,responses,changed,draft FROM kickside_forms_catalog WHERE id=$1", {id})
+    local row, err = database.first(tx, "SELECT id,title,version,live,seq,responses,changed,draft FROM kickside_forms_catalog WHERE id=$1", {id})
     if err then return nil, err end
     if not row then return nil, failure.absent() end
     return row :: types.FormRow
@@ -21,28 +21,16 @@ function M.lock(tx: database.Tx, id: string): (types.FormRow?, error?)
     return M.get(tx, id)
 end
 
-function M.summaries(tx: database.Tx, ids: {string}): ({[string]: types.Summary}?, error?)
-    local found: {[string]: types.Summary} = {}
-    if #ids == 0 then return found end
-    local marks = {}
-    for i in ipairs(ids) do marks[i] = "$" .. i end
-    local rows, err = database.rows(tx, "SELECT id,version,live,responses,changed FROM kickside_forms_catalog WHERE id IN ("
-        .. table.concat(marks, ",") .. ")", ids)
-    if err or not rows then return nil, err end
-    for _, row in ipairs(rows) do found[row.id :: string] = row :: types.Summary end
-    return found
-end
-
-function M.create(tx: database.Tx, id: string, draft: string, now: integer): (boolean?, error?)
-    local made, err = database.write(tx, [[INSERT INTO kickside_forms_catalog(id,version,live,draft,changed)
-        VALUES($1,1,0,$2,$3) ON CONFLICT(id) DO NOTHING]], {id, draft, now})
+function M.create(tx: database.Tx, id: string, title: string, draft: string, now: integer): (boolean?, error?)
+    local made, err = database.write(tx, [[INSERT INTO kickside_forms_catalog(id,title,version,live,draft,changed)
+        VALUES($1,$2,1,0,$3,$4) ON CONFLICT(id) DO NOTHING]], {id, title, draft, now})
     if err then return nil, err end
     return made == 1
 end
 
-function M.edit(tx: database.Tx, id: string, version: integer, draft: string, now: integer): (boolean?, error?)
-    local edited, err = database.write(tx, "UPDATE kickside_forms_catalog SET draft=$1,changed=$2,version=version+1 WHERE id=$3 AND version=$4",
-        {draft, now, id, version})
+function M.edit(tx: database.Tx, id: string, version: integer, title: string, draft: string, now: integer): (boolean?, error?)
+    local edited, err = database.write(tx, "UPDATE kickside_forms_catalog SET title=$1,draft=$2,changed=$3,version=version+1 WHERE id=$4 AND version=$5",
+        {title, draft, now, id, version})
     if err then return nil, err end
     return edited == 1
 end

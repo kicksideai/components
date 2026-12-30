@@ -22,7 +22,7 @@ entries:
   - name: editing
     kind: library.lua
     source: file://editing.lua
-    modules: [logger, time, uuid]
+    modules: [time, uuid]
     imports:
       access: kickside.forms.command:access
       activity: kickside.forms.persist:activity
@@ -81,10 +81,31 @@ entries:
       invitations: kickside.forms.persist:invitations
       release: kickside.forms.command:release
       responses: kickside.forms.persist:responses
-  - name: notify
+      summary: kickside.forms.command:summary
+  - name: summary
     kind: library.lua
-    source: file://notify.lua
-    modules: [contract, logger]
+    source: file://summary.lua
+    modules: &summary_modules [funcs, logger]
+    imports: &summary_imports
+      component: kickside.component:component
+      database: kickside.forms.persist:database
+      forms: kickside.forms.persist:forms
+      types: kickside.forms:types
+  # Runs as the module, because a visitor who answers has no identity of their own.
+  - name: publish_summary
+    kind: function.lua
+    meta: {private: true}
+    source: file://summary.lua
+    method: publish
+    modules: *summary_modules
+    imports: *summary_imports
+    security:
+      actor: {id: "system:kickside.forms.summary"}
+      policies:
+        - kickside.forms.security:storage
+        - kickside.forms.security:component_config
+        - kickside.forms.security:summary
+        - kickside.forms.security:summary_component
   - name: admin
     kind: function.lua
     meta: {private: true}
@@ -95,12 +116,12 @@ entries:
       answering: kickside.forms.command:answering
       editing: kickside.forms.command:editing
       failure: kickside.forms.domain:failure
-      notify: kickside.forms.command:notify
+      summary: kickside.forms.command:summary
       types: kickside.forms:types
     security:
       policies:
         - kickside.forms.security:storage
-        - kickside.forms.security:realtime
+        - kickside.forms.security:summary_dispatch
         - kickside.forms.security:attachment_reap_call
         - kickside.forms.security:attachment_reap
   - name: respond
@@ -113,7 +134,7 @@ entries:
     security: &answer_security
       policies:
         - kickside.forms.security:storage
-        - kickside.forms.security:realtime
+        - kickside.forms.security:summary_dispatch
         - kickside.forms.security:attachment_dispatch
   - name: visit
     kind: function.lua
@@ -130,13 +151,12 @@ entries:
     method: run
     modules: [time]
     imports:
-      notify: kickside.forms.command:notify
       removal: kickside.forms.command:removal
     security:
       actor: {id: "system:kickside.forms.retention"}
       policies:
         - kickside.forms.security:storage
-        - kickside.forms.security:realtime
+        - kickside.forms.security:summary_dispatch
         - kickside.forms.security:attachment_reap_call
         - kickside.forms.security:attachment_reap
   # Both run for one attachment that the answering command has admitted.

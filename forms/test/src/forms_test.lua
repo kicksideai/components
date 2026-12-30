@@ -52,7 +52,9 @@ local function define()
             d.title="Updated"
             local edit={action="save",id=f.id,definition=d,version=1}
             admin(owner,edit,200)
+            edit.definition.title="Refused"
             admin(owner,edit,409)
+            edit.definition.title="Updated"
             local opened=status({action="open",id=f.id},200)
             test.eq(opened.definition.title,"Intake")
             edit.version=2
@@ -65,7 +67,7 @@ local function define()
         test.it("keeps owner editors separate across reads, writes and provider resolution",function()
             local owner,other=people.person(),people.person()
             local f=publish(owner)
-            for _,action in ipairs({"get","status","responses","save","publish","withdraw","erase","invite","revoke","delete"}) do
+            for _,action in ipairs({"get","responses","save","publish","withdraw","erase","invite","revoke","delete"}) do
                 admin(other,{action=action,id=f.id,version=1,definition=document(),receipt=f.id,invitation=f.id},403)
             end
             admin(other,{action="resolve",ref={provider="kickside.forms:database_provider",id=f.id,revision="1"}},403)

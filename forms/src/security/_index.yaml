@@ -27,6 +27,7 @@ entries:
         - kickside.forms:contact
         - kickside.forms:database_provider
         - kickside.forms:definition_provider
+        - kickside.forms:form_element
         - kickside.forms:inbox_request
         - kickside.forms:registry_provider
         - kickside.forms:request
@@ -89,17 +90,35 @@ entries:
       resources: [kickside.forms:config]
       actions: [db.get, registry.get]
       effect: allow
-  - name: realtime
+  - name: summary_dispatch
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: [kickside.forms.command:publish_summary]
+      actions: [funcs.call]
+      effect: allow
+  - name: summary_component
     kind: security.policy
     meta: {private: true, service_only: true}
     policy:
       resources:
-        - kickside.contract:realtime
-        - kickside.realtime:realtime_binding
-        - kickside.realtime:forms.changed
-        - broadcast
-      actions: [registry.get, contract.get, contract.open, contract.call, realtime.broadcast]
+        - kickside.component:component_service
+        - kickside.component.binding:component_service_impl
+        - kickside.forms.binding:form
+        - security
+        - set_meta
+      actions: [contract.get, contract.open, contract.call, contract.security, registry.get]
       effect: allow
+  # Counts and status of a form are published on its component after each change.
+  - name: summary
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: '*'
+      actions: [component.runtime_meta.write]
+      effect: allow
+      conditions:
+        - {field: meta.impl_id, operator: eq, value: "kickside.forms.binding:form"}
   # A respondent's file is stored under the identity the form holds. Only the
   # attachment writer resolves that identity, for the form its caller has checked.
   - name: attachment_defer

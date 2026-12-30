@@ -2,7 +2,7 @@
 local definition = require("migration")
 local ddl = {
     [[CREATE TABLE kickside_forms_catalog (
-        id TEXT PRIMARY KEY, version INTEGER NOT NULL, live INTEGER NOT NULL, draft TEXT NOT NULL, changed BIGINT NOT NULL,
+        id TEXT PRIMARY KEY, title TEXT NOT NULL, version INTEGER NOT NULL, live INTEGER NOT NULL, draft TEXT NOT NULL, changed BIGINT NOT NULL,
         seq BIGINT NOT NULL DEFAULT 0, responses BIGINT NOT NULL DEFAULT 0
     )]],
     [[CREATE TABLE kickside_forms_revisions (

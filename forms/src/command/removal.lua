@@ -11,6 +11,7 @@ local forms = require("forms")
 local invitations = require("invitations")
 local release = require("release")
 local responses = require("responses")
+local summary = require("summary")
 local M = {}
 local FILES, ROWS = 64, 500
 type Report = {success: boolean, error: string?, deleted: integer, needs_continue: boolean?, deadline_ms: integer?}
@@ -57,6 +58,7 @@ end
 -- retire removes one batch of expired responses and one batch of files. Every
 -- writer takes the form before its responses, so their locks have one order.
 function M.retire(now: integer): Report
+    local touched: {[string]: boolean} = {}
     local report: Report = {success = true, deleted = 0, needs_continue = false, deadline_ms = (now + 3600) * 1000}
     local expired, err = database.transaction(function(tx, config): (integer?, error?)
         if config.retention_days == 0 then return 0 end
@@ -67,10 +69,12 @@ function M.retire(now: integer): Report
             if lock_err then return nil, lock_err end
             local _, remove_err = responses.remove(tx, row.form_id, row.id, now)
             if remove_err then return nil, remove_err end
+            touched[row.form_id] = true
         end
         return #rows
     end)
     if err or not expired then return {success = false, error = tostring(err), deleted = 0} end
+    for id in pairs(touched) do summary.changed(id) end
     local due, due_err = database.transaction(function(tx): ({files.File}?, error?) return files.due(tx, now, FILES) end)
     if due_err or not due then return {success = false, error = tostring(due_err), deleted = expired} end
     local released, release_err = release.each(due)

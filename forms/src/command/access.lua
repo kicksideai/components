@@ -8,7 +8,7 @@ local failure = require("failure")
 local types = require("types")
 local M = {KIND = "kickside.forms.binding:form", ACCESS = component.ACCESS}
 local PAGE = 50
-type Listed = {id: string, title: string, access: integer}
+type Listed = {id: string, title: string, access: integer, version: integer, live: integer, responses: integer, changed: string, deleting: boolean}
 
 -- require answers with the rights the person holds, which include the wanted one.
 function M.require(id: unknown, wanted: integer): (integer?, error?)
@@ -44,10 +44,9 @@ function M.delete(id: string): error?
     return refused
 end
 
--- rename also moves the form to the top of the list.
-function M.rename(id: string, title: string): error?
-    local _, err = component.set_meta(id, {title = title})
-    return err
+-- Public meta keeps every value as text.
+local function count(value: unknown): integer
+    return math.floor(tonumber(value) or 0) :: integer
 end
 
 function M.list(search: string, offset: integer): ({Listed}?, error?, boolean?)
@@ -60,7 +59,9 @@ function M.list(search: string, offset: integer): ({Listed}?, error?, boolean?)
     local listed: {Listed} = {}
     for i, row in ipairs(result.components :: {types.Row}) do
         local meta = (row.meta or {}) :: {[string]: unknown}
-        listed[i] = {id = row.component_id :: string, title = tostring(meta.title or ""), access = row.access_level :: integer}
+        listed[i] = {id = row.component_id :: string, title = tostring(meta.title or ""), access = row.access_level :: integer,
+            version = count(meta.version), live = count(meta.live_revision), responses = count(meta.response_count),
+            changed = tostring(row.updated_at), deleting = row.deleting_at ~= nil}
     end
     return listed, nil, result.has_more == true
 end

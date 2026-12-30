@@ -4,7 +4,7 @@ local security = require("security")
 local answering = require("answering")
 local editing = require("editing")
 local failure = require("failure")
-local notify = require("notify")
+local summary = require("summary")
 local types = require("types")
 local M = {}
 
@@ -17,7 +17,7 @@ end
 local function answered(b: types.Command, who: types.Respondent): (unknown?, error?)
     local result, err = answering.run(b, who)
     if err then return nil, err end
-    if (result :: {created: boolean?}).created then notify.changed() end
+    if (result :: {created: boolean?}).created then summary.changed(b.id :: string) end
     return result
 end
 
@@ -26,7 +26,7 @@ function M.admin(b: types.Command): (unknown?, error?)
     if denied then return nil, denied end
     local result, err, changed = editing.run(b)
     if err then return nil, err end
-    if changed then notify.changed() end
+    if changed then summary.changed(changed) end
     return result
 end
 
