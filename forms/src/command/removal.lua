@@ -54,7 +54,8 @@ function M.delete(id: string): error?
     return nil
 end
 
--- retire removes one batch of expired responses and one batch of files.
+-- retire removes one batch of expired responses and one batch of files. Every
+-- writer takes the form before its responses, so their locks have one order.
 function M.retire(now: integer): Report
     local report: Report = {success = true, deleted = 0, needs_continue = false, deadline_ms = (now + 3600) * 1000}
     local expired, err = database.transaction(function(tx, config): (integer?, error?)
@@ -62,6 +63,8 @@ function M.retire(now: integer): Report
         local rows, read_err = responses.older(tx, now, config.retention_days :: integer, FILES)
         if read_err or not rows then return nil, read_err end
         for _, row in ipairs(rows) do
+            local _, lock_err = forms.lock(tx, row.form_id)
+            if lock_err then return nil, lock_err end
             local _, remove_err = responses.remove(tx, row.form_id, row.id, now)
             if remove_err then return nil, remove_err end
         end
