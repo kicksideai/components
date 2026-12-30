@@ -10,3 +10,12 @@ test('admin package uses the registered element and ships the lazy entry', () =>
   assert.ok(lazy)
   assert.match(read('static/' + lazy), /\/api\/v1\/forms\/admin/)
 })
+
+test('Forms belongs to System and requires the management endpoint', () => {
+  const source = fs.readFileSync(new URL('../src/_index.yaml', import.meta.url), 'utf8')
+  assert.doesNotMatch(source, /ui\.nav_item/)
+  const tab = source.split('  - name: settings_tab')[1]
+  assert.match(tab, /type: ui\.settings_tab/)
+  assert.match(tab, /^    key: forms$/m)
+  assert.match(tab, /^    access: kickside\.forms:admin\.endpoint$/m)
+})

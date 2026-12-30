@@ -1,6 +1,6 @@
 # Forms Admin
 
-Open **Forms** in the workspace. Choose a starter or **From provider** to copy an exact registry, database or custom revision into a new private draft. Editors with Manage forms and responses can see all forms in this installation.
+Open **System → Forms** at `/system/forms` with **Manage forms and responses**. Choose a starter or **From provider** to copy an exact registry, database or custom revision into a new private draft. Editors with Manage forms and responses can see all forms in this installation.
 
 1. In **Design**, select a section or field to edit it. Add sections, allow repeated rows, choose a grid or guided steps and set visibility from an earlier choice or toggle. Drag a question or use the move buttons. Save with Ctrl+S or Command+S.
 2. **Preview** uses the same renderer as the published form. Try narrow layouts and conditional questions. Uploads and submissions are simulated.

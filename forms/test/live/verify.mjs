@@ -132,12 +132,12 @@ try {
   assert.equal((await fetch(u.origin + '/f/' + internal.id)).status, 404)
   const p = await browser.newPage({ viewport: { width: 1440, height: 960 } })
   p.setDefaultTimeout(15000)
-  await p.goto(base + '/forms')
+  await p.goto(base + '/system/forms')
   await p.fill('#email', email)
   await p.fill('#password', password)
   await p.locator('#submit-btn').click()
   await p.locator('#login-form').waitFor({ state: 'detached' })
-  await p.goto(base + '/forms')
+  await p.goto(base + '/system/forms')
   const d = p.frameLocator('iframe').first().locator('kickside-forms-admin')
   await d.locator('.rows button').filter({ hasText: title }).click()
   for (const width of [390, 1024, 1440]) {
@@ -220,7 +220,7 @@ try {
     console.log('New response delivered exactly once, history excluded')
   }
   console.log('Responsive editor, workflow discovery and Inbox acceptance passed')
-  await p.goto(base + '/forms')
+  await p.goto(base + '/system/forms')
   const click = async (name) => d.getByRole('button', { name, exact: true }).first().click()
   await click('Property review')
   await click('Preview')

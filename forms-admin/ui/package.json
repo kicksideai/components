@@ -20,7 +20,7 @@
   "wippy": {
     "tagName": "kickside-forms-admin",
     "type": "component",
-    "description": "Build reusable forms, publish revisions, manage invitations and review submissions. Opens the Forms workspace with no required properties. Requires Manage forms access. Use the Design and Preview tabs before publishing.",
+    "description": "Build reusable forms, publish revisions, manage invitations and review submissions. Opens System → Forms for editors with Manage forms and responses. Use the Design and Preview tabs before publishing.",
     "props": {
       "type": "object",
       "properties": {}

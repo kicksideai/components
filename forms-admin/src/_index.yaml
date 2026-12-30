@@ -31,26 +31,24 @@ entries:
     kind: registry.entry
     meta:
       type: view.component
-      title: Forms
-      description: Build reusable forms, publish revisions, manage invitations and review submissions. Opens the Forms workspace with no required properties.
+      title: Forms administration
+      description: Build reusable forms, publish revisions, manage invitations and review submissions. Opens System settings for editors with Manage forms and responses.
       announced: true
       auto_register: true
       tag_name: kickside-forms-admin
       base_path: kickside-forms-admin
       entry_point: index.js
       icon: tabler:forms
-      props: {type: object, properties: {}}
-  - name: nav
+    props: {type: object, properties: {}}
+  - name: settings_tab
     kind: registry.entry
-    access: kickside.forms:admin.endpoint
     meta:
-      type: ui.nav_item
-      section: ''
-      path: /forms
-      route_name: forms
-      title: Forms
-      comment: Design forms and review responses.
-      icon: tabler:forms
-      order: 79
-      render: component
-      component_tag: kickside-forms-admin
+      type: ui.settings_tab
+      comment: Configure forms, publish revisions and review submissions in System.
+    key: forms
+    label: Forms
+    icon: tabler:forms
+    order: 43
+    render: component
+    component_tag: kickside-forms-admin
+    access: kickside.forms:admin.endpoint
