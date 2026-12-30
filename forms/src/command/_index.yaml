@@ -186,3 +186,14 @@ entries:
       policies:
         - kickside.forms.security:attachment_adopt_call
         - kickside.forms.security:attachment_adopt
+  - name: reap_attachment
+    kind: function.lua
+    meta: {private: true}
+    source: file://attachments.lua
+    method: reap
+    modules: *attachment_modules
+    imports: *attachment_imports
+    security:
+      policies:
+        - kickside.forms.security:attachment_reap_call
+        - kickside.forms.security:attachment_reap

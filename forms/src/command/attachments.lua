@@ -38,4 +38,12 @@ function M.store(input: Attachment): (boolean?, error?)
     return true, nil
 end
 
+-- reap removes one version and accepts a version that is already gone.
+function M.reap(input: {form_id: string, version_id: string}): (boolean?, error?)
+    local _, err = funcs.call("kickside.uploads:reap_component_upload", {
+        component_id = input.form_id, version_id = input.version_id, owner_impl = "kickside.forms.binding:form"})
+    if err then return nil, err end
+    return true, nil
+end
+
 return M

@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local people = require("people")
+local funcs = require("funcs")
 local json = require("json")
 local sql = require("sql")
 local test = require("test")
@@ -32,6 +33,10 @@ local function define()
             test.eq(listed, 200, list)
             test.eq(#json.decode(list).uploads, 0, list)
             test.eq(#rows("SELECT uuid FROM kickside_uploads WHERE actor_id=$1", {owner.id}), 0)
+            for _ = 1, 2 do assert(funcs.call("kickside.forms.command:reap_attachment", {form_id = form, version_id = version})) end
+            local gone = owner.request("GET", "/api/v1/uploads/" .. version .. "/raw")
+            test.eq(gone, 404)
+            test.eq(#rows("SELECT uuid FROM kickside_uploads WHERE uuid=$1", {version}), 0)
             local rights = json.decode(people.send("app:forms_public", "GET", "/f/probe/" .. form .. "/rights").body)
             for name, held in pairs(rights) do test.is_false(held, name) end
         end)

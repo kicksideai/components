@@ -249,7 +249,7 @@ entries:
     meta: {type: test, suite: forms_attachments, timeout: 120s}
     source: file://attachment_route_test.lua
     method: run
-    modules: [json, sql, uuid]
+    modules: [funcs, json, sql, uuid]
     imports:
       test: wippy.test:test
       people: app:people

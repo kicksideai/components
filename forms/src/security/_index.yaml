@@ -96,3 +96,19 @@ entries:
       resources: [kickside.component:db_config]
       actions: [registry.get]
       effect: allow
+  - name: attachment_reap_call
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: [kickside.uploads:reap_component_upload]
+      actions: [funcs.call]
+      effect: allow
+  - name: attachment_reap
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: '*'
+      actions: [uploads.asset.reap]
+      effect: allow
+      conditions:
+        - {field: meta.impl_id, operator: eq, value: "kickside.forms.binding:form"}
