@@ -57,7 +57,7 @@ entries:
     order: 43
     render: component
     component_tag: kickside-forms-admin
-    access: kickside.forms:admin.endpoint
+    access: kickside.forms.admin:page
   - name: designer
     kind: security.policy
     meta:
@@ -70,10 +70,8 @@ entries:
     policy:
       actions: [access]
       resources:
-        - kickside.ui.api:list_settings_tabs.endpoint
         - kickside.forms.admin:ui_static
         - kickside.forms.admin:page
-        - kickside.forms:ui_static
       effect: allow
   - name: designer_entries
     kind: security.policy
