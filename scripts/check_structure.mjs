@@ -1483,6 +1483,7 @@ class PlatformEntry {
     this.handlerOf = null
     this.defaultBinding = false
     this.componentKind = false
+    this.publishedPort = false
     if (entry.kind === 'library.lua' && entry.ns === module.rootNs && PUBLIC_NAMES.has(entry.name)) {
       this.role = 'public library'
     } else if (entry.kind === 'library.lua') {
@@ -1502,6 +1503,14 @@ class PlatformEntry {
 
   get where() {
     return `${this.file}:${this.line}`
+  }
+
+  // The binding an automation port publishes.
+  get portBinding() {
+    const entry = this.module.byId.get(this.id)
+    const meta = yget(entry.data, 'meta')
+    if (!(meta instanceof YMap) || yget(meta, 'type') !== 'kickside.automation.port') return null
+    return yget(entry.data, 'binding')
   }
 }
 
@@ -1536,6 +1545,10 @@ export class Platform {
     }
     for (const pe of this.entries.values()) {
       if (pe.kind === 'contract.binding') this._bind(pe)
+      if (pe.portBinding !== null) {
+        const binding = this.entries.get(pe.portBinding)
+        if (binding && binding.module === pe.module) binding.publishedPort = true
+      }
     }
   }
 
@@ -1578,6 +1591,14 @@ export class Platform {
     if (target && target.kind === 'function.lua' && target.handlerOf === null) {
       target.handlerOf = owner
     }
+  }
+
+  // Whether a published port's binding maps a method to this function.
+  publishesHandler(ref) {
+    const pe = this.entries.get(ref)
+    if (!pe || pe.private || pe.handlerOf === null) return false
+    const binding = this.entries.get(pe.handlerOf.split(' ')[0])
+    return Boolean(binding && binding.publishedPort)
   }
 
   owner(ns) {
@@ -1629,8 +1650,8 @@ export function platformPrivate(platform, ref, asResource) {
   if (pe.segment) return `${pe.role} ${pe.id} sits in ${owner.name}'s private '${pe.segment}' namespace (${pe.where})`
   if (pe.role === 'binding function') return `${pe.id} is a function in ${owner.name}'s binding namespace (${pe.where})`
   if (pe.handlerOf) return `function ${pe.id} is the handler of ${pe.handlerOf} (${pe.where})`
-  if (pe.kind === 'contract.binding' && !(pe.defaultBinding || pe.componentKind)) {
-    return `contract binding ${pe.id} is neither a contract's default binding nor a component kind (${pe.where})`
+  if (pe.kind === 'contract.binding' && !(pe.defaultBinding || pe.componentKind || pe.publishedPort)) {
+    return `contract binding ${pe.id} is neither a contract's default binding, a component kind nor a published port (${pe.where})`
   }
   if (pe.kind === 'http.endpoint' && asResource) {
     return `HTTP endpoint ${pe.id} of ${owner.name} used as a policy resource (${pe.where})`
@@ -2372,6 +2393,14 @@ function policyResourceKeys(e) {
   return new Set()
 }
 
+// The functions an entry declares under meta.uses (developer guide 02, Declare Runtime Uses).
+function declaredUses(e) {
+  const meta = yget(e.data, 'meta')
+  const uses = meta instanceof YMap ? yget(meta, 'uses') : null
+  if (!(uses instanceof YList)) return new Set()
+  return new Set([...uses].map(use => (use instanceof YMap ? yget(use, 'function') : null)).filter(Boolean))
+}
+
 function checkS17(m, platform, peers) {
   if (!platform) return
   const seen = new Set()
@@ -2389,8 +2418,10 @@ function checkS17(m, platform, peers) {
   }
   for (const e of m.entries) {
     const resKeys = policyResourceKeys(e)
+    const uses = declaredUses(e)
     for (const [s, line, key] of walkStrings(e.data)) {
       if (!PROSE_KEYS.has(key) && REF_RE.test(s)) {
+        if (key === 'function' && uses.has(s) && platform.publishesHandler(s)) continue
         judge(e.yamlRel, line, s, resKeys.has(key))
       }
     }
