@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.82](https://github.com/kicksideai/components/compare/work-v0.1.81...work-v0.1.82) (2026-12-30)
+
+
+### Bug Fixes
+
+* **work:** acknowledge a committed command while its projection is late ([#750](https://github.com/kicksideai/components/issues/750)) ([4c7328e](https://github.com/kicksideai/components/commit/4c7328e9e57b609e7a8a0f0d4d24788b1c0b1c0f))
+
 ## [0.1.81](https://github.com/kicksideai/components/compare/work-v0.1.80...work-v0.1.81) (2026-12-28)
 
 
