@@ -1,4 +1,4 @@
-import { config as O, addIcons as Z, on as Q, applyThemeMode as p, host as X, hostCss as tt, loadCss as et, define as st, api as nt } from "@wippy-fe/proxy";
+import { config as P, addIcons as Y, on as Q, applyThemeMode as p, host as X, hostCss as Z, loadCss as tt, define as et, loadByTagName as st, api as nt } from "@wippy-fe/proxy";
 const it = (t, e, s, n = "") => {
   const i = t.split(":");
   if (t.slice(0, 1) === "@") {
@@ -41,11 +41,11 @@ const it = (t, e, s, n = "") => {
   rotate: 0,
   vFlip: !1,
   hFlip: !1
-}), M = Object.freeze({
+}), z = Object.freeze({
   ...R,
   ...y
-}), E = Object.freeze({
-  ...M,
+}), S = Object.freeze({
+  ...z,
   body: "",
   hidden: !1
 });
@@ -55,9 +55,9 @@ function rt(t, e) {
   const n = ((t.rotate || 0) + (e.rotate || 0)) % 4;
   return n && (s.rotate = n), s;
 }
-function T(t, e) {
+function V(t, e) {
   const s = rt(t, e);
-  for (const n in E) n in y ? n in t && !(n in s) && (s[n] = y[n]) : n in e ? s[n] = e[n] : n in t && (s[n] = t[n]);
+  for (const n in S) n in y ? n in t && !(n in s) && (s[n] = y[n]) : n in e ? s[n] = e[n] : n in t && (s[n] = t[n]);
   return s;
 }
 function ot(t, e) {
@@ -77,11 +77,11 @@ function at(t, e, s) {
   const n = t.icons, i = t.aliases || /* @__PURE__ */ Object.create(null);
   let r = {};
   function o(a) {
-    r = T(n[a] || i[a], r);
+    r = V(n[a] || i[a], r);
   }
-  return o(e), s.forEach(o), T(t, r);
+  return o(e), s.forEach(o), V(t, r);
 }
-function $(t, e) {
+function M(t, e) {
   const s = [];
   if (typeof t != "object" || typeof t.icons != "object") return s;
   t.not_found instanceof Array && t.not_found.forEach((i) => {
@@ -100,27 +100,27 @@ const ct = {
   not_found: {},
   ...R
 };
-function w(t, e) {
+function g(t, e) {
   for (const s in e) if (s in t && typeof t[s] != typeof e[s]) return !1;
   return !0;
 }
-function q(t) {
+function $(t) {
   if (typeof t != "object" || t === null) return null;
   const e = t;
-  if (typeof e.prefix != "string" || !t.icons || typeof t.icons != "object" || !w(t, ct)) return null;
+  if (typeof e.prefix != "string" || !t.icons || typeof t.icons != "object" || !g(t, ct)) return null;
   const s = e.icons;
   for (const i in s) {
     const r = s[i];
-    if (!i || typeof r.body != "string" || !w(r, E)) return null;
+    if (!i || typeof r.body != "string" || !g(r, S)) return null;
   }
   const n = e.aliases || /* @__PURE__ */ Object.create(null);
   for (const i in n) {
     const r = n[i], o = r.parent;
-    if (!i || typeof o != "string" || !s[o] && !n[o] || !w(r, E)) return null;
+    if (!i || typeof o != "string" || !s[o] && !n[o] || !g(r, S)) return null;
   }
   return e;
 }
-const j = /* @__PURE__ */ Object.create(null);
+const T = /* @__PURE__ */ Object.create(null);
 function lt(t, e) {
   return {
     provider: t,
@@ -129,12 +129,12 @@ function lt(t, e) {
     missing: /* @__PURE__ */ new Set()
   };
 }
-function D(t, e) {
-  const s = j[t] || (j[t] = /* @__PURE__ */ Object.create(null));
+function H(t, e) {
+  const s = T[t] || (T[t] = /* @__PURE__ */ Object.create(null));
   return s[e] || (s[e] = lt(t, e));
 }
 function ut(t, e) {
-  return q(e) ? $(e, (s, n) => {
+  return $(e) ? M(e, (s, n) => {
     n ? t.icons[s] = n : t.missing.add(s);
   }) : [];
 }
@@ -153,14 +153,14 @@ function ft(t) {
 function dt(t, e) {
   const s = it(t, !0, b);
   if (!s) return !1;
-  const n = D(s.provider, s.prefix);
+  const n = H(s.provider, s.prefix);
   return e ? ht(n, s.name, e) : (n.missing.add(s.name), !0);
 }
-function H(t, e) {
+function D(t, e) {
   if (typeof t != "object") return !1;
   if (typeof e != "string" && (e = t.provider || ""), b && !e && !t.prefix) {
     let i = !1;
-    return q(t) && (t.prefix = "", $(t, (r, o) => {
+    return $(t) && (t.prefix = "", M(t, (r, o) => {
       dt(r, o) && (i = !0);
     })), i;
   }
@@ -169,7 +169,7 @@ function H(t, e) {
     prefix: s,
     name: "a"
   })) return !1;
-  const n = D(e, s);
+  const n = H(e, s);
   return !!ut(n, t);
 }
 const pt = Object.freeze({
@@ -182,7 +182,7 @@ const pt = Object.freeze({
 function yt(t, e) {
   _t[t] = e;
 }
-function K(t) {
+function q(t) {
   let e;
   if (typeof t.resources == "string") e = [t.resources];
   else if (e = t.resources, !(e instanceof Array) || !e.length) return null;
@@ -197,14 +197,14 @@ function K(t) {
     dataAfterTimeout: t.dataAfterTimeout !== !1
   };
 }
-const P = /* @__PURE__ */ Object.create(null);
-P[""] = K({ resources: ["https://api.iconify.design", "https://api2.iconify.design"] });
+const I = /* @__PURE__ */ Object.create(null);
+I[""] = q({ resources: ["https://api.iconify.design", "https://api2.iconify.design"] });
 function bt(t, e) {
-  const s = K(e);
-  return s === null ? !1 : (P[t] = s, !0);
+  const s = q(e);
+  return s === null ? !1 : (I[t] = s, !0);
 }
 function B(t) {
-  return P[t];
+  return I[t];
 }
 const gt = () => {
   let t;
@@ -213,7 +213,7 @@ const gt = () => {
   } catch {
   }
 };
-let A = gt();
+let L = gt();
 function vt(t, e) {
   const s = B(t);
   if (!s) return 0;
@@ -232,7 +232,7 @@ function vt(t, e) {
 function Ct(t) {
   return t === 404;
 }
-const wt = (t, e, s) => {
+const St = (t, e, s) => {
   const n = [], i = vt(t, e), r = "icons";
   let o = {
     type: r,
@@ -249,7 +249,7 @@ const wt = (t, e, s) => {
     }, a = c.length), o.icons.push(c);
   }), n.push(o), n;
 };
-function St(t) {
+function wt(t) {
   if (typeof t == "string") {
     const e = B(t);
     if (e) return e.path;
@@ -257,11 +257,11 @@ function St(t) {
   return "/";
 }
 const It = (t, e, s) => {
-  if (!A) {
+  if (!L) {
     s("abort", 424);
     return;
   }
-  let n = St(e.provider);
+  let n = wt(e.provider);
   switch (e.type) {
     case "icons": {
       const r = e.prefix, o = e.icons.join(","), a = new URLSearchParams({ icons: o });
@@ -278,7 +278,7 @@ const It = (t, e, s) => {
       return;
   }
   let i = 503;
-  A(t + n).then((r) => {
+  L(t + n).then((r) => {
     const o = r.status;
     if (o !== 200) {
       setTimeout(() => {
@@ -300,38 +300,38 @@ const It = (t, e, s) => {
   }).catch(() => {
     s("next", i);
   });
-}, Et = {
-  prepare: wt,
+}, xt = {
+  prepare: St,
   send: It
 };
 ({
   ...mt
 });
-const k = {
+const O = {
   backgroundColor: "currentColor"
-}, xt = {
+}, Et = {
   backgroundColor: "transparent"
-}, N = {
+}, j = {
   Image: "var(--svg)",
   Repeat: "no-repeat",
   Size: "100% 100%"
-}, F = {
-  webkitMask: k,
-  mask: k,
-  background: xt
+}, A = {
+  webkitMask: O,
+  mask: O,
+  background: Et
 };
-for (const t in F) {
-  const e = F[t];
-  for (const s in N)
-    e[t + s] = N[s];
+for (const t in A) {
+  const e = A[t];
+  for (const s in j)
+    e[t + s] = j[s];
 }
-const S = {};
+const v = {};
 ["horizontal", "vertical"].forEach((t) => {
   const e = t.slice(0, 1) + "Flip";
-  S[t + "-flip"] = e, S[t.slice(0, 1) + "-flip"] = e, S[t + "Flip"] = e;
+  v[t + "-flip"] = e, v[t.slice(0, 1) + "-flip"] = e, v[t + "Flip"] = e;
 });
 ft(!0);
-yt("", Et);
+yt("", xt);
 if (typeof document < "u" && typeof window < "u") {
   const t = window;
   if (t.IconifyPreload !== void 0) {
@@ -341,7 +341,7 @@ if (typeof document < "u" && typeof window < "u") {
         // Check if item is an object and not null/array
         (typeof n != "object" || n === null || n instanceof Array || // Check for 'icons' and 'prefix'
         typeof n.icons != "object" || typeof n.prefix != "string" || // Add icon set
-        !H(n)) && console.error(s);
+        !D(n)) && console.error(s);
       } catch {
         console.error(s);
       }
@@ -364,16 +364,16 @@ if (typeof document < "u" && typeof window < "u") {
   }
 }
 ({
-  ...M
+  ...z
 });
-var x = "data-wippy-visible";
-function U(t) {
-  const e = t.getAttribute(x);
+var w = "data-wippy-visible";
+function k(t) {
+  const e = t.getAttribute(w);
   return e === "true" ? !0 : e === "false" ? !1 : null;
 }
-var Pt = Object.defineProperty, W = (t) => {
+var Pt = Object.defineProperty, K = (t) => {
   throw TypeError(t);
-}, Vt = (t, e, s) => e in t ? Pt(t, e, { enumerable: !0, configurable: !0, writable: !0, value: s }) : t[e] = s, l = (t, e, s) => Vt(t, typeof e != "symbol" ? e + "" : e, s), J = (t, e, s) => e.has(t) || W("Cannot " + s), Lt = (t, e, s) => (J(t, e, "read from private field"), s ? s.call(t) : e.get(t)), Ot = (t, e, s) => e.has(t) ? W("Cannot add the same private member more than once") : e instanceof WeakSet ? e.add(t) : e.set(t, s), Tt = (t, e, s, n) => (J(t, e, "write to private field"), e.set(t, s), s), jt = [
+}, Vt = (t, e, s) => e in t ? Pt(t, e, { enumerable: !0, configurable: !0, writable: !0, value: s }) : t[e] = s, l = (t, e, s) => Vt(t, typeof e != "symbol" ? e + "" : e, s), W = (t, e, s) => e.has(t) || K("Cannot " + s), Tt = (t, e, s) => (W(t, e, "read from private field"), s ? s.call(t) : e.get(t)), Lt = (t, e, s) => e.has(t) ? K("Cannot add the same private member more than once") : e instanceof WeakSet ? e.add(t) : e.set(t, s), Ot = (t, e, s, n) => (W(t, e, "write to private field"), e.set(t, s), s), jt = [
   "themeConfigUrl",
   "primeVueCssUrl",
   "markdownCssUrl",
@@ -383,7 +383,7 @@ var Pt = Object.defineProperty, W = (t) => {
   ":where([data-wippy-theme-root]).w-theme-dark"
 ].join(`,
 `);
-function z(t) {
+function U(t) {
   const e = t.startsWith("--") ? t : `--${t}`;
   return /^--[-\w\u0080-\uFFFF]+$/.test(e) ? e : null;
 }
@@ -394,17 +394,17 @@ function kt(...t) {
       for (const [n, i] of Object.entries(s)) {
         if ((n === "@light" || n === "@dark") && i && typeof i == "object") {
           for (const [o, a] of Object.entries(i)) {
-            const c = typeof a == "string" ? z(o) : null;
+            const c = typeof a == "string" ? U(o) : null;
             c && e.add(c);
           }
           continue;
         }
-        const r = typeof i == "string" ? z(n) : null;
+        const r = typeof i == "string" ? U(n) : null;
         r && e.add(r);
       }
   return [...e].sort();
 }
-function Nt(t) {
+function Ut(t) {
   if (t.length === 0)
     return "";
   const e = t.map((s) => `  ${s}: inherit;`).join(`
@@ -413,17 +413,17 @@ function Nt(t) {
 ${e}
 }`;
 }
-function Ft(t, e) {
-  const s = Nt(e);
-  s && G(t, s, "@wippy-fe/css-variables-bridge");
+function Nt(t, e) {
+  const s = Ut(e);
+  s && J(t, s, "@wippy-fe/css-variables-bridge");
 }
-function Ut(t, e) {
+function Ft(t, e) {
   const n = (e ?? jt).map(async (i) => {
-    const r = tt[i];
+    const r = Z[i];
     if (!r)
       return console.warn(`[wippy-fe/webcomponent-core] hostCss key "${i}" is undefined — skipping. Remove it from hostCssKeys if the CSS was removed.`), null;
     try {
-      return await et(r);
+      return await tt(r);
     } catch (o) {
       return console.warn(`[wippy-fe/webcomponent-core] Failed to load hostCss "${i}" (${r}):`, o), null;
     }
@@ -437,11 +437,11 @@ function Ut(t, e) {
     }
   });
 }
-function zt(t, e) {
+function Rt(t, e) {
   const s = document.createElement("style");
   s.textContent = e, t.appendChild(s);
 }
-function G(t, e, s) {
+function J(t, e, s) {
   if (typeof CSSStyleSheet < "u" && "replaceSync" in CSSStyleSheet.prototype) {
     const i = new CSSStyleSheet();
     i.replaceSync(e), t.adoptedStyleSheets = [...t.adoptedStyleSheets, i];
@@ -450,8 +450,8 @@ function G(t, e, s) {
   const n = document.createElement("style");
   n.setAttribute("role", s), n.textContent = e, t.appendChild(n);
 }
-function Rt(t, e) {
-  G(t, e, "@wippy-fe/custom-css");
+function zt(t, e) {
+  J(t, e, "@wippy-fe/custom-css");
 }
 function Mt(t) {
   return t.__wippyHost ?? null;
@@ -459,7 +459,7 @@ function Mt(t) {
 function $t(t) {
   return t.replace(/-([a-z])/g, (e, s) => s.toUpperCase());
 }
-function qt(t, e, s) {
+function Ht(t, e, s) {
   switch (s.type) {
     case "string":
       return { value: e };
@@ -485,7 +485,7 @@ function qt(t, e, s) {
       return { value: e };
   }
 }
-function I(t, e) {
+function C(t, e) {
   const s = {}, n = [];
   for (const [i, r] of Object.entries(e.properties)) {
     const o = t.getAttribute(i), a = $t(i);
@@ -493,7 +493,7 @@ function I(t, e) {
       r.default !== void 0 && (s[a] = r.default);
       continue;
     }
-    const c = qt(i, o, r);
+    const c = Ht(i, o, r);
     c.error ? n.push(c.error) : s[a] = c.value;
   }
   return { props: s, errors: n };
@@ -590,9 +590,9 @@ var Dt = class {
     };
     return e?.signal?.addEventListener("abort", s, { once: !0 }), s;
   }
-}, _, Ht = class extends HTMLElement {
+}, _, qt = class extends HTMLElement {
   constructor() {
-    super(), l(this, "_internals"), l(this, "_contentObserver", null), l(this, "_initialized", !1), l(this, "_container", null), Ot(this, _, null), l(this, "_attachment", 0), l(this, "_reactive", null), l(this, "_lastProps", null), l(this, "_lastErrors", []), l(this, "_lastContent", null), l(this, "_themeUnsub", null), l(this, "_hostVisible", null), this._internals = this.attachInternals(), this._hostVisible = U(this);
+    super(), l(this, "_internals"), l(this, "_contentObserver", null), l(this, "_initialized", !1), l(this, "_container", null), Lt(this, _, null), l(this, "_attachment", 0), l(this, "_reactive", null), l(this, "_lastProps", null), l(this, "_lastErrors", []), l(this, "_lastContent", null), l(this, "_themeUnsub", null), l(this, "_hostVisible", null), this._internals = this.attachInternals(), this._hostVisible = k(this);
   }
   /**
    * Override to provide the component's configuration.
@@ -611,7 +611,7 @@ var Dt = class {
    */
   static get observedAttributes() {
     const t = this.wippyConfig, e = Object.keys(t.propsSchema.properties), s = t.extraObservedAttributes ?? [];
-    return [.../* @__PURE__ */ new Set([...e, ...s, x])];
+    return [.../* @__PURE__ */ new Set([...e, ...s, w])];
   }
   /**
    * Host-owned logical activity. `null` means no host manages this element.
@@ -675,7 +675,7 @@ var Dt = class {
       if (this._lastProps !== null)
         s = this._lastProps, n = this._lastErrors;
       else {
-        const r = I(this, t.propsSchema);
+        const r = C(this, t.propsSchema);
         t.validateProps && r.errors.push(...t.validateProps(r.props)), s = r.props, n = r.errors, this._lastProps = s, this._lastErrors = n;
       }
       const i = e ? this._lastContent ?? this._extractContent(t.contentTemplate) : null;
@@ -691,35 +691,35 @@ var Dt = class {
     const t = ++this._attachment;
     this._internals.states.add("loading");
     try {
-      const e = this.constructor.wippyConfig, s = this._initialized, n = Lt(this, _) ?? Tt(this, _, this.shadowRoot ?? this.attachShadow({ mode: e.shadowMode ?? "open" }));
+      const e = this.constructor.wippyConfig, s = this._initialized, n = Tt(this, _) ?? Ot(this, _, this.shadowRoot ?? this.attachShadow({ mode: e.shadowMode ?? "open" }));
       let i;
       if (this._container)
         i = this._container;
       else {
         if (this.onInit(n), t !== this._attachment)
           return;
-        e.inlineCss && zt(n, e.inlineCss);
+        e.inlineCss && Rt(n, e.inlineCss);
         try {
-          const d = O?.theming, h = kt(
-            d?.global?.cssVariables,
-            d?.children?.cssVariables
+          const h = P?.theming, f = kt(
+            h?.global?.cssVariables,
+            h?.children?.cssVariables
           );
-          Ft(n, h);
+          Nt(n, f);
         } catch {
         }
         if (e.customCss !== !1)
           try {
-            const d = O?.theming, h = [d?.global?.customCSS, d?.children?.customCSS].filter(Boolean).join(`
+            const h = P?.theming, f = [h?.global?.customCSS, h?.children?.customCSS].filter(Boolean).join(`
 `);
-            h && Rt(n, h);
+            f && zt(n, f);
           } catch {
           }
-        (e.hostCssKeys === void 0 || e.hostCssKeys.length > 0) && Ut(n, e.hostCssKeys), i = document.createElement("div"), i.setAttribute("data-wippy-theme-root", "");
+        (e.hostCssKeys === void 0 || e.hostCssKeys.length > 0) && Ft(n, e.hostCssKeys), i = document.createElement("div"), i.setAttribute("data-wippy-theme-root", "");
         const u = e.containerClasses ?? [];
-        u.length > 0 && i.classList.add(...u), n.appendChild(i), this._container = i, Z(H);
+        u.length > 0 && i.classList.add(...u), n.appendChild(i), this._container = i, Y(D);
       }
       this._applyTheme(), this._themeUnsub || (this._themeUnsub = Q("@theme", (u) => this._applyTheme(u)));
-      const { props: r, errors: o } = I(this, e.propsSchema);
+      const { props: r, errors: o } = C(this, e.propsSchema);
       e.validateProps && o.push(...e.validateProps(r));
       const a = r;
       this._lastProps = a, this._lastErrors = o;
@@ -763,14 +763,14 @@ var Dt = class {
   attributeChangedCallback(t, e, s) {
     if (e === s)
       return;
-    if (t === x) {
-      const a = this._hostVisible, c = U(this);
+    if (t === w) {
+      const a = this._hostVisible, c = k(this);
       if (c === a)
         return;
       this._hostVisible = c, this.isConnected && this._initialized && (this._reactive?.notifyHostVisibility(c, a), this.onHostVisibilityChanged(c, a));
       return;
     }
-    const n = this.constructor.wippyConfig, { props: i, errors: r } = I(this, n.propsSchema);
+    const n = this.constructor.wippyConfig, { props: i, errors: r } = C(this, n.propsSchema);
     n.validateProps && r.push(...n.validateProps(i));
     const o = i;
     this._lastProps = o, this._lastErrors = r, this._reactive?.notifyProps(o, r), this.onPropsChanged(o, r);
@@ -815,15 +815,24 @@ var Dt = class {
   }
 };
 _ = /* @__PURE__ */ new WeakMap();
-const Kt = { props: { type: "object", properties: { "form-id": { type: "string", description: "Published workspace form ID.", default: "" }, "request-id": { type: "string", description: "Stable key shared by authorized views of one request.", default: "" }, revision: { type: "string", description: "Expected published revision.", default: "" }, "item-id": { type: "string", description: "Inbox item ID.", default: "" }, "data-meta": { type: "string", description: "Inbox metadata with form_id, revision and optional request_id.", default: "" }, status: { type: "string", description: "Inbox resolution state.", default: "" } } } }, Bt = {
-  wippy: Kt
-};
-class Y extends Ht {
+const Bt = { props: { type: "object", properties: { "form-id": { type: "string", description: "Published workspace form ID.", default: "" }, "request-id": { type: "string", description: "Stable key shared by authorized views of one request.", default: "" }, revision: { type: "string", description: "Expected published revision.", default: "" }, "item-id": { type: "string", description: "Inbox item ID.", default: "" }, "data-meta": { type: "string", description: "Inbox metadata with form_id, revision and optional request_id.", default: "" }, status: { type: "string", description: "Inbox resolution state.", default: "" } } } }, Kt = {
+  wippy: Bt
+}, N = "kickside-form";
+async function F(t) {
+  try {
+    return (await nt.post("/api/v1/forms/respond", t)).data;
+  } catch (e) {
+    const s = e.response;
+    if (!s?.data || s.status >= 500) throw e;
+    return s.data;
+  }
+}
+class G extends qt {
   static get wippyConfig() {
     return {
-      propsSchema: Bt.wippy.props,
+      propsSchema: Kt.wippy.props,
       hostCssKeys: [],
-      inlineCss: ":host{display:block;overflow:auto;min-width:0}kickside-form{max-width:760px;margin:auto}"
+      inlineCss: ":host{display:block;min-width:0}kickside-form{max-width:760px;margin:auto}button{display:block;margin:12px auto 0;height:34px;padding:0 14px;border-radius:8px;cursor:pointer;font:600 13px/1 inherit;border:1px solid var(--p-content-border-color);background:var(--p-content-background);color:var(--p-text-color)}button:focus-visible{outline:none;border-color:var(--p-focus-ring-color);box-shadow:var(--p-focus-ring-shadow)}"
     };
   }
   target;
@@ -838,6 +847,15 @@ class Y extends Ht {
   onUnmount() {
     this.target = void 0, this.identity = "", this.generation++;
   }
+  resolve(e) {
+    this.dispatchEvent(
+      new CustomEvent("inbox-resolve", {
+        detail: { action: "submitted", form: { receipt: e } },
+        bubbles: !0,
+        composed: !0
+      })
+    );
+  }
   async load(e) {
     const s = this.target;
     if (!s) return;
@@ -845,66 +863,42 @@ class Y extends Ht {
     if (this.identity === n) return;
     this.identity = n;
     const i = ++this.generation;
-    s.textContent = "Loading form…";
     try {
-      const r = e.dataMeta ? JSON.parse(e.dataMeta) : {};
-      if (!r || typeof r != "object") throw Error("Invalid form metadata.");
-      const o = { ...r }, a = e.formId || (typeof o.form_id == "string" ? o.form_id : void 0), c = e.requestId || (typeof o.request_id == "string" ? o.request_id : void 0) || e.itemId, u = Number(e.revision || o.revision || 0);
-      if (!a) throw Error("Missing form ID.");
-      if (c && !/^[a-zA-Z0-9_-]{24,96}$/.test(c)) throw Error("Invalid request ID.");
-      if ((e.revision || o.revision != null) && (!Number.isSafeInteger(u) || u < 1))
-        throw Error("Invalid revision.");
-      if (e.status === "resolved") {
-        s.textContent = "Response received.";
-        return;
-      }
-      const d = async (f) => {
-        try {
-          return (await nt.post("/api/v1/forms/respond", {
-            ...f,
-            id: a,
-            request: c || f.request
-          })).data;
-        } catch (v) {
-          const C = v.response;
-          if (!C || C.status >= 500) throw v;
-          const L = C.data;
-          if (L) return L;
-          throw v;
-        }
-      }, [h] = await Promise.all([d({ action: "open" }), import("/kickside-forms/element.js")]);
+      if (await st(N), this.generation !== i) return;
+      const r = document.createElement(N);
+      if (s.replaceChildren(r), e.status === "resolved") return r.message("Response received.");
+      r.message("Loading form…");
+      const o = e.dataMeta ? JSON.parse(e.dataMeta) : {}, a = e.formId || o.form_id, c = e.requestId || o.request_id || e.itemId || crypto.randomUUID(), u = e.revision || o.revision, h = await F({
+        action: "open",
+        id: a,
+        request: c,
+        ...u ? { revision: Number(u) } : {}
+      });
       if (this.generation !== i) return;
-      const V = (f) => {
-        this.generation === i && e.itemId && this.dispatchEvent(
-          new CustomEvent("inbox-resolve", {
-            detail: { action: "submitted", form: { receipt: f } },
-            bubbles: !0,
-            composed: !0
-          })
-        );
-      };
-      if (h.receipt) {
-        if (s.textContent = "Response received.", e.itemId) {
-          const f = document.createElement("button");
-          f.textContent = "Finish Inbox item", f.onclick = () => V(h.receipt), s.append(f);
-        }
+      const { definition: f, receipt: x, revision: E } = h;
+      if (x) {
+        if (r.message("Response received."), !e.itemId) return;
+        const d = document.createElement("button");
+        d.textContent = "Finish Inbox item", d.onclick = () => this.resolve(x), s.append(d);
         return;
       }
-      if (!h.definition || u && u !== h.revision) {
-        s.textContent = h.message || "This form revision is unavailable.";
-        return;
-      }
-      const g = document.createElement("kickside-form");
-      g.addEventListener("completed", (f) => V(f.detail.receipt)), g.mount(h.definition, { send: (f) => d({ ...f, revision: h.revision }) }), s.replaceChildren(g);
+      if (!f || !E) return r.message(h.error || "This form is unavailable.");
+      e.itemId && r.addEventListener("completed", (d) => {
+        this.generation === i && this.resolve(d.detail.receipt);
+      }), r.mount(f, {
+        request: String(c),
+        body: { id: String(a), revision: E },
+        send: F
+      });
     } catch {
       this.generation === i && (s.textContent = "This form is unavailable.");
     }
   }
 }
 async function Jt() {
-  return Y;
+  return G;
 }
-st(import.meta.url, Y);
+et(import.meta.url, G);
 export {
   Jt as webComponent
 };
