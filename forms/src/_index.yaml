@@ -234,6 +234,9 @@ entries:
       properties:
         score:
           type: integer
+        request_ref:
+          type: string
+          description: Opaque request reference. Matches item_id for Request form deliveries.
         submission_id:
           type: string
         form_id:
@@ -259,8 +262,11 @@ entries:
     meta:
       type: view.component
       title: Form request
-      description: Load a published workspace form under the current viewer and return an opaque receipt after acceptance. Use
-        form-id for a standalone form or item metadata for Inbox.
+      description: >-
+        Show a published form inline in chat or on a workspace page. Supply form-id,
+        revision as a string and a fresh UUID as request-id. Keep that UUID across
+        retries. The viewer submits directly to Forms. Only a receipt is emitted.
+        Inbox supplies item metadata instead.
       announced: true
       auto_register: true
       tag_name: kickside-form-request
@@ -288,6 +294,17 @@ entries:
         status:
           type: string
           description: Inbox resolution state.
+    events:
+      completed:
+        type: object
+        properties:
+          receipt: {type: string}
+        required: [receipt]
+      dirty-change:
+        type: object
+        properties:
+          dirty: {type: boolean}
+        required: [dirty]
   - name: inbox_request
     kind: registry.entry
     meta:
@@ -529,3 +546,56 @@ entries:
       resources:
         - kickside.forms:service
       effect: allow
+  - name: request_form
+    kind: registry.entry
+    meta:
+      type: kickside.block
+      public: true
+      title: Request form
+      description: Send a published form to the runner's Inbox. Returns on delivery. Use Form submissions for processing completed answers.
+    data:
+      block:
+        api_version: kickside.block/v1
+        input:
+          type: object
+          additionalProperties: true
+          required: [request_id]
+          properties:
+            request_id:
+              type: string
+              minLength: 24
+              maxLength: 96
+              description: A new UUID for each request. Reuse the same value on retry.
+        config:
+          type: object
+          additionalProperties: false
+          required: [form_id, revision]
+          properties:
+            form_id: {type: string, minLength: 1, title: Form ID}
+            revision: {type: integer, minimum: 1, title: Published revision}
+        output:
+          type: object
+          additionalProperties: false
+          required: [form_id, revision, request_id, item_id]
+          properties:
+            form_id: {type: string}
+            revision: {type: integer}
+            request_id: {type: string}
+            item_id: {type: string}
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: {type: string}
+            message: {type: string}
+        ports:
+          - {id: result, label: Delivered, direction: out}
+          - {id: failed, label: Failed, direction: out}
+        presentation:
+          category: Human
+          icon: tabler:forms
+          hue: blue
+          blurb: Send a published form to your Inbox and return its request ID.
+        execution:
+          kind: function
+          function_id: kickside.forms.binding:request_form

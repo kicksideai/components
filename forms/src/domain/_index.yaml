@@ -5,3 +5,7 @@ entries:
   - name: schema
     kind: library.lua
     source: file://schema.lua
+  - name: request
+    kind: library.lua
+    source: file://request.lua
+    modules: [hash, json]

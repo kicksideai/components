@@ -9,6 +9,7 @@ local crypto = require("crypto")
 local base64 = require("base64")
 local activity = require("activity")
 local schema = require("schema")
+local requests = require("requests")
 local retention = require("retention")
 local catalog = require("catalog")
 local M = {}
@@ -443,14 +444,16 @@ function M.pull(req)
             after=row and row.seq or 0
         end
         local limit=math.min(200,math.max(1,math.floor(tonumber(req.limit) or 100)))
-        local rows, rows_err = query(tx,[[SELECT id,seq,created,revision,placement,answers,score FROM kickside_forms_responses
+        local rows, rows_err = query(tx,[[SELECT id,seq,created,revision,placement,answers,score,actor_id,request_id FROM kickside_forms_responses
             WHERE form_id=$1 AND erased=0 AND seq>$2 AND ($3='' OR placement=$3) AND created>=$5 ORDER BY seq LIMIT $4]],
             {config.form_id,after,config.placement or "",limit,since})
         if rows_err then return unavailable() end
         local items={}
         for _,r in ipairs(rows) do
+            local ref=requests.reference(r.actor_id,config.form_id,r.revision,r.request_id)
             items[#items+1]={item_key=r.id,dedup_key=r.id,op="upsert",occurred_at=r.created,
-                payload={form_id=config.form_id,revision=r.revision,submission_id=r.id,score=r.score,placement=r.placement,fields=json.decode(r.answers)}}
+                payload={form_id=config.form_id,revision=r.revision,submission_id=r.id,request_ref=ref,
+                    score=r.score,placement=r.placement,fields=json.decode(r.answers)}}
             after=r.seq
         end
         return 200,{success=true,items=items,next_cursor={seq=after},has_more=#items>=limit}

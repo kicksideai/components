@@ -52,12 +52,18 @@ class RequestElement extends WippyElement<Props> {
     node.textContent = 'Loading form…'
     try {
       const meta: unknown = p.dataMeta ? JSON.parse(p.dataMeta) : {}
-      if (!meta || typeof meta !== "object") throw Error("Invalid form metadata.")
+      if (!meta || typeof meta !== 'object') throw Error('Invalid form metadata.')
       const metadata: Record<string, unknown> = { ...meta }
-      const id = p.formId || (typeof metadata.form_id === "string" ? metadata.form_id : undefined)
-      const request = p.requestId || (typeof metadata.request_id === "string" ? metadata.request_id : undefined) || p.itemId
+      const id = p.formId || (typeof metadata.form_id === 'string' ? metadata.form_id : undefined)
+      const request =
+        p.requestId ||
+        (typeof metadata.request_id === 'string' ? metadata.request_id : undefined) ||
+        p.itemId
       const revision = Number(p.revision || metadata.revision || 0)
       if (!id) throw Error('Missing form ID.')
+      if (request && !/^[a-zA-Z0-9_-]{24,96}$/.test(request)) throw Error('Invalid request ID.')
+      if ((p.revision || metadata.revision != null) && (!Number.isSafeInteger(revision) || revision < 1))
+        throw Error('Invalid revision.')
       if (p.status === 'resolved') {
         node.textContent = 'Response received.'
         return

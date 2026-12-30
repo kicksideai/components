@@ -1,4 +1,4 @@
-import { config as O, addIcons as Q, on as X, applyThemeMode as d, host as Z, hostCss as tt, loadCss as et, define as st, api as nt } from "@wippy-fe/proxy";
+import { config as O, addIcons as Z, on as Q, applyThemeMode as p, host as X, hostCss as tt, loadCss as et, define as st, api as nt } from "@wippy-fe/proxy";
 const it = (t, e, s, n = "") => {
   const i = t.split(":");
   if (t.slice(0, 1) === "@") {
@@ -32,7 +32,7 @@ const it = (t, e, s, n = "") => {
     return m(a, s) ? a : null;
   }
   return null;
-}, m = (t, e) => t ? !!((e && t.prefix === "" || t.prefix) && t.name) : !1, z = Object.freeze({
+}, m = (t, e) => t ? !!((e && t.prefix === "" || t.prefix) && t.name) : !1, R = Object.freeze({
   left: 0,
   top: 0,
   width: 16,
@@ -42,7 +42,7 @@ const it = (t, e, s, n = "") => {
   vFlip: !1,
   hFlip: !1
 }), M = Object.freeze({
-  ...z,
+  ...R,
   ...y
 }), E = Object.freeze({
   ...M,
@@ -98,13 +98,13 @@ const ct = {
   provider: "",
   aliases: {},
   not_found: {},
-  ...z
+  ...R
 };
 function w(t, e) {
   for (const s in e) if (s in t && typeof t[s] != typeof e[s]) return !1;
   return !0;
 }
-function H(t) {
+function q(t) {
   if (typeof t != "object" || t === null) return null;
   const e = t;
   if (typeof e.prefix != "string" || !t.icons || typeof t.icons != "object" || !w(t, ct)) return null;
@@ -129,12 +129,12 @@ function lt(t, e) {
     missing: /* @__PURE__ */ new Set()
   };
 }
-function q(t, e) {
+function D(t, e) {
   const s = j[t] || (j[t] = /* @__PURE__ */ Object.create(null));
   return s[e] || (s[e] = lt(t, e));
 }
 function ut(t, e) {
-  return H(e) ? $(e, (s, n) => {
+  return q(e) ? $(e, (s, n) => {
     n ? t.icons[s] = n : t.missing.add(s);
   }) : [];
 }
@@ -150,18 +150,18 @@ let b = !1;
 function ft(t) {
   return b = t, b;
 }
-function pt(t, e) {
+function dt(t, e) {
   const s = it(t, !0, b);
   if (!s) return !1;
-  const n = q(s.provider, s.prefix);
+  const n = D(s.provider, s.prefix);
   return e ? ht(n, s.name, e) : (n.missing.add(s.name), !0);
 }
-function D(t, e) {
+function H(t, e) {
   if (typeof t != "object") return !1;
   if (typeof e != "string" && (e = t.provider || ""), b && !e && !t.prefix) {
     let i = !1;
-    return H(t) && (t.prefix = "", $(t, (r, o) => {
-      pt(r, o) && (i = !0);
+    return q(t) && (t.prefix = "", $(t, (r, o) => {
+      dt(r, o) && (i = !0);
     })), i;
   }
   const s = t.prefix;
@@ -169,14 +169,14 @@ function D(t, e) {
     prefix: s,
     name: "a"
   })) return !1;
-  const n = q(e, s);
+  const n = D(e, s);
   return !!ut(n, t);
 }
-const dt = Object.freeze({
+const pt = Object.freeze({
   width: null,
   height: null
 }), mt = Object.freeze({
-  ...dt,
+  ...pt,
   ...y
 }), _t = /* @__PURE__ */ Object.create(null);
 function yt(t, e) {
@@ -311,19 +311,19 @@ const k = {
   backgroundColor: "currentColor"
 }, xt = {
   backgroundColor: "transparent"
-}, F = {
+}, N = {
   Image: "var(--svg)",
   Repeat: "no-repeat",
   Size: "100% 100%"
-}, N = {
+}, F = {
   webkitMask: k,
   mask: k,
   background: xt
 };
-for (const t in N) {
-  const e = N[t];
-  for (const s in F)
-    e[t + s] = F[s];
+for (const t in F) {
+  const e = F[t];
+  for (const s in N)
+    e[t + s] = N[s];
 }
 const S = {};
 ["horizontal", "vertical"].forEach((t) => {
@@ -341,7 +341,7 @@ if (typeof document < "u" && typeof window < "u") {
         // Check if item is an object and not null/array
         (typeof n != "object" || n === null || n instanceof Array || // Check for 'icons' and 'prefix'
         typeof n.icons != "object" || typeof n.prefix != "string" || // Add icon set
-        !D(n)) && console.error(s);
+        !H(n)) && console.error(s);
       } catch {
         console.error(s);
       }
@@ -383,7 +383,7 @@ var Pt = Object.defineProperty, W = (t) => {
   ":where([data-wippy-theme-root]).w-theme-dark"
 ].join(`,
 `);
-function R(t) {
+function z(t) {
   const e = t.startsWith("--") ? t : `--${t}`;
   return /^--[-\w\u0080-\uFFFF]+$/.test(e) ? e : null;
 }
@@ -394,17 +394,17 @@ function kt(...t) {
       for (const [n, i] of Object.entries(s)) {
         if ((n === "@light" || n === "@dark") && i && typeof i == "object") {
           for (const [o, a] of Object.entries(i)) {
-            const c = typeof a == "string" ? R(o) : null;
+            const c = typeof a == "string" ? z(o) : null;
             c && e.add(c);
           }
           continue;
         }
-        const r = typeof i == "string" ? R(n) : null;
+        const r = typeof i == "string" ? z(n) : null;
         r && e.add(r);
       }
   return [...e].sort();
 }
-function Ft(t) {
+function Nt(t) {
   if (t.length === 0)
     return "";
   const e = t.map((s) => `  ${s}: inherit;`).join(`
@@ -413,8 +413,8 @@ function Ft(t) {
 ${e}
 }`;
 }
-function Nt(t, e) {
-  const s = Ft(e);
+function Ft(t, e) {
+  const s = Nt(e);
   s && G(t, s, "@wippy-fe/css-variables-bridge");
 }
 function Ut(t, e) {
@@ -437,7 +437,7 @@ function Ut(t, e) {
     }
   });
 }
-function Rt(t, e) {
+function zt(t, e) {
   const s = document.createElement("style");
   s.textContent = e, t.appendChild(s);
 }
@@ -450,7 +450,7 @@ function G(t, e, s) {
   const n = document.createElement("style");
   n.setAttribute("role", s), n.textContent = e, t.appendChild(n);
 }
-function zt(t, e) {
+function Rt(t, e) {
   G(t, e, "@wippy-fe/custom-css");
 }
 function Mt(t) {
@@ -459,7 +459,7 @@ function Mt(t) {
 function $t(t) {
   return t.replace(/-([a-z])/g, (e, s) => s.toUpperCase());
 }
-function Ht(t, e, s) {
+function qt(t, e, s) {
   switch (s.type) {
     case "string":
       return { value: e };
@@ -493,12 +493,12 @@ function I(t, e) {
       r.default !== void 0 && (s[a] = r.default);
       continue;
     }
-    const c = Ht(i, o, r);
+    const c = qt(i, o, r);
     c.error ? n.push(c.error) : s[a] = c.value;
   }
   return { props: s, errors: n };
 }
-var qt = class {
+var Dt = class {
   constructor(t, e) {
     l(this, "_props"), l(this, "_errors"), l(this, "_content"), l(this, "_hostVisibility"), l(this, "_propsListeners", /* @__PURE__ */ new Set()), l(this, "_contentListeners", /* @__PURE__ */ new Set()), l(this, "_hostVisibilityListeners", /* @__PURE__ */ new Set()), l(this, "_disposed", !1), l(this, "_emitToDom"), l(this, "props"), l(this, "events"), l(this, "content"), l(this, "hostVisibility"), this._props = t.props, this._errors = t.errors, this._content = t.content, this._hostVisibility = t.hostVisibility, this._emitToDom = e;
     const s = this;
@@ -590,7 +590,7 @@ var qt = class {
     };
     return e?.signal?.addEventListener("abort", s, { once: !0 }), s;
   }
-}, _, Dt = class extends HTMLElement {
+}, _, Ht = class extends HTMLElement {
   constructor() {
     super(), l(this, "_internals"), l(this, "_contentObserver", null), l(this, "_initialized", !1), l(this, "_container", null), Ot(this, _, null), l(this, "_attachment", 0), l(this, "_reactive", null), l(this, "_lastProps", null), l(this, "_lastErrors", []), l(this, "_lastContent", null), l(this, "_themeUnsub", null), l(this, "_hostVisible", null), this._internals = this.attachInternals(), this._hostVisible = U(this);
   }
@@ -679,7 +679,7 @@ var qt = class {
         t.validateProps && r.errors.push(...t.validateProps(r.props)), s = r.props, n = r.errors, this._lastProps = s, this._lastErrors = n;
       }
       const i = e ? this._lastContent ?? this._extractContent(t.contentTemplate) : null;
-      e && this._lastContent === null && (this._lastContent = i), this._reactive = new qt(
+      e && this._lastContent === null && (this._lastContent = i), this._reactive = new Dt(
         { props: s, errors: n, content: i, hasContent: e, hostVisibility: this._hostVisible },
         this.emitEvent.bind(this)
       );
@@ -698,27 +698,27 @@ var qt = class {
       else {
         if (this.onInit(n), t !== this._attachment)
           return;
-        e.inlineCss && Rt(n, e.inlineCss);
+        e.inlineCss && zt(n, e.inlineCss);
         try {
-          const p = O?.theming, h = kt(
-            p?.global?.cssVariables,
-            p?.children?.cssVariables
+          const d = O?.theming, h = kt(
+            d?.global?.cssVariables,
+            d?.children?.cssVariables
           );
-          Nt(n, h);
+          Ft(n, h);
         } catch {
         }
         if (e.customCss !== !1)
           try {
-            const p = O?.theming, h = [p?.global?.customCSS, p?.children?.customCSS].filter(Boolean).join(`
+            const d = O?.theming, h = [d?.global?.customCSS, d?.children?.customCSS].filter(Boolean).join(`
 `);
-            h && zt(n, h);
+            h && Rt(n, h);
           } catch {
           }
         (e.hostCssKeys === void 0 || e.hostCssKeys.length > 0) && Ut(n, e.hostCssKeys), i = document.createElement("div"), i.setAttribute("data-wippy-theme-root", "");
         const u = e.containerClasses ?? [];
-        u.length > 0 && i.classList.add(...u), n.appendChild(i), this._container = i, Q(D);
+        u.length > 0 && i.classList.add(...u), n.appendChild(i), this._container = i, Z(H);
       }
-      this._applyTheme(), this._themeUnsub || (this._themeUnsub = X("@theme", (u) => this._applyTheme(u)));
+      this._applyTheme(), this._themeUnsub || (this._themeUnsub = Q("@theme", (u) => this._applyTheme(u)));
       const { props: r, errors: o } = I(this, e.propsSchema);
       e.validateProps && o.push(...e.validateProps(r));
       const a = r;
@@ -753,12 +753,12 @@ var qt = class {
    * No-op for an older proxy without `getThemeMode` — `applyThemeMode` clamps
    * `undefined` to 'auto'.
    */
-  _applyTheme(t = Z.getThemeMode?.()) {
-    d(t, this), this._container && d(t, this._container);
+  _applyTheme(t = X.getThemeMode?.()) {
+    p(t, this), this._container && p(t, this._container);
   }
   disconnectedCallback() {
     const t = ++this._attachment;
-    this._themeUnsub && (this._themeUnsub(), this._themeUnsub = null), d("auto", this), this._container && d("auto", this._container), this._contentObserver && (this._contentObserver.disconnect(), this._contentObserver = null), this.onUnmount(), t === this._attachment && (this.emitEvent("unload"), t === this._attachment && (this._internals.states.clear(), this._reactive?.dispose(), this._reactive = null, this._lastProps = null, this._lastErrors = [], this._lastContent = null, delete this.__wippyHost, delete this.__wippyHostBus));
+    this._themeUnsub && (this._themeUnsub(), this._themeUnsub = null), p("auto", this), this._container && p("auto", this._container), this._contentObserver && (this._contentObserver.disconnect(), this._contentObserver = null), this.onUnmount(), t === this._attachment && (this.emitEvent("unload"), t === this._attachment && (this._internals.states.clear(), this._reactive?.dispose(), this._reactive = null, this._lastProps = null, this._lastErrors = [], this._lastContent = null, delete this.__wippyHost, delete this.__wippyHostBus));
   }
   attributeChangedCallback(t, e, s) {
     if (e === s)
@@ -818,7 +818,7 @@ _ = /* @__PURE__ */ new WeakMap();
 const Kt = { props: { type: "object", properties: { "form-id": { type: "string", description: "Published workspace form ID.", default: "" }, "request-id": { type: "string", description: "Stable key shared by authorized views of one request.", default: "" }, revision: { type: "string", description: "Expected published revision.", default: "" }, "item-id": { type: "string", description: "Inbox item ID.", default: "" }, "data-meta": { type: "string", description: "Inbox metadata with form_id, revision and optional request_id.", default: "" }, status: { type: "string", description: "Inbox resolution state.", default: "" } } } }, Bt = {
   wippy: Kt
 };
-class Y extends Dt {
+class Y extends Ht {
   static get wippyConfig() {
     return {
       propsSchema: Bt.wippy.props,
@@ -851,11 +851,14 @@ class Y extends Dt {
       if (!r || typeof r != "object") throw Error("Invalid form metadata.");
       const o = { ...r }, a = e.formId || (typeof o.form_id == "string" ? o.form_id : void 0), c = e.requestId || (typeof o.request_id == "string" ? o.request_id : void 0) || e.itemId, u = Number(e.revision || o.revision || 0);
       if (!a) throw Error("Missing form ID.");
+      if (c && !/^[a-zA-Z0-9_-]{24,96}$/.test(c)) throw Error("Invalid request ID.");
+      if ((e.revision || o.revision != null) && (!Number.isSafeInteger(u) || u < 1))
+        throw Error("Invalid revision.");
       if (e.status === "resolved") {
         s.textContent = "Response received.";
         return;
       }
-      const p = async (f) => {
+      const d = async (f) => {
         try {
           return (await nt.post("/api/v1/forms/respond", {
             ...f,
@@ -869,7 +872,7 @@ class Y extends Dt {
           if (L) return L;
           throw v;
         }
-      }, [h] = await Promise.all([p({ action: "open" }), import("/kickside-forms/element.js")]);
+      }, [h] = await Promise.all([d({ action: "open" }), import("/kickside-forms/element.js")]);
       if (this.generation !== i) return;
       const V = (f) => {
         this.generation === i && e.itemId && this.dispatchEvent(
@@ -892,7 +895,7 @@ class Y extends Dt {
         return;
       }
       const g = document.createElement("kickside-form");
-      g.addEventListener("completed", (f) => V(f.detail.receipt)), g.mount(h.definition, { send: (f) => p({ ...f, revision: h.revision }) }), s.replaceChildren(g);
+      g.addEventListener("completed", (f) => V(f.detail.receipt)), g.mount(h.definition, { send: (f) => d({ ...f, revision: h.revision }) }), s.replaceChildren(g);
     } catch {
       this.generation === i && (s.textContent = "This form is unavailable.");
     }

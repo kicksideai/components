@@ -15,6 +15,7 @@ entries:
       - base64
       - crypto
     imports:
+      requests: kickside.forms.domain:request
       schema: kickside.forms.domain:schema
       retention: kickside.forms.persist:retention
       catalog: kickside.forms.persist:catalog

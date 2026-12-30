@@ -53,3 +53,16 @@ entries:
         - kickside.forms:open_service
         - kickside.forms:invoke_accepted
         - kickside.forms:execute_accepted
+  - name: request_form
+    kind: function.lua
+    source: file://request.lua
+    method: run
+    modules: [contract, security]
+    imports:
+      requests: kickside.forms.domain:request
+      client: kickside.forms:client
+    security:
+      policies:
+        - kickside.forms:open_service
+        - kickside.forms:invoke_respond
+        - kickside.forms:execute_respond

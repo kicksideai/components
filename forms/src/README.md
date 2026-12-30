@@ -98,6 +98,33 @@ The admin endpoint accepts `list` with a literal search string and zero-based of
 
 In a workspace page or component-capable conversation, render the registered `kickside-form-request` with `form-id`, `revision` and a stable random `request-id` of at least 24 characters. A repeated request opens the existing receipt. For Inbox, create a `form_request` with metadata containing `form_id`, `revision` and a fresh UUID `request_id`. The component dispatches `inbox-resolve` with action `submitted` and a receipt. The callback verifies the actor, form, revision, request and receipt.
 
+### Agent chat and workspace pages
+
+A component-capable host can render the registered view directly. The current viewer needs Answer workspace forms. An editor publishes the form first. An agent with the Artifacts trait can call CreateArtifact in tag mode with the following shape. Substitute the actual published ID, revision and a fresh request UUID.
+
+```json
+{
+  "title": "Travel request",
+  "render": "inline",
+  "tag_name": "kickside-form-request",
+  "props": {
+    "form-id": "FORM_ID",
+    "revision": "1",
+    "request-id": "a630a133-2828-4be2-976a-8ab291ec3c7e"
+  }
+}
+```
+
+A page using the same registered view can pass those three attributes to `<kickside-form-request>`. The view emits dirty-change with a Boolean dirty flag and completed with a receipt. Answers go directly to Forms. An artifact alone does not grant an agent response access. An HTML-only host that removes components or frames can use a link to the hosted public page.
+
+### Request a form from a workflow
+
+Use the **Request form** block (`kickside.forms:request_form`) in Human. Set form_id and the numeric published revision in the block configuration. Map a fresh UUID to input.request_id. A runner needs access to the form and the Inbox writable sink. The block creates an item for the runner. Repeating the delivery with the same actor, revision and request ID addresses the same item.
+
+The Delivered port returns item_id, form_id, revision and request_id on delivery. It does not suspend execution for an answer. To process responses, connect **Form submissions** to a workflow. Match its request_ref to the delivered item_id when correlating responses. This opaque reference conveys no authorization. Use submission_id for downstream idempotency. For a subsequent human decision, use Inbox review.
+
+### External pages
+
 For an open form, publish the exact HTTPS embedding origin, then paste the iframe from Publish into a trusted site template. Alternatively load the classic Web Component script once on that page.
 
 ```html
