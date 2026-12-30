@@ -1,0 +1,139 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+local forms = require("forms_client")
+local people = require("people")
+local registry = require("registry")
+local test = require("test")
+local uuid = require("uuid")
+local DATABASE = "kickside.forms:database_provider"
+
+local function define()
+    test.describe("Forms service", function()
+        test.it("identifies a source by its form and placement", function()
+            local port = assert(registry.get("kickside.forms:submissions"))
+            local scope = assert(port.meta.scope_narrowing or (port.data or {}).scope_narrowing, "scope_narrowing")
+            test.is_true(scope.fields.form_id.narrows_on_change)
+            test.is_true(scope.fields.placement.narrows_on_change)
+        end)
+        test.it("reports a failing store as unavailable to a definition reader", function()
+            local owner = people.person()
+            local form = forms.publish(owner)
+            local request = {action = "resolve", ref = {provider = DATABASE, id = form.id, revision = "1"}}
+            forms.admin(owner, request, 200)
+            local _, code = forms.without("kickside_forms_revisions", function()
+                return forms.admin(owner, request)
+            end)
+            test.eq(code, 503)
+        end)
+        test.it("reports a failing store to Inbox instead of an open request", function()
+            local member = people.person()
+            local form = forms.publish(member, forms.document("internal"))
+            local sent = forms.answer(form)
+            local receipt = forms.respond(member, sent, 201).receipt
+            local input = {action = "submitted", form = {receipt = receipt}, item = {metadata = {
+                form_id = form.id, revision = form.version, request_id = sent.request}}}
+            local validate = "kickside.forms.binding:validate_receipt"
+            test.is_true(assert(member.call(validate, input, "app:probe_calls")).ok)
+            local result, err = forms.without("kickside_forms_responses", function()
+                return member.call(validate, input, "app:probe_calls")
+            end)
+            test.is_nil(result)
+            test.is_true(errors.is(err, errors.UNAVAILABLE), tostring(err))
+        end)
+        test.it("stops a source at an unreadable response and delivers what precedes it", function()
+            local owner = people.person()
+            local form = forms.publish(owner)
+            local first = forms.visit(forms.answer(form), 201).receipt
+            local broken = forms.visit(forms.answer(form), 201).receipt
+            forms.visit(forms.answer(form), 201)
+            forms.sql("UPDATE kickside_forms_responses SET answers='{' WHERE id=$1", {broken})
+            local request = {config = {form_id = form.id}}
+            local page = assert(forms.pull(owner, request))
+            test.is_true(page.success)
+            test.eq(#page.items, 1)
+            test.eq(page.items[1].item_key, first)
+            test.is_true(page.has_more)
+            request.cursor = page.next_cursor
+            for _ = 1, 2 do
+                local stopped = assert(forms.pull(owner, request))
+                test.is_false(stopped.success)
+                test.eq(stopped.error.code, "provider_error")
+                test.eq(stopped.error.scope, "item")
+                test.is_false(stopped.error.retriable)
+                test.is_nil(stopped.next_cursor)
+            end
+        end)
+        test.it("answers a source with the codes of the pull contract", function()
+            local owner, stranger = people.person(), people.person()
+            local form = forms.publish(owner)
+            local function refused(person, config, code, scope, retriable)
+                local page = assert(forms.pull(person, {config = config}))
+                test.is_false(page.success)
+                test.eq(page.error.code, code)
+                test.eq(page.error.scope, scope)
+                test.eq(page.error.retriable, retriable)
+                test.eq(type(page.error.message), "string")
+            end
+            refused(owner, {}, "invalid_config", "flow", false)
+            refused(owner, {form_id = form.id, after_seq = "-1"}, "invalid_config", "flow", false)
+            refused(owner, {form_id = form.id, backfill_since = "yesterday"}, "invalid_config", "flow", false)
+            refused(owner, {form_id = uuid.v4()}, "not_found", "flow", false)
+            refused(stranger, {form_id = form.id}, "permission_denied", "identity", false)
+            forms.without("kickside_forms_responses", function()
+                refused(owner, {form_id = form.id}, "provider_unavailable", "provider", true)
+            end)
+        end)
+        test.it("accepts every answer a valid form can hold up to one request size", function()
+            local owner = people.person()
+            local document = forms.document()
+            local fields, values = {}, {}
+            for i = 1, 40 do
+                fields[i] = {id = "q" .. i, type = "textarea", label = "Question " .. i, max = 16000}
+                values["q" .. i] = string.rep("a", 16000)
+            end
+            document.sections[1].fields = fields
+            local form = forms.publish(owner, document)
+            forms.visit(forms.answer(form, values), 201)
+        end)
+        test.it("names the longest answer when a request is too large", function()
+            local owner = people.person()
+            local document = forms.document()
+            document.sections[1].fields[2] = {id = "story", type = "textarea", label = "Your story"}
+            local form = forms.publish(owner, document)
+            local refused = forms.visit(forms.answer(form, {name = "Alex", story = string.rep("a", 1100000)}), 400)
+            test.eq(refused.details.issue.field, "story")
+            test.is_true(refused.error:find("Your story", 1, true) ~= nil, refused.error)
+        end)
+        test.it("refuses a length limit on a field that holds no text", function()
+            local owner = people.person()
+            local document = forms.document()
+            document.sections[1].fields[2] = {id = "proof", type = "file", label = "Proof", required = true, max = 1}
+            forms.admin(owner, {action = "publish", definition = document}, 400)
+        end)
+        test.it("reads a revision by its exact number", function()
+            local owner = people.person()
+            local form = forms.publish(owner)
+            for _, revision in ipairs({"01", "1.0", " 1", "0x1"}) do
+                forms.admin(owner, {action = "resolve", ref = {provider = DATABASE, id = form.id, revision = revision}}, 400)
+            end
+        end)
+        test.it("answers an open request in the revision it names until the form is withdrawn", function()
+            local owner, member = people.person(), people.person()
+            local form = forms.publish(owner, forms.document("internal"))
+            local waiting = forms.answer(form)
+            local changed = forms.document("internal")
+            changed.sections[1].fields[1].label = "Full name"
+            changed.sections[1].fields[2] = {id = "team", type = "text", label = "Team", required = true}
+            forms.admin(owner, {action = "publish", id = form.id, version = 1, definition = changed}, 200)
+            local opened = forms.respond(member, {action = "open", id = form.id, revision = 1, request = waiting.request}, 200)
+            test.eq(opened.revision, 1)
+            test.eq(opened.definition.sections[1].fields[1].label, "Name")
+            forms.respond(member, waiting, 201)
+            local latest = forms.respond(member, {action = "open", id = form.id}, 200)
+            test.eq(latest.revision, 2)
+            forms.admin(owner, {action = "withdraw", id = form.id, version = 2}, 200)
+            forms.respond(member, {action = "open", id = form.id, revision = 1}, 404)
+            forms.respond(member, forms.answer(form), 404)
+        end)
+    end)
+end
+return {run = test.run_cases(define)}

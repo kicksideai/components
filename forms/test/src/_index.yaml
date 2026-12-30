@@ -163,7 +163,7 @@ entries:
       - ratelimit
     options:
       ratelimit.key: ip
-      ratelimit.requests: "120"
+      ratelimit.requests: "100000"
       ratelimit.window: 1m
   - name: public_forms
     kind: ns.dependency
@@ -253,10 +253,27 @@ entries:
     imports:
       test: wippy.test:test
       people: app:people
+  - name: forms_client
+    kind: library.lua
+    source: file://forms_client.lua
+    modules: [json, sql, uuid]
+    imports:
+      test: wippy.test:test
+      people: app:people
+  - name: service_test
+    kind: function.lua
+    meta: {type: test, suite: forms_service, timeout: 120s}
+    source: file://service_test.lua
+    method: run
+    modules: [registry, uuid]
+    imports:
+      test: wippy.test:test
+      people: app:people
+      forms_client: app:forms_client
   - name: probe_calls
     kind: security.policy
     policy:
-      resources: [app:create_form_probe]
+      resources: [app:create_form_probe, kickside.forms.binding:pull, kickside.forms.binding:validate_receipt]
       actions: [funcs.call]
       effect: allow
   - name: create_form_probe
