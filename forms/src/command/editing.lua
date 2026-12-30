@@ -109,7 +109,7 @@ local function get(b: types.Command, held: integer): (unknown?, error?)
             if live_err or not live then return nil, live_err end
             audience = live.audience or "internal"
         end
-        return {id = form.id, version = form.version, live = form.live, audience = audience, seq = form.seq, access = held,
+        return {id = form.id, version = form.version, live = form.live, audience = audience, access = held,
             definition = definition, revisions = revisions, invitations = invited, older = older, more = more}
     end)
 end
@@ -157,9 +157,9 @@ local function withdraw(b: types.Command): (unknown?, error?)
 end
 
 local function delete(b: types.Command): (unknown?, error?)
-    local err = access.delete(b.id :: string)
+    local job, err = access.delete(b.id :: string)
     if err then return nil, err end
-    return {ok = true}
+    return {ok = true, job_id = job}
 end
 
 local function invite(b: types.Command): (unknown?, error?)

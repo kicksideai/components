@@ -27,20 +27,12 @@ local function refusal(err: error): Page
     return refuse("provider_unavailable", "provider", "Forms storage is unavailable.", true)
 end
 
-local function boundaries(config: {[string]: unknown}): (integer?, string | error)
-    local after, since = 0, ""
-    if config.after_seq ~= nil and config.after_seq ~= "" then
-        if type(config.after_seq) ~= "string" or not config.after_seq:match("^%d+$") then
-            return nil, failure.invalid("Start after must be a nonnegative response number.")
-        end
-        after = tonumber(config.after_seq) :: integer
-    end
-    if config.backfill_since ~= nil and config.backfill_since ~= "" then
-        local at = type(config.backfill_since) == "string" and time.parse(time.RFC3339, config.backfill_since) or nil
-        if not at then return nil, failure.invalid("Expected an RFC3339 timestamp.") end
-        since = at:utc():format(time.RFC3339)
-    end
-    return after, since
+-- since answers the platform's history boundary in the form responses are stamped with.
+local function since(boundary: unknown): (string?, error?)
+    if boundary == nil or boundary == "" then return "" end
+    local at = type(boundary) == "string" and time.parse(time.RFC3339, boundary) or nil
+    if not at then return nil, failure.invalid("Expected an RFC3339 timestamp.") end
+    return at:utc():format(time.RFC3339) :: string
 end
 
 local function item(form_id: string, row: types.Row): (Item?, error?)
@@ -57,15 +49,15 @@ function M.pull(req: Pull): Page
     local form_id = config.form_id
     if type(form_id) ~= "string" or form_id == "" then return refuse("invalid_config", "flow", "Select a form.") end
     if config.placement ~= nil and type(config.placement) ~= "string" then return refuse("invalid_config", "flow", "Placement must be text.") end
-    local start, since = boundaries(config)
-    if not start then return refusal(since :: error) end
+    local first, unreadable = since(config.backfill_since)
+    if unreadable then return refusal(unreadable) end
     local _, denied = access.require(form_id, access.ACCESS.READ)
     if denied then return refusal(denied) end
-    local seq = math.max(tonumber((req.cursor or {}).seq) or 0, start) :: integer
+    local seq = (tonumber((req.cursor or {}).seq) or 0) :: integer
     local limit = req.limit or PAGE
     local rows, err = database.transaction(function(tx): ({types.Row}?, error?)
         return responses.after(tx, {form_id = form_id, after = seq, placement = (config.placement or "") :: string,
-            since = since :: string, limit = limit + 1})
+            since = first :: string, limit = limit + 1})
     end)
     if err or not rows then return refusal(err or failure.storage("no rows")) end
     local items: {Item} = {}

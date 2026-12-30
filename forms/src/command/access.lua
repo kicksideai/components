@@ -8,7 +8,10 @@ local failure = require("failure")
 local types = require("types")
 local M = {KIND = "kickside.forms.binding:form", ACCESS = component.ACCESS}
 local PAGE = 50
-type Listed = {id: string, title: string, access: integer, version: integer, live: integer, responses: integer, changed: string, deleting: boolean}
+type Listed = {
+    id: string, title: string, access: integer, version: integer, live: integer, responses: integer, changed: string,
+    deleting_at: unknown?, deletion_job_id: unknown?, deletion_job: unknown?,
+}
 
 -- require answers with the rights the person holds, which include the wanted one.
 function M.require(id: unknown, wanted: integer): (integer?, error?)
@@ -35,13 +38,14 @@ function M.register(id: string, title: string): error?
     return refused
 end
 
--- delete starts the deletion. The component module finishes it in the background.
-function M.delete(id: string): error?
+-- delete starts the deletion and names the job that finishes it in the background.
+function M.delete(id: string): (string?, error?)
     local components, err = component.get_service()
-    if err or not components then return err :: error? end
-    local result, call_err = components:delete({component_id = id})
-    local _, refused = outcome(result, call_err, "delete")
-    return refused
+    if err or not components then return nil, err :: error? end
+    local answer, call_err = components:delete({component_id = id})
+    local result, refused = outcome(answer, call_err, "delete")
+    if refused or not result then return nil, refused end
+    return result.job_id :: string?
 end
 
 -- Public meta keeps every value as text.
@@ -61,7 +65,8 @@ function M.list(search: string, offset: integer): ({Listed}?, error?, boolean?)
         local meta = (row.meta or {}) :: {[string]: unknown}
         listed[i] = {id = row.component_id :: string, title = tostring(meta.title or ""), access = row.access_level :: integer,
             version = count(meta.version), live = count(meta.live_revision), responses = count(meta.response_count),
-            changed = tostring(row.updated_at), deleting = row.deleting_at ~= nil}
+            changed = tostring(row.updated_at), deleting_at = row.deleting_at,
+            deletion_job_id = row.deletion_job_id, deletion_job = row.deletion_job}
     end
     return listed, nil, result.has_more == true
 end

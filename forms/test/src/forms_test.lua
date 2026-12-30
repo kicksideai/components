@@ -192,7 +192,7 @@ local function define()
             test.eq(reopened.receipt,data.receipt)
             test.is_nil(reopened.definition)
             test.is_nil(forms.respond(another,open,200).receipt)
-            local payload=pull(owner,{form_id=f.id,after_seq="0"}).items[1].payload
+            local payload=pull(owner,{form_id=f.id}).items[1].payload
             test.eq(payload.request_ref,requests.reference(member.id,f.id,f.version,b.request))
             test.is_true(payload.request_ref~=requests.reference(another.id,f.id,f.version,b.request))
             test.is_true(payload.request_ref~=requests.reference(member.id,f.id,f.version+1,b.request))
@@ -298,20 +298,18 @@ local function define()
             local owner=people.person()
             local f=publish(owner)
             status(answer(f),201)
-            for _,value in ipairs({"-1","1.2","first","1e3",true}) do
-                local batch=assert(forms.pull(owner,{config={form_id=f.id,after_seq=value}}))
+            for _,value in ipairs({"-1","yesterday","2026-13-01T00:00:00Z",true}) do
+                local batch=assert(forms.pull(owner,{config={form_id=f.id,backfill_since=value}}))
                 test.eq(batch.error.code,"invalid_config")
             end
-            local batch=assert(forms.pull(owner,{config={form_id=f.id,backfill_since="yesterday"}}))
-            test.eq(batch.error.code,"invalid_config")
         end)
         test.it("pins workflow activation before the first poll",function()
             local owner=people.person()
             local f=publish(owner)
-            status(answer(f),201)
-            local current=admin(owner,{action="get",id=f.id},200)
+            local first=status(answer(f),201)
+            forms.sql("UPDATE kickside_forms_responses SET created='2000-01-01T00:00:00Z' WHERE id=$1",{first.receipt})
             local second=status(answer(f),201)
-            local config={form_id=f.id,after_seq=tostring(current.seq)}
+            local config={form_id=f.id,backfill_since="2020-01-01T02:00:00+02:00"}
             local batch=pull(owner,config)
             test.eq(#batch.items,1)
             test.eq(batch.items[1].item_key,second.receipt)
