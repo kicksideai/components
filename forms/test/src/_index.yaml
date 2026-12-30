@@ -5,17 +5,68 @@ entries:
   - name: db
     kind: db.sql.sqlite
     file: ./.wippy/forms-suite.db
+    foreign_keys: true
     pool:
       max_open: 1
       max_idle: 1
   - name: gateway
     kind: http.service
     addr: 127.0.0.1:0
+    lifecycle: {auto_start: true}
   - name: api
     kind: http.router
     meta:
       server: gateway
     prefix: /api/v1
+    middleware: [token_auth]
+    post_middleware: [endpoint_firewall]
+    options: {token_store: "kickside.users.security:tokens"}
+  - name: open_api
+    kind: http.router
+    meta:
+      server: gateway
+    prefix: /open
+  - name: uploads
+    kind: fs.directory
+    directory: ./.wippy/uploads
+    auto_init: true
+  - name: uploads_storage_access
+    kind: security.policy
+    policy:
+      resources: [app:uploads]
+      actions: [fs.get, fs.read, fs.stat]
+      effect: allow
+  - name: administrators
+    kind: security.scope
+  # The rights every signed-in account of the application holds beside its groups.
+  - name: signed_in
+    kind: security.scope
+  - name: member_composition
+    kind: registry.entry
+    meta: {type: kickside.security.group_composition}
+    group_id: kickside.security.groups:members
+    groups: [app:signed_in]
+  - name: signed_in_runtime
+    kind: security.policy
+    groups: [app:signed_in]
+    policy:
+      resources: '*'
+      actions: [contract.call, process.send]
+      effect: allow
+  - name: signed_in_frames
+    kind: security.policy
+    groups: [app:signed_in]
+    policy:
+      resources: [security]
+      actions: [contract.security, funcs.security]
+      effect: allow
+  - name: member_database
+    kind: security.policy
+    groups: [kickside.security.groups:members]
+    policy:
+      resources: [app:db]
+      actions: [db.get]
+      effect: allow
   - name: forms
     kind: ns.dependency
     component: kickside/forms
@@ -123,3 +174,118 @@ entries:
         value: app:forms_public
       - name: kickside.forms.public:public_router
         value: app:forms_router
+  - name: dep.uploads
+    kind: ns.dependency
+    component: kickside/uploads
+    version: "*"
+    parameters:
+      - {name: "kickside.uploads:database_resource", value: "app:db"}
+      - {name: "kickside.uploads:storage_id", value: "app:uploads"}
+      - {name: "kickside.uploads:storage_runtime_policy", value: "app:uploads_storage_access"}
+      - {name: "kickside.uploads:env_storage", value: "app:env_storage"}
+      - {name: "kickside.uploads:api_router", value: "app:api"}
+      - {name: "kickside.uploads:ui_server", value: "app:gateway"}
+      - {name: "kickside.component:target_db", value: "app:db"}
+      - {name: "kickside.component:api_router", value: "app:api"}
+      - {name: "kickside.core:target_db", value: "app:db"}
+      - {name: "kickside.core.lifecycle:process_host", value: "app:processes"}
+      - name: "kickside.core.lifecycle:user_lifecycle_grant"
+        value: {subject_id: "kickside.security.groups:members", subject_type: group, access_mask: 2}
+      - name: "kickside.core.lifecycle:admin_lifecycle_grant"
+        value: {subject_id: "app:administrators", subject_type: group, access_mask: 3}
+      - {name: "kickside.core.retention:process_host", value: "app:processes"}
+      - {name: "kickside.core.threads:process_host", value: "app:processes"}
+      - {name: "kickside.core.retention:api_router", value: "app:api"}
+      - {name: "kickside.core.threads:api_router", value: "app:api"}
+      - {name: "kickside.core.projections:api_router", value: "app:api"}
+      - {name: "kickside.core.jobs:target_db", value: "app:db"}
+      - {name: "kickside.core.jobs:process_host", value: "app:processes"}
+  - name: dep.users
+    kind: ns.dependency
+    component: kickside/users
+    version: "*"
+    parameters:
+      - {name: "kickside.users:env_storage", value: "app:env_storage"}
+      - {name: "kickside.users:public_router", value: "app:open_api"}
+      - {name: "kickside.users:api_router", value: "app:api"}
+      - {name: "kickside.users:ui_server", value: "app:gateway"}
+      - {name: "kickside.users:target_db", value: "app:db"}
+      - {name: "kickside.users:baseline_security_scope", value: "app:signed_in"}
+      - {name: "kickside.users:admin_security_scope", value: "app:administrators"}
+      - {name: "kickside.users:login_role_resource", value: ["app:signed_in", "kickside.security.groups:members", "app:administrators"]}
+      - {name: "kickside.security:target_db", value: "app:db"}
+      - {name: "kickside.security:process_host", value: "app:processes"}
+      - {name: "kickside.security:api_router", value: "app:api"}
+      - {name: "kickside.security:ui_server", value: "app:gateway"}
+      - {name: "kickside.settings:target_db", value: "app:db"}
+      - {name: "kickside.settings:api_router", value: "app:api"}
+      - {name: "kickside.settings:ui_server", value: "app:gateway"}
+  - name: dep.views
+    kind: ns.dependency
+    component: wippy/views
+    version: "*"
+    parameters:
+      - {name: "wippy.views:api_router", value: "app:open_api"}
+      - {name: "wippy.views:env_storage", value: "app:env_storage"}
+  - name: dep.session
+    kind: ns.dependency
+    component: wippy/session
+    version: "*"
+    parameters:
+      - {name: "wippy.session:api_router", value: "app:api"}
+      - {name: "wippy.session:database_resource", value: "app:db"}
+      - {name: "wippy.session:default_host", value: "app:processes"}
+      - {name: "wippy.session:env_storage", value: "app:env_storage"}
+      - {name: "wippy.session:delegation_func_id", value: "userspace.dataflow.session:delegate"}
+  - name: people
+    kind: library.lua
+    source: file://people.lua
+    modules: [contract, funcs, http_client, json, process, security, system, time, uuid]
+    imports:
+      identity: kickside.execution:execution_identity
+      reconcile: kickside.security:trigger_reconcile
+  - name: attachment_route_test
+    kind: function.lua
+    meta: {type: test, suite: forms_attachments, timeout: 120s}
+    source: file://attachment_route_test.lua
+    method: run
+    modules: [json, sql, uuid]
+    imports:
+      test: wippy.test:test
+      people: app:people
+  - name: probe_calls
+    kind: security.policy
+    policy:
+      resources: [app:create_form_probe]
+      actions: [funcs.call]
+      effect: allow
+  - name: create_form_probe
+    kind: function.lua
+    source: file://attachment_route_probe.lua
+    method: create
+    modules: &probe_modules [funcs, http, json, security]
+    imports: &probe_imports {component: kickside.component:component}
+  - name: visitor_probe
+    kind: function.lua
+    source: file://attachment_route_probe.lua
+    method: upload
+    modules: *probe_modules
+    imports: *probe_imports
+  - name: visitor_probe.endpoint
+    kind: http.endpoint
+    meta: {router: app:forms_router}
+    method: POST
+    path: /probe/{id}/{version}
+    func: app:visitor_probe
+  - name: visitor_reach
+    kind: function.lua
+    source: file://attachment_route_probe.lua
+    method: reach
+    modules: *probe_modules
+    imports: *probe_imports
+  - name: visitor_reach.endpoint
+    kind: http.endpoint
+    meta: {router: app:forms_router}
+    method: GET
+    path: /probe/{id}/rights
+    func: app:visitor_reach

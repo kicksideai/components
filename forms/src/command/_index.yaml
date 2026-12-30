@@ -156,3 +156,33 @@ entries:
         - kickside.forms.command:realtime_calls
         - kickside.forms.command:realtime_open
         - kickside.forms.command:realtime_topic
+  - name: place_attachment
+    kind: function.lua
+    meta: {private: true}
+    source: file://attachments.lua
+    method: place
+    modules: &attachment_modules [funcs, security, time]
+    imports: &attachment_imports
+      component: kickside.component:component
+      execution_identity: kickside.execution:execution_identity
+      uploads: kickside.uploads:uploads
+    security:
+      policies:
+        - kickside.forms:storage
+        - kickside.forms.security:component_config
+        - kickside.forms.security:attachment_defer
+        - kickside.forms.security:attachment_actor
+        - kickside.forms.security:attachment_resolver
+        - kickside.forms.security:attachment_frame
+        - kickside.forms.security:attachment_store
+  - name: store_attachment
+    kind: function.lua
+    meta: {private: true}
+    source: file://attachments.lua
+    method: store
+    modules: *attachment_modules
+    imports: *attachment_imports
+    security:
+      policies:
+        - kickside.forms.security:attachment_adopt_call
+        - kickside.forms.security:attachment_adopt

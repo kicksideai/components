@@ -66,3 +66,21 @@ entries:
         - kickside.forms:open_service
         - kickside.forms:invoke_respond
         - kickside.forms:execute_respond
+  - name: form
+    kind: contract.binding
+    meta:
+      announced: false
+      title: Form
+      class: [kickside.forms]
+      icon: tabler:forms
+      comment: A form with its revisions, invitations and responses.
+    contracts:
+      - contract: kickside.contract:component
+        context_required: [component_id]
+        methods:
+          get_status: kickside.forms.binding:form_status
+  - name: form_status
+    kind: function.lua
+    source: file://form.lua
+    method: get_status
+    modules: [ctx, time]
