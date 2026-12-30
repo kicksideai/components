@@ -2,9 +2,13 @@
 version: "1.0"
 namespace: kickside.forms.domain
 entries:
+  - name: failure
+    kind: library.lua
+    source: file://failure.lua
   - name: schema
     kind: library.lua
     source: file://schema.lua
+    modules: [json]
   - name: request
     kind: library.lua
     source: file://request.lua

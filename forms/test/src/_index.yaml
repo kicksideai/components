@@ -95,21 +95,16 @@ entries:
     version: "*"
   - name: forms_test
     kind: function.lua
-    meta:
-      type: test
-      suite: forms
+    meta: {type: test, suite: forms, timeout: 120s}
     method: run
-    modules:
-      - uuid
-      - sql
-      - time
+    modules: [uuid]
     source: file://forms_test.lua
     imports:
       test: wippy.test:test
-      repository: kickside.forms.persist:store
+      people: app:people
+      forms_client: app:forms_client
       requests: kickside.forms.domain:request
       schema: kickside.forms.domain:schema
-      definitions: kickside.forms.command:definitions
   - name: env_storage
     kind: env.storage.file
     meta:
@@ -135,6 +130,13 @@ entries:
       - contract: kickside.forms:definition_provider
         methods:
           resolve: app:custom_resolve
+  - name: custom_provider_access
+    kind: security.policy
+    groups: [kickside.security.groups:members]
+    policy:
+      resources: [app:custom_provider, app:custom_resolve]
+      actions: [contract.open, funcs.call]
+      effect: allow
   - name: custom_resolve
     kind: function.lua
     method: resolve
@@ -244,15 +246,16 @@ entries:
     imports:
       identity: kickside.execution:execution_identity
       reconcile: kickside.security:trigger_reconcile
-  - name: attachment_route_test
+  - name: files_test
     kind: function.lua
-    meta: {type: test, suite: forms_attachments, timeout: 120s}
-    source: file://attachment_route_test.lua
+    meta: {type: test, suite: forms_files, timeout: 120s}
+    source: file://files_test.lua
     method: run
-    modules: [funcs, json, sql, uuid]
+    modules: [json, time, uuid]
     imports:
       test: wippy.test:test
       people: app:people
+      forms_client: app:forms_client
   - name: forms_client
     kind: library.lua
     source: file://forms_client.lua
@@ -270,39 +273,33 @@ entries:
       test: wippy.test:test
       people: app:people
       forms_client: app:forms_client
+      requests: kickside.forms.domain:request
+  - name: sharing_test
+    kind: function.lua
+    meta: {type: test, suite: forms_sharing, timeout: 120s}
+    source: file://sharing_test.lua
+    method: run
+    modules: [json, security, time, uuid]
+    imports:
+      test: wippy.test:test
+      people: app:people
+      forms_client: app:forms_client
   - name: probe_calls
     kind: security.policy
     policy:
-      resources: [app:create_form_probe, kickside.forms.binding:pull, kickside.forms.binding:validate_receipt]
+      resources: [kickside.forms.binding:pull, kickside.forms.binding:validate_receipt, kickside.forms.binding:request_form, kickside.forms.command:retire]
       actions: [funcs.call]
       effect: allow
-  - name: create_form_probe
+  # Reports what the public listener's own scope may do.
+  - name: visitor_rights
     kind: function.lua
-    source: file://attachment_route_probe.lua
-    method: create
-    modules: &probe_modules [funcs, http, json, security]
-    imports: &probe_imports {component: kickside.component:component}
-  - name: visitor_probe
-    kind: function.lua
-    source: file://attachment_route_probe.lua
-    method: upload
-    modules: *probe_modules
-    imports: *probe_imports
-  - name: visitor_probe.endpoint
-    kind: http.endpoint
-    meta: {router: app:forms_router}
-    method: POST
-    path: /probe/{id}/{version}
-    func: app:visitor_probe
-  - name: visitor_reach
-    kind: function.lua
-    source: file://attachment_route_probe.lua
-    method: reach
-    modules: *probe_modules
-    imports: *probe_imports
-  - name: visitor_reach.endpoint
+    source: file://visitor_rights.lua
+    method: run
+    modules: [funcs, http, security]
+    imports: {component: "kickside.component:component"}
+  - name: visitor_rights.endpoint
     kind: http.endpoint
     meta: {router: app:forms_router}
     method: GET
-    path: /probe/{id}/rights
-    func: app:visitor_reach
+    path: /{id}/rights
+    func: app:visitor_rights

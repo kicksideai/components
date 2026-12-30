@@ -1,50 +1,47 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local registry = require("registry")
 local security = require("security")
-local client = require("client")
+local answering = require("answering")
+local editing = require("editing")
+local failure = require("failure")
+local source = require("source")
+local types = require("types")
 local M = {}
-local function allowed()
-    return security.can("access","kickside.forms:admin.endpoint")
-end
-function M.packaged(ref: {id:string, revision:string})
-    if not allowed() then return nil,errors.new({kind=errors.PERMISSION_DENIED,message="Manage forms required."}) end
-    local entry,err=registry.get(ref.id)
-    if err then return nil,err end
-    if not entry or entry.meta.type~="kickside.forms:form" or entry.meta.revision~=ref.revision then
-        return nil,errors.new({kind=errors.NOT_FOUND,message="Unknown form revision."})
+type Named = {id: string, revision: string}
+type Resolution = {
+    action: string?, form: {receipt: string?}?,
+    item: {item_id: string?, metadata: {form_id: string?, request_id: string?, revision: unknown}?}?,
+}
+
+function M.packaged(ref: Named): (unknown?, error?)
+    if not security.can("access", "kickside.forms:admin.endpoint") then return nil, failure.denied("Reading form templates needs access to Forms.") end
+    local entry, err = registry.get(ref.id)
+    if err and not errors.is(err, errors.NOT_FOUND) then return nil, err end
+    if not entry or entry.meta.type ~= "kickside.forms:form" or entry.meta.revision ~= ref.revision then
+        return nil, failure.absent("Unknown form revision.")
     end
-    return {id=ref.id,revision=ref.revision,definition=entry.data.definition}
+    return {id = ref.id, revision = ref.revision, definition = entry.data.definition}
 end
-function M.stored(ref)
-    if not allowed() then return nil,errors.new({kind=errors.PERMISSION_DENIED,message="Manage forms required."}) end
-    local service, err = client.open()
-    if err then return nil,err end
-    local result, read_err = service:stored(ref)
-    if read_err then return nil,read_err end
-    if result.status~=200 then return nil,errors.new({kind=errors.NOT_FOUND,message="Unknown form revision."}) end
-    return result.body
+
+function M.stored(ref: types.Reference): (unknown?, error?)
+    return editing.stored(ref)
 end
-function M.pull(req)
-    if not security.can("access","kickside.forms:source") then
-        return nil,errors.new({kind=errors.PERMISSION_DENIED,message="Form responses access required."})
+
+function M.pull(req: source.Pull): source.Page
+    return source.pull(req)
+end
+
+-- validate_receipt lets Inbox close a request only for its accepted answer.
+function M.validate_receipt(input: Resolution): (unknown?, error?)
+    local actor, item = security.actor(), input.item or {}
+    local meta = item.metadata or {}
+    if actor and input.action == "submitted" then
+        local accepted, err = answering.accepted(actor:id(), meta.form_id, meta.request_id or item.item_id, meta.revision,
+            input.form and input.form.receipt)
+        if err then return nil, err end
+        if accepted then return {ok = true} end
     end
-    local service, err = client.open()
-    if err then return nil,err end
-    return service:pull(req)
+    return {refusal = {code = "submission_required", message = "Complete this form before closing the request."}}
 end
-function M.validate_receipt(input)
-    local actor=security.actor()
-    local meta=input.item and input.item.metadata or {}
-    if actor and input.action=="submitted" then
-        local service, err = client.open()
-        if err then return nil,err end
-        local result, check_err = service:accepted({
-            id=meta.form_id,request=meta.request_id or input.item_id,
-            revision=meta.revision,receipt=input.form and input.form.receipt
-        })
-        if check_err then return nil,check_err end
-        if result.accepted then return {ok=true} end
-    end
-    return {refusal={code="submission_required",message="Complete this form before closing the request."}}
-end
+
 return M

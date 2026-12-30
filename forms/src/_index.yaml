@@ -42,8 +42,8 @@ entries:
         path: .meta.db_id
       - entry: kickside.forms.migrations:migrate
         path: .meta.target_db
-      - entry: kickside.forms:storage
-        path: .policy.resources
+      - entry: kickside.forms.security:storage
+        path: .policy.resources +=
   - name: api_router
     kind: ns.requirement
     meta:
@@ -76,7 +76,7 @@ entries:
     default: "0"
     meta:
       value_type: string
-      comment: Days before erasing accepted answers and files. Zero keeps them until manually erased.
+      comment: Days before accepted answers and files are deleted. Zero keeps them until a person deletes them.
     targets:
       - entry: kickside.forms:config
         path: .meta.retention_days
@@ -84,80 +84,6 @@ entries:
     kind: registry.entry
     meta:
       private: true
-  - name: storage
-    kind: security.policy
-    meta:
-      private: true
-      service_only: true
-    policy:
-      actions:
-        - db.get
-      resources: []
-      effect: allow
-  - name: config_read
-    kind: security.policy
-    meta:
-      private: true
-      service_only: true
-    policy:
-      actions:
-        - registry.get
-      resources:
-        - kickside.forms:config
-      effect: allow
-  - name: manage
-    kind: security.policy
-    meta:
-      title: Manage forms and responses
-      surface: kickside.forms
-      intent: module_management
-    groups: []
-    policy:
-      actions:
-        - access
-      resources:
-        - kickside.forms:admin.endpoint
-        - kickside.forms:source
-        - kickside.forms:all_forms
-      effect: allow
-  - name: create_own
-    kind: security.policy
-    meta:
-      title: Create and manage own forms
-      surface: kickside.forms
-      intent: module_access
-    groups: []
-    policy:
-      actions: [access]
-      resources: [kickside.forms:admin.endpoint]
-      effect: allow
-  - name: inbox_callback
-    kind: security.policy
-    meta:
-      private: true
-    groups: []
-    policy:
-      actions:
-        - funcs.call
-        - funcs.security
-      resources:
-        - kickside.forms.binding:validate_receipt
-      effect: allow
-  - name: participate
-    kind: security.policy
-    meta:
-      title: Answer workspace forms
-      surface: kickside.forms
-      intent: module_access
-      includes:
-        - kickside.forms:inbox_callback
-    groups: []
-    policy:
-      actions:
-        - access
-      resources:
-        - kickside.forms:respond.endpoint
-      effect: allow
   - name: admin.endpoint
     kind: http.endpoint
     method: POST
@@ -233,11 +159,19 @@ entries:
       title: Form submissions
       icon: tabler:forms
       comment: Accepted responses for a specific form.
+      # Another form or placement is another source and starts at its own first response.
+      scope_narrowing:
+        fields:
+          form_id: {narrows_on_change: true}
+          placement: {narrows_on_change: true}
     binding: kickside.forms:source
     config_schema:
       form_id:
         type: string
-        title: Form ID
+        title: Form
+        picker: wc-component-picker
+        class: kickside.forms
+        role: primary
         required: true
       placement:
         type: string
@@ -334,234 +268,15 @@ entries:
       component_tag: kickside-form-request
       component_base_path: kickside-forms
       on_validate: kickside.forms.binding:validate_receipt
+  - name: types
+    kind: library.lua
+    source: file://types.lua
   - name: client
     kind: library.lua
     source: file://client.lua
-    modules:
-      - contract
-  - name: operations
-    kind: contract.definition
-    meta:
-      private: true
-    methods:
-      - name: admin
-        input_schemas:
-          - format: application/schema+json
-            definition: '{"type":"object"}'
-        output_schemas:
-          - format: application/schema+json
-            definition: '{"type":"object"}'
-      - name: respond
-        input_schemas:
-          - format: application/schema+json
-            definition: '{"type":"object"}'
-        output_schemas:
-          - format: application/schema+json
-            definition: '{"type":"object"}'
-      - name: public
-        input_schemas:
-          - format: application/schema+json
-            definition: '{"type":"object"}'
-        output_schemas:
-          - format: application/schema+json
-            definition: '{"type":"object"}'
-      - name: stored
-        input_schemas:
-          - format: application/schema+json
-            definition: '{"type":"object"}'
-        output_schemas:
-          - format: application/schema+json
-            definition: '{"type":"object"}'
-      - name: pull
-        input_schemas:
-          - format: application/schema+json
-            definition: '{"type":"object"}'
-        output_schemas:
-          - format: application/schema+json
-            definition: '{"type":"object"}'
-      - name: accepted
-        input_schemas:
-          - format: application/schema+json
-            definition: '{"type":"object"}'
-        output_schemas:
-          - format: application/schema+json
-            definition: '{"type":"object"}'
-  - name: service
-    kind: contract.binding
-    meta:
-      private: true
-    contracts:
-      - contract: kickside.forms:operations
-        methods:
-          admin: kickside.forms.command:admin
-          respond: kickside.forms.command:respond
-          public: kickside.forms.command:public
-          stored: kickside.forms.command:stored
-          pull: kickside.forms.command:pull
-          accepted: kickside.forms.command:accepted
-  - name: open_service
-    kind: security.policy
-    meta:
-      private: true
-      service_only: true
-    policy:
-      actions:
-        - contract.open
-      resources:
-        - kickside.forms:service
-      effect: allow
-  - name: invoke_admin
-    kind: security.policy
-    meta:
-      private: true
-      service_only: true
-    policy:
-      actions:
-        - contract.call
-      resources:
-        - admin
-      effect: allow
-  - name: execute_admin
-    kind: security.policy
-    meta:
-      private: true
-      service_only: true
-    policy:
-      actions:
-        - funcs.call
-        - funcs.security
-      resources:
-        - kickside.forms.command:admin
-      effect: allow
-  - name: invoke_respond
-    kind: security.policy
-    meta:
-      private: true
-      service_only: true
-    policy:
-      actions:
-        - contract.call
-      resources:
-        - respond
-      effect: allow
-  - name: execute_respond
-    kind: security.policy
-    meta:
-      private: true
-      service_only: true
-    policy:
-      actions:
-        - funcs.call
-        - funcs.security
-      resources:
-        - kickside.forms.command:respond
-      effect: allow
-  - name: invoke_public
-    kind: security.policy
-    meta:
-      private: true
-    policy:
-      actions:
-        - contract.call
-      resources:
-        - public
-      effect: allow
-    groups:
-      - kickside.forms:visitors
-  - name: execute_public
-    kind: security.policy
-    meta:
-      private: true
-    policy:
-      actions:
-        - funcs.call
-        - funcs.security
-      resources:
-        - kickside.forms.command:public
-      effect: allow
-    groups:
-      - kickside.forms:visitors
-  - name: invoke_stored
-    kind: security.policy
-    meta:
-      private: true
-      service_only: true
-    policy:
-      actions:
-        - contract.call
-      resources:
-        - stored
-      effect: allow
-  - name: execute_stored
-    kind: security.policy
-    meta:
-      private: true
-      service_only: true
-    policy:
-      actions:
-        - funcs.call
-        - funcs.security
-      resources:
-        - kickside.forms.command:stored
-      effect: allow
-  - name: invoke_pull
-    kind: security.policy
-    meta:
-      private: true
-      service_only: true
-    policy:
-      actions:
-        - contract.call
-      resources:
-        - pull
-      effect: allow
-  - name: execute_pull
-    kind: security.policy
-    meta:
-      private: true
-      service_only: true
-    policy:
-      actions:
-        - funcs.call
-        - funcs.security
-      resources:
-        - kickside.forms.command:pull
-      effect: allow
-  - name: invoke_accepted
-    kind: security.policy
-    meta:
-      private: true
-      service_only: true
-    policy:
-      actions:
-        - contract.call
-      resources:
-        - accepted
-      effect: allow
-  - name: execute_accepted
-    kind: security.policy
-    meta:
-      private: true
-      service_only: true
-    policy:
-      actions:
-        - funcs.call
-        - funcs.security
-      resources:
-        - kickside.forms.command:accepted
-      effect: allow
-  - name: public_service
-    kind: security.policy
-    meta:
-      private: true
-    groups:
-      - kickside.forms:visitors
-    policy:
-      actions:
-        - contract.open
-      resources:
-        - kickside.forms:service
-      effect: allow
+    modules: [funcs]
+    imports:
+      types: kickside.forms:types
   - name: request_form
     kind: registry.entry
     meta:
@@ -579,8 +294,7 @@ entries:
           properties:
             request_id:
               type: string
-              minLength: 24
-              maxLength: 96
+              format: uuid
               description: A new UUID for each request. Reuse the same value on retry.
         config:
           type: object

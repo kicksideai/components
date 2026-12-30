@@ -2,15 +2,57 @@ directories:
     modules: .wippy
     src: ./src
 modules:
+    - name: kickside/component
+      version: 0.3.50
+      hash: afde59c63cb614ec730adb725ac6a632828e2b8ac7a724557117921b467bba4c
     - name: kickside/contract
-      version: 0.3.21
-      hash: 66eaecae5d76e83e2ea521c945fe838ae7531bffa03560b74b39beb7c95135bf
+      version: 0.3.22
+      hash: 88f6223c78673d112481de606bad739d589ecae1601c653a54e02bd1c7d47518
+    - name: kickside/core
+      version: 0.3.86
+      hash: 4070f7752702e158a135dd521aea1a8930f682d3b1c3094c088175ef3d551b8b
+    - name: kickside/doc2md
+      version: 0.8.31
+      hash: 3a93295b6de051a374d296c926afb8a83fe245e0775ebc80ae70b41eb83d4dcb
+    - name: kickside/execution
+      version: 0.2.15
+      hash: 3a90f96b47ff4f4a14f892b4dcbe476cfabdf307bd4ec60b1e098f4f36e46884
+    - name: kickside/jobs
+      version: 0.1.118
+      hash: 01ed7276f9719550e4ca26d7c9d8219ec344c2de5dd3ae503271033c4aeb6954
+    - name: kickside/realtime-dispatch
+      version: 0.1.1
+      hash: 6f0fa3625683510a1565afff3b40b6726ea5604b940b1627b787f6615683264d
+    - name: kickside/security
+      version: 0.2.50
+      hash: 976e86815ab46d2c2e72a6e8383eb03aa02db6a2028d2dcd491eda856096e73c
+    - name: kickside/settings
+      version: 0.3.35
+      hash: 050c7bb0001dd298f24e475412cb2eae89a9ebb49d95f403d9adeffff066727a
+    - name: kickside/uploads
+      version: 0.3.64
+      hash: 944ea8407bcb201b8f91edda2738eb886525f1f7550203d05f95c21f7ca40392
+    - name: kickside/users
+      version: 0.2.63
+      hash: 2820d3d76287e9b38bee03c1e6816141f3e304d525346ae0fca402679e0a4699
+    - name: wippy/agent
+      version: 0.5.25
+      hash: 1874d99af71d2c9cfc16d4e302223ee49f7003a0362e34370aa0dbf1a79c29b8
     - name: wippy/bootloader
       version: 0.3.18
       hash: c7e71b358539b450b49b55e725f60f2dac8218e1c596cf3a473ce71e36b10a9b
+    - name: wippy/llm
+      version: 0.5.37
+      hash: 0657bb71b010be0d80ff7d98e74afa23d3ad2bb1b7a8bff9ccb754335e08a156
     - name: wippy/migration
       version: 0.3.29
       hash: ac116df297b54599a3169a836fcf7035f357974bdea1b0ac69e01b51107ce306
     - name: wippy/security
       version: 0.4.3
       hash: f636859979e88b23647a78fb9aa8a553799de18750b0fb5fb085cbe21542c86c
+    - name: wippy/session
+      version: 0.9.18
+      hash: be0bb0df18d84e8251d8c3991082d3ab83bc0d9105637fa22113f9639d8f7955
+    - name: wippy/views
+      version: 0.5.17
+      hash: 6d993391dace4e9596ed77cfdddd77aa22790396332084af38a0fc866475da94

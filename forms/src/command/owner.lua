@@ -1,12 +1,12 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
-local repository = require("repository")
-local notify = require("notify")
 local time = require("time")
+local notify = require("notify")
+local removal = require("removal")
 
-local function run()
-    local status,result=repository.retire(time.now():unix())
-    if status~=200 then return {success=false,error=result.message} end
-    if result.deleted>0 then notify.changed() end
-    return result
+local function run(): removal.Report
+    local report = removal.retire(time.now():unix())
+    if report.success and report.deleted > 0 then notify.changed() end
+    return report
 end
-return {run=run}
+
+return {run = run}

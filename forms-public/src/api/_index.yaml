@@ -6,10 +6,7 @@ entries:
     kind: function.lua
     source: file://request.lua
     method: public
-    modules:
-      - http
-      - json
-      - logger
-      - templates
+    modules: [http, logger, templates]
     imports:
       client: kickside.forms:client
+      request: kickside.forms.api:request

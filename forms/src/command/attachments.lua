@@ -16,8 +16,10 @@ type Attachment = {form_id: string, version_id: string, filename: string, mime_t
 function M.place(input: Attachment): (boolean?, error?)
     local receipt, err = component.get_identity_receipt(input.form_id)
     if err or not receipt then return nil, err end
-    return execution_identity.run_as(receipt.execution_identity, "kickside.forms.command:store_attachment", input,
+    local _, store_err = execution_identity.run_as(receipt.execution_identity, "kickside.forms.command:store_attachment", input,
         {deferred_owner = "kickside.forms.command:place_attachment", execution_root = input.form_id})
+    if store_err then return nil, store_err :: error end
+    return true
 end
 
 -- store runs as the form's identity, which holds WRITE on the form.
@@ -35,14 +37,6 @@ function M.store(input: Attachment): (boolean?, error?)
     local _, delete_err = uploads.delete_upload(personal.uuid)
     if adopt_err then return nil, adopt_err end
     if delete_err then return nil, delete_err end
-    return true, nil
-end
-
--- reap removes one version and accepts a version that is already gone.
-function M.reap(input: {form_id: string, version_id: string}): (boolean?, error?)
-    local _, err = funcs.call("kickside.uploads:reap_component_upload", {
-        component_id = input.form_id, version_id = input.version_id, owner_impl = "kickside.forms.binding:form"})
-    if err then return nil, err end
     return true, nil
 end
 

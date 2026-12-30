@@ -2,31 +2,42 @@
 version: "1.0"
 namespace: kickside.forms.persist
 entries:
-  - name: store
+  - name: database
     kind: library.lua
-    source: file://store.lua
-    modules:
-      - sql
-      - registry
-      - json
-      - time
-      - uuid
-      - hash
-      - base64
-      - crypto
+    source: file://database.lua
+    modules: [json, registry, sql]
     imports:
-      requests: kickside.forms.domain:request
+      failure: kickside.forms.domain:failure
       schema: kickside.forms.domain:schema
-      retention: kickside.forms.persist:retention
-      catalog: kickside.forms.persist:catalog
-      activity: kickside.forms.persist:activity
-  - name: retention
+      types: kickside.forms:types
+  - name: forms
     kind: library.lua
-    source: file://retention.lua
-    modules: [hash, json, time]
-  - name: catalog
+    source: file://forms.lua
+    modules: [json]
+    imports:
+      database: kickside.forms.persist:database
+      failure: kickside.forms.domain:failure
+      types: kickside.forms:types
+  - name: invitations
     kind: library.lua
-    source: file://catalog.lua
+    source: file://invitations.lua
+    modules: [hash, uuid]
+    imports: &store_imports
+      database: kickside.forms.persist:database
+      types: kickside.forms:types
+  - name: files
+    kind: library.lua
+    source: file://files.lua
+    imports: *store_imports
   - name: activity
     kind: library.lua
     source: file://activity.lua
+    imports: *store_imports
+  - name: responses
+    kind: library.lua
+    source: file://responses.lua
+    modules: [json, time, uuid]
+    imports:
+      database: kickside.forms.persist:database
+      files: kickside.forms.persist:files
+      types: kickside.forms:types

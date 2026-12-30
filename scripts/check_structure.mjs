@@ -56,6 +56,8 @@ const MODULE_RULES = {
   // The cases every mailbox driver passes, imported by the tests of drivers.
   'kickside.mailbox': { layers: { testing: 'domain' }, public_libraries: new Set(['kickside.mailbox.testing:driver_suite']) },
   'kickside.pim': { layers: { plugins: 'persist' }, folders: new Set(['types']) },
+  // The public listener reads and answers requests exactly as the workspace endpoint does.
+  'kickside.forms': { public_libraries: new Set(['kickside.forms.api:request']) },
 }
 
 const LAYOUT_FOLDERS = new Set(['events', 'security', 'ui'])

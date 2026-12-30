@@ -1,63 +1,45 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+-- The entries behind kickside.forms:client.
 local security = require("security")
-local repository = require("repository")
-local definitions = require("definitions")
+local answering = require("answering")
+local editing = require("editing")
+local failure = require("failure")
 local notify = require("notify")
-local mutations = {save=true,publish=true,withdraw=true,invite=true,revoke=true,erase=true}
+local types = require("types")
 local M = {}
 
-local function response(code, data)
-    return {status=code, body=data}
-end
-
-local function actor_for(resource: string)
+local function person(): (string?, error?)
     local actor = security.actor()
-    if actor and security.can("access", resource) then return actor:id() end
+    if not actor then return nil, failure.denied("Sign in to use forms.") end
+    return actor:id()
 end
 
-local function denied()
-    return nil, errors.new({kind=errors.PERMISSION_DENIED, message="Forms permission required."})
+local function answered(b: types.Command, who: types.Respondent): (unknown?, error?)
+    local result, err = answering.run(b, who)
+    if err then return nil, err end
+    if (result :: {created: boolean?}).created then notify.changed() end
+    return result
 end
 
-function M.admin(body)
-    local actor = actor_for("kickside.forms:admin.endpoint")
-    if not actor then return denied() end
-    if body.action=="resolve" then return response(definitions.resolve(body.ref)) end
-    local code, data = repository.admin(body,actor,security.can("access","kickside.forms:all_forms") == true)
-    if code == 200 and mutations[body.action] then notify.changed() end
-    return response(code,data)
+function M.admin(b: types.Command): (unknown?, error?)
+    local _, denied = person()
+    if denied then return nil, denied end
+    local result, err, changed = editing.run(b)
+    if err then return nil, err end
+    if changed then notify.changed() end
+    return result
 end
 
-function M.respond(body)
-    local actor = actor_for("kickside.forms:respond.endpoint")
-    if not actor then return denied() end
-    local code, data = repository.respond(body,actor)
-    if code == 201 then notify.changed() end
-    return response(code,data)
+function M.respond(b: types.Command): (unknown?, error?)
+    local actor, denied = person()
+    if denied or not actor then return nil, denied end
+    if b.action == "shell" or b.action == "activity" then return nil, failure.invalid("Unknown operation.") end
+    return answered(b, {actor = actor})
 end
 
-function M.public(input)
-    local actor = security.actor()
-    if not actor or actor:id()~="system:forms-public" then return denied() end
-    local code, data = repository.respond(input.body,nil,input.origin)
-    if code == 201 then notify.changed() end
-    return response(code,data)
+-- visit serves the public listener, whose scope alone may call it.
+function M.visit(input: {body: types.Command, origin: string?}): (unknown?, error?)
+    return answered(input.body, {origin = input.origin})
 end
 
-function M.stored(ref)
-    local actor = actor_for("kickside.forms:admin.endpoint")
-    if not actor then return denied() end
-    return response(repository.stored(ref,actor,security.can("access","kickside.forms:all_forms") == true))
-end
-
-function M.pull(req)
-    if not actor_for("kickside.forms:source") then return denied() end
-    return repository.pull(req)
-end
-
-function M.accepted(ref)
-    local actor = actor_for("kickside.forms:respond.endpoint")
-    if not actor then return denied() end
-    return {accepted=repository.accepted(actor,ref.id,ref.request,ref.revision,ref.receipt)}
-end
 return M

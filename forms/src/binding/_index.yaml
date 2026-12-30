@@ -6,70 +6,49 @@ entries:
     kind: function.lua
     source: file://provider.lua
     method: packaged
-    modules:
-      - registry
-      - security
-    imports:
-      client: kickside.forms:client
+    modules: &provider_modules [registry, security]
+    imports: &provider_imports
+      answering: kickside.forms.command:answering
+      editing: kickside.forms.command:editing
+      failure: kickside.forms.domain:failure
+      source: kickside.forms.command:source
+      types: kickside.forms:types
   - name: resolve_database
     kind: function.lua
     source: file://provider.lua
     method: stored
-    modules:
-      - registry
-      - security
-    imports:
-      client: kickside.forms:client
-    security:
-      policies:
-        - kickside.forms:open_service
-        - kickside.forms:invoke_stored
-        - kickside.forms:execute_stored
+    modules: *provider_modules
+    imports: *provider_imports
+    security: &reader
+      policies: [kickside.forms.security:storage]
   - name: pull
     kind: function.lua
-    method: pull
     source: file://provider.lua
-    modules:
-      - registry
-      - security
-    imports:
-      client: kickside.forms:client
-    security:
-      policies:
-        - kickside.forms:open_service
-        - kickside.forms:invoke_pull
-        - kickside.forms:execute_pull
+    method: pull
+    modules: *provider_modules
+    imports: *provider_imports
+    security: *reader
   - name: validate_receipt
     kind: function.lua
     source: file://provider.lua
     method: validate_receipt
-    modules:
-      - registry
-      - security
-    imports:
-      client: kickside.forms:client
+    modules: *provider_modules
+    imports: *provider_imports
     security:
-      policies:
-        - kickside.forms:open_service
-        - kickside.forms:invoke_accepted
-        - kickside.forms:execute_accepted
+      policies: [kickside.forms.security:storage]
   - name: request_form
     kind: function.lua
     source: file://request.lua
     method: run
-    modules: [contract, security]
+    modules: [contract, security, uuid]
     imports:
+      answering: kickside.forms.command:answering
       requests: kickside.forms.domain:request
-      client: kickside.forms:client
     security:
-      policies:
-        - kickside.forms:open_service
-        - kickside.forms:invoke_respond
-        - kickside.forms:execute_respond
+      policies: [kickside.forms.security:storage]
   - name: form
     kind: contract.binding
     meta:
-      announced: false
       title: Form
       class: [kickside.forms]
       icon: tabler:forms
@@ -79,8 +58,29 @@ entries:
         context_required: [component_id]
         methods:
           get_status: kickside.forms.binding:form_status
+      - contract: kickside.contract:deletable
+        context_required: [component_id]
+        methods:
+          delete: kickside.forms.binding:delete_form
   - name: form_status
     kind: function.lua
     source: file://form.lua
     method: get_status
-    modules: [ctx, time]
+    modules: &form_modules [ctx, time]
+    imports: &form_imports
+      database: kickside.forms.persist:database
+      forms: kickside.forms.persist:forms
+      removal: kickside.forms.command:removal
+    security:
+      policies: [kickside.forms.security:storage]
+  - name: delete_form
+    kind: function.lua
+    source: file://form.lua
+    method: delete
+    modules: *form_modules
+    imports: *form_imports
+    security:
+      policies:
+        - kickside.forms.security:storage
+        - kickside.forms.security:attachment_reap_call
+        - kickside.forms.security:attachment_reap

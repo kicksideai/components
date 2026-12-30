@@ -1,0 +1,97 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+local forms = require("forms_client")
+local people = require("people")
+local security = require("security")
+local test = require("test")
+local time = require("time")
+local uuid = require("uuid")
+local READ, WRITE = 1, 3
+
+local function share(owner, form, person, mask)
+    local code, body = owner.request("POST", "/api/v1/component-access/share/" .. form.id,
+        {subject_id = person.id, subject_type = "user", access_mask = mask})
+    test.eq(code, 200, body)
+end
+
+local function titles(person, search)
+    local found = {}
+    for _, form in ipairs(forms.admin(person, {action = "list", search = search}, 200).forms) do found[form.id] = form end
+    return found
+end
+
+local function gone(form)
+    local deadline = time.now():add(60 * time.SECOND)
+    while #forms.rows("SELECT component_id FROM kickside_components WHERE component_id=$1", {form.id}) > 0 do
+        assert(time.now():before(deadline), "form deletion did not finish")
+        time.sleep("50ms")
+    end
+end
+
+local function define()
+    test.describe("Shared forms", function()
+        test.it("lets a reader see answers and an editor change the form", function()
+            local owner, reader, editor = people.person(), people.person(), people.person()
+            local form = forms.publish(owner)
+            local receipt = forms.visit(forms.answer(form), 201).receipt
+            test.is_nil(titles(reader)[form.id])
+            forms.admin(reader, {action = "responses", id = form.id}, 403)
+            share(owner, form, reader, READ)
+            share(owner, form, editor, WRITE)
+            test.eq(titles(reader)[form.id].access, READ)
+            test.eq(#forms.admin(reader, {action = "responses", id = form.id}, 200).responses, 1)
+            test.is_true(assert(forms.pull(reader, {config = {form_id = form.id}})).success)
+            for _, request in ipairs({
+                {action = "save", id = form.id, version = 1, definition = forms.document()},
+                {action = "publish", id = form.id, version = 1, definition = forms.document()},
+                {action = "withdraw", id = form.id, version = 1}, {action = "invite", id = form.id},
+                {action = "erase", id = form.id, receipt = receipt}, {action = "delete", id = form.id},
+            }) do forms.admin(reader, request, 403) end
+            local changed = forms.document()
+            changed.title = "Changed by an editor"
+            forms.admin(editor, {action = "save", id = form.id, version = 1, definition = changed}, 200)
+            test.eq(titles(owner)[form.id].title, "Changed by an editor")
+            forms.admin(editor, {action = "delete", id = form.id}, 403)
+        end)
+        test.it("creates a form once for a repeated first save", function()
+            local owner = people.person()
+            local request = {action = "save", id = uuid.v4(), definition = forms.document()}
+            forms.admin(owner, request, 200)
+            forms.admin(owner, request, 409)
+            forms.admin(people.person(), request, 409)
+        end)
+        test.it("deletes a form with everything it holds", function()
+            local owner, member = people.person(), people.person()
+            local d = forms.document("internal")
+            d.sections[1].fields[2] = {id = "proof", type = "file", label = "Proof"}
+            local form = forms.publish(owner, d)
+            local files = {}
+            for i = 1, 3 do
+                local answer = forms.answer(form)
+                files[i] = forms.attach({id = form.id, request = answer.request, revision = 1, field = "proof"}, "note.txt", "text", 200, member).file
+                answer.answers.contact[1].values.proof = files[i]
+                forms.respond(member, answer, 201)
+            end
+            forms.admin(owner, {action = "delete", id = form.id}, 200)
+            gone(form)
+            forms.respond(member, {action = "open", id = form.id}, 404)
+            test.is_nil(titles(owner)[form.id])
+            for _, name in ipairs({"revisions", "invitations", "responses", "files", "activity"}) do
+                test.eq(#forms.rows("SELECT form_id FROM kickside_forms_" .. name .. " WHERE form_id=$1", {form.id}), 0, name)
+            end
+            for _, file in ipairs(files) do test.eq(#forms.rows("SELECT uuid FROM kickside_uploads WHERE uuid=$1", {file}), 0) end
+            local page = assert(forms.pull(owner, {config = {form_id = form.id}}))
+            test.eq(page.error.code, "permission_denied")
+        end)
+        test.it("belongs to the member role as one capability", function()
+            local member, outsider = people.scope({people.MEMBERS}), people.scope({"app:signed_in"})
+            for _, id in ipairs({"kickside.forms:admin.endpoint", "kickside.forms:respond.endpoint"}) do
+                local actor = people.person().actor
+                test.eq(member:evaluate(actor, "access", id), "allow")
+                test.is_true(outsider:evaluate(actor, "access", id) ~= "allow")
+            end
+            local granting = assert(security.named_scope("kickside.forms:visitors"))
+            test.is_true(granting:evaluate(people.person().actor, "access", "kickside.forms:respond.endpoint") ~= "allow")
+        end)
+    end)
+end
+return {run = test.run_cases(define)}

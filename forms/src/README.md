@@ -60,9 +60,13 @@ For workspace-only installations omit the public origin. It defaults to `disable
 
 Keep the listener private behind a TLS proxy. Route only the dedicated Forms origin to it and preserve Origin. Use a host outside the scope of workspace cookies. Set body and traffic limits at the proxy. No authenticated API is mounted on this listener.
 
-Set the public origin to `disabled` to pause external delivery. Existing public pages become unavailable and editors cannot create new invitations. This preserves published records and unexpired invitations. Withdraw a form or revoke its invitations for permanent removal of access. Use an HTTPS origin without a path. HTTP is limited to localhost and 127.0.0.1 for development.
+Set the public origin to `disabled` to pause external delivery. Existing public pages become unavailable and editors cannot create new invitations. Published records and open invitations stay. Withdraw a form or revoke its invitations to remove access permanently. Use an HTTPS origin without a path. HTTP is limited to localhost and 127.0.0.1 for development.
 
-Grant **Answer workspace forms** to participants. **Create and manage own forms** limits a designer to forms they created, including access to published database revisions and response files. For scoped designers also grant **Open the Forms designer in System** from Forms Admin. **Manage forms and responses** covers all forms, response downloads and the automation source in this installation. Treat it as an administrative permission. Grant provider access only to trusted editors. The source reads accepted records including their field values. Check destination access and data retention before connecting a workflow.
+## Access
+
+A form is a component. Its author owns it and shares it like any other component. Read access opens the form, its responses and their files, and lets a data sync use the form as its source. Write access also edits, publishes, withdraws, invites and deletes responses. Delete and Admin access delete and share the form.
+
+The **Forms** policy (`kickside.forms.security:module_access`) gives a role the capability to build forms and to answer workspace forms. The installation places it on the Member role through `kickside.forms.security:user_security_scope`. Who may answer a form follows from its published audience: signed-in people, holders of an invitation, or anyone. Answering needs no access to the form itself.
 
 ## Definition contract
 
@@ -88,19 +92,21 @@ A minimal definition looks like this.
 }
 ```
 
-The schema permits 1–24 sections with 1–48 fields each. IDs start with a letter and are unique across a definition. Mark a section repeated to accept 1–50 keyed rows. Fields use text, email, textarea, decimal, date, toggle, choice, lookup, rating, multi, ranking or file. Use decimal strings, YYYY-MM-DD dates and booleans. Lookup and choice require a list of options. A condition references an earlier field in the same row. Inactive values stay in the draft and are excluded from submission. The server independently checks the pinned revision, allowed keys, row identity, conditions, types, byte limits and attachment ownership.
+A form has at least one section with at least one field. IDs start with a letter and are unique across a definition. Mark a section repeated to accept several keyed rows. A definition and the answers of one submission can each hold up to 1 MiB, the largest item a data sync or workflow accepts. `max` limits text, email, textarea and decimal fields. Fields use text, email, textarea, decimal, date, toggle, choice, lookup, rating, multi, ranking or file. Use decimal strings, YYYY-MM-DD dates and booleans. Lookup and choice require a list of options. A condition references an earlier field in the same row. Inactive values stay in the draft and are excluded from submission. The server independently checks the pinned revision, allowed keys, row identity, conditions, types, size and attachment ownership.
 
 For guided steps, a section can use `"when":{"field":"attending","equals":true}` with an earlier nonrepeating toggle, choice or rating. Skipping a step also skips rules sourced from it. Multiple answers use a unique array of listed options. A ranking orders every option once. Ratings use option strings, including for numeric scales. Add a parallel array of integer `points` to a rating or choice. The server sums visible answers across rows and chooses the highest qualifying threshold from the ordered `outcomes` array. Each outcome has a minimum and message. Scores and logic are unsuitable for secret assessments since the browser receives the question definitions.
 
-The admin endpoint accepts `list` with a literal search string and zero-based offset. It returns up to 50 entries and a more flag. Use `get` with revisionsOffset and invitesOffset for independent pages of 50. The older and more flags apply to revisions and invitations respectively. Response pages use an exclusive sequence cursor named after and return up to 100 rows. Count includes erased positions. Subtract removals for the active total.
+The admin endpoint accepts `list` with a literal search string and zero-based offset. It returns up to 50 forms the person can read, with their access mask, and a more flag. Use `get` with revisionsOffset and invitesOffset for independent pages of 50. The older and more flags apply to revisions and invitations respectively. Response pages use an exclusive sequence cursor named after and return up to 100 rows with a more flag. Count is the number of stored responses.
+
+Errors carry the message in `error` and a stable code in `details.code`. A refused answer names its section, row and field in `details.issue`.
 
 ## Embed
 
-In a workspace page or component-capable conversation, render the registered `kickside-form-request` with `form-id`, `revision` and a stable random `request-id` of at least 24 characters. A repeated request opens the existing receipt. For Inbox, create a `form_request` with metadata containing `form_id`, `revision` and a fresh UUID `request_id`. The component dispatches `inbox-resolve` with action `submitted` and a receipt. The callback verifies the actor, form, revision, request and receipt.
+In a workspace page or component-capable conversation, render the registered `kickside-form-request` with `form-id`, `revision` and a stable UUID as `request-id`. A repeated request opens the existing receipt. For Inbox, create a `form_request` with metadata containing `form_id`, `revision` and a fresh UUID `request_id`. The component dispatches `inbox-resolve` with action `submitted` and a receipt. The callback verifies the actor, form, revision, request and receipt. A signed-in request is answered in the revision it names, also after a newer one is published, until the form is withdrawn.
 
 ### Agent chat and workspace pages
 
-A component-capable host can render the registered view directly. The current viewer needs Answer workspace forms. An editor publishes the form first. An agent with the Artifacts trait can call CreateArtifact in tag mode with the following shape. Substitute the actual published ID, revision and a fresh request UUID.
+A component-capable host can render the registered view directly. The current viewer needs the Forms policy. An editor publishes the form first. An agent with the Artifacts trait can call CreateArtifact in tag mode with the following shape. Substitute the actual published ID, revision and a fresh request UUID.
 
 ```json
 {
@@ -132,7 +138,7 @@ For an open form, publish the exact HTTPS embedding origin, then paste the ifram
 <kickside-public-form form-id="FORM_ID" label="Review request"></kickside-public-form>
 ```
 
-The element loads the form on the script's origin in a sandboxed iframe. A CMS that strips scripts or frames can link to the hosted form or render the iframe in a trusted template after sanitization. Allow only the approved Forms origin. Keep invitations out of public pages. Invitation links expire in 24 hours, are single-use and cannot be embedded. The fragment is removed on load. Reopen the original private link after a refresh.
+The element loads the form on the script's origin in a sandboxed iframe. A CMS that strips scripts or frames can link to the hosted form or render the iframe in a trusted template after sanitization. Allow only the approved Forms origin. Keep invitations out of public pages. An invitation link is single-use, cannot be embedded and stays valid until it is used, revoked or replaced by a new publication. The fragment is removed on load. Reopen the original private link after a refresh.
 
 Public page templates are reviewed Jet files in this module. The centered and split templates share the same client. Add new templates to the template set, schema allowlist and designer together. Keep script loading fixed and content escaped. Never put executable template source in a definition.
 
@@ -154,12 +160,10 @@ Mount a kickside-form with a definition and options. Supply send for submission 
 
 ## Operations
 
-Staged files are private SQL records with a one-hour lifetime. Expired staging is swept on upload. Limits are 1 MiB per file, 12 staged files per request and 256 staged per form. PNG, JPEG, PDF and plain text get basic content checks. Files are untrusted. No malware scanner is bundled. Define a scanning, backup and retention policy before accepting sensitive attachments.
+Files are sent as `multipart/form-data` with the parts id, request, revision, field, an optional token, and file. Uploads stores each one as a version that the form owns, up to 25 MiB, and people who can read the form open it at `/api/v1/uploads/<id>/raw`. The version is written with the stored identity of the form's author, so the author's account must stay active. Files are untrusted and always download as attachments. A file that is not submitted within 24 hours is deleted.
 
-On hosts with the KickSide retention service, the Forms owner checks expired staging in batches of 64 and requests another check within an hour. The optional installation parameter `kickside.forms:retention_days` defaults to the string `"0"`, which leaves accepted records in place. Setting 1–36500 days applies to existing and future responses across the installation. Each pass erases up to 32 eligible records. Confirm the host runs retention before depending on automatic deletion.
+On hosts with the KickSide retention service, the Forms owner deletes files that wait for their release and responses past their retention window. `kickside.forms:retention_days` defaults to the string `"0"`, which keeps responses. Any other whole number of days applies to existing and future responses across the installation.
 
-Manual and scheduled erasure remove stored answers, scores, actor identifiers and linked files in one transaction. A sequence marker, receipt, revision, placement, timestamp and one-way request marker remain to preserve pagination and reject retries. Future workflow pulls skip erased responses. Existing workflow copies, backups and aggregate counters have independent lifetimes.
-
-This is an initial schema for new installations. Recreate disposable databases made with an earlier development schema before installing this build.
+Deleting a response removes its answers and files. Its position is not reused, so pagination and data syncs continue. Copies in workflows, backups and aggregate counters have independent lifetimes. Deleting a form deletes its revisions, invitations, responses and files.
 
 Run `make verify` and `make test-pg` with Node 22 and Wippy. PostgreSQL defaults are in test/.wippy.yaml. Override with WIPPY_ARGS for an isolated test database. The browser tests and environment settings are documented in test/live/README.md.

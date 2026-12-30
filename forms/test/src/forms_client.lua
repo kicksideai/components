@@ -36,8 +36,33 @@ function M.visit(request, expected, origin)
     return body, code
 end
 
+-- attach sends one file as a browser does. Without a person it goes to the public page.
+function M.attach(sent, name, content, expected, person)
+    local boundary = "forms" .. uuid.v4()
+    local parts = {}
+    for _, key in ipairs({"id", "request", "revision", "field", "token"}) do
+        if sent[key] ~= nil then
+            parts[#parts + 1] = "--" .. boundary .. '\r\nContent-Disposition: form-data; name="' .. key .. '"\r\n\r\n' .. tostring(sent[key]) .. "\r\n"
+        end
+    end
+    parts[#parts + 1] = "--" .. boundary .. '\r\nContent-Disposition: form-data; name="file"; filename="' .. name
+        .. '"\r\nContent-Type: application/octet-stream\r\n\r\n' .. content .. "\r\n--" .. boundary .. "--\r\n"
+    local headers = {["Content-Type"] = "multipart/form-data; boundary=" .. boundary, Origin = M.ORIGIN}
+    if person then headers.Authorization = "Bearer " .. person.token end
+    local reply = person and people.send("app:gateway", "POST", "/api/v1/forms/respond", table.concat(parts), headers)
+        or people.send("app:forms_public", "POST", "/f/" .. sent.id, table.concat(parts), headers)
+    local code, body = decoded(reply.status_code, reply.body)
+    if expected then test.eq(code, expected, json.encode(body)) end
+    return body, code
+end
+
+function M.raw(person, version)
+    return person.request("GET", "/api/v1/uploads/" .. version .. "/raw")
+end
+
 function M.publish(person, definition)
-    return M.admin(person, {action = "publish", definition = definition or M.document()}, 200)
+    local form = M.admin(person, {action = "publish", definition = definition or M.document()}, 200)
+    return form
 end
 
 function M.answer(form, values)

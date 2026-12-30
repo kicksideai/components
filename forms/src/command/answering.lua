@@ -1,0 +1,222 @@
+-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+-- What a respondent can do: read a form, attach files and submit answers.
+local funcs = require("funcs")
+local hash = require("hash")
+local json = require("json")
+local logger = require("logger"):named("kickside.forms")
+local time = require("time")
+local uuid = require("uuid")
+local activity = require("activity")
+local database = require("database")
+local failure = require("failure")
+local files = require("files")
+local forms = require("forms")
+local invitations = require("invitations")
+local responses = require("responses")
+local schema = require("schema")
+local types = require("types")
+local M = {}
+local STAGED_SECONDS = 86400
+type Opened = {
+    form: types.FormRow, definition: types.Definition, revision: integer, actor: string,
+    invite: string?, used: boolean?,
+}
+
+local function reopen(): error
+    return failure.conflict("Reopen this form to get its current revision.", "revision_mismatch")
+end
+
+-- pinned finds the revision an answer refers to. A signed-in request keeps the
+-- revision it names; a visitor always answers the live one.
+local function pinned(tx: database.Tx, form: types.FormRow, live: types.Definition, named: unknown,
+    who: types.Respondent): (types.Definition?, error?, integer?)
+    if named == nil or named == form.live then return live, nil, form.live end
+    if type(named) ~= "number" or named < 1 or named % 1 ~= 0 then return nil, failure.invalid("Invalid revision.", "invalid_revision") end
+    if not who.actor then return nil, reopen() end
+    local definition, err = forms.revision(tx, form.id, math.floor(named))
+    if err or not definition then return nil, err end
+    if live.audience == "invite" or definition.audience == "invite" then return nil, reopen() end
+    return definition, nil, math.floor(named)
+end
+
+local function enter(tx: database.Tx, config: types.Config, b: types.Command, who: types.Respondent): (Opened?, error?)
+    if type(b.id) ~= "string" then return nil, failure.absent() end
+    if not who.actor then
+        if not config.origin then return nil, failure.absent() end
+        if b.action ~= "shell" and who.origin ~= config.origin then
+            return nil, failure.denied("Origin unavailable.", "origin_mismatch")
+        end
+    end
+    local writes = b.action == "submit" or b.action == "upload"
+    local form, err
+    if writes then form, err = forms.lock(tx, b.id) else form, err = forms.get(tx, b.id) end
+    if err or not form then return nil, err end
+    if form.live == 0 then return nil, failure.absent() end
+    local live, live_err = forms.revision(tx, form.id, form.live)
+    if live_err or not live then return nil, live_err end
+    if not who.actor and (live.audience or "internal") == "internal" then return nil, failure.absent() end
+    local definition, pin_err, revision = pinned(tx, form, live, b.revision, who)
+    if pin_err or not definition or not revision then return nil, pin_err end
+    local opened: Opened = {form = form, definition = definition, revision = revision, actor = who.actor or "visitor"}
+    if definition.audience ~= "invite" or b.action == "shell" or b.action == "activity" then return opened end
+    if type(b.token) ~= "string" then return nil, failure.denied("Invitation required.", "invitation_required") end
+    local token = b.token :: string
+    opened.actor = invitations.holder(token)
+    local valid, invite_err = invitations.find(tx, form.id, token)
+    if invite_err then return nil, invite_err end
+    if valid then
+        opened.invite = token:match("^([^.]+)")
+        return opened
+    end
+    local answered, answered_err = responses.answered(tx, form.id, opened.actor)
+    if answered_err then return nil, answered_err end
+    if not answered then return nil, failure.denied("Invitation unavailable.", "invitation_unavailable") end
+    opened.used = true
+    return opened
+end
+
+local function complete(): error
+    return failure.conflict("This invitation is complete.", "invitation_used")
+end
+
+local function open(tx: database.Tx, b: types.Command, who: types.Respondent, at: Opened): (unknown?, error?)
+    if who.actor and type(b.request) == "string" then
+        local prior, err = responses.find(tx, at.form.id, at.actor, b.request)
+        if err then return nil, err end
+        if prior then return {receipt = prior.id} end
+    end
+    if at.used then return nil, complete() end
+    local d = at.definition
+    return {definition = schema.project(d), revision = at.revision, frame = d.audience == "open" and schema.origin(d.frame) or nil}
+end
+
+local function shell(at: Opened): unknown
+    local d = at.definition
+    if d.audience ~= "open" then return {template = "shell", title = "Invitation", frame = ""} end
+    return {template = d.template or "shell", title = d.title, frame = schema.origin(d.frame) or ""}
+end
+
+local function visit(tx: database.Tx, b: types.Command, who: types.Respondent, at: Opened): (unknown?, error?)
+    if who.actor or b.revision ~= at.form.live or type(b.event) ~= "string" or not activity.allowed(at.definition, b.event) then
+        return nil, failure.invalid("Invalid activity.")
+    end
+    local err = activity.increment(tx, at.form.id, at.form.live, b.event)
+    if err then return nil, err end
+    return {ok = true}
+end
+
+-- Field order is fixed by the pinned revision. Row order remains meaningful.
+local function fingerprint(d: types.Definition, answers: types.Answers, revision: integer): string
+    local parts = {tostring(revision)}
+    for _, s in ipairs(d.sections) do
+        for _, r in ipairs(answers[s.id] or {}) do
+            parts[#parts + 1] = json.encode({s.id, r.id})
+            for _, f in ipairs(s.fields) do
+                local v = r.values[f.id]
+                if v ~= nil then parts[#parts + 1] = json.encode({f.id, v}) end
+            end
+        end
+    end
+    return hash.sha256(table.concat(parts, "|"))
+end
+
+local function submit(tx: database.Tx, b: types.Command, who: types.Respondent, at: Opened): (unknown?, error?)
+    local d, form = at.definition, at.form
+    if b.revision == nil then return nil, reopen() end
+    if type(b.request) ~= "string" or not uuid.validate(b.request) then return nil, failure.invalid("Name this request by a UUID.") end
+    local problem, attached = schema.validate(d, b.answers)
+    if problem then return nil, failure.invalid(problem.message, "invalid_answers", problem) end
+    local answers, request, now = b.answers :: types.Answers, b.request :: string, time.now():unix()
+    local total, ending = schema.outcome(d, answers)
+    local score = total :: integer
+    local digest = fingerprint(d, answers, at.revision)
+    local prior, prior_err = responses.find(tx, form.id, at.actor, request)
+    if prior_err then return nil, prior_err end
+    if prior then
+        if prior.fingerprint ~= digest then return nil, failure.conflict("This request has already been accepted.", "request_accepted") end
+        return {receipt = prior.id, score = score, ending = ending}
+    end
+    if at.used then return nil, complete() end
+    if at.invite then
+        local consumed, consume_err = invitations.remove(tx, form.id, at.invite :: string)
+        if consume_err then return nil, consume_err end
+        if not consumed then return nil, complete() end
+    end
+    local id, add_err = responses.add(tx, {form_id = form.id, revision = at.revision, seq = form.seq + 1, request = request,
+        actor = at.actor, fingerprint = digest, answers = answers, placement = d.placement or "", score = score}, now)
+    if add_err or not id then return nil, add_err end
+    for _, file in ipairs((attached or {}) :: {types.FileAnswer}) do
+        local bound, bind_err = files.accept(tx, id, {version_id = file.id, form_id = form.id, revision = at.revision, actor = at.actor,
+            request = request, field = file.field, label = "", size = 0, due = 0}, now)
+        if bind_err then return nil, bind_err end
+        if not bound then return nil, failure.invalid("Attach the file again.", "file_unavailable", {field = file.field, message = "Attach the file again."}) end
+    end
+    if not who.actor and d.audience == "open" and d.insights then
+        local count_err = activity.increment(tx, form.id, form.live, "completed")
+        if count_err then return nil, count_err end
+    end
+    return {receipt = id, score = score, ending = ending, created = true}
+end
+
+local function file_field(d: types.Definition, id: unknown): boolean
+    for _, section in ipairs(d.sections) do
+        for _, field in ipairs(section.fields) do
+            if field.id == id and field.type == "file" then return true end
+        end
+    end
+    return false
+end
+
+-- upload reserves the reference first, so a file without an answer is always released.
+local function upload(b: types.Command, who: types.Respondent): (unknown?, error?)
+    if type(b.content) ~= "string" or type(b.label) ~= "string" or not b.label:find("%S") then return nil, failure.invalid("Choose a file.") end
+    local content, label = b.content :: string, b.label :: string
+    if #content == 0 then return nil, failure.invalid("This file is empty. Choose another file.", "file_empty") end
+    if type(b.request) ~= "string" or not uuid.validate(b.request) then return nil, failure.invalid("Name this request by a UUID.") end
+    local version = uuid.v7()
+    local _, err = database.transaction(function(tx, config): (boolean?, error?)
+        local at, enter_err = enter(tx, config, b, who)
+        if enter_err or not at then return nil, enter_err end
+        if b.revision == nil then return nil, reopen() end
+        if at.used then return nil, complete() end
+        if not file_field(at.definition, b.field) then return nil, failure.invalid("Check the attachment.") end
+        local stage_err = files.stage(tx, {version_id = version, form_id = at.form.id, revision = at.revision, actor = at.actor,
+            request = b.request :: string, field = b.field :: string, label = label, size = #content, due = time.now():unix() + STAGED_SECONDS})
+        if stage_err then return nil, stage_err end
+        return true
+    end)
+    if err then return nil, err end
+    local _, place_err = funcs.call("kickside.forms.command:place_attachment", {form_id = b.id, version_id = version, filename = label,
+        mime_type = type(b.mime_type) == "string" and b.mime_type or "application/octet-stream", content = content})
+    if place_err then
+        logger:error("Attachment was not stored", {form_id = b.id, error = tostring(place_err)})
+        return nil, errors.new({kind = errors.UNAVAILABLE, retryable = true, message = "The file could not be stored. Try again.",
+            details = {code = "attachment_unavailable"}})
+    end
+    return {file = version}
+end
+
+function M.run(b: types.Command, who: types.Respondent): (unknown?, error?)
+    if b.action == "upload" then return upload(b, who) end
+    return database.transaction(function(tx, config): (unknown?, error?)
+        local at, err = enter(tx, config, b, who)
+        if err or not at then return nil, err end
+        if b.action == "open" then return open(tx, b, who, at) end
+        if b.action == "submit" then return submit(tx, b, who, at) end
+        if b.action == "activity" then return visit(tx, b, who, at) end
+        if b.action == "shell" then return shell(at) end
+        return nil, failure.invalid("Unknown operation.")
+    end)
+end
+
+-- accepted tells whether this person's request holds the named receipt.
+function M.accepted(actor: string, id: unknown, request: unknown, revision: unknown, receipt: unknown): (boolean?, error?)
+    if type(id) ~= "string" or type(request) ~= "string" or type(receipt) ~= "string" then return false end
+    return database.transaction(function(tx): (boolean?, error?)
+        local answered, err = responses.accepted(tx, receipt, id, actor, request)
+        if err then return nil, err end
+        return answered ~= nil and (revision == nil or answered == tonumber(revision))
+    end)
+end
+
+return M

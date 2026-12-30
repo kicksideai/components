@@ -1,9 +1,11 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Workflow delivery uses the runner's own Inbox and the public writable ABI.
-local client = require("client")
+local answering = require("answering")
 local contract = require("contract")
 local security = require("security")
 local requests = require("requests")
+local uuid = require("uuid")
+type Opened = {definition: {title: string}}
 
 local function invalid(message)
     return nil,errors.new({kind=errors.INVALID,message=message})
@@ -22,25 +24,20 @@ local function run(args)
     local id=config.form_id
     local revision=config.revision
     local request=input.request_id
-    if type(id)~="string" or #id>96 or not id:match("^[%w_%-]+$") or type(revision)~="number"
+    if type(id)~="string" or type(revision)~="number"
         or revision<1 or revision%1~=0 then return invalid("Choose a published form and revision.") end
-    if type(request)~="string" or #request<24 or #request>96 or not request:match("^[%w_%-]+$") then
-        return invalid("Supply a stable request ID for this submission.")
+    if type(request)~="string" or not uuid.validate(request) then
+        return invalid("Name this request by a UUID and keep it on a retry.")
     end
-    local service,err=client.open()
+    local opened,err=answering.run({action="open",id=id,revision=revision},{actor=actor:id()})
     if err then return nil,err end
-    local opened,read_err=service:respond({action="open",id=id})
-    if read_err then return nil,read_err end
-    if opened.status~=200 or opened.body.revision~=revision or not opened.body.definition then
-        return invalid("Form revision unavailable.")
-    end
     local sink,open_err=contract.open("kickside.inbox.sink:inbox_sink")
     if open_err then return nil,open_err end
     if not sink or not contract.is(sink,"kickside.data:writable") then
         return invalid("Install Inbox to request a form.")
     end
     local item=requests.reference(actor:id(),id,revision,request)
-    local title=opened.body.definition.title
+    local title=(opened :: Opened).definition.title
     local receipt,write_err=sink:write({
         origin="kickside.forms:request_form",config={},sink_op="upsert",
         identity_key=item,idempotency_key=item,
