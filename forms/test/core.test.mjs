@@ -201,9 +201,9 @@ test('adapter preserves unowned values, false and null and removes listeners', a
     widget.dispatchEvent(new CustomEvent('config-changed', { detail: { value } }))
     assert.deepEqual(s.draft.tax[0].values, { unowned: 'stay', value })
   }
-  widget.dispatchEvent(new CustomEvent("config-changed", { detail: {} }))
-  assert.deepEqual(s.draft.tax[0].values, { unowned: "stay" })
-  widget.dispatchEvent(new CustomEvent("config-changed", { detail: { value: "0" } }))
+  widget.dispatchEvent(new CustomEvent('config-changed', { detail: {} }))
+  assert.deepEqual(s.draft.tax[0].values, { unowned: 'stay' })
+  widget.dispatchEvent(new CustomEvent('config-changed', { detail: { value: '0' } }))
   dispose()
   widget.dispatchEvent(new CustomEvent('config-changed', { detail: {} }))
   assert.equal(s.draft.tax[0].values.value, '0')
@@ -215,8 +215,11 @@ test('initial rows have independent keys and validation follows section order an
   const s = session()
   const [tax, ownership] = definition.sections
   assert.equal(s.validate([ownership, tax]).section, 'ownership')
-  assert.equal(s.validate(undefined, p => ({ participates: p.section !== 'tax' })).section, 'ownership')
-  assert.equal(s.validate(undefined, () => ({ required: false })), undefined)
+  assert.equal(s.validate(undefined, (p) => ({ participates: p.section !== 'tax' })).section, 'ownership')
+  assert.equal(
+    s.validate(undefined, () => ({ required: false })),
+    undefined,
+  )
   edit(s, 'tax', '42')
   assert.equal(s.validate([tax]), undefined)
 })
@@ -225,14 +228,49 @@ test('a lost command reply retains the exact pending intent for reconciliation',
   const s = session()
   edit(s, 'tax', '42')
   let dispatched
-  await assert.rejects(s.run([{ name: 'save', command: true }], {
-    execute(intent) {
-      dispatched = intent
-      throw Error('Connection lost')
-    },
-  }), /Connection lost/)
+  await assert.rejects(
+    s.run([{ name: 'save', command: true }], {
+      execute(intent) {
+        dispatched = intent
+        throw Error('Connection lost')
+      },
+    }),
+    /Connection lost/,
+  )
   assert.deepEqual(s.pending, dispatched)
   assert.equal(s.trace.at(-1).phase, 'unknown')
   assert.equal(s.acknowledge(saved(dispatched)), true)
   assert.equal(s.dirty.length, 0)
+})
+
+test('skipping a gated step also omits its dependent steps and retained answers', () => {
+  const flow = {
+    layout: 'steps',
+    sections: [
+      { id: 'start', fields: [{ id: 'go', type: 'toggle' }] },
+      {
+        id: 'extra',
+        when: { field: 'go', equals: true },
+        fields: [{ id: 'level', type: 'rating', options: ['High', 'Low'] }],
+      },
+      { id: 'end', when: { field: 'level', equals: 'High' }, fields: [{ id: 'why', type: 'text' }] },
+    ],
+  }
+  const draft = initial(flow)
+  draft.start[0].values.go = true
+  draft.extra[0].values.level = 'High'
+  draft.end[0].values.why = 'Detailed response'
+  assert.deepEqual(projectAnswers(flow, draft), draft)
+  draft.start[0].values.go = false
+  assert.deepEqual(projectAnswers(flow, draft), { start: draft.start })
+  assert.equal(draft.end[0].values.why, 'Detailed response')
+})
+test('ranking requires a permutation while multiple choice accepts a subset', () => {
+  for (const type of ['ranking', 'multi']) {
+    const field = { type, options: ['A', 'B'] }
+    assert.equal(problem(field, ['B', 'A']), '')
+    assert.ok(problem(field, ['B', 'B']))
+    assert.ok(problem(field, ['C']))
+    assert.equal(problem(field, ['A']), type === 'ranking' ? 'Rank every option.' : '')
+  }
 })

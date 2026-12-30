@@ -55,6 +55,15 @@ entries:
     targets:
       - entry: kickside.forms:config
         path: .meta.origin
+  - name: retention_days
+    kind: ns.requirement
+    default: "0"
+    meta:
+      value_type: string
+      comment: Days before erasing accepted answers and files. Zero keeps them until manually erased.
+    targets:
+      - entry: kickside.forms:config
+        path: .meta.retention_days
   - name: config
     kind: registry.entry
     meta:
@@ -93,6 +102,18 @@ entries:
       resources:
         - kickside.forms:admin.endpoint
         - kickside.forms:source
+        - kickside.forms:all_forms
+      effect: allow
+  - name: create_own
+    kind: security.policy
+    meta:
+      title: Create and manage own forms
+      surface: kickside.forms
+      intent: module_access
+    groups: []
+    policy:
+      actions: [access]
+      resources: [kickside.forms:admin.endpoint]
       effect: allow
   - name: inbox_callback
     kind: security.policy
@@ -211,6 +232,8 @@ entries:
     output_schema:
       type: object
       properties:
+        score:
+          type: integer
         submission_id:
           type: string
         form_id:

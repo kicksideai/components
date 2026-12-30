@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
-import { EditSession, activeFields, projectAnswers } from './core.js'
+import { EditSession, activeFields, activeSections, projectAnswers } from './core.js'
 
 function el(tag, cls, text) {
   const node = document.createElement(tag)
@@ -46,9 +46,16 @@ export class FormElement extends HTMLElement {
   mount(definition, options = {}) {
     this.session = new EditSession(definition, options.values, options.context)
     this.options = options
-    this.request = crypto.randomUUID()
+    this.request = options.request ?? crypto.randomUUID()
     this.uploads = new Map()
+    this.failedUploads = new Map()
     this.index = 0
+    if (options.initialSection && definition.layout === 'steps') {
+      const section = activeSections(definition, this.session.draft).find(
+        (s) => s.id === options.initialSection,
+      )
+      if (section) this.index = definition.sections.indexOf(section)
+    }
     this.finished = false
     this.retry = null
     this.busy = false
@@ -116,6 +123,7 @@ export class FormElement extends HTMLElement {
       this.change({ op: 'set', path, value: v })
       this.shadowRoot.getElementById(id + '-error').textContent = ''
       input.removeAttribute('aria-invalid')
+      if (this.definition.layout === 'steps') this.updateSteps()
       if (s.fields.some((x) => x.when?.field === f.id)) {
         const active = new Set(activeFields(s, rowAt(this.session.draft, path).values))
         for (const field of s.fields) {
@@ -127,8 +135,43 @@ export class FormElement extends HTMLElement {
       }
     }
     let input
-    if (f.control) {
-      const tag = controls.get(f.control)
+    if (f.type === 'multi' || f.type === 'ranking') {
+      input = el('div', 'selections')
+      input.setAttribute('role', 'group')
+      input.inert = Boolean(state.disabled || state.readOnly)
+      const choices = new Map()
+      for (const option of f.options) {
+        const line = el('label')
+        const choice = el('input')
+        choice.type = 'checkbox'
+        choice.checked = value?.includes(option) ?? false
+        choice.onchange = () => {
+          const ordered = rowAt(this.session.draft, path).values[f.id] ?? []
+          const selected = choice.checked ? [...ordered, option] : ordered.filter((x) => x !== option)
+          if (selected.length) edit(selected)
+          else {
+            this.change({ op: 'unset', path })
+            input.removeAttribute('aria-invalid')
+            this.shadowRoot.getElementById(id + '-error').textContent = ''
+          }
+          paint(selected)
+        }
+        const caption = el('span')
+        choices.set(option, caption)
+        line.append(choice, caption)
+        input.append(line)
+      }
+      function paint(selected) {
+        for (const [option, caption] of choices) {
+          const rank = selected.indexOf(option)
+          caption.textContent = f.type === 'ranking' && rank >= 0 ? rank + 1 + '. ' + option : option
+        }
+      }
+      if (f.type === 'ranking')
+        input.prepend(el('small', '', 'Choose in order of preference. Uncheck to change a rank.'))
+      paint(value ?? [])
+    } else if (f.control || f.type === 'rating') {
+      const tag = controls.get(f.control ?? 'cards')
       if (!tag) throw Error('Unsupported control')
       input = el(tag)
       input.model = { options: f.options, value, edit, path, label: f.label, ...state }
@@ -144,12 +187,27 @@ export class FormElement extends HTMLElement {
       input = el('input')
       input.type = 'file'
       input.accept = '.pdf,.txt,.jpg,.jpeg,.png'
-      if (this.uploads.has(value)) wrap.append(el('small', '', this.uploads.get(value)))
+      const discard = () => {
+        this.failedUploads.delete(id)
+        this.change({ op: 'unset', path })
+        this.draw()
+        this.focusPath(path)
+      }
+      if (this.uploads.has(value)) wrap.append(el('small', '', 'Attached: ' + this.uploads.get(value)))
+      if (value || this.failedUploads.has(id))
+        wrap.append(button(value ? 'Remove attachment' : 'Clear failed upload', discard))
+      const rejectFile = (message) => {
+        this.failedUploads.set(id, { ...path, message })
+        this.issue({ ...path, message })
+      }
       input.onchange = async () => {
         const file = input.files[0]
         if (!file) return
-        if (file.size > 1048576 || !file.size)
-          return this.issue({ ...path, message: 'Choose a file up to 1 MiB.' })
+        if (value) {
+          this.uploads.delete(value)
+          this.change({ op: 'unset', path })
+        }
+        if (file.size > 1048576 || !file.size) return rejectFile('Choose a file up to 1 MiB.')
         const current = this.session
         this.lock(true)
         try {
@@ -169,12 +227,15 @@ export class FormElement extends HTMLElement {
           if (current !== this.session) return
           this.lock(false)
           if (!response.file) throw Error(response.message)
+          this.failedUploads.delete(id)
           this.uploads.set(response.file, file.name)
           edit(response.file)
+          this.draw()
+          this.focusPath(path)
         } catch (e) {
           if (current === this.session) {
             this.lock(false)
-            this.issue({ ...path, message: e.message || 'Upload failed.' })
+            rejectFile(e.message || 'Upload failed.')
           }
         }
       }
@@ -210,6 +271,11 @@ export class FormElement extends HTMLElement {
     const error = el('div', 'error')
     error.id = id + '-error'
     error.setAttribute('role', 'alert')
+    const failure = this.failedUploads.get(id)
+    if (failure) {
+      input.setAttribute('aria-invalid', 'true')
+      error.textContent = failure.message
+    }
     wrap.append(error)
     return wrap
   }
@@ -228,7 +294,7 @@ export class FormElement extends HTMLElement {
     const head = el('header')
     head.append(el('h1', '', d.title))
     if (d.description) head.append(el('p', '', d.description))
-    if (steps) head.append(el('small', '', 'Step ' + (this.index + 1) + ' of ' + d.sections.length))
+    if (steps) head.append(el('small', 'progress'))
     form.append(head)
     for (const s of steps || single ? [d.sections[this.index]] : d.sections) {
       const section = el('fieldset')
@@ -286,8 +352,10 @@ export class FormElement extends HTMLElement {
     if (!single && steps && this.index)
       actions.append(
         button('Back', () => {
-          this.index--
+          const path = activeSections(d, this.session.draft)
+          this.index = d.sections.indexOf(path[path.indexOf(d.sections[this.index]) - 1])
           this.draw()
+          this.focusStep()
         }),
       )
     actions.append(
@@ -300,6 +368,22 @@ export class FormElement extends HTMLElement {
     )
     form.append(this.alert, actions)
     this.root.replaceChildren(form)
+    if (steps) this.updateSteps()
+    this.options.step?.(d.sections[this.index].id)
+  }
+  updateSteps() {
+    const path = activeSections(this.definition, this.session.draft)
+    const pos = path.indexOf(this.definition.sections[this.index])
+    this.form.querySelector('.progress').textContent = 'Step ' + (pos + 1) + ' of ' + path.length
+    if (!this.options.actionLabel && !this.options.singleSection)
+      this.form.querySelector('.primary').textContent =
+        pos + 1 < path.length ? 'Continue →' : this.definition.submit || 'Submit'
+  }
+  focusStep() {
+    const input = this.form.querySelector(
+      '.field:not([hidden]) :is(input,select,textarea,button):not(:disabled)',
+    )
+    ;(input ?? this.form.querySelector('.primary'))?.focus()
   }
   lock(value) {
     this.busy = value
@@ -309,6 +393,20 @@ export class FormElement extends HTMLElement {
   async submit() {
     if (this.busy || this.finished) return
     const d = this.definition
+    const path = activeSections(d, this.session.draft)
+    const next = d.layout === 'steps' && path[path.indexOf(d.sections[this.index]) + 1]
+    for (const [key, failure] of this.failedUploads) {
+      const row = rowAt(this.session.draft, failure)
+      const section = d.sections.find((s) => s.id === failure.section)
+      if (
+        row &&
+        path.includes(section) &&
+        (!next || section === d.sections[this.index]) &&
+        activeFields(section, row.values).some((f) => f.id === failure.field)
+      )
+        return this.issue(failure)
+      if (!row) this.failedUploads.delete(key)
+    }
     if (this.options.action) {
       const current = this.session
       this.busy = true
@@ -328,13 +426,12 @@ export class FormElement extends HTMLElement {
       }
       return
     }
-    const next = d.layout === 'steps' && this.index < d.sections.length - 1
-    const problem = this.session.validate(next ? [d.sections[this.index]] : d.sections, this.options.flags)
+    const problem = this.session.validate(next ? [d.sections[this.index]] : path, this.options.flags)
     if (problem) return this.issue(problem)
     if (next) {
-      this.index++
+      this.index = d.sections.indexOf(next)
       this.draw()
-      this.form.querySelector('input,select,textarea,button')?.focus()
+      this.focusStep()
       return
     }
     const current = this.session
@@ -365,9 +462,12 @@ export class FormElement extends HTMLElement {
         new CustomEvent('dirty-change', { detail: { dirty: false }, bubbles: true, composed: true }),
       )
       this.root.replaceChildren(
-        el('h2', '', d.thanks || 'Thank you. Your response was received.'),
+        el('h2', '', result.ending || d.thanks || 'Thank you. Your response was received.'),
         el('p', '', 'Receipt · ' + result.receipt),
       )
+      const confirmation = this.root.querySelector('h2')
+      confirmation.tabIndex = -1
+      confirmation.focus()
       this.dispatchEvent(
         new CustomEvent('completed', {
           detail: { receipt: result.receipt },

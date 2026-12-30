@@ -17,6 +17,17 @@ export function activeFields(section, values) {
     return true
   })
 }
+export function activeSections(definition, draft) {
+  const observed = new Map()
+  return definition.sections.filter((section) => {
+    if (section.when && observed.get(section.when.field) !== section.when.equals) return false
+    if (!section.repeated) {
+      const values = draft[section.id][0].values
+      for (const field of activeFields(section, values)) observed.set(field.id, values[field.id])
+    }
+    return true
+  })
+}
 export function projectAnswers(definition, draft, flags = () => ({})) {
   const known = new Set(definition.sections.map((s) => s.id))
   for (const key of Object.keys(draft)) if (!known.has(key)) throw Error('Unknown section: ' + key)
@@ -28,7 +39,7 @@ export function projectAnswers(definition, draft, flags = () => ({})) {
       }
   }
   return Object.fromEntries(
-    definition.sections.map((s) => [
+    activeSections(definition, draft).map((s) => [
       s.id,
       draft[s.id].map((row) => ({
         id: row.id,
@@ -48,6 +59,17 @@ export function projectAnswers(definition, draft, flags = () => ({})) {
 export function problem(field, value) {
   if (value === undefined || value === null || value === '')
     return field.required ? 'Complete ' + field.label + '.' : ''
+  if (field.type === 'multi' || field.type === 'ranking') {
+    if (
+      !Array.isArray(value) ||
+      !value.length ||
+      new Set(value).size !== value.length ||
+      value.some((v) => !field.options.includes(v))
+    )
+      return 'Select listed options.'
+    if (field.type === 'ranking' && value.length !== field.options.length) return 'Rank every option.'
+    return ''
+  }
   if (field.type === 'toggle') return typeof value === 'boolean' ? '' : 'Choose yes or no.'
   if (typeof value !== 'string' || !value.trim()) return 'Check ' + field.label + '.'
   if (new TextEncoder().encode(value).length > (field.max ?? 4096))
@@ -66,7 +88,12 @@ export function problem(field, value) {
   if (field.options && !field.options.includes(value)) return 'Select a listed option.'
   return ''
 }
-export function validate(definition, draft, sections = definition.sections, flags = () => ({})) {
+export function validate(
+  definition,
+  draft,
+  sections = activeSections(definition, draft),
+  flags = () => ({}),
+) {
   for (const s of sections) {
     for (const row of draft[s.id]) {
       for (const f of activeFields(s, row.values)) {

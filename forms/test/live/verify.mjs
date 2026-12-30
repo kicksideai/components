@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 // For a disposable installation with Workflows, Inbox, and a published workflow.
+import { journey } from './journey.mjs'
 import assert from 'node:assert/strict'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { createServer } from 'node:http'
@@ -104,11 +105,22 @@ try {
   await mobile
     .locator('[type=file]')
     .setInputFiles({ name: 'evidence.txt', mimeType: 'text/plain', buffer: Buffer.from('proof') })
+  await mobile.getByText('Attached: evidence.txt').waitFor()
+  await mobile
+    .locator('[type=file]')
+    .setInputFiles({ name: 'empty.txt', mimeType: 'text/plain', buffer: Buffer.alloc(0) })
+  await mobile.getByText('Choose a file up to 1 MiB.').first().waitFor()
+  await mobile.locator('button.primary').click()
+  assert.equal((await cmd({ action: 'responses', id: upload.id })).count, 0)
+  await mobile
+    .locator('[type=file]')
+    .setInputFiles({ name: 'correct.txt', mimeType: 'text/plain', buffer: Buffer.from('correct') })
+  await mobile.getByText('Attached: correct.txt').waitFor()
   await mobile.locator('button.primary').click()
   await mobile.getByText(/Receipt ·/).waitFor()
   const submission = (await cmd({ action: 'responses', id: upload.id })).responses[0]
   const file = await cmd({ action: 'download', id: upload.id, file: submission.files[0].id })
-  assert.equal(Buffer.from(file.content, 'base64').toString(), 'proof')
+  assert.equal(Buffer.from(file.content, 'base64').toString(), 'correct')
   console.log('Invitation and private attachment passed')
   await new Promise((resolve) => landing.listen(0, '127.0.0.1', resolve))
   const frame = 'http://127.0.0.1:' + landing.address().port
@@ -243,6 +255,8 @@ try {
   const q = await browser.newPage()
   q.setDefaultTimeout(5000)
   q.on('pageerror', (e) => console.log(e.message))
+  await click('Responses')
+  await d.getByText('Responses · 0').waitFor()
   await q.goto(link)
   await q.locator('[data-testid=name]').fill('Test User')
   await q.locator('[data-testid=email]').fill('user@example.com')
@@ -254,10 +268,11 @@ try {
   await q.locator('button.primary').click()
   await q.getByText(/Receipt ·/).waitFor()
   await q.close()
-  await click('Responses')
+  await d.getByText('Responses · 1').waitFor()
   await d.locator('summary').click()
   await d.getByText('TX-123').waitFor()
   console.log('Constructor, preview, publication, conditional submission and response review passed')
+  await journey(mobile, cmd, u.origin)
 } finally {
   landing.close()
   await browser.close()

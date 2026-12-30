@@ -701,3 +701,17 @@ summary {
     flex: none;
   }
 }
+.metrics {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin-block:14px;
+}
+.metrics strong {
+  display:block;
+  font-size:clamp(18px,4cqw,30px);
+  font-variant-numeric:tabular-nums;
+  color:var(--accent);
+}
+.settings progress {display:block; width:100%;accent-color:var(--accent)}
+.inspector details,.inspector > div:has(>label) {grid-column:1/-1}

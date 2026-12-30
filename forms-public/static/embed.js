@@ -4,7 +4,23 @@
   const origin = new URL(document.currentScript.src).origin
   class EmbeddedForm extends HTMLElement {
     static observedAttributes = ['form-id', 'label']
+    resize = (event) => {
+      const frame = this.querySelector('iframe')
+      if (
+        !frame ||
+        event.origin !== origin ||
+        event.source !== frame.contentWindow ||
+        event.data?.type !== 'kickside.forms.height'
+      )
+        return
+      if (Number.isSafeInteger(event.data.height))
+        frame.height = String(Math.max(120, Math.min(6000, event.data.height)))
+    }
+    disconnectedCallback() {
+      window.removeEventListener('message', this.resize)
+    }
     connectedCallback() {
+      window.addEventListener('message', this.resize)
       this.render()
     }
     attributeChangedCallback() {

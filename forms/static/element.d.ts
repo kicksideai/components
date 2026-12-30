@@ -8,7 +8,15 @@ export type Send = (body: {
   content?: string
   label?: string
   answers?: Draft
-}) => Promise<{ message?: string; receipt?: string; file?: string; issue?: Issue; uncertain?: boolean }>
+}) => Promise<{
+  message?: string
+  receipt?: string
+  ending?: string
+  score?: number
+  file?: string
+  issue?: Issue
+  uncertain?: boolean
+}>
 export class FormElement extends HTMLElement {
   session: EditSession
   readonly canClose: boolean
@@ -17,6 +25,9 @@ export class FormElement extends HTMLElement {
     definition: Definition,
     options: {
       values?: Draft
+      request?: string
+      initialSection?: string
+      step?: (id: string) => void
       context?: Context
       flags?: Flags
       singleSection?: boolean

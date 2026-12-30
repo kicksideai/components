@@ -2,6 +2,8 @@
 local security = require("security")
 local repository = require("repository")
 local definitions = require("definitions")
+local notify = require("notify")
+local mutations = {save=true,publish=true,withdraw=true,invite=true,revoke=true,erase=true}
 local M = {}
 
 local function response(code, data)
@@ -21,24 +23,31 @@ function M.admin(body)
     local actor = actor_for("kickside.forms:admin.endpoint")
     if not actor then return denied() end
     if body.action=="resolve" then return response(definitions.resolve(body.ref)) end
-    return response(repository.admin(body,actor))
+    local code, data = repository.admin(body,actor,security.can("access","kickside.forms:all_forms") == true)
+    if code == 200 and mutations[body.action] then notify.changed() end
+    return response(code,data)
 end
 
 function M.respond(body)
     local actor = actor_for("kickside.forms:respond.endpoint")
     if not actor then return denied() end
-    return response(repository.respond(body,actor))
+    local code, data = repository.respond(body,actor)
+    if code == 201 then notify.changed() end
+    return response(code,data)
 end
 
 function M.public(input)
     local actor = security.actor()
     if not actor or actor:id()~="system:forms-public" then return denied() end
-    return response(repository.respond(input.body,nil,input.origin))
+    local code, data = repository.respond(input.body,nil,input.origin)
+    if code == 201 then notify.changed() end
+    return response(code,data)
 end
 
 function M.stored(ref)
-    if not actor_for("kickside.forms:admin.endpoint") then return denied() end
-    return response(repository.stored(ref))
+    local actor = actor_for("kickside.forms:admin.endpoint")
+    if not actor then return denied() end
+    return response(repository.stored(ref,actor,security.can("access","kickside.forms:all_forms") == true))
 end
 
 function M.pull(req)

@@ -16,3 +16,16 @@ entries:
       - crypto
     imports:
       schema: kickside.forms.domain:schema
+      retention: kickside.forms.persist:retention
+      catalog: kickside.forms.persist:catalog
+      activity: kickside.forms.persist:activity
+  - name: retention
+    kind: library.lua
+    source: file://retention.lua
+    modules: [hash, json, time]
+  - name: catalog
+    kind: library.lua
+    source: file://catalog.lua
+  - name: activity
+    kind: library.lua
+    source: file://activity.lua

@@ -1,16 +1,29 @@
 // SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 export type Version = string | number
-export type Value = string | boolean | null
+export type Value = string | string[] | boolean | null
 export interface Field {
   id: string
   label: string
-  type: 'text' | 'email' | 'textarea' | 'choice' | 'lookup' | 'decimal' | 'date' | 'toggle' | 'file'
+  type:
+    | 'text'
+    | 'email'
+    | 'textarea'
+    | 'choice'
+    | 'lookup'
+    | 'decimal'
+    | 'date'
+    | 'toggle'
+    | 'file'
+    | 'multi'
+    | 'ranking'
+    | 'rating'
   required?: boolean
   control?: string
   help?: string
   max?: number
   wide?: boolean
   options?: string[]
+  points?: number[]
   when?: { field: string; equals: string | boolean }
 }
 export interface Section {
@@ -18,6 +31,7 @@ export interface Section {
   title: string
   fields: Field[]
   repeated?: boolean
+  when?: Field['when']
 }
 export interface Definition {
   title: string
@@ -31,6 +45,9 @@ export interface Definition {
   frame?: string
   submit?: string
   thanks?: string
+  resume?: boolean
+  insights?: boolean
+  outcomes?: { minimum: number; message: string }[]
 }
 export type Draft = Record<string, { id: string; values: Record<string, Value> }[]>
 export type Path = { section: string; rowId: string; field?: string }
@@ -73,6 +90,7 @@ export interface Host {
   focus?(issue: Issue): MaybeAsync<void>
 }
 export function initial(definition: Definition): Draft
+export function activeSections(definition: Definition, draft: Draft): Section[]
 export function activeFields(section: Section, values: Record<string, Value>): Field[]
 export function projectAnswers(definition: Definition, draft: Draft, flags?: Flags): Draft
 export function validate(

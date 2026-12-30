@@ -60,3 +60,9 @@ button {
     font-size: 2rem;
   }
 }
+.embedded { display: flow-root; min-height: 0; }
+.embedded.split { display: grid; }
+@media (max-width:800px) { .embedded.split {display:flow-root} }
+.progress {display:flex; gap:10px; flex-wrap:wrap; margin:10px auto 16px; color:#245048; font-size:14px; line-height:1.5}
+.progress button {padding:10px 14px}
+.progress button + button {background:white; color:#245048}

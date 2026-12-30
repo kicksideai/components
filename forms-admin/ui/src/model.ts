@@ -2,6 +2,9 @@
 import { api } from '@wippy-fe/proxy'
 import {
   Type,
+  Star,
+  ListOrdered,
+  ListTodo,
   AtSign,
   AlignLeft,
   CalendarDays,
@@ -19,6 +22,9 @@ export const tools = {
   decimal: ['Decimal', Hash],
   toggle: ['Yes or no', CheckSquare2],
   choice: ['Choice', ListChecks],
+  multi: ['Multiple answers', ListTodo],
+  rating: ['Rating', Star],
+  ranking: ['Ranking', ListOrdered],
   lookup: ['Lookup', Search],
   file: ['Attachment', Paperclip],
 } as const
@@ -32,6 +38,7 @@ export interface Field {
   wide?: boolean
   max?: number
   options?: string[]
+  points?: number[]
   control?: 'cards'
   when?: { field: string; equals: string | boolean }
 }
@@ -40,6 +47,7 @@ export interface Section {
   title: string
   fields: Field[]
   repeated?: boolean
+  when?: Field['when']
 }
 export interface Definition {
   title: string
@@ -53,6 +61,9 @@ export interface Definition {
   frame?: string
   submit?: string
   thanks?: string
+  outcomes?: { minimum: number; message: string }[]
+  resume?: boolean
+  insights?: boolean
 }
 export interface Summary {
   id: string
@@ -67,10 +78,14 @@ export interface FormData {
   version: number
   live: number
   definition: Definition
+  older?: boolean
+  more?: boolean
   revisions: { revision: number; created: number }[]
   invitations: { id: string; expires: number; state: string }[]
 }
 export interface ResponseRow {
+  score?: number
+  erased: number
   id: string
   seq: number
   created: string
@@ -94,7 +109,8 @@ export async function command<T>(action: string, payload: object = {}): Promise<
 export const uid = () => 'f' + crypto.randomUUID().slice(0, 8)
 export function field(type: Kind): Field {
   const f: Field = { id: uid(), label: tools[type][0], type }
-  if (type === 'choice' || type === 'lookup') f.options = ['First option', 'Second option']
+  if (type === 'rating') f.options = ['1', '2', '3', '4', '5']
+  if (['choice', 'lookup', 'ranking', 'multi'].includes(type)) f.options = ['First option', 'Second option']
   return f
 }
 export function starter(type: string): Definition {

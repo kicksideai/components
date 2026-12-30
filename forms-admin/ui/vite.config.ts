@@ -47,6 +47,10 @@ export default defineConfig({
       input: { index: resolve(moduleRoot, "src/index.ts") },
       external: ["/kickside-forms/element.js", "@wippy-fe/proxy", ...Object.keys(hostImportMap.imports)],
       output: {
+        // The lazy root and entry must share Vue injection keys.
+        manualChunks(id) {
+          if (id.includes("/@wippy-fe/webcomponent-") || id.includes("/@wippy-fe/theme/")) return "wc-runtime"
+        },
         entryFileNames: "[name].js",
         chunkFileNames: "[name]-[hash].js",
         assetFileNames: "[name]-[hash][extname]",

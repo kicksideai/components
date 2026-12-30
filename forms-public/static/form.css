@@ -171,3 +171,14 @@ h2,
     grid-template-columns: 1fr;
   }
 }
+.selections label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #becccf;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.selections input { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--brand); }
+.selections label:has(:checked) { background: var(--tint); border-color: var(--brand); }

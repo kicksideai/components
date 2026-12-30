@@ -7,7 +7,10 @@ local uuid = require("uuid")
 local hash = require("hash")
 local crypto = require("crypto")
 local base64 = require("base64")
+local activity = require("activity")
 local schema = require("schema")
+local retention = require("retention")
+local catalog = require("catalog")
 local M = {}
 
 local function unavailable()
@@ -42,7 +45,7 @@ local function transaction(work)
         db:release()
         return unavailable()
     end
-    local code, value = work(tx, schema.origin(config.meta.origin) or "disabled")
+    local code, value = work(tx, schema.origin(config.meta.origin) or "disabled",config.meta.retention_days)
     local done_err
     if code < 400 then
         local _, commit_err = tx:commit()
@@ -69,8 +72,17 @@ local function revision(tx,id,rev)
     if type(body) ~= "string" then return nil, errors.new({kind=errors.INTERNAL,message="Invalid revision"}) end
     return json.decode(body)
 end
-function M.stored(ref)
-    return transaction(function(tx, _origin)
+local function owns(tx,id,actor)
+    local row,err = first(tx,"SELECT id FROM kickside_forms_catalog WHERE id=$1 AND owner_id=$2",{id,actor})
+    return row~=nil,err
+end
+function M.stored(ref,actor,all)
+    return transaction(function(tx,_origin,_setting)
+        if not all then
+            local allowed,err = owns(tx,ref.id,actor)
+            if err then return unavailable() end
+            if not allowed then return fail(404,"Revision unavailable.") end
+        end
         local d, d_err = revision(tx,ref.id,tonumber(ref.revision) or -1)
         if d_err then return unavailable() end
         if not d then return fail(404,"Revision unavailable.") end
@@ -111,13 +123,15 @@ local function response_page(tx, id, after)
     if type(after) ~= "number" or after < 0 or after % 1 ~= 0 then
         return fail(400, "Invalid response cursor.")
     end
-    local form, form_err = first(tx, "SELECT seq FROM kickside_forms_catalog WHERE id=$1", {id})
+    local form, form_err = first(tx, "SELECT seq,removals,live FROM kickside_forms_catalog WHERE id=$1", {id})
     if form_err then return unavailable() end
     if not form then return fail(404, "Form unavailable.") end
-    local page = {responses={}, count=form.seq, labels={}}
+    local counts, counts_err = activity.read(tx,id,form.live)
+    if counts_err then return unavailable() end
+    local page = {responses={}, count=form.seq, labels={}, counts=counts, removals=form.removals, live=form.live}
     if after >= form.seq then return 200, page end
     local bounds = {id, after, math.min(after+100, form.seq)}
-    local rows, row_err = query(tx, [[SELECT id,seq,revision,created,answers,placement
+    local rows, row_err = query(tx, [[SELECT id,seq,revision,created,answers,placement,erased,score
         FROM kickside_forms_responses WHERE form_id=$1 AND seq>$2 AND seq<=$3 ORDER BY seq]], bounds)
     if row_err then return unavailable() end
     local revisions, rev_err = query(tx, [[SELECT revision,body FROM kickside_forms_revisions
@@ -129,11 +143,20 @@ local function response_page(tx, id, after)
         local pinned, decode_err = json.decode(item.body)
         if decode_err or not pinned then return unavailable() end
         local names = {}
+        local scored = false
         for _, section in ipairs(pinned.sections) do
             names[section.id] = section.title
-            for _, field in ipairs(section.fields) do names[field.id] = field.label end
+            for _, field in ipairs(section.fields) do
+                names[field.id] = field.label
+                if field.points then scored = true end
+            end
         end
         page.labels[tostring(item.revision)] = names
+        if not scored then
+            for _,row in ipairs(rows) do
+                if row.revision==item.revision then row.score=nil end
+            end
+        end
     end
     local files, files_err = query(tx, [[SELECT id,label,receipt FROM kickside_forms_files
         WHERE form_id=$1 AND receipt IN (SELECT id FROM kickside_forms_responses
@@ -157,21 +180,60 @@ local function response_page(tx, id, after)
     return 200, page
 end
 
-function M.admin(b,actor)
-    return transaction(function(tx,origin)
+function M.retire(now: integer)
+    return transaction(function(tx,_origin,setting)
+        local days=tonumber(setting)
+        if not days or days<0 or days>36500 or days%1~=0 then
+            return fail(400,"Invalid response retention window.")
+        end
+        local report,err=retention.sweep(tx,now,math.floor(days))
+        if err then return unavailable() end
+        return 200,report
+    end)
+end
+
+function M.admin(b,actor,all)
+    return transaction(function(tx,origin,_setting)
         local now=time.now():unix()
         local action=b.action
         if action=="publish" and origin=="disabled" and type(b.definition)=="table" and (b.definition.audience or "internal")~="internal" then
             return fail(409,"Configure Forms Public before publishing external forms.")
         end
+        if not all and action~="list" and b.id~=nil then
+            if not identifier(b.id) then return fail(400,"Select a form.") end
+            local allowed,err = owns(tx,b.id,actor)
+            if err then return unavailable() end
+            if not allowed then return fail(404,"Form unavailable.") end
+        end
         if action=="save" or action=="publish" then return save(tx,b,actor,now) end
         if action=="list" then
-            local forms, err = query(tx,"SELECT id,title,version,live,changed,seq FROM kickside_forms_catalog ORDER BY changed DESC,id")
+            local search=b.search
+            if search==nil then search="" end
+            if type(search)~="string" or #search>1024 or not catalog.valid(b.offset) then
+                return fail(400,"Invalid catalog search.")
+            end
+            local forms,more,err=catalog.list(tx,actor,all,search,b.offset or 0)
             if err then return unavailable() end
-            return 200,{origin=origin,forms=forms}
+            return 200,{origin=origin,forms=forms,more=more}
         end
         local id=b.id
         if not identifier(id) then return fail(400,"Select a form.") end
+        if action=="status" then
+            local info, err = first(tx,"SELECT seq,version,live,removals FROM kickside_forms_catalog WHERE id=$1",{id})
+            if err then return unavailable() end
+            if not info then return fail(404,"Form unavailable.") end
+            return 200,info
+        end
+        if action=="erase" and identifier(b.receipt) then
+            local row,err=first(tx,[[SELECT id,form_id,actor_id,request_id FROM kickside_forms_responses
+                WHERE id=$1 AND form_id=$2 AND erased=0]],{b.receipt,id})
+            if err then return unavailable() end
+            if not row then return fail(404,"Response unavailable.") end
+            local removed,erase_err=retention.erase(tx,row)
+            if erase_err then return unavailable() end
+            if not removed then return fail(404,"Response unavailable.") end
+            return 200,{ok=true}
+        end
         if action=="responses" then return response_page(tx,id,b.after) end
         if action=="invite" then
             if origin=="disabled" then return fail(409,"Configure Forms Public before issuing invitations.") end
@@ -181,16 +243,18 @@ function M.admin(b,actor)
         if row_err then return unavailable() end
         if not row then return fail(404,"Form unavailable.") end
         if action=="get" then
-            local revisions, rev_err = query(tx,"SELECT revision,created FROM kickside_forms_revisions WHERE form_id=$1 ORDER BY revision DESC",{id})
-            if rev_err then return unavailable() end
-            local invitations, inv_err = query(tx,"SELECT id,expires,state FROM kickside_forms_invites WHERE form_id=$1 AND revision=$2 ORDER BY expires DESC",{id,row.live})
-            if inv_err then return unavailable() end
+            if not catalog.valid(b.revisionsOffset) or not catalog.valid(b.invitesOffset) then
+                return fail(400,"Invalid history position.")
+            end
+            local history,err=catalog.history(tx,row,b.revisionsOffset or 0,b.invitesOffset or 0)
+            if err then return unavailable() end
             return 200,{id=id,version=row.version,live=row.live,seq=row.seq,definition=json.decode(row.draft),
-                revisions=revisions,invitations=invitations}
+                revisions=history.revisions,invitations=history.invitations,older=history.older,more=history.more}
         elseif action=="download" and identifier(b.file) then
             local file, file_err = first(tx,"SELECT content,label FROM kickside_forms_files WHERE id=$1 AND form_id=$2 AND receipt<>''",{b.file,id})
             if file_err then return unavailable() end
             if file then return 200,file end
+            return fail(404,"Attachment unavailable.")
         elseif action=="withdraw" then
             local updated, update_err = write(tx,"UPDATE kickside_forms_catalog SET live=0,version=version+1 WHERE id=$1 AND version=$2",{id,tonumber(b.version) or -1})
             if update_err then return unavailable() end
@@ -235,7 +299,8 @@ local function upload(tx,b,d,actor,now)
         (ext=="txt" and not bytes:find("[%z\1-\8\11\12\14-\31]"))) then
         return fail(422,"Choose a PNG, JPEG, PDF or plain text file.")
     end
-    if not write(tx,"DELETE FROM kickside_forms_files WHERE receipt='' AND expires<=$1",{now}) then return unavailable() end
+    local _,expiry_err=retention.expire_files(tx,now)
+    if expiry_err then return unavailable() end
     local count, count_err = first(tx,[[SELECT COUNT(*) AS n FROM kickside_forms_files WHERE form_id=$1 AND request_id=$2 AND receipt='']],{b.id,b.request})
     if count_err then return unavailable() end
     if tonumber(count.n)>=12 then return fail(429,"Attachment limit reached.") end
@@ -251,7 +316,7 @@ end
 local function fingerprint(d,answers,rev)
     local parts={tostring(rev)}
     for _,s in ipairs(d.sections) do
-        for _,r in ipairs(answers[s.id]) do
+        for _,r in ipairs(answers[s.id] or {}) do
             parts[#parts+1]=json.encode({s.id,r.id})
             for _,f in ipairs(s.fields) do
                 local v=r.values[f.id]
@@ -263,7 +328,7 @@ local function fingerprint(d,answers,rev)
 end
 function M.respond(b,actor,origin)
     if not identifier(b.id) then return fail(404,"Form unavailable.") end
-    return transaction(function(tx,allowed)
+    return transaction(function(tx,allowed,_setting)
         local id=b.id
         local now=time.now():unix()
         if not actor and allowed=="disabled" then return fail(404,"Form unavailable.") end
@@ -278,6 +343,12 @@ function M.respond(b,actor,origin)
         local d, d_err = revision(tx,id,row.live)
         if d_err then return unavailable() end
         if not d or (not actor and (d.audience or "internal")=="internal") then return fail(404,"Form unavailable.") end
+        if b.action=="activity" then
+            if actor or b.revision~=row.live or not activity.allowed(d,b.event) then return fail(400,"Invalid activity.") end
+            local err=activity.increment(tx,id,row.live,b.event)
+            if err then return unavailable() end
+            return 200,{ok=true}
+        end
         if b.action=="shell" then
             return 200,{template=d.audience=="open" and d.template or "shell",title=d.audience=="open" and d.title or "Invitation", frame=d.audience=="open" and schema.origin(d.frame) or ""}
         end
@@ -299,19 +370,22 @@ function M.respond(b,actor,origin)
         end
         actor=actor or "visitor"
         if b.action=="open" and (not invite or invite.state=="active") then
-            return 200,{definition=schema.project(d),revision=row.live}
+            return 200,{definition=schema.project(d),revision=row.live,frame=d.audience=="open" and schema.origin(d.frame) or nil}
         end
         if not identifier(b.request) or #b.request<24 or b.revision~=row.live then return fail(409,"Reopen this form to get its current revision.") end
         if b.action=="upload" and (not invite or invite.state=="active") then return upload(tx,b,d,actor,now) end
         if b.action~="submit" then return fail(403,"Request unavailable.") end
         local issue,files=schema.validate(d,b.answers)
         if issue then return 422,{issue=issue,message=issue.message} end
+        local score,ending=schema.outcome(d,b.answers)
         local digest=fingerprint(d,b.answers,b.revision)
-        local prior, prior_err = first(tx,[[SELECT id,fingerprint FROM kickside_forms_responses WHERE form_id=$1 AND actor_id=$2 AND request_id=$3]],{id,actor,b.request})
+        local prior, prior_err = first(tx,[[SELECT id,fingerprint FROM kickside_forms_responses
+            WHERE form_id=$1 AND ((actor_id=$2 AND request_id=$3) OR (actor_id='' AND request_id=$4))]],
+            {id,actor,b.request,retention.marker(id,actor,b.request)})
         if prior_err then return unavailable() end
         if prior then
             if prior.fingerprint~=digest then return fail(409,"This request has already been accepted.") end
-            return 200,{receipt=prior.id}
+            return 200,{receipt=prior.id,score=score,ending=ending}
         end
         if invite then
             local consumed, consume_err = write(tx,"UPDATE kickside_forms_invites SET state='used' WHERE id=$1 AND state='active'",{invite.id})
@@ -329,10 +403,14 @@ function M.respond(b,actor,origin)
             end
         end
         if not write(tx,"UPDATE kickside_forms_catalog SET seq=seq+1 WHERE id=$1",{id}) then return unavailable() end
-        if not write(tx,[[INSERT INTO kickside_forms_responses(id,form_id,revision,seq,request_id,actor_id,fingerprint,answers,placement,created)
-            VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)]],{receipt,id,row.live,row.seq+1,b.request,actor,digest,
-            json.encode(b.answers),d.placement or "",time.now():utc():format(time.RFC3339)}) then return unavailable() end
-        return 201,{receipt=receipt}
+        if not write(tx,[[INSERT INTO kickside_forms_responses(id,form_id,revision,seq,request_id,actor_id,fingerprint,answers,placement,created,score)
+            VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)]],{receipt,id,row.live,row.seq+1,b.request,actor,digest,
+            json.encode(b.answers),d.placement or "",time.now():utc():format(time.RFC3339),score}) then return unavailable() end
+        if actor=="visitor" and d.insights then
+            local err=activity.increment(tx,id,row.live,"completed")
+            if err then return unavailable() end
+        end
+        return 201,{receipt=receipt,score=score,ending=ending}
     end)
 end
 
@@ -356,7 +434,7 @@ function M.pull(req)
         if parse_err or not parsed then return invalid("Expected an RFC3339 timestamp.") end
         since = parsed:utc():format(time.RFC3339)
     end
-    local status,result=transaction(function(tx, _origin)
+    local status,result=transaction(function(tx,_origin,_setting)
         local cursor=req.cursor or {}
         local after=math.max(tonumber(cursor.seq) or 0,start or 0)
         if cursor.phase=="live" and not cursor.seq and not start and since == "" then
@@ -365,14 +443,14 @@ function M.pull(req)
             after=row and row.seq or 0
         end
         local limit=math.min(200,math.max(1,math.floor(tonumber(req.limit) or 100)))
-        local rows, rows_err = query(tx,[[SELECT id,seq,created,revision,placement,answers FROM kickside_forms_responses
-            WHERE form_id=$1 AND seq>$2 AND ($3='' OR placement=$3) AND created>=$5 ORDER BY seq LIMIT $4]],
+        local rows, rows_err = query(tx,[[SELECT id,seq,created,revision,placement,answers,score FROM kickside_forms_responses
+            WHERE form_id=$1 AND erased=0 AND seq>$2 AND ($3='' OR placement=$3) AND created>=$5 ORDER BY seq LIMIT $4]],
             {config.form_id,after,config.placement or "",limit,since})
         if rows_err then return unavailable() end
         local items={}
         for _,r in ipairs(rows) do
             items[#items+1]={item_key=r.id,dedup_key=r.id,op="upsert",occurred_at=r.created,
-                payload={form_id=config.form_id,revision=r.revision,submission_id=r.id,placement=r.placement,fields=json.decode(r.answers)}}
+                payload={form_id=config.form_id,revision=r.revision,submission_id=r.id,score=r.score,placement=r.placement,fields=json.decode(r.answers)}}
             after=r.seq
         end
         return 200,{success=true,items=items,next_cursor={seq=after},has_more=#items>=limit}
@@ -382,7 +460,7 @@ function M.pull(req)
 end
 function M.accepted(actor,id,request,rev,receipt)
     if not identifier(id) or not identifier(request) or not identifier(receipt) then return false end
-    local status,ok=transaction(function(tx, _origin)
+    local status,ok=transaction(function(tx,_origin,_setting)
         local row, row_err = first(tx,[[SELECT revision FROM kickside_forms_responses WHERE id=$1 AND actor_id=$2
             AND form_id=$3 AND request_id=$4]],{receipt,actor,id,request})
         if row_err then return unavailable() end

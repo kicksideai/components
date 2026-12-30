@@ -27,6 +27,8 @@ entries:
         value: app:api
       - name: kickside.forms:ui_server
         value: app:gateway
+      - name: kickside.forms:retention_days
+        value: "30"
       - name: kickside.forms:public_origin
         value: http://127.0.0.1:8097
   - name: migration
@@ -48,6 +50,8 @@ entries:
     method: run
     modules:
       - uuid
+      - sql
+      - time
     source: file://forms_test.lua
     imports:
       test: wippy.test:test

@@ -62,7 +62,7 @@ Keep the listener private behind a TLS proxy. Route only the dedicated Forms ori
 
 Set the public origin to `disabled` to pause external delivery. Existing public pages become unavailable and editors cannot create new invitations. This preserves published records and unexpired invitations. Withdraw a form or revoke its invitations for permanent removal of access. Use an HTTPS origin without a path. HTTP is limited to localhost and 127.0.0.1 for development.
 
-Grant **Answer workspace forms** to participants. **Manage forms and responses** covers all forms, response downloads and the automation source in this installation. Treat it as an administrative permission. Grant provider access only to trusted editors. The source reads accepted records including their field values. Check destination access and data retention before connecting a workflow.
+Grant **Answer workspace forms** to participants. **Create and manage own forms** limits a designer to forms they created, including access to published database revisions and response files. For scoped designers also grant **Open the Forms designer in System** from Forms Admin. **Manage forms and responses** covers all forms, response downloads and the automation source in this installation. Treat it as an administrative permission. Grant provider access only to trusted editors. The source reads accepted records including their field values. Check destination access and data retention before connecting a workflow.
 
 ## Definition contract
 
@@ -88,7 +88,11 @@ A minimal definition looks like this.
 }
 ```
 
-The schema permits 1–24 sections with 1–48 fields each. IDs start with a letter and are unique across a definition. Mark a section repeated to accept 1–50 keyed rows. Fields use text, email, textarea, decimal, date, toggle, choice, lookup or file. Use decimal strings, YYYY-MM-DD dates and booleans. Lookup and choice require a list of options. A condition references an earlier field in the same row. Inactive values stay in the draft and are excluded from submission. The server independently checks the pinned revision, allowed keys, row identity, conditions, types, byte limits and attachment ownership.
+The schema permits 1–24 sections with 1–48 fields each. IDs start with a letter and are unique across a definition. Mark a section repeated to accept 1–50 keyed rows. Fields use text, email, textarea, decimal, date, toggle, choice, lookup, rating, multi, ranking or file. Use decimal strings, YYYY-MM-DD dates and booleans. Lookup and choice require a list of options. A condition references an earlier field in the same row. Inactive values stay in the draft and are excluded from submission. The server independently checks the pinned revision, allowed keys, row identity, conditions, types, byte limits and attachment ownership.
+
+For guided steps, a section can use `"when":{"field":"attending","equals":true}` with an earlier nonrepeating toggle, choice or rating. Skipping a step also skips rules sourced from it. Multiple answers use a unique array of listed options. A ranking orders every option once. Ratings use option strings, including for numeric scales. Add a parallel array of integer `points` to a rating or choice. The server sums visible answers across rows and chooses the highest qualifying threshold from the ordered `outcomes` array. Each outcome has a minimum and message. Scores and logic are unsuitable for secret assessments since the browser receives the question definitions.
+
+The admin endpoint accepts `list` with a literal search string and zero-based offset. It returns up to 50 entries and a more flag. Use `get` with revisionsOffset and invitesOffset for independent pages of 50. The older and more flags apply to revisions and invitations respectively. Response pages use an exclusive sequence cursor named after and return up to 100 rows. Count includes erased positions. Subtract removals for the active total.
 
 ## Embed
 
@@ -123,6 +127,12 @@ Mount a kickside-form with a definition and options. Supply send for submission 
 
 ## Operations
 
-Staged files are private SQL records with a one-hour lifetime. Expired staging is swept on upload. Limits are 1 MiB per file, 12 staged files per request and 256 staged per form. PNG, JPEG, PDF and plain text get basic content checks. Files are untrusted. There is no malware scanner or automatic accepted-response deletion. Define a scanning, backup and retention policy before accepting sensitive attachments.
+Staged files are private SQL records with a one-hour lifetime. Expired staging is swept on upload. Limits are 1 MiB per file, 12 staged files per request and 256 staged per form. PNG, JPEG, PDF and plain text get basic content checks. Files are untrusted. No malware scanner is bundled. Define a scanning, backup and retention policy before accepting sensitive attachments.
+
+On hosts with the KickSide retention service, the Forms owner checks expired staging in batches of 64 and requests another check within an hour. The optional installation parameter `kickside.forms:retention_days` defaults to the string `"0"`, which leaves accepted records in place. Setting 1–36500 days applies to existing and future responses across the installation. Each pass erases up to 32 eligible records. Confirm the host runs retention before depending on automatic deletion.
+
+Manual and scheduled erasure remove stored answers, scores, actor identifiers and linked files in one transaction. A sequence marker, receipt, revision, placement, timestamp and one-way request marker remain to preserve pagination and reject retries. Future workflow pulls skip erased responses. Existing workflow copies, backups and aggregate counters have independent lifetimes.
+
+This is an initial schema for new installations. Recreate disposable databases made with an earlier development schema before installing this build.
 
 Run `make verify` and `make test-pg` with Node 22 and Wippy. PostgreSQL defaults are in test/.wippy.yaml. Override with WIPPY_ARGS for an isolated test database. The browser tests and environment settings are documented in test/live/README.md.
