@@ -443,7 +443,8 @@ local function define()
                 local out, err = h.call("direct", { target = "app:bounded_apply", input = { offset_ms = -1, request = {
                     board_id = h.id, mode = mode, ops = { create("Too late") } } } })
                 test.is_nil(out)
-                test.eq(assert(err):kind(), errors.TIMEOUT, steps.detail(err))
+                test.eq(assert(err):kind(), errors.UNAVAILABLE, steps.detail(err))
+                test.eq(err:details().code, "busy")
             end
             test.eq(commits(h), before)
             test.eq(steps.call(h, "count", {}).total, 0)
