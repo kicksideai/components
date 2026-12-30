@@ -72,7 +72,7 @@ end
 
 function M.pull(person, request)
     request.cursor = request.cursor or {}
-    return person.call("kickside.forms.binding:pull", request, "app:probe_calls")
+    return person.call("kickside.forms.binding:pull", request)
 end
 
 function M.sql(statement, args)

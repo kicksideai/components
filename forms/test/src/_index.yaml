@@ -287,9 +287,15 @@ entries:
   - name: probe_calls
     kind: security.policy
     policy:
-      resources: [kickside.forms.binding:pull, kickside.forms.binding:validate_receipt, kickside.forms.binding:request_form, kickside.forms.command:retire]
+      resources: [app:item_type, kickside.forms.command:retire]
       actions: [funcs.call]
       effect: allow
+  # Finds an Inbox item type under the caller's own scope, as Inbox does.
+  - name: item_type
+    kind: function.lua
+    source: file://item_type.lua
+    method: run
+    modules: [registry]
   # Reports what the public listener's own scope may do.
   - name: visitor_rights
     kind: function.lua
