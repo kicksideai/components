@@ -58,6 +58,7 @@ local function plugin_view(result: Map): Map
 end
 
 local function define()
+    local extension_case = fixture.bare_profile() and test.it_skip or test.it
     test.describe("Settings cache emptied while a transaction is open", function()
         test.it("answers an item query", function()
             local h = fixture.board()
@@ -90,7 +91,7 @@ local function define()
             test.is_true(completes(source, "plan_move", operations.move_request(target, id, "emptied")).allowed)
         end)
 
-        test.it("reads the schema of a board whose plugin has deployment settings", function()
+        extension_case("reads the schema of a board whose plugin has deployment settings", function()
             local view = plugin_view(completes(plugin_board(), "get_schema", { include_extensions = true }))
             test.eq((view.lifecycle :: Map).state, "ready")
             test.eq((view.config :: Map).minimum, 2)
@@ -98,7 +99,7 @@ local function define()
     end)
 
     test.describe("unreadable Settings", function()
-        test.it("fail the plugin that declares them and leave the schema readable", function()
+        extension_case("fail the plugin that declares them and leave the schema readable", function()
             local answered = assert(answer(plugin_board(), "get_schema", {}, { namespace = "app.model_settings" }))
             local lifecycle = plugin_view(answered.result :: Map).lifecycle :: Map
             test.eq(lifecycle.state, "failed")
