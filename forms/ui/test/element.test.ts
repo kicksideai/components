@@ -204,3 +204,9 @@ test('a request that is too large without a long answer is explained', async () 
   expect(send).not.toHaveBeenCalled()
   expect(get('form > .error').textContent).toBe('Your answers are too long to send. Remove some items first.')
 })
+
+test.each(['choice', 'lookup'] as const)('a %s keeps the spaces of its options', (type) => {
+  form.mount(definition({ id: 'zone', label: 'Zone', type, options: ['North  gate', 'South'] }), { send: unused })
+  const offered = [...form.shadowRoot!.querySelectorAll('option')].map((option) => option.getAttribute('value'))
+  expect(offered.filter(Boolean)).toEqual(['North  gate', 'South'])
+})

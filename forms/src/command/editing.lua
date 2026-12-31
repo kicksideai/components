@@ -107,13 +107,13 @@ local function get(b: types.Command, held: integer): (unknown?, error?)
         if history_err then return nil, history_err end
         local invited, invited_err, more = invitations.list(tx, form.id, invites_offset)
         if invited_err then return nil, invited_err end
-        local audience = "internal"
+        local audience, frame = "internal", nil :: string?
         if form.live > 0 then
             local live, live_err = forms.revision(tx, form.id, form.live)
             if live_err or not live then return nil, live_err end
-            audience = live.audience or "internal"
+            audience, frame = live.audience or "internal", live.frame
         end
-        return {id = form.id, version = form.version, live = form.live, audience = audience, access = held,
+        return {id = form.id, version = form.version, live = form.live, audience = audience, frame = frame, access = held,
             definition = definition, revisions = revisions, invitations = invited, older = older, more = more}
     end)
 end

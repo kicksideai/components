@@ -13,6 +13,12 @@ function button(text, fn, cls = '') {
   b.onclick = fn
   return b
 }
+// A text without its own value loses repeated spaces.
+function listed(text) {
+  const option = el('option', '', text)
+  option.value = text
+  return option
+}
 class ChoiceCards extends HTMLElement {
   set model({ options, value, edit }) {
     this.setAttribute('role', 'group')
@@ -183,7 +189,7 @@ export class FormElement extends HTMLElement {
       input = el('select')
       const none = el('option', '', 'Select…')
       none.value = ''
-      input.append(none, ...(f.options ?? ['Yes', 'No']).map((v) => el('option', '', v)))
+      input.append(none, ...(f.options ?? ['Yes', 'No']).map(listed))
       input.value =
         f.type === 'toggle' && typeof value === 'boolean' ? (value ? 'Yes' : 'No') : (value ?? '')
       input.onchange = () =>
@@ -247,7 +253,7 @@ export class FormElement extends HTMLElement {
       if (f.type === 'lookup') {
         const list = el('datalist')
         list.id = id + '-options'
-        list.append(...f.options.map((option) => el('option', '', option)))
+        list.append(...f.options.map(listed))
         wrap.append(list)
         input.setAttribute('list', list.id)
       }
