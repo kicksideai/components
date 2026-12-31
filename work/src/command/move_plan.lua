@@ -18,7 +18,6 @@ local rules = require("rules")
 local types = require("types")
 local domain = require("domain")
 local prepare = require("prepare")
-local defaults = require("defaults")
 local receipts = require("receipts")
 local clock = require("clock")
 local consts = require("consts")
@@ -48,10 +47,10 @@ function M.access(request: domain.MoveRequest): error?
     return writer.require_access(request.to_board, component.ACCESS.WRITE :: integer)
 end
 
-local function build(tx: storage.Transaction, source: domain.Board, target: domain.Board, request: domain.MoveRequest, dialect: string, source_seq: integer): (domain.MovePlan?, error?)
+local function build(tx: storage.Transaction, source: domain.Board, target: domain.Board, request: domain.MoveRequest, dialect: string, storage_batch: integer, source_seq: integer): (domain.MovePlan?, error?)
     local plan: domain.MovePlan = { allowed = true, findings = {}, items = {}, links = {}, to_board = target.board_id,
         from_board = source.board_id, source_seq = math.max(source.applied_seq, source_seq), target_seq = target.applied_seq, target_digest = target.digest }
-    local ctx = prepare_context.context(tx, source, writer.actor_id(), writer.stamp_now(), dialect)
+    local ctx = prepare_context.context(tx, source, writer.actor_id(), writer.stamp_now(), dialect, storage_batch)
     local root, rerr = prepare_context.read(ctx, request.item)
     if rerr then return nil, rerr end
     if not root or root.life ~= "live" then return refused(plan, "move_item_unavailable", "move requires a live visible item"), nil end
@@ -172,7 +171,7 @@ function M.prepare(plan: domain.MovePlan, operation_id: string?): ({ domain.Writ
     for _, link in ipairs(plan.links) do ops[#ops + 1] = { op = "link", item = link.item, type = link.type, target = link.target } end
     local indices: { integer } = {}
     for i = 1, #ops do indices[i] = i end
-    local settings, serr = defaults.read()
+    local settings, serr = limits.plan()
     if serr or not settings then return nil, serr end
     local prepared, perr = database.with_db(function(db)
         return prepare.read(db, plan.to_board, ops, indices, writer.actor_id(), writer.stamp_now(), settings, deadline)
@@ -204,14 +203,14 @@ function M.plan(request: domain.MoveRequest): (domain.MovePlan?, error?)
     local source, target = pair.source, pair.target
     local perr = principals.resolve(source) or principals.resolve(target)
     if perr then return nil, perr end
-    local settings, settings_err = defaults.read()
+    local settings, settings_err = limits.plan()
     if not settings then return nil, settings_err end
     local plan, err = database.with_snapshot(deadline, function(tx: storage.Transaction, dialect: string): (domain.MovePlan?, error?)
-        local source_snapshot, source_err = prepare.board(tx, request.board_id, source, settings, dialect)
+        local source_snapshot, source_err = prepare.board(tx, request.board_id, source, settings.policy, dialect)
         if source_err or not source_snapshot then return nil, source_err end
-        local target_snapshot, target_err = prepare.board(tx, request.to_board, target, settings, dialect)
+        local target_snapshot, target_err = prepare.board(tx, request.to_board, target, settings.policy, dialect)
         if target_err or not target_snapshot then return nil, target_err end
-        return build(tx, source_snapshot, target_snapshot, request, dialect, covered)
+        return build(tx, source_snapshot, target_snapshot, request, dialect, settings.storage_batch, covered)
     end)
     if err or not plan or not plan.allowed then return plan :: domain.MovePlan?, err end
     local _, perr = M.prepare(plan :: domain.MovePlan, nil)

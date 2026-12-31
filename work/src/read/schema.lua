@@ -30,7 +30,7 @@ local function get_schema(request: domain.SchemaGetRequest, context: types.ReadC
     end
     local settings, serr = defaults.read()
     if serr or not settings then return nil, serr end
-    local result, err = access.with_snapshot(request.board_id, request, function(tx: storage_types.Executor, board: domain.Board, _dialect: string): (domain.SchemaView?, error?)
+    local selection, err = access.with_snapshot(request.board_id, request, function(tx: storage_types.Executor, board: domain.Board, _dialect: string): (types.SchemaSelection?, error?)
         local generation = request.generation or board.generation
         local row, err = schema_repo.generation(tx, board.board_id, generation)
         if err then return nil, err end
@@ -43,20 +43,23 @@ local function get_schema(request: domain.SchemaGetRequest, context: types.ReadC
         end
         local desired, derr = plugin_rows.list(tx, board.board_id)
         if derr then return nil, derr end
-        local selected, perr, admitted = plugins.list(board.board_id, desired or {}, row.compiled.plugins or {}, request.generation ~= nil)
-        if perr then return nil, perr end
-        local extensions: { domain.ConsumerPlacement }? = nil
-        if grants then
-            local placement_err: error?
-            extensions, placement_err = placements.list(board, grants, selected or {}, admitted or {})
-            if placement_err then return nil, placement_err end
-        end
         local parked, perr = job_repo.parked_migration(tx, board.board_id)
         if perr then return nil, perr end
-        return { pack = row.pack, plugins = selected, extensions = extensions, declaration = row.declaration, compiled = compiled, digest = row.digest, key_prefix = row.compiled.key_prefix,
-            migration_error = parked and parked.error or nil }, nil
+        return { board = board, states = desired or {}, activations = row.compiled.plugins or {},
+            view = { pack = row.pack, declaration = row.declaration, compiled = compiled, digest = row.digest, key_prefix = row.compiled.key_prefix,
+                migration_error = parked and parked.error or nil } }, nil
     end, context)
-    if err or not result then return nil, err end
+    if err or not selection then return nil, err end
+    -- Plugin settings can need a connection of their own, so plugins are listed after the snapshot.
+    local listed, lerr, admitted = plugins.list(request.board_id, selection.states, selection.activations, request.generation ~= nil)
+    if lerr or not listed then return nil, lerr end
+    local result = selection.view
+    result.as_of, result.plugins = selection.as_of, listed
+    if grants then
+        local extensions, placement_err = placements.list(selection.board, grants, listed, admitted or {})
+        if placement_err then return nil, placement_err end
+        result.extensions = extensions
+    end
     if request.generation == nil then plugins.projections(request.board_id, result.plugins or {}) end
     if request.check_plugins then
         for _, plugin in ipairs((result.plugins or {}) :: { domain.PluginView }) do
@@ -81,7 +84,7 @@ local function get_schema(request: domain.SchemaGetRequest, context: types.ReadC
         if perr then return nil, perr end
         result.outdated = pack_catalog.is_outdated(current, result.pack.version :: string, result.pack.digest :: string)
     end
-    result.generation = request.generation or result.generation
+    result.generation = request.generation or selection.generation
     return result :: domain.SchemaView, nil
 end
 

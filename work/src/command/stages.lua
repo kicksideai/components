@@ -19,6 +19,7 @@ local threads = require("threads")
 local read_threads = require("read_threads")
 local consts = require("consts")
 local limits = require("limits")
+local clock = require("clock")
 local data_error = require("data_error")
 local types = require("types")
 local apply_ops = require("apply_ops")
@@ -108,8 +109,9 @@ function M.launch(req: types.LaunchRequest): types.WorkflowResult
     local owned, ownership_err = stage_binding.launcher(board_id, launcher, execution)
     if ownership_err and not errors.is(ownership_err, errors.CONFLICT) then return data_error.failure(ownership_err) :: types.WorkflowResult end
     if owned ~= true then return launcher_denied() end
-    local deadline, err = limits.deadline("command_deadline_ms")
-    if not deadline then return data_error.failure(err :: error) :: types.WorkflowResult end
+    local settings, err = limits.read()
+    if not settings then return data_error.failure(err :: error) :: types.WorkflowResult end
+    local deadline = clock.deadline(settings.command_deadline_ms, time.now())
     local client, err = read_threads.open()
     if not client then return data_error.failure(err :: error) :: types.WorkflowResult end
     local covered, err = threads.await_head(client, board_id, consts.PROJECTION_KIND, deadline)
@@ -132,7 +134,7 @@ function M.launch(req: types.LaunchRequest): types.WorkflowResult
         local limit = board.compiled.policy.stage_max_active_runs or 0
         if limit > 0 then max_active_runs = limit end
         local current
-        current, refusal = report.current(prepare.context(db, board, writer.actor_id(), writer.stamp_now(), dialect),
+        current, refusal = report.current(prepare.context(db, board, writer.actor_id(), writer.stamp_now(), dialect, settings.storage_batch),
             { op = "report", item = token.item, visit = token.visit, attempt = token.attempt })
         return current, nil
     end)

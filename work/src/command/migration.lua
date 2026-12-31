@@ -86,7 +86,7 @@ local function close_departed(item: domain.Item, target: domain.State, state_map
 end
 
 local function migration_events(db: storage.Database, board: domain.Board, item: domain.Item, p: domain.Process, state_map: { [string]: string },
-    actor: string, at: string, trace_context: domain.TraceContext?): ({ domain.Event }?, error?)
+    actor: string, at: string, storage_batch: integer, trace_context: domain.TraceContext?): ({ domain.Event }?, error?)
     local events: { domain.Event } = {}
     local work = flow.copy(item)
     local state = state_map[item.state] or item.state
@@ -110,7 +110,7 @@ local function migration_events(db: storage.Database, board: domain.Board, item:
         end
     end
     work.category = process.category(p, work)
-    local ctx = prepare.context(db, board, actor, at, db:type())
+    local ctx = prepare.context(db, board, actor, at, db:type(), storage_batch)
     ctx.items[item.item_id], ctx.base[item.item_id] = work, item.version
     local settled, finding, err = flow.settle(board, work, p, board.model, process_context.run(ctx, board.model))
     if err then return nil, err end
@@ -162,7 +162,7 @@ function M.batch(request: types.BatchRequest): (types.BatchResult?, error?)
                     local state, rerr = route(db, board, item, p, generations)
                     if rerr then return nil, rerr end
                     if state then
-                        local events, eerr = migration_events(db, board, item, p, state, actor, at, trace_context)
+                        local events, eerr = migration_events(db, board, item, p, state, actor, at, settings.storage_batch, trace_context)
                         if eerr or not events then return nil, eerr end
                         writes[#writes + 1] = { group = "i:" .. item.item_id, events = events, ops = {},
                             expect_subject = "i:" .. item.item_id, expect_version = item.version }

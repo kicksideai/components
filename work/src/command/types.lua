@@ -23,7 +23,7 @@ type PrepareContext = {
     importing: boolean?,
     keyed: boolean?,
     auto: domain.AutoBudget, principal: domain.PrincipalDecl?, principal_error: error?,
-    db: storage.Executor, dialect: string, board: domain.Board, items: { [string]: domain.Item }, base: { [string]: integer },
+    db: storage.Executor, dialect: string, storage_batch: integer, board: domain.Board, items: { [string]: domain.Item }, base: { [string]: integer },
     peer_boards: { [string]: domain.Board }?, peer_errors: { [string]: error }?,
     comments: { [string]: domain.CommentRow }, comment_base: { [string]: integer }, links: { [string]: boolean },
     head_guard: integer?, child_delta: { [string]: integer }, moves: { storage.PathMove }, access: { [string]: boolean }, actor: string, now: string,

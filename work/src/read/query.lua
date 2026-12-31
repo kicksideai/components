@@ -3,7 +3,6 @@ local consts = require("consts")
 local item_repo = require("item_repo")
 local item_index = require("item_index")
 local storage_types = require("storage_types")
-local limits = require("limits")
 local peers = require("peers")
 local reference_page = require("reference_page")
 local groups = require("groups")
@@ -332,15 +331,13 @@ local function read_page(tx: storage_types.Executor, board: domain.Board, plan: 
     end
     include(flat)
     groups.include_rows(grouped, include)
-    local settings, settings_err = limits.read()
-    if settings_err or not settings then return nil, settings_err end
     local by_id: { [string]: domain.ItemView } = {}
     local include_gate, include_awaiting = includes(request.include, "gate"), includes(request.include, "awaiting")
     -- Group pages can select more than one ordinary page of documents.
     for first = 1, #ids, 200 do
         local batch: { string } = {}
         for i = first, math.min(first + 199, #ids) do batch[#batch + 1] = ids[i] end
-        local loaded, lerr = item_repo.many(tx, board.board_id, batch, settings.storage_batch)
+        local loaded, lerr = item_repo.many(tx, board.board_id, batch, allowance.storage_batch)
         if lerr or not loaded then return nil, lerr end
         for _, item in ipairs(loaded) do
             local view, verr = item_view.render(tx, board, item, include_gate, include_awaiting)

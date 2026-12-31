@@ -3,7 +3,6 @@ local item_repo = require("item_repo")
 local schema_repo = require("schema_repo")
 local item_index = require("item_index")
 local plan_rules = require("plan_rules")
-local limits = require("limits")
 local consts = require("consts")
 local graph_repo = require("graph_repo")
 local types = require("types")
@@ -163,9 +162,7 @@ local function admit_rollups(work: types.PrepareContext, plan: domain.OpPlan): d
             if event.body.previous then seeds[event.body.previous] = 1 end
             affected[#affected + 1] = seeds
         end
-        local settings, err = limits.read()
-        if not settings then return plan_rules.failed(err :: error) end
-        local _, err = graph_repo.admit(work.db, work.dialect, work.board, affected, consts.LIMITS.fold_rows, work.links, settings.storage_batch)
+        local _, err = graph_repo.admit(work.db, work.dialect, work.board, affected, consts.LIMITS.fold_rows, work.links, work.storage_batch)
         if err then return plan_rules.failed(err) end
     end
     return plan

@@ -1,9 +1,9 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local consts = require("consts")
 local database = require("database")
-local defaults = require("defaults")
 local domain = require("domain")
 local failure = require("failure")
+local limits = require("limits")
 local plan_rules = require("plan_rules")
 local prepare = require("prepare")
 local receipts = require("receipts")
@@ -64,10 +64,10 @@ function M.apply(request: domain.ApplyRequest, boundary: domain.Deadline?, names
         source = source, origin = request.origin, trace_context = request.trace_context, groups = groups,
         expected_head = request.expected_head, replay_only = request.replay_only, deadline = boundary, statuses = statuses,
     }
-    local settings: domain.Policy?
+    local settings: domain.PlanSettings?
     return writer.run(command, function(ctx: types.PlanContext): (types.WritePlan?, error?)
         if not settings then
-            local selected, err = defaults.read()
+            local selected, err = limits.plan()
             if not selected then return nil, err end
             settings = selected
         end
@@ -85,7 +85,7 @@ function M.apply(request: domain.ApplyRequest, boundary: domain.Deadline?, names
         end
         local prepared, plan_err = database.with_db(function(db)
             return prepare.read(db, ctx.board_id, ops, indices, ctx.actor, ctx.at,
-                settings :: domain.Policy, ctx.deadline, ctx.keyed, authority, generation)
+                settings :: domain.PlanSettings, ctx.deadline, ctx.keyed, authority, generation)
         end)
         if plan_err then return nil, plan_err end
         if not prepared then return nil, errors.new({ details = { code = "board_schema_missing" }, kind = errors.NOT_FOUND, message = "board has no schema" }) end

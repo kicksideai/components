@@ -19,7 +19,6 @@ entries:
     schema_repo: kickside.work.persist:schema_repo
     item_repo: kickside.work.persist:item_repo
     item_index: kickside.work.persist:item_index
-    limits: kickside.work.settings:limits
     plan_rules: kickside.work.domain:plans
     references: kickside.work.command:references
     domain: kickside.work:types
@@ -142,7 +141,7 @@ entries:
     domain: kickside.work:types
     types: kickside.work.command:types
     text: kickside.work.domain:text
-    defaults: kickside.work.settings:defaults
+    limits: kickside.work.settings:limits
 - name: create
   kind: library.lua
   meta:
@@ -256,7 +255,6 @@ entries:
     item_repo: kickside.work.persist:item_repo
     link_repo: kickside.work.persist:link_repo
     alias_repo: kickside.work.persist:alias_repo
-    limits: kickside.work.settings:limits
     plan_rules: kickside.work.domain:plans
     identifiers: kickside.work.domain:identifiers
     rules: kickside.work.domain:access_rules
@@ -385,7 +383,6 @@ entries:
     fields: kickside.work.domain:fields
     rules: kickside.work.domain:access_rules
     types: kickside.work.command:types
-    defaults: kickside.work.settings:defaults
     prepare: kickside.work.command:prepare
     receipts: kickside.work.command:receipts
     clock: kickside.work.domain:clock
@@ -512,6 +509,7 @@ entries:
     read_threads: kickside.work.read:threads
     consts: kickside.work.domain:consts
     limits: kickside.work.settings:limits
+    clock: kickside.work.domain:clock
     board_repo: kickside.work.persist:board_repo
     values: kickside.work.domain:values
     identifiers: kickside.work.domain:identifiers

@@ -38,7 +38,7 @@ function M.board(tx: storage_types.Executor, board_id: string, admitted: domain.
     return board, nil
 end
 
-function M.read(db: storage_types.Database, board_id: string, ops: { domain.Op }, indices: { integer }, actor: string, at: string, settings: domain.Policy, deadline: domain.Deadline?, keyed: boolean?, authority: types.TransitionAuthority?, generation: integer?): ({ board: domain.Board, ops: { domain.OpPlan } }?, error?)
+function M.read(db: storage_types.Database, board_id: string, ops: { domain.Op }, indices: { integer }, actor: string, at: string, settings: domain.PlanSettings, deadline: domain.Deadline?, keyed: boolean?, authority: types.TransitionAuthority?, generation: integer?): ({ board: domain.Board, ops: { domain.OpPlan } }?, error?)
     local access: { [string]: boolean } = {}
     local function cache(id: string, mask: integer): error?
         local key = id .. ":" .. mask
@@ -163,9 +163,9 @@ function M.read(db: storage_types.Database, board_id: string, ops: { domain.Op }
     end
     local plans: { domain.OpPlan } = {}
     local board, err = database.with_snapshot(deadline, function(tx, dialect): (domain.Board?, error?)
-        local board, board_err = M.board(tx, board_id, admitted, settings, dialect, generation)
+        local board, board_err = M.board(tx, board_id, admitted, settings.policy, dialect, generation)
         if board_err or not board then return nil, board_err end
-        local ctx = prepare_context.context(tx, board, actor, at, dialect)
+        local ctx = prepare_context.context(tx, board, actor, at, dialect, settings.storage_batch)
         ctx.keyed = keyed
         ctx.transition_authority = authority
         ctx.access = access
