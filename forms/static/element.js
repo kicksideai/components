@@ -192,6 +192,7 @@ export class FormElement extends HTMLElement {
       input = el('input')
       input.type = 'file'
       const fixed = Boolean(state.disabled || state.readOnly)
+      input.hidden = Boolean(fixed && value)
       const discard = () => {
         this.failedUploads.delete(id)
         this.uploads.delete(value)
@@ -292,12 +293,13 @@ export class FormElement extends HTMLElement {
     }
     this.root.className = d.theme ?? 'forest'
     const head = el('header')
-    head.append(el('h1', '', d.title))
+    if (!this.hasAttribute('untitled')) head.append(el('h1', '', d.title))
     if (d.description) head.append(el('p', '', d.description))
     if (steps) head.append(el('small', 'progress'))
     const progress = el('slot')
     progress.name = 'progress'
-    form.append(head, progress)
+    if (head.hasChildNodes()) form.append(head)
+    form.append(progress)
     for (const s of steps || single ? [d.sections[this.index]] : d.sections) {
       const section = el('fieldset')
       section.append(el('legend', '', s.title))

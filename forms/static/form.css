@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 */
 /* The form takes the colours of the KickSide theme around it. A page outside
-   KickSide sets the branded attribute and gets the theme its author chose. */
+   KickSide sets the branded attribute and gets the theme its author chose. A page
+   that shows the title of the form itself sets the untitled attribute. */
 :host {
   display: block;
   min-width: 0;
@@ -8,6 +9,9 @@
 }
 * {
   box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
 }
 :host > div {
   --brand: var(--p-primary-color);

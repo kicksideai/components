@@ -63,6 +63,7 @@ summary { cursor: pointer; padding-block: 8px; font-size: 13px; font-weight: 600
 .sections small, .access svg:last-child { margin-left: auto; }
 .toolbox svg, .mock svg { width: 16px; height: 16px; color: var(--p-text-muted-color); }
 .sections button:hover, .toolbox button:hover, .access:hover:not(:disabled) { background: var(--kx-surface-1); }
+.access:disabled { color: var(--p-text-muted-color); }
 .chosen { background: var(--kx-wash-primary); font-weight: 650; }
 .canvas { background: var(--kx-surface-1); border-inline: var(--line); padding: 14px 24px 40px; }
 .tools, .sheet, .preview > div { max-width: 760px; margin: 0 auto 14px; }

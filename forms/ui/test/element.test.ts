@@ -49,10 +49,31 @@ test.each([{ readOnly: true }, { enabled: false }, { disabled: true }])(
       send: unused,
     })
     expect(input('proof').disabled).toBe(true)
+    expect(input('proof').hidden).toBe(true)
     expect(get('.field small').textContent).toBe('File attached')
     expect(buttons()).toEqual(['Submit'])
   },
 )
+
+test('an attachment that can change keeps its file picker', () => {
+  form.mount(definition({ id: 'proof', label: 'Proof', type: 'file' }), {
+    values: rows({ proof: 'version' }),
+    send: unused,
+  })
+  expect(input('proof').hidden).toBe(false)
+})
+
+test('a page that shows the title itself gets the form without it', () => {
+  const visit = { ...definition({ id: 'proof', label: 'Proof', type: 'file' }), description: 'Bring a badge.' }
+  form.mount(visit, { send: unused })
+  expect(get('header h1').textContent).toBe('Visit')
+  form.setAttribute('untitled', '')
+  form.mount(visit, { send: unused })
+  expect(get('h1')).toBeNull()
+  expect(get('header p').textContent).toBe('Bring a badge.')
+  form.mount({ ...visit, description: undefined }, { send: unused })
+  expect(get('header')).toBeNull()
+})
 
 test('an attachment is sent as a file with its field and request', async () => {
   const send = vi.fn<Send>(async () => ({ file: 'version' }))
