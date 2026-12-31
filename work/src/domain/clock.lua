@@ -14,6 +14,12 @@ function M.deadline(ms: integer, now: time.Time): types.Deadline
     return { at = instant:format(STAMP), ns = instant:unix_nano() }
 end
 
+-- extend moves a deadline by a span of nanoseconds.
+function M.extend(d: types.Deadline, ns: integer): types.Deadline
+    local moved = d.ns + ns
+    return { at = time.unix(moved // 1000000000, moved % 1000000000):utc():format(STAMP), ns = moved }
+end
+
 -- shift derives a cutoff from a captured instant.
 function M.shift(snapshot: types.Deadline, ms: integer): (string?, error?)
     local instant, err = time.parse(time.RFC3339, snapshot.at)

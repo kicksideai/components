@@ -80,7 +80,8 @@ end
 
 local function snapshot<T: domain.ReadStamp>(board_id: string, min_seq: integer?, fn: types.Snapshot<T>,
     allowance: types.ReadAllowance, partial: boolean?, admitted: domain.Board?): (T?, error?)
-    return database.with_snapshot(allowance.deadline, function(tx: storage.Transaction, dialect: string): (T?, error?)
+    budget.waiting(allowance)
+    return database.with_snapshot(nil, function(tx: storage.Transaction, dialect: string): (T?, error?)
         local board, err = board_repo.get(tx, board_id)
         if err then return nil, err end
         if not board then
@@ -99,7 +100,7 @@ local function snapshot<T: domain.ReadStamp>(board_id: string, min_seq: integer?
         if expired then return nil, expired end
         result.as_of, result.generation = board.applied_seq, board.generation
         return result, nil
-    end)
+    end, nil, function(): domain.Deadline return budget.connected(allowance) end)
 end
 
 -- The projection reader validates the attachment and registration inside this snapshot.
@@ -120,18 +121,22 @@ function M.with_snapshot<T: domain.ReadStamp>(board_id: string, freshness: types
         if allowance_err or not started then return nil, allowance_err end
         allowance = started
     end
+    budget.waiting(allowance)
     local aerr: error? = nil
     if required_access or not context or not context.admitted[board_id] then aerr = M.admit(board_id, required_access) end
     if aerr then return nil, aerr end
+    budget.connected(allowance)
     if token ~= nil then
         local err = threads.cover(board_id, token, allowance.deadline.at)
         if err then return nil, err end
     end
     local deadline_err = not (context and context.partial) and budget.check(allowance)
     if deadline_err then return nil, deadline_err end
+    budget.waiting(allowance)
     local exhausted, partial = false, nil :: T?
     local admitted, err = database.with_db(function(db: storage.Database, dialect: string): (domain.Board?, error?)
         local board, err = board_repo.get(db, board_id)
+        budget.connected(allowance)
         if err then return nil, err end
         if not board then
             return nil, errors.new({ details = { code = "board_schema_missing" }, kind = errors.NOT_FOUND, message = "board has no schema" })

@@ -271,6 +271,24 @@ entries:
     job_deadline: kickside.work.command:deadline
     clock: kickside.work.domain:clock
     policy: kickside.work.domain:policy
+- name: read_limit_test
+  kind: function.lua
+  meta:
+    type: test
+    suite: kickside_work
+    comment: The read limit measures a read's own work, not its wait for a connection.
+  source: file://read_limit_test.lua
+  method: run
+  modules: [time]
+  imports:
+    test: wippy.test:test
+    fixture: app:fixture
+    steps: app:steps
+    database: kickside.work.persist:db
+    clock: kickside.work.domain:clock
+    budget: kickside.work.read:budget
+    access: kickside.work.read:access
+    storage: kickside.work.persist:types
 - name: retired_item_budgets_engine_test
   kind: function.lua
   meta:

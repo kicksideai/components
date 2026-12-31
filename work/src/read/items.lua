@@ -165,8 +165,9 @@ local function get_by_key(request: domain.GetRequest, context: types.ReadContext
     if request.token then
         if not origin then return nil, access.invalid("token requires the origin board") end
         local allowance = context.allowance :: types.ReadAllowance
-        local err = threads.cover(origin, request.token, allowance.deadline.at)
+        local err = threads.cover(origin, request.token, budget.connected(allowance).at)
         if err then return nil, err end
+        budget.waiting(allowance)
     end
     local item, ierr = database.with_db(function(db: storage_types.Database): (domain.Item?, error?)
         return alias_repo.resolve_key(db, key, origin)

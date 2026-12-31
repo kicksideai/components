@@ -13,19 +13,35 @@ function M.start(asked: work_types.ReadBudget?, now: time.Time?): (types.ReadAll
     end
     local settings, err = limits.read()
     if err or not settings then return nil, err end
-    local deadline = clock.deadline(settings.read_deadline_ms, now or time.now())
+    local started = now or time.now()
+    local deadline = clock.deadline(settings.read_deadline_ms, started)
+    local caller: work_types.Deadline? = nil
     if asked and asked.deadline then
         local at, err = time.parse(time.RFC3339, asked.deadline)
         if err or not at then return nil, errors.new({ kind = errors.INVALID, message = "read deadline is an instant", details = { code = "invalid_read_budget" } }) end
-        if at:unix_nano() < deadline.ns then deadline = { at = asked.deadline, ns = at:unix_nano() } end
+        caller = { at = asked.deadline, ns = at:unix_nano() }
+        if caller.ns < deadline.ns then deadline = caller end
     end
-    return { rows = rows, remaining = rows, deadline = deadline }, nil
+    return { rows = rows, remaining = rows, deadline = deadline, caller = caller, waiting = started }, nil
+end
+-- Time between waiting and connected is not the read's own: the limit moves by it, a caller's instant stays.
+function M.waiting(allowance: types.ReadAllowance)
+    allowance.waiting = allowance.waiting or time.now()
+end
+function M.connected(allowance: types.ReadAllowance): work_types.Deadline
+    local since, caller = allowance.waiting, allowance.caller
+    if since then
+        allowance.deadline = clock.extend(allowance.deadline, time.now():unix_nano() - since:unix_nano())
+        if caller and caller.ns < allowance.deadline.ns then allowance.deadline = caller end
+        allowance.waiting = nil
+    end
+    return allowance.deadline
 end
 function M.expired(allowance: types.ReadAllowance): boolean
-    return allowance.remaining <= 0 or clock.passed(allowance.deadline, time.now())
+    return allowance.remaining <= 0 or clock.passed(allowance.deadline, allowance.waiting or time.now())
 end
 function M.check(allowance: types.ReadAllowance, now: time.Time?): error?
-    if clock.passed(allowance.deadline, now or time.now()) then
+    if clock.passed(allowance.deadline, allowance.waiting or now or time.now()) then
         return clock.read_deadline()
     end
     return nil

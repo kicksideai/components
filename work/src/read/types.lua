@@ -1,4 +1,5 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+local time = require("time")
 local domain = require("domain")
 local storage = require("storage")
 
@@ -19,7 +20,7 @@ type ReferenceOrder = { after: domain.Cursor?, admission: string }
 type BoardAdmission = { generation: integer, digest: string, caller: domain.AccessCaller? }
 type CrossAdmission = { ids: { string }, boards: { [string]: BoardAdmission }, sort: domain.Sort, reference: boolean }
 type QueryPage = domain.ReadStamp & { incomplete: boolean?, group_limited: boolean?, scanned: integer?, groups: { domain.QueryGroup }?, group_after: string?, items: { domain.ItemView }, cursors: { domain.Cursor }, following: domain.Cursor?, after: domain.Cursor?, reindexing: boolean }
-type ReadAllowance = { rows: integer, remaining: integer, deadline: domain.Deadline }
+type ReadAllowance = { rows: integer, remaining: integer, deadline: domain.Deadline, caller: domain.Deadline?, waiting: time.Time? }
 type GroupPosition = { parent: storage.GroupKey?, child: storage.GroupKey? }
 type GroupBucket = { key: storage.GroupKey?, count: integer, rows: { domain.Row }, totals: { [integer]: string }?, children: { GroupBucket }? }
 type GroupPage = { buckets: { GroupBucket }?, after: string?, limited: boolean, scanned: integer }

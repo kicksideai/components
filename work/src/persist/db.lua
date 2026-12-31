@@ -54,10 +54,12 @@ function M.read_snapshot(tx: sql.Transaction, deadline: types.Deadline?, dialect
     return nil
 end
 
-local function transaction<T>(snapshot: boolean, deadline: types.Deadline?, run: (sql.Transaction, string) -> (T?, error?), db: sql.DB?): (T?, error?)
+local function transaction<T>(snapshot: boolean, limit: types.Deadline?, run: (sql.Transaction, string) -> (T?, error?), db: sql.DB?, opened: (() -> types.Deadline)?): (T?, error?)
     local function on_db(db: sql.DB, dialect: string): (T?, error?)
         local tx, err = db:begin()
         if err or not tx then return nil, err end
+        local deadline = limit
+        if opened then deadline = opened() end
         local result: T?
         if snapshot then err = M.read_snapshot(tx, deadline, dialect) end
         if not err then result, err = run(tx, dialect) end
@@ -82,8 +84,9 @@ function M.with_tx<T>(run: (sql.Transaction, string) -> (T?, error?), db: sql.DB
     return transaction(false, nil, run, db)
 end
 
-function M.with_snapshot<T>(deadline: types.Deadline?, run: (sql.Transaction, string) -> (T?, error?), db: sql.DB?): (T?, error?)
-    return transaction(true, deadline, run, db)
+-- with_snapshot limits the read by deadline, or by the one opened answers once the transaction has its connection.
+function M.with_snapshot<T>(deadline: types.Deadline?, run: (sql.Transaction, string) -> (T?, error?), db: sql.DB?, opened: (() -> types.Deadline)?): (T?, error?)
+    return transaction(true, deadline, run, db, opened)
 end
 
 return M
