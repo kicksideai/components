@@ -30,7 +30,9 @@ const tabs = ['Design', 'Preview', 'Publish', 'Responses']
   .map((name) => ({ id: name, label: name }))
 const tab = ref(tabs[0]!.id)
 
-const dirty = computed(() => baseline.value !== JSON.stringify(doc.value))
+// A control may keep what a person types until it reports a change or loses the focus.
+const typing = ref(false)
+const dirty = computed(() => typing.value || baseline.value !== JSON.stringify(doc.value))
 watch(dirty, (value) => emit('dirty', value), { flush: 'sync' })
 watch(dirty, (value) => value && (notice.value = ''))
 const status = computed(() => {
@@ -146,7 +148,15 @@ onBeforeUnmount(() => off?.())
       <span class="kx-notice-text">Another editor changed this form. Your draft is unchanged.</span>
       <button class="kx-btn kx-btn-ghost sm" @click="reopen">Reopen</button>
     </p>
-    <Design v-if="editable" v-show="tab === 'Design'" v-model="doc" @refused="(m) => (error = m)" />
+    <Design
+      v-if="editable"
+      v-show="tab === 'Design'"
+      v-model="doc"
+      @refused="(m) => (error = m)"
+      @input="typing = true"
+      @change="typing = false"
+      @focusout="typing = false"
+    />
     <Preview v-if="tab === 'Preview'" :definition="doc" @failed="(m) => (error = m)" />
     <Publish
       v-else-if="tab === 'Publish'"
@@ -165,6 +175,7 @@ onBeforeUnmount(() => off?.())
     <Responses
       v-else-if="tab === 'Responses'"
       :id="id"
+      :key="record?.live"
       :saved="!!record"
       :editable="editable"
       :received="latest.responses"

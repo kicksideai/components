@@ -25,6 +25,7 @@ function select(s: number, f = -1) {
 const past = ref<string[]>([]),
   future = ref<string[]>([])
 let previous = JSON.stringify(doc.value)
+// One action is one step, however many values it changes.
 watch(
   () => JSON.stringify(doc.value),
   (value) => {
@@ -34,7 +35,6 @@ watch(
     previous = value
     if (!section.value) select(0)
   },
-  { flush: 'sync' },
 )
 function step(from: string[], to: string[]) {
   const saved = from.pop()

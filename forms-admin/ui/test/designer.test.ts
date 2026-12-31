@@ -339,3 +339,124 @@ test('step visits carry the labels of the live revision', async () => {
     expect.stringContaining('Stay · 2'),
   ])
 })
+
+const inspected = (view: VueWrapper, label: string) =>
+  view.findAll('.inspector .kx-formfield').find((f) => f.text().startsWith(label))!.get<HTMLInputElement>('input, textarea')
+async function openQuestion(question: object) {
+  const visit = definition()
+  visit.sections[0]!.fields = [{ id: 'zone', label: 'Zone', ...question } as never]
+  answers.get = () => record({ definition: visit })
+  answers.save = () => ({ version: 3 })
+  const view = await openForm()
+  await view.get('.cell').trigger('click')
+  return view
+}
+const points = (view: VueWrapper) =>
+  view.findAll('.inspector .kx-formfield')
+    .filter((f) => f.text().startsWith('Points for '))
+    .map((f) => [f.text().slice('Points for '.length), f.get<HTMLInputElement>('input').element.value])
+
+test.each([
+  ['reordered', 'South\nNorth', [['South', '1'], ['North', '10']]],
+  ['added', 'North\nWest\nSouth', [['North', '10'], ['West', '0'], ['South', '1']]],
+  ['removed', 'South', [['South', '1']]],
+  ['renamed', 'North\nWest', [['North', '10'], ['West', '0']]],
+])('choices that are %s and their points are undone and redone together', async (_, value, changed) => {
+  const view = await openQuestion({ type: 'choice', options: ['North', 'South'], points: [10, 1] })
+  const box = inspected(view, 'Choices')
+  box.element.value = value
+  await box.trigger('change')
+  expect(points(view)).toEqual(changed)
+  await press(view, 'Undo')
+  expect(button(view, 'Undo').attributes('disabled')).toBeDefined()
+  await view.get('.cell').trigger('click')
+  expect(points(view)).toEqual([['North', '10'], ['South', '1']])
+  await press(view, 'Redo')
+  await view.get('.cell').trigger('click')
+  expect(points(view)).toEqual(changed)
+})
+
+test.each([
+  ['Use 0–10 scale', { type: 'rating', options: ['1', '2'] }, { options: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'] }],
+  ['Add ending', undefined, { outcomes: [{ minimum: 1, message: '' }] }],
+])('one click on %s is one step to undo and redo', async (name, question, made) => {
+  const view = question ? await openQuestion(question) : await openForm()
+  answers.save = () => ({ version: 3 })
+  await press(view, name)
+  await press(view, 'Undo')
+  expect(button(view, 'Undo').attributes('disabled')).toBeDefined()
+  expect(view.get('header [role=status]').text()).toBe('Published')
+  await press(view, 'Redo')
+  await press(view, 'Save draft')
+  const sent = calls('save')[0]!.definition as ReturnType<typeof definition>
+  expect(question ? sent.sections[0]!.fields[0] : sent).toMatchObject(made)
+})
+
+function leaving() {
+  const event = new Event('beforeunload', { cancelable: true })
+  window.dispatchEvent(event)
+  return event.defaultPrevented
+}
+test.each([
+  ['Choices', 'East\nWest', { type: 'choice', options: ['East'] }],
+  ['Maximum length', '40', { type: 'text' }],
+])('leaving the page asks about the edit in progress of %s', async (label, value, question) => {
+  const view = await openQuestion(question)
+  const box = inspected(view, label),
+    before = box.element.value
+  const enter = (text: string) => {
+    box.element.value = text
+    return box.trigger('input')
+  }
+  expect(leaving()).toBe(false)
+  box.element.focus()
+  await enter(value)
+  expect(leaving()).toBe(true)
+  expect(view.get('header [role=status]').text()).toBe('Unsaved changes')
+  expect(box.element.value).toBe(value)
+  await enter(before)
+  box.element.blur()
+  await flushPromises()
+  expect(leaving()).toBe(false)
+  await enter(value)
+  await box.trigger('change')
+  await press(view, 'Save draft')
+  expect(leaving()).toBe(false)
+})
+
+test('answers in the preview leave the form as it is', async () => {
+  const view = await openForm('Preview')
+  await view.get('.preview').trigger('input')
+  expect(leaving()).toBe(false)
+})
+
+test('reopening a changed form reads the insights of its live revision', async () => {
+  const visited = (live: number, title: string) => () => ({
+    responses: [], sections: { [live]: [{ id: 'visit', title, fields: [] }] },
+    counts: { view: live, 'step.visit': live }, count: 1, live, more: false,
+  })
+  answers.responses = visited(2, 'Arrival')
+  const view = await openForm('Responses')
+  await notify(2, 1)
+  await notify(3, 1)
+  answers.get = () => record({ version: 3, live: 3 })
+  answers.responses = visited(3, 'Welcome')
+  await press(view, 'Reopen')
+  expect(view.findAll('.kx-panel details label').map((l) => l.text())).toEqual([expect.stringContaining('Welcome · 3')])
+})
+
+test('embed snippets follow the website of the live revision', async () => {
+  const open = { ...definition(), audience: 'open' }
+  answers.get = () => record({ audience: 'open', definition: open })
+  const view = await openForm('Publish')
+  const website = view.findAll('.kx-formfield').find((f) => f.text().startsWith('Website'))!.get('input')
+  await website.setValue('https://pages.example.com')
+  expect(view.text()).not.toContain('Embed on a website')
+  answers.publish = () => ({ version: 3 })
+  answers.get = () =>
+    record({ version: 3, live: 3, audience: 'open', frame: 'https://pages.example.com', definition: { ...open, frame: 'https://pages.example.com' } })
+  await press(view, 'Publish revision')
+  expect(view.text()).toContain('Embed on a website')
+  await website.setValue('')
+  expect(view.text()).toContain('Embed on a website')
+})

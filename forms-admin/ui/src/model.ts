@@ -72,6 +72,7 @@ export interface FormData {
   version: number
   live: number
   audience: string
+  frame?: string
   definition: Definition
   older?: boolean
   more?: boolean

@@ -126,7 +126,7 @@ async function revoke(id: string) {
             <Icon icon="tabler:external-link" aria-hidden="true" />Open
           </a>
         </CopyField>
-        <details v-if="doc.frame">
+        <details v-if="record.frame">
           <summary>Embed on a website</summary>
           <CopyField label="As a page element" :value="script" />
           <CopyField label="As a frame" :value="iframe" />
