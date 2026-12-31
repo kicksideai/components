@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.83](https://github.com/kicksideai/components/compare/work-v0.1.82...work-v0.1.83) (2026-12-31)
+
+
+### Bug Fixes
+
+* **work:** count bulk results of items the caller can no longer see ([#755](https://github.com/kicksideai/components/issues/755)) ([c33c8dc](https://github.com/kicksideai/components/commit/c33c8dce5f7081a41c971fd44b8f23ed91323349))
+* **work:** count the changes of a cancelled bulk job ([#753](https://github.com/kicksideai/components/issues/753)) ([715bad1](https://github.com/kicksideai/components/commit/715bad12d50dc3913b019255286f0ffc76e13998))
+
 ## [0.1.82](https://github.com/kicksideai/components/compare/work-v0.1.81...work-v0.1.82) (2026-12-30)
 
 
