@@ -71,8 +71,9 @@ function M.batch(owner: work_types.OperationRow): (boolean?, error?)
                 ops[#ops + 1] = op :: work_types.Op
             end
         end
+        local statuses: { string } = {}
         local result, err, unavailable = apply_ops.apply({ board_id = owner.board_id, ops = ops, mode = "independent", source = "bulk",
-            key = "bulk/" .. owner.operation_id .. "/" .. owner.processed .. "/" .. first }, owner.deadline)
+            key = "bulk/" .. owner.operation_id .. "/" .. owner.processed .. "/" .. first }, owner.deadline, nil, statuses)
         if err or not result then return nil, err end
         if unavailable then return nil, unavailable end
         local until_at = owner.deadline
@@ -80,12 +81,13 @@ function M.batch(owner: work_types.OperationRow): (boolean?, error?)
             local cover_err = read_threads.cover(owner.board_id, result.token, until_at.at)
             if cover_err then return nil, cover_err end
         end
-        for _, outcome in ipairs(result.outcomes) do
-            if outcome.status == "conflict" then
-                local refusal = outcomes.error(outcome.status, outcome.findings, outcome.error)
+        for i, outcome in ipairs(result.outcomes) do
+            local status = statuses[i]
+            if status == "conflict" then
+                local refusal = outcomes.error(status, outcome.findings, outcome.error)
                 if refusal and threads.mismatch(refusal) then return nil, job_types.error_with_retryable(refusal, true) end
             end
-            owner.counts[outcome.status] = (owner.counts[outcome.status] or 0) + 1
+            owner.counts[status] = (owner.counts[status] or 0) + 1
         end
     end
     owner.processed = through
