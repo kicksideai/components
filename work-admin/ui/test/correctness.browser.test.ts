@@ -1008,6 +1008,7 @@ it('opens Next state picker by click and ArrowDown in desktop Shadow DOM and tal
     const clickOption = inspector.getByRole('option', { name: 'Done', exact: true })
     await clickOption.waitFor({ state: 'visible', timeout: 3000 })
     await destination.press('Escape')
+    await clickOption.waitFor({ state: 'detached' })
     await destination.press('ArrowDown')
     await clickOption.waitFor({ state: 'visible', timeout: 3000 })
     await clickOption.click()
