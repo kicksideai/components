@@ -122,7 +122,7 @@ progress { display: block; width: 100%; accent-color: var(--p-primary-color); }
 @container forms (max-width: 760px) {
   .top, .tabs, .settings { padding-inline: 14px; }
   .import { grid-template-columns: minmax(0, 1fr); }
-  .tile { padding: 12px; }
+  .tile { flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; }
   .row .name { flex-direction: column; align-items: flex-start; gap: 6px; padding-right: 4px; }
   .facts { display: flex; flex-wrap: wrap; gap: 4px 10px; }
   .builder { display: flex; flex-direction: column; }
