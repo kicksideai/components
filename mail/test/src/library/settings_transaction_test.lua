@@ -31,7 +31,7 @@ end
 
 local function completes(method, input)
     local result = assert(answer(method, input))
-    fixtures.await_live(result.seq)
+    fixtures.await_current_live()
     return result
 end
 
@@ -96,7 +96,7 @@ return {run = test.run_cases(function()
 
         test.it("deletes an unused base", function()
             local saved = base("settings-base")
-            test.not_nil(completes("delete", {kind = "base", name = "settings-base", expected_revision = saved.revision}).seq)
+            test.is_true(completes("delete", {kind = "base", name = "settings-base", expected_revision = saved.revision}))
         end)
 
         test.it("answers a conflict and a finished command before a Settings failure", function()
@@ -108,11 +108,12 @@ return {run = test.run_cases(function()
             test.eq(assert(conflict):details().code, "mail_revision_conflict")
             local refused, unreadable = without_settings(function() return answer("delete", removal) end)
             test.is_nil(refused)
-            test.eq(assert(unreadable):details().code, "settings_read_failed")
-            local removed = completes("delete", removal)
+            test.eq(assert(unreadable):kind(), errors.UNAVAILABLE)
+            test.not_nil(unreadable:message():find("settings revision row is missing", 1, true))
+            test.is_true(completes("delete", removal))
             local repeated, err = without_settings(function() return answer("delete", removal) end)
             test.is_nil(err)
-            test.eq(assert(repeated).seq, removed.seq)
+            test.is_true(repeated)
         end)
     end)
 end)}
