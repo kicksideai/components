@@ -1,0 +1,219 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.forms.command
+entries:
+  - name: access
+    kind: library.lua
+    source: file://access.lua
+    imports:
+      component: kickside.component:component
+      component_types: kickside.component:types
+      envelope: kickside.component:envelope
+      failure: kickside.forms.domain:failure
+      types: kickside.forms:types
+  - name: definitions
+    kind: library.lua
+    source: file://definitions.lua
+    modules: [contract]
+    imports:
+      failure: kickside.forms.domain:failure
+      schema: kickside.forms.domain:schema
+      types: kickside.forms:types
+  - name: editing
+    kind: library.lua
+    source: file://editing.lua
+    modules: [time, uuid]
+    imports:
+      access: kickside.forms.command:access
+      activity: kickside.forms.persist:activity
+      database: kickside.forms.persist:database
+      definitions: kickside.forms.command:definitions
+      failure: kickside.forms.domain:failure
+      forms: kickside.forms.persist:forms
+      invitations: kickside.forms.persist:invitations
+      persisted_json: kickside.contract:persisted_json
+      release: kickside.forms.command:release
+      responses: kickside.forms.persist:responses
+      schema: kickside.forms.domain:schema
+      types: kickside.forms:types
+  - name: answering
+    kind: library.lua
+    source: file://answering.lua
+    modules: [funcs, logger, time, uuid]
+    imports:
+      activity: kickside.forms.persist:activity
+      canonical_json: kickside.contract:canonical_json
+      database: kickside.forms.persist:database
+      expiry: kickside.forms.command:expiry
+      failure: kickside.forms.domain:failure
+      files: kickside.forms.persist:files
+      forms: kickside.forms.persist:forms
+      invitations: kickside.forms.persist:invitations
+      responses: kickside.forms.persist:responses
+      schema: kickside.forms.domain:schema
+      types: kickside.forms:types
+  - name: source
+    kind: library.lua
+    source: file://source.lua
+    modules: [time]
+    imports:
+      access: kickside.forms.command:access
+      database: kickside.forms.persist:database
+      failure: kickside.forms.domain:failure
+      persisted_json: kickside.contract:persisted_json
+      requests: kickside.forms.domain:request
+      responses: kickside.forms.persist:responses
+      types: kickside.forms:types
+  - name: expiry
+    kind: library.lua
+    source: file://expiry.lua
+    modules: [logger]
+    imports:
+      database: kickside.forms.persist:database
+      files: kickside.forms.persist:files
+      notifier: kickside.core.retention:notifier
+      responses: kickside.forms.persist:responses
+      types: kickside.forms:types
+  - name: release
+    kind: library.lua
+    meta:
+      uses:
+        - function: kickside.uploads:reap_component_upload
+    source: file://release.lua
+    modules: [funcs, logger]
+    imports:
+      database: kickside.forms.persist:database
+      expiry: kickside.forms.command:expiry
+      files: kickside.forms.persist:files
+  - name: removal
+    kind: library.lua
+    source: file://removal.lua
+    modules: [security]
+    imports:
+      component: kickside.component:component
+      database: kickside.forms.persist:database
+      execution_identity: kickside.execution:execution_identity
+      expiry: kickside.forms.command:expiry
+      failure: kickside.forms.domain:failure
+      files: kickside.forms.persist:files
+      forms: kickside.forms.persist:forms
+      release: kickside.forms.command:release
+      responses: kickside.forms.persist:responses
+      summary: kickside.forms.command:summary
+  - name: summary
+    kind: library.lua
+    source: file://summary.lua
+    modules: &summary_modules [funcs, logger]
+    imports: &summary_imports
+      component: kickside.component:component
+      database: kickside.forms.persist:database
+      forms: kickside.forms.persist:forms
+      types: kickside.forms:types
+  # Runs as the module, because a visitor who answers has no identity of their own.
+  - name: publish_summary
+    kind: function.lua
+    meta: {private: true}
+    source: file://summary.lua
+    method: publish
+    modules: *summary_modules
+    imports: *summary_imports
+    security:
+      actor: {id: "system:kickside.forms.summary"}
+      groups: [kickside.component.security:consumer, kickside.core.jobs.security:consumer]
+      policies:
+        - kickside.forms.security:storage
+        - kickside.forms.security:component_config
+        - kickside.forms.security:summary
+        - kickside.forms.security:summary_component
+  - name: admin
+    kind: function.lua
+    meta: {private: true}
+    source: file://operations.lua
+    method: admin
+    modules: &operation_modules [security]
+    imports: &operation_imports
+      answering: kickside.forms.command:answering
+      editing: kickside.forms.command:editing
+      failure: kickside.forms.domain:failure
+      summary: kickside.forms.command:summary
+      types: kickside.forms:types
+    security:
+      policies:
+        - kickside.forms.security:storage
+        - kickside.forms.security:component_config
+        - kickside.core.retention:notify_access
+        - kickside.forms.security:summary_dispatch
+        - kickside.forms.security:attachment_reap_call
+        - kickside.forms.security:attachment_reap
+  - name: respond
+    kind: function.lua
+    meta: {private: true}
+    source: file://operations.lua
+    method: respond
+    modules: *operation_modules
+    imports: *operation_imports
+    security: &answer_security
+      policies:
+        - kickside.forms.security:storage
+        - kickside.forms.security:component_config
+        - kickside.core.retention:notify_access
+        - kickside.forms.security:summary_dispatch
+        - kickside.forms.security:attachment_dispatch
+  - name: visit
+    kind: function.lua
+    meta: {private: true}
+    source: file://operations.lua
+    method: visit
+    modules: *operation_modules
+    imports: *operation_imports
+    security: *answer_security
+  - name: retire
+    kind: function.lua
+    meta: {private: true, type: kickside.retention.owner}
+    source: file://owner.lua
+    method: run
+    modules: [time]
+    imports:
+      removal: kickside.forms.command:removal
+    security:
+      actor: {id: "system:kickside.forms.retention"}
+      policies:
+        - kickside.forms.security:storage
+        - kickside.forms.security:summary_dispatch
+        - kickside.forms.security:attachment_reap_call
+        - kickside.forms.security:attachment_reap
+  # Both run for one attachment that the answering command has admitted.
+  - name: place_attachment
+    kind: function.lua
+    meta: {private: true}
+    source: file://attachments.lua
+    method: place
+    modules: &attachment_modules [funcs, security]
+    imports: &attachment_imports
+      component: kickside.component:component
+      error_envelope: kickside.contract:error_envelope
+      execution_identity: kickside.execution:execution_identity
+      uploads: kickside.uploads:uploads
+    security:
+      policies:
+        - kickside.forms.security:storage
+        - kickside.forms.security:component_config
+        - kickside.forms.security:attachment_defer
+        - kickside.forms.security:attachment_actor
+        - kickside.forms.security:attachment_resolver
+        - kickside.forms.security:attachment_frame
+        - kickside.forms.security:attachment_store
+  - name: store_attachment
+    kind: function.lua
+    meta:
+      private: true
+      uses:
+        - function: kickside.uploads:adopt_component_upload
+    source: file://attachments.lua
+    method: store
+    modules: *attachment_modules
+    imports: *attachment_imports
+    security:
+      policies:
+        - kickside.forms.security:attachment_adopt_call
+        - kickside.forms.security:attachment_adopt

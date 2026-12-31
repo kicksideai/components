@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+# The writable port of Inbox, answered by a function that keeps nothing.
+version: "1.0"
+namespace: kickside.inbox.sink
+entries:
+  - name: inbox_sink
+    kind: contract.binding
+    contracts:
+      - contract: kickside.data:writable
+        methods:
+          write: kickside.inbox.sink:write
+  - name: write
+    kind: function.lua
+    source: file://write.lua
+    method: write
+  - name: member_access
+    kind: security.policy
+    groups: [kickside.security.groups:members]
+    policy:
+      resources: [kickside.inbox.sink:inbox_sink, kickside.inbox.sink:write]
+      actions: [contract.open, funcs.call]
+      effect: allow

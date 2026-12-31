@@ -40,3 +40,21 @@ entries:
     meta: { private: true }
     source: file://secret_fn.lua
     method: run
+
+  - name: port_write
+    kind: function.lua
+    source: file://port_write.lua
+    method: write
+
+  - name: port_binding
+    kind: contract.binding
+    contracts:
+      - contract: kickside.data:writable
+        methods:
+          write: kplat.jobs:port_write
+
+  - name: port
+    kind: registry.entry
+    meta: { type: kickside.automation.port }
+    binding: kplat.jobs:port_binding
+    operations: { upsert: {} }

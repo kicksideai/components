@@ -620,6 +620,79 @@
           "check"
         ]
       ]
+    },
+    "forms": {
+      "path": "forms",
+      "organization": "kickside",
+      "module": "forms",
+      "type": "plugin",
+      "visibility": "public",
+      "embed": [
+        "kickside.forms:ui_fs"
+      ],
+      "targets": [
+        "setup",
+        "build",
+        "typecheck",
+        "lint",
+        "test",
+        "test-pg",
+        "pack",
+        "verify",
+        "publish"
+      ],
+      "harness": "test",
+      "profiles": [
+        "postgres"
+      ],
+      "pg_database": "kickside_test_forms",
+      "extra_tests": []
+    },
+    "forms-admin": {
+      "path": "forms-admin",
+      "organization": "kickside",
+      "module": "forms-admin",
+      "type": "plugin",
+      "visibility": "public",
+      "embed": [
+        "kickside.forms.admin:ui_fs"
+      ],
+      "targets": [
+        "setup",
+        "build",
+        "typecheck",
+        "lint",
+        "test",
+        "pack",
+        "verify",
+        "publish"
+      ],
+      "harness": "test",
+      "profiles": [],
+      "pg_database": null,
+      "extra_tests": []
+    },
+    "forms-public": {
+      "path": "forms-public",
+      "organization": "kickside",
+      "module": "forms-public",
+      "type": "plugin",
+      "visibility": "public",
+      "embed": [
+        "kickside.forms.public:ui_fs"
+      ],
+      "targets": [
+        "build",
+        "lint",
+        "test",
+        "pack",
+        "verify",
+        "publish"
+      ],
+      "harness": "test",
+      "profiles": [],
+      "pg_database": null,
+      "extra_tests": []
     }
   }
 }

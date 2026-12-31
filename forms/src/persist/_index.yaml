@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.forms.persist
+entries:
+  - name: database
+    kind: library.lua
+    source: file://database.lua
+    modules: [registry, sql]
+    imports:
+      component: kickside.component:component
+      failure: kickside.forms.domain:failure
+      schema: kickside.forms.domain:schema
+      types: kickside.forms:types
+  - name: forms
+    kind: library.lua
+    source: file://forms.lua
+    imports:
+      canonical_json: kickside.contract:canonical_json
+      persisted_json: kickside.contract:persisted_json
+      database: kickside.forms.persist:database
+      failure: kickside.forms.domain:failure
+      types: kickside.forms:types
+  - name: invitations
+    kind: library.lua
+    source: file://invitations.lua
+    modules: [hash, uuid]
+    imports: &store_imports
+      database: kickside.forms.persist:database
+      types: kickside.forms:types
+  - name: files
+    kind: library.lua
+    source: file://files.lua
+    imports: *store_imports
+  - name: activity
+    kind: library.lua
+    source: file://activity.lua
+    imports: *store_imports
+  - name: responses
+    kind: library.lua
+    source: file://responses.lua
+    modules: [time, uuid]
+    imports:
+      canonical_json: kickside.contract:canonical_json
+      persisted_json: kickside.contract:persisted_json
+      database: kickside.forms.persist:database
+      files: kickside.forms.persist:files
+      types: kickside.forms:types

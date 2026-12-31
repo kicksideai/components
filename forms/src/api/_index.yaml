@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.forms.api
+entries:
+  - name: request
+    kind: library.lua
+    source: file://request.lua
+    modules: [http, json]
+    imports:
+      http_errors: kickside.contract:http_errors
+  - name: admin
+    kind: function.lua
+    source: file://handlers.lua
+    method: admin
+    modules: &modules [http]
+    imports: &imports
+      client: kickside.forms:client
+      request: kickside.forms.api:request
+    security: &security
+      policies: [kickside.forms.security:dispatch]
+  - name: respond
+    kind: function.lua
+    source: file://handlers.lua
+    method: respond
+    modules: *modules
+    imports: *imports
+    security: *security

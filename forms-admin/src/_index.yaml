@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: '1.0'
+namespace: kickside.forms.admin
+entries:
+  - name: definition
+    kind: ns.definition
+    readme: file://README.md
+    meta: {title: Forms Admin, description: "Design, publish and review forms."}
+  - name: forms
+    kind: ns.dependency
+    component: kickside/forms
+    version: '*'
+  - name: ui_server
+    kind: ns.requirement
+    meta: {value_kind: http.service, comment: Workspace asset server.}
+    targets:
+      - {entry: 'kickside.forms.admin:ui_static', path: .meta.server}
+  - name: ui_fs
+    kind: fs.directory
+    directory: ./static
+    auto_init: true
+  - name: ui_static
+    kind: http.static
+    meta: {}
+    path: /kickside-forms-admin
+    fs: kickside.forms.admin:ui_fs
+    options:
+      cache: no-cache
+      mime_types: { .js: application/javascript, .css: text/css, .json: application/json }
+  - name: page
+    kind: registry.entry
+    meta:
+      type: view.component
+      title: Forms administration
+      description: Build reusable forms, publish revisions, manage invitations and review submissions. Opens System settings for authorized editors.
+      announced: true
+      auto_register: true
+      tag_name: kickside-forms-admin
+      base_path: kickside-forms-admin
+      entry_point: index.js
+      icon: tabler:forms
+    props: {type: object, properties: {}}
+    events:
+      dirty-change:
+        type: object
+        properties:
+          dirty: {type: boolean}
+        required: [dirty]
+  - name: settings_tab
+    kind: registry.entry
+    meta:
+      type: ui.settings_tab
+      comment: Configure forms, publish revisions and review submissions in System.
+    key: forms
+    label: Forms
+    icon: tabler:forms
+    order: 43
+    render: component
+    component_tag: kickside-forms-admin
+    access: kickside.forms.admin:page
+  - name: designer
+    kind: security.policy
+    meta:
+      title: Open the Forms designer in System
+      surface: kickside.forms.admin
+      intent: module_management
+      includes:
+        - kickside.forms.admin:designer_entries
+    groups: []
+    policy:
+      actions: [access]
+      resources:
+        - kickside.forms.admin:ui_static
+        - kickside.forms.admin:page
+      effect: allow
+  - name: designer_entries
+    kind: security.policy
+    meta: {private: true}
+    groups: []
+    policy:
+      actions: [registry.get, registry.find]
+      resources:
+        - kickside.forms.admin:page
+        - kickside.forms.admin:settings_tab
+      effect: allow

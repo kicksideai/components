@@ -1,0 +1,100 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.forms.public
+entries:
+  - name: definition
+    kind: ns.definition
+    readme: file://README.md
+    meta:
+      title: Forms Public
+      description: Serve published forms on a dedicated public listener.
+  - name: forms
+    kind: ns.dependency
+    component: kickside/forms
+    version: "*"
+  - name: public_server
+    kind: ns.requirement
+    meta:
+      value_kind: http.service
+      comment: Isolated public asset server.
+    targets:
+      - entry: kickside.forms.public:assets
+        path: .meta.server
+      - entry: kickside.forms.public:runtime
+        path: .meta.server
+  - name: public_router
+    kind: ns.requirement
+    meta:
+      value_kind: http.router
+      comment: Isolated Forms router with the /f prefix.
+    targets:
+      - entry: kickside.forms.public:shell.endpoint
+        path: .meta.router
+      - entry: kickside.forms.public:submit.endpoint
+        path: .meta.router
+  - name: assets
+    kind: http.static
+    meta: {}
+    path: /assets
+    fs: kickside.forms.public:ui_fs
+    options:
+      mime_types:
+        .js: application/javascript
+        .css: text/css
+  # The page loads the same form runtime as the workspace, from the module that owns it.
+  - name: runtime
+    kind: http.static
+    meta: {}
+    path: /runtime
+    fs: kickside.forms:ui_fs
+    options:
+      mime_types:
+        .js: application/javascript
+        .css: text/css
+  - name: shell.endpoint
+    kind: http.endpoint
+    method: GET
+    path: /{id}
+    func: kickside.forms.public.api:public
+  - name: submit.endpoint
+    kind: http.endpoint
+    method: POST
+    path: /{id}
+    func: kickside.forms.public.api:public
+  - name: ui_fs
+    kind: fs.directory
+    directory: ./static
+    auto_init: true
+  - name: public_read
+    kind: security.policy
+    meta:
+      private: true
+    groups:
+      - kickside.forms.public:visitors
+    policy:
+      actions:
+        - templates.get
+        - template.get
+        - fs.get
+        - fs.read
+        - fs.stat
+      resources:
+        - kickside.forms.public:templates
+        - kickside.forms.public:ui_fs
+      effect: allow
+  - name: templates
+    kind: template.set
+    engine:
+      escape: html
+  - name: shell
+    kind: template.jet
+    set: kickside.forms.public:templates
+    meta:
+      name: shell
+    source: file://shell.jet
+  - name: split
+    kind: template.jet
+    set: kickside.forms.public:templates
+    meta:
+      name: split
+    source: file://split.jet

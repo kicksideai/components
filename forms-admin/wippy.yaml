@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+organization: kickside
+module: forms-admin
+type: plugin
+description: Build forms and manage publications and submissions.
+license: LicenseRef-KickSide-Community-1.0
+keywords: [kickside, forms, submissions]
+embed: [kickside.forms.admin:ui_fs]
+exclude_meta:
+  type: [test, test_helper, test_support]
+exclude:
+  - wippy.lock
+  - ui/**
+  - test/**
+  - test:**
+  - .local/**
+  - static/*.map

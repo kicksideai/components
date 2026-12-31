@@ -1,0 +1,56 @@
+{
+  "name": "@kickside/forms-admin",
+  "version": "0.1.0",
+  "scripts": {
+    "build": "vite build --outDir ../static --emptyOutDir",
+    "type-check": "vue-tsc --noEmit",
+    "test": "vitest run"
+  },
+  "description": "Design, publish and review KickSide forms.",
+  "dependencies": {
+    "@kickside/ui-kit": "*",
+    "@wippy-fe/theme": "0.0.71",
+    "@wippy-fe/webcomponent-core": "0.0.71",
+    "@wippy-fe/webcomponent-vue": "0.0.71"
+  },
+  "private": true,
+  "type": "module",
+  "title": "Forms",
+  "specification": "wippy-component-1.0",
+  "wippy": {
+    "tagName": "kickside-forms-admin",
+    "type": "component",
+    "description": "Build reusable forms, publish revisions, share forms, invite people and review responses. Opens in System → Forms.",
+    "props": {
+      "type": "object",
+      "properties": {}
+    },
+    "scripts": {
+      "build": "build"
+    }
+  },
+  "peerDependencies": {
+    "@wippy-fe/proxy": "0.0.71",
+    "vue": "^3.5.0",
+    "@iconify/vue": "^5.0.0",
+    "primevue": "^4.3.0"
+  },
+  "devDependencies": {
+    "typescript": "5",
+    "vue-tsc": "2.2.12",
+    "@vitejs/plugin-vue": "5.2.4",
+    "@wippy-fe/proxy": "0.0.71",
+    "@wippy-fe/vite-plugin": "0.0.71",
+    "vite": "6.4.5",
+    "vue": "3.5.45",
+    "@iconify/vue": "5.0.0",
+    "@vue/test-utils": "2.4.11",
+    "happy-dom": "20.14.6",
+    "primevue": "4.3.3",
+    "vitest": "4.1.12"
+  },
+  "workspaces": [
+    "./.wippy/npm/@*/*"
+  ],
+  "browser": "../static/index.js"
+}

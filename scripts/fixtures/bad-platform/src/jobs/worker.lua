@@ -4,6 +4,7 @@ local function run()
     local bound = funcs.call("kplat.jobs.binding:run_func")
     local handled = funcs.call("kplat.jobs:list_handler")
     local missing = "kplat.jobs.persist:gone"
-    return secret, bound, handled, missing
+    local written = funcs.call("kplat.jobs:port_write")
+    return secret, bound, handled, missing, written
 end
 return { run = run }

@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.forms.domain
+entries:
+  - name: failure
+    kind: library.lua
+    source: file://failure.lua
+  - name: schema
+    kind: library.lua
+    source: file://schema.lua
+    modules: [json]
+  - name: request
+    kind: library.lua
+    source: file://request.lua
+    imports:
+      canonical_json: kickside.contract:canonical_json

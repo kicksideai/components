@@ -1,0 +1,197 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.forms.security
+entries:
+  - name: user_security_scope
+    kind: ns.requirement
+    default: kickside.security.groups:members
+    meta: {value_kind: security.scope, description: Application group with member access to Forms.}
+    targets:
+      - {entry: "kickside.forms.security:module_access", path: ".groups +="}
+      - {entry: "kickside.forms.security:module_runtime", path: ".groups +="}
+      - {entry: "kickside.forms.security:member_endpoints", path: ".groups +="}
+  - name: module_access
+    kind: security.policy
+    meta:
+      title: Forms
+      comment: Build forms, work on forms that are shared with you and answer workspace forms.
+      surface: kickside.forms
+      intent: module_access
+      includes:
+        - kickside.forms.security:module_runtime
+        - kickside.forms.security:member_endpoints
+    groups: []
+    policy:
+      resources:
+        - kickside.forms.binding:form
+        - kickside.forms:contact
+        - kickside.forms:database_provider
+        - kickside.forms:definition_provider
+        - kickside.forms:form_element
+        - kickside.forms:inbox_request
+        - kickside.forms:registry_provider
+        - kickside.forms:request
+        - kickside.forms:request_form
+        - kickside.forms:source
+        - kickside.forms:submissions
+      actions: [registry.get, registry.find]
+      effect: allow
+  - name: module_runtime
+    kind: security.policy
+    meta: {private: true}
+    groups: []
+    policy:
+      resources:
+        - kickside.forms.binding:delete_form
+        - kickside.forms.binding:form
+        - kickside.forms.binding:form_status
+        - kickside.forms.binding:pull
+        - kickside.forms.binding:request_form
+        - kickside.forms.binding:resolve_database
+        - kickside.forms.binding:resolve_registry
+        - kickside.forms.binding:validate_receipt
+        - kickside.forms:database_provider
+        - kickside.forms:definition_provider
+        - kickside.forms:registry_provider
+        - kickside.forms:source
+      actions: [contract.get, contract.open, contract.call, funcs.call, funcs.security]
+      effect: allow
+  - name: member_endpoints
+    kind: security.policy
+    meta: {private: true}
+    groups: []
+    policy:
+      resources:
+        - kickside.forms:admin.endpoint
+        - kickside.forms:respond.endpoint
+        - kickside.forms:ui_static
+      actions: [access]
+      effect: allow
+  # The public listener carries this scope. It reaches one function and nothing else.
+  - name: visitor_access
+    kind: security.policy
+    meta: {private: true}
+    groups: [kickside.forms:visitors]
+    policy:
+      resources: [kickside.forms.command:visit]
+      actions: [funcs.call]
+      effect: allow
+  - name: dispatch
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: [kickside.forms.command:admin, kickside.forms.command:respond]
+      actions: [funcs.call]
+      effect: allow
+  - name: storage
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: [kickside.forms:config]
+      actions: [db.get, registry.get]
+      effect: allow
+  - name: summary_dispatch
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: [kickside.forms.command:publish_summary]
+      actions: [funcs.call]
+      effect: allow
+  - name: summary_component
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: [kickside.forms.binding:form, security, set_meta]
+      actions: [contract.call, contract.security, registry.get]
+      effect: allow
+  # Counts and status of a form are published on its component after each change.
+  - name: summary
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: '*'
+      actions: [component.runtime_meta.write]
+      effect: allow
+      conditions:
+        - {field: meta.impl_id, operator: eq, value: "kickside.forms.binding:form"}
+  # A respondent's file is stored under the identity the form holds. Only the
+  # attachment writer resolves that identity, for the form its caller has checked.
+  - name: attachment_defer
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: [kickside.forms.command:place_attachment]
+      actions: [kickside.execution.defer]
+      effect: allow
+  - name: attachment_actor
+    kind: security.policy
+    meta: {private: true, service_only: true, producers: [kickside.forms.command:place_attachment]}
+    policy:
+      resources: '*'
+      actions: [security.actor.create, security.policy.get, security.policy_group.get]
+      effect: allow
+  - name: attachment_resolver
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: [kickside.contract:scope_resolver, kickside.users:scope_resolver_binding, resolve]
+      actions: [contract.get, contract.open, contract.call]
+      effect: allow
+  - name: attachment_frame
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: [security, custom]
+      actions: [contract.security, funcs.security, security.scope.create]
+      effect: allow
+  - name: attachment_dispatch
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: [kickside.forms.command:place_attachment]
+      actions: [funcs.call]
+      effect: allow
+  - name: attachment_store
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: [kickside.forms.command:store_attachment]
+      actions: [funcs.call]
+      effect: allow
+  - name: attachment_adopt_call
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: [kickside.uploads:adopt_component_upload]
+      actions: [funcs.call]
+      effect: allow
+  - name: attachment_adopt
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: [kickside.uploads]
+      actions: [uploads.asset.adopt]
+      effect: allow
+  - name: component_config
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: [kickside.component:db_config]
+      actions: [registry.get]
+      effect: allow
+  - name: attachment_reap_call
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: [kickside.uploads:reap_component_upload]
+      actions: [funcs.call]
+      effect: allow
+  - name: attachment_reap
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      resources: '*'
+      actions: [uploads.asset.reap]
+      effect: allow
+      conditions:
+        - {field: meta.impl_id, operator: eq, value: "kickside.forms.binding:form"}

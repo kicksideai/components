@@ -5,6 +5,9 @@ namespace: acme.consumer.jobs
 entries:
   - name: worker
     kind: function.lua
+    meta:
+      uses:
+        - {function: "kplat.jobs:port_write", optional: true}
     source: file://worker.lua
     method: run
     security:

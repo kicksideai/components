@@ -1,0 +1,904 @@
+import { config as P, addIcons as Y, on as Q, applyThemeMode as p, host as X, hostCss as Z, loadCss as tt, define as et, loadByTagName as st, api as nt } from "@wippy-fe/proxy";
+const it = (t, e, s, n = "") => {
+  const i = t.split(":");
+  if (t.slice(0, 1) === "@") {
+    if (i.length < 2 || i.length > 3) return null;
+    n = i.shift().slice(1);
+  }
+  if (i.length > 3 || !i.length) return null;
+  if (i.length > 1) {
+    const a = i.pop(), c = i.pop(), u = {
+      provider: i.length > 0 ? i[0] : n,
+      prefix: c,
+      name: a
+    };
+    return m(u) ? u : null;
+  }
+  const r = i[0], o = r.split("-");
+  if (o.length > 1) {
+    const a = {
+      provider: n,
+      prefix: o.shift(),
+      name: o.join("-")
+    };
+    return m(a) ? a : null;
+  }
+  if (s && n === "") {
+    const a = {
+      provider: n,
+      prefix: "",
+      name: r
+    };
+    return m(a, s) ? a : null;
+  }
+  return null;
+}, m = (t, e) => t ? !!((e && t.prefix === "" || t.prefix) && t.name) : !1, R = Object.freeze({
+  left: 0,
+  top: 0,
+  width: 16,
+  height: 16
+}), y = Object.freeze({
+  rotate: 0,
+  vFlip: !1,
+  hFlip: !1
+}), z = Object.freeze({
+  ...R,
+  ...y
+}), S = Object.freeze({
+  ...z,
+  body: "",
+  hidden: !1
+});
+function rt(t, e) {
+  const s = {};
+  !t.hFlip != !e.hFlip && (s.hFlip = !0), !t.vFlip != !e.vFlip && (s.vFlip = !0);
+  const n = ((t.rotate || 0) + (e.rotate || 0)) % 4;
+  return n && (s.rotate = n), s;
+}
+function V(t, e) {
+  const s = rt(t, e);
+  for (const n in S) n in y ? n in t && !(n in s) && (s[n] = y[n]) : n in e ? s[n] = e[n] : n in t && (s[n] = t[n]);
+  return s;
+}
+function ot(t, e) {
+  const s = t.icons, n = t.aliases || /* @__PURE__ */ Object.create(null), i = /* @__PURE__ */ Object.create(null);
+  function r(o) {
+    if (s[o]) return i[o] = [];
+    if (!(o in i)) {
+      i[o] = null;
+      const a = n[o] && n[o].parent, c = a && r(a);
+      c && (i[o] = [a].concat(c));
+    }
+    return i[o];
+  }
+  return Object.keys(s).concat(Object.keys(n)).forEach(r), i;
+}
+function at(t, e, s) {
+  const n = t.icons, i = t.aliases || /* @__PURE__ */ Object.create(null);
+  let r = {};
+  function o(a) {
+    r = V(n[a] || i[a], r);
+  }
+  return o(e), s.forEach(o), V(t, r);
+}
+function M(t, e) {
+  const s = [];
+  if (typeof t != "object" || typeof t.icons != "object") return s;
+  t.not_found instanceof Array && t.not_found.forEach((i) => {
+    e(i, null), s.push(i);
+  });
+  const n = ot(t);
+  for (const i in n) {
+    const r = n[i];
+    r && (e(i, at(t, i, r)), s.push(i));
+  }
+  return s;
+}
+const ct = {
+  provider: "",
+  aliases: {},
+  not_found: {},
+  ...R
+};
+function g(t, e) {
+  for (const s in e) if (s in t && typeof t[s] != typeof e[s]) return !1;
+  return !0;
+}
+function $(t) {
+  if (typeof t != "object" || t === null) return null;
+  const e = t;
+  if (typeof e.prefix != "string" || !t.icons || typeof t.icons != "object" || !g(t, ct)) return null;
+  const s = e.icons;
+  for (const i in s) {
+    const r = s[i];
+    if (!i || typeof r.body != "string" || !g(r, S)) return null;
+  }
+  const n = e.aliases || /* @__PURE__ */ Object.create(null);
+  for (const i in n) {
+    const r = n[i], o = r.parent;
+    if (!i || typeof o != "string" || !s[o] && !n[o] || !g(r, S)) return null;
+  }
+  return e;
+}
+const T = /* @__PURE__ */ Object.create(null);
+function lt(t, e) {
+  return {
+    provider: t,
+    prefix: e,
+    icons: /* @__PURE__ */ Object.create(null),
+    missing: /* @__PURE__ */ new Set()
+  };
+}
+function H(t, e) {
+  const s = T[t] || (T[t] = /* @__PURE__ */ Object.create(null));
+  return s[e] || (s[e] = lt(t, e));
+}
+function ut(t, e) {
+  return $(e) ? M(e, (s, n) => {
+    n ? t.icons[s] = n : t.missing.add(s);
+  }) : [];
+}
+function ht(t, e, s) {
+  try {
+    if (typeof s.body == "string")
+      return t.icons[e] = { ...s }, !0;
+  } catch {
+  }
+  return !1;
+}
+let b = !1;
+function ft(t) {
+  return b = t, b;
+}
+function dt(t, e) {
+  const s = it(t, !0, b);
+  if (!s) return !1;
+  const n = H(s.provider, s.prefix);
+  return e ? ht(n, s.name, e) : (n.missing.add(s.name), !0);
+}
+function D(t, e) {
+  if (typeof t != "object") return !1;
+  if (typeof e != "string" && (e = t.provider || ""), b && !e && !t.prefix) {
+    let i = !1;
+    return $(t) && (t.prefix = "", M(t, (r, o) => {
+      dt(r, o) && (i = !0);
+    })), i;
+  }
+  const s = t.prefix;
+  if (!m({
+    prefix: s,
+    name: "a"
+  })) return !1;
+  const n = H(e, s);
+  return !!ut(n, t);
+}
+const pt = Object.freeze({
+  width: null,
+  height: null
+}), mt = Object.freeze({
+  ...pt,
+  ...y
+}), _t = /* @__PURE__ */ Object.create(null);
+function yt(t, e) {
+  _t[t] = e;
+}
+function q(t) {
+  let e;
+  if (typeof t.resources == "string") e = [t.resources];
+  else if (e = t.resources, !(e instanceof Array) || !e.length) return null;
+  return {
+    resources: e,
+    path: t.path || "/",
+    maxURL: t.maxURL || 500,
+    rotate: t.rotate || 2e3,
+    timeout: t.timeout || 1e4,
+    random: t.random === !0,
+    index: t.index || 0,
+    dataAfterTimeout: t.dataAfterTimeout !== !1
+  };
+}
+const I = /* @__PURE__ */ Object.create(null);
+I[""] = q({ resources: ["https://api.iconify.design", "https://api2.iconify.design"] });
+function bt(t, e) {
+  const s = q(e);
+  return s === null ? !1 : (I[t] = s, !0);
+}
+function B(t) {
+  return I[t];
+}
+const gt = () => {
+  let t;
+  try {
+    if (t = fetch, typeof t == "function") return t;
+  } catch {
+  }
+};
+let L = gt();
+function vt(t, e) {
+  const s = B(t);
+  if (!s) return 0;
+  let n;
+  if (!s.maxURL) n = 0;
+  else {
+    let i = 0;
+    s.resources.forEach((o) => {
+      i = Math.max(i, o.length);
+    });
+    const r = e + ".json?icons=";
+    n = s.maxURL - i - s.path.length - r.length;
+  }
+  return n;
+}
+function Ct(t) {
+  return t === 404;
+}
+const St = (t, e, s) => {
+  const n = [], i = vt(t, e), r = "icons";
+  let o = {
+    type: r,
+    provider: t,
+    prefix: e,
+    icons: []
+  }, a = 0;
+  return s.forEach((c, u) => {
+    a += c.length + 1, a >= i && u > 0 && (n.push(o), o = {
+      type: r,
+      provider: t,
+      prefix: e,
+      icons: []
+    }, a = c.length), o.icons.push(c);
+  }), n.push(o), n;
+};
+function wt(t) {
+  if (typeof t == "string") {
+    const e = B(t);
+    if (e) return e.path;
+  }
+  return "/";
+}
+const It = (t, e, s) => {
+  if (!L) {
+    s("abort", 424);
+    return;
+  }
+  let n = wt(e.provider);
+  switch (e.type) {
+    case "icons": {
+      const r = e.prefix, o = e.icons.join(","), a = new URLSearchParams({ icons: o });
+      n += r + ".json?" + a.toString();
+      break;
+    }
+    case "custom": {
+      const r = e.uri;
+      n += r.slice(0, 1) === "/" ? r.slice(1) : r;
+      break;
+    }
+    default:
+      s("abort", 400);
+      return;
+  }
+  let i = 503;
+  L(t + n).then((r) => {
+    const o = r.status;
+    if (o !== 200) {
+      setTimeout(() => {
+        s(Ct(o) ? "abort" : "next", o);
+      });
+      return;
+    }
+    return i = 501, r.json();
+  }).then((r) => {
+    if (typeof r != "object" || r === null) {
+      setTimeout(() => {
+        r === 404 ? s("abort", r) : s("next", i);
+      });
+      return;
+    }
+    setTimeout(() => {
+      s("success", r);
+    });
+  }).catch(() => {
+    s("next", i);
+  });
+}, xt = {
+  prepare: St,
+  send: It
+};
+({
+  ...mt
+});
+const O = {
+  backgroundColor: "currentColor"
+}, Et = {
+  backgroundColor: "transparent"
+}, j = {
+  Image: "var(--svg)",
+  Repeat: "no-repeat",
+  Size: "100% 100%"
+}, A = {
+  webkitMask: O,
+  mask: O,
+  background: Et
+};
+for (const t in A) {
+  const e = A[t];
+  for (const s in j)
+    e[t + s] = j[s];
+}
+const v = {};
+["horizontal", "vertical"].forEach((t) => {
+  const e = t.slice(0, 1) + "Flip";
+  v[t + "-flip"] = e, v[t.slice(0, 1) + "-flip"] = e, v[t + "Flip"] = e;
+});
+ft(!0);
+yt("", xt);
+if (typeof document < "u" && typeof window < "u") {
+  const t = window;
+  if (t.IconifyPreload !== void 0) {
+    const e = t.IconifyPreload, s = "Invalid IconifyPreload syntax.";
+    typeof e == "object" && e !== null && (e instanceof Array ? e : [e]).forEach((n) => {
+      try {
+        // Check if item is an object and not null/array
+        (typeof n != "object" || n === null || n instanceof Array || // Check for 'icons' and 'prefix'
+        typeof n.icons != "object" || typeof n.prefix != "string" || // Add icon set
+        !D(n)) && console.error(s);
+      } catch {
+        console.error(s);
+      }
+    });
+  }
+  if (t.IconifyProviders !== void 0) {
+    const e = t.IconifyProviders;
+    if (typeof e == "object" && e !== null)
+      for (let s in e) {
+        const n = "IconifyProviders[" + s + "] is invalid.";
+        try {
+          const i = e[s];
+          if (typeof i != "object" || !i || i.resources === void 0)
+            continue;
+          bt(s, i) || console.error(n);
+        } catch {
+          console.error(n);
+        }
+      }
+  }
+}
+({
+  ...z
+});
+var w = "data-wippy-visible";
+function k(t) {
+  const e = t.getAttribute(w);
+  return e === "true" ? !0 : e === "false" ? !1 : null;
+}
+var Pt = Object.defineProperty, K = (t) => {
+  throw TypeError(t);
+}, Vt = (t, e, s) => e in t ? Pt(t, e, { enumerable: !0, configurable: !0, writable: !0, value: s }) : t[e] = s, l = (t, e, s) => Vt(t, typeof e != "symbol" ? e + "" : e, s), W = (t, e, s) => e.has(t) || K("Cannot " + s), Tt = (t, e, s) => (W(t, e, "read from private field"), s ? s.call(t) : e.get(t)), Lt = (t, e, s) => e.has(t) ? K("Cannot add the same private member more than once") : e instanceof WeakSet ? e.add(t) : e.set(t, s), Ot = (t, e, s, n) => (W(t, e, "write to private field"), e.set(t, s), s), jt = [
+  "themeConfigUrl",
+  "primeVueCssUrl",
+  "markdownCssUrl",
+  "iframeCssUrl"
+], At = [
+  ":where([data-wippy-theme-root]).w-theme-light",
+  ":where([data-wippy-theme-root]).w-theme-dark"
+].join(`,
+`);
+function U(t) {
+  const e = t.startsWith("--") ? t : `--${t}`;
+  return /^--[-\w\u0080-\uFFFF]+$/.test(e) ? e : null;
+}
+function kt(...t) {
+  const e = /* @__PURE__ */ new Set();
+  for (const s of t)
+    if (s)
+      for (const [n, i] of Object.entries(s)) {
+        if ((n === "@light" || n === "@dark") && i && typeof i == "object") {
+          for (const [o, a] of Object.entries(i)) {
+            const c = typeof a == "string" ? U(o) : null;
+            c && e.add(c);
+          }
+          continue;
+        }
+        const r = typeof i == "string" ? U(n) : null;
+        r && e.add(r);
+      }
+  return [...e].sort();
+}
+function Ut(t) {
+  if (t.length === 0)
+    return "";
+  const e = t.map((s) => `  ${s}: inherit;`).join(`
+`);
+  return `${At} {
+${e}
+}`;
+}
+function Nt(t, e) {
+  const s = Ut(e);
+  s && J(t, s, "@wippy-fe/css-variables-bridge");
+}
+function Ft(t, e) {
+  const n = (e ?? jt).map(async (i) => {
+    const r = Z[i];
+    if (!r)
+      return console.warn(`[wippy-fe/webcomponent-core] hostCss key "${i}" is undefined — skipping. Remove it from hostCssKeys if the CSS was removed.`), null;
+    try {
+      return await tt(r);
+    } catch (o) {
+      return console.warn(`[wippy-fe/webcomponent-core] Failed to load hostCss "${i}" (${r}):`, o), null;
+    }
+  });
+  return Promise.all(n).then((i) => {
+    for (const r of i) {
+      if (!r)
+        continue;
+      const o = document.createElement("style");
+      o.textContent = r, o.setAttribute("role", "@wippy-fe/host-css"), t.appendChild(o);
+    }
+  });
+}
+function Rt(t, e) {
+  const s = document.createElement("style");
+  s.textContent = e, t.appendChild(s);
+}
+function J(t, e, s) {
+  if (typeof CSSStyleSheet < "u" && "replaceSync" in CSSStyleSheet.prototype) {
+    const i = new CSSStyleSheet();
+    i.replaceSync(e), t.adoptedStyleSheets = [...t.adoptedStyleSheets, i];
+    return;
+  }
+  const n = document.createElement("style");
+  n.setAttribute("role", s), n.textContent = e, t.appendChild(n);
+}
+function zt(t, e) {
+  J(t, e, "@wippy-fe/custom-css");
+}
+function Mt(t) {
+  return t.__wippyHost ?? null;
+}
+function $t(t) {
+  return t.replace(/-([a-z])/g, (e, s) => s.toUpperCase());
+}
+function Ht(t, e, s) {
+  switch (s.type) {
+    case "string":
+      return { value: e };
+    case "number": {
+      const n = Number.parseFloat(e);
+      return Number.isNaN(n) ? { value: void 0, error: `Invalid ${t}: expected a number` } : { value: n };
+    }
+    case "integer": {
+      const n = Number.parseInt(e, 10);
+      return Number.isNaN(n) ? { value: void 0, error: `Invalid ${t}: expected an integer` } : { value: n };
+    }
+    case "boolean":
+      return { value: e !== "false" };
+    case "array":
+    case "object":
+      try {
+        const n = JSON.parse(e);
+        return s.type === "array" && !Array.isArray(n) ? { value: void 0, error: `Invalid ${t}: expected a JSON array` } : { value: n };
+      } catch {
+        return { value: void 0, error: `Invalid ${t}: must be valid JSON` };
+      }
+    default:
+      return { value: e };
+  }
+}
+function C(t, e) {
+  const s = {}, n = [];
+  for (const [i, r] of Object.entries(e.properties)) {
+    const o = t.getAttribute(i), a = $t(i);
+    if (o === null) {
+      r.default !== void 0 && (s[a] = r.default);
+      continue;
+    }
+    const c = Ht(i, o, r);
+    c.error ? n.push(c.error) : s[a] = c.value;
+  }
+  return { props: s, errors: n };
+}
+var Dt = class {
+  constructor(t, e) {
+    l(this, "_props"), l(this, "_errors"), l(this, "_content"), l(this, "_hostVisibility"), l(this, "_propsListeners", /* @__PURE__ */ new Set()), l(this, "_contentListeners", /* @__PURE__ */ new Set()), l(this, "_hostVisibilityListeners", /* @__PURE__ */ new Set()), l(this, "_disposed", !1), l(this, "_emitToDom"), l(this, "props"), l(this, "events"), l(this, "content"), l(this, "hostVisibility"), this._props = t.props, this._errors = t.errors, this._content = t.content, this._hostVisibility = t.hostVisibility, this._emitToDom = e;
+    const s = this;
+    this.props = {
+      get value() {
+        return s._props;
+      },
+      get errors() {
+        return s._errors;
+      },
+      subscribe(n, i) {
+        return s._subscribeProps(n, i);
+      }
+    }, this.events = {
+      emit(n, i) {
+        s._disposed || s._emitToDom(n, i);
+      }
+    }, this.content = t.hasContent ? {
+      get value() {
+        return s._content;
+      },
+      subscribe(n, i) {
+        return s._subscribeContent(n, i);
+      }
+    } : null, this.hostVisibility = {
+      get value() {
+        return s._hostVisibility;
+      },
+      subscribe(n, i) {
+        return s._subscribeHostVisibility(n, i);
+      }
+    };
+  }
+  /** @internal */
+  notifyProps(t, e) {
+    if (!this._disposed) {
+      this._props = t, this._errors = e;
+      for (const s of this._propsListeners)
+        s(t, e);
+    }
+  }
+  /** @internal */
+  notifyContent(t) {
+    if (!this._disposed) {
+      this._content = t;
+      for (const e of this._contentListeners)
+        e(t);
+    }
+  }
+  /** @internal */
+  notifyHostVisibility(t, e) {
+    if (!(this._disposed || t === e)) {
+      this._hostVisibility = t;
+      for (const s of this._hostVisibilityListeners)
+        s(t, e);
+    }
+  }
+  /** @internal */
+  dispose() {
+    this._disposed || (this._disposed = !0, this._propsListeners.clear(), this._contentListeners.clear(), this._hostVisibilityListeners.clear());
+  }
+  _subscribeProps(t, e) {
+    if (this._disposed || e?.signal?.aborted)
+      return () => {
+      };
+    this._propsListeners.add(t), e?.immediate && t(this._props, this._errors);
+    const s = () => {
+      this._propsListeners.delete(t), e?.signal?.removeEventListener("abort", s);
+    };
+    return e?.signal?.addEventListener("abort", s, { once: !0 }), s;
+  }
+  _subscribeContent(t, e) {
+    if (this._disposed || e?.signal?.aborted)
+      return () => {
+      };
+    this._contentListeners.add(t), e?.immediate && t(this._content);
+    const s = () => {
+      this._contentListeners.delete(t), e?.signal?.removeEventListener("abort", s);
+    };
+    return e?.signal?.addEventListener("abort", s, { once: !0 }), s;
+  }
+  _subscribeHostVisibility(t, e) {
+    if (this._disposed || e?.signal?.aborted)
+      return () => {
+      };
+    this._hostVisibilityListeners.add(t), e?.immediate && t(this._hostVisibility, this._hostVisibility);
+    const s = () => {
+      this._hostVisibilityListeners.delete(t), e?.signal?.removeEventListener("abort", s);
+    };
+    return e?.signal?.addEventListener("abort", s, { once: !0 }), s;
+  }
+}, _, qt = class extends HTMLElement {
+  constructor() {
+    super(), l(this, "_internals"), l(this, "_contentObserver", null), l(this, "_initialized", !1), l(this, "_container", null), Lt(this, _, null), l(this, "_attachment", 0), l(this, "_reactive", null), l(this, "_lastProps", null), l(this, "_lastErrors", []), l(this, "_lastContent", null), l(this, "_themeUnsub", null), l(this, "_hostVisible", null), this._internals = this.attachInternals(), this._hostVisible = k(this);
+  }
+  /**
+   * Override to provide the component's configuration.
+   * Must be static because `observedAttributes` reads it before construction.
+   *
+   * Specify the generic to get typed `validateProps`:
+   * ```ts
+   * static get wippyConfig(): WippyElementConfig<MyProps> { ... }
+   * ```
+   */
+  static get wippyConfig() {
+    return { propsSchema: { properties: {} } };
+  }
+  /**
+   * Derived from the props schema + any `extraObservedAttributes`.
+   */
+  static get observedAttributes() {
+    const t = this.wippyConfig, e = Object.keys(t.propsSchema.properties), s = t.extraObservedAttributes ?? [];
+    return [.../* @__PURE__ */ new Set([...e, ...s, w])];
+  }
+  /**
+   * Host-owned logical activity. `null` means no host manages this element.
+   * It is not CSS visibility or viewport intersection.
+   */
+  get hostVisible() {
+    return this._hostVisible;
+  }
+  /**
+   * Panel-scoped `host` wrapper attached by the managed-layout shell's
+   * content resolvers (`ComponentResolver` / `WebComponentPackageLoader`).
+   *
+   * Inside a managed-layout panel, this is a wrapper around the universal
+   * `host` API where context-aware calls (`layout.broadcast / send / on`)
+   * are routed through the panel-bound bus — so `sourcePanelId` is
+   * attributed correctly without postMessage indirection. Layout
+   * mutations and other host methods pass through unchanged.
+   *
+   * `null` outside a managed-layout context (compat shell, chat sidebar,
+   * standalone playground). Subclass code that needs a host in those
+   * cases can fall back to `import { host } from '@wippy-fe/proxy'`.
+   */
+  get host() {
+    return Mt(this);
+  }
+  /**
+   * Emit a CustomEvent that bubbles and crosses shadow DOM boundaries.
+   */
+  emitEvent(t, e) {
+    this.dispatchEvent(new CustomEvent(t, {
+      bubbles: !0,
+      composed: !0,
+      detail: e
+    }));
+  }
+  /**
+   * Opt-in reactive adapter — framework-agnostic. Subscribe to prop
+   * changes, content changes, or emit typed events from a non-Vue
+   * consumer without re-rolling reactivity.
+   *
+   * ```ts
+   * class MyEl extends WippyElement<{ count: number }, { tick: { n: number } }> {
+   *   protected onMount() {
+   *     const ctrl = new AbortController()
+   *     this.reactive.props.subscribe(({ count }) => {
+   *       this.shadowRoot!.querySelector('.n')!.textContent = String(count)
+   *     }, { signal: ctrl.signal, immediate: true })
+   *   }
+   *   tick(n: number) { this.reactive.events.emit('tick', { n }) }
+   * }
+   * ```
+   *
+   * Allocation cost is zero unless this getter is touched. Disposed on
+   * `disconnectedCallback`; a fresh adapter is allocated on the next
+   * access after reconnect.
+   */
+  get reactive() {
+    if (!this._reactive) {
+      const t = this.constructor.wippyConfig, e = !!t.contentTemplate;
+      let s, n;
+      if (this._lastProps !== null)
+        s = this._lastProps, n = this._lastErrors;
+      else {
+        const r = C(this, t.propsSchema);
+        t.validateProps && r.errors.push(...t.validateProps(r.props)), s = r.props, n = r.errors, this._lastProps = s, this._lastErrors = n;
+      }
+      const i = e ? this._lastContent ?? this._extractContent(t.contentTemplate) : null;
+      e && this._lastContent === null && (this._lastContent = i), this._reactive = new Dt(
+        { props: s, errors: n, content: i, hasContent: e, hostVisibility: this._hostVisible },
+        this.emitEvent.bind(this)
+      );
+    }
+    return this._reactive;
+  }
+  // ── Lifecycle ──────────────────────────────────────────────
+  connectedCallback() {
+    const t = ++this._attachment;
+    this._internals.states.add("loading");
+    try {
+      const e = this.constructor.wippyConfig, s = this._initialized, n = Tt(this, _) ?? Ot(this, _, this.shadowRoot ?? this.attachShadow({ mode: e.shadowMode ?? "open" }));
+      let i;
+      if (this._container)
+        i = this._container;
+      else {
+        if (this.onInit(n), t !== this._attachment)
+          return;
+        e.inlineCss && Rt(n, e.inlineCss);
+        try {
+          const h = P?.theming, f = kt(
+            h?.global?.cssVariables,
+            h?.children?.cssVariables
+          );
+          Nt(n, f);
+        } catch {
+        }
+        if (e.customCss !== !1)
+          try {
+            const h = P?.theming, f = [h?.global?.customCSS, h?.children?.customCSS].filter(Boolean).join(`
+`);
+            f && zt(n, f);
+          } catch {
+          }
+        (e.hostCssKeys === void 0 || e.hostCssKeys.length > 0) && Ft(n, e.hostCssKeys), i = document.createElement("div"), i.setAttribute("data-wippy-theme-root", "");
+        const u = e.containerClasses ?? [];
+        u.length > 0 && i.classList.add(...u), n.appendChild(i), this._container = i, Y(D);
+      }
+      this._applyTheme(), this._themeUnsub || (this._themeUnsub = Q("@theme", (u) => this._applyTheme(u)));
+      const { props: r, errors: o } = C(this, e.propsSchema);
+      e.validateProps && o.push(...e.validateProps(r));
+      const a = r;
+      this._lastProps = a, this._lastErrors = o;
+      let c = null;
+      if (e.contentTemplate && (c = this._extractContent(e.contentTemplate), this._lastContent = c, this._contentObserver = new MutationObserver(() => {
+        const u = this._extractContent(e.contentTemplate);
+        this._lastContent = u, this._reactive?.notifyContent(u), this.onContentChanged(u);
+      }), this._contentObserver.observe(this, {
+        childList: !0,
+        characterData: !0,
+        subtree: !0
+      })), this.onMount(n, i, a, o, c, s), t !== this._attachment)
+        return;
+      this._internals.states.delete("loading"), this._internals.states.add("ready"), s || (this._initialized = !0), this.onReady(), t === this._attachment && this.emitEvent("load");
+    } catch (e) {
+      if (t !== this._attachment || (this.onError(e), t !== this._attachment))
+        return;
+      this._internals.states.delete("loading"), this._internals.states.add("error"), this.emitEvent("error", {
+        message: e instanceof Error ? e.message : String(e),
+        error: e
+      });
+    }
+  }
+  /**
+   * Applies a forced theme mode to this host element AND the shadow container.
+   * The container class drives in-shadow selectors (Tailwind `dark:` utilities,
+   * `.w-theme-dark &`); the host-element class drives `:host(.w-theme-*)`
+   * selectors. On `@theme` broadcasts the resolved `mode` is passed in directly
+   * (don't re-read `getThemeMode()` — the proxy's config-vs-emit order isn't a
+   * contract); on the initial connect it defaults to the host's current mode.
+   * No-op for an older proxy without `getThemeMode` — `applyThemeMode` clamps
+   * `undefined` to 'auto'.
+   */
+  _applyTheme(t = X.getThemeMode?.()) {
+    p(t, this), this._container && p(t, this._container);
+  }
+  disconnectedCallback() {
+    const t = ++this._attachment;
+    this._themeUnsub && (this._themeUnsub(), this._themeUnsub = null), p("auto", this), this._container && p("auto", this._container), this._contentObserver && (this._contentObserver.disconnect(), this._contentObserver = null), this.onUnmount(), t === this._attachment && (this.emitEvent("unload"), t === this._attachment && (this._internals.states.clear(), this._reactive?.dispose(), this._reactive = null, this._lastProps = null, this._lastErrors = [], this._lastContent = null, delete this.__wippyHost, delete this.__wippyHostBus));
+  }
+  attributeChangedCallback(t, e, s) {
+    if (e === s)
+      return;
+    if (t === w) {
+      const a = this._hostVisible, c = k(this);
+      if (c === a)
+        return;
+      this._hostVisible = c, this.isConnected && this._initialized && (this._reactive?.notifyHostVisibility(c, a), this.onHostVisibilityChanged(c, a));
+      return;
+    }
+    const n = this.constructor.wippyConfig, { props: i, errors: r } = C(this, n.propsSchema);
+    n.validateProps && r.push(...n.validateProps(i));
+    const o = i;
+    this._lastProps = o, this._lastErrors = r, this._reactive?.notifyProps(o, r), this.onPropsChanged(o, r);
+  }
+  // ── Hooks ──────────────────────────────────────────────────
+  /** Called right after shadow DOM is attached, before CSS or container. */
+  onInit(t) {
+  }
+  /** Called after internals state is set to ready, before the `load` event. */
+  onReady() {
+  }
+  /** Called when connectedCallback throws. Default logs to console. */
+  onError(t) {
+    console.error(`${this.constructor.name} initialization failed:`, t);
+  }
+  /** Called when observed attributes change. Override to update framework state. */
+  onPropsChanged(t, e) {
+  }
+  /**
+   * Called when the host changes logical activity. `null` means unmanaged.
+   * This does not imply a DOM remount or a CSS/viewport visibility change.
+   */
+  onHostVisibilityChanged(t, e) {
+  }
+  /**
+   * Extract text from a child `<template data-type="...">` element.
+   *
+   * A template keeps its children in one of two places. Parsed HTML (page
+   * markup, `innerHTML`) puts them in `template.content`, a DocumentFragment.
+   * DOM APIs add them as the template element's own child nodes and leave
+   * `template.content` empty: that is how a Vue SFC sets
+   * `<template data-type="...">{{ text }}</template>`. The content fragment is
+   * read first, then the element's own children. Only text is returned, never
+   * markup, in both cases.
+   */
+  _extractContent(t) {
+    const e = this.querySelector(`template[data-type="${t}"]`);
+    return e ? e.content.textContent?.trim() || e.textContent?.trim() || "" : null;
+  }
+  /** Called when child `<template>` content changes. Override to update framework state. */
+  onContentChanged(t) {
+  }
+};
+_ = /* @__PURE__ */ new WeakMap();
+const Bt = { props: { type: "object", properties: { "form-id": { type: "string", description: "Published workspace form ID.", default: "" }, "request-id": { type: "string", description: "Stable key shared by authorized views of one request.", default: "" }, revision: { type: "string", description: "Expected published revision.", default: "" }, "item-id": { type: "string", description: "Inbox item ID.", default: "" }, "data-meta": { type: "string", description: "Inbox metadata with form_id, revision and optional request_id.", default: "" }, status: { type: "string", description: "Inbox resolution state.", default: "" } } } }, Kt = {
+  wippy: Bt
+}, N = "kickside-form";
+async function F(t) {
+  try {
+    return (await nt.post("/api/v1/forms/respond", t)).data;
+  } catch (e) {
+    const s = e.response;
+    if (!s?.data || s.status >= 500) throw e;
+    return s.data;
+  }
+}
+class G extends qt {
+  static get wippyConfig() {
+    return {
+      propsSchema: Kt.wippy.props,
+      hostCssKeys: [],
+      inlineCss: ":host{display:block;min-width:0}kickside-form{max-width:760px;margin:auto}button{display:block;margin:12px auto 0;height:34px;padding:0 14px;border-radius:8px;cursor:pointer;font:600 13px/1 inherit;border:1px solid var(--p-content-border-color);background:var(--p-content-background);color:var(--p-text-color)}button:focus-visible{outline:none;border-color:var(--p-focus-ring-color);box-shadow:var(--p-focus-ring-shadow)}"
+    };
+  }
+  target;
+  identity = "";
+  generation = 0;
+  onMount(e, s, n) {
+    this.target = s, this.load(n);
+  }
+  onPropsChanged(e) {
+    this.load(e);
+  }
+  onUnmount() {
+    this.target = void 0, this.identity = "", this.generation++;
+  }
+  resolve(e) {
+    this.dispatchEvent(
+      new CustomEvent("inbox-resolve", {
+        detail: { action: "submitted", form: { receipt: e } },
+        bubbles: !0,
+        composed: !0
+      })
+    );
+  }
+  async load(e) {
+    const s = this.target;
+    if (!s) return;
+    const n = JSON.stringify([e.formId, e.requestId, e.itemId, e.dataMeta, e.revision, e.status]);
+    if (this.identity === n) return;
+    this.identity = n;
+    const i = ++this.generation;
+    try {
+      if (await st(N), this.generation !== i) return;
+      const r = document.createElement(N);
+      if (s.replaceChildren(r), e.status === "resolved") return r.message("Response received.");
+      r.message("Loading form…");
+      const o = e.dataMeta ? JSON.parse(e.dataMeta) : {}, a = e.formId || o.form_id, c = e.requestId || o.request_id || e.itemId || crypto.randomUUID(), u = e.revision || o.revision, h = await F({
+        action: "open",
+        id: a,
+        request: c,
+        ...u ? { revision: Number(u) } : {}
+      });
+      if (this.generation !== i) return;
+      const { definition: f, receipt: x, revision: E } = h;
+      if (x) {
+        if (r.message("Response received."), !e.itemId) return;
+        const d = document.createElement("button");
+        d.textContent = "Finish Inbox item", d.onclick = () => this.resolve(x), s.append(d);
+        return;
+      }
+      if (!f || !E) return r.message(h.error || "This form is unavailable.");
+      e.itemId && r.addEventListener("completed", (d) => {
+        this.generation === i && this.resolve(d.detail.receipt);
+      }), r.mount(f, {
+        request: String(c),
+        body: { id: String(a), revision: E },
+        send: F
+      });
+    } catch {
+      this.generation === i && (s.textContent = "This form is unavailable.");
+    }
+  }
+}
+async function Jt() {
+  return G;
+}
+et(import.meta.url, G);
+export {
+  Jt as webComponent
+};

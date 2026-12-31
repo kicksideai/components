@@ -1,0 +1,400 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: app
+entries:
+  - name: db
+    kind: db.sql.sqlite
+    file: ./.wippy/forms-suite.db
+    foreign_keys: true
+    pool:
+      max_open: 1
+      max_idle: 1
+  - name: gateway
+    kind: http.service
+    addr: 127.0.0.1:0
+    lifecycle: {auto_start: true}
+  - name: api
+    kind: http.router
+    meta:
+      server: gateway
+    prefix: /api/v1
+    middleware: [token_auth]
+    post_middleware: [endpoint_firewall]
+    options: {token_store: "kickside.users.security:tokens"}
+  - name: open_api
+    kind: http.router
+    meta:
+      server: gateway
+    prefix: /open
+  - name: uploads
+    kind: fs.directory
+    directory: ./.wippy/uploads
+    auto_init: true
+  - name: uploads_storage_access
+    kind: security.policy
+    policy:
+      resources: [app:uploads]
+      actions: [fs.get, fs.read, fs.stat]
+      effect: allow
+  - name: administrators
+    kind: security.scope
+  # The rights every signed-in account of the application holds beside its groups.
+  - name: signed_in
+    kind: security.scope
+  - name: member_composition
+    kind: registry.entry
+    meta: {type: kickside.security.group_composition}
+    group_id: kickside.security.groups:members
+    groups: [app:signed_in]
+  - name: signed_in_runtime
+    kind: security.policy
+    groups: [app:signed_in]
+    policy:
+      resources: '*'
+      actions: [contract.call, process.send]
+      effect: allow
+  - name: signed_in_frames
+    kind: security.policy
+    groups: [app:signed_in]
+    policy:
+      resources: [security]
+      actions: [contract.security, funcs.security]
+      effect: allow
+  - name: member_database
+    kind: security.policy
+    groups: [kickside.security.groups:members]
+    policy:
+      resources: [app:db]
+      actions: [db.get]
+      effect: allow
+  - name: forms
+    kind: ns.dependency
+    component: kickside/forms
+    version: "*"
+    parameters:
+      - name: kickside.forms:target_db
+        value: app:db
+      - name: kickside.forms:api_router
+        value: app:api
+      - name: kickside.forms:ui_server
+        value: app:gateway
+      - name: kickside.forms:retention_days
+        value: "30"
+      - name: kickside.forms:public_origin
+        value: http://127.0.0.1:8097
+  - name: migration
+    kind: ns.dependency
+    component: wippy/migration
+    version: "*"
+    parameters:
+      - name: wippy.migration:app_db
+        value: app:db
+  - name: test
+    kind: ns.dependency
+    component: wippy/test
+    version: "*"
+  - name: forms_test
+    kind: function.lua
+    meta: {type: test, suite: forms, timeout: 120s}
+    method: run
+    modules: [uuid]
+    source: file://forms_test.lua
+    imports:
+      test: wippy.test:test
+      people: app:people
+      forms_client: app:forms_client
+      requests: kickside.forms.domain:request
+      schema: kickside.forms.domain:schema
+  - name: env_storage
+    kind: env.storage.file
+    meta:
+      type: envstorage
+    file_path: ./.wippy/test.env
+    auto_create: true
+  - name: processes
+    kind: process.host
+    lifecycle:
+      auto_start: true
+  - name: dep.bootloader
+    kind: ns.dependency
+    component: wippy/bootloader
+    version: "*"
+    parameters:
+      - name: wippy.bootloader:application_host
+        value: app:processes
+      - name: wippy.bootloader:env_storage
+        value: app:env_storage
+  - name: custom_provider
+    kind: contract.binding
+    contracts:
+      - contract: kickside.forms:definition_provider
+        methods:
+          resolve: app:custom_resolve
+  - name: custom_provider_access
+    kind: security.policy
+    groups: [kickside.security.groups:members]
+    policy:
+      resources: [app:custom_provider, app:custom_resolve]
+      actions: [contract.open, funcs.call]
+      effect: allow
+  - name: custom_resolve
+    kind: function.lua
+    method: resolve
+    source: file://fixture.lua
+  - name: forms_public
+    kind: http.service
+    addr: 127.0.0.1:0
+    lifecycle:
+      auto_start: true
+      security:
+        actor:
+          id: system:forms-public
+          meta:
+            system: true
+        groups:
+          - kickside.forms:visitors
+          - kickside.forms.public:visitors
+        policies:
+          - kickside.forms.public:public_read
+  - name: forms_router
+    kind: http.router
+    meta:
+      server: app:forms_public
+    prefix: /f
+    middleware:
+      - ratelimit
+    options:
+      ratelimit.key: ip
+      ratelimit.requests: "100000"
+      ratelimit.window: 1m
+  - name: public_forms
+    kind: ns.dependency
+    component: kickside/forms-public
+    version: "*"
+    parameters:
+      - name: kickside.forms.public:public_server
+        value: app:forms_public
+      - name: kickside.forms.public:public_router
+        value: app:forms_router
+  - name: dep.uploads
+    kind: ns.dependency
+    component: kickside/uploads
+    version: "*"
+    parameters:
+      - {name: "kickside.uploads:database_resource", value: "app:db"}
+      - {name: "kickside.uploads:storage_id", value: "app:uploads"}
+      - {name: "kickside.uploads:storage_runtime_policy", value: "app:uploads_storage_access"}
+      - {name: "kickside.uploads:env_storage", value: "app:env_storage"}
+      - {name: "kickside.uploads:api_router", value: "app:api"}
+      - {name: "kickside.uploads:ui_server", value: "app:gateway"}
+      - {name: "kickside.component:target_db", value: "app:db"}
+      - {name: "kickside.component:api_router", value: "app:api"}
+      - {name: "kickside.core:target_db", value: "app:db"}
+      - {name: "kickside.core.lifecycle:process_host", value: "app:processes"}
+      - name: "kickside.core.lifecycle:user_lifecycle_grant"
+        value: {subject_id: "kickside.security.groups:members", subject_type: group, access_mask: 2}
+      - name: "kickside.core.lifecycle:admin_lifecycle_grant"
+        value: {subject_id: "app:administrators", subject_type: group, access_mask: 3}
+      - {name: "kickside.core.retention:process_host", value: "app:processes"}
+      - {name: "kickside.core.threads:process_host", value: "app:processes"}
+      - {name: "kickside.core.retention:api_router", value: "app:api"}
+      - {name: "kickside.core.threads:api_router", value: "app:api"}
+      - {name: "kickside.core.projections:api_router", value: "app:api"}
+      - {name: "kickside.core.jobs:target_db", value: "app:db"}
+      - {name: "kickside.core.jobs:process_host", value: "app:processes"}
+  - name: dep.users
+    kind: ns.dependency
+    component: kickside/users
+    version: "*"
+    parameters:
+      - {name: "kickside.users:env_storage", value: "app:env_storage"}
+      - {name: "kickside.users:public_router", value: "app:open_api"}
+      - {name: "kickside.users:api_router", value: "app:api"}
+      - {name: "kickside.users:ui_server", value: "app:gateway"}
+      - {name: "kickside.users:target_db", value: "app:db"}
+      - {name: "kickside.users:baseline_security_scope", value: "app:signed_in"}
+      - {name: "kickside.users:admin_security_scope", value: "app:administrators"}
+      - {name: "kickside.users:login_role_resource", value: ["app:signed_in", "kickside.security.groups:members", "app:administrators"]}
+      - {name: "kickside.security:target_db", value: "app:db"}
+      - {name: "kickside.security:process_host", value: "app:processes"}
+      - {name: "kickside.security:api_router", value: "app:api"}
+      - {name: "kickside.security:ui_server", value: "app:gateway"}
+      - {name: "kickside.settings:target_db", value: "app:db"}
+      - {name: "kickside.settings:api_router", value: "app:api"}
+      - {name: "kickside.settings:ui_server", value: "app:gateway"}
+  - name: dep.views
+    kind: ns.dependency
+    component: wippy/views
+    version: "*"
+    parameters:
+      - {name: "wippy.views:api_router", value: "app:open_api"}
+      - {name: "wippy.views:env_storage", value: "app:env_storage"}
+  - name: dep.session
+    kind: ns.dependency
+    component: wippy/session
+    version: "*"
+    parameters:
+      - {name: "wippy.session:api_router", value: "app:api"}
+      - {name: "wippy.session:database_resource", value: "app:db"}
+      - {name: "wippy.session:default_host", value: "app:processes"}
+      - {name: "wippy.session:env_storage", value: "app:env_storage"}
+      - {name: "wippy.session:delegation_func_id", value: "userspace.dataflow.session:delegate"}
+  - name: people
+    kind: library.lua
+    source: file://people.lua
+    modules: [contract, funcs, http_client, json, process, security, system, uuid]
+    imports:
+      waiting: app:waiting
+      identity: kickside.execution:execution_identity
+      reconcile: kickside.security:trigger_reconcile
+  - name: files_test
+    kind: function.lua
+    meta: {type: test, suite: forms_files, timeout: 120s}
+    source: file://files_test.lua
+    method: run
+    modules: [json, sql, time, uuid]
+    imports:
+      test: wippy.test:test
+      people: app:people
+      forms_client: app:forms_client
+  - name: forms_client
+    kind: library.lua
+    source: file://forms_client.lua
+    modules: [json, sql, uuid]
+    imports:
+      test: wippy.test:test
+      people: app:people
+  - name: service_test
+    kind: function.lua
+    meta: {type: test, suite: forms_service, timeout: 120s}
+    source: file://service_test.lua
+    method: run
+    modules: [registry, time, uuid]
+    imports:
+      test: wippy.test:test
+      people: app:people
+      forms_client: app:forms_client
+      requests: kickside.forms.domain:request
+      database: kickside.forms.persist:database
+      responses: kickside.forms.persist:responses
+  - name: sharing_test
+    kind: function.lua
+    meta: {type: test, suite: forms_sharing, timeout: 120s}
+    source: file://sharing_test.lua
+    method: run
+    modules: [funcs, json, security, uuid]
+    imports:
+      test: wippy.test:test
+      people: app:people
+      forms_client: app:forms_client
+      waiting: app:waiting
+  - name: definition
+    kind: ns.definition
+    meta: {title: Forms harness}
+  - name: probe_calls
+    kind: security.policy
+    policy:
+      resources: [app:item_type, app:find, app:retire_at, app:delete_at, kickside.forms.command:retire]
+      actions: [funcs.call]
+      effect: allow
+  # Finds an Inbox item type under the caller's own scope, as Inbox does.
+  - name: item_type
+    kind: function.lua
+    source: file://item_type.lua
+    method: run
+    modules: [registry]
+  # Reports what the public listener's own scope may do.
+  - name: visitor_rights
+    kind: function.lua
+    source: file://visitor_rights.lua
+    method: run
+    modules: [funcs, http, security]
+    imports: {component: "kickside.component:component"}
+  - name: visitor_rights.endpoint
+    kind: http.endpoint
+    meta: {router: app:forms_router}
+    method: GET
+    path: /{id}/rights
+    func: app:visitor_rights
+  - name: find
+    kind: function.lua
+    source: file://probe.lua
+    method: find
+    modules: &probe_modules [events, registry]
+    imports: &probe_imports {removal: "kickside.forms.command:removal"}
+  - name: observe
+    kind: function.lua
+    meta: {private: true, type: kickside.retention.owner}
+    source: file://probe.lua
+    method: observe
+    modules: *probe_modules
+    imports: *probe_imports
+    security:
+      policies: [app:observation]
+  - name: observation
+    kind: security.policy
+    policy:
+      resources: [forms-test]
+      actions: [events.send]
+      effect: allow
+  # Retention and deletion of Forms with the time the caller gives.
+  - name: retire_at
+    kind: function.lua
+    source: file://probe.lua
+    method: retire
+    modules: *probe_modules
+    imports: *probe_imports
+    security: &cleaner
+      policies:
+        - kickside.forms.security:storage
+        - kickside.forms.security:component_config
+        - kickside.forms.security:summary_dispatch
+        - kickside.forms.security:attachment_reap_call
+        - kickside.forms.security:attachment_reap
+  - name: delete_at
+    kind: function.lua
+    source: file://probe.lua
+    method: delete
+    modules: *probe_modules
+    imports: *probe_imports
+    security: *cleaner
+  - name: forms_admin
+    kind: ns.dependency
+    component: kickside/forms-admin
+    version: "*"
+    parameters:
+      - {name: "kickside.forms.admin:ui_server", value: "app:gateway"}
+  # A role that holds the designer's own policy and nothing else.
+  - name: form_designers
+    kind: security.scope
+  - name: form_designers_composition
+    kind: registry.entry
+    meta: {type: kickside.security.group_composition}
+    group_id: app:form_designers
+    policies: [kickside.forms.admin:designer]
+  - name: waiting
+    kind: library.lua
+    source: file://waiting.lua
+    modules: [events, time]
+  - name: answering_test
+    kind: function.lua
+    meta: {type: test, suite: forms_answering, timeout: 120s}
+    source: file://answering_test.lua
+    method: run
+    modules: [json, uuid]
+    imports:
+      test: wippy.test:test
+      people: app:people
+      forms_client: app:forms_client
+  - name: removal_test
+    kind: function.lua
+    meta: {type: test, suite: forms_removal, timeout: 180s}
+    source: file://removal_test.lua
+    method: run
+    modules: [sql, time, uuid]
+    imports:
+      test: wippy.test:test
+      people: app:people
+      forms_client: app:forms_client
+      waiting: app:waiting
+      expiry: kickside.forms.command:expiry

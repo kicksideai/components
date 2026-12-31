@@ -77,8 +77,9 @@ const EXPECTED_BAD_PLATFORM = [
   ['src/jobs/worker.lua', 4, 'binding namespace'],
   ['src/jobs/worker.lua', 5, 'handler of kplat.jobs:other_binding method run'],
   ['src/jobs/worker.lua', 6, "private 'persist' namespace (no such entry declared)"],
+  ['src/jobs/worker.lua', 7, 'handler of kplat.jobs:port_binding method write'],
   ['src/security/_index.yaml', 9, 'used as a policy resource'],
-  ['src/security/_index.yaml', 16, "neither a contract's default binding nor a component kind"],
+  ['src/security/_index.yaml', 16, "neither a contract's default binding, a component kind nor a published port"],
 ]
 
 const EXPECTED_BAD_PLUGIN = [
@@ -502,6 +503,8 @@ test('platform index records entry facts', () => {
   assert.equal(p.entries.get('kplat.jobs.persist:repo').segment, 'persist')
   assert.equal(p.entries.get('kplat.jobs:api_binding').defaultBinding, true)
   assert.equal(p.entries.get('kplat.jobs:other_binding').defaultBinding, false)
+  assert.equal(p.entries.get('kplat.jobs:other_binding').publishedPort, false)
+  assert.equal(p.entries.get('kplat.jobs:port_binding').publishedPort, true)
   assert.equal(p.entries.get('kplat.jobs.binding:run_func').role, 'binding function')
   assert.equal(p.entries.get('kplat.jobs:list_handler').handlerOf, 'kplat.jobs:other_binding method run')
   assert.equal(p.entries.get('kplat.jobs.api:status').handlerOf, 'endpoint kplat.jobs.api:status.endpoint')

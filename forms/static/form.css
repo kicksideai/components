@@ -1,0 +1,261 @@
+/* SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 */
+/* The form takes the colours of the KickSide theme around it. A page outside
+   KickSide sets the branded attribute and gets the theme its author chose. A page
+   that shows the title of the form itself sets the untitled attribute. */
+:host {
+  display: block;
+  min-width: 0;
+  container-type: inline-size;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:host > div {
+  --brand: var(--p-primary-color);
+  --brand-text: var(--p-primary-contrast-color);
+  --brand-hover: var(--p-primary-hover-color);
+  --brand-ink: var(--kx-ink-primary, var(--p-primary-color));
+  --tint: color-mix(in srgb, var(--p-primary-color) 12%, var(--p-content-background));
+  --ink: var(--p-text-color);
+  --muted: var(--p-text-muted-color);
+  --line: var(--p-content-border-color);
+  --edge: color-mix(in srgb, var(--p-content-border-color) 40%, var(--p-text-color) 60%);
+  --surface: var(--p-content-background);
+  --control: var(--p-content-background);
+  --problem: var(--kx-ink-danger, var(--p-danger-600));
+  --heading: 600 20px/1.3 var(--kx-font-heading, system-ui);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+:host([branded]) {
+  color-scheme: light;
+}
+:host([branded]) > div {
+  --brand: #13594d;
+  --brand-text: #fff;
+  --brand-hover: color-mix(in srgb, var(--brand) 88%, #000);
+  --brand-ink: var(--brand);
+  --tint: #e8f5ef;
+  --banner: #103f39;
+  --head: #fff;
+  --ink: #172d37;
+  --muted: #526671;
+  --line: #dce4e5;
+  --edge: #74858c;
+  --surface: #fff;
+  --control: #fff;
+  --problem: #a53225;
+  --heading: normal clamp(28px, 6cqw, 46px)/1.1 Georgia, serif;
+  display: flow-root;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 8px 34px #15322d10;
+  font: 15px/1.5 system-ui, sans-serif;
+}
+:host([branded]) > .paper {
+  --brand: #874326;
+  --tint: #f9ecdf;
+  --banner: #f5e9d7;
+  --head: #452a1a;
+}
+:host([branded]) > .indigo {
+  --brand: #4b42a0;
+  --tint: #efedfe;
+  --banner: #302762;
+  --heading: 650 clamp(26px, 5cqw, 37px)/1.2 system-ui;
+}
+header {
+  padding: 24px 6% 0;
+}
+:host([branded]) header {
+  padding: clamp(22px, 6cqw, 50px);
+  color: var(--head);
+  background: var(--banner);
+  border-radius: 16px 16px 0 0;
+}
+h1 {
+  margin: 0;
+  font: var(--heading);
+}
+:host([branded]) h1 {
+  letter-spacing: -0.025em;
+}
+p {
+  white-space: pre-line;
+  margin: 10px 0 0;
+}
+header small {
+  display: block;
+  margin-top: 12px;
+}
+:host(:not([branded])) header small {
+  color: var(--muted);
+}
+::slotted(*) {
+  margin: 24px 6% 0;
+}
+fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 24px 6%;
+}
+legend {
+  padding: 0;
+  font-weight: 650;
+  font-size: 1.15em;
+}
+.fields {
+  display: grid;
+  gap: 16px;
+  margin-top: 15px;
+  margin-bottom: 16px;
+}
+.grid .fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.full {
+  grid-column: 1/-1;
+}
+label {
+  display: block;
+  font-weight: 550;
+  margin-bottom: 6px;
+}
+input,
+textarea,
+select,
+button {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  font: inherit;
+  padding: 9px 12px;
+  border: 1px solid var(--edge);
+  background: var(--control);
+  color: inherit;
+  border-radius: 9px;
+}
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+button {
+  width: auto;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover,
+button[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--brand-ink);
+  border-color: var(--brand);
+}
+:focus-visible {
+  border-color: var(--p-focus-ring-color);
+  outline: none;
+  box-shadow: var(--p-focus-ring-shadow);
+}
+:host([branded]) :focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+.field small {
+  color: var(--muted);
+  display: block;
+  margin-top: 4px;
+}
+.field small + button {
+  margin: 6px 0;
+}
+ks-form-cards,
+footer,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+ks-form-cards button {
+  flex: 1;
+}
+.row {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.row b {
+  margin-right: auto;
+}
+footer {
+  padding: 0 6% 24px;
+}
+.primary {
+  background: var(--brand);
+  color: var(--brand-text);
+  border-color: var(--brand);
+  margin-left: auto;
+  padding: 10px 22px;
+}
+.primary:hover {
+  background: var(--brand-hover);
+  color: var(--brand-text);
+}
+.error {
+  color: var(--problem);
+}
+/* Clears the focus ring of the field above. */
+.field .error {
+  margin-top: 6px;
+}
+form > .error {
+  margin: 0 6%;
+}
+form > .error:not(:empty) {
+  margin-bottom: 16px;
+}
+h2,
+.notice {
+  margin: 0;
+  padding: 24px 6%;
+  font-size: 1.15em;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.notice {
+  font-weight: 400;
+}
+[aria-invalid='true'] {
+  border-color: var(--problem);
+}
+.selections label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  cursor: pointer;
+}
+.selections input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--brand);
+}
+.selections label:has(:checked) {
+  background: var(--tint);
+  border-color: var(--brand);
+}
+@container (max-width: 490px) {
+  .grid .fields {
+    grid-template-columns: 1fr;
+  }
+}

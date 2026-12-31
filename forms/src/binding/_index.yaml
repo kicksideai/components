@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: "1.0"
+namespace: kickside.forms.binding
+entries:
+  - name: resolve_registry
+    kind: function.lua
+    source: file://provider.lua
+    method: packaged
+    modules: &provider_modules [registry, security]
+    imports: &provider_imports
+      answering: kickside.forms.command:answering
+      editing: kickside.forms.command:editing
+      failure: kickside.forms.domain:failure
+      source: kickside.forms.command:source
+      types: kickside.forms:types
+  - name: resolve_database
+    kind: function.lua
+    source: file://provider.lua
+    method: stored
+    modules: *provider_modules
+    imports: *provider_imports
+    security: &reader
+      policies: [kickside.forms.security:storage]
+  - name: pull
+    kind: function.lua
+    source: file://provider.lua
+    method: pull
+    modules: *provider_modules
+    imports: *provider_imports
+    security: *reader
+  - name: validate_receipt
+    kind: function.lua
+    source: file://provider.lua
+    method: validate_receipt
+    modules: *provider_modules
+    imports: *provider_imports
+    security:
+      policies: [kickside.forms.security:storage]
+  - name: request_form
+    kind: function.lua
+    meta:
+      uses:
+        - {function: "kickside.inbox.sink:inbox_write", optional: true}
+    source: file://request.lua
+    method: run
+    modules: [contract, security, uuid]
+    imports:
+      answering: kickside.forms.command:answering
+      requests: kickside.forms.domain:request
+      schema: kickside.forms.domain:schema
+    security:
+      policies: [kickside.forms.security:storage]
+  - name: form
+    kind: contract.binding
+    meta:
+      title: Form
+      class: [kickside.forms]
+      icon: tabler:forms
+      comment: A form with its revisions, invitations and responses.
+    contracts:
+      - contract: kickside.contract:component
+        context_required: [component_id]
+        methods:
+          get_status: kickside.forms.binding:form_status
+      - contract: kickside.contract:deletable
+        context_required: [component_id]
+        methods:
+          delete: kickside.forms.binding:delete_form
+  - name: form_status
+    kind: function.lua
+    source: file://form.lua
+    method: get_status
+    modules: &form_modules [ctx, time]
+    imports: &form_imports
+      database: kickside.forms.persist:database
+      forms: kickside.forms.persist:forms
+      removal: kickside.forms.command:removal
+    security:
+      policies: [kickside.forms.security:storage]
+  - name: delete_form
+    kind: function.lua
+    source: file://form.lua
+    method: delete
+    modules: *form_modules
+    imports: *form_imports
+    security:
+      policies:
+        - kickside.forms.security:storage
+        - kickside.forms.security:attachment_reap_call
+        - kickside.forms.security:attachment_reap
