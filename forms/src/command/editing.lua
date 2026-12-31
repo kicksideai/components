@@ -128,6 +128,12 @@ local function read(b: types.Command): (unknown?, error?)
         if counts_err then return nil, counts_err end
         local page, page_err = responses.page(tx, form.id, after)
         if page_err or not page then return nil, page_err end
+        local shown = tostring(form.live)
+        if form.live > 0 and not page.sections[shown] then
+            local live, live_err = forms.revision(tx, form.id, form.live)
+            if live_err or not live then return nil, live_err end
+            page.sections[shown] = live.sections
+        end
         return {responses = page.responses, sections = page.sections, more = page.more, count = form.responses, counts = counts, live = form.live}
     end)
 end

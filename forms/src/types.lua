@@ -16,13 +16,15 @@ type Value = string | boolean | {string}
 type AnswerRow = {id: string, values: {[string]: Value}}
 type Answers = {[string]: {AnswerRow}}
 type Issue = {section: string?, rowId: string?, field: string?, message: string}
-type FileAnswer = {id: string, field: string}
+type FileAnswer = {id: string, section: string, rowId: string, field: string}
 
 type Row = {[string]: unknown}
 type Config = {db_id: string, origin: string?, retention_days: integer}
 
 type FormRow = {
     id: string, title: string, version: integer, live: integer, seq: integer, responses: integer, changed: integer, draft: string,
+    -- The version of the last withdrawal. Earlier revisions take no new answers.
+    withdrawn: integer,
 }
 -- What the public component meta of a form shows.
 type Summary = {title: string, status: string, version: integer, live_revision: integer, response_count: integer}

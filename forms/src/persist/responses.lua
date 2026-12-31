@@ -9,14 +9,17 @@ local persisted_json = require("persisted_json")
 local types = require("types")
 local M = {}
 local PAGE = 100
+-- Times are text of one width, so they compare as text.
+local PRECISE = "2006-01-02T15:04:05.000000000Z07:00"
 type Accepted = {id: string, fingerprint: string, revision: integer}
 type New = {form_id: string, revision: integer, seq: integer, request: string, actor: string, fingerprint: string,
     answers: types.Answers, placement: string, score: integer}
 type Page = {responses: {types.Row}, sections: {[string]: {types.Section}}, more: boolean}
 type Reach = {form_id: string, after: integer, placement: string, since: string, limit: integer}
 
-local function stamp(seconds: integer): string
-    return time.unix(seconds, 0):utc():format(time.RFC3339) :: string
+-- stamp writes an instant the way responses keep it.
+function M.stamp(at: time.Time): string
+    return at:utc():format(PRECISE) :: string
 end
 
 -- find looks a request up by the two names its respondent can have: the account
@@ -40,7 +43,7 @@ function M.accepted(tx: database.Tx, id: string, form_id: string, actor: string,
     return row.revision :: integer
 end
 
-function M.add(tx: database.Tx, response: New, now: integer): (string?, error?)
+function M.add(tx: database.Tx, response: New, received: time.Time): (string?, error?)
     local id = uuid.v4()
     local answers, encode_err = canonical_json.encode(response.answers)
     if encode_err then return nil, encode_err end
@@ -48,7 +51,7 @@ function M.add(tx: database.Tx, response: New, now: integer): (string?, error?)
     if count_err then return nil, count_err end
     local _, err = database.write(tx, [[INSERT INTO kickside_forms_responses(id,form_id,revision,seq,request_id,actor_id,fingerprint,answers,placement,created,score)
         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)]], {id, response.form_id, response.revision, response.seq, response.request, response.actor,
-        response.fingerprint, answers, response.placement, stamp(now), response.score})
+        response.fingerprint, answers, response.placement, M.stamp(received), response.score})
     if err then return nil, err end
     return id
 end
@@ -62,9 +65,10 @@ function M.remove(tx: database.Tx, form_id: string, id: string, now: integer): (
     return files.release(tx, id, now)
 end
 
+-- older answers with the responses of the second in which their time ends, and those before.
 function M.older(tx: database.Tx, now: integer, days: integer, limit: integer): ({{id: string, form_id: string}}?, error?)
-    local rows, err = database.rows(tx, "SELECT id,form_id FROM kickside_forms_responses WHERE created<=$1 ORDER BY created,id LIMIT $2",
-        {stamp(now - days * 86400), limit})
+    local rows, err = database.rows(tx, "SELECT id,form_id FROM kickside_forms_responses WHERE created<$1 ORDER BY created,id LIMIT $2",
+        {M.stamp(time.unix(now - days * 86400 + 1, 0)), limit})
     return rows :: {{id: string, form_id: string}}?, err
 end
 
@@ -86,8 +90,17 @@ function M.page(tx: database.Tx, form_id: string, after: integer): (Page?, error
     rows[PAGE + 1] = nil
     if #rows == 0 then return page end
     local bounds = {form_id, rows[1].seq, rows[#rows].seq}
-    local revisions, revision_err = database.rows(tx, [[SELECT revision,body FROM kickside_forms_revisions WHERE form_id=$1 AND revision IN (
-        SELECT revision FROM kickside_forms_responses WHERE form_id=$1 AND seq>=$2 AND seq<=$3)]], bounds)
+    local named: {unknown}, places: {string}, seen: {[integer]: boolean} = {form_id}, {}, {}
+    for _, row in ipairs(rows) do
+        local revision = row.revision :: integer
+        if not seen[revision] then
+            seen[revision] = true
+            named[#named + 1] = revision
+            places[#places + 1] = "$" .. #named
+        end
+    end
+    local revisions, revision_err = database.rows(tx, "SELECT revision,body FROM kickside_forms_revisions WHERE form_id=$1 AND revision IN ("
+        .. table.concat(places, ",") .. ")", named)
     if revision_err or not revisions then return nil, revision_err end
     local scored: {[string]: boolean} = {}
     for _, item in ipairs(revisions) do

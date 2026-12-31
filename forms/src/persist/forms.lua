@@ -9,7 +9,7 @@ local M = {}
 local PAGE = 50
 
 function M.get(tx: database.Tx, id: string): (types.FormRow?, error?)
-    local row, err = database.first(tx, "SELECT id,title,version,live,seq,responses,changed,draft FROM kickside_forms_catalog WHERE id=$1", {id})
+    local row, err = database.first(tx, "SELECT id,title,version,live,seq,responses,changed,draft,withdrawn FROM kickside_forms_catalog WHERE id=$1", {id})
     if err then return nil, err end
     if not row then return nil, failure.absent() end
     return row :: types.FormRow
@@ -50,7 +50,7 @@ function M.publish(tx: database.Tx, id: string, revision: integer, body: string,
 end
 
 function M.withdraw(tx: database.Tx, id: string, version: integer): (boolean?, error?)
-    local updated, err = database.write(tx, "UPDATE kickside_forms_catalog SET live=0,version=version+1 WHERE id=$1 AND version=$2", {id, version})
+    local updated, err = database.write(tx, "UPDATE kickside_forms_catalog SET live=0,version=version+1,withdrawn=version+1 WHERE id=$1 AND version=$2", {id, version})
     if err then return nil, err end
     return updated == 1
 end

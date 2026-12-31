@@ -34,6 +34,7 @@ local function pinned(tx: database.Tx, form: types.FormRow, live: types.Definiti
     if not revision then return nil, failure.invalid("Invalid revision.", "invalid_revision") end
     if revision == form.live then return live, nil, revision end
     if not who.actor then return nil, reopen() end
+    if revision < form.withdrawn then return nil, failure.absent() end
     local definition, err = forms.revision(tx, form.id, revision)
     return definition, err, revision
 end
@@ -123,7 +124,8 @@ local function submit(tx: database.Tx, config: types.Config, b: types.Command, w
     if type(b.request) ~= "string" or not uuid.validate(b.request) then return nil, failure.invalid("Name this request by a UUID.") end
     local problem, attached = schema.validate(d, b.answers, b.size)
     if problem then return nil, failure.invalid(problem.message, "invalid_answers", problem) end
-    local answers, request, now = b.answers :: types.Answers, b.request :: string, time.now():unix()
+    local answers, request, received = b.answers :: types.Answers, b.request :: string, time.now()
+    local now = received:unix()
     local total, ending = schema.outcome(d, answers)
     local score = total :: integer
     local digest, digest_err = fingerprint(b)
@@ -140,13 +142,16 @@ local function submit(tx: database.Tx, config: types.Config, b: types.Command, w
         at.wakes = first
     end
     local id, add_err = responses.add(tx, {form_id = form.id, revision = at.revision, seq = form.seq + 1, request = request,
-        actor = at.actor, fingerprint = digest, answers = answers, placement = d.placement or "", score = score}, now)
+        actor = at.actor, fingerprint = digest, answers = answers, placement = d.placement or "", score = score}, received)
     if add_err or not id then return nil, add_err end
     for _, file in ipairs((attached or {}) :: {types.FileAnswer}) do
         local bound, bind_err = files.accept(tx, id, {version_id = file.id, form_id = form.id, revision = at.revision, actor = at.actor,
             request = request, field = file.field, label = "", size = 0, due = 0}, now)
         if bind_err then return nil, bind_err end
-        if not bound then return nil, failure.invalid("Attach the file again.", "file_unavailable", {field = file.field, message = "Attach the file again."}) end
+        if not bound then
+            local issue: types.Issue = {section = file.section, rowId = file.rowId, field = file.field, message = "Attach the file again."}
+            return nil, failure.invalid(issue.message, "file_unavailable", issue)
+        end
     end
     if not who.actor and d.audience == "open" and d.insights then
         local count_err = activity.increment(tx, form.id, form.live, "completed")

@@ -192,28 +192,29 @@ local function validate_section(s,rows,observed,files)
                 if v==nil or v=="" then
                     if f.required then return issue(s,row.id,f,"Complete "..f.label..".") end
                 elseif not scalar(f,v) then return issue(s,row.id,f,"Check "..f.label..".")
-                elseif f.type=="file" then files[#files+1]={id=v,field=f.id} end
+                elseif f.type=="file" then files[#files+1]={id=v,section=s.id,rowId=row.id,field=f.id} end
             elseif v~=nil then return issue(s,row.id,f,"Inactive field.") end
         end
         if not only(row.values,allowed) then return issue(s,row.id,nil,"Unexpected field.") end
     end
 end
--- oversized names the longest answer of a request above the limit.
+-- oversized names the longest answer of a request above the limit, if it has one.
 local function oversized(d, answers, size)
     if size <= M.LIMIT then return nil end
-    local longest, most
+    -- An empty text takes two bytes and cannot be shortened.
+    local longest, most = nil, 2
     for _,s in ipairs(d.sections) do
         for _,row in ipairs(answers[s.id] or {}) do
             for _,f in ipairs(s.fields) do
                 local v = row.values[f.id]
                 local bytes = v ~= nil and #json.encode(v) or 0
-                if bytes > (most or 0) then
+                if bytes > most then
                     longest, most = issue(s,row.id,f,"Your answers are too long to send. Shorten "..f.label.." first."), bytes
                 end
             end
         end
     end
-    return longest
+    return longest or {message="Your answers are too long to send. Remove some items first."}
 end
 function M.validate(d, answers, size)
     if type(answers)~="table" then return {message="Expected answers."} end

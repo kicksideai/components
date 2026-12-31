@@ -33,7 +33,7 @@ local function since(boundary: unknown): (string?, error?)
     if boundary == nil or boundary == "" then return "" end
     local at = type(boundary) == "string" and time.parse(time.RFC3339, boundary) or nil
     if not at then return nil, failure.invalid("Expected an RFC3339 timestamp.") end
-    return at:utc():format(time.RFC3339) :: string
+    return responses.stamp(at)
 end
 
 local function item(form_id: string, row: types.Row): (Item?, error?)

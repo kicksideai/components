@@ -127,7 +127,7 @@ export class FormElement extends HTMLElement {
     if (state.visible === false) wrap.hidden = true
     const value = answer(row.values, f.id)
     const edit = (v) => {
-      if (state.disabled || state.readOnly || this.busy) return
+      if (state.disabled || state.readOnly || this.form.inert) return
       this.change(v === undefined ? { op: 'unset', path } : { op: 'set', path, value: v })
       this.shadowRoot.getElementById(id + '-error').textContent = ''
       input.removeAttribute('aria-invalid')

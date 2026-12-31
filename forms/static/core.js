@@ -110,11 +110,12 @@ export function validate(
     }
   }
 }
-// oversized names the longest answer of a request above the limit.
+// oversized names the longest answer of a request above the limit, if it has one.
 export function oversized(definition, request) {
   if (bytes(request) <= LIMIT) return
   let longest
-  let size = 0
+  // An empty text takes two bytes and cannot be shortened.
+  let size = 2
   for (const s of definition.sections) {
     for (const row of request.answers[s.id] ?? []) {
       for (const f of s.fields) {
@@ -130,7 +131,7 @@ export function oversized(definition, request) {
       }
     }
   }
-  return longest
+  return longest ?? { message: 'Your answers are too long to send. Remove some items first.' }
 }
 export function changes(base, draft) {
   const out = []

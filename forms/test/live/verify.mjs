@@ -257,7 +257,7 @@ try {
   const click = async (name) => d.getByRole('button', { name, exact: true }).first().click()
   await click('Property review')
   await tab('Preview')
-  await p.waitForTimeout(800)
+  await d.locator('kickside-form [data-testid=parcel]').waitFor()
   await tab('Publish')
   await d.getByRole('radio', { name: 'Anyone with the link' }).click()
   await click('Publish revision')
