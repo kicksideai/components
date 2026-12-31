@@ -111,9 +111,10 @@ local function define()
             local owner = people.person()
             local form = forms.publish(owner)
             local receipt = forms.visit(forms.answer(form), 201).receipt
-            forms.sql("UPDATE kickside_forms_responses SET created='2000-01-01T00:00:00Z' WHERE id=$1", {receipt})
             local tx = assert(db:begin())
             assert(tx:execute("UPDATE kickside_forms_catalog SET seq=seq WHERE id=$1", {form.id}))
+            -- The scheduled retention also removes an expired response, so it expires under the lock.
+            forms.sql("UPDATE kickside_forms_responses SET created='2000-01-01T00:00:00Z' WHERE id=$1", {receipt})
             local finished = channel.new(1)
             coroutine.spawn(function()
                 finished:send(owner.call("kickside.forms.command:retire", nil, "app:probe_calls") or false)
