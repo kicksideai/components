@@ -294,12 +294,23 @@ function M.complete(workspace: LibraryWorkspace, candidates: {types.ResourceCont
     return dependants, nil
 end
 
-local function validate_templates(workspace: LibraryWorkspace, set: CandidateSet): error?
+local function renders(operation: string, key: types.ResourceKey): boolean
+    return key.kind ~= "asset" and (operation ~= "delete" or key.kind ~= "message")
+end
+
+-- appearance reads the values an edit renders its templates with. Settings can need a connection of their
+-- own, so it runs before the edit opens its transaction. The plan answers a failed read when it renders.
+function M.appearance(operation: string, key: types.ResourceKey): types.AppearanceRead
+    if not renders(operation, key) then return {} end
+    local value, err = settings.appearance()
+    return {value = value, error = err}
+end
+
+local function validate_templates(workspace: LibraryWorkspace, set: CandidateSet, appearance: types.AppearanceRead): error?
     local dependants, err = M.complete(workspace, set.items, set)
     if err then return err end
-    local appearance, globals_err = settings.appearance()
-    if globals_err then return globals_err end
-    local values = globals.data(appearance :: types.Appearance)
+    if appearance.error then return appearance.error end
+    local values = globals.data(appearance.value :: types.Appearance)
     values.sender.name = ""
     local _, clear_err = scratch.clear_workspace()
     if clear_err then return clear_err end
@@ -308,7 +319,8 @@ local function validate_templates(workspace: LibraryWorkspace, set: CandidateSet
 end
 
 function M.plan(ex: database.Executor, operation: string, edits: {types.LibraryEdit}, opts: types.LibraryWriteOptions,
-    author: string, signature: string, head: integer, source: types.Resource?, versions: {[string]: integer}): ({types.LibraryEvent}?, error?)
+    author: string, signature: string, head: integer, source: types.Resource?, versions: {[string]: integer},
+    appearance: types.AppearanceRead): ({types.LibraryEvent}?, error?)
     local mark, state_err = live_repo.get(ex)
     if state_err then return nil, state_err end
     if mark.projected_seq < head then
@@ -349,8 +361,8 @@ function M.plan(ex: database.Executor, operation: string, edits: {types.LibraryE
         local in_use = usage_reader.require_unused(ex, {kind = key.kind, name = key.name}, workspace.originals)
         if in_use then return nil, in_use end
     end
-    if operation ~= "delete" or key.kind ~= "message" then
-        local validation_err = validate_templates(workspace, set)
+    if renders(operation, key) then
+        local validation_err = validate_templates(workspace, set, appearance)
         if validation_err then return nil, validation_err end
     end
     return edit_rules.plan(operation, edits, set.expected, set.previous, set.items, workspace.originals, source,

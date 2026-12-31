@@ -276,6 +276,7 @@ function M.apply(operation: string, edits: {types.LibraryEdit}, opts: types.Libr
     end
     local versions, versions_err = thread_events.versions(api, edits)
     if versions_err then return nil, versions_err end
+    local appearance = edit_ops.appearance(operation, edit.key)
     local token = uuid.v4()
     local batch, plan_err = database.with_tx(function(tx: database.Transaction, dialect: string): ({types.LibraryEvent}?, error?)
         if asset then
@@ -291,7 +292,7 @@ function M.apply(operation: string, edits: {types.LibraryEdit}, opts: types.Libr
         end
         local _, lock_err = library_repo.lock(tx, dialect)
         if lock_err then return nil, lock_err end
-        return edit_ops.plan(tx, operation, edits, opts, author, signature :: string, cursor.event_count, source, versions :: {[string]: integer})
+        return edit_ops.plan(tx, operation, edits, opts, author, signature :: string, cursor.event_count, source, versions :: {[string]: integer}, appearance)
     end)
     if plan_err then return nil, plan_err end
     if observation then
