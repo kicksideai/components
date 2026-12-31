@@ -1,0 +1,51 @@
+{
+  "name": "@kickside/docker",
+  "version": "0.1.0",
+  "scripts": {
+    "build": "vite build --outDir ../static --emptyOutDir",
+    "type-check": "vue-tsc --noEmit"
+  },
+  "description": "Docker Engine inventory and operations for KickSide",
+  "dependencies": {
+    "@kickside/ui-kit": "1.8.3",
+    "@wippy-fe/theme": "0.0.71",
+    "@wippy-fe/webcomponent-core": "0.0.71",
+    "@wippy-fe/webcomponent-vue": "0.0.71",
+    "lucide-vue-next": "0.468.0",
+    "simple-icons": "13",
+    "yaml": "2.9.1"
+  },
+  "private": true,
+  "type": "module",
+  "title": "Docker",
+  "specification": "wippy-component-1.0",
+  "wippy": {
+    "tagName": "kickside-docker",
+    "type": "component",
+    "description": "Browse containers, Compose projects, images, volumes and networks on administrator-configured Docker Engines. This full-size KickSide page loads its permissions through the authenticated API and takes no props.",
+    "props": {
+      "type": "object",
+      "properties": {}
+    },
+    "scripts": {
+      "build": "build"
+    }
+  },
+  "peerDependencies": {
+    "@wippy-fe/proxy": "0.0.71",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "typescript": "5",
+    "vue-tsc": "2.2.12",
+    "@vitejs/plugin-vue": "5.2.4",
+    "@wippy-fe/proxy": "0.0.71",
+    "@wippy-fe/vite-plugin": "0.0.71",
+    "vite": "6.4.5",
+    "vue": "3.5.45"
+  },
+  "workspaces": [
+    "./.wippy/npm/@*/*"
+  ],
+  "browser": "../static/index.js"
+}

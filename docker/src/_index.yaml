@@ -1,0 +1,178 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: '1.0'
+namespace: kickside.docker
+entries:
+  - name: definition
+    kind: ns.definition
+    readme: file://README.md
+    meta:
+      title: Docker
+      description: Manage containers and resources on configured Docker Engines.
+  - name: ui_server
+    kind: ns.requirement
+    meta:
+      value_kind: http.service
+      comment: KickSide HTTP service for the Docker page bundle.
+    targets:
+      - {entry: 'kickside.docker:ui_static', path: .meta.server}
+  - name: ui_fs
+    kind: fs.directory
+    directory: ./static
+    auto_init: true
+  - name: ui_static
+    kind: http.static
+    meta: {}
+    path: /kickside-docker
+    fs: kickside.docker:ui_fs
+    options:
+      cache: no-cache
+      mime_types:
+        .js: application/javascript
+        .json: application/json
+  - name: page
+    kind: registry.entry
+    meta:
+      type: view.component
+      title: Docker
+      description: Open the Docker workspace to manage containers, inspect logs, deploy Compose services and inspect resource attachments. Uses the authenticated host API and takes no props.
+      announced: true
+      auto_register: true
+      tag_name: kickside-docker
+      base_path: kickside-docker
+      entry_point: index.js
+      icon: tabler:brand-docker
+      props: {type: object, properties: {}}
+  - name: nav
+    kind: registry.entry
+    access: kickside.docker:page
+    meta:
+      type: ui.nav_item
+      section: ''
+      path: /docker
+      route_name: docker
+      title: Docker
+      comment: Explore containers and stacks on configured engines.
+      icon: tabler:brand-docker
+      order: 81
+      render: component
+      component_tag: kickside-docker
+  - name: docker_client
+    kind: ns.dependency
+    component: userspace/docker-client
+    version: "^0.1.1"
+  - name: api_router
+    kind: ns.requirement
+    meta:
+      value_kind: http.router
+      comment: Authenticated API router with token_auth and endpoint_firewall.
+    targets:
+      - {entry: 'kickside.docker:inventory.endpoint', path: .meta.router}
+      - {entry: 'kickside.docker:logs.endpoint', path: .meta.router}
+      - {entry: 'kickside.docker:operate.endpoint', path: .meta.router}
+      - {entry: 'kickside.docker:manage.endpoint', path: .meta.router}
+      - {entry: 'kickside.docker:exec.endpoint', path: .meta.router}
+  - name: os
+    kind: env.storage.os
+  - name: engines
+    kind: env.variable
+    meta: {private: true}
+    storage: kickside.docker:os
+    variable: KICKSIDE_DOCKER_HOSTS
+    default: '{}'
+  - name: engine
+    kind: library.lua
+    source: file://engine.lua
+    modules: [json]
+    imports:
+      docker: userspace.docker.client:client
+      deploy: kickside.docker:deploy
+  - name: deploy
+    kind: library.lua
+    source: file://deploy.lua
+  - name: inventory
+    kind: function.lua
+    source: file://request.lua
+    method: inventory
+    modules: [http, json, security, env, logger]
+    imports:
+      engine: kickside.docker:engine
+    security:
+      policies: [kickside.docker.security:read_config]
+  - name: inventory.endpoint
+    kind: http.endpoint
+    meta: {comment: Docker inventory operations for authorized users.}
+    method: GET
+    path: /docker/inventory
+    func: inventory
+  - name: logs
+    kind: function.lua
+    source: file://request.lua
+    method: logs
+    modules: [http, json, security, env, logger]
+    imports:
+      engine: kickside.docker:engine
+    security:
+      policies: [kickside.docker.security:read_config]
+  - name: logs.endpoint
+    kind: http.endpoint
+    meta: {comment: Docker logs operations for authorized users.}
+    method: POST
+    path: /docker/logs
+    func: logs
+  - name: operate
+    kind: function.lua
+    source: file://request.lua
+    method: operate
+    modules: [http, json, security, env, logger]
+    imports:
+      engine: kickside.docker:engine
+    security:
+      policies: [kickside.docker.security:read_config]
+  - name: operate.endpoint
+    kind: http.endpoint
+    meta: {comment: Docker operate operations for authorized users.}
+    method: POST
+    path: /docker/operate
+    func: operate
+  - name: manage
+    kind: function.lua
+    source: file://request.lua
+    method: manage
+    modules: [http, json, security, env, logger]
+    imports:
+      engine: kickside.docker:engine
+    security:
+      policies: [kickside.docker.security:read_config]
+  - name: manage.endpoint
+    kind: http.endpoint
+    meta: {comment: Docker manage operations for authorized users.}
+    method: POST
+    path: /docker/manage
+    func: manage
+  - name: exec
+    kind: function.lua
+    source: file://request.lua
+    method: exec
+    modules: [http, json, security, env, logger]
+    imports:
+      engine: kickside.docker:engine
+    security:
+      policies: [kickside.docker.security:read_config]
+  - name: exec.endpoint
+    kind: http.endpoint
+    meta: {comment: Docker exec operations for authorized users.}
+    method: POST
+    path: /docker/exec
+    func: exec
+  - name: socket_policy
+    kind: ns.requirement
+    default: kickside.docker.security:local_socket
+    meta:
+      value_kind: security.policy
+      comment: Private service policy granting http_client.unix_socket only for administrator-approved Docker Engine sockets.
+    targets:
+      - {entry: 'kickside.docker:inventory', path: '.security.policies +='}
+      - {entry: 'kickside.docker:logs', path: '.security.policies +='}
+      - {entry: 'kickside.docker:operate', path: '.security.policies +='}
+      - {entry: 'kickside.docker:manage', path: '.security.policies +='}
+      - {entry: 'kickside.docker:exec', path: '.security.policies +='}

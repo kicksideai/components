@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: '1.0'
+namespace: kickside.docker.security
+entries:
+  # Members automatically receive module_access. This permission must be opt-in.
+  - name: module_access
+    kind: security.policy
+    meta:
+      title: View Docker
+      comment: Show Docker and inspect inventory and resource usage on all configured engines.
+      intent: module_management
+      surface: kickside.docker
+      includes: [kickside.docker.security:page_access]
+    groups: []
+    policy:
+      actions: [registry.get, registry.find]
+      resources: [kickside.docker:page, kickside.docker:nav, kickside.docker:inventory.endpoint]
+      effect: allow
+  - name: page_access
+    kind: security.policy
+    meta: {private: true}
+    groups: []
+    policy:
+      actions: [access]
+      resources: [kickside.docker:page, kickside.docker:ui_static, kickside.docker:inventory.endpoint]
+      effect: allow
+  - name: read_config
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      actions: [env.get]
+      resources: [kickside.docker:engines]
+      effect: allow
+  - name: operation_logs
+    kind: security.policy
+    meta:
+      title: Read Docker logs
+      comment: Read recent container output, which can include secrets. Requires View Docker.
+      surface: kickside.docker
+      intent: module_management
+    groups: []
+    policy:
+      actions: [access]
+      resources: [kickside.docker:logs.endpoint]
+      effect: allow
+  - name: operation_operate
+    kind: security.policy
+    meta:
+      title: Operate Docker containers
+      comment: Start, stop, restart, pause and resume containers. Requires View Docker.
+      surface: kickside.docker
+      intent: module_management
+    groups: []
+    policy:
+      actions: [access]
+      resources: [kickside.docker:operate.endpoint]
+      effect: allow
+  - name: operation_manage
+    kind: security.policy
+    meta:
+      title: Manage Docker resources
+      comment: Deploy and remove workloads, images, volumes and networks. Requires View Docker.
+      surface: kickside.docker
+      intent: module_management
+    groups: []
+    policy:
+      actions: [access]
+      resources: [kickside.docker:manage.endpoint]
+      effect: allow
+  - name: operation_exec
+    kind: security.policy
+    meta:
+      title: Execute Docker commands
+      comment: Run shell commands inside containers. Reserve for trusted administrators. Requires View Docker.
+      surface: kickside.docker
+      intent: module_management
+    groups: []
+    policy:
+      actions: [access]
+      resources: [kickside.docker:exec.endpoint]
+      effect: allow
+  - name: local_socket
+    kind: security.policy
+    meta: {private: true, service_only: true}
+    policy:
+      actions: [http_client.unix_socket]
+      resources: [/var/run/docker.sock]
+      effect: allow

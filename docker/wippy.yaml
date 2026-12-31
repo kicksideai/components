@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+organization: kickside
+module: docker
+type: plugin
+description: Manage containers and resources on configured Docker Engines.
+license: LicenseRef-KickSide-Community-1.0
+keywords: [kickside, docker, containers]
+embed: [kickside.docker:ui_fs]
+exclude:
+  - wippy.lock
+  - ui/**
+  - test/**
+  - test:**
+  - .local/**
+  - static/*.map

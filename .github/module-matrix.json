@@ -262,6 +262,11 @@
       "module": "dashboards",
       "engine": "postgres",
       "commands": "set -euo pipefail\nexport TMPDIR=\"$PWD/.scratch\"\nmkdir -p \"$TMPDIR\"\nmake -C dashboards ui-setup build typecheck test-ui check setup lint\ndatabase=\"ci_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}_dashboards\"\ncreatedb \"$database\"\ntrap 'dropdb \"$database\"' EXIT\nmake -C dashboards test-pg WIPPY_ARGS=\"--set vars.pg_database=$database --set vars.pg_host=127.0.0.1 --set vars.pg_port=$PGPORT\"\nversion=$(jq -er '.\"dashboards\" // \"0.1.0\"' .release-please-manifest.json)\nwippy publish --config dashboards --version \"$version\" --dry-run --create --module-visibility public --module-type plugin --embed kickside.dashboards:ui_fs --embed kickside.dashboards:tile_helper_fs\n"
+    },
+    {
+      "module": "docker",
+      "engine": "sqlite",
+      "commands": "set -euo pipefail\nmake -C docker verify\nversion=$(jq -er '.docker // \"0.1.0\"' .release-please-manifest.json)\nwippy publish --config docker --version \"$version\" --dry-run --create --module-visibility public --module-type plugin --embed kickside.docker:ui_fs\n"
     }
   ]
 }
