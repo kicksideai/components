@@ -6,7 +6,7 @@
   "sso": "0.1.56",
   "storage-s3": "0.2.5",
   "docscout": "0.1.26",
-  "work": "0.1.81",
+  "work": "0.1.82",
   "pim": "0.2.13",
   "pim-admin": "0.2.6",
   "work-admin": "0.1.43",
@@ -16,7 +16,7 @@
   "work-time": "0.1.12",
   "mail": "0.1.13",
   "mail-admin": "0.1.13",
-  "work-templates": "0.1.8",
+  "work-templates": "0.1.9",
   "work-agent-queue": "0.1.3",
   "pim-ui": "0.1.3",
   "pim-inventory": "0.1.1"
