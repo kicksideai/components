@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.14](https://github.com/kicksideai/components/compare/mail-v0.1.13...mail-v0.1.14) (2026-12-31)
+
+
+### Bug Fixes
+
+* **mail:** read settings before a transaction ([#758](https://github.com/kicksideai/components/issues/758)) ([69dcaaa](https://github.com/kicksideai/components/commit/69dcaaa7f1231ee14af74356f01d98048e4e8e78))
+
 ## [0.1.13](https://github.com/kicksideai/components/compare/mail-v0.1.12...mail-v0.1.13) (2026-12-25)
 
 
