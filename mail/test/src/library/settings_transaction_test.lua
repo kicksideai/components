@@ -42,17 +42,27 @@ local function review(draft)
     return assert(result.preview_id, result.errors[1] and result.errors[1].message)
 end
 
+local removed_revision
+
+local function restore_settings()
+    if not removed_revision then return end
+    assert(database.with_tx(function(tx)
+        return tx:execute("INSERT INTO kickside_settings_revision (id, revision) VALUES (1, $1)", {removed_revision})
+    end))
+    removed_revision = nil
+    empty_settings_cache()
+end
+
 -- without_settings runs work while Settings cannot be read, because their revision row is missing.
+-- The after_each hook restores the row when work raises an error.
 local function without_settings(work)
-    local held = assert(database.with_db(function(db)
+    local revision = assert(database.with_db(function(db)
         return db:query("SELECT revision FROM kickside_settings_revision WHERE id=1")
     end))[1].revision
     assert(database.with_tx(function(tx) return tx:execute("DELETE FROM kickside_settings_revision WHERE id=1") end))
+    removed_revision = revision
     local result, err = work()
-    assert(database.with_tx(function(tx)
-        return tx:execute("INSERT INTO kickside_settings_revision (id, revision) VALUES (1, $1)", {held})
-    end))
-    empty_settings_cache()
+    restore_settings()
     return result, err
 end
 
@@ -61,7 +71,10 @@ return {run = test.run_cases(function()
         local owned
 
         test.before_each(function() owned = {} end)
-        test.after_each(function() fixtures.remove(owned) end)
+        test.after_each(function()
+            restore_settings()
+            fixtures.remove(owned)
+        end)
 
         local function message(name)
             owned[#owned + 1] = {kind = "message", name = name}
