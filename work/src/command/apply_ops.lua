@@ -16,7 +16,8 @@ local values = require("values")
 local M = {}
 
 -- The third result is the error that left an independent group uncommitted after another group's commit.
-function M.apply(request: domain.ApplyRequest, boundary: domain.Deadline?, namespace: string?): (domain.ApplyResult?, error?, error?)
+-- statuses receives the status of every op before the answer hides items its caller cannot see.
+function M.apply(request: domain.ApplyRequest, boundary: domain.Deadline?, namespace: string?, statuses: { string }?): (domain.ApplyResult?, error?, error?)
     local mode = request.mode or "atomic"
     if mode ~= "atomic" and mode ~= "independent" then return nil, failure.invalid("mode must be atomic or independent") end
     if request.expected_head ~= nil and (mode ~= "atomic" or math.tointeger(request.expected_head) == nil or request.expected_head < 0) then
@@ -61,7 +62,7 @@ function M.apply(request: domain.ApplyRequest, boundary: domain.Deadline?, names
         trace_kind = "work.apply", key = key, namespace = namespace or "apply",
         fingerprint = receipts.apply_hash(request, mode, request.ops, source),
         source = source, origin = request.origin, trace_context = request.trace_context, groups = groups,
-        expected_head = request.expected_head, replay_only = request.replay_only, deadline = boundary,
+        expected_head = request.expected_head, replay_only = request.replay_only, deadline = boundary, statuses = statuses,
     }
     local settings: domain.Policy?
     return writer.run(command, function(ctx: types.PlanContext): (types.WritePlan?, error?)

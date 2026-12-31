@@ -159,8 +159,13 @@ local function conflict_outcomes(outcomes: { domain.Outcome }, write: domain.Wri
 end
 
 -- finish answers a command. A committed write is acknowledged by its sequence and token; while the projection
--- cannot establish what the caller may see, the answer omits as_of and the item identities.
+-- cannot establish what the caller may see, the answer omits as_of and the item identities. The command's statuses
+-- keep what each op did, including on items the answer hides.
 local function finish(ctx: types.ApplyContext, outcomes: { domain.Outcome }, applied: boolean, seq: integer?, replayed: boolean?, token: string?): (domain.ApplyResult?, error?)
+    local statuses = ctx.command.statuses
+    if statuses then
+        for i, outcome in ipairs(outcomes) do statuses[i] = outcome.status end
+    end
     local committed = seq ~= nil and not replayed
     local as_of = replayed and seq or nil
     local err: error?
