@@ -54,6 +54,7 @@
   --control: #fff;
   --problem: #a53225;
   --heading: normal clamp(28px, 6cqw, 46px)/1.1 Georgia, serif;
+  display: flow-root;
   border: 0;
   border-radius: 16px;
   box-shadow: 0 8px 34px #15322d10;
