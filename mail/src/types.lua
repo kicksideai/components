@@ -234,7 +234,7 @@ type SchemaIssue = {schema_path: string, instance_path: string}
 type Settings = {from_address: string, from_name: string, reply_to: string, log_retention_days: unknown?}
 type DriverSelection = {id: string, revision: integer}
 type ApiSettings = {api_key: string?}
-type SettingsResult = {success: boolean, values: Record?, overridden: {string}?, error: string?}
+type SettingsResult = {success: boolean, values: Record?, overridden: {string}?, error: string | error | nil}
 type SettingResult = {success: boolean, value: unknown, revision: integer?, error: string?}
 type SettingsContract = {
     get_namespace: (self: SettingsContract, input: {namespace: string}) -> (SettingsResult?, error?),
