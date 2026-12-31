@@ -21,7 +21,6 @@ local function refused(prefix: string)
 end
 
 local function refuse_first_create(): (scoped.Session, string, string, Map)
-    fixture.bind_threads()
     local admin = scoped.admin()
     local key = fixture.fresh_prefix()
     local id = assert(identifiers.uuid("kickside.work.create.v1" .. "\0" .. admin.id .. "\0" .. key))
