@@ -235,7 +235,7 @@ type Settings = {from_address: string, from_name: string, reply_to: string, log_
 type DriverSelection = {id: string, revision: integer}
 type ApiSettings = {api_key: string?}
 type SettingsResult = {success: boolean, values: Record?, overridden: {string}?, error: string | error | nil}
-type SettingResult = {success: boolean, value: unknown, revision: integer?, error: string?}
+type SettingResult = {success: boolean, value: unknown, revision: integer?, error: string | error | nil}
 type SettingsContract = {
     get_namespace: (self: SettingsContract, input: {namespace: string}) -> (SettingsResult?, error?),
     get: (self: SettingsContract, input: {namespace: string, key: string}) -> (SettingResult?, error?),

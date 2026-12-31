@@ -11,7 +11,7 @@ local function read(): (types.DriverSelection?, error?)
     if read_err then return nil, read_err end
     if not result or not result.success or type(result.value) ~= "string" then
         return nil, errors.new({kind = errors.INTERNAL, retryable = false,
-            message = result and result.error or "Mail driver setting is invalid",
+            message = result and result.error and tostring(result.error) or "Mail driver setting is invalid",
             details = {code = "settings_read_failed", namespace = "kickside.mail", key = "driver"}})
     end
     return {id = result.value, revision = result.revision or 0}, nil
