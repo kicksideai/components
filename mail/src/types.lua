@@ -217,6 +217,7 @@ type PreviewRequest = {template: string, vars: JsonObject, attachments: {Attachm
 type PreviewResult = {subject: string, html: string, text: string, inline_assets: InlineAssets?, warnings: {PreviewWarning}?}
 type Rendered = {subject: string, html: string?, text: string?, library_assets: {AssetRef}?, inline_assets: InlineAssets?, warnings: {PreviewWarning}?}
 type Appearance = {title: unknown, url: string?, sender_name: unknown}
+type AppearanceRead = {value: Appearance?, error: error?}
 type RenderGlobals = {assets: {Resource}?, site: {title: string, url: string}, sender: {name: string}}
 type TemplateParts = {subject: string, html: string, text: string}
 type VariableSchema = {type: string, properties: JsonObject, additionalProperties: boolean?}
@@ -233,8 +234,8 @@ type SchemaIssue = {schema_path: string, instance_path: string}
 type Settings = {from_address: string, from_name: string, reply_to: string, log_retention_days: unknown?}
 type DriverSelection = {id: string, revision: integer}
 type ApiSettings = {api_key: string?}
-type SettingsResult = {success: boolean, values: Record?, overridden: {string}?, error: string?}
-type SettingResult = {success: boolean, value: unknown, revision: integer?, error: string?}
+type SettingsResult = {success: boolean, values: Record?, overridden: {string}?, error: string | error | nil}
+type SettingResult = {success: boolean, value: unknown, revision: integer?, error: string | error | nil}
 type SettingsContract = {
     get_namespace: (self: SettingsContract, input: {namespace: string}) -> (SettingsResult?, error?),
     get: (self: SettingsContract, input: {namespace: string, key: string}) -> (SettingResult?, error?),
@@ -344,7 +345,7 @@ return {
     Asset = Asset, AssetWrite = AssetWrite, AssetContent = AssetContent, AssetPart = AssetPart, AssetReadRequest = AssetReadRequest, AssetRef = AssetRef, InlineAssets = InlineAssets, AttachmentRef = AttachmentRef, Attachment = Attachment, Origin = Origin, SendRequest = SendRequest, Addresses = Addresses,
     DeliveryMessage = DeliveryMessage, TransportRequest = TransportRequest, SendResult = SendResult, TemplateRequest = TemplateRequest,
     PreviewRequest = PreviewRequest, PreviewResult = PreviewResult, PreviewWarning = PreviewWarning, Rendered = Rendered,
-    Appearance = Appearance, RenderGlobals = RenderGlobals, TemplateParts = TemplateParts,
+    Appearance = Appearance, AppearanceRead = AppearanceRead, RenderGlobals = RenderGlobals, TemplateParts = TemplateParts,
     VariableSchema = VariableSchema, TemplateSummary = TemplateSummary, Template = Template, TemplateList = TemplateList,
     ToolTemplateList = ToolTemplateList, TemplateSet = TemplateSet, SchemaIssue = SchemaIssue,
     Settings = Settings, ApiSettings = ApiSettings,

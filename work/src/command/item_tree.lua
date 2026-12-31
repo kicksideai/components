@@ -1,7 +1,6 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 local alias_repo = require("alias_repo")
 local plan_rules = require("plan_rules")
-local limits = require("limits")
 local identifiers = require("identifiers")
 local rules = require("rules")
 local references = require("references")
@@ -182,9 +181,7 @@ local function plan_life(ctx: types.PrepareContext, op: domain.Op, deleting: boo
             end
         end
     end
-    local settings, settings_err = limits.read()
-    if not settings then return plan_rules.failed(settings_err :: error) end
-    local descendants, derr = item_repo.descendants(ctx.db, ctx.board.board_id, ctx.moves, item.path, consts.LIMITS.subtree_rows + 1, settings.storage_batch)
+    local descendants, derr = item_repo.descendants(ctx.db, ctx.board.board_id, ctx.moves, item.path, consts.LIMITS.subtree_rows + 1, ctx.storage_batch)
     if derr then return plan_rules.failed(derr) end
     if #(descendants or {}) > consts.LIMITS.subtree_rows then return plan_rules.invalid("subtree_too_large", "a lifecycle command holds at most " .. consts.LIMITS.subtree_rows .. " rows") end
     ctx.head_guard = ctx.board.applied_seq

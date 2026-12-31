@@ -22,7 +22,8 @@ function M.start(asked: work_types.ReadBudget?, now: time.Time?): (types.ReadAll
         caller = { at = asked.deadline, ns = at:unix_nano() }
         if caller.ns < deadline.ns then deadline = caller end
     end
-    return { rows = rows, remaining = rows, deadline = deadline, caller = caller, waiting = started }, nil
+    return { rows = rows, remaining = rows, deadline = deadline, caller = caller, waiting = started,
+        storage_batch = settings.storage_batch }, nil
 end
 -- Time between waiting and connected is not the read's own: the limit moves by it, a caller's instant stays.
 function M.waiting(allowance: types.ReadAllowance)

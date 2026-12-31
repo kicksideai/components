@@ -4,6 +4,7 @@ local domain = require("domain")
 local storage = require("storage")
 
 type OptionSelection = domain.ReadStamp & { states: { domain.PluginState }, activations: { domain.PluginDecl } }
+type SchemaSelection = domain.ReadStamp & { view: domain.SchemaView, board: domain.Board, states: { domain.PluginState }, activations: { domain.PluginDecl } }
 type PluginSelection = domain.ReadStamp & { state: domain.PluginState }
 type PluginFeedToken = { projection_id: string, start_seq: integer, bootstrapping: boolean, cursor: domain.ChangesCursor? }
 type ProjectionRegistration = { projection: { id: string, body: string | domain.JsonObject }, cursor: { job_id: string?, last_seq: integer, status: string, last_error: unknown? } }
@@ -20,7 +21,7 @@ type ReferenceOrder = { after: domain.Cursor?, admission: string }
 type BoardAdmission = { generation: integer, digest: string, caller: domain.AccessCaller? }
 type CrossAdmission = { ids: { string }, boards: { [string]: BoardAdmission }, sort: domain.Sort, reference: boolean }
 type QueryPage = domain.ReadStamp & { incomplete: boolean?, group_limited: boolean?, scanned: integer?, groups: { domain.QueryGroup }?, group_after: string?, items: { domain.ItemView }, cursors: { domain.Cursor }, following: domain.Cursor?, after: domain.Cursor?, reindexing: boolean }
-type ReadAllowance = { rows: integer, remaining: integer, deadline: domain.Deadline, caller: domain.Deadline?, waiting: time.Time? }
+type ReadAllowance = { rows: integer, remaining: integer, deadline: domain.Deadline, caller: domain.Deadline?, waiting: time.Time?, storage_batch: integer }
 type GroupPosition = { parent: storage.GroupKey?, child: storage.GroupKey? }
 type GroupBucket = { key: storage.GroupKey?, count: integer, rows: { domain.Row }, totals: { [integer]: string }?, children: { GroupBucket }? }
 type GroupPage = { buckets: { GroupBucket }?, after: string?, limited: boolean, scanned: integer }
@@ -39,7 +40,7 @@ type TransitionGroup = { candidates: { TransitionCandidate }, items: { domain.It
 type ScopeSelection = { ids: { string }, all: { string }, incomplete: boolean }
 
 return {
-    OptionSelection = OptionSelection, ScopeSelection = ScopeSelection,
+    OptionSelection = OptionSelection, SchemaSelection = SchemaSelection, ScopeSelection = ScopeSelection,
     ProjectionRequest = ProjectionRequest,
     WaitMatch = WaitMatch, WaitObservation = WaitObservation, WaitResult = WaitResult, WaitContext = WaitContext,
     PluginSelection = PluginSelection, PluginFeedToken = PluginFeedToken,

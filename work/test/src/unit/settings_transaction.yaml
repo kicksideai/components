@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: '1.0'
+namespace: app
+entries:
+- name: settings_transaction_test
+  kind: function.lua
+  meta:
+    type: test
+    suite: kickside_work
+    timeout: 120s
+    comment: A request completes when the Settings cache is emptied while its transaction is open.
+  source: file://settings_transaction_test.lua
+  method: run
+  modules: [channel, funcs, security, time]
+  imports:
+    actors: app:actors
+    fixture: app:fixture
+    operations: app:operation_steps
+    rollup_fixture: app:rollup_fixture
+    steps: app:steps
+    test: wippy.test:test
+- name: settings_transaction_probe
+  kind: function.lua
+  meta: {private: true}
+  source: file://settings_transaction_probe.lua
+  method: run
+  modules: [store]
+  imports:
+    apply_ops: kickside.work.command:apply_ops
+    database: kickside.work.persist:db
+    defaults: kickside.work.settings:defaults
+    move_plan: kickside.work.command:move_plan
+    query: kickside.work.read:query
+    schema: kickside.work.read:schema
+    storage: kickside.work.persist:types
+    types: kickside.work:types
+  security:
+    groups: [kickside.work.security:plugins]
+    policies:
+    - app:settings_transaction_cache
+    - kickside.work.security:plugin_job_declaration
+    - kickside.work.security:database_config
+    - kickside.work.security:plugin_dispatch
+    - kickside.work.security:prune_boundary_read
+    - kickside.work.security:apply_output_publish
+    - kickside.work.security:secret_key_access
+- name: settings_transaction_cache
+  kind: security.policy
+  policy:
+    resources: ['kickside.settings:cache']
+    actions: [store.get, store.key.delete, store.key.has]
+    effect: allow
+- name: settings_transaction_call
+  kind: security.policy
+  policy:
+    resources: ['app:settings_transaction_probe']
+    actions: [funcs.call]
+    effect: allow

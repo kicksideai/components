@@ -15,7 +15,7 @@ function M.settings(namespace: string): (types.Record?, error?)
     local result, read_err = (instance :: types.SettingsContract):get_namespace({namespace = namespace})
     if read_err then return nil, read_err end
     if not result.success then
-        return nil, errors.new({kind = errors.INTERNAL, retryable = false, message = result.error :: string,
+        return nil, errors.new({kind = errors.INTERNAL, retryable = false, message = tostring(result.error),
             details = {code = "settings_read_failed", namespace = namespace}})
     end
     return result.values, nil

@@ -108,10 +108,10 @@ function M.reserve_child(ctx: types.PrepareContext, id: string?, delta: integer)
 end
 
 -- context starts a prepare run for the actor and the command time.
-function M.context(db: storage_types.Executor, board: domain.Board, actor: string, now: string, dialect: string): types.PrepareContext
+function M.context(db: storage_types.Executor, board: domain.Board, actor: string, now: string, dialect: string, storage_batch: integer): types.PrepareContext
     local principal, principal_err = identity.principal_of_key(actor)
     return { principal = principal :: domain.PrincipalDecl?, principal_error = principal_err :: error?,
-        auto = { steps = 0, chain = {} }, db = db, dialect = dialect, board = board, items = {}, base = {}, child_delta = {},
+        auto = { steps = 0, chain = {} }, db = db, dialect = dialect, storage_batch = storage_batch, board = board, items = {}, base = {}, child_delta = {},
         comments = {}, comment_base = {}, links = {}, moves = {}, access = {}, actor = actor, now = now }
 end
 
