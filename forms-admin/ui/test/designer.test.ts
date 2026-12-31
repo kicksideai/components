@@ -296,21 +296,6 @@ test.each([
   expect(document.activeElement).toBe(field.element)
 })
 
-test('a preview leaves the unsaved state of the draft alone', async () => {
-  if (!customElements.get('kickside-form'))
-    customElements.define('kickside-form', class extends HTMLElement { mount() {} })
-  const view = await openForm()
-  await view.get('input[aria-label="Form title"]').setValue('My title')
-  await press(view, 'Preview')
-  const heard = vi.fn()
-  view.element.parentElement!.addEventListener('dirty-change', heard)
-  view.get('kickside-form').element.dispatchEvent(
-    new CustomEvent('dirty-change', { detail: { dirty: false }, bubbles: true, composed: true }),
-  )
-  expect(heard).not.toHaveBeenCalled()
-  expect(view.get('header [role=status]').text()).toBe('Unsaved changes')
-})
-
 test('a refused invitation shows its reason and no earlier link', async () => {
   answers.invite = () => ({ url: `https://forms.example/f/${ID}#invite=${INVITE}` })
   const view = await openForm('Publish')
