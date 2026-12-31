@@ -56,8 +56,8 @@ function M.write(input: unknown): types.WriteResult
     if err then return failed(err) end
     local outcome = result and result.outcomes and result.outcomes[1]
     local item = outcome and outcome.item
-    if not result or not item then return internal("template_apply_missing", "Work returned no item id for the template request") end
-    return { success = true, result = result.replayed and "updated" or "created", dest_ref = { id = item } }
+    if not result or not item and not (result.seq and not result.as_of) then return internal("template_apply_missing", "Work returned no item id for the template request") end
+    return { success = true, result = result.replayed and "updated" or "created", dest_ref = item and { id = item } or nil }
 end
 
 return M

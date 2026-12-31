@@ -92,21 +92,24 @@ function M.after_progress(board_id: string, event: domain.Event)
     db:release()
 end
 
-function M.record_page_token(board_id: string, token: string)
+function M.accepted(board_id: string, chunk: string)
     local db = assert(sql.get("app:db"))
-    assert(db:execute("UPDATE work_bulk_page_gate SET token = $1 WHERE board_id = $2 AND arrived = 0", { token, board_id }))
+    assert(db:execute("UPDATE work_bulk_page_gate SET chunk = $1 WHERE board_id = $2 AND arrived = 0", { chunk, board_id }))
     db:release()
 end
 
-function M.after_cover(board_id: string, token: string): error?
+-- before_chunk stops the first append that follows an accepted chunk. Interrupt 3 stops the append that follows the
+-- first accepted item of the same chunk.
+function M.before_chunk(board_id: string, chunk: string): error?
     local db = assert(sql.get("app:db"))
     local rows = assert(db:query([[UPDATE work_bulk_page_gate SET arrived = 1
-        WHERE board_id = $1 AND token = $2 AND arrived = 0 RETURNING interrupt]], { board_id, token }))
+        WHERE board_id = $1 AND arrived = 0 AND chunk IS NOT NULL AND (interrupt = 3 OR chunk <> $2) RETURNING interrupt]],
+        { board_id, chunk }))
     db:release()
     if not rows[1] then return nil end
     M.arrived()
     local mode = tonumber(rows[1].interrupt)
-    if mode ~= 1 then
+    if mode == 0 or mode == 2 then
         local released, err = M.wait_for_release(board_id, "work_bulk_page_gate")
         if err then return err end
         if not released then

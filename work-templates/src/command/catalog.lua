@@ -204,7 +204,7 @@ function M.instantiate(input: types.Instantiate, channel: string, replay_only: b
     local code = apply_err and (apply_err:details() or {}).code
     if code == "replay_unavailable" then return nil, unavailable() end
     if lease and apply_err and apply_err:retryable() == true then
-        -- Work can fail while waiting for a committed write to project.
+        -- A transient failure can hide the answer of a committed write. The Work receipt decides.
         request.replay_only = true
         local receipt, receipt_err = client:apply(request)
         if receipt_err and (receipt_err:details() or {}).code == "replay_unavailable" then
@@ -244,7 +244,8 @@ function M.instantiate(input: types.Instantiate, channel: string, replay_only: b
         return nil, errors.new({ kind = kind, message = finding and finding.message or "item command refused",
             details = { code = finding and finding.code or "command_refused", findings = outcome.findings } })
     end
-    if not outcome.item then
+    -- A committed write without as_of is acknowledged before Work can name its item.
+    if not outcome.item and not (result.seq and not result.as_of) then
         return nil, problem(errors.INTERNAL, "template_apply_missing", "Work returned no item id for the template request")
     end
     return result, nil

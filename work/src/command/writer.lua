@@ -91,6 +91,10 @@ local function status_of(err: error): string
     return "unavailable"
 end
 
+local function hide(o: domain.Outcome)
+    o.item, o.version, o.key, o.comment = nil, nil, nil, nil
+end
+
 -- fill_keys sets the item key on every outcome that names an item, from the
 -- projection the command waited for.
 local function fill_keys(board_id: string, outcomes: { domain.Outcome }, replayed: boolean?): error?
@@ -123,7 +127,7 @@ local function fill_keys(board_id: string, outcomes: { domain.Outcome }, replaye
         if o.item then
             if keys[o.item] then o.key = keys[o.item]
             else
-                o.item, o.version, o.key, o.comment = nil, nil, nil, nil
+                hide(o)
                 if replayed then
                     o.status = "invalid"
                     o.findings = { { code = "unknown_item", message = "item is unavailable" } }
@@ -154,15 +158,19 @@ local function conflict_outcomes(outcomes: { domain.Outcome }, write: domain.Wri
     end
 end
 
+-- finish answers a command. A committed write is acknowledged by its sequence and token; while the projection
+-- cannot establish what the caller may see, the answer omits as_of and the item identities.
 local function finish(ctx: types.ApplyContext, outcomes: { domain.Outcome }, applied: boolean, seq: integer?, replayed: boolean?, token: string?): (domain.ApplyResult?, error?)
+    local committed = seq ~= nil and not replayed
     local as_of = replayed and seq or nil
-    if not as_of then
-        local cu_err: error?
-        as_of, cu_err = receipts.position(ctx.board_id, ctx.until_at, token)
-        if cu_err or not as_of then return nil, cu_err end
+    local err: error?
+    if not as_of then as_of, err = receipts.position(ctx.board_id, ctx.until_at, token) end
+    if as_of then err = fill_keys(ctx.board_id, outcomes, replayed) end
+    if err or not as_of then
+        if not committed then return nil, err end
+        as_of = nil
+        for _, outcome in ipairs(outcomes) do hide(outcome) end
     end
-    local kerr = fill_keys(ctx.board_id, outcomes, replayed)
-    if kerr then return nil, kerr end
     return { outcomes = outcomes, applied = applied, seq = seq, as_of = as_of, replayed = replayed, token = token }, nil
 end
 
@@ -295,7 +303,9 @@ local function run_atomic(ctx: types.ApplyContext, plan: (types.PlanContext) -> 
     return finish(ctx, outcomes, false, nil, nil)
 end
 
-local function run_independent(ctx: types.ApplyContext, plan: (types.PlanContext) -> (types.WritePlan?, error?), keys: { string }): (domain.ApplyResult?, error?)
+-- run_independent commits each group on its own. After a commit, a group that cannot commit answers in its
+-- outcomes; the third result is the last error that left a group unavailable.
+local function run_independent(ctx: types.ApplyContext, plan: (types.PlanContext) -> (types.WritePlan?, error?), keys: { string }): (domain.ApplyResult?, error?, error?)
     local pending: { integer } = {}
     for i = 1, #keys do pending[i] = i end
     local outcomes: { domain.Outcome } = {}
@@ -304,6 +314,16 @@ local function run_independent(ctx: types.ApplyContext, plan: (types.PlanContext
     local claim_token: string? = nil
     local replayed = false
     local wrote = false
+    local unavailable: error? = nil
+    local function refuse(ops: { integer }, err: error)
+        local status = status_of(err)
+        if status == "unavailable" then unavailable = err end
+        local details = err:details()
+        local code = details and details.code == "event_too_large" and "event_too_large" or status
+        for _, i in ipairs(ops) do
+            outcomes[i] = { op = i, status = status, error = { kind = err:kind(), message = err:message(), retryable = err:retryable() == true, details = details }, findings = { { code = code, message = err:message() } } }
+        end
+    end
     local function recover(): error?
         local order, groups = groups_of(keys, pending)
         local found, err = receipts.group_receipts(ctx, order)
@@ -355,17 +375,21 @@ local function run_independent(ctx: types.ApplyContext, plan: (types.PlanContext
         for _, i in ipairs(w.ops) do w_outcomes[#w_outcomes + 1] = selected.outcomes[i] end
         stamp(w, ctx, selected.audit)
         local hit: types.Durable?
-        if claim_token and w.group == plan_rules.FREE then
-            local err = read_threads.cover(ctx.board_id, claim_token, ctx.until_at.at)
-            if err then return nil, err end
-            local found, err = receipts.group_receipts(ctx, { w.group })
-            if err then return nil, err end
-            hit = found and found[w.group]
-            claim_token = nil
-        end
         local max_seq, aerr, token
+        -- stopped is set when the group cannot reach its append.
+        local stopped = false
+        if claim_token and w.group == plan_rules.FREE then
+            local found
+            aerr = read_threads.cover(ctx.board_id, claim_token, ctx.until_at.at)
+            if not aerr then found, aerr = receipts.group_receipts(ctx, { w.group }) end
+            if aerr then stopped = true
+            else
+                hit = found and found[w.group]
+                claim_token = nil
+            end
+        end
         ctx.claim_head_fallback = false
-        while not hit do
+        while not hit and not stopped do
             local prev_version = ctx.claim_version
             local used_head_fallback = ctx.claim_head_fallback == true
             local batch, claimed = receipts.seal_group(ctx, w, w_outcomes, w.group == plan_rules.FREE)
@@ -378,16 +402,21 @@ local function run_independent(ctx: types.ApplyContext, plan: (types.PlanContext
                 end
             end
             if not aerr or not ctx.base or not threads.mismatch(aerr) or not (aerr:details() or {}).token then break end
+            local found
             local err = receipts.after_conflict(ctx.board_id, ctx.until_at, aerr)
-            if err then return nil, err end
-            local found, read_err = receipts.group_receipts(ctx, { w.group })
-            if read_err then return nil, read_err end
+            if not err then found, err = receipts.group_receipts(ctx, { w.group }) end
+            if err then aerr, stopped = err, true; break end
             hit = found and found[w.group]
             claim_token = nil
             if hit then break end
             if w.expect_head ~= nil and threads.mismatch(aerr, "head_mismatch") then
-                if clock.passed(ctx.until_at, time.now()) then return nil, failure.busy() end
-                return run_independent(ctx, plan, keys)
+                if clock.passed(ctx.until_at, time.now()) then aerr, stopped = failure.busy(), true; break end
+                local rest, err, blocked = run_independent(ctx, plan, keys)
+                if rest or not wrote then return rest, err, blocked end
+                local open: { integer } = {}
+                for i = 1, #keys do if not outcomes[i] then open[#open + 1] = i end end
+                refuse(open, err :: error)
+                return finish(ctx, outcomes, true, last_append, nil, last_token), nil, err
             end
             local retry, next_fallback = false, false
             if claimed then
@@ -395,9 +424,10 @@ local function run_independent(ctx: types.ApplyContext, plan: (types.PlanContext
                     used_head_fallback, w.expect_head == nil)
             end
             if not retry then break end
-            if clock.passed(ctx.until_at, time.now()) then return nil, failure.busy() end
+            if clock.passed(ctx.until_at, time.now()) then aerr, stopped = failure.busy(), true; break end
             ctx.claim_head_fallback = next_fallback
         end
+        if stopped and not wrote then return nil, aerr end
         local committed = not hit and not aerr
         if hit then
             w_outcomes = receipts.apply_outcomes(hit)
@@ -412,19 +442,13 @@ local function run_independent(ctx: types.ApplyContext, plan: (types.PlanContext
             conflict_outcomes(outcomes, w, selected.outcomes, "head_changed", aerr)
         elseif threads.mismatch(aerr, "version_mismatch") then
             conflict_outcomes(outcomes, w, selected.outcomes, "version_mismatch", aerr)
-        else
-            local status = status_of(aerr)
-            local details = aerr:details()
-            local code = details and details.code == "event_too_large" and "event_too_large" or status
-            for _, i in ipairs(w.ops) do
-                outcomes[i] = { op = i, status = status, error = { kind = aerr:kind(), message = aerr:message(), retryable = aerr:retryable() == true, details = details }, findings = { { code = code, message = aerr:message() } } }
-            end
-        end
+        else refuse(w.ops, aerr) end
     end
-    return finish(ctx, outcomes, wrote or replayed, last_append, (replayed and not wrote) and true or nil, last_token)
+    local result, err = finish(ctx, outcomes, wrote or replayed, last_append, (replayed and not wrote) and true or nil, last_token)
+    return result, err, unavailable
 end
 
-function M.run(command: types.Command, plan: (types.PlanContext) -> (types.WritePlan?, error?)): (domain.ApplyResult?, error?)
+function M.run(command: types.Command, plan: (types.PlanContext) -> (types.WritePlan?, error?)): (domain.ApplyResult?, error?, error?)
     local actor = security.actor()
     if not actor then return nil, missing_actor() end
     local board_id, resolve_err = command.board_id, nil :: error?
@@ -462,6 +486,7 @@ function M.run(command: types.Command, plan: (types.PlanContext) -> (types.Write
     return run_atomic(ctx, plan)
 end
 
+-- commit answers the sequence of a committed write even when the projection wait fails.
 function M.commit(client: domain.ThreadClient, board_id: string, writes: { domain.Write }, deadline: domain.Deadline, reserve: (() -> error?)?): (integer?, integer?, error?, string?)
     local seq, err, token = threads.append(client, board_id, writes, reserve)
     if err then return nil, nil, err end
@@ -469,8 +494,9 @@ function M.commit(client: domain.ThreadClient, board_id: string, writes: { domai
     return seq, as_of, cover_err, token
 end
 
--- A keyed phase carries a receipt. Snapshot checks fence their own head.
-function M.system(board_id: string, key: string?, writes: { domain.Write }, result: domain.JsonObject, boundary: domain.Deadline?): (domain.JsonObject?, error?)
+-- A keyed phase carries a receipt. Snapshot checks fence their own head. A phase completes once the projection
+-- covers it; an error with a sequence names a committed phase that the projection has not covered.
+function M.system(board_id: string, key: string?, writes: { domain.Write }, result: domain.JsonObject, boundary: domain.Deadline?): (domain.JsonObject?, error?, integer?)
     local until_at, deadline_err = limits.deadline("command_deadline_ms")
     if deadline_err or not until_at then return nil, deadline_err end
     if boundary and boundary.ns < until_at.ns then until_at = boundary end
@@ -482,8 +508,8 @@ function M.system(board_id: string, key: string?, writes: { domain.Write }, resu
     local c, err = read_threads.open()
     if err or not c then return nil, err end
     if not key then
-        local _, _, aerr = M.commit(c, board_id, writes, until_at)
-        if aerr then return nil, aerr end
+        local seq, _, aerr = M.commit(c, board_id, writes, until_at)
+        if aerr then return nil, aerr, seq end
         return result, nil
     end
     local hashed = receipts.request_hash(result)
@@ -505,7 +531,7 @@ function M.system(board_id: string, key: string?, writes: { domain.Write }, resu
         local seq, _, aerr = M.commit(c, board_id, writes, until_at)
         if not aerr then return result, nil end
         table.remove(writes, 1)
-        if seq then return nil, aerr end
+        if seq then return nil, aerr, seq end
         local wait_err = receipts.after_conflict(board_id, until_at, aerr)
         if wait_err then return nil, wait_err end
         hit, kerr, head, version = receipts.keyed(board_id, key, until_at)

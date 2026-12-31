@@ -472,6 +472,7 @@ entries:
     fixture: app:fixture
     scoped: app:scoped
     steps: app:steps
+    receipt_probe: app:receipt_probe
 - name: dep.blocks
   kind: ns.dependency
   version: '*'

@@ -157,8 +157,7 @@ function M.apply_schema(request: domain.SchemaRequest, frozen: types.SchemaPlan?
         return err
     end
     local max_seq, as_of, aerr, token = writer.commit(c, board_id, writes, until_at, plan.claim and reserve or nil)
-    if aerr then
-        if max_seq then return nil, aerr end
+    if aerr and not max_seq then
         if threads.mismatch(aerr, "head_mismatch") then
             if marker and (aerr:details() or {}).token then
                 local wait_err = receipts.after_conflict(board_id, until_at, aerr)
