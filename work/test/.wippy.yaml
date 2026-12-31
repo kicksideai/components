@@ -15,6 +15,36 @@ override:
     default: true
     methods:
       resolve: app:deferred_scope_fixture
+  kickside.core:threads_binding:contracts:
+  - contract: kickside.core:threads
+    default: true
+    methods:
+      create: kickside.core.threads:create_method
+      ensure_thread: kickside.core.threads:ensure_thread_method
+      emit: kickside.core.threads:emit_method
+      purge: kickside.core.threads:purge_method
+      find: kickside.core.threads:find_method
+      upsert: kickside.core.threads:upsert_method
+      update: kickside.core.threads:update_method
+      delete: kickside.core.threads:delete_method
+      list: kickside.core.threads:list_method
+      list_events: kickside.core.threads:list_events_method
+      retire_subjects: app:fixture_retire_subjects
+      prune_boundary: kickside.core.threads:prune_boundary_method
+      find_event_by_external: kickside.core.threads:find_event_by_external_method
+      append_events: app:fixture_append_events
+      append_event: kickside.core.threads:append_event_method
+      list_children: kickside.core.threads:list_children_method
+      list_edges: kickside.core.threads:list_edges_method
+      list_classes: kickside.core.threads:list_classes_method
+      register_projection: kickside.core.threads:register_projection_method
+      list_projections: kickside.core.threads:list_projections_method
+      get_projection_cursor: kickside.core.threads:get_projection_cursor_method
+      observe_projection: kickside.core.threads:observe_projection_method
+      await_projection: app:fixture_await_projection
+      pause_projection: kickside.core.threads:pause_projection_method
+      resume_projection: kickside.core.threads:resume_projection_method
+      remove_projection: kickside.core.threads:remove_projection_method
   kickside.component.binding:component_service_impl:contracts:
     - contract: kickside.component:component_service
       default: true

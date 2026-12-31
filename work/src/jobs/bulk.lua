@@ -22,10 +22,18 @@ local function publish(owner: work_types.OperationRow, total: integer): (boolean
     end
     return owner.status == "done" or owner.status == "cancelled", nil
 end
+-- open_page is the page admitted at the owner's position. Its earlier attempts may have committed chunks, so it
+-- finishes under its receipts before a cancellation takes effect.
+local function open_page(owner: work_types.OperationRow): {after: integer, through: integer, size: integer}?
+    local page = owner.data.bulk_page :: {after: integer, through: integer, size: integer}?
+    if page and page.after == owner.processed then return page end
+    return nil
+end
 function M.batch(owner: work_types.OperationRow): (boolean?, error?)
     local ids = owner.data.ids :: { string }
     if owner.status == "done" then return true,nil end
-    if owner.status == "cancelled" then return publish(owner, #ids) end
+    local page = open_page(owner)
+    if owner.status == "cancelled" and not page then return publish(owner, #ids) end
     if owner.processed == #ids then
         if owner.status ~= "finishing" then
             local err = operation_commands.update(owner, "finishing", nil)
@@ -35,13 +43,12 @@ function M.batch(owner: work_types.OperationRow): (boolean?, error?)
     end
     local admitted = operation_commands.update(owner, "running", nil)
     if admitted then return nil, admitted end
-    if owner.status == "cancelled" then return publish(owner, #ids) end
+    if owner.status == "cancelled" and not page then return publish(owner, #ids) end
     local applied_before = owner.counts.applied or 0
     local templates = owner.data.ops_template :: { work_types.Op }
     -- A page's boundaries commit before any chunk. Recovery reuses them even
     -- when the installation changes its throughput settings between attempts.
-    local page = owner.data.bulk_page :: {after: integer, through: integer, size: integer}?
-    if not page or page.after ~= owner.processed then
+    if not page then
         local settings, settings_err = limits.read()
         if settings_err or not settings then return nil, settings_err end
         if #templates > settings.bulk_batch_ops then

@@ -310,6 +310,61 @@ local function define()
             test.eq(last.processed, 75)
             test.eq(last.status, "cancelled")
         end)
+        test.it("counts the committed changes of a page interrupted after its bulk is cancelled", function()
+            local h = operations.board()
+            gate(h, true)
+            local ops: { Map } = {}
+            for i = 1, 201 do ops[i] = { op = "create", type = "task", values = { estimate = 1 } } end
+            steps.apply_batches(h, ops)
+            local seeded = steps.events(h)
+            operations.page_gate(h, false)
+            local db = assert(sql.get("app:db"))
+            assert(db:execute("UPDATE work_bulk_page_gate SET interrupt = 2 WHERE board_id = $1", { h.id }))
+            db:release()
+            local started = call(h, "bulk", { key = "cancel-interrupted", query = {}, ops_template = {
+                { op = "set", values = { estimate = 2 } }, { op = "set", values = { title = "bulk" } }, { op = "set", values = { estimate = 3 } },
+            } })
+            steps.wait_for("a page held after its first chunk", function(): boolean
+                local handle = assert(sql.get("app:db"))
+                local rows = assert(handle:query("SELECT arrived FROM work_bulk_page_gate WHERE board_id = $1", { h.id }))
+                handle:release()
+                return tonumber(rows[1].arrived) == 1
+            end)
+            test.eq(call(h, "cancel_bulk", { bulk_id = started.bulk_id }).status, "cancelled")
+            operations.release(h, "work_bulk_page_gate")
+            steps.wait_for_slot(started.job_id :: string)
+            local result = call(h, "bulk_status", { bulk_id = started.bulk_id })
+            local committed = call(h, "count", { where = { field = "estimate", op = "eq", value = 3 } }).total :: integer
+            test.eq(result.status, "cancelled")
+            test.eq(result.processed, committed)
+            test.eq(result.applied, committed * 3)
+            test.eq(committed, 200)
+            local last: Map = {}
+            for _, event in ipairs(steps.events(h, seeded[#seeded].seq :: integer)) do
+                if event.type == "kickside.work.events:bulk.progress" then last = event.body :: Map end
+            end
+            test.eq(last.status, "cancelled")
+            test.eq(last.processed, committed)
+        end)
+        test.it("admits no page for a cancelled operation", function()
+            local h = operations.board()
+            gate(h)
+            steps.create(h, "task", { estimate = 1 })
+            local started = operations.bulk(h, "cancelled-admission")
+            local id = started.bulk_id :: string
+            test.eq(call(h, "cancel_bulk", { bulk_id = id }).status, "cancelled")
+            local db = assert(sql.get("app:db"))
+            local owner = assert(operation_repo.get(db, db:type(), h.id, id))
+            owner.data.bulk_page = { after = 0, through = 1, size = 1 }
+            local status = assert(operation_repo.update(db, owner, "running", nil, true))
+            local stored = assert(operation_repo.get(db, db:type(), h.id, id))
+            db:release()
+            gate(h, true)
+            test.eq(status, "cancelled")
+            test.is_nil(stored.data.bulk_page)
+            steps.wait_for_slot(started.job_id)
+            test.eq(call(h, "bulk_status", { bulk_id = id }).processed, 0)
+        end)
         test.it("counts a committed page once its projection covers it", function()
             local h = operations.board()
             gate(h, true)
