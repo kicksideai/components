@@ -47,16 +47,19 @@ watch(
 const first = () => emit('page', { ...props.pages, invitations: 0 })
 async function invite() {
   await props.run(async () => {
+    invitation.value = ''
     invitation.value = (await command<{ url: string }>('invite', { id: props.record?.id })).url
   })
   if (invitation.value) first()
 }
 async function revoke(id: string) {
+  let revoked = false
   await props.run(async () => {
     await command('revoke', { id: props.record?.id, invitation: id })
+    revoked = true
     if (invitation.value.includes(id)) invitation.value = ''
   })
-  emit('page', props.pages)
+  if (revoked) emit('page', props.pages)
 }
 </script>
 <template>

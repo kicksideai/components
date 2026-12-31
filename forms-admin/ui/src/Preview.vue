@@ -46,6 +46,7 @@ onMounted(async () => {
       <KxSegmented v-model="width" label="Preview width" :options="WIDTHS" />
       <button class="kx-btn kx-btn-ghost" @click="show">Reset</button>
     </div>
-    <div ref="stage" :class="{ compact: width === 'phone' }" />
+    <!-- The answers of a preview say nothing about the draft of the form. -->
+    <div ref="stage" :class="{ compact: width === 'phone' }" @dirty-change.stop />
   </section>
 </template>

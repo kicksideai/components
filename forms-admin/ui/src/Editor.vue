@@ -21,7 +21,7 @@ const doc = ref<Definition>(copyOf(props.opened.definition)),
   record = ref<FormData | undefined>(props.opened.record),
   baseline = ref(JSON.stringify(doc.value)),
   notice = ref(''),
-  latest = ref({ version: record.value?.version ?? 0, responses: 0 })
+  latest = ref<{ version: number; responses?: number }>({ version: record.value?.version ?? 0 })
 const { busy, error, run } = useAction()
 
 const editable = !record.value || (record.value.access & EDIT) !== 0
@@ -112,6 +112,10 @@ const reuse = (revision: number) =>
 function shortcut(e: KeyboardEvent) {
   if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 's' || !editable) return
   e.preventDefault()
+  // A text control reports its change when it loses the focus.
+  const control = e.target as HTMLElement
+  control.blur()
+  control.focus({ preventScroll: true })
   if (dirty.value || !record.value) void save()
 }
 onBeforeUnmount(() => off?.())
@@ -163,7 +167,6 @@ onBeforeUnmount(() => off?.())
       :id="id"
       :saved="!!record"
       :editable="editable"
-      :sections="doc.sections"
       :received="latest.responses"
     />
   </div>

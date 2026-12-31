@@ -12,8 +12,7 @@ const props = defineProps<{
   id: string
   saved: boolean
   editable: boolean
-  sections: Section[]
-  received: number
+  received?: number
 }>()
 interface Answers {
   responses: ResponseRow[]
@@ -84,7 +83,7 @@ async function erase(row: ResponseRow) {
       <button class="kx-btn kx-btn-ghost" :disabled="busy" @click="reload">Refresh</button>
     </div>
     <KxNotice v-if="error" severity="danger" @dismiss="error = ''">{{ error }}</KxNotice>
-    <Insights v-if="data" :counts="data.counts" :revision="data.live" :sections="sections" />
+    <Insights v-if="data" :counts="data.counts" :revision="data.live" :sections="data.sections[data.live] ?? []" />
     <p v-if="!data?.responses.length">{{ busy ? 'Loading responses…' : 'Responses appear here after the first submission.' }}</p>
     <details v-for="r in data?.responses" :key="r.id" class="kx-panel response">
       <summary>
