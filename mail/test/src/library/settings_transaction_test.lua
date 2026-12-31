@@ -2,6 +2,7 @@
 -- Settings reload from the database while their cache is empty, and SQLite has one connection. An edit
 -- that read them inside its transaction would wait for its own connection.
 local channel = require("channel")
+local funcs = require("funcs")
 local store = require("store")
 local time = require("time")
 local uuid = require("uuid")
@@ -114,6 +115,17 @@ return {run = test.run_cases(function()
             local repeated, err = without_settings(function() return answer("delete", removal) end)
             test.is_nil(err)
             test.is_true(repeated)
+        end)
+
+        test.it("answers the Settings failure when the selected driver cannot be read", function()
+            local selection, unreadable = without_settings(function()
+                empty_settings_cache()
+                return funcs.call("kickside.mail.read:driver_selection")
+            end)
+            test.is_nil(selection)
+            local details = assert(unreadable):details()
+            test.eq(details.code, "settings_read_failed")
+            test.eq(details.key, "driver")
         end)
     end)
 end)}

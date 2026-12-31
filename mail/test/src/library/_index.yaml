@@ -216,7 +216,7 @@ entries:
     meta: { type: test, suite: mail_library_settings, timeout: 120s }
     source: file://settings_transaction_test.lua
     method: run
-    modules: [channel, store, time, uuid]
+    modules: [channel, funcs, store, time, uuid]
     imports:
       test: wippy.test:test
       database: app:database_fixture
