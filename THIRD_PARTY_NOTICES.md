@@ -15,7 +15,7 @@ Package-provided license and attribution texts below retain their original wordi
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 license: [License text](#license-text-48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0)
 
@@ -119,7 +119,7 @@ LICENSE: [License text](#license-text-05c6130cda97e7600ca91427a41e8a065efcf82365
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-769d154fbde32a915af110b1123650bc79f4cbe675acc66e005265bf069c6c6c)
 
@@ -135,7 +135,7 @@ LICENSE: [License text](#license-text-b8778b155bfde5a28b023a558753c0fa058a52bb9d
 
 License: MIT
 
-Lockfiles: `dashboards/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-b8778b155bfde5a28b023a558753c0fa058a52bb9de35c343c250be1bbcdedab)
 
@@ -143,7 +143,7 @@ LICENSE: [License text](#license-text-b8778b155bfde5a28b023a558753c0fa058a52bb9d
 
 License: MIT
 
-Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-769d154fbde32a915af110b1123650bc79f4cbe675acc66e005265bf069c6c6c)
 
@@ -152,6 +152,12 @@ LICENSE: [License text](#license-text-769d154fbde32a915af110b1123650bc79f4cbe675
 License: LicenseRef-KickSide-Community-1.0
 
 Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+
+### npm: @kickside/ui-kit@1.8.7
+
+License: LicenseRef-KickSide-Community-1.0
+
+Lockfiles: `forms-admin/ui/package-lock.json`
 
 ### npm: @lezer/common@1.5.6
 
@@ -213,7 +219,7 @@ LICENSE: [License text](#license-text-9360b00fdd091f05c783b568bdd46c679c41b72415
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-9363d160bf41d46d83901a5d24fc3fe2094c2afc17b4a2378914b273977ee2de)
 
@@ -221,7 +227,7 @@ LICENSE: [License text](#license-text-9363d160bf41d46d83901a5d24fc3fe2094c2afc17
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-9363d160bf41d46d83901a5d24fc3fe2094c2afc17b4a2378914b273977ee2de)
 
@@ -229,7 +235,7 @@ LICENSE: [License text](#license-text-9363d160bf41d46d83901a5d24fc3fe2094c2afc17
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-9363d160bf41d46d83901a5d24fc3fe2094c2afc17b4a2378914b273977ee2de)
 
@@ -285,7 +291,7 @@ LICENSE: [License text](#license-text-d0ac09e8df2b54625ea1606dfae75d5b6af1cbc5d2
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `docscout/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-d0ac09e8df2b54625ea1606dfae75d5b6af1cbc5d28a17eca1350be9c367175c)
 
@@ -301,7 +307,7 @@ LICENSE: [License text](#license-text-d0ac09e8df2b54625ea1606dfae75d5b6af1cbc5d2
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `docscout/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-d0ac09e8df2b54625ea1606dfae75d5b6af1cbc5d28a17eca1350be9c367175c)
 
@@ -317,7 +323,7 @@ LICENSE: [License text](#license-text-d0ac09e8df2b54625ea1606dfae75d5b6af1cbc5d2
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `docscout/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-d0ac09e8df2b54625ea1606dfae75d5b6af1cbc5d28a17eca1350be9c367175c)
 
@@ -339,6 +345,12 @@ License: UNLICENSED
 
 Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
+### npm: @wippy-fe/theme@0.0.71
+
+License: UNLICENSED
+
+Lockfiles: `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`
+
 ### npm: @wippy-fe/webcomponent-core@0.0.67
 
 License: UNLICENSED
@@ -356,6 +368,12 @@ Lockfiles: `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `d
 License: UNLICENSED
 
 Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+
+### npm: @wippy-fe/webcomponent-core@0.0.71
+
+License: UNLICENSED
+
+Lockfiles: `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`
 
 ### npm: @wippy-fe/webcomponent-vue@0.0.67
 
@@ -375,6 +393,12 @@ License: UNLICENSED
 
 Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
+### npm: @wippy-fe/webcomponent-vue@0.0.71
+
+License: UNLICENSED
+
+Lockfiles: `forms-admin/ui/package-lock.json`
+
 ### npm: agent-base@6.0.2
 
 License: MIT
@@ -385,7 +409,7 @@ Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-bd54a6ab4e3ad0f73420d8e4d2a990179e6367e5752a6abac5f61ad4f4130a43)
 
@@ -393,7 +417,7 @@ LICENSE: [License text](#license-text-bd54a6ab4e3ad0f73420d8e4d2a990179e6367e575
 
 License: ISC
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-5a3b0007c4203f10fe11b3fe8747253eb994f135e10b73e1f88ada941af09c6e)
 
@@ -401,7 +425,7 @@ LICENSE: [License text](#license-text-5a3b0007c4203f10fe11b3fe8747253eb994f135e1
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE.md: [License text](#license-text-91887c62d26f64b8d6e98b1dca57e75aca62e6f9af79fb0783f8f1904abaeea6)
 
@@ -425,7 +449,7 @@ LICENSE: [License text](#license-text-82761059eaedacb3356803aea8a170d8298609f91b
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 license: [License text](#license-text-96f0820026bd6dadc4af99c6dba7111d2e0190c092c376a746c13863e151d072)
 
@@ -433,7 +457,7 @@ license: [License text](#license-text-96f0820026bd6dadc4af99c6dba7111d2e0190c092
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `dashboards/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `dashboards/ui/package-lock.json`, `docscout/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-67cd5e903c1f908edfa27c25606fa806ce629d9a8ddb7d83019d9fd1f83f7fde)
 
@@ -441,7 +465,7 @@ LICENSE: [License text](#license-text-67cd5e903c1f908edfa27c25606fa806ce629d9a8d
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-35bdd8a44339719441900fb50fbefc5e2dca1ca662cbaed7a687de842c8b70f2)
 
@@ -457,7 +481,7 @@ LICENSE: [License text](#license-text-5e325595b4ea8cfec3802f545b1def5d7b73e4a5b8
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 license: [License text](#license-text-4c97d11c3d10ddede28b756f4d834e660bc49d67d9a8aae16bda5e59efcd479f)
 
@@ -465,7 +489,7 @@ license: [License text](#license-text-4c97d11c3d10ddede28b756f4d834e660bc49d67d9
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-db9ba183d4cbfbaf6c27db2effddbb84b46340c33ed32a066bc0b144a3ea1298)
 
@@ -481,7 +505,7 @@ License: [License text](#license-text-47eb8ca82c798246774946d1be0f9aa08f025fa832
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b)
 
@@ -521,7 +545,7 @@ License: [License text](#license-text-47eb8ca82c798246774946d1be0f9aa08f025fa832
 
 License: Apache-2.0
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-614a7a948ca1b4fa7088c021f3ac15a997cdc87a75e4e78f031c346d1ed30150)
 
@@ -529,7 +553,7 @@ LICENSE: [License text](#license-text-614a7a948ca1b4fa7088c021f3ac15a997cdc87a75
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 ### npm: dunder-proto@1.0.1
 
@@ -551,7 +575,7 @@ LICENSE: [License text](#license-text-5e325595b4ea8cfec3802f545b1def5d7b73e4a5b8
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-5e325595b4ea8cfec3802f545b1def5d7b73e4a5b8e9ba63e32a320f67732292)
 
@@ -575,7 +599,7 @@ LICENSE: [License text](#license-text-1a3aeb1f1398bd697d57c3c585faadf59d825aca6e
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-9363d160bf41d46d83901a5d24fc3fe2094c2afc17b4a2378914b273977ee2de)
 
@@ -587,11 +611,19 @@ Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.j
 
 LICENSE: [License text](#license-text-c3367f6d01a79d368fc4fbb41b3615fcd92f243d6597ab96742f6f976f9325af)
 
+### npm: fastq@1.20.5
+
+License: ISC
+
+Lockfiles: `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`
+
+LICENSE: [License text](#license-text-c3367f6d01a79d368fc4fbb41b3615fcd92f243d6597ab96742f6f976f9325af)
+
 ### npm: fill-range@7.1.1
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-35bdd8a44339719441900fb50fbefc5e2dca1ca662cbaed7a687de842c8b70f2)
 
@@ -615,7 +647,7 @@ License: [License text](#license-text-e5b780d4f38d1d3328e3e53186c4e62d3fa149ea6f
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-773e131a7684726005a7e4688a80b4620033bc08499bc1404dd1a1eb3bca725e)
 
@@ -639,7 +671,7 @@ LICENSE: [License text](#license-text-be46ce1e3b0479af9ce82d22b465a6d7d2ff084fca
 
 License: ISC
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-2c46f1325bd3822a33c1e2c1e49c18d13127ac00f9c8b3b79196c7a126f73cd9)
 
@@ -647,7 +679,7 @@ LICENSE: [License text](#license-text-2c46f1325bd3822a33c1e2c1e49c18d13127ac00f9
 
 License: ISC
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-fc68eb8f1c8e1d6b8be50f3c177927e24791cae7dc251e6253a012f37926a30c)
 
@@ -679,7 +711,7 @@ LICENSE: [License text](#license-text-e2560e002e13281578c75c850061d9255c33d16d73
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-bf9b0d665be2a689851eea667ca9f42066ea1d903b38349c51e6a44b2577680a)
 
@@ -687,7 +719,7 @@ LICENSE: [License text](#license-text-bf9b0d665be2a689851eea667ca9f42066ea1d903b
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `dashboards/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `dashboards/ui/package-lock.json`, `docscout/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE.md: [License text](#license-text-3555f8c47cbff86d199d5a5033afd5ef9560e0095927296af670a886b8b1988d)
 
@@ -701,7 +733,7 @@ Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 license: [License text](#license-text-85fe65eefab89e2a683232b96e6f689279821a0bd3b351e9ab6a6ebd19dea567)
 
@@ -721,11 +753,19 @@ Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`, 
 
 LICENSE: [License text](#license-text-5c496ce5ae47eb8e5ddcaa5e29c27c446a3855b19e3a66991b52f361bed22b28)
 
+### npm: is-core-module@2.19.0
+
+License: MIT
+
+Lockfiles: `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`
+
+LICENSE: [License text](#license-text-5c496ce5ae47eb8e5ddcaa5e29c27c446a3855b19e3a66991b52f361bed22b28)
+
 ### npm: is-extglob@2.1.1
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-73b5283588baa142c5baaef5f56d3e8fdea7a30b214e8c5737e87640f882453a)
 
@@ -733,7 +773,7 @@ LICENSE: [License text](#license-text-73b5283588baa142c5baaef5f56d3e8fdea7a30b21
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-4cd903859549d4b20b571041f96dfae1136ed079c476126268f9d7cc1b611150)
 
@@ -741,7 +781,7 @@ LICENSE: [License text](#license-text-4cd903859549d4b20b571041f96dfae1136ed079c4
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-35bdd8a44339719441900fb50fbefc5e2dca1ca662cbaed7a687de842c8b70f2)
 
@@ -765,7 +805,7 @@ LICENSE: [License text](#license-text-d70f9e316930b4333b6f51af5f0d0cb7ded6a4a264
 
 License: MIT
 
-Lockfiles: `dashboards/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-d70f9e316930b4333b6f51af5f0d0cb7ded6a4a2641549aa088027aaff91e950)
 
@@ -773,7 +813,7 @@ LICENSE: [License text](#license-text-d70f9e316930b4333b6f51af5f0d0cb7ded6a4a264
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-456fe85ad3e71db9523313cf7437b0f90c392d8a48c869908e46716b26d2cf53)
 
@@ -789,7 +829,7 @@ LICENSE: [License text](#license-text-2b770a704c15de238c3f622b01b0044ddd60b49ee3
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-b2590e53ea6e050512c3993bfc746c394bbba9242fd6909245201bdc1dc6862a)
 
@@ -797,7 +837,7 @@ LICENSE: [License text](#license-text-b2590e53ea6e050512c3993bfc746c394bbba9242f
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-35bdd8a44339719441900fb50fbefc5e2dca1ca662cbaed7a687de842c8b70f2)
 
@@ -837,7 +877,7 @@ LICENSE: [License text](#license-text-1daae2db27daba18a7e21bb56e12e19b8de6c11976
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-b54cad06af80663a692483d407ea7d3fbec77fc12f4d7eed3f9f511ad87fca6a)
 
@@ -845,7 +885,7 @@ LICENSE: [License text](#license-text-b54cad06af80663a692483d407ea7d3fbec77fc12f
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-e70ff771504ba41f2be55de812a017ff46433d7a250c862e38fc419159e44500)
 
@@ -861,7 +901,7 @@ LICENSE: [License text](#license-text-acf17aff719bfab70f6bec3a93f1ba82ce9fe27ab7
 
 License: MIT
 
-Lockfiles: `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `forms-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-acf17aff719bfab70f6bec3a93f1ba82ce9fe27ab74f83c0f2e1efb1273fa220)
 
@@ -869,7 +909,7 @@ LICENSE: [License text](#license-text-acf17aff719bfab70f6bec3a93f1ba82ce9fe27ab7
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 license: [License text](#license-text-6fb9754611c20f6649f68805e8c990e83261f29316e29de9e6cedae607b8634c)
 
@@ -877,7 +917,7 @@ license: [License text](#license-text-6fb9754611c20f6649f68805e8c990e83261f29316
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-ea9e6806c48a8a043ad8f2446527dc860617068265cffbef3efa4aaba39f18d8)
 
@@ -885,7 +925,7 @@ LICENSE: [License text](#license-text-ea9e6806c48a8a043ad8f2446527dc860617068265
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-3f4609137f65070541b9214300ea0d640af8192857de0eeb2b03403003d9228a)
 
@@ -901,7 +941,7 @@ LICENSE: [License text](#license-text-46231df5a7733c3f52f11b71f3df61813007745b62
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `docscout/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-46231df5a7733c3f52f11b71f3df61813007745b62b09031acfb45fb42d75082)
 
@@ -909,7 +949,7 @@ LICENSE: [License text](#license-text-46231df5a7733c3f52f11b71f3df61813007745b62
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-d0cd141b0c322fded5dfad1d4645bb2fedfc05b7321fe1009469638190d59ef9)
 
@@ -941,7 +981,7 @@ LICENSE: [License text](#license-text-91a2845c4db44e7497b514b98634a674c737986ad0
 
 License: MIT
 
-Lockfiles: `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`
+Lockfiles: `forms-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-91a2845c4db44e7497b514b98634a674c737986ad0db81599307cf733bf850b2)
 
@@ -949,7 +989,7 @@ LICENSE: [License text](#license-text-91a2845c4db44e7497b514b98634a674c737986ad0
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-b3e8623bbd73e4f964f9b5091c7b4c7e078fd760113890b8c1af951ab7921877)
 
@@ -957,7 +997,7 @@ LICENSE: [License text](#license-text-b3e8623bbd73e4f964f9b5091c7b4c7e078fd76011
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-e775239f3f181bf677ddac2cce14db8d078fb6c1aad347b685a5cbc3c60865db)
 
@@ -965,7 +1005,7 @@ LICENSE: [License text](#license-text-e775239f3f181bf677ddac2cce14db8d078fb6c1aa
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-d6998a4ba4e15bba3dece87a0075ecdde8f0c017ab03635911ffb71dbac250b9)
 
@@ -973,7 +1013,7 @@ LICENSE: [License text](#license-text-d6998a4ba4e15bba3dece87a0075ecdde8f0c017ab
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-21ffeb3616fb8bbcd873831077579bfaa9ff1ee4d4823e0cec6aec3f255a856f)
 
@@ -981,7 +1021,7 @@ LICENSE: [License text](#license-text-21ffeb3616fb8bbcd873831077579bfaa9ff1ee4d4
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-02a0c8b164b043f19148b472dbe53a337d53149acaba6f3f911ed42bc66f9619)
 
@@ -1005,7 +1045,7 @@ LICENSE-MIT: [License text](#license-text-2998094b38f7ace25f141fb36f334d8338f65a
 
 License: MIT
 
-Lockfiles: `dashboards/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE-MIT: [License text](#license-text-2998094b38f7ace25f141fb36f334d8338f65a1812978d618b1161f4d77ae10e)
 
@@ -1013,7 +1053,7 @@ LICENSE-MIT: [License text](#license-text-2998094b38f7ace25f141fb36f334d8338f65a
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-3687447039151857a6ba378db062172c7f33d4aa70a615c87a43a9c50e990485)
 
@@ -1037,7 +1077,7 @@ LICENSE: [License text](#license-text-f55828df4b8752c48e765a806465b76a103e3cb363
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-d4c2065e2b936e62a4eb400efb4576edec9ca1388a9f78aa288e147275e7bc8b)
 
@@ -1045,7 +1085,7 @@ LICENSE: [License text](#license-text-d4c2065e2b936e62a4eb400efb4576edec9ca1388a
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-8d9b8158455aa7ab4d28d3196ec414812b231f554416f8dd51d45b5024dfde62)
 
@@ -1053,7 +1093,7 @@ LICENSE: [License text](#license-text-8d9b8158455aa7ab4d28d3196ec414812b231f5544
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-dffec71d93f273d2af7b54c6c7e7e70b3289c632ec0d7253210ec21ac336d5ac)
 
@@ -1069,7 +1109,7 @@ LICENSE: [License text](#license-text-60acd7711e6c138e6041836e32d922705254cc1568
 
 License: MIT
 
-Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-60acd7711e6c138e6041836e32d922705254cc1568a30fdf16aa8f59bb87aeaa)
 
@@ -1077,7 +1117,7 @@ LICENSE: [License text](#license-text-60acd7711e6c138e6041836e32d922705254cc1568
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-93a1506953b08ad4874e1cc0971a1d2ac387ca510da91e4d05e460a6c4966fa3)
 
@@ -1093,7 +1133,7 @@ LICENSE: [License text](#license-text-1ce941682a96c7b898ecd125d0f2e22319758ea6f3
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-d4c2065e2b936e62a4eb400efb4576edec9ca1388a9f78aa288e147275e7bc8b)
 
@@ -1125,7 +1165,7 @@ LICENSE: [License text](#license-text-cb4474e26547397169061d3586c00022cda5330a1b
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-c43b99fc682391ced47fee2bf964bc387ab5e65ba7b626b39cd6d1facd24e6a5)
 
@@ -1141,7 +1181,7 @@ LICENSE: [License text](#license-text-d6b3a220bde9bf72fd0f9aecf71cd48c43ddc652ab
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-0f0ca96f50793990031ebc488a38f7292ff70bce8ab6a8e5eeda674abc32ccdf)
 
@@ -1149,7 +1189,7 @@ LICENSE: [License text](#license-text-0f0ca96f50793990031ebc488a38f7292ff70bce8a
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `dashboards/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `dashboards/ui/package-lock.json`, `docscout/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-4e9b5aa2cc05bb36c49cde421465d7b73dd66635c69ddbf884b81a51d4929345)
 
@@ -1157,7 +1197,7 @@ LICENSE: [License text](#license-text-4e9b5aa2cc05bb36c49cde421465d7b73dd66635c6
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985)
 
@@ -1165,7 +1205,7 @@ LICENSE: [License text](#license-text-60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `dashboards/ui/package-lock.json`, `docscout/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/frontend/web-components/dashboard-layout/package-lock.json`, `dashboards/ui/package-lock.json`, `docscout/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `mail-admin/ui/package-lock.json`, `pim-admin/ui/package-lock.json`, `pim-inventory/ui/package-lock.json`, `pim-ui/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-admin/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-5caf822f0a7fd3205c99676e06f0077657583230511f4f34640ec1a30c38a046)
 
@@ -1173,7 +1213,7 @@ LICENSE: [License text](#license-text-5caf822f0a7fd3205c99676e06f007765758323051
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-ae538dfbba770702cec046d5c63b8aa29c2faaff7ad9513693f1f9ee4e6f22b5)
 
@@ -1181,7 +1221,7 @@ LICENSE: [License text](#license-text-ae538dfbba770702cec046d5c63b8aa29c2faaff7a
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-965ef284f7f4c176842ec2e87fa13e79feed777d56d7a21a5a3b38f1bb6dc288)
 
@@ -1189,7 +1229,7 @@ LICENSE: [License text](#license-text-965ef284f7f4c176842ec2e87fa13e79feed777d56
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-e7d1fee7347ffddccc5fd03327ffdb50f8c112be0d5016d62388a92c4ae6e7a9)
 
@@ -1197,7 +1237,7 @@ LICENSE: [License text](#license-text-e7d1fee7347ffddccc5fd03327ffdb50f8c112be0d
 
 License: Apache-2.0
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/frontend/applications/dashboard-page/package-lock.json`, `dashboards/frontend/web-components/dash-tiles/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1)
 
@@ -1205,7 +1245,7 @@ LICENSE: [License text](#license-text-b40930bbcf80744c86c46a12bc9da056641d722716
 
 License: MIT
 
-Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
+Lockfiles: `agent-onboarding/ui/package-lock.json`, `dashboard/ui/package-lock.json`, `dashboards/ui/package-lock.json`, `forms-admin/ui/package-lock.json`, `forms/ui/package-lock.json`, `research/ui/package-lock.json`, `sso/ui/package-lock.json`, `storage-s3/ui/package-lock.json`, `work-kanban/ui/package-lock.json`, `work-planning/ui/package-lock.json`, `work-search/ui/package-lock.json`
 
 LICENSE: [License text](#license-text-0154425673db15cdfa80ecba2c9b1f1a867f7197a006764712849bfc3a93cbb7)
 
