@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.84](https://github.com/kicksideai/components/compare/work-v0.1.83...work-v0.1.84) (2026-12-31)
+
+
+### Bug Fixes
+
+* **work:** read limits before a transaction ([#757](https://github.com/kicksideai/components/issues/757)) ([90210ff](https://github.com/kicksideai/components/commit/90210ff3df05f720177ef5226f97a01e18f9dcae))
+
 ## [0.1.83](https://github.com/kicksideai/components/compare/work-v0.1.82...work-v0.1.83) (2026-12-31)
 
 
