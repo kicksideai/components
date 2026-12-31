@@ -1,9 +1,12 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+local database = require("database")
 local forms = require("forms_client")
 local people = require("people")
 local registry = require("registry")
 local requests = require("requests")
+local responses = require("responses")
 local test = require("test")
+local time = require("time")
 local uuid = require("uuid")
 local DATABASE = "kickside.forms:database_provider"
 
@@ -80,6 +83,50 @@ local function define()
                 test.is_nil(stopped.next_cursor)
             end
         end)
+        test.it("starts a source after a response accepted earlier in the same second", function()
+            local owner = people.person()
+            local form = forms.publish(owner)
+            local first = forms.visit(forms.answer(form), 201).receipt
+            local function pulled(since)
+                local page = assert(forms.pull(owner, {config = {form_id = form.id, backfill_since = since}}))
+                test.is_true(page.success)
+                return page.items
+            end
+            local held = pulled()[1]
+            local next_instant = assert(time.parse(time.RFC3339, held.occurred_at)):add(time.NANOSECOND):format(time.RFC3339NANO)
+            test.eq(pulled(held.occurred_at)[1].item_key, first)
+            test.eq(#pulled(next_instant), 0)
+            local second = forms.visit(forms.answer(form), 201).receipt
+            local items = pulled(next_instant)
+            test.eq(#items, 1)
+            test.eq(items[1].item_key, second)
+        end)
+        test.it("shows the questions of a response that is deleted while the page is read", function()
+            local owner = people.person()
+            local form = forms.publish(owner)
+            forms.visit(forms.answer(form), 201)
+            local page = assert(database.transaction(function(tx)
+                local reading = {}
+                function reading:query(statement, args)
+                    local rows, err = tx:query(statement, args)
+                    tx:execute("DELETE FROM kickside_forms_responses WHERE form_id=$1", {form.id})
+                    return rows, err
+                end
+                return responses.page(reading, form.id, 0)
+            end))
+            test.eq(#page.responses, 1)
+            test.eq(page.sections["1"][1].fields[1].label, "Name")
+        end)
+        test.it("reads the questions of the live revision with the responses", function()
+            local owner = people.person()
+            local form = forms.publish(owner)
+            local draft = forms.document()
+            draft.sections[1].title = "Draft title"
+            forms.admin(owner, {action = "save", id = form.id, version = 1, definition = draft}, 200)
+            local page = forms.admin(owner, {action = "responses", id = form.id}, 200)
+            test.eq(#page.responses, 0)
+            test.eq(page.sections["1"][1].title, "Contact")
+        end)
         test.it("answers a source with the codes of the pull contract", function()
             local owner, stranger = people.person(), people.person()
             local form = forms.publish(owner)
@@ -119,6 +166,19 @@ local function define()
             local refused = forms.visit(forms.answer(form, {name = "Alex", story = string.rep("a", 1100000)}), 400)
             test.eq(refused.details.issue.field, "story")
             test.is_true(refused.error:find("Your story", 1, true) ~= nil, refused.error)
+        end)
+        test.it("explains a request that is too large without a long answer", function()
+            local owner = people.person()
+            local document = forms.document()
+            document.sections[1].repeated = true
+            document.sections[1].fields[1].required = nil
+            local form = forms.publish(owner, document)
+            local sent = forms.answer(form)
+            local rows = {}
+            for i = 1, 30000 do rows[i] = {id = "row-" .. i, values = {name = ""}} end
+            sent.answers.contact = rows
+            test.eq(forms.visit(sent, 400).error, "Your answers are too long to send. Remove some items first.")
+            test.eq(forms.admin(owner, {action = "responses", id = form.id}, 200).count, 0)
         end)
         test.it("refuses a length limit on a field that holds no text", function()
             local owner = people.person()

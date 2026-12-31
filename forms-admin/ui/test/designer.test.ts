@@ -265,3 +265,92 @@ test('a question stays behind the question it depends on', async () => {
   expect(view.text()).toContain('Move the controlling question first.')
   expect(view.findAll('.cell strong').map((c) => c.text())).toEqual(['Use', 'Company'])
 })
+
+// A browser reports the change of a text control when the control loses the focus.
+function type(field: HTMLInputElement | HTMLTextAreaElement, value: string) {
+  field.focus()
+  field.value = value
+  field.addEventListener('blur', () => field.dispatchEvent(new Event('change', { bubbles: true })), { once: true })
+}
+test.each([
+  ['Choices, one per line', 'North\nSouth', 'options', ['North', 'South']],
+  ['Maximum length', '40', 'max', 40],
+])('the save shortcut includes the edit in progress of %s', async (label, value, key, saved) => {
+  const visit = definition()
+  visit.sections[0]!.fields = [
+    label === 'Maximum length'
+      ? { id: 'name', label: 'Name', type: 'text' }
+      : ({ id: 'zone', label: 'Zone', type: 'choice', options: ['East'] } as never),
+  ]
+  answers.get = () => record({ definition: visit })
+  answers.save = () => ({ version: 3 })
+  const view = await openForm()
+  await view.get('.cell').trigger('click')
+  const box = view.findAll('.inspector .kx-formfield').find((f) => f.text().startsWith(label))!
+  const field = box.get<HTMLInputElement>('input, textarea')
+  type(field.element, value)
+  await field.trigger('keydown', { key: 's', ctrlKey: true })
+  await flushPromises()
+  const sent = calls('save')[0]!.definition as ReturnType<typeof definition>
+  expect(sent.sections[0]!.fields[0]).toMatchObject({ [key]: saved })
+  expect(document.activeElement).toBe(field.element)
+})
+
+test('a preview leaves the unsaved state of the draft alone', async () => {
+  if (!customElements.get('kickside-form'))
+    customElements.define('kickside-form', class extends HTMLElement { mount() {} })
+  const view = await openForm()
+  await view.get('input[aria-label="Form title"]').setValue('My title')
+  await press(view, 'Preview')
+  const heard = vi.fn()
+  view.element.parentElement!.addEventListener('dirty-change', heard)
+  view.get('kickside-form').element.dispatchEvent(
+    new CustomEvent('dirty-change', { detail: { dirty: false }, bubbles: true, composed: true }),
+  )
+  expect(heard).not.toHaveBeenCalled()
+  expect(view.get('header [role=status]').text()).toBe('Unsaved changes')
+})
+
+test('a refused invitation shows its reason and no earlier link', async () => {
+  answers.invite = () => ({ url: `https://forms.example/f/${ID}#invite=${INVITE}` })
+  const view = await openForm('Publish')
+  await press(view, 'Create invitation')
+  expect(view.find('.copy input').exists()).toBe(true)
+  answers.invite = () => Promise.reject(new Error('Publish with invitation access first.'))
+  await press(view, 'Create invitation')
+  expect(view.text()).toContain('Publish with invitation access first.')
+  expect(view.find('.copy input').exists()).toBe(false)
+})
+
+test('a refused revocation shows its reason', async () => {
+  answers.revoke = () => Promise.reject(new Error('The connection was lost.'))
+  const view = await openForm('Publish')
+  await press(view, 'Revoke')
+  expect(view.text()).toContain('The connection was lost.')
+})
+
+test('a response that another editor deletes leaves the open page', async () => {
+  const response = { id: 'r1', seq: 1, created: '2026-12-30T10:00:00Z', revision: 2, files: [], answers: {} }
+  answers.responses = () => ({ responses: [response], sections: { 2: [] }, counts: {}, count: 1, live: 2, more: false })
+  const view = await openForm('Responses')
+  expect(view.findAll('.response')).toHaveLength(1)
+  answers.responses = () => ({ responses: [], sections: { 2: [] }, counts: {}, count: 0, live: 2, more: false })
+  await notify(2, 0)
+  expect(view.findAll('.response')).toHaveLength(0)
+  expect(view.text()).toContain('Responses · 0')
+})
+
+test('step visits carry the labels of the live revision', async () => {
+  const draft = definition()
+  draft.sections = [{ ...draft.sections[0]!, title: 'Draft title' }]
+  answers.get = () => record({ version: 3, definition: draft })
+  answers.responses = () => ({
+    responses: [], sections: { 2: [{ id: 'visit', title: 'Arrival', fields: [] }, { id: 'stay', title: 'Stay', fields: [] }] },
+    counts: { view: 4, 'step.visit': 3, 'step.stay': 2 }, count: 0, live: 2, more: false,
+  })
+  const view = await openForm('Responses')
+  expect(view.findAll('.kx-panel details label').map((l) => l.text())).toEqual([
+    expect.stringContaining('Arrival · 3'),
+    expect.stringContaining('Stay · 2'),
+  ])
+})

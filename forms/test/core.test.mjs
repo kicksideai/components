@@ -331,6 +331,13 @@ test('answers above one request name the longest field', () => {
     message: 'Your answers are too long to send. Shorten Notes first.',
   })
 })
+test('empty rows above one request are too large as a whole', () => {
+  const d = { sections: [{ id: 'log', repeated: true, fields: [{ id: 'note', label: 'Note', type: 'text' }] }] }
+  const log = Array.from({ length: 30000 }, (_, i) => ({ id: 'row-' + i, values: i % 2 ? {} : { note: '' } }))
+  assert.deepEqual(oversized(d, { answers: { log } }), {
+    message: 'Your answers are too long to send. Remove some items first.',
+  })
+})
 test('a reset starts an empty trace', async () => {
   const s = session()
   await s.run([{ name: 'tax' }], { check: () => undefined })

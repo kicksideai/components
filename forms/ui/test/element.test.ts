@@ -161,3 +161,46 @@ test('the confirmation carries no identifier', async () => {
   expect(form.shadowRoot!.textContent).toBe('Thank you. Your response was received.')
   expect(completed).toHaveBeenCalledWith({ receipt: '56bca431-c55b-40ce-826d-57d5a5cfbed3' })
 })
+
+test('an edit while the host works stays in the draft', async () => {
+  let finish = () => {}
+  const visit = definition(
+    { id: 'name', label: 'Name', type: 'text' },
+    { id: 'zone', label: 'Zone', type: 'choice', control: 'cards', options: ['North', 'South'] },
+  )
+  form.mount(visit, {
+    values: rows({ name: 'Kim' }),
+    async action(session) {
+      await session.run([{ name: 'save', command: true }], {
+        async execute(intent) {
+          await new Promise<void>((resolve) => (finish = resolve))
+          return { requestId: intent.requestId, outcome: 'saved', version: 2, accepted: intent.changes.map((c) => c.path) }
+        },
+      })
+    },
+  })
+  const heard = vi.fn()
+  const enter = (value: string) => {
+    input('name').value = value
+    input('name').dispatchEvent(new Event('input'))
+  }
+  enter('Kim A')
+  const saving = form.submit()
+  enter('Kim Berg')
+  get<HTMLButtonElement>('ks-form-cards button').click()
+  form.addEventListener('dirty-change', (event) => heard((event as CustomEvent).detail))
+  finish()
+  await saving
+  expect(form.session.draft.visit![0]!.values).toEqual({ name: 'Kim Berg', zone: 'North' })
+  expect(form.session.baseline.visit![0]!.values).toEqual({ name: 'Kim A' })
+  expect(heard).toHaveBeenLastCalledWith({ dirty: true })
+  expect(form.canClose).toBe(false)
+})
+
+test('a request that is too large without a long answer is explained', async () => {
+  const send = vi.fn<Send>(unused)
+  form.mount(definition({ id: 'name', label: 'Name', type: 'text' }), { body: { id: 'f'.repeat(1048576) }, send })
+  await form.submit()
+  expect(send).not.toHaveBeenCalled()
+  expect(get('form > .error').textContent).toBe('Your answers are too long to send. Remove some items first.')
+})

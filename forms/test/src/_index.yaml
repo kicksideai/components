@@ -269,12 +269,14 @@ entries:
     meta: {type: test, suite: forms_service, timeout: 120s}
     source: file://service_test.lua
     method: run
-    modules: [registry, uuid]
+    modules: [registry, time, uuid]
     imports:
       test: wippy.test:test
       people: app:people
       forms_client: app:forms_client
       requests: kickside.forms.domain:request
+      database: kickside.forms.persist:database
+      responses: kickside.forms.persist:responses
   - name: sharing_test
     kind: function.lua
     meta: {type: test, suite: forms_sharing, timeout: 120s}

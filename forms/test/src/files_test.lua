@@ -67,7 +67,10 @@ local function define()
             local answer = forms.answer(form)
             local file = forms.attach(sending(form), "note.txt", "text", 200).file
             answer.answers.contact[1].values.proof = file
-            test.eq(forms.visit(answer, 400).details.issue.field, "proof")
+            local issue = forms.visit(answer, 400).details.issue
+            test.eq(issue.section, "contact")
+            test.eq(issue.rowId, "a")
+            test.eq(issue.field, "proof")
             answer.request = uuid.v4()
             answer.answers.contact[1].values.proof = forms.attach(sending(form, answer.request), "note.txt", "text", 200, member).file
             forms.visit(answer, 400)
