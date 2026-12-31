@@ -430,6 +430,63 @@ local function define()
                 test.eq(item.values.estimate, 3)
             end
         end)
+        test.it("counts committed changes that hide their items from the caller after an interrupted page", function()
+            local h = operations.board({ declaration = operations.visibility_declaration() })
+            local member, member_id = fixture.user(h, "member")
+            assert(h.call("grant", { subject_id = member_id, mask = 3 }))
+            gate(h, true, member_id)
+            local ops: { Map } = {}
+            for i = 1, 75 do
+                ops[i] = { op = "create", type = "task", values = { level = "private", owner = { kind = "user", id = member_id } } }
+            end
+            local created = steps.apply_batches(h, ops)
+            local seeded = steps.events(h)
+            operations.page_gate(h, true)
+            local started, err = member("bulk", { key = "hidden-page", query = {}, ops_template = {
+                { op = "set", values = { title = "first" } }, { op = "set", values = { title = "handed over" } },
+                { op = "set", values = { owner = { kind = "user", id = h.actor:id() } } },
+            } })
+            assert(started, steps.detail(err))
+            steps.wait_for_slot(started.job_id :: string)
+            local db = assert(sql.get("app:db"))
+            local interrupted = assert(db:query("SELECT arrived FROM work_bulk_page_gate WHERE board_id = $1", { h.id }))[1].arrived
+            db:release()
+            test.eq(tonumber(interrupted), 1)
+            local result = assert(member("bulk_status", { bulk_id = started.bulk_id }))
+            test.eq(result.status, "done")
+            test.eq(result.processed, 75)
+            test.eq(result.applied, 225)
+            test.eq(result.invalid, 0)
+            test.is_nil(result.error_code)
+            test.eq(assert(member("count", {})).total, 0)
+            test.eq(call(h, "count", { where = { field = "title", op = "eq", value = "handed over" } }).total, 75)
+            local last: Map = {}
+            for _, event in ipairs(steps.events(h, seeded[#seeded].seq :: integer)) do
+                if event.type == "kickside.work.events:bulk.progress" then last = event.body :: Map end
+            end
+            test.eq(last.status, "done")
+            test.eq(last.processed, 75)
+            local shown = assert(json.encode({ result, last }))
+            for _, item in ipairs(created) do test.is_nil(shown:find(item.item :: string, 1, true)) end
+            test.is_nil(shown:find("handed over", 1, true))
+        end)
+        test.it("withholds a hidden item from the caller that replays its command", function()
+            local h = operations.board({ declaration = operations.visibility_declaration() })
+            local member, member_id = fixture.user(h, "member")
+            assert(h.call("grant", { subject_id = member_id, mask = 3 }))
+            local id = steps.create(h, "task", { level = "private", owner = { kind = "user", id = member_id } })
+            local command = { key = "hand-over", mode = "independent", ops = {
+                { op = "set", item = id, values = { owner = { kind = "user", id = h.actor:id() } } },
+            } }
+            test.eq(assert(member("apply", command)).outcomes[1].status, "applied")
+            local replay = assert(member("apply", command))
+            test.is_true(replay.replayed)
+            test.eq(replay.outcomes[1].status, "invalid")
+            test.eq(replay.outcomes[1].findings[1].code, "unknown_item")
+            test.is_nil(replay.outcomes[1].item)
+            test.is_nil(replay.outcomes[1].key)
+            test.is_nil(replay.outcomes[1].version)
+        end)
         test.it("resolves moved external relation targets under the destination's live authority", function()
             local a, b, c = operations.board(), operations.board(), operations.board()
             grant(a, b); grant(a, c); gate(a, true)
