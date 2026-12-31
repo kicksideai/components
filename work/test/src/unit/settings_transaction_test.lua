@@ -64,7 +64,7 @@ local function define()
             local id = steps.create(h, "task")
             local items = completes(h, "query", {}).items :: { Map }
             test.eq(#items, 1)
-            test.eq(items[1].item_id, id)
+            test.eq(items[1].id, id)
         end)
 
         test.it("deletes and restores an item", function()
@@ -105,18 +105,18 @@ local function define()
             test.eq((lifecycle.error :: Map).code, "settings_refused")
         end)
 
-        test.it("leave a finished command's recorded answer and refuse a new command", function()
+        test.it("do not plan a finished command again and refuse a new command", function()
             local h = fixture.board()
             local id = steps.create(h, "task")
             local request: Map = { key = "finished", ops = { { op = "delete", item = id } } }
             local first = completes(h, "apply", request)
-            -- The command deadline is the first read.
-            local refusal: Refusal = { namespace = "kickside.work", readable = 1 }
-            local repeated = assert(answer(h, "apply", request, refusal)).result :: Map
+            -- A repeated command reads its deadline and the grouping of its item keys.
+            local repeated = assert(answer(h, "apply", request, { namespace = "kickside.work", readable = 2 })).result :: Map
             test.is_true(repeated.replayed)
             test.eq(repeated.seq, first.seq)
             test.eq((repeated.outcomes :: { Map })[1].status, "applied")
-            local _, err = answer(h, "apply", { key = "new", ops = { { op = "restore", item = id } } }, refusal)
+            local _, err = answer(h, "apply", { key = "new", ops = { { op = "restore", item = id } } },
+                { namespace = "kickside.work", readable = 1 })
             test.eq(assert(err):details().code, "settings_refused")
         end)
     end)
