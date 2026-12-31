@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
+
 # Forms
 
 Use Forms to collect structured responses or embed a record editor in another module. Install Forms Admin for the visual designer in **System → Forms** at `/system/forms`. The runtime also works without the designer.

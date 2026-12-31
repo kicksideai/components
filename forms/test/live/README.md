@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
+
 # Browser verification
 
 Use Node 22 with Playwright and Chromium. Set PLAYWRIGHT_MODULE to an absolute Playwright module path when installed outside this project. CHROME_BIN optionally selects an installed Chrome executable.

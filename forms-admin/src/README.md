@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
+
 # Forms Admin
 
 Open **System → Forms** at `/system/forms`. A role needs the **Open the Forms designer in System** policy for the page and the **Forms** policy of the Forms module to build and answer forms. The list shows the forms a person owns and those shared with them. Choose a starter or **From provider** to copy an exact registry, database or custom revision into a new private draft.
