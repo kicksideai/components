@@ -211,6 +211,16 @@ entries:
       references: kickside.mail.domain:references
       threads_fixture: app.mail_library_harness:threads_fixture
       types: kickside.mail:types
+  - name: settings_transaction_test
+    kind: function.lua
+    meta: { type: test, suite: mail_library_settings, timeout: 120s }
+    source: file://settings_transaction_test.lua
+    method: run
+    modules: [channel, funcs, store, time, uuid]
+    imports:
+      test: wippy.test:test
+      database: app:database_fixture
+      fixtures: app.mail_library_harness:fixtures
   - name: assets_test
     kind: function.lua
     meta: { type: test, suite: mail_assets }
