@@ -8,6 +8,7 @@
 @import '@kickside/ui-kit/kx-head.css';
 @import '@kickside/ui-kit/kx-settings-head.css';
 @import '@kickside/ui-kit/kx-state.css';
+@import '@kickside/ui-kit/kx-overlay.css';
 @import '@kickside/ui-kit/kx-tag.css';
 @import '@kickside/ui-kit/component-deletion.css';
 :host,
@@ -55,7 +56,7 @@ summary { cursor: pointer; padding-block: 8px; font-size: 13px; font-weight: 600
 .who h1 { font: 600 18px/1.3 var(--kx-font-heading); overflow-wrap: anywhere; }
 .tabs { padding-inline: 24px; border-bottom: var(--line); }
 .tabs .kx-tabs { border: 0; }
-.workspace > .kx-notice { margin: 12px 24px 0; }
+.workspace:not(.library) > .kx-notice { margin: 12px 24px 0; }
 
 .builder { flex: 1 0 auto !important; display: grid; grid-template-columns: 210px minmax(0, 1fr) 270px; }
 .outline, .inspector { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
@@ -122,6 +123,7 @@ progress { display: block; width: 100%; accent-color: var(--p-primary-color); }
 }
 @container forms (max-width: 760px) {
   .top, .tabs, .settings { padding-inline: 14px; }
+  .workspace:not(.library) > .kx-notice { margin-inline: 14px; }
   .import { grid-template-columns: minmax(0, 1fr); }
   .tile { flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; }
   .row .name { flex-direction: column; align-items: flex-start; gap: 6px; padding-right: 4px; }
