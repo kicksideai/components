@@ -130,6 +130,7 @@ entries:
   modules: [json, time]
   imports:
     defaults: kickside.work.settings:defaults
+    policy: kickside.work.domain:policy
     clock: kickside.work.domain:clock
     types: kickside.work:types
 - name: comments_per_item

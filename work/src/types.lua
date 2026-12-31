@@ -240,6 +240,7 @@ type Process = {
     plugin: string?,
     id: string, name: string, initial: string, migration: string, generation: integer, states: { State }, transitions: { Transition },
 }
+type PlanSettings = { policy: Policy, storage_batch: integer }
 type Policy = { stage_timeout: string?, stage_max_visits: integer?, stage_max_active_runs: integer?, comments_per_item: integer?, wip: Wip?, audit: string, audit_days: integer?, trash_days: integer?, tombstone_days: integer?, interval_days: integer? }
 type PluginChecks = {
     field_types: { [string]: FieldTypeOption },
@@ -592,7 +593,7 @@ return {
     TimerEffect = TimerEffect, Timer = Timer, PrincipalSource = PrincipalSource, Approvals = Approvals,
     Release = Release, FlowRef = FlowRef, Stage = Stage, Region = Region,
     Wip = Wip, StateDecl = StateDecl, EffectDecl = EffectDecl, TransitionDecl = TransitionDecl,
-    ProcessDecl = ProcessDecl, OperationalLimits = OperationalLimits,
+    ProcessDecl = ProcessDecl, OperationalLimits = OperationalLimits, PlanSettings = PlanSettings,
     PolicyDecl = PolicyDecl, PluginOwners = PluginOwners, PluginDecl = PluginDecl, PluginProgress = PluginProgress,
     PluginActivation = PluginActivation, PluginDetachment = PluginDetachment, PluginPhase = PluginPhase,
     PluginAttachment = PluginAttachment, PluginState = PluginState, StateMaps = StateMaps, RemoveDecl = RemoveDecl,

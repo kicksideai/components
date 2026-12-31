@@ -19,7 +19,7 @@ function M.start(asked: work_types.ReadBudget?, now: time.Time?): (types.ReadAll
         if err or not at then return nil, errors.new({ kind = errors.INVALID, message = "read deadline is an instant", details = { code = "invalid_read_budget" } }) end
         if at:unix_nano() < deadline.ns then deadline = { at = asked.deadline, ns = at:unix_nano() } end
     end
-    return { rows = rows, remaining = rows, deadline = deadline }, nil
+    return { rows = rows, remaining = rows, deadline = deadline, storage_batch = settings.storage_batch }, nil
 end
 function M.expired(allowance: types.ReadAllowance): boolean
     return allowance.remaining <= 0 or clock.passed(allowance.deadline, time.now())

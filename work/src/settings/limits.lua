@@ -2,6 +2,7 @@
 local time = require("time")
 local json = require("json")
 local defaults = require("defaults")
+local policy = require("policy")
 local clock = require("clock")
 local types = require("types")
 local M = {}
@@ -42,13 +43,17 @@ function M.validate(key: string, value: unknown, schema: unknown): error?
     return invalid_setting(key, rule.minimum .. ".." .. rule.maximum)
 end
 
-function M.read(): (types.OperationalLimits?, error?)
+local function namespace(): (types.JsonObject?, error?)
     local values, err = defaults.namespace("kickside.work")
     if err then return nil, err end
     if not values then
         return nil, errors.new({ kind = errors.INTERNAL, message = "Work operational settings are missing",
             details = { code = "settings_missing" } })
     end
+    return values, nil
+end
+
+local function operational(values: types.JsonObject): (types.OperationalLimits?, error?)
     local out: { [string]: integer } = {}
     for key in pairs(M.KEYS) do
         local value = values[key]
@@ -57,6 +62,24 @@ function M.read(): (types.OperationalLimits?, error?)
         out[key] = integer_value
     end
     return out :: types.OperationalLimits, nil
+end
+
+function M.read(): (types.OperationalLimits?, error?)
+    local values, err = namespace()
+    if not values then return nil, err end
+    return operational(values)
+end
+
+-- plan answers the settings a command plans with. Settings can need a connection of their own,
+-- so a command resolves them before it opens its transaction.
+function M.plan(): (types.PlanSettings?, error?)
+    local values, err = namespace()
+    if not values then return nil, err end
+    local chosen, policy_err = policy.effective(values, nil)
+    if not chosen then return nil, policy_err end
+    local own, limits_err = operational(values)
+    if not own then return nil, limits_err end
+    return { policy = chosen, storage_batch = own.storage_batch }, nil
 end
 function M.deadline(key: string): (types.Deadline?, error?)
     local values, err = M.read()
