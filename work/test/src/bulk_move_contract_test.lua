@@ -459,7 +459,12 @@ local function define()
             test.eq(result.invalid, 0)
             test.is_nil(result.error_code)
             test.eq(assert(member("count", {})).total, 0)
-            test.eq(call(h, "count", { where = { field = "title", op = "eq", value = "handed over" } }).total, 75)
+            local items = call(h, "query", { limit = 100 }).items :: { Map }
+            test.eq(#items, 75)
+            for _, item in ipairs(items) do
+                test.eq(item.version, 4)
+                test.eq((item.values :: Map).title, "handed over")
+            end
             local last: Map = {}
             for _, event in ipairs(steps.events(h, seeded[#seeded].seq :: integer)) do
                 if event.type == "kickside.work.events:bulk.progress" then last = event.body :: Map end
