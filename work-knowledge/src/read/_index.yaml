@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: '1.0'
+namespace: kickside.work.knowledge.read
+entries:
+- name: search
+  kind: library.lua
+  source: file://search.lua
+  modules: [funcs, time]
+  imports:
+    db: kickside.work.knowledge.persist:db
+    state_repo: kickside.work.knowledge.persist:state_repo
+    types: kickside.work.knowledge:types
+    work: kickside.work:types
+- name: related
+  kind: function.lua
+  meta: { private: true }
+  source: file://related.lua
+  method: related
+  imports:
+    board_client: kickside.work:client
+    document: kickside.work.knowledge.domain:document
+    search: kickside.work.knowledge.read:search
+    types: kickside.work.knowledge:types
+  security:
+    policies:
+    - kickside.work.knowledge.security:db_config_access
+    - kickside.work.knowledge.security:db_access
+    - kickside.work.knowledge.security:indexer_calls

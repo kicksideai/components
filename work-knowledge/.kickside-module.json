@@ -1,0 +1,13 @@
+{
+  "templateVersion": 1,
+  "initialized": true,
+  "identity": {
+    "organization": "kickside",
+    "module": "work-knowledge",
+    "namespace": "kickside.work.knowledge",
+    "tag": "kickside-work-knowledge-related",
+    "route": "work-knowledge",
+    "title": "Work Knowledge",
+    "githubOwner": "kicksideai"
+  }
+}

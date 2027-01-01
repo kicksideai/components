@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
+version: '1.0'
+namespace: kickside.work.knowledge.domain
+entries:
+- name: document
+  kind: library.lua
+  source: file://document.lua
+  imports:
+    types: kickside.work.knowledge:types
