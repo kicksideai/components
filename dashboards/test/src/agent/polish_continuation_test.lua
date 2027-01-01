@@ -32,7 +32,12 @@ local function cancel(input)
     local c = assert(client.new())
     c:cancel(input.run_id)
     local deadline = time.now():add(30 * time.SECOND)
-    while process.registry.lookup("dataflow." .. input.run_id) ~= nil do
+    while true do
+        local pid, lookup_err = process.registry.lookup("dataflow." .. input.run_id)
+        if not pid then
+            assert(lookup_err == nil or lookup_err:kind() == errors.NOT_FOUND, tostring(lookup_err))
+            break
+        end
         assert(time.now():before(deadline), "the process of run " .. input.run_id .. " does not end")
         time.sleep("20ms")
     end
