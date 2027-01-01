@@ -51,3 +51,35 @@ entries:
       list_dashboards: kickside.dashboards.agent:list_dashboards_lib
       delete_dashboard: kickside.dashboards.agent:delete_dashboard_lib
       share_dashboard: kickside.dashboards.agent:share_dashboard_lib
+
+  - name: polish_continuation_test
+    kind: function.lua
+    meta:
+      type: test
+      group: kickside/dashboards
+      suite: dashboards agent
+    source: file://polish_continuation_test.lua
+    method: run
+    modules: [registry, funcs, security, json, time, uuid]
+    imports: &polish_continuation_imports
+      test: wippy.test:test
+      database: kickside.dashboards:database
+      df_client: userspace.dataflow:client
+      consts: userspace.dataflow:consts
+      kickside_access: kickside.dashboards:kickside_access
+      component_binding: kickside.dashboards:component_binding
+
+  # A workflow of one polish cycle, created as the calling actor.
+  - name: polish_seed
+    kind: function.lua
+    source: file://polish_continuation_test.lua
+    method: seed
+    modules: [registry, funcs, security, json, time, uuid]
+    imports: *polish_continuation_imports
+
+  - name: polish_cancel
+    kind: function.lua
+    source: file://polish_continuation_test.lua
+    method: cancel
+    modules: [registry, funcs, security, json, time, uuid]
+    imports: *polish_continuation_imports
