@@ -1,6 +1,13 @@
 <!-- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0 -->
 # Changelog
 
+## [0.1.5](https://github.com/kicksideai/components/compare/dashboards-v0.1.4...dashboards-v0.1.5) (2027-01-01)
+
+
+### Bug Fixes
+
+* **dashboards:** the data of finished polish runs is deleted ([#761](https://github.com/kicksideai/components/issues/761)) ([9753994](https://github.com/kicksideai/components/commit/9753994f2642191fcc8e90c7e5215b91da3cdc63))
+
 ## [0.1.4](https://github.com/kicksideai/components/compare/dashboards-v0.1.3...dashboards-v0.1.4) (2026-12-28)
 
 

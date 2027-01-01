@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.57](https://github.com/kicksideai/components/compare/sso-v0.1.56...sso-v0.1.57) (2027-01-01)
+
+
+### Bug Fixes
+
+* **sso:** keep the published private address entry ([#763](https://github.com/kicksideai/components/issues/763)) ([938bc95](https://github.com/kicksideai/components/commit/938bc954b6747175a219df2b50b540a8eb57ccd4))
+* **sso:** sign in through a provider on the company network ([#760](https://github.com/kicksideai/components/issues/760)) ([43a69cb](https://github.com/kicksideai/components/commit/43a69cb957e3a09e054689153c8427b756a45e98))
+
 ## [0.1.56](https://github.com/kicksideai/components/compare/sso-v0.1.55...sso-v0.1.56) (2026-12-28)
 
 
