@@ -1,24 +1,14 @@
 version: '1.0'
 override:
-  kickside.sso.api:provider_http_egress_policy:policy.actions:
-  - http_client.request
-  - http_client.private_ip
   kickside.sso.api:provider_http_egress_policy:policy.resources:
   - https://*
   - http://127.0.0.1:${http_port}/api/public/fixture/*
-  - 127.0.0.1
-  kickside.sso.api:deny_private_provider:policy.conditions:
-  - field: resource
-    operator: ne
-    value: '127.0.0.1'
   kickside.sso.api:deny_plaintext_provider:policy.conditions:
   - field: resource
     operator: nmatches
     value: '^http://127[.]0[.]0[.]1:${http_port}/api/public/fixture/'
-  kickside.sso.providers.github:deny_private_provider:policy.conditions:
-  - field: resource
-    operator: ne
-    value: '127.0.0.1'
+  kickside.sso.providers.github:sso_connector_complete:security.policies:
+  - kickside.sso.providers.github:deny_plaintext_provider
   kickside.sso.providers.github:deny_plaintext_provider:policy.conditions:
   - field: resource
     operator: nmatches

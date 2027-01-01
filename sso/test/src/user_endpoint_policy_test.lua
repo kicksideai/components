@@ -30,21 +30,38 @@ local function define_tests()
             end
         end)
 
-        test.it("scopes public_reader_policy and attaches private/plaintext egress deny policies", function()
+        test.it("scopes public_reader_policy and keeps provider requests on HTTPS", function()
             local pub, perr = security.policy("kickside.sso.api:public_reader_policy")
             test.is_nil(perr)
             test.not_nil(pub)
             local reader = security.new_actor("kickside.sso.api:public_reader", {})
             test.eq(pub:evaluate(reader, "registry.find", "kickside.sso.providers:x", nil), "allow")
             test.eq(pub:evaluate(reader, "contract.call", "arbitrary.contract:method", nil), "undefined")
-            local priv_deny, pderr = security.policy("kickside.sso.api:deny_private_provider")
-            test.is_nil(pderr)
-            test.not_nil(priv_deny)
-            test.eq(priv_deny:evaluate(reader, "http_client.private_ip", "169.254.169.254", nil), "deny")
             local http_deny, hderr = security.policy("kickside.sso.api:deny_plaintext_provider")
             test.is_nil(hderr)
             test.not_nil(http_deny)
             test.eq(http_deny:evaluate(reader, "http_client.request", "http://example.com/token", nil), "deny")
+        end)
+
+        test.it("lets only the sign-in functions reach a provider on a private address", function()
+            local person = security.new_actor("module-member", {})
+            for name, decision in pairs({
+                start = "allow", link_start = "allow", callback = "allow",
+                list_providers = "undefined", unlink = "undefined",
+            }) do
+                local policies = {}
+                for _, id in ipairs(assert(registry.get("kickside.sso.api:" .. name)).data.security.policies) do
+                    policies[#policies + 1] = assert(security.policy(id))
+                end
+                local scope = assert(security.new_scope(policies))
+                for _, address in ipairs({"10.0.0.5", "192.168.1.20", "127.0.0.1", "fd00::5"}) do
+                    test.eq(scope:evaluate(person, "http_client.private_ip", address, nil), decision, name .. " " .. address)
+                end
+                if decision == "allow" then
+                    test.eq(scope:evaluate(person, "http_client.request", "https://sso.company.test/token", nil), "allow", name)
+                    test.eq(scope:evaluate(person, "http_client.request", "http://sso.company.test/token", nil), "deny", name)
+                end
+            end
         end)
     end)
 end

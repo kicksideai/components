@@ -70,30 +70,43 @@ return {run = test.run_cases(function()
             test.is_true(errors.is(discovery_parse_err, errors.UNAVAILABLE), tostring(discovery_parse_err))
             test.eq(err_msg(discovery_parse_err), "discovery parse failed")
         end)
-        test.it("rejects private, non-canonical IPv4, IPv6 metadata, and plaintext OIDC discovery endpoints", function()
+        test.it("rejects plaintext and malformed OIDC discovery endpoints", function()
             for _, bad_url in ipairs({
                 "http://issuer.example/auth",
-                "https://127.0.0.1/auth",
-                "https://169.254.169.254/latest/meta-data",
-                "https://0177.0.0.1/auth",
-                "https://127.1/auth",
-                "https://0xa9.0xfe.0xa9.0xfe/auth",
-                "https://[::ffff:169.254.169.254]/auth",
-                "https://[fd00:ec2::254]/auth",
-                "https://metadata.google.internal/auth",
+                "ftp://issuer.example/auth",
+                "https://issuer.example:70000/auth",
+                "https://issuer..example/auth",
+                "https://issuer.example/auth#fragment",
                 "https://user:pass@issuer.example/auth",
             }) do
                 local validated, verr = oidc.validate_endpoint_url(bad_url)
                 test.is_nil(validated, bad_url)
                 test.is_true(errors.is(verr, errors.INVALID), bad_url)
             end
-            -- An https:// issuer must not redirect discovered endpoints to private/loopback URLs
+            -- An https:// issuer keeps every discovered endpoint on https://
             fixture.status = 200
             fixture.failure = nil
             fixture.body = '{"issuer":"https://issuer.example","authorization_endpoint":"https://issuer.example/auth","token_endpoint":"http://127.0.0.1:19118/token","jwks_uri":"https://issuer.example/jwks"}'
             local eps, derr = oidc.discover("https://issuer.example")
             test.is_nil(eps)
             test.is_true(errors.is(derr, errors.INVALID), tostring(derr))
+        end)
+        test.it("discovers an issuer on the own network of the company", function()
+            fixture.status, fixture.failure = 200, nil
+            for _, base in ipairs({
+                "https://10.0.0.5", "https://192.168.1.20:8443", "https://[fd00::5]:8443",
+                "https://sso.corp.internal", "https://keycloak.local", "https://localhost:8443",
+            }) do
+                fixture.body = '{"issuer":"' .. base .. '","authorization_endpoint":"' .. base .. '/auth","token_endpoint":"'
+                    .. base .. '/token","userinfo_endpoint":"' .. base .. '/userinfo","jwks_uri":"' .. base .. '/jwks"}'
+                local eps, derr = oidc.discover(base)
+                test.is_nil(derr, base .. ": " .. tostring(derr))
+                test.eq(eps.issuer, base)
+                test.eq(eps.authorize, base .. "/auth")
+                test.eq(eps.token, base .. "/token")
+                test.eq(eps.userinfo, base .. "/userinfo")
+                test.eq(eps.jwks, base .. "/jwks")
+            end
         end)
     end)
 end)}
