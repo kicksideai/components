@@ -35,7 +35,7 @@ local function cancel(input)
     while true do
         local pid, lookup_err = process.registry.lookup("dataflow." .. input.run_id)
         if not pid then
-            assert(lookup_err == nil or lookup_err:kind() == errors.NOT_FOUND, tostring(lookup_err))
+            assert(lookup_err == nil or errors.is(lookup_err, errors.NOT_FOUND), tostring(lookup_err))
             break
         end
         assert(time.now():before(deadline), "the process of run " .. input.run_id .. " does not end")
