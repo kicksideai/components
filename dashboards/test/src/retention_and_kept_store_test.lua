@@ -224,6 +224,70 @@ local function define_tests()
             test.is_true(cleared, "cleanup_service did not purge expired intent on 'run' signal")
         end)
 
+        test.it("cleanup_service deletes finished polish flows after the polish period and keeps the ones in use", function()
+            local tag = "pfl_" .. uuid.v4():sub(1, 8)
+            local db = assert(database.get())
+            -- The id of a flow carries its creation time; these start at 1970-01-02, the young one now.
+            local function aged_id(n: number): string
+                return ("00000526-%04x-7%s"):format(0x5c00 + n, uuid.v4():sub(16))
+            end
+            local function seed(id: string, status: string, handler: string): string
+                local node = uuid.v7()
+                assert(db:execute([[INSERT INTO dataflows (dataflow_id, actor_id, type, status, metadata, created_at, updated_at)
+                    VALUES (?, ?, 'workflow', ?, ?, '1970-01-02T00:00:00Z', '1970-01-02T00:00:00Z')]],
+                    { id, tag, status, assert(json.encode({ on_complete = handler })) }))
+                assert(db:execute([[INSERT INTO dataflow_nodes (node_id, dataflow_id, type, status, created_at, updated_at)
+                    VALUES (?, ?, 'func', ?, '1970-01-02T00:00:00Z', '1970-01-02T00:00:00Z')]], { node, id, status }))
+                assert(db:execute([[INSERT INTO dataflow_data (data_id, dataflow_id, node_id, type, content, created_at)
+                    VALUES (?, ?, ?, 'cycle.state', '{}', '1970-01-02T00:00:00Z')]], { uuid.v7(), id, node }))
+                return id
+            end
+            local ENDED = "kickside.dashboards.agent:polish_ended"
+            local expired = {}
+            -- More than one page of leftovers.
+            for n = 1, 120 do expired[n] = seed(aged_id(n), n % 2 == 0 and "completed" or "cancelled", ENDED) end
+            local kept = {
+                latest = seed(aged_id(200), "completed", ENDED),
+                first = seed(aged_id(201), "completed", ENDED),
+                running = seed(aged_id(202), "running", ENDED),
+                foreign = seed(aged_id(203), "completed", "app:other_handler"),
+                young = seed(uuid.v7(), "completed", ENDED),
+            }
+            local now = os.time()
+            assert(db:execute([[
+                INSERT INTO dash_polish_runs (id, first_run_id, run_id, user_id, page_id, trigger_kind, state, base_revision, last_revision, active_at, started_at, updated_at)
+                VALUES (?, ?, ?, 'u1', ?, 'automatic', 'done', 1, 2, ?, ?, ?)
+            ]], { tag, kept.first, kept.latest, tag, now, now, now }))
+            db:release()
+
+            local function left(id: string): number
+                local cdb = assert(database.get())
+                local n = count_where(cdb, "dataflows", "dataflow_id = ?", { id })
+                    + count_where(cdb, "dataflow_data", "dataflow_id = ?", { id })
+                cdb:release()
+                return n
+            end
+            local ok, test_err = pcall(function()
+                local pid = assert(registry_scope.lookup_consistent("kickside.dashboards.cleanup"))
+                assert(process.send(pid, "run", {}))
+                for _ = 1, 100 do
+                    if left(expired[#expired]) == 0 then break end
+                    time.sleep("100ms")
+                end
+                for n, id in ipairs(expired) do test.eq(left(id), 0, "finished polish flow " .. n) end
+                for name, id in pairs(kept) do test.eq(left(id), 2, name) end
+            end)
+
+            db = assert(database.get())
+            for _, table_name in ipairs({ "dataflow_data", "dataflow_nodes" }) do
+                db:execute("DELETE FROM " .. table_name .. " WHERE dataflow_id IN (SELECT dataflow_id FROM dataflows WHERE actor_id = ?)", { tag })
+            end
+            db:execute("DELETE FROM dataflows WHERE actor_id = ?", { tag })
+            db:execute("DELETE FROM dash_polish_runs WHERE page_id = ?", { tag })
+            db:release()
+            if not ok then error(test_err, 0) end
+        end)
+
         test.it("keeps dash_page_revisions bounded to 1 monotonic counter row per page across repeated publishes", function()
             local page_id = "t_rev_" .. uuid.v4():sub(1, 8)
             local owner = "user-rev-owner"
