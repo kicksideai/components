@@ -19,6 +19,7 @@ local jwks_fixture = require("oidc_jwks_fixture")
 
 local PROVIDER = "directory"
 local NS = "kickside.sso.providers.directory"
+local OIDC_NS = "kickside.sso.providers.oidc"
 local SHARED = "organizations"
 local HOME = "home-tenant"
 local OTHER = "other-tenant"
@@ -32,6 +33,12 @@ local accounts = {}
 local function set(ns, key, value)
     local result = settings:set({ namespace = ns, key = key, value = value })
     test.is_true(result.success, key .. ": " .. tostring(result.error and json.encode(result.error)))
+end
+
+local function save(ns, key)
+    local previous = settings:get({ namespace = ns, key = key })
+    test.is_true(previous.success, tostring(previous.error))
+    table.insert(saved_settings, 1, { ns, key, previous.value })
 end
 
 local function account(admin)
@@ -52,7 +59,7 @@ end
 
 -- callback completes a started flow with an id_token the tenant issued and returns
 -- the decoded outcome the browser lands on.
-local function callback(authorize_url, tenant, claims, userinfo)
+local function callback(authorize_url, tenant, claims, userinfo, provider)
     local state = assert(authorize_url:match("[?&]state=([^&]+)"), authorize_url)
     local token_claims = {
         iss = oauth_fixture.issuer(tenant), tid = tenant, aud = "fixture-client",
@@ -62,7 +69,7 @@ local function callback(authorize_url, tenant, claims, userinfo)
     for name, value in pairs(claims) do token_claims[name] = value end
     oauth_fixture.set_jwks({ jwks_fixture.ec_jwk })
     local code = oauth_fixture.issue({ id_token = jwks_fixture.sign_es256(token_claims), userinfo = userinfo or {} })
-    local reply, err = http_client.get(host() .. "/api/public/sso/" .. PROVIDER .. "/callback?state=" .. state .. "&code=" .. code, {
+    local reply, err = http_client.get(host() .. "/api/public/sso/" .. (provider or PROVIDER) .. "/callback?state=" .. state .. "&code=" .. code, {
         headers = { Cookie = consts.FLOW_COOKIE .. "=" .. state },
     })
     oauth_fixture.cleanup(code)
@@ -72,11 +79,11 @@ local function callback(authorize_url, tenant, claims, userinfo)
     return outcome, value and assert(http_client.decode_uri(value)) or reply.url
 end
 
-local function sign_in(tenant, claims, userinfo)
-    local reply, err = http_client.get(host() .. "/api/public/sso/" .. PROVIDER .. "/start?redirect=/api/public/fixture/landing")
+local function sign_in(tenant, claims, userinfo, provider)
+    local reply, err = http_client.get(host() .. "/api/public/sso/" .. (provider or PROVIDER) .. "/start?redirect=/api/public/fixture/landing")
     test.is_nil(err, tostring(err))
     test.eq(reply.status_code, 200, tostring(reply.body))
-    return callback(reply.url, tenant, claims, userinfo)
+    return callback(reply.url, tenant, claims, userinfo, provider)
 end
 
 local function refused(outcome, value)
@@ -119,11 +126,10 @@ local run = test.run_cases(function()
                 { NS, "client_secret", "fixture-secret" },
                 { NS, "enabled", true },
             }) do
-                local previous = settings:get({ namespace = item[1], key = item[2] })
-                test.is_true(previous.success, tostring(previous.error))
-                table.insert(saved_settings, 1, { item[1], item[2], previous.value })
+                save(item[1], item[2])
                 set(item[1], item[2], item[3])
             end
+            for _, key in ipairs({ "issuer", "client_id", "client_secret", "enabled" }) do save(OIDC_NS, key) end
         end)
         test.after_all(function()
             for _, item in ipairs(saved_settings) do set(item[1], item[2], item[3]) end
@@ -237,6 +243,55 @@ local run = test.run_cases(function()
             test.contains(json.encode(member("GET", "/connections")), PROVIDER)
             member("DELETE", "/" .. PROVIDER .. "/link")
             test.eq(identities.count_by_user(id), 0)
+        end)
+
+        test.it("signs in through an issuer on a private address that only an administrator enters", function()
+            local issuer = host() .. "/api/public/fixture/directory/" .. HOME .. "/v2.0"
+            local id, email = account(false)
+            test.not_nil((groups.assign_user_to_group(id, MEMBERS)))
+            test.not_nil((groups.remove_user_from_group(id, "app.security:user")))
+            local administrator = account(true)
+            local function put_issuer(user_id, group)
+                local tokens = assert(security.token_store("kickside.users.security:tokens"))
+                local token = assert(tokens:create(security.new_actor(user_id, { user_id = user_id }),
+                    assert(security.named_scope(group)), { expiration = "5m" }))
+                tokens:close()
+                return assert(http_client.request("PUT", host() .. "/api/v1/settings", {
+                    headers = { Authorization = "Bearer " .. token },
+                    body = assert(json.encode({ namespace = OIDC_NS, key = "issuer", value = issuer })),
+                })).status_code
+            end
+            local function stored_issuer()
+                return settings:get({ namespace = OIDC_NS, key = "issuer" }).value
+            end
+            local before = stored_issuer()
+
+            test.eq(put_issuer(id, MEMBERS), 403)
+            test.eq(stored_issuer(), before)
+            local as_member = assert(assert(contract.get("kickside.settings:settings"))
+                :with_actor(security.new_actor(id, { user_id = id }))
+                :with_scope(assert(security.new_scope({
+                    assert(security.policy("kickside.settings.security:module_access")),
+                    assert(security.policy("app:member_contract_methods")),
+                }))):open())
+            local refusal = as_member:set({ namespace = OIDC_NS, key = "issuer", value = issuer })
+            test.is_false(refusal.success)
+            test.contains(tostring(refusal.error), "admin settings write access is required")
+            test.eq(stored_issuer(), before)
+
+            test.eq(put_issuer(administrator, "app.security:admin"), 200)
+            test.eq(stored_issuer(), issuer)
+            set(OIDC_NS, "client_id", "fixture-client")
+            set(OIDC_NS, "client_secret", "fixture-secret")
+            set(OIDC_NS, "enabled", true)
+            local outcome, value = sign_in(HOME, { sub = subject() }, nil, "oidc")
+            local sub = subject()
+            local confirmed, token = sign_in(HOME, { sub = sub }, { sub = sub, email = email, email_verified = true }, "oidc")
+            local other_user, mismatch = sign_in(HOME, { sub = subject() }, { sub = sub, email = email, email_verified = true }, "oidc")
+            set(OIDC_NS, "enabled", false)
+            test.eq(outcome, "sso_error", tostring(value))
+            signed_in_as(id, confirmed, token)
+            test.eq(other_user, "sso_error", tostring(mismatch))
         end)
 
         for _, claim in ipairs({ "groups", "roles" }) do
