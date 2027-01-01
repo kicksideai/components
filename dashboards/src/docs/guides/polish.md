@@ -62,7 +62,7 @@ A run ends as `done` with `below_goal` when more rounds could not improve the pa
 
 A round that brings no fewer hard findings and no gain of at least 3 points in beauty or impact counts as a flat round. After two flat rounds, more rounds cannot improve the page, and the run ends. At the end of every run, the best reviewed version of the page stays published. `RestorePolishRevision` publishes an earlier revision of an ended run again.
 
-An ended run stays for 90 days after its last change. The cleanup then deletes it, and it can no longer be continued or restored. The published page stays.
+The cleanup deletes an ended run when its last change is more than 90 days old. A run can be continued or restored until the cleanup has deleted it. The published page stays.
 
 The agent reports the end in the chat. For a run that ended `done` with `below_goal`, it says that the page is good to use and gives the reached scores and the goal of each score that stayed below it. It never says that the goal was met.
 
