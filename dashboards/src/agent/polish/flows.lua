@@ -1,10 +1,10 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
 -- Deletes the finished workflows of polish. PolishStatus, RestorePolishRevision and a continuation read the state of a run
--- from its workflow, so a workflow stays as long as the stored rows of polish do.
+-- from its workflow, so the workflows of a run and its continuations stay as long as the stored row of the run does.
 --
 --   flows.expire(before)  -> the number of deleted workflows | nil, err   a workflow that cannot be deleted does not stop the rest
 --
--- before: unix seconds. Workflows created earlier go, unless a stored row names them or a run that continues them. One call deletes at most LIMIT
+-- before: unix seconds. Workflows created earlier go, unless a stored row stands for their run. One call deletes at most LIMIT
 -- workflows, oldest first; the next cleanup goes on with the rest.
 local sql = require("sql")
 local json = require("json")
@@ -29,67 +29,50 @@ local function marks(ids: { string }): string
     return table.concat(out, ", ")
 end
 
--- The ids that a stored row of polish names.
-local function named(ids: { string }): (any, any)
-    local db, err = database.get()
-    if not db then return nil, err end
-    local list = marks(ids)
-    local found = {}
-    for _, column in ipairs({ "run_id", "first_run_id" }) do
-        local rows, read_err = db:query(("SELECT %s AS id FROM dash_polish_runs WHERE %s IN (%s)"):format(column, column, list), ids)
-        if not rows then
-            db:release()
-            return nil, read_err
-        end
-        for _, row in ipairs(rows) do found[row.id] = true end
-    end
-    db:release()
-    return found
-end
-
--- The run that continues each of these runs.
-local function continued(ids: { string }): (any, any)
+-- The first run of each workflow. start.lua writes it into the metadata of a continuation; a first run has none.
+local function first_runs(ids: { string }): (any, any)
     local db, err = sql.get(consts.APP_DB)
     if not db then return nil, err end
     local rows, read_err = sql.builder.select("dataflow_id", "metadata"):from("dataflows")
         :where("dataflow_id IN (" .. marks(ids) .. ")", table.unpack(ids)):run_with(db):query()
     db:release()
     if not rows then return nil, read_err end
-    local next_run = {}
+    local first = {}
     for _, row in ipairs(rows) do
         local metadata: any = row.metadata
         if type(metadata) == "string" then
             local decoded = json.decode(metadata)
             metadata = decoded
         end
-        local decision = type(metadata) == "table" and metadata.polish_continuation or nil
-        next_run[row.dataflow_id] = type(decision) == "table" and decision.run_id or nil
+        first[row.dataflow_id] = type(metadata) == "table" and metadata.polish_first_run_id or row.dataflow_id
     end
-    return next_run
+    return first
 end
 
--- The ids that a stored row names, directly or through the runs that continue them.
+-- The ids in a column of the stored rows.
+local function stored(column: string, ids: { string }): (any, any)
+    local db, err = database.get()
+    if not db then return nil, err end
+    local rows, read_err = db:query(("SELECT %s AS id FROM dash_polish_runs WHERE %s IN (%s)"):format(column, column, marks(ids)), ids)
+    db:release()
+    if not rows then return nil, read_err end
+    local found = {}
+    for _, row in ipairs(rows) do found[row.id] = true end
+    return found
+end
+
+-- The workflows whose run has a stored row.
 local function in_use(ids: { string }): (any, any)
-    local keep, at = {}, {}
-    for _, id in ipairs(ids) do at[id] = id end
-    while next(at) do
-        local current, seen = {}, {}
-        for _, id in pairs(at) do
-            if not seen[id] then
-                seen[id] = true
-                current[#current + 1] = id
-            end
-        end
-        local found, err = named(current)
-        if not found then return nil, err end
-        local next_run, link_err = continued(current)
-        if not next_run then return nil, link_err end
-        local ahead = {}
-        for id, run_id in pairs(at) do
-            if found[run_id] then keep[id] = true else ahead[id] = next_run[run_id] end
-        end
-        at = ahead
-    end
+    local first, first_err = first_runs(ids)
+    if not first then return nil, first_err end
+    local roots = {}
+    for i, id in ipairs(ids) do roots[i] = first[id] or id end
+    local by_first, by_first_err = stored("first_run_id", roots)
+    if not by_first then return nil, by_first_err end
+    local by_run, by_run_err = stored("run_id", ids)
+    if not by_run then return nil, by_run_err end
+    local keep = {}
+    for i, id in ipairs(ids) do keep[id] = by_first[roots[i]] or by_run[id] end
     return keep
 end
 

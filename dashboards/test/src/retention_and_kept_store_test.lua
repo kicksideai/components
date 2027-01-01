@@ -231,13 +231,13 @@ local function define_tests()
             local function aged_id(n: number): string
                 return ("00000526-%04x-7%s"):format(0x5c00 + n, uuid.v4():sub(16))
             end
-            local function seed(id: string, status: string, handler: string, continued: string?): string
+            local function seed(id: string, status: string, handler: string, first: string?): string
                 local node = uuid.v7()
                 assert(db:execute([[INSERT INTO dataflows (dataflow_id, actor_id, type, status, metadata, created_at, updated_at)
                     VALUES (?, ?, 'workflow', ?, ?, '1970-01-02T00:00:00Z', '1970-01-02T00:00:00Z')]],
                     { id, tag, status, assert(json.encode({
                         on_complete = handler,
-                        polish_continuation = continued and { state = "continued", run_id = continued } or nil,
+                        polish_first_run_id = first,
                     })) }))
                 assert(db:execute([[INSERT INTO dataflow_nodes (node_id, dataflow_id, type, status, created_at, updated_at)
                     VALUES (?, ?, 'func', ?, '1970-01-02T00:00:00Z', '1970-01-02T00:00:00Z')]], { node, id, status }))
@@ -247,22 +247,20 @@ local function define_tests()
             end
             local ENDED = "kickside.dashboards.agent:polish_ended"
             local expired = {}
-            -- More than one page of leftovers.
-            for n = 1, 120 do expired[n] = seed(aged_id(n), n % 2 == 0 and "completed" or "cancelled", ENDED) end
-            -- A continued run without a stored row.
-            expired[122] = aged_id(122)
-            expired[121] = seed(aged_id(121), "completed", ENDED, expired[122])
-            seed(expired[122], "completed", ENDED)
+            -- More leftovers than one cleanup deletes.
+            for n = 1, 510 do expired[n] = seed(aged_id(n), n % 2 == 0 and "completed" or "cancelled", ENDED) end
+            -- A continuation of a run without a stored row.
+            expired[511] = seed(aged_id(511), "completed", ENDED, expired[510])
             local kept = {
-                latest = seed(aged_id(200), "completed", ENDED),
-                first = seed(aged_id(201), "completed", ENDED),
-                running = seed(aged_id(202), "running", ENDED),
-                foreign = seed(aged_id(203), "completed", "app:other_handler"),
+                latest = seed(aged_id(600), "completed", ENDED),
+                first = seed(aged_id(0), "completed", ENDED),
+                running = seed(aged_id(602), "running", ENDED),
+                foreign = seed(aged_id(603), "completed", "app:other_handler"),
                 young = seed(uuid.v7(), "completed", ENDED),
             }
-            -- Two continuations between the first and the latest run of the row.
-            kept.third = seed(aged_id(131), "completed", ENDED, kept.latest)
-            kept.second = seed(aged_id(130), "completed", ENDED, kept.third)
+            -- Continuations before and after the latest run that the row names.
+            kept.second = seed(aged_id(130), "completed", ENDED, kept.first)
+            kept.last = seed(aged_id(601), "completed", ENDED, kept.first)
             local now = os.time()
             assert(db:execute([[
                 INSERT INTO dash_polish_runs (id, first_run_id, run_id, user_id, page_id, trigger_kind, state, base_revision, last_revision, active_at, started_at, updated_at)
@@ -279,10 +277,22 @@ local function define_tests()
             end
             local ok, test_err = pcall(function()
                 local pid = assert(registry_scope.lookup_consistent("kickside.dashboards.cleanup"))
-                assert(process.send(pid, "run", {}))
-                for _ = 1, 100 do
-                    if left(expired[#expired]) == 0 then break end
-                    time.sleep("100ms")
+                local function finished(): number
+                    local cdb = assert(database.get())
+                    local n = count_where(cdb, "dataflows", "actor_id = ?", { tag })
+                    cdb:release()
+                    return n
+                end
+                local before = finished()
+                for pass = 1, 2 do
+                    assert(process.send(pid, "run", {}))
+                    local want = pass == 1 and before - 500 or before - #expired
+                    for _ = 1, 300 do
+                        if finished() <= want then break end
+                        time.sleep("100ms")
+                    end
+                    time.sleep("300ms")
+                    test.eq(finished(), want, "workflows after cleanup " .. pass)
                 end
                 for n, id in ipairs(expired) do test.eq(left(id), 0, "finished polish flow " .. n) end
                 for name, id in pairs(kept) do test.eq(left(id), 2, name) end
