@@ -63,6 +63,15 @@ local function define_tests()
                 end
             end
         end)
+
+        test.it("keeps the published deny_private_provider entry without attaching it", function()
+            local id = "kickside.sso.api:deny_private_provider"
+            test.eq(assert(registry.get(id)).kind, "security.policy")
+            for _, entry in ipairs(assert(registry.find({ [".kind"] = "function.lua" }))) do
+                local declared = entry.data and entry.data.security
+                for _, policy in ipairs(declared and declared.policies or {}) do test.neq(policy, id, entry.id) end
+            end
+        end)
     end)
 end
 local run_cases = test.run_cases(define_tests)
