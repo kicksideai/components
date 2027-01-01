@@ -27,9 +27,20 @@ local function seed(input)
     } }, { metadata = {} }))
 end
 
+-- Cancels a run and waits until its process is gone.
 local function cancel(input)
     local c = assert(client.new())
     c:cancel(input.run_id)
+    local deadline = time.now():add(30 * time.SECOND)
+    while true do
+        local pid, lookup_err = process.registry.lookup("dataflow." .. input.run_id)
+        if not pid then
+            assert(lookup_err == nil or errors.is(lookup_err, errors.NOT_FOUND), tostring(lookup_err))
+            break
+        end
+        assert(time.now():before(deadline), "the process of run " .. input.run_id .. " does not end")
+        time.sleep("20ms")
+    end
     return c:get_status(input.run_id)
 end
 
@@ -104,6 +115,14 @@ local function define_tests()
             local owner = "polish-cont-" .. page_id
             local exec = funcs.new():with_actor(security.new_actor(owner, {})):with_scope(assert(security.scope()))
             local started = {}
+            -- The process of a run writes the status "running" once when it starts.
+            local function await_start(run_id)
+                local deadline = time.now():add(30 * time.SECOND)
+                while query("SELECT status FROM dataflows WHERE dataflow_id = ?", { run_id })[1].status == "pending" do
+                    assert(time.now():before(deadline), "run " .. run_id .. " does not start")
+                    time.sleep("20ms")
+                end
+            end
             local function stop(run_id)
                 local status = assert(exec:call("app.tests.dashboards_agent:polish_cancel", { run_id = run_id }))
                 test.eq(status, "cancelled", "status of " .. run_id)
@@ -133,6 +152,7 @@ local function define_tests()
                 test.eq(metadata_of(second).polish_first_run_id, first)
 
                 -- The second run pauses with the state that it started with.
+                await_start(second)
                 stop(second)
                 local node = query("SELECT node_id, config FROM dataflow_nodes WHERE dataflow_id = ? AND type = ?", { second, CYCLE })[1]
                 local state = decoded(node.config).initial_state
@@ -144,6 +164,7 @@ local function define_tests()
 
                 local third = continued(second)
                 test.eq(metadata_of(third).polish_first_run_id, first)
+                await_start(third)
                 stop(third)
             end)
 

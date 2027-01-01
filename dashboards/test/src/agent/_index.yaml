@@ -60,7 +60,7 @@ entries:
       suite: dashboards agent
     source: file://polish_continuation_test.lua
     method: run
-    modules: [registry, funcs, security, json, time, uuid]
+    modules: [registry, funcs, security, json, time, uuid, process]
     imports: &polish_continuation_imports
       test: wippy.test:test
       database: kickside.dashboards:database
@@ -74,12 +74,12 @@ entries:
     kind: function.lua
     source: file://polish_continuation_test.lua
     method: seed
-    modules: [registry, funcs, security, json, time, uuid]
+    modules: [registry, funcs, security, json, time, uuid, process]
     imports: *polish_continuation_imports
 
   - name: polish_cancel
     kind: function.lua
     source: file://polish_continuation_test.lua
     method: cancel
-    modules: [registry, funcs, security, json, time, uuid]
+    modules: [registry, funcs, security, json, time, uuid, process]
     imports: *polish_continuation_imports
