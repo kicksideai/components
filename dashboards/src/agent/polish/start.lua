@@ -274,7 +274,7 @@ local function start(params, previous, limits, parent_id, trigger, published)
         if not id then return failure("internal", "Could not store the polish run.") end
     end
     run.record_id = row and row.id
-    local builder = flow.create():with_metadata({ on_complete = ENDED, polish_first_run_id = run.first_run_id }):with_input({ page_id = run.page_id }):cycle({
+    local builder = flow.create():with_metadata({ on_complete = ENDED }):with_input({ page_id = run.page_id }):cycle({
         func_id = ROUND,
         initial_state = run,
         max_iterations = limits.rounds + 2,
