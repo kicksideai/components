@@ -94,7 +94,7 @@ entries:
   - name: dep.wippy.dataflow
     kind: ns.dependency
     component: wippy/dataflow
-    version: ">=0.7.35"
+    version: ">=0.7.40"
 
   - name: dep.kickside.contract
     kind: ns.dependency
@@ -1708,6 +1708,7 @@ entries:
       database: kickside.dashboards:database
       clock: kickside.dashboards:clock
       retention: kickside.dashboards:retention
+      polish_flows: kickside.dashboards.agent:polish_flows
       registry_scope: kickside.dashboards:registry_scope
 
   - name: cleanup_service
@@ -1742,6 +1743,17 @@ entries:
         - process.registry.unregister.consistent
         - process.registry.lookup
         - process.monitor
+      effect: allow
+
+  - name: cleaner_flow_policy
+    kind: security.policy
+    meta:
+      comment: The cleanup service may delete the finished workflows of polish
+    groups:
+      - kickside.dashboards:cleaner
+    policy:
+      resources: kickside.dashboards.agent:polish_ended
+      actions: dataflow.retention
       effect: allow
 
   # Runs a point's source and mapper as a function of its own, so the read can put a deadline on it.

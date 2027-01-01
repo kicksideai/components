@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: LicenseRef-KickSide-Community-1.0
--- The cleanup service: removes expired rows (retention.run) on a timer, so an installation that
--- nobody uses still drops log rows older than 90 days. A message with the topic "run" runs it at
+-- The cleanup service: removes expired rows (retention.run) and finished polish workflows
+-- (polish_flows.expire) on a timer, so an installation that nobody uses still drops log rows older
+-- than 90 days. A message with the topic "run" runs it at
 -- once; the tests use that. Owner: WP2 (RC1).
 local process = require("process")
 local time = require("time")
@@ -9,6 +10,7 @@ local logger = require("logger")
 local database = require("database")
 local clock = require("clock")
 local retention = require("retention")
+local polish_flows = require("polish_flows")
 local registry_scope = require("registry_scope")
 
 local NAME = "kickside.dashboards.cleanup"
@@ -25,6 +27,11 @@ local function run_once()
     if not ok then
         -- The tables may not exist yet on a fresh database; the next run tries again.
         logger:debug("dashboards: cleanup did not run", { error = tostring(err) })
+        return
+    end
+    local _, flow_err = polish_flows.expire(clock.now() - retention.POLISH_KEEP)
+    if flow_err then
+        logger:warn("dashboards: cannot delete finished polish workflows", { error = tostring(flow_err) })
     end
 end
 

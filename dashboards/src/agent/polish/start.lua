@@ -91,7 +91,7 @@ local function resolve_bar()
     }
 end
 
-local function create_continuation(builder)
+local function create_continuation(builder, metadata)
     local context = ctx.all() or {}
     if context.dataflow_id then return nil, "Cannot start a continuation from nested context" end
     local compiled, err = compiler.compile(builder.operations, context)
@@ -99,9 +99,7 @@ local function create_continuation(builder)
     local c
     c, err = client.new()
     if not c then return nil, err end
-    return c:create_workflow(compiled.commands, {
-        metadata = { title = "Flow Builder Workflow", created_by = "flow_builder", on_complete = ENDED },
-    })
+    return c:create_workflow(compiled.commands, { metadata = metadata })
 end
 
 local function read_snapshot(page_id)
@@ -274,7 +272,12 @@ local function start(params, previous, limits, parent_id, trigger, published)
         if not id then return failure("internal", "Could not store the polish run.") end
     end
     run.record_id = row and row.id
-    local builder = flow.create():with_metadata({ on_complete = ENDED }):with_input({ page_id = run.page_id }):cycle({
+    -- The metadata of the workflow of this run. The cleanup reads polish_first_run_id to keep a whole run.
+    local metadata = {
+        title = "Flow Builder Workflow", created_by = "flow_builder", on_complete = ENDED,
+        polish_first_run_id = run.first_run_id,
+    }
+    local builder = flow.create():with_metadata(metadata):with_input({ page_id = run.page_id }):cycle({
         func_id = ROUND,
         initial_state = run,
         max_iterations = limits.rounds + 2,
@@ -282,7 +285,7 @@ local function start(params, previous, limits, parent_id, trigger, published)
     })
     local run_id, start_err
     if parent_id then
-        run_id, start_err = create_continuation(builder)
+        run_id, start_err = create_continuation(builder, metadata)
     else
         run_id, start_err = builder:start()
     end
