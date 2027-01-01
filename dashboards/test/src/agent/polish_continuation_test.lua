@@ -27,9 +27,21 @@ local function seed(input)
     } }, { metadata = {} }))
 end
 
+-- Waits until the process of a run is there or gone. The process writes the status of its run
+-- until it ends.
+local function await_process(run_id: string, present: boolean)
+    local deadline = time.now():add(30 * time.SECOND)
+    while (process.registry.lookup("dataflow." .. run_id) ~= nil) ~= present do
+        assert(time.now():before(deadline), "the process of run " .. run_id .. (present and " does not start" or " does not end"))
+        time.sleep("20ms")
+    end
+end
+
 local function cancel(input)
     local c = assert(client.new())
+    await_process(input.run_id, true)
     c:cancel(input.run_id)
+    await_process(input.run_id, false)
     return c:get_status(input.run_id)
 end
 
