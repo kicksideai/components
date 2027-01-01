@@ -243,9 +243,12 @@ local run = test.run_cases(function()
             local OIDC_NS = "kickside.sso.providers.oidc"
             local issuer = host() .. "/api/public/fixture/directory/" .. HOME .. "/v2.0"
             local id, email = account(false)
-            local function put_issuer(group)
+            test.not_nil((groups.assign_user_to_group(id, MEMBERS)))
+            test.not_nil((groups.remove_user_from_group(id, "app.security:user")))
+            local administrator = account(true)
+            local function put_issuer(user_id, group)
                 local tokens = assert(security.token_store("kickside.users.security:tokens"))
-                local token = assert(tokens:create(security.new_actor(id, { user_id = id }),
+                local token = assert(tokens:create(security.new_actor(user_id, { user_id = user_id }),
                     assert(security.named_scope(group)), { expiration = "5m" }))
                 tokens:close()
                 return assert(http_client.request("PUT", host() .. "/api/v1/settings", {
@@ -258,7 +261,7 @@ local run = test.run_cases(function()
             end
             local before = stored_issuer()
 
-            test.eq(put_issuer(MEMBERS), 403)
+            test.eq(put_issuer(id, MEMBERS), 403)
             test.eq(stored_issuer(), before)
             local as_member = assert(assert(contract.get("kickside.settings:settings"))
                 :with_actor(security.new_actor(id, { user_id = id }))
@@ -271,7 +274,7 @@ local run = test.run_cases(function()
             test.contains(tostring(refusal.error), "admin settings write access is required")
             test.eq(stored_issuer(), before)
 
-            test.eq(put_issuer("app.security:admin"), 200)
+            test.eq(put_issuer(administrator, "app.security:admin"), 200)
             test.eq(stored_issuer(), issuer)
             set(OIDC_NS, "client_id", "fixture-client")
             set(OIDC_NS, "client_secret", "fixture-secret")
