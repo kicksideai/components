@@ -1768,8 +1768,10 @@ entries:
     meta:
       comment: Deletes the finished workflows of polish after the period of the stored rows
     source: file://polish/flows.lua
+    modules: [sql, json]
     imports:
       df_client: userspace.dataflow:client
+      consts: userspace.dataflow:consts
       database: kickside.dashboards:database
 
   - name: polish_browsers
