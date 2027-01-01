@@ -76,6 +76,9 @@ return {run = test.run_cases(function()
                 "ftp://issuer.example/auth",
                 "https://issuer.example:70000/auth",
                 "https://issuer..example/auth",
+                "https://[1:2:3]/authorize",
+                "https://[fd00::5::1]/authorize",
+                "https://[::ffff:10.0.0.256]/authorize",
                 "https://issuer.example/auth#fragment",
                 "https://user:pass@issuer.example/auth",
             }) do

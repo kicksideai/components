@@ -60,6 +60,68 @@ local function unavailable(message: string, code: string): error
     return errors.new({ kind = errors.UNAVAILABLE, message = message, details = { code = code } }) :: error
 end
 
+-- Parses a canonical IPv4 dotted-quad (4 decimal octets 0..255, no leading zeros).
+local function parse_canonical_ipv4(s: string): (integer?, integer?, integer?, integer?)
+    local a, b, c, d = s:match("^(%d+)%.(%d+)%.(%d+)%.(%d+)$")
+    if not a or not b or not c or not d then return nil, nil, nil, nil end
+    for _, part in ipairs({ a, b, c, d }) do
+        if #part > 1 and part:sub(1, 1) == "0" then return nil, nil, nil, nil end
+    end
+    local o1, o2, o3, o4 = tonumber(a), tonumber(b), tonumber(c), tonumber(d)
+    if not o1 or not o2 or not o3 or not o4 then return nil, nil, nil, nil end
+    if o1 > 255 or o2 > 255 or o3 > 255 or o4 > 255 then return nil, nil, nil, nil end
+    return math.floor(o1), math.floor(o2), math.floor(o3), math.floor(o4)
+end
+
+-- Expands an IPv6 literal (supporting :: compression and trailing canonical IPv4
+-- dotted quad like ::ffff:169.254.169.254) into 8 unsigned 16-bit groups.
+local function parse_ipv6_groups(raw: string): { integer }?
+    local s = string.lower(raw)
+    if s == "" or s:find(":::", 1, true) then return nil end
+
+    local prefix, v4 = s:match("^(.*:)([^:]+%.[^:]+)$")
+    if v4 then
+        local o1, o2, o3, o4 = parse_canonical_ipv4(v4)
+        if not o1 or not o2 or not o3 or not o4 then return nil end
+        s = (prefix :: string) .. string.format("%x:%x", o1 * 256 + o2, o3 * 256 + o4)
+    elseif s:find(".", 1, true) then
+        return nil
+    end
+
+    local double_pos = s:find("::", 1, true)
+    local left_parts: { integer } = {}
+    local right_parts: { integer } = {}
+
+    local function parse_side(part: string, out: { integer }): boolean
+        if part == "" then return true end
+        if part:sub(1, 1) == ":" or part:sub(-1) == ":" then return false end
+        for seg in (part .. ":"):gmatch("([^:]*):") do
+            if seg == "" or #seg > 4 or not seg:match("^[%da-f]+$") then return false end
+            local val = tonumber(seg, 16)
+            if not val then return false end
+            out[#out + 1] = math.floor(val)
+        end
+        return true
+    end
+
+    if double_pos then
+        if s:find("::", double_pos + 2, true) then return nil end
+        local left = s:sub(1, double_pos - 1)
+        local right = s:sub(double_pos + 2)
+        if not parse_side(left, left_parts) or not parse_side(right, right_parts) then return nil end
+        local missing = 8 - (#left_parts + #right_parts)
+        if missing < 1 then return nil end
+        local groups: { integer } = {}
+        for _, v in ipairs(left_parts) do groups[#groups + 1] = v end
+        for _ = 1, missing do groups[#groups + 1] = 0 end
+        for _, v in ipairs(right_parts) do groups[#groups + 1] = v end
+        return groups
+    end
+
+    if not parse_side(s, left_parts) or #left_parts ~= 8 then return nil end
+    return left_parts
+end
+
 -- Returns the loopback HTTP prefixes the resources of
 -- kickside.sso.api:provider_http_egress_policy name. The shipped policy names
 -- https://* only, so this returns {} unless a test harness adds its fixture.
@@ -127,7 +189,7 @@ function M.validate_endpoint_url(raw: unknown, loopback_prefixes: { string }?): 
     local port_str: string? = nil
     if authority:sub(1, 1) == "[" then
         local v6, p = authority:match("^%[([%da-fA-F:%.]+)%]:?(%d*)$")
-        if not v6 then
+        if not v6 or not parse_ipv6_groups(v6) then
             return nil, invalid("OIDC endpoint URL has invalid IPv6 host", "OIDC_INVALID_ENDPOINT_URL")
         end
         port_str = p ~= "" and p or nil

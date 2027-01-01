@@ -19,6 +19,7 @@ local jwks_fixture = require("oidc_jwks_fixture")
 
 local PROVIDER = "directory"
 local NS = "kickside.sso.providers.directory"
+local OIDC_NS = "kickside.sso.providers.oidc"
 local SHARED = "organizations"
 local HOME = "home-tenant"
 local OTHER = "other-tenant"
@@ -32,6 +33,12 @@ local accounts = {}
 local function set(ns, key, value)
     local result = settings:set({ namespace = ns, key = key, value = value })
     test.is_true(result.success, key .. ": " .. tostring(result.error and json.encode(result.error)))
+end
+
+local function save(ns, key)
+    local previous = settings:get({ namespace = ns, key = key })
+    test.is_true(previous.success, tostring(previous.error))
+    table.insert(saved_settings, 1, { ns, key, previous.value })
 end
 
 local function account(admin)
@@ -119,11 +126,10 @@ local run = test.run_cases(function()
                 { NS, "client_secret", "fixture-secret" },
                 { NS, "enabled", true },
             }) do
-                local previous = settings:get({ namespace = item[1], key = item[2] })
-                test.is_true(previous.success, tostring(previous.error))
-                table.insert(saved_settings, 1, { item[1], item[2], previous.value })
+                save(item[1], item[2])
                 set(item[1], item[2], item[3])
             end
+            for _, key in ipairs({ "issuer", "client_id", "client_secret", "enabled" }) do save(OIDC_NS, key) end
         end)
         test.after_all(function()
             for _, item in ipairs(saved_settings) do set(item[1], item[2], item[3]) end
@@ -240,7 +246,6 @@ local run = test.run_cases(function()
         end)
 
         test.it("signs in through an issuer on a private address that only an administrator enters", function()
-            local OIDC_NS = "kickside.sso.providers.oidc"
             local issuer = host() .. "/api/public/fixture/directory/" .. HOME .. "/v2.0"
             local id, email = account(false)
             test.not_nil((groups.assign_user_to_group(id, MEMBERS)))
@@ -284,8 +289,6 @@ local run = test.run_cases(function()
             local confirmed, token = sign_in(HOME, { sub = sub }, { sub = sub, email = email, email_verified = true }, "oidc")
             local other_user, mismatch = sign_in(HOME, { sub = subject() }, { sub = sub, email = email, email_verified = true }, "oidc")
             set(OIDC_NS, "enabled", false)
-            for _, key in ipairs({ "client_id", "client_secret" }) do set(OIDC_NS, key, "") end
-            set(OIDC_NS, "issuer", before)
             test.eq(outcome, "sso_error", tostring(value))
             signed_in_as(id, confirmed, token)
             test.eq(other_user, "sso_error", tostring(mismatch))
