@@ -231,11 +231,14 @@ local function define_tests()
             local function aged_id(n: number): string
                 return ("00000526-%04x-7%s"):format(0x5c00 + n, uuid.v4():sub(16))
             end
-            local function seed(id: string, status: string, handler: string): string
+            local function seed(id: string, status: string, handler: string, continued: string?): string
                 local node = uuid.v7()
                 assert(db:execute([[INSERT INTO dataflows (dataflow_id, actor_id, type, status, metadata, created_at, updated_at)
                     VALUES (?, ?, 'workflow', ?, ?, '1970-01-02T00:00:00Z', '1970-01-02T00:00:00Z')]],
-                    { id, tag, status, assert(json.encode({ on_complete = handler })) }))
+                    { id, tag, status, assert(json.encode({
+                        on_complete = handler,
+                        polish_continuation = continued and { state = "continued", run_id = continued } or nil,
+                    })) }))
                 assert(db:execute([[INSERT INTO dataflow_nodes (node_id, dataflow_id, type, status, created_at, updated_at)
                     VALUES (?, ?, 'func', ?, '1970-01-02T00:00:00Z', '1970-01-02T00:00:00Z')]], { node, id, status }))
                 assert(db:execute([[INSERT INTO dataflow_data (data_id, dataflow_id, node_id, type, content, created_at)
@@ -246,6 +249,10 @@ local function define_tests()
             local expired = {}
             -- More than one page of leftovers.
             for n = 1, 120 do expired[n] = seed(aged_id(n), n % 2 == 0 and "completed" or "cancelled", ENDED) end
+            -- A continued run without a stored row.
+            expired[122] = aged_id(122)
+            expired[121] = seed(aged_id(121), "completed", ENDED, expired[122])
+            seed(expired[122], "completed", ENDED)
             local kept = {
                 latest = seed(aged_id(200), "completed", ENDED),
                 first = seed(aged_id(201), "completed", ENDED),
@@ -253,6 +260,9 @@ local function define_tests()
                 foreign = seed(aged_id(203), "completed", "app:other_handler"),
                 young = seed(uuid.v7(), "completed", ENDED),
             }
+            -- Two continuations between the first and the latest run of the row.
+            kept.third = seed(aged_id(131), "completed", ENDED, kept.latest)
+            kept.second = seed(aged_id(130), "completed", ENDED, kept.third)
             local now = os.time()
             assert(db:execute([[
                 INSERT INTO dash_polish_runs (id, first_run_id, run_id, user_id, page_id, trigger_kind, state, base_revision, last_revision, active_at, started_at, updated_at)
